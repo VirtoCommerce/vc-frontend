@@ -9,7 +9,8 @@ import { loadEmptyIconRaw } from "@/ui-kit/utilities";
 
 interface IProps {
   name: VcEmptyIconNameType;
-  /** Width and height: a number in px or any CSS length. Default 160px (the XL step). */
+  /** Width and height: a number in px or any CSS length. Default `--vc-empty-icon-size`, else 10rem (the xl step). */
+  // eslint-disable-next-line sonarjs/no-redundant-optional -- false positive: the type has no `undefined` to remove
   size?: number | string;
 }
 

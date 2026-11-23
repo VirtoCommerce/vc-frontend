@@ -7,7 +7,8 @@
   --vc-empty-icon-plate-primary-200-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
   --vc-empty-icon-plate-danger-100-color: color-mix(in srgb, var(--color-danger-500) 26%, var(--color-additional-50));
 
-  // Ground shadows: one tone darker than the plate they sit on.
+  // Ground shadows: secondary and primary take more of the 500 step than their plate, so on the dark page they come out
+  // lighter than it; danger darkens its plate toward the page.
   --vc-empty-icon-shadow-secondary-400-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
   --vc-empty-icon-shadow-secondary-300-color: color-mix(in srgb, var(--color-secondary-500) 60%, var(--color-secondary-200));
   --vc-empty-icon-shadow-primary-400-color: color-mix(in srgb, var(--color-primary-500) 32%, var(--color-additional-50));
