@@ -98,7 +98,7 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
+            "title": "Couldn't load missions",
             "description": "Check your connection and try again."
           },
           "no_data": {

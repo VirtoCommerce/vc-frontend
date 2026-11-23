@@ -1316,7 +1316,7 @@
       "upcoming": "Upcoming",
       "empty_states": {
         "load_failed": {
-          "title": "Couldn’t load the report",
+          "title": "Couldn't load the report",
           "description": "Check your connection and try again."
         }
       }
@@ -1330,7 +1330,7 @@
       "img_alt": "Bad Request",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You can’t sign in right now",
+        "title": "You can't sign in right now",
         "description": "Your access was turned off. Ask your company admin or contact support to restore it."
       }
     },
@@ -1341,7 +1341,7 @@
       "img_alt": "Access denied",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You don’t have access to this page",
+        "title": "You don't have access to this page",
         "description": "Ask your company admin to grant access, or sign in with another account."
       }
     },
@@ -1362,7 +1362,7 @@
       "img_alt": "Internal server error",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "Couldn’t load this page",
+        "title": "Couldn't load this page",
         "description": "Something went wrong on our side. Try again in a moment."
       }
     },

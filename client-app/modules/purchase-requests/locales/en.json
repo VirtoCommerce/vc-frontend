@@ -46,7 +46,7 @@
     "go_to_quote": "Proceed to quote",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
+        "title": "Couldn't create the purchase request",
         "description": "It may have been used for an order already. Try again from the bulk order form."
       }
     }
