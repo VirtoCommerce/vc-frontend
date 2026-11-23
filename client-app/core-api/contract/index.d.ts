@@ -735,17 +735,29 @@ type __VLS_WithSlots$h<T, S> = T & {
 interface IProps$y {
     /** The title. */
     text?: string;
-    /** The line under the title: what will show up here, or what to do next. */
+    /**
+     * The line under the title: what will show up here, or what to do next. Not shown at `xs` or when the default slot
+     * is used.
+     */
     description?: string;
     /** Small text under the actions, e.g. "Error code: 404". */
     hint?: string;
-    /** Why the place is empty: sets the tone, the glyph and, for system reasons, the drawn icon. */
+    /**
+     * Why the place is empty. Sets the tone; a system reason (no-results, error, no-access, not-found) also sets the
+     * glyph and the drawn icon, a content reason takes them from `entity`.
+     */
     reason?: VcEmptyViewReasonType;
     /** What is missing: the glyph and the drawn icon of a content reason (no-data, cleared, caught-up, done). */
     entity?: VcEmptyViewEntityType;
-    /** `auto` takes sm / md / lg from the width the view is given (< 37.5rem / < 60rem / wider). */
+    /**
+     * `auto` takes sm / md / lg from the width the view is given (< 36rem / < 60rem / wider). Below the md breakpoint an
+     * explicit md, lg or xl steps down one size. `xs` is one inline line without the description.
+     */
     size?: VcEmptyViewSizeType;
-    /** Legacy: kit icon name; known names map to an entity, others stay as the glyph. */
+    /**
+     * Legacy: kit icon name. A known name maps to an entity; any other name is the glyph of a content reason when
+     * `entity` is not set.
+     */
     icon?: string;
     /** Legacy: `empty` = no-data, `search` = no-results, `error` = error. `reason` wins. */
     variant?: VcEmptyViewVariantType;
