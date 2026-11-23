@@ -8,13 +8,16 @@
     ]"
   >
     <div class="vc-empty-view__inner">
+      <!-- Decorative: whatever the #icon slot renders is hidden from assistive technology. -->
       <div class="vc-empty-view__media" aria-hidden="true">
         <slot name="icon">
           <span class="vc-empty-view__medallion">
             <VcIcon class="vc-empty-view__glyph" :name="media.glyph" variant="outline" />
           </span>
 
-          <VcEmptyIcon v-if="withDrawnIcon" class="vc-empty-view__drawn-icon" :name="media.icon" />
+          <span v-if="hasDrawnIcon" class="vc-empty-view__drawn-icon">
+            <VcEmptyIcon :name="media.icon" />
+          </span>
         </slot>
       </div>
 
@@ -48,17 +51,29 @@ import { resolveEmptyViewMedia } from "@/ui-kit/utilities";
 interface IProps {
   /** The title. */
   text?: string;
-  /** The line under the title: what will show up here, or what to do next. */
+  /**
+   * The line under the title: what will show up here, or what to do next. Not shown at `xs` or when the default slot
+   * is used.
+   */
   description?: string;
   /** Small text under the actions, e.g. "Error code: 404". */
   hint?: string;
-  /** Why the place is empty: sets the tone, the glyph and, for system reasons, the drawn icon. */
+  /**
+   * Why the place is empty. Sets the tone; a system reason (no-results, error, no-access, not-found) also sets the
+   * glyph and the drawn icon, a content reason takes them from `entity`.
+   */
   reason?: VcEmptyViewReasonType;
   /** What is missing: the glyph and the drawn icon of a content reason (no-data, cleared, caught-up, done). */
   entity?: VcEmptyViewEntityType;
-  /** `auto` takes sm / md / lg from the width the view is given (< 37.5rem / < 60rem / wider). */
+  /**
+   * `auto` takes sm / md / lg from the width the view is given (< 36rem / < 60rem / wider). Below the md breakpoint an
+   * explicit md, lg or xl steps down one size. `xs` is one inline line without the description.
+   */
   size?: VcEmptyViewSizeType;
-  /** Legacy: kit icon name; known names map to an entity, others stay as the glyph. */
+  /**
+   * Legacy: kit icon name. A known name maps to an entity; any other name is the glyph of a content reason when
+   * `entity` is not set.
+   */
   icon?: string;
   /** Legacy: `empty` = no-data, `search` = no-results, `error` = error. `reason` wins. */
   variant?: VcEmptyViewVariantType;
@@ -74,14 +89,24 @@ const media = computed(() =>
   resolveEmptyViewMedia({ reason: props.reason, entity: props.entity, variant: props.variant, icon: props.icon }),
 );
 
-const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
+const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
 </script>
 
 <style lang="scss">
-// Size steps (Figma "Empty-state system", card 03). `auto` reads the width it is given through a container
-// query; below md the explicit lg / xl step down one size.
+// Size steps (Figma "Empty-state system", card 03). sm is the base; `auto` reads the width it is given through a
+// container query; below md the explicit md / lg / xl step down one size.
 @mixin vc-empty-view-step($step) {
-  @if $step == sm {
+  @if $step == xs {
+    // One inline line on top of the sm step: no description, no drawing.
+    --title-font-size: theme("fontSize.sm");
+    --title-line-height: theme("fontSize.sm[1].lineHeight");
+    --py: 0.75rem;
+    --px: 1rem;
+    --gap: 0.5rem;
+    --text-max-width: none;
+    --media-size: 1rem;
+    --glyph-size: 1rem;
+  } @else if $step == sm {
     --title-font-size: 1rem;
     --title-line-height: 1.25rem;
     --description-font-size: 0.875rem;
@@ -121,7 +146,7 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-max-width: 32.5rem;
     --media-size: 7.5rem;
     --medallion-display: none;
-    --drawn-display: block;
+    --drawn-display: flex;
   } @else if $step == xl {
     --title-font-size: 1.5rem;
     --title-line-height: 1.875rem;
@@ -134,7 +159,7 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-max-width: 35rem;
     --media-size: 10rem;
     --medallion-display: none;
-    --drawn-display: block;
+    --drawn-display: flex;
   }
 }
 
@@ -145,6 +170,7 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
   $lg: "";
   $xl: "";
   $danger: "";
+  $xsMuted: "";
 
   container: vc-empty-view / inline-size;
 
@@ -181,13 +207,18 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     $danger: &;
   }
 
+  // xs paints the glyph grey; danger keeps its tone.
+  &--size--xs:not(#{$danger}) {
+    $xsMuted: &;
+  }
+
   &__inner {
     @include vc-empty-view-step(sm);
 
     @apply flex flex-col items-center w-full gap-[--gap] py-[--py] px-[--px];
 
     #{$auto} & {
-      @container vc-empty-view (width >= 37.5rem) {
+      @container vc-empty-view (width >= theme("containers.xl")) {
         @include vc-empty-view-step(md);
       }
 
@@ -221,7 +252,9 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     }
 
     #{$xs} & {
-      @apply flex-row gap-2 py-3 px-4 text-start;
+      @include vc-empty-view-step(xs);
+
+      @apply flex-row text-start;
     }
   }
 
@@ -237,7 +270,7 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     display: var(--medallion-display);
 
     #{$xs} & {
-      @apply size-4 bg-transparent;
+      --medallion-bg-color: transparent;
     }
   }
 
@@ -245,29 +278,20 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --vc-icon-size: var(--glyph-size);
     --vc-icon-color: var(--medallion-color);
 
-    #{$xs} & {
-      --vc-icon-size: 1rem;
+    #{$xsMuted} & {
       --vc-icon-color: var(--color-secondary-500);
-    }
-
-    #{$xs}#{$danger} & {
-      --vc-icon-color: var(--medallion-color);
     }
   }
 
   &__drawn-icon {
     display: var(--drawn-display);
-
-    #{$xs} & {
-      @apply hidden;
-    }
   }
 
   &__content {
     @apply flex flex-col items-center w-full max-w-[--text-max-width] gap-[--text-gap];
 
     #{$xs} & {
-      @apply flex-1 items-start max-w-none;
+      @apply flex-1 items-start;
     }
   }
 
@@ -275,7 +299,7 @@ const withDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     @apply text-[length:--title-font-size] leading-[--title-line-height] font-bold text-neutral-950 text-balance;
 
     #{$xs} & {
-      @apply text-sm font-normal text-neutral-600;
+      @apply font-normal text-neutral-600;
     }
   }
 

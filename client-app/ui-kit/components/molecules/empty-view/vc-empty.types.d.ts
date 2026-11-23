@@ -4,7 +4,7 @@ declare global {
   /** `auto` picks sm / md / lg from the width the view is given; `xs` and `xl` are set explicitly. */
   type VcEmptyViewSizeType = "auto" | "xs" | "sm" | "md" | "lg" | "xl";
 
-  /** Why the place is empty. Sets the tone, the glyph and, for system reasons, the drawn icon. */
+  /** Why the place is empty. Sets the tone; system reasons also set the glyph and the drawn icon. */
   type VcEmptyViewReasonType =
     "no-data" | "no-results" | "cleared" | "caught-up" | "error" | "no-access" | "not-found" | "done";
 
