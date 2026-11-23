@@ -45,7 +45,10 @@ describe("VcEmptyView", () => {
   });
 
   it("keeps the legacy variant working", () => {
-    expect(mountEmptyView({ variant: "search" }).classes()).toContain("vc-empty-view--reason--no-results");
+    const wrapper = mountEmptyView({ variant: "search" });
+
+    expect(wrapper.findComponent(VcIconStub).props("name")).toBe("search-x");
+    expect(wrapper.findComponent(VcEmptyIconStub).props("name")).toBe("no-results");
   });
 
   it("renders the button slot", () => {

@@ -1,11 +1,7 @@
 <template>
   <div
-    :class="[
-      'vc-empty-view',
-      `vc-empty-view--size--${size}`,
-      `vc-empty-view--tone--${media.tone}`,
-      `vc-empty-view--reason--${media.reason}`,
-    ]"
+    class="vc-empty-view"
+    :class="[`vc-empty-view--tone--${media.tone}`, { [`vc-empty-view--size--${size}`]: size !== 'sm' }]"
   >
     <div class="vc-empty-view__inner">
       <!-- Decorative: whatever the #icon slot renders is hidden from assistive technology. -->
