@@ -1,10 +1,10 @@
-// Empty-state system (VCDZ-934): what each reason and entity shows. Figma "Empty-state system", cards 04 and 05.
+// Empty-state system: what each reason and entity shows. Figma "Empty-state system", cards 04 and 05.
 
 export interface IEmptyViewReasonConfig {
   tone: VcEmptyViewToneType;
-  /** Lucide glyph in the S / M circle and at XS. */
+  /** Lucide glyph in the S / M circle and at XS; a content reason with an entity shows the entity's glyph. */
   glyph: string;
-  /** Drawn icon at L / XL; `null` = the entity's own icon. */
+  /** Drawn icon at L / XL; a content reason with an entity shows the entity's icon, `null` = the generic one. */
   icon: VcEmptyIconNameType | null;
   /** Content reasons show what is missing (the entity); system reasons show the reason itself. */
   showsEntity: boolean;
@@ -58,10 +58,10 @@ export const EMPTY_VIEW_ENTITIES: Record<VcEmptyViewEntityType, IEmptyViewEntity
   variations: { glyph: "layers-2", icon: "catalog" },
 };
 
-/** A content reason with no known entity. */
+/** Without an entity: the glyph of no-data and the drawn icon of any reason whose own `icon` is `null`. */
 export const EMPTY_VIEW_GENERIC = { glyph: "zoom-out", icon: "nothing-found" } as const;
 
-/** Legacy `icon` names passed to VcEmptyView before the entity prop existed. */
+/** Legacy `icon` names that map to an entity. */
 export const EMPTY_VIEW_LEGACY_ICONS: Record<string, VcEmptyViewEntityType> = {
   "outline-order": "orders",
   "outline-stock": "catalog",

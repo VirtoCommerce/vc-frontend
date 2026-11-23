@@ -15,7 +15,8 @@ export interface IEmptyViewMedia {
 
 /**
  * Resolves what an empty view shows: reason (explicit → legacy variant), entity (explicit → legacy icon name),
- * then tone, glyph and drawn icon. An unknown legacy icon name stays as the glyph.
+ * then tone, glyph and drawn icon. An unknown legacy icon name stays as the glyph of a content reason without an
+ * entity.
  */
 export function resolveEmptyViewMedia(options: {
   reason?: VcEmptyViewReasonType;

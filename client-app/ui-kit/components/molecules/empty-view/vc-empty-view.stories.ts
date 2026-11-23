@@ -182,8 +182,8 @@ export const StatusPage: StoryType = {
 // Legacy props: variant maps to a reason, a known kit icon name to an entity.
 export const LegacyProps: StoryType = {
   args: {
-    variant: "search",
+    variant: "empty",
     icon: "outline-stock",
-    text: "Nothing found",
+    text: "No products yet",
   },
 };
