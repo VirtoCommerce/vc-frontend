@@ -1329,7 +1329,7 @@
       "message": "Käyttäjä ei voi enää kirjautua sisään. Ota yhteyttä järjestelmänvalvojaan.",
       "img_alt": "Virheellinen pyyntö",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Et voi kirjautua sisään juuri nyt",
         "description": "Käyttöoikeutesi on poistettu käytöstä. Pyydä yrityksesi ylläpitäjää tai tukea palauttamaan se."
       }
@@ -1340,7 +1340,7 @@
       "message": "Sinulla ei ole oikeutta käyttää pyydettyä sivua",
       "img_alt": "Pääsy evätty",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Sinulla ei ole pääsyä tälle sivulle",
         "description": "Pyydä yrityksesi ylläpitäjää myöntämään pääsy tai kirjaudu sisään toisella tilillä."
       }
@@ -1351,7 +1351,7 @@
       "message": "Tapahtui virhe. Haluatko, että siirrymme takaisin kotisivulle?",
       "img_alt": "Sivua ei löydy",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Sivu on ehkä siirretty tai linkki on vanhentunut. Hae luettelosta tai palaa kotisivulle."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Tapahtui virhe. Haluatko, että siirrymme takaisin kotisivulle?",
       "img_alt": "Sisäinen palvelinvirhe",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Sivua ei voitu ladata",
         "description": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Tilisi on estetty",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Ota yhteyttä yrityksesi ylläpitäjään tai tukitiimiimme pääsyn palauttamiseksi.",
         "contact_button": "Ota yhteyttä tukeen"
       }

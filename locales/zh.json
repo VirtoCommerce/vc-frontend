@@ -1329,7 +1329,7 @@
       "message": "用户已不再允许登录。请联系管理员。",
       "img_alt": "错误的请求",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "您暂时无法登录",
         "description": "您的访问权限已被关闭。请联系公司管理员或客服以恢复访问权限。"
       }
@@ -1340,7 +1340,7 @@
       "message": "您没有权限访问所请求的页面。",
       "img_alt": "拒绝访问",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "您无权访问此页面",
         "description": "请让公司管理员为您授予访问权限，或使用其他账户登录。"
       }
@@ -1351,7 +1351,7 @@
       "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "页面未找到",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "该页面可能已被移动或链接已过期。请搜索目录或返回首页。"
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "内部服务器错误",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "无法加载此页面",
         "description": "我们这边出了点问题。请稍后重试。"
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "您的账户已被封锁",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "请联系公司管理员或我们的支持团队以恢复访问权限。",
         "contact_button": "联系客服"
       }

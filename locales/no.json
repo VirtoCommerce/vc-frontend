@@ -1329,7 +1329,7 @@
       "message": "Brukeren har ikke lenger tillatelse til å logge på. Kontakt administratoren.",
       "img_alt": "Ugyldig forespørsel",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Du kan ikke logge inn akkurat nå",
         "description": "Tilgangen din er slått av. Be bedriftens administrator eller kundestøtte om å gjenopprette den."
       }
@@ -1340,7 +1340,7 @@
       "message": "Du har ikke tillatelse til å få tilgang til den forespurte siden",
       "img_alt": "Tilgang nektet",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Du har ikke tilgang til denne siden",
         "description": "Be bedriftens administrator om tilgang, eller logg inn med en annen konto."
       }
@@ -1351,7 +1351,7 @@
       "message": "Det oppsto en feil. Vil du at vi tar deg tilbake til hjemmesiden?",
       "img_alt": "Side ikke funnet",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Siden kan være flyttet, eller lenken er utdatert. Søk i katalogen eller gå tilbake til hjemmesiden."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Det oppsto en feil. Vil du at vi tar deg tilbake til hjemmesiden?",
       "img_alt": "Intern serverfeil",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Kunne ikke laste denne siden",
         "description": "Noe gikk galt hos oss. Prøv igjen om litt."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Kontoen din er blokkert",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Kontakt bedriftens administrator eller kundestøtteteamet vårt for å gjenopprette tilgangen.",
         "contact_button": "Kontakt kundestøtte"
       }

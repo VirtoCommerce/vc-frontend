@@ -4,7 +4,7 @@
       size="xl"
       reason="no-access"
       :text="$t('pages.blocked.title')"
-      :description="$t('pages.blocked.empty_state.description')"
+      :description="$t('pages.blocked.empty_states.description')"
     >
       <template #icon>
         <VcEmptyIcon name="account-blocked" />
@@ -12,7 +12,7 @@
 
       <template #button>
         <VcButton to="/contacts" variant="outline" color="secondary">
-          {{ $t("pages.blocked.empty_state.contact_button") }}
+          {{ $t("pages.blocked.empty_states.contact_button") }}
         </VcButton>
       </template>
     </VcEmptyView>

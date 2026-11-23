@@ -1329,7 +1329,7 @@
       "message": "El usuario ya no tiene permiso para iniciar sesión. Póngase en contacto con el administrador.",
       "img_alt": "Solicitud incorrecta",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "No puedes iniciar sesión en este momento",
         "description": "Tu acceso se ha desactivado. Pide al administrador de tu empresa o al soporte que lo restablezca."
       }
@@ -1340,7 +1340,7 @@
       "message": "No tienes permisos para acceder a la página solicitada.",
       "img_alt": "Acceso denegado",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "No tienes acceso a esta página",
         "description": "Pide al administrador de tu empresa que te dé acceso o inicia sesión con otra cuenta."
       }
@@ -1351,7 +1351,7 @@
       "message": "Ocurrió un error. ¿Te llevamos de vuelta a la página de inicio?",
       "img_alt": "Página no encontrada",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Es posible que la página se haya movido o que el enlace esté desactualizado. Busca en el catálogo o vuelve a la página de inicio."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Ocurrió un error. ¿Te llevamos de vuelta a la página de inicio?",
       "img_alt": "Error interno del servidor",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "No se pudo cargar esta página",
         "description": "Algo salió mal por nuestra parte. Inténtalo de nuevo en un momento."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Tu cuenta está bloqueada",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Contacta con el administrador de tu empresa o con nuestro equipo de soporte para restablecer el acceso.",
         "contact_button": "Contactar con soporte"
       }

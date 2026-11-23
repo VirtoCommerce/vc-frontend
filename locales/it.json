@@ -1329,7 +1329,7 @@
       "message": "L'utente non è più autorizzato ad accedere. Contattare l'amministratore.",
       "img_alt": "Richiesta non valida",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Al momento non puoi accedere",
         "description": "Il tuo accesso è stato disattivato. Chiedi all’amministratore della tua azienda o contatta il supporto per ripristinarlo."
       }
@@ -1340,7 +1340,7 @@
       "message": "Non hai i permessi per accedere alla pagina richiesta.",
       "img_alt": "Accesso negato",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Non hai accesso a questa pagina",
         "description": "Chiedi all’amministratore della tua azienda di concederti l’accesso o accedi con un altro account."
       }
@@ -1351,7 +1351,7 @@
       "message": "Si è verificato un errore. Vuoi tornare alla pagina iniziale?",
       "img_alt": "Pagina non trovata",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "La pagina potrebbe essere stata spostata o il link non è più valido. Cerca nel catalogo o torna alla pagina iniziale."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Si è verificato un errore. Vuoi tornare alla pagina iniziale?",
       "img_alt": "Errore interno del server",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Impossibile caricare questa pagina",
         "description": "Si è verificato un problema da parte nostra. Riprova tra qualche istante."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Il tuo account è bloccato",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Contatta l’amministratore della tua azienda o il nostro team di supporto per ripristinare l’accesso.",
         "contact_button": "Contatta il supporto"
       }

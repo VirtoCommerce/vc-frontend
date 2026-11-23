@@ -1329,7 +1329,7 @@
       "message": "The user is no longer allowed to sign in. Please contact the administrator.",
       "img_alt": "Bad Request",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "You can't sign in right now",
         "description": "Your access was turned off. Ask your company admin or contact support to restore it."
       }
@@ -1340,7 +1340,7 @@
       "message": "You do not have permissions to access the requested page",
       "img_alt": "Access denied",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "You don't have access to this page",
         "description": "Ask your company admin to grant access, or sign in with another account."
       }
@@ -1351,7 +1351,7 @@
       "message": "An error occurred. Should we take you back to home page?",
       "img_alt": "Page not found",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "The page may have moved or the link is out of date. Search the catalog or go back to the homepage."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "An error occurred. Should we take you back to home page?",
       "img_alt": "Internal server error",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Couldn't load this page",
         "description": "Something went wrong on our side. Try again in a moment."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Your account is blocked",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Contact your company admin or our support team to restore access.",
         "contact_button": "Contact support"
       }

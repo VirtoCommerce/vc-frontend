@@ -1329,7 +1329,7 @@
       "message": "L'utilisateur n'est plus autorisé à se connecter. Veuillez contacter l'administrateur.",
       "img_alt": "Mauvaise requête",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Vous ne pouvez pas vous connecter pour le moment",
         "description": "Votre accès a été désactivé. Pour le rétablir, contactez l’administrateur de votre entreprise ou le support."
       }
@@ -1340,7 +1340,7 @@
       "message": "Vous n'avez pas les permissions nécessaires pour accéder à la page demandée.",
       "img_alt": "Accès refusé",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Vous n’avez pas accès à cette page",
         "description": "Demandez l’accès à l’administrateur de votre entreprise ou connectez-vous avec un autre compte."
       }
@@ -1351,7 +1351,7 @@
       "message": "Une erreur est survenue. Devrions-nous vous ramener à la page d'accueil ?",
       "img_alt": "Page non trouvée",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "La page a peut-être été déplacée ou le lien est obsolète. Recherchez dans le catalogue ou revenez à la page d’accueil."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Une erreur s'est produite. Devons-nous vous ramener à la page d'accueil ?",
       "img_alt": "Erreur interne du serveur",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Impossible de charger cette page",
         "description": "Un problème est survenu de notre côté. Réessayez dans un instant."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Votre compte est bloqué",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Contactez l’administrateur de votre entreprise ou notre équipe de support pour rétablir l’accès.",
         "contact_button": "Contacter le support"
       }

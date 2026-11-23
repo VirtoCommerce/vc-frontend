@@ -3,8 +3,8 @@
     <VcEmptyView
       size="xl"
       reason="error"
-      :text="$t('pages.500.empty_state.title')"
-      :description="$t('pages.500.empty_state.description')"
+      :text="$t('pages.500.empty_states.title')"
+      :description="$t('pages.500.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.500.error_code') })"
     >
       <template #button>

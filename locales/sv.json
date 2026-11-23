@@ -1329,7 +1329,7 @@
       "message": "Användaren får inte längre logga in. Kontakta administratören.",
       "img_alt": "Felaktig begäran",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Du kan inte logga in just nu",
         "description": "Din åtkomst har stängts av. Be företagets administratör eller supporten att återställa den."
       }
@@ -1340,7 +1340,7 @@
       "message": "Du har inte behörighet att komma åt den begärda sidan",
       "img_alt": "Åtkomst nekad",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Du har inte åtkomst till den här sidan",
         "description": "Be företagets administratör om åtkomst eller logga in med ett annat konto."
       }
@@ -1351,7 +1351,7 @@
       "message": "Ett fel uppstod. Ska vi ta dig tillbaka till hemsidan?",
       "img_alt": "Sidan hittades inte",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Sidan kan ha flyttats eller så är länken inaktuell. Sök i katalogen eller gå tillbaka till hemsidan."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Ett fel uppstod. Ska vi ta dig tillbaka till hemsidan?",
       "img_alt": "Internt serverfel",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Kunde inte läsa in sidan",
         "description": "Något gick fel hos oss. Försök igen om en stund."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Ditt konto är blockerat",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Kontakta företagets administratör eller vårt supportteam för att återställa åtkomsten.",
         "contact_button": "Kontakta supporten"
       }

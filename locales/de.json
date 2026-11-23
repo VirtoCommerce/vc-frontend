@@ -1329,7 +1329,7 @@
       "message": "Der Benutzer darf sich nicht mehr anmelden. Bitte wenden Sie sich an den Administrator.",
       "img_alt": "Ungültige Anforderung",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Sie können sich derzeit nicht anmelden",
         "description": "Ihr Zugang wurde deaktiviert. Wenden Sie sich an Ihren Unternehmensadministrator oder an den Support, um ihn wiederherzustellen."
       }
@@ -1340,7 +1340,7 @@
       "message": "Sie haben keine Berechtigung, auf die angeforderte Seite zuzugreifen.",
       "img_alt": "Zugriff verweigert",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Sie haben keinen Zugriff auf diese Seite",
         "description": "Bitten Sie Ihren Unternehmensadministrator um Zugriff oder melden Sie sich mit einem anderen Konto an."
       }
@@ -1351,7 +1351,7 @@
       "message": "Es ist ein Fehler aufgetreten. Sollen wir Sie zur Startseite zurückbringen?",
       "img_alt": "Seite nicht gefunden",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Die Seite wurde möglicherweise verschoben oder der Link ist veraltet. Durchsuchen Sie den Katalog oder kehren Sie zur Startseite zurück."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Es ist ein Fehler aufgetreten. Sollen wir Sie zurück zur Startseite bringen?",
       "img_alt": "Interner Serverfehler",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Diese Seite konnte nicht geladen werden",
         "description": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Ihr Konto ist blockiert",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Wenden Sie sich an Ihren Unternehmensadministrator oder an unser Support-Team, um den Zugang wiederherzustellen.",
         "contact_button": "Support kontaktieren"
       }

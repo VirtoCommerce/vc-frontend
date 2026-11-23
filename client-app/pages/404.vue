@@ -4,7 +4,7 @@
       size="xl"
       reason="not-found"
       :text="$t('pages.404.error_text')"
-      :description="$t('pages.404.empty_state.description')"
+      :description="$t('pages.404.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.404.error_code') })"
     >
       <template #button>

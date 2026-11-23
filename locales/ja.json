@@ -1329,7 +1329,7 @@
       "message": "ユーザーはサインインできなくなりました。管理者に連絡してください。",
       "img_alt": "不正なリクエスト",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "現在サインインできません",
         "description": "アクセスが無効になっています。復元するには、会社の管理者またはサポートにお問い合わせください。"
       }
@@ -1340,7 +1340,7 @@
       "message": "要求されたページへのアクセス権限がありません。",
       "img_alt": "アクセス拒否",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "このページへのアクセス権がありません",
         "description": "会社の管理者にアクセス権の付与を依頼するか、別のアカウントでサインインしてください。"
       }
@@ -1351,7 +1351,7 @@
       "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "ページが見つかりません",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "ページが移動したか、リンクが古くなっている可能性があります。カタログを検索するか、ホームページに戻ってください。"
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "内部サーバーエラー",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "このページを読み込めませんでした",
         "description": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。"
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "アカウントがブロックされています",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "アクセスを復元するには、会社の管理者または当社のサポートチームにお問い合わせください。",
         "contact_button": "サポートに問い合わせる"
       }

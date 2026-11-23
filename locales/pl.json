@@ -1329,7 +1329,7 @@
       "message": "Użytkownik nie może się już zalogować. Skontaktuj się z administratorem.",
       "img_alt": "Złe żądanie",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Nie możesz się teraz zalogować",
         "description": "Twój dostęp został wyłączony. Poproś administratora firmy lub skontaktuj się ze wsparciem, aby go przywrócić."
       }
@@ -1340,7 +1340,7 @@
       "message": "Nie masz uprawnień do dostępu do żądanej strony.",
       "img_alt": "Dostęp zabroniony",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Nie masz dostępu do tej strony",
         "description": "Poproś administratora firmy o przyznanie dostępu lub zaloguj się na inne konto."
       }
@@ -1351,7 +1351,7 @@
       "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Strona nie znaleziona",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "Strona mogła zostać przeniesiona lub link jest nieaktualny. Przeszukaj katalog lub wróć na stronę główną."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Błąd wewnętrzny serwera",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Nie udało się wczytać tej strony",
         "description": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Twoje konto jest zablokowane",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Skontaktuj się z administratorem firmy lub naszym zespołem wsparcia, aby przywrócić dostęp.",
         "contact_button": "Skontaktuj się ze wsparciem"
       }

@@ -1329,7 +1329,7 @@
       "message": "O utilizador já não tem permissão para iniciar sessão. Por favor, contacte o administrador.",
       "img_alt": "Pedido Incorrecto",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Você não pode entrar agora",
         "description": "Seu acesso foi desativado. Peça ao administrador da sua empresa ou entre em contato com o suporte para restaurá-lo."
       }
@@ -1340,7 +1340,7 @@
       "message": "Você não tem permissões para acessar a página solicitada.",
       "img_alt": "Acesso negado",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Você não tem acesso a esta página",
         "description": "Peça acesso ao administrador da sua empresa ou entre com outra conta."
       }
@@ -1351,7 +1351,7 @@
       "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
       "img_alt": "Página Não Encontrada",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "description": "A página pode ter sido movida ou o link está desatualizado. Pesquise no catálogo ou volte para a página inicial."
       }
     },
@@ -1361,7 +1361,7 @@
       "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
       "img_alt": "Erro Interno do Servidor",
       "home_button": "@:common.buttons.home",
-      "empty_state": {
+      "empty_states": {
         "title": "Não foi possível carregar esta página",
         "description": "Algo deu errado do nosso lado. Tente novamente em instantes."
       }
@@ -1976,7 +1976,7 @@
       },
       "title": "Sua conta está bloqueada",
       "message": "@:common.messages.blocked",
-      "empty_state": {
+      "empty_states": {
         "description": "Entre em contato com o administrador da sua empresa ou com nossa equipe de suporte para restaurar o acesso.",
         "contact_button": "Falar com o suporte"
       }
