@@ -592,15 +592,15 @@ describe("getAriaSort", () => {
 
 // ─── 8. Empty / Error states ────────────────────────────────
 
-// Expose VcEmptyView's text/reason/icon + forward its `#button` slot, with a real <button>
-// for VcButton so retry clicks propagate to VcTable's `@retry` emit.
+// A real <button> for VcButton so retry clicks propagate to VcTable's `@retry` emit.
 const stateStubs = {
   ...sharedStubs,
   VcEmptyView: {
-    props: ["variant", "reason", "icon", "text"],
+    props: ["reason", "entity", "size", "text", "description"],
     template: `
-      <div class="empty-view-stub" :data-variant="variant" :data-reason="reason" :data-icon="icon">
+      <div class="empty-view-stub" :data-reason="reason" :data-entity="entity" :data-size="size">
         <span class="empty-view-stub__text">{{ text }}</span>
+        <span class="empty-view-stub__description">{{ description }}</span>
         <slot name="button" />
       </div>
     `,
@@ -662,7 +662,8 @@ describe("error state (desktop)", () => {
 
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
-    expect(emptyView.attributes("data-variant")).toBe("error");
+    expect(emptyView.attributes("data-reason")).toBe("error");
+    expect(emptyView.attributes("data-size")).toBe("md");
     expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.error");
     expect(wrapper.find(".vc-table__row").exists()).toBe(false);
   });
@@ -671,7 +672,7 @@ describe("error state (desktop)", () => {
     const wrapper = await mountState({ items: [], error: true });
 
     const emptyView = wrapper.find(".empty-view-stub");
-    expect(emptyView.attributes("data-variant")).toBe("error");
+    expect(emptyView.attributes("data-reason")).toBe("error");
     expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.error");
   });
 
@@ -725,7 +726,12 @@ describe("empty state (desktop)", () => {
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
     expect(emptyView.attributes("data-reason")).toBe("no-data");
+    expect(emptyView.attributes("data-entity")).toBe("records");
+    expect(emptyView.attributes("data-size")).toBe("md");
     expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty_states.no_data.title");
+    expect(emptyView.find(".empty-view-stub__description").text()).toBe(
+      "ui_kit.table.empty_states.no_data.description",
+    );
     expect(wrapper.find("td.vc-table__state-cell").exists()).toBe(true);
   });
 
@@ -751,7 +757,7 @@ describe("error / empty states (mobile)", () => {
     const wrapper = await mountState({ items: [], error: true, onRetry });
 
     const emptyView = wrapper.find(".empty-view-stub");
-    expect(emptyView.attributes("data-variant")).toBe("error");
+    expect(emptyView.attributes("data-reason")).toBe("error");
     expect(wrapper.find(".mobile-item").exists()).toBe(false);
 
     const button = wrapper.find(".button-stub");
@@ -765,7 +771,7 @@ describe("error / empty states (mobile)", () => {
     breakpointState.isMobile = true;
     const wrapper = await mountState({ items: [], error: true });
 
-    expect(wrapper.find(".empty-view-stub").attributes("data-variant")).toBe("error");
+    expect(wrapper.find(".empty-view-stub").attributes("data-reason")).toBe("error");
   });
 
   it("renders the #error slot instead of the default mobile error", async () => {
@@ -783,7 +789,12 @@ describe("error / empty states (mobile)", () => {
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
     expect(emptyView.attributes("data-reason")).toBe("no-data");
+    expect(emptyView.attributes("data-entity")).toBe("records");
+    expect(emptyView.attributes("data-size")).toBe("md");
     expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty_states.no_data.title");
+    expect(emptyView.find(".empty-view-stub__description").text()).toBe(
+      "ui_kit.table.empty_states.no_data.description",
+    );
   });
 });
 

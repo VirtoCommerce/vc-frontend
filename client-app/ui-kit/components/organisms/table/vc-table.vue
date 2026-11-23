@@ -839,7 +839,7 @@ const DefaultErrorState = defineComponent({
     return () =>
       h(
         VcEmptyView,
-        { variant: "error", size: "md", text: t("ui_kit.table.error") },
+        { reason: "error", size: "md", text: t("ui_kit.table.error") },
         hasRetryListener.value
           ? {
               button: () =>

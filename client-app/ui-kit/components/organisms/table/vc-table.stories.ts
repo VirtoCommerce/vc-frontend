@@ -1238,7 +1238,7 @@ export const ErrorDefault: StoryType = {
     docs: {
       description: {
         story:
-          "Default error state via `:error` prop. Renders a built-in `VcEmptyView` (error variant) with a themed illustration and the `ui_kit.table.error` message. The secondary retry button appears because a `@retry` listener is bound and emits `retry` on click. Error is checked before empty, so it shows even when `items` is empty.",
+          "Default error state via `:error` prop. Renders a built-in `VcEmptyView` (reason error, size md) with the `ui_kit.table.error` message. The secondary retry button appears because a `@retry` listener is bound and emits `retry` on click. Error is checked before empty, so it shows even when `items` is empty.",
       },
       source: {
         code: `
