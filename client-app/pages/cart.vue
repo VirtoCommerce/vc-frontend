@@ -43,14 +43,14 @@
     </VcTypography>
 
     <template v-if="!cart?.items?.length">
-      <VcWidget class="mb-10 mt-8" size="lg">
-        <div class="text-lg font-bold">
-          {{ $t("pages.cart.empty_cart_description") }}
-        </div>
-
-        <div class="mt-1 text-sm font-normal">{{ $t("pages.cart.empty_cart_search_text") }}</div>
-
-        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 max-sm:justify-center">
+      <VcEmptyView
+        size="lg"
+        reason="no-data"
+        entity="cart"
+        :text="$t('pages.cart.empty_cart_description')"
+        :description="$t('pages.cart.empty_states.empty_cart.description')"
+      >
+        <template #button>
           <VcButton v-if="!!continue_shopping_link" :external-link="continue_shopping_link" prepend-icon="shopping-bag">
             {{ $t("common.buttons.continue_shopping") }}
           </VcButton>
@@ -59,11 +59,11 @@
             {{ $t("common.buttons.continue_shopping") }}
           </VcButton>
 
-          <VcButton :to="{ name: 'BulkOrder' }" prepend-icon="bulk">
+          <VcButton :to="{ name: 'BulkOrder' }" variant="outline" color="secondary" prepend-icon="bulk">
             {{ $t("common.buttons.add_with_bulk_order") }}
           </VcButton>
-        </div>
-      </VcWidget>
+        </template>
+      </VcEmptyView>
 
       <CartForLater
         v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
