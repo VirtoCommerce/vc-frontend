@@ -37,6 +37,12 @@ describe("VcEmptyView", () => {
     }
   });
 
+  it.each(["lg", "xl"] as const)("renders the drawn icon at %s", (size) => {
+    const wrapper = mountEmptyView({ reason: "no-data", entity: "quotes", size });
+
+    expect(wrapper.findComponent(VcEmptyIconStub).exists()).toBe(true);
+  });
+
   it("puts the tone and the size on the root", () => {
     const wrapper = mountEmptyView({ reason: "error", size: "xl" });
 
@@ -55,5 +61,9 @@ describe("VcEmptyView", () => {
     const wrapper = mountEmptyView({ text: "Empty" }, { button: '<button data-test-id="cta-button">Go</button>' });
 
     expect(wrapper.find('[data-test-id="cta-button"]').exists()).toBe(true);
+  });
+
+  it("hides the icon from assistive technology", () => {
+    expect(mountEmptyView({ reason: "no-data" }).find(".vc-empty-view__media").attributes("aria-hidden")).toBe("true");
   });
 });
