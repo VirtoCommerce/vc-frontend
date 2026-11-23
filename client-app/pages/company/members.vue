@@ -203,21 +203,21 @@
     <VcEmptyView
       v-if="!contacts.length && !contactsLoading"
       :text="
-        keyword || filter || roleIds.length || statuses.length
+        hasSearchOrFilters
           ? $t('pages.company.members.empty_states.no_results.title')
           : $t('pages.company.members.empty_states.no_data.title')
       "
       :description="
-        keyword || filter || roleIds.length || statuses.length
+        hasSearchOrFilters
           ? $t('pages.company.members.empty_states.no_results.description')
           : $t('pages.company.members.empty_states.no_data.description')
       "
-      :reason="keyword || filter || roleIds.length || statuses.length ? 'no-results' : 'no-data'"
+      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
       entity="members"
     >
       <template #button>
         <VcButton
-          v-if="keyword || filter || roleIds.length || statuses.length"
+          v-if="hasSearchOrFilters"
           variant="outline"
           color="secondary"
           prepend-icon="reset"
@@ -421,6 +421,9 @@ const filtersDropdownElement = shallowRef<HTMLElement | null>(null);
 const userCanEditOrganization = computed<boolean>(() => checkPermissions(XApiPermissions.CanEditOrganization));
 const userCanLoginOnBehalf = computed<boolean>(() => checkPermissions(PlatformPermissions.CanImpersonate));
 const canManageMembers = computed<boolean>(() => userCanEditOrganization.value || userCanLoginOnBehalf.value);
+const hasSearchOrFilters = computed<boolean>(
+  () => !!keyword.value || !!filter.value || !!roleIds.value.length || !!statuses.value.length,
+);
 
 function canLoginOnBehalfOf(contact: ExtendedContactType): boolean {
   return userCanLoginOnBehalf.value && !!contact.securityAccounts?.length;

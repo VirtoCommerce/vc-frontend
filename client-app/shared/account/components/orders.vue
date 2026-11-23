@@ -70,21 +70,21 @@
     <VcEmptyView
       v-if="!orders.length && !ordersLoading"
       :text="
-        keyword || !isFilterEmpty
+        hasSearchOrFilters
           ? $t('pages.account.orders.empty_states.no_results.title')
           : $t('pages.account.orders.empty_states.no_data.title')
       "
       :description="
-        keyword || !isFilterEmpty
+        hasSearchOrFilters
           ? $t('pages.account.orders.empty_states.no_results.description')
           : $t('pages.account.orders.empty_states.no_data.description')
       "
-      :reason="keyword || !isFilterEmpty ? 'no-results' : 'no-data'"
+      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
       entity="orders"
     >
       <template #button>
         <VcButton
-          v-if="keyword || !isFilterEmpty"
+          v-if="hasSearchOrFilters"
           variant="outline"
           color="secondary"
           prepend-icon="reset"
@@ -124,7 +124,7 @@
 
 <script setup lang="ts">
 import { breakpointsTailwind, useBreakpoints, useLocalStorage } from "@vueuse/core";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { usePageHead } from "@/core/composables/usePageHead";
@@ -170,6 +170,7 @@ const { continue_shopping_link } = getModuleSettings({
 const isMobile = breakpoints.smaller("sm");
 
 const localKeyword = ref("");
+const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
 async function changePage(newPage: number) {
   page.value = newPage;

@@ -73,19 +73,19 @@
     <VcEmptyView
       v-else
       :text="
-        hasActiveFilters || keyword
+        hasSearchOrFilters
           ? $t('pages.catalog.empty_states.no_results.title')
           : $t('pages.catalog.empty_states.no_data.title')
       "
       :description="
-        hasActiveFilters || keyword
+        hasSearchOrFilters
           ? $t('pages.catalog.empty_states.no_results.description')
           : $t('pages.catalog.empty_states.no_data.description')
       "
-      :reason="hasActiveFilters || keyword ? 'no-results' : 'no-data'"
+      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
       entity="catalog"
     >
-      <template v-if="hasActiveFilters || keyword" #button>
+      <template v-if="hasSearchOrFilters" #button>
         <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="$emit('resetFilterKeyword')">
           {{ $t("pages.catalog.no_products_button") }}
         </VcButton>
@@ -156,6 +156,8 @@ const minVisitedPage = computed(() => Math.min(...pageHistory.value));
 const maxVisitedPage = computed(() => Math.max(...pageHistory.value));
 
 const breakpoints = useBreakpoints(BREAKPOINTS);
+
+const hasSearchOrFilters = computed<boolean>(() => props.hasActiveFilters || !!props.keyword);
 
 const skeletonComponent = computed(() => (props.savedViewMode === "list" ? ProductSkeletonList : ProductSkeletonGrid));
 
