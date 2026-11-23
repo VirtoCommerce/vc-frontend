@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Não foi possível carregar esta página",
-        "description": "Algo deu errado do nosso lado. Tente novamente em instantes.",
-        "try_again_button": "Tentar novamente"
+        "description": "Algo deu errado do nosso lado. Tente novamente em instantes."
       }
     },
     "home": {

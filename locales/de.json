@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Diese Seite konnte nicht geladen werden",
-        "description": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal.",
-        "try_again_button": "Erneut versuchen"
+        "description": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal."
       }
     },
     "home": {

@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Couldn’t load this page",
-        "description": "Something went wrong on our side. Try again in a moment.",
-        "try_again_button": "Try again"
+        "description": "Something went wrong on our side. Try again in a moment."
       }
     },
     "home": {

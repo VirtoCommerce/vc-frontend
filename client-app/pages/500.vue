@@ -8,10 +8,6 @@
       :hint="$t('common.labels.error_code', { code: $t('pages.500.error_code') })"
     >
       <template #button>
-        <VcButton variant="outline" color="secondary" prepend-icon="refresh-cw" @click="reload">
-          {{ $t("pages.500.empty_state.try_again_button") }}
-        </VcButton>
-
         <VcButton to="/" variant="outline" color="secondary">
           {{ $t("pages.500.home_button") }}
         </VcButton>
@@ -29,8 +25,4 @@ const { t } = useI18n();
 usePageHead({
   title: `${t("pages.500.error_code")} ${t("pages.500.error_text")}`,
 });
-
-function reload(): void {
-  location.reload();
-}
 </script>

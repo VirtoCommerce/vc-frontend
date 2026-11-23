@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "このページを読み込めませんでした",
-        "description": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。",
-        "try_again_button": "再試行"
+        "description": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。"
       }
     },
     "home": {

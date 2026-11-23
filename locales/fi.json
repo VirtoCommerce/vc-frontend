@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Sivua ei voitu ladata",
-        "description": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen.",
-        "try_again_button": "Yritä uudelleen"
+        "description": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen."
       }
     },
     "home": {

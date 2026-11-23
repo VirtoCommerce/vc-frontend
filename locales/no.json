@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Kunne ikke laste denne siden",
-        "description": "Noe gikk galt hos oss. Prøv igjen om litt.",
-        "try_again_button": "Prøv igjen"
+        "description": "Noe gikk galt hos oss. Prøv igjen om litt."
       }
     },
     "home": {

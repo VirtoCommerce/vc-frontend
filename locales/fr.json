@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Impossible de charger cette page",
-        "description": "Un problème est survenu de notre côté. Réessayez dans un instant.",
-        "try_again_button": "Réessayer"
+        "description": "Un problème est survenu de notre côté. Réessayez dans un instant."
       }
     },
     "home": {

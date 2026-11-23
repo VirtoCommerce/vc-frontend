@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "No se pudo cargar esta página",
-        "description": "Algo salió mal por nuestra parte. Inténtalo de nuevo en un momento.",
-        "try_again_button": "Intentar de nuevo"
+        "description": "Algo salió mal por nuestra parte. Inténtalo de nuevo en un momento."
       }
     },
     "home": {

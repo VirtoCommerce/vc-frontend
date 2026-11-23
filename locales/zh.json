@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "无法加载此页面",
-        "description": "我们这边出了点问题。请稍后重试。",
-        "try_again_button": "重试"
+        "description": "我们这边出了点问题。请稍后重试。"
       }
     },
     "home": {

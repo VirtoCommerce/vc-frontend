@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Nie udało się wczytać tej strony",
-        "description": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę.",
-        "try_again_button": "Spróbuj ponownie"
+        "description": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę."
       }
     },
     "home": {

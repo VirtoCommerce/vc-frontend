@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Kunde inte läsa in sidan",
-        "description": "Något gick fel hos oss. Försök igen om en stund.",
-        "try_again_button": "Försök igen"
+        "description": "Något gick fel hos oss. Försök igen om en stund."
       }
     },
     "home": {

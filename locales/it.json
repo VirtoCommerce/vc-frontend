@@ -1363,8 +1363,7 @@
       "home_button": "@:common.buttons.home",
       "empty_state": {
         "title": "Impossibile caricare questa pagina",
-        "description": "Si è verificato un problema da parte nostra. Riprova tra qualche istante.",
-        "try_again_button": "Riprova"
+        "description": "Si è verificato un problema da parte nostra. Riprova tra qualche istante."
       }
     },
     "home": {
