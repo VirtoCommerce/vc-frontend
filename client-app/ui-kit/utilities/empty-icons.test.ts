@@ -1,0 +1,106 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { loadEmptyIconRaw } from "./empty-icons";
+
+const VALID_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="1" cy="1" r="1"/></svg>';
+
+beforeAll(() => {
+  // The drawings resolve to asset URLs and are fetched at runtime; there is no server under vitest, so serve them
+  // from disk.
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = String(input).replace(/^\/@fs/, "");
+    const filePath = url.startsWith("/") && !url.startsWith("//") ? path.join(process.cwd(), url) : url;
+    try {
+      return new Response(await readFile(filePath, "utf8"), { status: 200 });
+    } catch {
+      return new Response("", { status: 404 });
+    }
+  });
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
+async function withFetch<T>(mock: typeof fetch, run: () => Promise<T>): Promise<T> {
+  const diskFetch = globalThis.fetch;
+  globalThis.fetch = mock;
+
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = diskFetch;
+  }
+}
+
+// A loader stays memoized for the module's lifetime, so each test loads a drawing no other test loads.
+describe("loadEmptyIconRaw", () => {
+  it("returns an empty string without a name or for an unknown name", async () => {
+    expect(await loadEmptyIconRaw()).toBe("");
+    expect(await loadEmptyIconRaw("__does_not_exist__")).toBe("");
+  });
+
+  it("loads a drawing from its file", async () => {
+    const raw = await loadEmptyIconRaw("cart");
+
+    expect(raw).toContain("<svg");
+    expect(raw).toContain("viewBox");
+  });
+
+  it("strips scripts and event handlers from the fetched SVG", async () => {
+    const maliciousSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect onload="alert(2)" width="10" height="10"/></svg>';
+
+    const raw = await withFetch(
+      vi.fn(async () => new Response(maliciousSvg, { status: 200 })),
+      () => loadEmptyIconRaw("compare"),
+    );
+
+    expect(raw).not.toContain("<script");
+    expect(raw).not.toContain("onload");
+    expect(raw).toContain("<rect");
+  });
+
+  it("returns an empty string when the server answers with an error status", async () => {
+    const raw = await withFetch(
+      vi.fn(async () => new Response(VALID_SVG, { status: 500 })),
+      () => loadEmptyIconRaw("coupons"),
+    );
+
+    expect(raw).toBe("");
+  });
+
+  it("fetches a drawing once however often it is loaded", async () => {
+    const fetchSpy = vi.fn(async () => new Response(VALID_SVG, { status: 200 }));
+
+    const [first, second] = await withFetch(fetchSpy, async () => [
+      await loadEmptyIconRaw("customers"),
+      await loadEmptyIconRaw("customers"),
+    ]);
+
+    expect(first).toContain("<circle");
+    expect(second).toContain("<circle");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("fetches again after a failed load", async () => {
+    let shouldFail = true;
+    const fetchSpy = vi.fn(async () => {
+      if (shouldFail) {
+        throw new TypeError("network");
+      }
+      return new Response(VALID_SVG, { status: 200 });
+    });
+
+    const [failed, recovered] = await withFetch(fetchSpy, async () => {
+      const first = await loadEmptyIconRaw("documents");
+      shouldFail = false;
+      return [first, await loadEmptyIconRaw("documents")];
+    });
+
+    expect(failed).toBe("");
+    expect(recovered).toContain("<circle");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+});
