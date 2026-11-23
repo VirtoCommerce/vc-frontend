@@ -12,12 +12,12 @@
       "empty_list_button": "Fortsätt bläddra",
       "empty_states": {
         "no_data": {
-          "title": "No back-in-stock alerts yet",
-          "description": "Use “Notify me” on an out-of-stock product and it will appear here."
+          "title": "Inga lageraviseringar ännu",
+          "description": "Använd ”Lageravisering” på en produkt som är slut i lager så visas den här."
         },
         "no_results": {
-          "title": "No products match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "Inga produkter matchar din sökning",
+          "description": "Kontrollera stavningen eller prova ett annat sökord."
         }
       }
     },

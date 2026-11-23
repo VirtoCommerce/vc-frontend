@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "Ingen innkjøpsforespørsler ennå",
+        "description": "Innkjøpsforespørsler du oppretter fra en fil eller massebestillingsskjemaet, vises her."
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "Fortsett til tilbud",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "Kunne ikke opprette innkjøpsforespørselen",
+        "description": "Den kan allerede være brukt til en bestilling. Prøv igjen fra massebestillingsskjemaet."
       }
     }
   },

@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "暂无报价请求",
+        "description": "在购物车或商品页面请求报价，即可获得专属价格。"
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "没有符合搜索条件的报价请求",
+        "description": "请检查报价编号或尝试其他关键词。"
       }
     }
   },

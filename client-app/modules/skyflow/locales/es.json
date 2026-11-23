@@ -9,8 +9,8 @@
       },
       "empty_states": {
         "no_data": {
-          "title": "No saved cards yet",
-          "description": "Cards you save at checkout will appear here."
+          "title": "Aún no hay tarjetas guardadas",
+          "description": "Las tarjetas que guardes al finalizar la compra aparecerán aquí."
         }
       }
     }

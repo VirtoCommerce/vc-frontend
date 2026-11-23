@@ -63,7 +63,7 @@
       "continue": "Fortsätt",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Artiklarna kan ha passerat returperioden eller inte vara berättigade till retur."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Inga returer ännu",
+        "description": "Returer som du startar från en beställning visas här med sin status."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Inga returer matchar din sökning",
+        "description": "Prova ett annat sökord eller ta bort status- eller datumfiltret."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "returnerade varor",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Returen hittades inte",
+        "description": "Den kan ha avbrutits eller tillhöra ett annat konto."
       }
     }
   },

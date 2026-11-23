@@ -63,7 +63,7 @@
       "continue": "Continuer",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Les articles ont peut-être dépassé le délai de retour ou ne sont pas éligibles au retour."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Aucun retour pour le moment",
+        "description": "Les retours que vous lancez depuis une commande apparaîtront ici avec leur statut."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Aucun retour ne correspond à votre recherche",
+        "description": "Essayez un autre mot-clé ou supprimez le filtre de statut ou de date."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "articles retournés",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Retour introuvable",
+        "description": "Il a peut-être été annulé ou appartient à un autre compte."
       }
     }
   },

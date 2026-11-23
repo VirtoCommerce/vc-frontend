@@ -98,12 +98,12 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
-            "description": "Check your connection and try again."
+            "title": "Kunde inte läsa in uppdrag",
+            "description": "Kontrollera anslutningen och försök igen."
           },
           "no_data": {
-            "title": "No missions yet",
-            "description": "New ways to earn points will appear here. Check back soon."
+            "title": "Inga uppdrag ännu",
+            "description": "Nya sätt att tjäna poäng visas här. Kom tillbaka snart."
           }
         }
       }

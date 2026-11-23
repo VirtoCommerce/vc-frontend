@@ -146,8 +146,8 @@
       "selection_column": "行选择",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "暂无记录",
+          "description": "新记录将显示在这里。"
         }
       }
     },

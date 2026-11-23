@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "Пока нет запросов на покупку",
+        "description": "Здесь появятся запросы на покупку, созданные из файла или через форму мультизаказа."
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "Перейти к котировке",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "Не удалось создать запрос на покупку",
+        "description": "Возможно, он уже использован для заказа. Попробуйте снова через форму мультизаказа."
       }
     }
   },

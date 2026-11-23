@@ -179,7 +179,7 @@
       "vendor_name": "Toimittaja: {name}",
       "not_available": "Ei saatavilla",
       "product_reviews": "Tuotearvostelut",
-      "error_code": "Error code: {code}"
+      "error_code": "Virhekoodi: {code}"
     },
     "prefixes": {
       "please": "Ole hyvä",
@@ -254,8 +254,8 @@
       "page_loading_slow": "Sivun lataaminen kestää tavallista kauemmin. Voit odottaa tai ladata sivun uudelleen.",
       "empty_states": {
         "no_addresses": {
-          "title": "No saved addresses yet",
-          "description": "Addresses you add here or at checkout will appear here."
+          "title": "Ei vielä tallennettuja osoitteita",
+          "description": "Tällä sivulla tai kassalla lisäämäsi osoitteet näkyvät täällä."
         }
       }
     },
@@ -673,14 +673,14 @@
           "statuses_label": "Näytettävät tilat",
           "empty_states": {
             "load_failed": {
-              "description": "Check your connection and try again."
+              "description": "Tarkista yhteys ja yritä uudelleen."
             },
             "no_results": {
-              "description": "Pick another status to see more orders."
+              "description": "Valitse toinen tila nähdäksesi lisää tilauksia."
             },
             "no_data": {
-              "title": "No orders yet",
-              "description": "Orders you place will appear here."
+              "title": "Ei vielä tilauksia",
+              "description": "Tekemäsi tilaukset näkyvät täällä."
             }
           }
         }
@@ -868,8 +868,8 @@
           "no_results": "Tuloksia ei löytynyt",
           "empty_states": {
             "no_results": {
-              "title": "No variations match these filters",
-              "description": "Remove a filter to see all options of this product."
+              "title": "Näitä suodattimia vastaavia vaihtoehtoja ei löytynyt",
+              "description": "Poista suodatin nähdäksesi kaikki tämän tuotteen vaihtoehdot."
             }
           }
         },
@@ -1117,8 +1117,8 @@
         "list_icon": "Listakuvake",
         "empty_states": {
           "no_data": {
-            "title": "This list is empty",
-            "description": "Products you add to this list will appear here."
+            "title": "Tämä lista on tyhjä",
+            "description": "Tähän listaan lisäämäsi tuotteet näkyvät täällä."
           }
         }
       },
@@ -1316,8 +1316,8 @@
       "upcoming": "Tulossa",
       "empty_states": {
         "load_failed": {
-          "title": "Couldn’t load the report",
-          "description": "Check your connection and try again."
+          "title": "Raporttia ei voitu ladata",
+          "description": "Tarkista yhteys ja yritä uudelleen."
         }
       }
     }
@@ -1330,8 +1330,8 @@
       "img_alt": "Virheellinen pyyntö",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You can’t sign in right now",
-        "description": "Your access was turned off. Ask your company admin or contact support to restore it."
+        "title": "Et voi kirjautua sisään juuri nyt",
+        "description": "Käyttöoikeutesi on poistettu käytöstä. Pyydä yrityksesi ylläpitäjää tai tukea palauttamaan se."
       }
     },
     "403": {
@@ -1341,8 +1341,8 @@
       "img_alt": "Pääsy evätty",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You don’t have access to this page",
-        "description": "Ask your company admin to grant access, or sign in with another account."
+        "title": "Sinulla ei ole pääsyä tälle sivulle",
+        "description": "Pyydä yrityksesi ylläpitäjää myöntämään pääsy tai kirjaudu sisään toisella tilillä."
       }
     },
     "404": {
@@ -1352,7 +1352,7 @@
       "img_alt": "Sivua ei löydy",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "description": "The page may have moved or the link is out of date. Search the catalog or go back to the homepage."
+        "description": "Sivu on ehkä siirretty tai linkki on vanhentunut. Hae luettelosta tai palaa kotisivulle."
       }
     },
     "500": {
@@ -1362,9 +1362,9 @@
       "img_alt": "Sisäinen palvelinvirhe",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "Couldn’t load this page",
-        "description": "Something went wrong on our side. Try again in a moment.",
-        "try_again_button": "Try again"
+        "title": "Sivua ei voitu ladata",
+        "description": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen.",
+        "try_again_button": "Yritä uudelleen"
       }
     },
     "home": {
@@ -1521,12 +1521,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No orders yet",
-            "description": "Orders you place, or that your sales rep places for you, will appear here."
+            "title": "Ei vielä tilauksia",
+            "description": "Tekemäsi tilaukset ja myyntiedustajasi puolestasi tekemät tilaukset näkyvät täällä."
           },
           "no_results": {
-            "title": "No orders match your search",
-            "description": "Check the order number or search by product name or PO number."
+            "title": "Hakuasi vastaavia tilauksia ei löytynyt",
+            "description": "Tarkista tilausnumero tai hae tuotteen nimellä tai ostotilauksen numerolla."
           }
         }
       },
@@ -1605,8 +1605,8 @@
         "lists_icon": "Listakuvake",
         "empty_states": {
           "no_data": {
-            "title": "No lists yet",
-            "description": "Create a list to save products you buy often and reorder them in one click."
+            "title": "Ei vielä listoja",
+            "description": "Luo lista, niin voit tallentaa usein ostamasi tuotteet ja tilata ne uudelleen yhdellä napsautuksella."
           }
         }
       },
@@ -1639,8 +1639,8 @@
         "no_lists": "Sinulla ei ole kuponkeja tai tarjouksia",
         "empty_states": {
           "no_data": {
-            "title": "No coupons or promotions yet",
-            "description": "Coupons and promotions available to your account will appear here."
+            "title": "Ei vielä kuponkeja tai tarjouksia",
+            "description": "Tilillesi saatavilla olevat kupongit ja tarjoukset näkyvät täällä."
           }
         }
       },
@@ -1692,8 +1692,8 @@
         },
         "empty_states": {
           "no_addresses": {
-            "title": "No company addresses yet",
-            "description": "Add shipping and billing addresses your members can use at checkout."
+            "title": "Ei vielä yrityksen osoitteita",
+            "description": "Lisää toimitus- ja laskutusosoitteita, joita jäsenesi voivat käyttää kassalla."
           }
         }
       },
@@ -1744,12 +1744,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No members yet",
-            "description": "Invite colleagues to order, approve and manage your company account."
+            "title": "Ei vielä jäseniä",
+            "description": "Kutsu kollegoita tilaamaan, hyväksymään ja hallinnoimaan yrityksesi tiliä."
           },
           "no_results": {
-            "title": "No members match your search",
-            "description": "Check the name or email, or remove a role or status filter."
+            "title": "Hakuasi vastaavia jäseniä ei löytynyt",
+            "description": "Tarkista nimi tai sähköposti tai poista rooli- tai tilasuodatin."
           }
         }
       }
@@ -1768,11 +1768,11 @@
       "move_to_cart": "Siirrä ostoskoriin",
       "empty_states": {
         "saved_for_later": {
-          "title": "Nothing saved for later",
-          "description": "Use “Save for later” in the cart to keep products here without buying them now."
+          "title": "Mitään ei ole tallennettu myöhempää varten",
+          "description": "Valitse ostoskorissa “Tallenna myöhempää käyttöä varten”, niin tuotteet säilyvät täällä ostamatta niitä nyt."
         },
         "empty_cart": {
-          "description": "Browse the catalog or reorder from a saved list — items you add will show up here."
+          "description": "Selaa luetteloa tai tilaa uudelleen tallennetulta listalta – lisäämäsi tuotteet näkyvät täällä."
         }
       }
     },
@@ -1834,12 +1834,12 @@
       "available_variations": "Ei saatavilla olevia versioita | 1 saatavilla oleva versio | {count} saatavilla olevaa versiota",
       "empty_states": {
         "no_data": {
-          "title": "No products in this category yet",
-          "description": "New items are added regularly. Try a related category or search the whole catalog."
+          "title": "Tässä kategoriassa ei ole vielä tuotteita",
+          "description": "Uusia tuotteita lisätään säännöllisesti. Kokeile samankaltaista kategoriaa tai hae koko luettelosta."
         },
         "no_results": {
-          "title": "No products match your search or filters",
-          "description": "Check the spelling, try fewer filters, or turn off “Show in stock”."
+          "title": "Hakuasi tai suodattimiasi vastaavia tuotteita ei löytynyt",
+          "description": "Tarkista kirjoitusasu, käytä vähemmän suodattimia tai poista “Näytä varastossa olevat” käytöstä."
         }
       }
     },
@@ -1978,8 +1978,8 @@
       "title": "Tilisi on estetty",
       "message": "@:common.messages.blocked",
       "empty_state": {
-        "description": "Contact your company admin or our support team to restore access.",
-        "contact_button": "Contact support"
+        "description": "Ota yhteyttä yrityksesi ylläpitäjään tai tukitiimiimme pääsyn palauttamiseksi.",
+        "contact_button": "Ota yhteyttä tukeen"
       }
     },
     "brands": {
@@ -1990,12 +1990,12 @@
       "no_results": "Tuloksia ei löytynyt",
       "empty_states": {
         "no_results": {
-          "title": "No brands match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "Hakuasi vastaavia merkkejä ei löytynyt",
+          "description": "Tarkista kirjoitusasu tai kokeile toista hakusanaa."
         },
         "not_found": {
-          "title": "Brand not found",
-          "description": "The brand may have been removed or the link is out of date."
+          "title": "Merkkiä ei löytynyt",
+          "description": "Merkki on ehkä poistettu tai linkki on vanhentunut."
         }
       }
     },

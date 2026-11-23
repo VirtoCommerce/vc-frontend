@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "Inga offertförfrågningar ännu",
+        "description": "Begär en offert från kundvagnen eller en produktsida för att få anpassade priser."
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "Inga offertförfrågningar matchar din sökning",
+        "description": "Kontrollera offertnumret eller prova ett annat sökord."
       }
     }
   },

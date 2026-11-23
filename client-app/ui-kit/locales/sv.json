@@ -146,8 +146,8 @@
       "selection_column": "Radval",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Inga poster ännu",
+          "description": "Nya poster visas här."
         }
       }
     },

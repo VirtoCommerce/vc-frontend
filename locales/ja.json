@@ -179,7 +179,7 @@
       "vendor_name": "ベンダー: {name}",
       "not_available": "N/A",
       "product_reviews": "商品レビュー",
-      "error_code": "Error code: {code}"
+      "error_code": "エラーコード: {code}"
     },
     "prefixes": {
       "please": "お願いします",
@@ -254,8 +254,8 @@
       "page_loading_slow": "このページの読み込みにいつもより時間がかかっています。このままお待ちいただくか、ページを再読み込みしてください。",
       "empty_states": {
         "no_addresses": {
-          "title": "No saved addresses yet",
-          "description": "Addresses you add here or at checkout will appear here."
+          "title": "保存された住所はまだありません",
+          "description": "このページまたはご注文手続きの際に追加した住所がここに表示されます。"
         }
       }
     },
@@ -673,14 +673,14 @@
           "statuses_label": "表示するステータス",
           "empty_states": {
             "load_failed": {
-              "description": "Check your connection and try again."
+              "description": "接続を確認して、もう一度お試しください。"
             },
             "no_results": {
-              "description": "Pick another status to see more orders."
+              "description": "別のステータスを選択すると、ほかの注文が表示されます。"
             },
             "no_data": {
-              "title": "No orders yet",
-              "description": "Orders you place will appear here."
+              "title": "注文はまだありません",
+              "description": "ご注文いただくと、ここに表示されます。"
             }
           }
         }
@@ -868,8 +868,8 @@
           "no_results": "該当する商品がありません",
           "empty_states": {
             "no_results": {
-              "title": "No variations match these filters",
-              "description": "Remove a filter to see all options of this product."
+              "title": "これらのフィルターに一致するバリエーションはありません",
+              "description": "フィルターを解除すると、この商品のすべてのオプションが表示されます。"
             }
           }
         },
@@ -1117,8 +1117,8 @@
         "list_icon": "List icon",
         "empty_states": {
           "no_data": {
-            "title": "This list is empty",
-            "description": "Products you add to this list will appear here."
+            "title": "このリストは空です",
+            "description": "このリストに追加した商品がここに表示されます。"
           }
         }
       },
@@ -1316,8 +1316,8 @@
       "upcoming": "今後",
       "empty_states": {
         "load_failed": {
-          "title": "Couldn’t load the report",
-          "description": "Check your connection and try again."
+          "title": "レポートを読み込めませんでした",
+          "description": "接続を確認して、もう一度お試しください。"
         }
       }
     }
@@ -1330,8 +1330,8 @@
       "img_alt": "不正なリクエスト",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You can’t sign in right now",
-        "description": "Your access was turned off. Ask your company admin or contact support to restore it."
+        "title": "現在サインインできません",
+        "description": "アクセスが無効になっています。復元するには、会社の管理者またはサポートにお問い合わせください。"
       }
     },
     "403": {
@@ -1341,8 +1341,8 @@
       "img_alt": "アクセス拒否",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You don’t have access to this page",
-        "description": "Ask your company admin to grant access, or sign in with another account."
+        "title": "このページへのアクセス権がありません",
+        "description": "会社の管理者にアクセス権の付与を依頼するか、別のアカウントでサインインしてください。"
       }
     },
     "404": {
@@ -1352,7 +1352,7 @@
       "img_alt": "ページが見つかりません",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "description": "The page may have moved or the link is out of date. Search the catalog or go back to the homepage."
+        "description": "ページが移動したか、リンクが古くなっている可能性があります。カタログを検索するか、ホームページに戻ってください。"
       }
     },
     "500": {
@@ -1362,9 +1362,9 @@
       "img_alt": "内部サーバーエラー",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "Couldn’t load this page",
-        "description": "Something went wrong on our side. Try again in a moment.",
-        "try_again_button": "Try again"
+        "title": "このページを読み込めませんでした",
+        "description": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。",
+        "try_again_button": "再試行"
       }
     },
     "home": {
@@ -1521,12 +1521,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No orders yet",
-            "description": "Orders you place, or that your sales rep places for you, will appear here."
+            "title": "注文はまだありません",
+            "description": "お客様ご自身または営業担当者が代理で行った注文がここに表示されます。"
           },
           "no_results": {
-            "title": "No orders match your search",
-            "description": "Check the order number or search by product name or PO number."
+            "title": "検索条件に一致する注文はありません",
+            "description": "注文番号を確認するか、商品名または発注番号で検索してください。"
           }
         }
       },
@@ -1605,8 +1605,8 @@
         "lists_icon": "リストアイコン",
         "empty_states": {
           "no_data": {
-            "title": "No lists yet",
-            "description": "Create a list to save products you buy often and reorder them in one click."
+            "title": "リストはまだありません",
+            "description": "リストを作成すると、よく購入する商品を保存してワンクリックで再注文できます。"
           }
         }
       },
@@ -1639,8 +1639,8 @@
         "no_lists": "クーポンやプロモーションはありません",
         "empty_states": {
           "no_data": {
-            "title": "No coupons or promotions yet",
-            "description": "Coupons and promotions available to your account will appear here."
+            "title": "クーポンやプロモーションはまだありません",
+            "description": "アカウントで利用できるクーポンとプロモーションがここに表示されます。"
           }
         }
       },
@@ -1692,8 +1692,8 @@
         },
         "empty_states": {
           "no_addresses": {
-            "title": "No company addresses yet",
-            "description": "Add shipping and billing addresses your members can use at checkout."
+            "title": "会社の住所はまだありません",
+            "description": "メンバーがご注文手続きの際に使用できる配送先住所と請求先住所を追加してください。"
           }
         }
       },
@@ -1744,12 +1744,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No members yet",
-            "description": "Invite colleagues to order, approve and manage your company account."
+            "title": "メンバーはまだいません",
+            "description": "同僚を招待して、注文、承認、会社アカウントの管理を任せましょう。"
           },
           "no_results": {
-            "title": "No members match your search",
-            "description": "Check the name or email, or remove a role or status filter."
+            "title": "検索条件に一致するメンバーはいません",
+            "description": "名前またはメールアドレスを確認するか、役割またはステータスのフィルターを解除してください。"
           }
         }
       }
@@ -1768,11 +1768,11 @@
       "move_to_cart": "カートに入れる",
       "empty_states": {
         "saved_for_later": {
-          "title": "Nothing saved for later",
-          "description": "Use “Save for later” in the cart to keep products here without buying them now."
+          "title": "「後で保存」の商品はありません",
+          "description": "カートの「後で保存」を使うと、今は購入せずに商品をここに保管できます。"
         },
         "empty_cart": {
-          "description": "Browse the catalog or reorder from a saved list — items you add will show up here."
+          "description": "カタログを閲覧するか、保存したリストから再注文してください。追加した商品はここに表示されます。"
         }
       }
     },
@@ -1834,12 +1834,12 @@
       "available_variations": "利用可能なバリエーションはありません | 1つの利用可能なバリエーション | {count}個の利用可能なバリエーション",
       "empty_states": {
         "no_data": {
-          "title": "No products in this category yet",
-          "description": "New items are added regularly. Try a related category or search the whole catalog."
+          "title": "このカテゴリーにはまだ商品がありません",
+          "description": "新しい商品は定期的に追加されます。関連するカテゴリーを見るか、カタログ全体を検索してください。"
         },
         "no_results": {
-          "title": "No products match your search or filters",
-          "description": "Check the spelling, try fewer filters, or turn off “Show in stock”."
+          "title": "検索条件またはフィルターに一致する商品はありません",
+          "description": "スペルを確認するか、フィルターを減らすか、「在庫ありのみ表示」をオフにしてください。"
         }
       }
     },
@@ -1978,8 +1978,8 @@
       "title": "アカウントがブロックされています",
       "message": "@:common.messages.blocked",
       "empty_state": {
-        "description": "Contact your company admin or our support team to restore access.",
-        "contact_button": "Contact support"
+        "description": "アクセスを復元するには、会社の管理者または当社のサポートチームにお問い合わせください。",
+        "contact_button": "サポートに問い合わせる"
       }
     },
     "brands": {
@@ -1990,12 +1990,12 @@
       "no_results": "該当する情報は見つかりませんでした",
       "empty_states": {
         "no_results": {
-          "title": "No brands match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "検索条件に一致するブランドはありません",
+          "description": "スペルを確認するか、別のキーワードをお試しください。"
         },
         "not_found": {
-          "title": "Brand not found",
-          "description": "The brand may have been removed or the link is out of date."
+          "title": "ブランドが見つかりません",
+          "description": "ブランドが削除されたか、リンクが古くなっている可能性があります。"
         }
       }
     },

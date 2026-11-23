@@ -12,12 +12,12 @@
       "empty_list_button": "Continuer à naviguer",
       "empty_states": {
         "no_data": {
-          "title": "No back-in-stock alerts yet",
-          "description": "Use “Notify me” on an out-of-stock product and it will appear here."
+          "title": "Aucune alerte de retour en stock pour le moment",
+          "description": "Utilisez « Alerte stock » sur un produit en rupture de stock pour le voir apparaître ici."
         },
         "no_results": {
-          "title": "No products match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "Aucun produit ne correspond à votre recherche",
+          "description": "Vérifiez l’orthographe ou essayez un autre mot-clé."
         }
       }
     },

@@ -9,8 +9,8 @@
       },
       "empty_states": {
         "no_data": {
-          "title": "No saved cards yet",
-          "description": "Cards you save at checkout will appear here."
+          "title": "暂无已保存的卡",
+          "description": "您在结账时保存的卡将显示在这里。"
         }
       }
     }

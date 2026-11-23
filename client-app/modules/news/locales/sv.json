@@ -7,8 +7,8 @@
       "written-by": "Skrivet av",
       "empty_states": {
         "no_data": {
-          "title": "No news yet",
-          "description": "New articles will appear here."
+          "title": "Inga nyheter ännu",
+          "description": "Nya artiklar visas här."
         }
       }
     },

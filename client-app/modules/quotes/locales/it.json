@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "Nessuna richiesta di preventivo per ora",
+        "description": "Richiedi un preventivo dal carrello o da una pagina prodotto per ottenere prezzi personalizzati."
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "Nessuna richiesta di preventivo corrisponde alla ricerca",
+        "description": "Controlla il numero di preventivo o prova un’altra parola chiave."
       }
     }
   },

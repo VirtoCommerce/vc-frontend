@@ -18,8 +18,8 @@
     "mark_as_unread": "标记为未读",
     "empty_states": {
       "caught_up": {
-        "title": "You’re all caught up",
-        "description": "New order, quote and account updates will appear here."
+        "title": "您已查看所有通知",
+        "description": "有关订单、报价和账户的新动态将显示在这里。"
       }
     }
   }

@@ -63,7 +63,7 @@
       "continue": "Fortsett",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Varene kan være utenfor returfristen eller ikke kvalifisere for retur."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Ingen returer ennå",
+        "description": "Returer du starter fra en bestilling, vises her med status."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Ingen returer samsvarer med søket",
+        "description": "Prøv et annet søkeord eller fjern status- eller datofilteret."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "returnerte varer",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Retur ikke funnet",
+        "description": "Den kan være kansellert eller tilhøre en annen konto."
       }
     }
   },

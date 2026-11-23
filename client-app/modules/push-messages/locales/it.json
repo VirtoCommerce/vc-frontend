@@ -18,8 +18,8 @@
     "mark_as_unread": "Segna come non letto",
     "empty_states": {
       "caught_up": {
-        "title": "You’re all caught up",
-        "description": "New order, quote and account updates will appear here."
+        "title": "Sei in pari",
+        "description": "Qui compariranno gli aggiornamenti su ordini, preventivi e account."
       }
     }
   }

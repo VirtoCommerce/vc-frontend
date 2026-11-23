@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "Пока нет запросов квот",
+        "description": "Запросите квоту из корзины или со страницы товара, чтобы получить индивидуальную цену."
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "Нет запросов квот, соответствующих поиску",
+        "description": "Проверьте номер квоты или попробуйте другой запрос."
       }
     }
   },

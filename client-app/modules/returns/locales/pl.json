@@ -63,7 +63,7 @@
       "continue": "Kontynuuj",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Produkty mogą być poza okresem zwrotu lub nie kwalifikować się do zwrotu."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Nie ma jeszcze zwrotów",
+        "description": "Tutaj pojawią się zwroty zgłoszone z zamówień wraz z ich statusem."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Żadne zwroty nie pasują do wyszukiwania",
+        "description": "Spróbuj innego słowa kluczowego lub usuń filtr statusu albo daty."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "zwracane produkty",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Nie znaleziono zwrotu",
+        "description": "Mógł zostać anulowany lub należeć do innego konta."
       }
     }
   },

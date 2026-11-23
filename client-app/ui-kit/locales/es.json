@@ -146,8 +146,8 @@
       "selection_column": "Selección de fila",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Aún no hay registros",
+          "description": "Aquí aparecerán los nuevos registros."
         }
       }
     },

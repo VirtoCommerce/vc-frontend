@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "見積もりリクエストはまだありません",
+        "description": "カートまたは商品ページから見積もりをリクエストすると、お客様専用の価格をご案内します。"
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "検索条件に一致する見積もりリクエストはありません",
+        "description": "見積もり番号を確認するか、別のキーワードをお試しください。"
       }
     }
   },

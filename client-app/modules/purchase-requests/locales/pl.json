@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "Nie ma jeszcze żądań zakupu",
+        "description": "Tutaj pojawią się żądania zakupu utworzone z pliku lub w panelu dużych zamówień."
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "Przejdź do wyceny",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "Nie udało się utworzyć żądania zakupu",
+        "description": "Mogło już zostać użyte do zamówienia. Spróbuj ponownie w panelu dużych zamówień."
       }
     }
   },

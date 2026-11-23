@@ -179,7 +179,7 @@
       "vendor_name": "供应商: {name}",
       "not_available": "不可用",
       "product_reviews": "商品评论",
-      "error_code": "Error code: {code}"
+      "error_code": "错误代码：{code}"
     },
     "prefixes": {
       "please": "请",
@@ -254,8 +254,8 @@
       "page_loading_slow": "此页面的加载时间比平常更长。您可以继续等待或重新加载页面。",
       "empty_states": {
         "no_addresses": {
-          "title": "No saved addresses yet",
-          "description": "Addresses you add here or at checkout will appear here."
+          "title": "暂无已保存的地址",
+          "description": "您在此处或结账时添加的地址将显示在这里。"
         }
       }
     },
@@ -673,14 +673,14 @@
           "statuses_label": "要显示的状态",
           "empty_states": {
             "load_failed": {
-              "description": "Check your connection and try again."
+              "description": "请检查网络连接后重试。"
             },
             "no_results": {
-              "description": "Pick another status to see more orders."
+              "description": "选择其他状态以查看更多订单。"
             },
             "no_data": {
-              "title": "No orders yet",
-              "description": "Orders you place will appear here."
+              "title": "暂无订单",
+              "description": "您下的订单将显示在这里。"
             }
           }
         }
@@ -868,8 +868,8 @@
           "no_results": "未找到结果",
           "empty_states": {
             "no_results": {
-              "title": "No variations match these filters",
-              "description": "Remove a filter to see all options of this product."
+              "title": "没有符合这些过滤条件的变体",
+              "description": "移除过滤条件即可查看此产品的所有选项。"
             }
           }
         },
@@ -1117,8 +1117,8 @@
         "list_icon": "清单图标",
         "empty_states": {
           "no_data": {
-            "title": "This list is empty",
-            "description": "Products you add to this list will appear here."
+            "title": "此清单为空",
+            "description": "您添加到此清单的商品将显示在这里。"
           }
         }
       },
@@ -1316,8 +1316,8 @@
       "upcoming": "未开始",
       "empty_states": {
         "load_failed": {
-          "title": "Couldn’t load the report",
-          "description": "Check your connection and try again."
+          "title": "无法加载报表",
+          "description": "请检查网络连接后重试。"
         }
       }
     }
@@ -1330,8 +1330,8 @@
       "img_alt": "错误的请求",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You can’t sign in right now",
-        "description": "Your access was turned off. Ask your company admin or contact support to restore it."
+        "title": "您暂时无法登录",
+        "description": "您的访问权限已被关闭。请联系公司管理员或客服以恢复访问权限。"
       }
     },
     "403": {
@@ -1341,8 +1341,8 @@
       "img_alt": "拒绝访问",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You don’t have access to this page",
-        "description": "Ask your company admin to grant access, or sign in with another account."
+        "title": "您无权访问此页面",
+        "description": "请让公司管理员为您授予访问权限，或使用其他账户登录。"
       }
     },
     "404": {
@@ -1352,7 +1352,7 @@
       "img_alt": "页面未找到",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "description": "The page may have moved or the link is out of date. Search the catalog or go back to the homepage."
+        "description": "该页面可能已被移动或链接已过期。请搜索目录或返回首页。"
       }
     },
     "500": {
@@ -1362,9 +1362,9 @@
       "img_alt": "内部服务器错误",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "Couldn’t load this page",
-        "description": "Something went wrong on our side. Try again in a moment.",
-        "try_again_button": "Try again"
+        "title": "无法加载此页面",
+        "description": "我们这边出了点问题。请稍后重试。",
+        "try_again_button": "重试"
       }
     },
     "home": {
@@ -1521,12 +1521,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No orders yet",
-            "description": "Orders you place, or that your sales rep places for you, will appear here."
+            "title": "暂无订单",
+            "description": "您下的订单或销售代表代您下的订单将显示在这里。"
           },
           "no_results": {
-            "title": "No orders match your search",
-            "description": "Check the order number or search by product name or PO number."
+            "title": "没有符合搜索条件的订单",
+            "description": "请检查订单编号，或按产品名称或采购订单号搜索。"
           }
         }
       },
@@ -1605,8 +1605,8 @@
         "lists_icon": "清单图标",
         "empty_states": {
           "no_data": {
-            "title": "No lists yet",
-            "description": "Create a list to save products you buy often and reorder them in one click."
+            "title": "暂无清单",
+            "description": "创建清单，保存常购商品，一键重新下单。"
           }
         }
       },
@@ -1639,8 +1639,8 @@
         "no_lists": "您目前没有任何优惠券或促销活动",
         "empty_states": {
           "no_data": {
-            "title": "No coupons or promotions yet",
-            "description": "Coupons and promotions available to your account will appear here."
+            "title": "暂无优惠券或促销",
+            "description": "您的账户可用的优惠券和促销将显示在这里。"
           }
         }
       },
@@ -1692,8 +1692,8 @@
         },
         "empty_states": {
           "no_addresses": {
-            "title": "No company addresses yet",
-            "description": "Add shipping and billing addresses your members can use at checkout."
+            "title": "暂无公司地址",
+            "description": "添加成员可在结账时使用的运输地址和账单地址。"
           }
         }
       },
@@ -1744,12 +1744,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No members yet",
-            "description": "Invite colleagues to order, approve and manage your company account."
+            "title": "暂无成员",
+            "description": "邀请同事下单、审批并管理您的公司账户。"
           },
           "no_results": {
-            "title": "No members match your search",
-            "description": "Check the name or email, or remove a role or status filter."
+            "title": "没有符合搜索条件的成员",
+            "description": "请检查姓名或电子邮件，或移除角色或状态过滤条件。"
           }
         }
       }
@@ -1768,11 +1768,11 @@
       "move_to_cart": "加入购物车",
       "empty_states": {
         "saved_for_later": {
-          "title": "Nothing saved for later",
-          "description": "Use “Save for later” in the cart to keep products here without buying them now."
+          "title": "暂无稍后购买的商品",
+          "description": "在购物车中使用“稍后保存”，即可将商品保留在这里，暂不购买。"
         },
         "empty_cart": {
-          "description": "Browse the catalog or reorder from a saved list — items you add will show up here."
+          "description": "浏览目录或从已保存的清单重新下单——您添加的商品将显示在这里。"
         }
       }
     },
@@ -1834,12 +1834,12 @@
       "available_variations": "没有可用的款式 | 1 个可用的款式 | {count} 个可用的款式",
       "empty_states": {
         "no_data": {
-          "title": "No products in this category yet",
-          "description": "New items are added regularly. Try a related category or search the whole catalog."
+          "title": "此类别中暂无产品",
+          "description": "我们会定期添加新商品。请尝试相关类别或搜索整个目录。"
         },
         "no_results": {
-          "title": "No products match your search or filters",
-          "description": "Check the spelling, try fewer filters, or turn off “Show in stock”."
+          "title": "没有符合搜索条件或过滤条件的产品",
+          "description": "请检查拼写、减少过滤条件或关闭“显示有库存的产品”。"
         }
       }
     },
@@ -1978,8 +1978,8 @@
       "title": "您的账户已被封锁",
       "message": "@:common.messages.blocked",
       "empty_state": {
-        "description": "Contact your company admin or our support team to restore access.",
-        "contact_button": "Contact support"
+        "description": "请联系公司管理员或我们的支持团队以恢复访问权限。",
+        "contact_button": "联系客服"
       }
     },
     "brands": {
@@ -1990,12 +1990,12 @@
       "no_results": "未找到结果",
       "empty_states": {
         "no_results": {
-          "title": "No brands match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "没有符合搜索条件的品牌",
+          "description": "请检查拼写或尝试其他关键词。"
         },
         "not_found": {
-          "title": "Brand not found",
-          "description": "The brand may have been removed or the link is out of date."
+          "title": "未找到品牌",
+          "description": "该品牌可能已被移除或链接已过期。"
         }
       }
     },

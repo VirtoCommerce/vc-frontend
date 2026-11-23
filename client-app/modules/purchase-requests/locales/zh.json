@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "暂无采购请求",
+        "description": "您通过文件或批量订单表创建的采购请求将显示在这里。"
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "前往报价",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "无法创建采购请求",
+        "description": "该采购请求可能已用于订单。请从批量订单表重试。"
       }
     }
   },

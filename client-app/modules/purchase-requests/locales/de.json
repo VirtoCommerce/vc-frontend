@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "Noch keine Kaufanfragen",
+        "description": "Kaufanfragen, die Sie aus einer Datei oder über das Großbestellformular erstellen, erscheinen hier."
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "Zum Angebot gehen",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "Die Kaufanfrage konnte nicht erstellt werden",
+        "description": "Sie wurde möglicherweise bereits für eine Bestellung verwendet. Versuchen Sie es erneut über das Großbestellformular."
       }
     }
   },

@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "Nie ma jeszcze żądań ofert",
+        "description": "Poproś o ofertę z koszyka lub strony produktu, aby otrzymać indywidualne ceny."
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "Żadne żądania ofert nie pasują do wyszukiwania",
+        "description": "Sprawdź numer oferty lub spróbuj innego słowa kluczowego."
       }
     }
   },

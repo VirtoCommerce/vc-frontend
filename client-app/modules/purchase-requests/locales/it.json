@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "Nessuna richiesta di acquisto per ora",
+        "description": "Qui compariranno le richieste di acquisto che crei da un file o dal modulo di ordine all’ingrosso."
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "Procedi al preventivo",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "Impossibile creare la richiesta di acquisto",
+        "description": "Potrebbe essere già stata usata per un ordine. Riprova dal modulo di ordine all’ingrosso."
       }
     }
   },

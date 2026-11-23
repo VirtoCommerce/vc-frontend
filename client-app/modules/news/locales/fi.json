@@ -7,8 +7,8 @@
       "written-by": "Kirjoittanut",
       "empty_states": {
         "no_data": {
-          "title": "No news yet",
-          "description": "New articles will appear here."
+          "title": "Ei vielä uutisia",
+          "description": "Uudet artikkelit näkyvät täällä."
         }
       }
     },

@@ -146,8 +146,8 @@
       "selection_column": "Zeilenauswahl",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Noch keine Einträge",
+          "description": "Neue Einträge erscheinen hier."
         }
       }
     },

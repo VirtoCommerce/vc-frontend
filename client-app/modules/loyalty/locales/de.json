@@ -98,12 +98,12 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
-            "description": "Check your connection and try again."
+            "title": "Aufgaben konnten nicht geladen werden",
+            "description": "Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
           },
           "no_data": {
-            "title": "No missions yet",
-            "description": "New ways to earn points will appear here. Check back soon."
+            "title": "Noch keine Aufgaben",
+            "description": "Neue Möglichkeiten, Punkte zu sammeln, erscheinen hier. Schauen Sie bald wieder vorbei."
           }
         }
       }

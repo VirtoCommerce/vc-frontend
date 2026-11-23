@@ -7,8 +7,8 @@
       "written-by": "撰写人",
       "empty_states": {
         "no_data": {
-          "title": "No news yet",
-          "description": "New articles will appear here."
+          "title": "暂无新闻",
+          "description": "新文章将显示在这里。"
         }
       }
     },

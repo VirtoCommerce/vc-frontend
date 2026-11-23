@@ -63,7 +63,7 @@
       "continue": "Continua",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Gli articoli potrebbero aver superato il periodo di reso o non essere idonei al reso."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Nessun reso per ora",
+        "description": "Qui compariranno i resi avviati da un ordine, con il relativo stato."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Nessun reso corrisponde alla ricerca",
+        "description": "Prova un’altra parola chiave o rimuovi il filtro per stato o data."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "articoli resi",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Reso non trovato",
+        "description": "Potrebbe essere stato annullato o appartenere a un altro account."
       }
     }
   },

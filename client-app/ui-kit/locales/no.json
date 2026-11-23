@@ -146,8 +146,8 @@
       "selection_column": "Radvalg",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Ingen oppføringer ennå",
+          "description": "Nye oppføringer vises her."
         }
       }
     },

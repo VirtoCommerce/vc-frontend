@@ -98,12 +98,12 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
-            "description": "Check your connection and try again."
+            "title": "ミッションを読み込めませんでした",
+            "description": "接続を確認して、もう一度お試しください。"
           },
           "no_data": {
-            "title": "No missions yet",
-            "description": "New ways to earn points will appear here. Check back soon."
+            "title": "ミッションはまだありません",
+            "description": "ポイントを獲得する新しい方法がここに表示されます。後ほどもう一度ご確認ください。"
           }
         }
       }

@@ -98,12 +98,12 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
-            "description": "Check your connection and try again."
+            "title": "无法加载任务",
+            "description": "请检查网络连接后重试。"
           },
           "no_data": {
-            "title": "No missions yet",
-            "description": "New ways to earn points will appear here. Check back soon."
+            "title": "暂无任务",
+            "description": "新的积分赚取方式将显示在这里。请稍后再来查看。"
           }
         }
       }

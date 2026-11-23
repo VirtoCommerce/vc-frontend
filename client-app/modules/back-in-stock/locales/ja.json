@@ -12,12 +12,12 @@
       "empty_list_button": "閲覧を続ける",
       "empty_states": {
         "no_data": {
-          "title": "No back-in-stock alerts yet",
-          "description": "Use “Notify me” on an out-of-stock product and it will appear here."
+          "title": "再入荷通知はまだありません",
+          "description": "在庫切れの商品で「在庫通知」を使うと、ここに表示されます。"
         },
         "no_results": {
-          "title": "No products match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "検索条件に一致する商品はありません",
+          "description": "スペルを確認するか、別のキーワードをお試しください。"
         }
       }
     },

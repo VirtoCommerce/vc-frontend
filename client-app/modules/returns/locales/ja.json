@@ -63,7 +63,7 @@
       "continue": "次へ",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "返品期間を過ぎているか、返品の対象外である可能性があります。"
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "返品はまだありません",
+        "description": "注文から開始した返品が、ステータスとともにここに表示されます。"
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "検索条件に一致する返品はありません",
+        "description": "別のキーワードをお試しいただくか、ステータスまたは日付のフィルターを解除してください。"
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "返品する商品",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "返品が見つかりません",
+        "description": "キャンセルされたか、別のアカウントに属している可能性があります。"
       }
     }
   },

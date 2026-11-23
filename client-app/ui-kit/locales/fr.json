@@ -146,8 +146,8 @@
       "selection_column": "Sélection de ligne",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Aucun enregistrement pour le moment",
+          "description": "Les nouveaux enregistrements apparaîtront ici."
         }
       }
     },

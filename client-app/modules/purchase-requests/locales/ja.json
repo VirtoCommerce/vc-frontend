@@ -16,8 +16,8 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No purchase requests yet",
-        "description": "Purchase requests you create from a file or the bulk order form will appear here."
+        "title": "購入リクエストはまだありません",
+        "description": "ファイルまたは一括注文フォームから作成した購入リクエストがここに表示されます。"
       }
     }
   },
@@ -46,8 +46,8 @@
     "go_to_quote": "見積もりに進む",
     "empty_states": {
       "failed": {
-        "title": "Couldn’t create the purchase request",
-        "description": "It may have been used for an order already. Try again from the bulk order form."
+        "title": "購入リクエストを作成できませんでした",
+        "description": "すでに注文に使用されている可能性があります。一括注文フォームからもう一度お試しください。"
       }
     }
   },

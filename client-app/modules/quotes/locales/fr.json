@@ -32,12 +32,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No quote requests yet",
-        "description": "Request a quote from the cart or a product page to get custom pricing."
+        "title": "Aucune demande de devis pour le moment",
+        "description": "Demandez un devis depuis le panier ou une page produit pour obtenir un tarif personnalisé."
       },
       "no_results": {
-        "title": "No quote requests match your search",
-        "description": "Check the quote number or try another keyword."
+        "title": "Aucune demande de devis ne correspond à votre recherche",
+        "description": "Vérifiez le numéro de devis ou essayez un autre mot-clé."
       }
     }
   },

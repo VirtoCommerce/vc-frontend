@@ -9,8 +9,8 @@
       },
       "empty_states": {
         "no_data": {
-          "title": "No saved cards yet",
-          "description": "Cards you save at checkout will appear here."
+          "title": "Ingen lagrede kort ennå",
+          "description": "Kort du lagrer i kassen, vises her."
         }
       }
     }

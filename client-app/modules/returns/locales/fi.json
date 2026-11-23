@@ -63,7 +63,7 @@
       "continue": "Jatka",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Tuotteiden palautusaika on ehkä umpeutunut tai ne eivät ole palautuskelpoisia."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Ei vielä palautuksia",
+        "description": "Tilauksesta aloittamasi palautukset näkyvät täällä tiloineen."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Hakuasi vastaavia palautuksia ei löytynyt",
+        "description": "Kokeile toista hakusanaa tai poista tila- tai päivämääräsuodatin."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "palautetut tuotteet",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Palautusta ei löytynyt",
+        "description": "Se on ehkä peruutettu tai se kuuluu toiselle tilille."
       }
     }
   },

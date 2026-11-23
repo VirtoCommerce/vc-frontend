@@ -9,8 +9,8 @@
       },
       "empty_states": {
         "no_data": {
-          "title": "No saved cards yet",
-          "description": "Cards you save at checkout will appear here."
+          "title": "Ei vielä tallennettuja kortteja",
+          "description": "Kassalla tallentamasi kortit näkyvät täällä."
         }
       }
     }

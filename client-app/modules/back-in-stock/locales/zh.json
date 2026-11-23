@@ -12,12 +12,12 @@
       "empty_list_button": "继续浏览",
       "empty_states": {
         "no_data": {
-          "title": "No back-in-stock alerts yet",
-          "description": "Use “Notify me” on an out-of-stock product and it will appear here."
+          "title": "暂无到货通知",
+          "description": "在缺货商品上使用“库存提醒”，商品就会显示在这里。"
         },
         "no_results": {
-          "title": "No products match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "没有符合搜索条件的商品",
+          "description": "请检查拼写或尝试其他关键词。"
         }
       }
     },

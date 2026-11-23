@@ -98,12 +98,12 @@
         },
         "empty_states": {
           "load_error": {
-            "title": "Couldn’t load missions",
-            "description": "Check your connection and try again."
+            "title": "Не удалось загрузить миссии",
+            "description": "Проверьте подключение и попробуйте снова."
           },
           "no_data": {
-            "title": "No missions yet",
-            "description": "New ways to earn points will appear here. Check back soon."
+            "title": "Пока нет миссий",
+            "description": "Здесь появятся новые способы заработать баллы. Загляните позже."
           }
         }
       }

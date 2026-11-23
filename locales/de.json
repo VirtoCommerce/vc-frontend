@@ -179,7 +179,7 @@
       "vendor_name": "Anbieter: {name}",
       "not_available": "N/V",
       "product_reviews": "Produktbewertungen",
-      "error_code": "Error code: {code}"
+      "error_code": "Fehlercode: {code}"
     },
     "prefixes": {
       "please": "Bitte",
@@ -254,8 +254,8 @@
       "page_loading_slow": "Das Laden dieser Seite dauert länger als üblich. Sie können warten oder die Seite neu laden.",
       "empty_states": {
         "no_addresses": {
-          "title": "No saved addresses yet",
-          "description": "Addresses you add here or at checkout will appear here."
+          "title": "Noch keine gespeicherten Adressen",
+          "description": "Adressen, die Sie auf dieser Seite oder an der Kasse hinzufügen, erscheinen hier."
         }
       }
     },
@@ -673,14 +673,14 @@
           "statuses_label": "Anzuzeigende Status",
           "empty_states": {
             "load_failed": {
-              "description": "Check your connection and try again."
+              "description": "Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
             },
             "no_results": {
-              "description": "Pick another status to see more orders."
+              "description": "Wählen Sie einen anderen Status, um weitere Bestellungen zu sehen."
             },
             "no_data": {
-              "title": "No orders yet",
-              "description": "Orders you place will appear here."
+              "title": "Noch keine Bestellungen",
+              "description": "Bestellungen, die Sie aufgeben, erscheinen hier."
             }
           }
         }
@@ -868,8 +868,8 @@
           "no_results": "Keine Ergebnisse gefunden",
           "empty_states": {
             "no_results": {
-              "title": "No variations match these filters",
-              "description": "Remove a filter to see all options of this product."
+              "title": "Keine Varianten entsprechen diesen Filtern",
+              "description": "Entfernen Sie einen Filter, um alle Optionen dieses Produkts zu sehen."
             }
           }
         },
@@ -1117,8 +1117,8 @@
         "list_icon": "Listen-Icon",
         "empty_states": {
           "no_data": {
-            "title": "This list is empty",
-            "description": "Products you add to this list will appear here."
+            "title": "Diese Liste ist leer",
+            "description": "Produkte, die Sie dieser Liste hinzufügen, erscheinen hier."
           }
         }
       },
@@ -1316,8 +1316,8 @@
       "upcoming": "Anstehend",
       "empty_states": {
         "load_failed": {
-          "title": "Couldn’t load the report",
-          "description": "Check your connection and try again."
+          "title": "Der Bericht konnte nicht geladen werden",
+          "description": "Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
         }
       }
     }
@@ -1330,8 +1330,8 @@
       "img_alt": "Ungültige Anforderung",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You can’t sign in right now",
-        "description": "Your access was turned off. Ask your company admin or contact support to restore it."
+        "title": "Sie können sich derzeit nicht anmelden",
+        "description": "Ihr Zugang wurde deaktiviert. Wenden Sie sich an Ihren Unternehmensadministrator oder an den Support, um ihn wiederherzustellen."
       }
     },
     "403": {
@@ -1341,8 +1341,8 @@
       "img_alt": "Zugriff verweigert",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "You don’t have access to this page",
-        "description": "Ask your company admin to grant access, or sign in with another account."
+        "title": "Sie haben keinen Zugriff auf diese Seite",
+        "description": "Bitten Sie Ihren Unternehmensadministrator um Zugriff oder melden Sie sich mit einem anderen Konto an."
       }
     },
     "404": {
@@ -1352,7 +1352,7 @@
       "img_alt": "Seite nicht gefunden",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "description": "The page may have moved or the link is out of date. Search the catalog or go back to the homepage."
+        "description": "Die Seite wurde möglicherweise verschoben oder der Link ist veraltet. Durchsuchen Sie den Katalog oder kehren Sie zur Startseite zurück."
       }
     },
     "500": {
@@ -1362,9 +1362,9 @@
       "img_alt": "Interner Serverfehler",
       "home_button": "@:common.buttons.home",
       "empty_state": {
-        "title": "Couldn’t load this page",
-        "description": "Something went wrong on our side. Try again in a moment.",
-        "try_again_button": "Try again"
+        "title": "Diese Seite konnte nicht geladen werden",
+        "description": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal.",
+        "try_again_button": "Erneut versuchen"
       }
     },
     "home": {
@@ -1521,12 +1521,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No orders yet",
-            "description": "Orders you place, or that your sales rep places for you, will appear here."
+            "title": "Noch keine Bestellungen",
+            "description": "Bestellungen, die Sie oder Ihr Vertriebsmitarbeiter für Sie aufgeben, erscheinen hier."
           },
           "no_results": {
-            "title": "No orders match your search",
-            "description": "Check the order number or search by product name or PO number."
+            "title": "Keine Bestellungen entsprechen Ihrer Suche",
+            "description": "Überprüfen Sie die Bestellnummer oder suchen Sie nach Produktname oder Einkaufsbestellnummer."
           }
         }
       },
@@ -1605,8 +1605,8 @@
         "lists_icon": "Listen-Symbol",
         "empty_states": {
           "no_data": {
-            "title": "No lists yet",
-            "description": "Create a list to save products you buy often and reorder them in one click."
+            "title": "Noch keine Listen",
+            "description": "Erstellen Sie eine Liste, um häufig gekaufte Produkte zu speichern und mit einem Klick nachzubestellen."
           }
         }
       },
@@ -1639,8 +1639,8 @@
         "no_lists": "Sie haben keine Gutscheine oder Aktionen",
         "empty_states": {
           "no_data": {
-            "title": "No coupons or promotions yet",
-            "description": "Coupons and promotions available to your account will appear here."
+            "title": "Noch keine Gutscheine oder Aktionen",
+            "description": "Gutscheine und Aktionen, die für Ihr Konto verfügbar sind, erscheinen hier."
           }
         }
       },
@@ -1692,8 +1692,8 @@
         },
         "empty_states": {
           "no_addresses": {
-            "title": "No company addresses yet",
-            "description": "Add shipping and billing addresses your members can use at checkout."
+            "title": "Noch keine Unternehmensadressen",
+            "description": "Fügen Sie Liefer- und Rechnungsadressen hinzu, die Ihre Mitglieder an der Kasse verwenden können."
           }
         }
       },
@@ -1744,12 +1744,12 @@
         },
         "empty_states": {
           "no_data": {
-            "title": "No members yet",
-            "description": "Invite colleagues to order, approve and manage your company account."
+            "title": "Noch keine Mitglieder",
+            "description": "Laden Sie Kollegen ein, damit sie bestellen, genehmigen und Ihr Unternehmenskonto verwalten können."
           },
           "no_results": {
-            "title": "No members match your search",
-            "description": "Check the name or email, or remove a role or status filter."
+            "title": "Keine Mitglieder entsprechen Ihrer Suche",
+            "description": "Überprüfen Sie den Namen oder die E-Mail-Adresse oder entfernen Sie einen Rollen- oder Statusfilter."
           }
         }
       }
@@ -1768,11 +1768,11 @@
       "move_to_cart": "In den Warenkorb",
       "empty_states": {
         "saved_for_later": {
-          "title": "Nothing saved for later",
-          "description": "Use “Save for later” in the cart to keep products here without buying them now."
+          "title": "Nichts für später gespeichert",
+          "description": "Nutzen Sie „Für später speichern“ im Warenkorb, um Produkte hier aufzubewahren, ohne sie jetzt zu kaufen."
         },
         "empty_cart": {
-          "description": "Browse the catalog or reorder from a saved list — items you add will show up here."
+          "description": "Durchsuchen Sie den Katalog oder bestellen Sie aus einer gespeicherten Liste nach – hinzugefügte Artikel erscheinen hier."
         }
       }
     },
@@ -1834,12 +1834,12 @@
       "available_variations": "Keine verfügbaren Variationen | 1 verfügbare Variation | {count} verfügbare Variationen",
       "empty_states": {
         "no_data": {
-          "title": "No products in this category yet",
-          "description": "New items are added regularly. Try a related category or search the whole catalog."
+          "title": "Noch keine Produkte in dieser Kategorie",
+          "description": "Es kommen regelmäßig neue Artikel hinzu. Sehen Sie sich eine verwandte Kategorie an oder durchsuchen Sie den gesamten Katalog."
         },
         "no_results": {
-          "title": "No products match your search or filters",
-          "description": "Check the spelling, try fewer filters, or turn off “Show in stock”."
+          "title": "Keine Produkte entsprechen Ihrer Suche oder Ihren Filtern",
+          "description": "Überprüfen Sie die Schreibweise, verwenden Sie weniger Filter oder deaktivieren Sie „Nur auf Lager anzeigen“."
         }
       }
     },
@@ -1978,8 +1978,8 @@
       "title": "Ihr Konto ist blockiert",
       "message": "@:common.messages.blocked",
       "empty_state": {
-        "description": "Contact your company admin or our support team to restore access.",
-        "contact_button": "Contact support"
+        "description": "Wenden Sie sich an Ihren Unternehmensadministrator oder an unser Support-Team, um den Zugang wiederherzustellen.",
+        "contact_button": "Support kontaktieren"
       }
     },
     "brands": {
@@ -1990,12 +1990,12 @@
       "no_results": "Keine Ergebnisse gefunden",
       "empty_states": {
         "no_results": {
-          "title": "No brands match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "Keine Marken entsprechen Ihrer Suche",
+          "description": "Überprüfen Sie die Schreibweise oder versuchen Sie es mit einem anderen Suchbegriff."
         },
         "not_found": {
-          "title": "Brand not found",
-          "description": "The brand may have been removed or the link is out of date."
+          "title": "Marke nicht gefunden",
+          "description": "Die Marke wurde möglicherweise entfernt oder der Link ist veraltet."
         }
       }
     },

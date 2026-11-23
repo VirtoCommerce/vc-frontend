@@ -63,7 +63,7 @@
       "continue": "继续",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "这些商品可能已超出退货期限或不符合退货条件。"
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "暂无退货",
+        "description": "您从订单发起的退货将连同其状态显示在这里。"
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "没有符合搜索条件的退货",
+        "description": "请尝试其他关键词，或移除状态或日期过滤条件。"
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "退货商品",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "未找到退货",
+        "description": "该退货可能已被取消或属于其他账户。"
       }
     }
   },

@@ -63,7 +63,7 @@
       "continue": "Продолжить",
       "empty_states": {
         "nothing_returnable": {
-          "description": "Items may be past the return window or not eligible for return."
+          "description": "Возможно, срок возврата истёк или товары не подлежат возврату."
         }
       }
     },
@@ -105,12 +105,12 @@
     },
     "empty_states": {
       "no_data": {
-        "title": "No returns yet",
-        "description": "Returns you start from an order will appear here with their status."
+        "title": "Пока нет возвратов",
+        "description": "Здесь появятся возвраты, оформленные из заказов, вместе с их статусом."
       },
       "no_results": {
-        "title": "No returns match your search",
-        "description": "Try another keyword or remove the status or date filter."
+        "title": "Нет возвратов, соответствующих поиску",
+        "description": "Попробуйте другой запрос или сбросьте фильтр по статусу или дате."
       }
     }
   },
@@ -133,8 +133,8 @@
     "table_description": "возвращаемые товары",
     "empty_states": {
       "not_found": {
-        "title": "Return not found",
-        "description": "It may have been canceled or belong to another account."
+        "title": "Возврат не найден",
+        "description": "Возможно, он был отменён или относится к другому аккаунту."
       }
     }
   },

@@ -7,8 +7,8 @@
       "written-by": "Geschrieben von",
       "empty_states": {
         "no_data": {
-          "title": "No news yet",
-          "description": "New articles will appear here."
+          "title": "Noch keine Nachrichten",
+          "description": "Neue Artikel erscheinen hier."
         }
       }
     },

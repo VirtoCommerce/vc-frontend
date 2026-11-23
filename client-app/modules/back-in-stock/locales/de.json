@@ -12,12 +12,12 @@
       "empty_list_button": "Weiter stöbern",
       "empty_states": {
         "no_data": {
-          "title": "No back-in-stock alerts yet",
-          "description": "Use “Notify me” on an out-of-stock product and it will appear here."
+          "title": "Noch keine Verfügbarkeitsbenachrichtigungen",
+          "description": "Klicken Sie bei einem nicht verfügbaren Produkt auf „Lager-Alarm“, dann erscheint es hier."
         },
         "no_results": {
-          "title": "No products match your search",
-          "description": "Check the spelling or try another keyword."
+          "title": "Keine Produkte entsprechen Ihrer Suche",
+          "description": "Überprüfen Sie die Schreibweise oder versuchen Sie es mit einem anderen Suchbegriff."
         }
       }
     },

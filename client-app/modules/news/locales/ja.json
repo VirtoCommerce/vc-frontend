@@ -7,8 +7,8 @@
       "written-by": "作成者:",
       "empty_states": {
         "no_data": {
-          "title": "No news yet",
-          "description": "New articles will appear here."
+          "title": "ニュースはまだありません",
+          "description": "新しい記事がここに表示されます。"
         }
       }
     },

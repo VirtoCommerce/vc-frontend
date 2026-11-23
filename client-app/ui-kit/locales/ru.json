@@ -146,8 +146,8 @@
       "selection_column": "Выбор строки",
       "empty_states": {
         "no_data": {
-          "title": "No records yet",
-          "description": "New records will appear here."
+          "title": "Пока нет записей",
+          "description": "Здесь появятся новые записи."
         }
       }
     },
