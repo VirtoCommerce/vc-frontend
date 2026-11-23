@@ -133,10 +133,9 @@ export default defineConfig(({ command, mode }): UserConfig => {
       target: browserslistToEsbuild(),
       emptyOutDir: true,
       sourcemap: true,
-      // Icon SVGs must stay real assets (fetched on demand by VcIcon), never inlined
-      // as data: URIs into the eager registry.
-      // eslint-disable-next-line sonarjs/null-dereference -- filePath is a non-nullable string per Vite's assetsInlineLimit signature; the rule is a false positive here
-      assetsInlineLimit: (filePath) => (filePath.includes("/ui-kit/icons/") ? false : undefined),
+      // Icon SVGs (ui-kit/icons, VcIcon) and drawn empty-state SVGs (ui-kit/images/empty-states, VcEmptyIcon) must
+      // stay real assets fetched on demand, never inlined as data: URIs into the eager registries.
+      assetsInlineLimit: (filePath) => (/\/ui-kit\/(icons|images\/empty-states)\//.test(filePath) ? false : undefined),
       rollupOptions: {
         output: {
           // In an MF host the plugin owns chunking of shared packages and their fallbacks; a catch-all
