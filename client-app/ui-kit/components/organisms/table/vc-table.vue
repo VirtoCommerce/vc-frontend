@@ -32,8 +32,7 @@
 
         <VcEmptyView
           v-else
-          reason="no-data"
-          entity="records"
+          icon="documents"
           size="md"
           :text="$t('ui_kit.table.empty_states.no_data.title')"
           :description="$t('ui_kit.table.empty_states.no_data.description')"
@@ -188,8 +187,7 @@
           <tr v-else>
             <td :colspan="stateColspan" class="vc-table__state-cell">
               <VcEmptyView
-                reason="no-data"
-                entity="records"
+                icon="documents"
                 size="md"
                 :text="$t('ui_kit.table.empty_states.no_data.title')"
                 :description="$t('ui_kit.table.empty_states.no_data.description')"
@@ -839,7 +837,7 @@ const DefaultErrorState = defineComponent({
     return () =>
       h(
         VcEmptyView,
-        { reason: "error", size: "md", text: t("ui_kit.table.error") },
+        { variant: "error", size: "md", text: t("ui_kit.table.error") },
         hasRetryListener.value
           ? {
               button: () =>
