@@ -2,12 +2,12 @@
   <VcContainer :has-bg-image="false">
     <VcEmptyView
       size="xl"
-      reason="no-access"
-      :text="$t('pages.blocked.title')"
+      icon="account-blocked"
+      color="danger"
       :description="$t('pages.blocked.empty_states.description')"
     >
-      <template #icon>
-        <VcEmptyIcon name="account-blocked" />
+      <template #text>
+        <h1>{{ $t("pages.blocked.title") }}</h1>
       </template>
 
       <template #button>

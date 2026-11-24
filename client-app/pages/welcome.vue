@@ -1,13 +1,8 @@
 <template>
   <VcContainer :has-bg-image="false">
-    <VcEmptyView
-      size="xl"
-      reason="done"
-      :text="$t('pages.welcome.title')"
-      :description="$t('pages.welcome.description')"
-    >
-      <template #icon>
-        <VcEmptyIcon name="registration-completed" />
+    <VcEmptyView size="xl" icon="registration-completed" :description="$t('pages.welcome.description')">
+      <template #text>
+        <h1>{{ $t("pages.welcome.title") }}</h1>
       </template>
 
       <template #button>

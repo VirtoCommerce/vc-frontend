@@ -2,14 +2,13 @@
   <VcContainer :has-bg-image="false">
     <VcEmptyView
       size="xl"
-      reason="done"
-      :text="$t('pages.checkout_complete.title')"
+      icon="order-completed"
       :description="$t('pages.checkout_complete.subtitle', [placedOrder?.number])"
       :hint="$t('pages.checkout_complete.text')"
       :data-order-number="placedOrder?.number"
     >
-      <template #icon>
-        <VcEmptyIcon name="order-completed" />
+      <template #text>
+        <h1>{{ $t("pages.checkout_complete.title") }}</h1>
       </template>
 
       <template #button>

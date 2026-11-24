@@ -2,11 +2,15 @@
   <VcContainer :has-bg-image="false">
     <VcEmptyView
       size="xl"
-      reason="no-access"
-      :text="$t('pages.403.empty_states.title')"
+      icon="access-denied"
+      color="danger"
       :description="$t('pages.403.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.403.error_code') })"
     >
+      <template #text>
+        <h1>{{ $t("pages.403.empty_states.title") }}</h1>
+      </template>
+
       <template #button>
         <VcButton to="/" variant="outline" color="secondary">
           {{ $t("pages.403.home_button") }}

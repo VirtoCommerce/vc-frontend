@@ -2,11 +2,14 @@
   <VcContainer :has-bg-image="false">
     <VcEmptyView
       size="xl"
-      reason="error"
-      :text="$t('pages.500.empty_states.title')"
+      variant="error"
       :description="$t('pages.500.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.500.error_code') })"
     >
+      <template #text>
+        <h1>{{ $t("pages.500.empty_states.title") }}</h1>
+      </template>
+
       <template #button>
         <VcButton to="/" variant="outline" color="secondary">
           {{ $t("pages.500.home_button") }}

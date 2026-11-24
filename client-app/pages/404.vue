@@ -2,11 +2,14 @@
   <VcContainer ref="page404Anchor" :has-bg-image="false">
     <VcEmptyView
       size="xl"
-      reason="not-found"
-      :text="$t('pages.404.error_text')"
+      icon="not-found"
       :description="$t('pages.404.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.404.error_code') })"
     >
+      <template #text>
+        <h1>{{ $t("pages.404.error_text") }}</h1>
+      </template>
+
       <template #button>
         <VcButton to="/" variant="outline" color="secondary">
           {{ $t("pages.404.home_button") }}
