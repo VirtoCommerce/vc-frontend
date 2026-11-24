@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { loadEmptyIconRaw } from "./empty-icons";
+import { loadEmptyViewDrawing } from "./vc-empty-view-media";
 
 const VALID_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="1" cy="1" r="1"/></svg>';
 
@@ -35,14 +35,14 @@ async function withFetch<T>(mock: typeof fetch, run: () => Promise<T>): Promise<
 }
 
 // A loader stays memoized for the module's lifetime, so each test loads a drawing no other test loads.
-describe("loadEmptyIconRaw", () => {
+describe("loadEmptyViewDrawing", () => {
   it("returns an empty string without a name or for an unknown name", async () => {
-    expect(await loadEmptyIconRaw()).toBe("");
-    expect(await loadEmptyIconRaw("__does_not_exist__")).toBe("");
+    expect(await loadEmptyViewDrawing()).toBe("");
+    expect(await loadEmptyViewDrawing("__does_not_exist__")).toBe("");
   });
 
   it("loads a drawing from its file", async () => {
-    const raw = await loadEmptyIconRaw("cart");
+    const raw = await loadEmptyViewDrawing("cart");
 
     expect(raw).toContain("<svg");
     expect(raw).toContain("viewBox");
@@ -54,7 +54,7 @@ describe("loadEmptyIconRaw", () => {
 
     const raw = await withFetch(
       vi.fn(async () => new Response(maliciousSvg, { status: 200 })),
-      () => loadEmptyIconRaw("compare"),
+      () => loadEmptyViewDrawing("compare"),
     );
 
     expect(raw).not.toContain("<script");
@@ -65,7 +65,7 @@ describe("loadEmptyIconRaw", () => {
   it("returns an empty string when the server answers with an error status", async () => {
     const raw = await withFetch(
       vi.fn(async () => new Response(VALID_SVG, { status: 500 })),
-      () => loadEmptyIconRaw("coupons"),
+      () => loadEmptyViewDrawing("coupons"),
     );
 
     expect(raw).toBe("");
@@ -75,8 +75,8 @@ describe("loadEmptyIconRaw", () => {
     const fetchSpy = vi.fn(async () => new Response(VALID_SVG, { status: 200 }));
 
     const [first, second] = await withFetch(fetchSpy, async () => [
-      await loadEmptyIconRaw("customers"),
-      await loadEmptyIconRaw("customers"),
+      await loadEmptyViewDrawing("customers"),
+      await loadEmptyViewDrawing("customers"),
     ]);
 
     expect(first).toContain("<circle");
@@ -94,9 +94,9 @@ describe("loadEmptyIconRaw", () => {
     });
 
     const [failed, recovered] = await withFetch(fetchSpy, async () => {
-      const first = await loadEmptyIconRaw("documents");
+      const first = await loadEmptyViewDrawing("documents");
       shouldFail = false;
-      return [first, await loadEmptyIconRaw("documents")];
+      return [first, await loadEmptyViewDrawing("documents")];
     });
 
     expect(failed).toBe("");

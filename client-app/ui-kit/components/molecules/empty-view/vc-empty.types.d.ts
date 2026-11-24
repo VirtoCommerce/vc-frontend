@@ -1,45 +1,42 @@
 declare global {
   type VcEmptyViewVariantType = "empty" | "search" | "error";
 
-  /** `auto` picks sm / md / lg from the width the view is given; `xs` and `xl` are set explicitly. */
-  type VcEmptyViewSizeType = "auto" | "xs" | "sm" | "md" | "lg" | "xl";
+  /** `auto` takes sm, md or lg from the width its parent gives it; `xl` is for a page of its own. */
+  type VcEmptyViewSizeType = "auto" | "sm" | "md" | "lg" | "xl";
 
-  /** Why the place is empty. Sets the tone; system reasons also set the glyph and the drawn icon. */
-  type VcEmptyViewReasonType =
-    "no-data" | "no-results" | "cleared" | "caught-up" | "error" | "no-access" | "not-found" | "done";
+  type VcEmptyViewColorType = VcMainColorType;
 
-  type VcEmptyViewToneType = "primary" | "secondary" | "danger";
-
-  /** What is missing. Content reasons (no-data, cleared, caught-up, done) show its glyph and drawn icon. */
-  type VcEmptyViewEntityType =
-    | "activity"
+  /** The bundled drawings an `icon` can name; `variant` owns the search and error ones. */
+  type VcEmptyViewDrawingType =
+    | "access-denied"
+    | "account-blocked"
     | "addresses"
     | "back-in-stock"
-    | "branches"
     | "cart"
     | "catalog"
     | "compare"
     | "coupons"
     | "customers"
-    | "dashboard"
+    | "dashboard-hidden"
     | "documents"
     | "lists"
     | "members"
     | "missions"
-    | "news"
+    | "not-found"
+    | "nothing-found"
     | "notifications"
+    | "order-completed"
     | "orders"
     | "payment-methods"
     | "points"
     | "purchase-requests"
     | "quotes"
-    | "records"
+    | "registration-completed"
     | "returns"
     | "sales-reps"
     | "saved-for-later"
     | "subscriptions"
-    | "tasks"
-    | "variations";
+    | "tasks";
 }
 
 export {};

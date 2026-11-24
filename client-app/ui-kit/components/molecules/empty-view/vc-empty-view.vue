@@ -1,30 +1,25 @@
 <template>
-  <div
-    class="vc-empty-view"
-    :class="[`vc-empty-view--tone--${media.tone}`, { [`vc-empty-view--size--${size}`]: size !== 'sm' }]"
-  >
+  <div ref="rootEl" :class="['vc-empty-view', `vc-empty-view--size--${size}`, `vc-empty-view--color--${media.color}`]">
     <div class="vc-empty-view__inner">
-      <!-- Decorative: whatever the #icon slot renders is hidden from assistive technology. -->
-      <div class="vc-empty-view__media" aria-hidden="true">
+      <div v-if="$slots.icon || media.glyph" class="vc-empty-view__media">
         <slot name="icon">
-          <span class="vc-empty-view__medallion">
-            <VcIcon class="vc-empty-view__glyph" :name="media.glyph" variant="outline" />
-          </span>
+          <!-- eslint-disable-next-line vue/no-v-html -- a bundled drawing, sanitized by loadEmptyViewDrawing -->
+          <span v-if="drawingSvg" class="vc-empty-view__picture" aria-hidden="true" v-html="drawingSvg" />
 
-          <span v-if="hasDrawnIcon" class="vc-empty-view__drawn-icon">
-            <VcEmptyIcon :name="media.icon" />
+          <span class="vc-empty-view__plate" aria-hidden="true">
+            <VcIcon class="vc-empty-view__icon" :name="media.glyph" :variant="media.drawing ? 'outline' : undefined" />
           </span>
         </slot>
       </div>
 
-      <div class="vc-empty-view__content">
+      <div v-if="hasContent" class="vc-empty-view__content">
         <slot>
-          <div v-if="text" class="vc-empty-view__text">
-            {{ text }}
+          <div v-if="text || $slots.text" class="vc-empty-view__text">
+            <slot name="text">{{ text }}</slot>
           </div>
 
-          <div v-if="description" class="vc-empty-view__description">
-            {{ description }}
+          <div v-if="description || $slots.description" class="vc-empty-view__description">
+            <slot name="description">{{ description }}</slot>
           </div>
         </slot>
       </div>
@@ -41,68 +36,110 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { resolveEmptyViewMedia } from "@/ui-kit/utilities";
+import { computed, onMounted, ref, useAttrs, useSlots, watch } from "vue";
+import {
+  isEmptyViewVariant,
+  loadEmptyViewDrawing,
+  resolveEmptyViewMedia,
+  warnEmptyViewOnce,
+} from "./vc-empty-view-media";
 
 interface IProps {
-  /** The title. */
+  /** The title. The `#text` slot replaces its content, e.g. with the page's `<h1>`. */
   text?: string;
-  /**
-   * The line under the title: what will show up here, or what to do next. Not shown at `xs` or when the default slot
-   * is used.
-   */
+  /** The line under the title. The `#description` slot replaces its content. */
   description?: string;
-  /** Small text under the actions, e.g. "Error code: 404". */
+  /** The small line under the actions, e.g. "Error code: 404". */
   hint?: string;
   /**
-   * Why the place is empty. Sets the tone; a system reason (no-results, error, no-access, not-found) also sets the
-   * glyph and the drawn icon, a content reason takes them from `entity`.
-   */
-  reason?: VcEmptyViewReasonType;
-  /** What is missing: the glyph and the drawn icon of a content reason (no-data, cleared, caught-up, done). */
-  entity?: VcEmptyViewEntityType;
-  /**
-   * `auto` takes sm / md / lg from the width the view is given (< 36rem / < 60rem / wider). Below the md breakpoint an
-   * explicit md, lg or xl steps down one size. `xs` is one inline line without the description.
+   * `auto` takes sm below 36rem of the parent's width, md below 64rem, lg above; it needs a parent that gives it a
+   * width. Below the md breakpoint an explicit lg shows as md and xl as lg; sm and md stay as they are.
    */
   size?: VcEmptyViewSizeType;
   /**
-   * Legacy: kit icon name. A known name maps to an entity; any other name is the glyph of a content reason when
-   * `entity` is not set.
+   * The artwork of the `empty` variant. A drawing name shows the drawing at lg and xl and its own glyph in a medallion
+   * at sm and md; any other name is a VcIcon glyph in the medallion at every size.
    */
-  icon?: string;
-  /** Legacy: `empty` = no-data, `search` = no-results, `error` = error. `reason` wins. */
+  icon?: VcEmptyViewDrawingType | (string & {});
+  /** `empty` shows `icon`; `search` and `error` show their own artwork and ignore `icon`. */
   variant?: VcEmptyViewVariantType;
+  /** The medallion's colour; the default is the variant's (the drawing's own for `empty`). Drawings keep theirs. */
+  color?: VcEmptyViewColorType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
   size: "auto",
+  variant: "empty",
 });
 
-const SIZES_WITH_DRAWN_ICON = new Set<VcEmptyViewSizeType>(["auto", "lg", "xl"]);
+const slots = useSlots();
 
-const media = computed(() =>
-  resolveEmptyViewMedia({ reason: props.reason, entity: props.entity, variant: props.variant, icon: props.icon }),
+const rootEl = ref<HTMLElement | null>(null);
+
+const SIZES_WITH_DRAWING = new Set<VcEmptyViewSizeType>(["auto", "lg", "xl"]);
+
+const media = computed(() => resolveEmptyViewMedia({ variant: props.variant, icon: props.icon, color: props.color }));
+
+const hasContent = computed(
+  () => !!(props.text || props.description || slots.text || slots.description || slots.default),
 );
 
-const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
+const drawingName = computed(() => (SIZES_WITH_DRAWING.has(props.size) ? media.value.drawing : undefined));
+
+const drawingSvg = ref("");
+
+let latestLoadToken = 0;
+
+watch(
+  drawingName,
+  async (name) => {
+    const token = ++latestLoadToken;
+
+    drawingSvg.value = "";
+
+    const svg = name ? await loadEmptyViewDrawing(name) : "";
+
+    if (token === latestLoadToken) {
+      drawingSvg.value = svg;
+    }
+  },
+  { immediate: true },
+);
+
+if (import.meta.env.DEV) {
+  const attrs = useAttrs();
+
+  if (attrs.title !== undefined) {
+    warnEmptyViewOnce("`title` is not the title: pass it as `text`. `title` becomes a tooltip on the whole view.");
+  }
+
+  watch(
+    () => props.variant,
+    (variant) => {
+      if (!isEmptyViewVariant(variant)) {
+        warnEmptyViewOnce(`Unknown variant "${variant}": use "empty", "search" or "error".`);
+      }
+    },
+    { immediate: true },
+  );
+
+  onMounted(() => {
+    const el = rootEl.value;
+
+    if (props.size === "auto" && el?.offsetParent && el.getBoundingClientRect().width === 0) {
+      warnEmptyViewOnce(
+        'size="auto" measured 0 width: its parent gives it no width (a shrink-to-fit parent). Pass an explicit size.',
+      );
+    }
+  });
+}
 </script>
 
 <style lang="scss">
-// Size steps (Figma "Empty-state system", card 03). sm is the base; `auto` reads the width it is given through a
-// container query; below md the explicit md / lg / xl step down one size.
+// Size steps. `auto` reads the width it is given through a container query on the root, so the step variables live
+// on `__inner` (a container cannot query itself); below the md breakpoint an explicit lg / xl steps down one size.
 @mixin vc-empty-view-step($step) {
-  @if $step == xs {
-    // One inline line on top of the sm step: no description, no drawing.
-    --title-font-size: theme("fontSize.sm");
-    --title-line-height: theme("fontSize.sm[1].lineHeight");
-    --py: 0.75rem;
-    --px: 1rem;
-    --gap: 0.5rem;
-    --text-max-width: none;
-    --media-size: 1rem;
-    --glyph-size: 1rem;
-  } @else if $step == sm {
+  @if $step == sm {
     --title-font-size: 1rem;
     --title-line-height: 1.25rem;
     --description-font-size: 0.875rem;
@@ -114,8 +151,8 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-max-width: 22.5rem;
     --media-size: 3rem;
     --glyph-size: 1.5rem;
-    --medallion-display: flex;
-    --drawn-display: none;
+    --plate-display: flex;
+    --picture-display: none;
   } @else if $step == md {
     --title-font-size: 1.25rem;
     --title-line-height: 1.5rem;
@@ -128,8 +165,8 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-max-width: 27.5rem;
     --media-size: 4rem;
     --glyph-size: 2rem;
-    --medallion-display: flex;
-    --drawn-display: none;
+    --plate-display: flex;
+    --picture-display: none;
   } @else if $step == lg {
     --title-font-size: 1.25rem;
     --title-line-height: 1.625rem;
@@ -141,8 +178,9 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-gap: 0.5rem;
     --text-max-width: 32.5rem;
     --media-size: 7.5rem;
-    --medallion-display: none;
-    --drawn-display: flex;
+    --glyph-size: 3.75rem;
+    --plate-display: none;
+    --picture-display: block;
   } @else if $step == xl {
     --title-font-size: 1.5rem;
     --title-line-height: 1.875rem;
@@ -154,30 +192,32 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     --text-gap: 0.5rem;
     --text-max-width: 35rem;
     --media-size: 10rem;
-    --medallion-display: none;
-    --drawn-display: flex;
+    --glyph-size: 5rem;
+    --plate-display: none;
+    --picture-display: block;
   }
 }
 
 .vc-empty-view {
+  $colors: primary, secondary, accent, neutral, info, success, warning, danger;
+
   $auto: "";
-  $xs: "";
   $md: "";
   $lg: "";
   $xl: "";
-  $danger: "";
-  $xsMuted: "";
+  $picture: "";
 
-  container: vc-empty-view / inline-size;
+  // Primary is the base, so an unknown colour still paints the medallion.
+  --plate-color: var(--vc-empty-view-primary-plate-color);
+  --icon-color: var(--vc-empty-view-primary-icon-color);
 
   @apply flex grow flex-col w-full min-w-0 text-center;
 
   &--size--auto {
     $auto: &;
-  }
 
-  &--size--xs {
-    $xs: &;
+    // Only `auto` is a container: in a shrink-to-fit parent an explicit size keeps its content's width.
+    container: vc-empty-view / inline-size;
   }
 
   &--size--md {
@@ -192,20 +232,11 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
     $xl: &;
   }
 
-  @each $tone, $glyph-step in (primary: 600, secondary: 600, danger: 500) {
-    &--tone--#{$tone} {
-      --medallion-bg-color: var(--vc-empty-view-#{$tone}-bg-color, var(--color-#{$tone}-100));
-      --medallion-color: var(--vc-empty-view-#{$tone}-icon-color, var(--color-#{$tone}-#{$glyph-step}));
+  @each $color in $colors {
+    &--color--#{$color} {
+      --plate-color: var(--vc-empty-view-#{$color}-plate-color);
+      --icon-color: var(--vc-empty-view-#{$color}-icon-color);
     }
-  }
-
-  &--tone--danger {
-    $danger: &;
-  }
-
-  // xs paints the glyph grey; danger keeps its tone.
-  &--size--xs:not(#{$danger}) {
-    $xsMuted: &;
   }
 
   &__inner {
@@ -218,15 +249,13 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
         @include vc-empty-view-step(md);
       }
 
-      @container vc-empty-view (width >= 60rem) {
+      @container vc-empty-view (width >= theme("containers.5xl")) {
         @include vc-empty-view-step(lg);
       }
     }
 
     #{$md} & {
-      @media (width >= theme("screens.md")) {
-        @include vc-empty-view-step(md);
-      }
+      @include vc-empty-view-step(md);
     }
 
     #{$lg} & {
@@ -246,73 +275,52 @@ const hasDrawnIcon = computed(() => SIZES_WITH_DRAWN_ICON.has(props.size));
         @include vc-empty-view-step(xl);
       }
     }
-
-    #{$xs} & {
-      @include vc-empty-view-step(xs);
-
-      @apply flex-row text-start;
-    }
   }
 
   &__media {
-    --vc-empty-icon-size: var(--media-size);
-
     @apply flex justify-center;
   }
 
-  &__medallion {
-    @apply items-center justify-center flex-none size-[--media-size] rounded-full bg-[--medallion-bg-color];
+  &__picture {
+    $picture: &;
 
-    display: var(--medallion-display);
+    @apply flex-none size-[--media-size];
 
-    #{$xs} & {
-      --medallion-bg-color: transparent;
+    display: var(--picture-display);
+
+    svg {
+      @apply block size-full;
     }
   }
 
-  &__glyph {
+  // The medallion. Next to a drawing it gives way to it at lg and xl; a glyph alone keeps it at every size.
+  &__plate {
+    @apply flex items-center justify-center flex-none size-[--media-size] rounded-full bg-[--plate-color];
+
+    #{$picture} + & {
+      display: var(--plate-display);
+    }
+  }
+
+  &__icon {
     --vc-icon-size: var(--glyph-size);
-    --vc-icon-color: var(--medallion-color);
-
-    #{$xsMuted} & {
-      --vc-icon-color: var(--color-secondary-500);
-    }
-  }
-
-  &__drawn-icon {
-    display: var(--drawn-display);
+    --vc-icon-color: var(--icon-color);
   }
 
   &__content {
     @apply flex flex-col items-center w-full max-w-[--text-max-width] gap-[--text-gap];
-
-    #{$xs} & {
-      @apply flex-1 items-start;
-    }
   }
 
   &__text {
     @apply text-[length:--title-font-size] leading-[--title-line-height] font-bold text-neutral-950 text-balance;
-
-    #{$xs} & {
-      @apply font-normal text-neutral-600;
-    }
   }
 
   &__description {
     @apply text-[length:--description-font-size] leading-[--description-line-height] text-neutral-600 text-pretty;
-
-    #{$xs} & {
-      @apply hidden;
-    }
   }
 
   &__buttons {
     @apply flex flex-wrap items-center justify-center gap-3 pt-1;
-
-    #{$xs} & {
-      @apply pt-0;
-    }
   }
 
   &__hint {
