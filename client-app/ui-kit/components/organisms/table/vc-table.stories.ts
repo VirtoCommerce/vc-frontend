@@ -1181,7 +1181,7 @@ export const EmptyDefault: StoryType = {
     docs: {
       description: {
         story:
-          "Default empty state. When no `#desktop-empty`/`#mobile-empty` slot is provided, the table renders a built-in `VcEmptyView` (reason no-data, size md) with the `ui_kit.table.empty_states.no_data` copy.",
+          "Default empty state. When no `#desktop-empty`/`#mobile-empty` slot is provided, the table renders a built-in `VcEmptyView` (icon `documents`, size md) with the `ui_kit.table.empty_states.no_data` copy.",
       },
       source: {
         code: `
@@ -1238,7 +1238,7 @@ export const ErrorDefault: StoryType = {
     docs: {
       description: {
         story:
-          "Default error state via `:error` prop. Renders a built-in `VcEmptyView` (reason error, size md) with the `ui_kit.table.error` message. The secondary retry button appears because a `@retry` listener is bound and emits `retry` on click. Error is checked before empty, so it shows even when `items` is empty.",
+          "Default error state via `:error` prop. Renders a built-in `VcEmptyView` (variant `error`, size md) with the `ui_kit.table.error` message. The secondary retry button appears because a `@retry` listener is bound and emits `retry` on click. Error is checked before empty, so it shows even when `items` is empty.",
       },
       source: {
         code: `
