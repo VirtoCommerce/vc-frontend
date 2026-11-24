@@ -1,7 +1,8 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { loadEmptyViewDrawing } from "./vc-empty-view-media";
+import { EMPTY_VIEW_DRAWINGS, loadEmptyViewDrawing, resolveEmptyViewMedia } from "./vc-empty-view-media";
 
 const VALID_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="1" cy="1" r="1"/></svg>';
 
@@ -102,5 +103,38 @@ describe("loadEmptyViewDrawing", () => {
     expect(failed).toBe("");
     expect(recovered).toContain("<circle");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+});
+
+const byName = new Intl.Collator("en").compare;
+
+const DRAWING_FILES = Object.keys(import.meta.glob("../../../images/empty-states/*.svg"))
+  .map((file) => path.basename(file, ".svg"))
+  .sort(byName);
+const VARIANT_DRAWINGS = new Set(["error", "no-results"]);
+
+describe("the drawing table", () => {
+  it("names every bundled drawing but the ones the variants own, and nothing else", () => {
+    expect([...EMPTY_VIEW_DRAWINGS].sort(byName)).toEqual(DRAWING_FILES.filter((name) => !VARIANT_DRAWINGS.has(name)));
+  });
+
+  it.each(["search", "error"])("gives %s a bundled drawing", (variant) => {
+    expect(DRAWING_FILES).toContain(resolveEmptyViewMedia({ variant }).drawing);
+  });
+
+  it("gives every drawing and variant a glyph from the outline icon set", () => {
+    const glyphs = [
+      ...EMPTY_VIEW_DRAWINGS.map((icon) => resolveEmptyViewMedia({ variant: "empty", icon }).glyph),
+      ...["search", "error"].map((variant) => resolveEmptyViewMedia({ variant }).glyph),
+    ];
+    const outlineDir = path.join(process.cwd(), "client-app/ui-kit/icons/outline");
+
+    expect(glyphs.filter((glyph) => !existsSync(path.join(outlineDir, `${glyph}.svg`)))).toEqual([]);
+  });
+
+  it("lets color win over the variant's and the drawing's own", () => {
+    expect(resolveEmptyViewMedia({ variant: "error", color: "info" }).color).toBe("info");
+    expect(resolveEmptyViewMedia({ variant: "empty", icon: "access-denied", color: "info" }).color).toBe("info");
+    expect(resolveEmptyViewMedia({ variant: "empty", icon: "bell", color: "info" }).color).toBe("info");
   });
 });
