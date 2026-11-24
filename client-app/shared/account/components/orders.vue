@@ -79,8 +79,8 @@
           ? $t('pages.account.orders.empty_states.no_results.description')
           : $t('pages.account.orders.empty_states.no_data.description')
       "
-      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
-      entity="orders"
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
+      icon="orders"
     >
       <template #button>
         <VcButton

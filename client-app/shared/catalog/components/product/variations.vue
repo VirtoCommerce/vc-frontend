@@ -77,7 +77,7 @@
 
     <VcEmptyView
       v-if="variations?.length === 0 && !fetchingVariations"
-      reason="no-results"
+      variant="search"
       size="md"
       :text="$t('shared.catalog.product_details.variations.empty_states.no_results.title')"
       :description="$t('shared.catalog.product_details.variations.empty_states.no_results.description')"

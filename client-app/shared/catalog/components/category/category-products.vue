@@ -82,8 +82,8 @@
           ? $t('pages.catalog.empty_states.no_results.description')
           : $t('pages.catalog.empty_states.no_data.description')
       "
-      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
-      entity="catalog"
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
+      icon="catalog"
     >
       <template v-if="hasSearchOrFilters" #button>
         <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="$emit('resetFilterKeyword')">

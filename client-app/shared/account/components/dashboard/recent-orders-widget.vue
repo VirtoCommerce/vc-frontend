@@ -55,7 +55,7 @@
           <!-- A failure replaces the table: the previous rows would otherwise read as this filter's result. -->
           <VcEmptyView
             v-if="failed && !loading"
-            reason="error"
+            variant="error"
             :text="$t('shared.account.dashboard.recent_orders.load_failed')"
             :description="$t('shared.account.dashboard.recent_orders.empty_states.load_failed.description')"
           />
@@ -63,15 +63,14 @@
           <!-- With a status chosen, an empty list means "none in this status", not "never ordered". -->
           <VcEmptyView
             v-else-if="!orders.length && !loading && status"
-            reason="no-results"
+            variant="search"
             :text="$t('shared.account.dashboard.recent_orders.no_results')"
             :description="$t('shared.account.dashboard.recent_orders.empty_states.no_results.description')"
           />
 
           <VcEmptyView
             v-else-if="!orders.length && !loading"
-            reason="no-data"
-            entity="orders"
+            icon="orders"
             :text="$t('shared.account.dashboard.recent_orders.empty_states.no_data.title')"
             :description="$t('shared.account.dashboard.recent_orders.empty_states.no_data.description')"
           >

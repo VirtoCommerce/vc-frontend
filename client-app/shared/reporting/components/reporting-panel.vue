@@ -21,7 +21,7 @@
 
     <VcEmptyView
       v-if="error && !loading"
-      reason="error"
+      variant="error"
       :text="t('shared.reporting.empty_states.load_failed.title')"
       :description="t('shared.reporting.empty_states.load_failed.description')"
     />

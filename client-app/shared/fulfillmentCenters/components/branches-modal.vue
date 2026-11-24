@@ -36,9 +36,9 @@
           <VcEmptyView
             v-else
             :text="emptyViewText"
-            entity="branches"
+            icon="store"
+            :variant="emptyViewVariant"
             size="sm"
-            :reason="emptyViewReason"
             class="h-[23.8rem] max-h-screen-60"
           >
             <template v-if="searchInput.length" #button>
@@ -136,7 +136,7 @@
           </template>
         </div>
 
-        <VcEmptyView v-else :text="emptyViewText" entity="branches" size="sm" :reason="emptyViewReason">
+        <VcEmptyView v-else :text="emptyViewText" icon="store" :variant="emptyViewVariant" size="sm">
           <template v-if="searchInput.length" #button>
             <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="searchInput = ''">
               {{ $t("shared.catalog.branches_modal.reset_search_button") }}
@@ -196,7 +196,7 @@ const searchInput = ref<string>("");
 const branches = computed(() => fulfillmentCenters.value.filter((item) => searchFilter(item)));
 const selectedBranchesIds = ref<string[]>([]);
 
-const emptyViewReason = computed<VcEmptyViewReasonType>(() => (searchInput.value.length ? "no-results" : "no-data"));
+const emptyViewVariant = computed(() => (searchInput.value.length ? "search" : "empty"));
 const emptyViewText = computed(() =>
   searchInput.value.length
     ? t("shared.catalog.branches_modal.no_results")
