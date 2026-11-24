@@ -15,8 +15,7 @@
 
     <VcEmptyView
       v-if="!addresses.length && !addressesLoading"
-      reason="no-data"
-      entity="addresses"
+      icon="addresses"
       :text="$t('common.messages.empty_states.no_addresses.title')"
       :description="$t('common.messages.empty_states.no_addresses.description')"
     >

@@ -48,8 +48,7 @@
     <!-- Empty -->
     <VcEmptyView
       v-else
-      reason="no-data"
-      entity="lists"
+      icon="lists"
       :text="$t('pages.account.lists.empty_states.no_data.title')"
       :description="$t('pages.account.lists.empty_states.no_data.description')"
     >

@@ -11,8 +11,7 @@
 
       <VcEmptyView
         size="xl"
-        reason="no-data"
-        entity="cart"
+        icon="cart"
         :text="$t('pages.cart.empty_cart_description')"
         :description="$t('pages.cart.empty_states.empty_cart.description')"
       >
@@ -45,8 +44,7 @@
     <template v-if="!cart?.items?.length">
       <VcEmptyView
         size="lg"
-        reason="no-data"
-        entity="cart"
+        icon="cart"
         :text="$t('pages.cart.empty_cart_description')"
         :description="$t('pages.cart.empty_states.empty_cart.description')"
       >

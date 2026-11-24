@@ -23,8 +23,7 @@
 
     <VcEmptyView
       v-else
-      reason="no-data"
-      entity="coupons"
+      icon="coupons"
       :text="$t('pages.account.promotion_coupons.empty_states.no_data.title')"
       :description="$t('pages.account.promotion_coupons.empty_states.no_data.description')"
     />

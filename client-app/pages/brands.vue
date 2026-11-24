@@ -114,7 +114,7 @@
 
       <VcEmptyView
         v-if="!loading && !sortedNavItems.length"
-        reason="no-results"
+        variant="search"
         :text="$t('pages.brands.empty_states.no_results.title')"
         :description="$t('pages.brands.empty_states.no_results.description')"
         data-test-id="brands-empty_view"

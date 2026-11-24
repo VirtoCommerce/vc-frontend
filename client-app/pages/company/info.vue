@@ -121,8 +121,7 @@
 
         <VcEmptyView
           v-if="!addresses.length && !loadingAddresses"
-          reason="no-data"
-          entity="addresses"
+          icon="addresses"
           size="md"
           :text="$t('pages.company.info.empty_states.no_addresses.title')"
           :description="$t('pages.company.info.empty_states.no_addresses.description')"

@@ -212,8 +212,8 @@
           ? $t('pages.company.members.empty_states.no_results.description')
           : $t('pages.company.members.empty_states.no_data.description')
       "
-      :reason="hasSearchOrFilters ? 'no-results' : 'no-data'"
-      entity="members"
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
+      icon="members"
     >
       <template #button>
         <VcButton

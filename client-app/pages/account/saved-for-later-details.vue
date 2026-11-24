@@ -93,8 +93,7 @@
     </VcTypography>
 
     <VcEmptyView
-      reason="no-data"
-      entity="saved-for-later"
+      icon="saved-for-later"
       :text="$t('pages.cart.empty_states.saved_for_later.title')"
       :description="$t('pages.cart.empty_states.saved_for_later.description')"
     />

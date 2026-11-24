@@ -44,7 +44,7 @@
 
     <VcEmptyView
       v-if="!loading && !brand"
-      reason="not-found"
+      icon="not-found"
       :text="$t('pages.brands.empty_states.not_found.title')"
       :description="$t('pages.brands.empty_states.not_found.description')"
     />
