@@ -279,9 +279,9 @@ interface IProps$J {
     forId?: string;
     size?: "xs" | "sm" | "md" | "lg";
 }
-declare var __VLS_8$7: {};
+declare var __VLS_8$8: {};
 type __VLS_Slots$r = {} & {
-    default?: (props: typeof __VLS_8$7) => any;
+    default?: (props: typeof __VLS_8$8) => any;
 };
 declare const __VLS_base$r: vue.DefineComponent<IProps$J, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$J> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$M: __VLS_WithSlots$r<typeof __VLS_base$r, __VLS_Slots$r>;
@@ -298,9 +298,9 @@ interface IProps$I {
     externalLink?: RouteLocationRaw;
     disabled?: boolean;
 }
-declare var __VLS_8$6: {};
+declare var __VLS_8$7: {};
 type __VLS_Slots$q = {} & {
-    default?: (props: typeof __VLS_8$6) => any;
+    default?: (props: typeof __VLS_8$7) => any;
 };
 declare const __VLS_base$q: vue.DefineComponent<IProps$I, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$I> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$L: __VLS_WithSlots$q<typeof __VLS_base$q, __VLS_Slots$q>;
@@ -347,14 +347,14 @@ declare var __VLS_9$4: {
     };
     tooltipId: string;
 };
-declare var __VLS_12$2: {};
-declare var __VLS_15$2: {};
+declare var __VLS_12$3: {};
+declare var __VLS_15$1: {};
 type __VLS_Slots$p = {} & {
     default?: (props: typeof __VLS_9$4) => any;
 } & {
-    trigger?: (props: typeof __VLS_12$2) => any;
+    trigger?: (props: typeof __VLS_12$3) => any;
 } & {
-    content?: (props: typeof __VLS_15$2) => any;
+    content?: (props: typeof __VLS_15$1) => any;
 };
 declare const __VLS_base$p: vue.DefineComponent<IProps$G, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     shown: (isShown: boolean) => any;
@@ -385,14 +385,14 @@ interface IProps$F {
     closable?: boolean;
 }
 declare var __VLS_1$7: {};
-declare var __VLS_8$5: {};
-declare var __VLS_10$1: {};
+declare var __VLS_8$6: {};
+declare var __VLS_10$2: {};
 type __VLS_Slots$o = {} & {
     'main-icon'?: (props: typeof __VLS_1$7) => any;
 } & {
-    default?: (props: typeof __VLS_8$5) => any;
+    default?: (props: typeof __VLS_8$6) => any;
 } & {
-    'close-icon'?: (props: typeof __VLS_10$1) => any;
+    'close-icon'?: (props: typeof __VLS_10$2) => any;
 };
 declare const __VLS_base$o: vue.DefineComponent<IProps$F, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     close: () => any;
@@ -463,11 +463,11 @@ declare const __VLS_base$n: vue.DefineComponent<IProps$E, {
 }>, {
     type: VcButtonTypeType;
     to: RouteLocationRaw | null;
-    tag: string;
     color: VcButtonColorType;
     variant: VcButtonVariantType;
     loading: boolean;
     disabled: boolean;
+    tag: string;
     truncate: boolean;
     tabindex: string | number;
     noWrap: boolean;
@@ -592,10 +592,10 @@ interface IProps$C {
     externalLink?: string;
     target?: "_self" | "_blank";
 }
-declare var __VLS_14: {};
+declare var __VLS_14$1: {};
 declare var __VLS_16$1: {};
 type __VLS_Slots$l = {} & {
-    default?: (props: typeof __VLS_14) => any;
+    default?: (props: typeof __VLS_14$1) => any;
 } & {
     'close-icon'?: (props: typeof __VLS_16$1) => any;
 };
@@ -662,12 +662,12 @@ type __VLS_WithSlots$k<T, S> = T & {
 interface IProps$A {
     scrollable?: boolean;
 }
-declare var __VLS_8$4: {};
-declare var __VLS_10: {};
+declare var __VLS_8$5: {};
+declare var __VLS_10$1: {};
 type __VLS_Slots$j = {} & {
-    container?: (props: typeof __VLS_8$4) => any;
+    container?: (props: typeof __VLS_8$5) => any;
 } & {
-    default?: (props: typeof __VLS_10) => any;
+    default?: (props: typeof __VLS_10$1) => any;
 };
 declare const __VLS_base$j: vue.DefineComponent<IProps$A, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$A> & Readonly<{}>, {
     scrollable: boolean;
@@ -709,11 +709,11 @@ interface IProps$z {
     size?: VcDialogSizeType;
 }
 declare var __VLS_1$4: {};
-declare var __VLS_8$3: {};
+declare var __VLS_8$4: {};
 type __VLS_Slots$h = {} & {
     main?: (props: typeof __VLS_1$4) => any;
 } & {
-    default?: (props: typeof __VLS_8$3) => any;
+    default?: (props: typeof __VLS_8$4) => any;
 };
 declare const __VLS_base$h: vue.DefineComponent<IProps$z, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     close: () => any;
@@ -733,47 +733,46 @@ type __VLS_WithSlots$h<T, S> = T & {
 };
 
 interface IProps$y {
-    /** The title. */
+    /** The title. The `#text` slot replaces its content, e.g. with the page's `<h1>`. */
     text?: string;
-    /**
-     * The line under the title: what will show up here, or what to do next. Not shown at `xs` or when the default slot
-     * is used.
-     */
+    /** The line under the title. The `#description` slot replaces its content. */
     description?: string;
-    /** Small text under the actions, e.g. "Error code: 404". */
+    /** The small line under the actions, e.g. "Error code: 404". */
     hint?: string;
     /**
-     * Why the place is empty. Sets the tone; a system reason (no-results, error, no-access, not-found) also sets the
-     * glyph and the drawn icon, a content reason takes them from `entity`.
-     */
-    reason?: VcEmptyViewReasonType;
-    /** What is missing: the glyph and the drawn icon of a content reason (no-data, cleared, caught-up, done). */
-    entity?: VcEmptyViewEntityType;
-    /**
-     * `auto` takes sm / md / lg from the width the view is given (< 36rem / < 60rem / wider). Below the md breakpoint an
-     * explicit md, lg or xl steps down one size. `xs` is one inline line without the description.
+     * `auto` takes sm below 36rem of the parent's width, md below 64rem, lg above; it needs a parent that gives it a
+     * width. Below the md breakpoint an explicit lg shows as md and xl as lg; sm and md stay as they are.
      */
     size?: VcEmptyViewSizeType;
     /**
-     * Legacy: kit icon name. A known name maps to an entity; any other name is the glyph of a content reason when
-     * `entity` is not set.
+     * The artwork of the `empty` variant. A drawing name shows the drawing at lg and xl and its own glyph in a medallion
+     * at sm and md; any other name is a VcIcon glyph in the medallion at every size.
      */
-    icon?: string;
-    /** Legacy: `empty` = no-data, `search` = no-results, `error` = error. `reason` wins. */
+    icon?: VcEmptyViewDrawingType | (string & {});
+    /** `empty` shows `icon`; `search` and `error` show their own artwork and ignore `icon`. */
     variant?: VcEmptyViewVariantType;
+    /** The medallion's colour; the default is the variant's (the drawing's own for `empty`). Drawings keep theirs. */
+    color?: VcEmptyViewColorType;
 }
 declare var __VLS_1$3: {};
-declare var __VLS_13$1: {};
-declare var __VLS_15$1: {};
+declare var __VLS_8$3: {};
+declare var __VLS_10: {};
+declare var __VLS_12$2: {};
+declare var __VLS_14: {};
 type __VLS_Slots$g = {} & {
     icon?: (props: typeof __VLS_1$3) => any;
 } & {
-    default?: (props: typeof __VLS_13$1) => any;
+    default?: (props: typeof __VLS_8$3) => any;
 } & {
-    button?: (props: typeof __VLS_15$1) => any;
+    text?: (props: typeof __VLS_10) => any;
+} & {
+    description?: (props: typeof __VLS_12$2) => any;
+} & {
+    button?: (props: typeof __VLS_14) => any;
 };
 declare const __VLS_base$g: vue.DefineComponent<IProps$y, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$y> & Readonly<{}>, {
     size: VcEmptyViewSizeType;
+    variant: VcEmptyViewVariantType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$A: __VLS_WithSlots$g<typeof __VLS_base$g, __VLS_Slots$g>;
 declare const _default$A: typeof __VLS_export$A;
@@ -7327,38 +7326,38 @@ type VcChipVariantType =
 type VcChipSizeType = "sm" | "md" | "lg";
 type VcDialogSizeType = "xs" | "sm" | "md";
 type VcEmptyViewVariantType = "empty" | "search" | "error";
-type VcEmptyViewSizeType = "auto" | "xs" | "sm" | "md" | "lg" | "xl";
-type VcEmptyViewReasonType =
-    "no-data" | "no-results" | "cleared" | "caught-up" | "error" | "no-access" | "not-found" | "done";
-type VcEmptyViewEntityType =
-    | "activity"
+type VcEmptyViewSizeType = "auto" | "sm" | "md" | "lg" | "xl";
+type VcEmptyViewColorType = VcMainColorType;
+type VcEmptyViewDrawingType =
+    | "access-denied"
+    | "account-blocked"
     | "addresses"
     | "back-in-stock"
-    | "branches"
     | "cart"
     | "catalog"
     | "compare"
     | "coupons"
     | "customers"
-    | "dashboard"
+    | "dashboard-hidden"
     | "documents"
     | "lists"
     | "members"
     | "missions"
-    | "news"
+    | "not-found"
+    | "nothing-found"
     | "notifications"
+    | "order-completed"
     | "orders"
     | "payment-methods"
     | "points"
     | "purchase-requests"
     | "quotes"
-    | "records"
+    | "registration-completed"
     | "returns"
     | "sales-reps"
     | "saved-for-later"
     | "subscriptions"
-    | "tasks"
-    | "variations";
+    | "tasks";
 type VcInputSizeType = "xs" | "sm" | "md" | "auto";
 type VcMenuItemColorType = VcMainColorType;
 type VcPopoverPlacementType = Placement;
