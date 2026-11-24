@@ -52,8 +52,8 @@
       <template #default-container>
         <VcEmptyView
           v-if="totalCount === 0 && !loading"
-          reason="caught-up"
-          entity="notifications"
+          icon="notifications"
+          color="secondary"
           :text="$t('push_messages.empty_states.caught_up.title')"
           :description="$t('push_messages.empty_states.caught_up.description')"
         />

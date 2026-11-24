@@ -41,8 +41,8 @@
       :description="
         $t(keyword ? 'quotes.empty_states.no_results.description' : 'quotes.empty_states.no_data.description')
       "
-      :reason="keyword ? 'no-results' : 'no-data'"
-      entity="quotes"
+      :variant="keyword ? 'search' : 'empty'"
+      icon="quotes"
     >
       <template #button>
         <VcButton v-if="keyword" variant="outline" color="secondary" prepend-icon="reset" @click="resetKeyword">

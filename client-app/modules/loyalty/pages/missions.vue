@@ -12,7 +12,7 @@
 
     <VcEmptyView
       v-if="loadError"
-      reason="error"
+      variant="error"
       :text="$t('pages.account.missions.empty_states.load_error.title')"
       :description="$t('pages.account.missions.empty_states.load_error.description')"
     >
@@ -45,8 +45,7 @@
 
       <VcEmptyView
         v-if="!missionsLoading && !missions.length"
-        reason="no-data"
-        entity="missions"
+        icon="missions"
         :text="$t('pages.account.missions.empty_states.no_data.title')"
         :description="$t('pages.account.missions.empty_states.no_data.description')"
       />

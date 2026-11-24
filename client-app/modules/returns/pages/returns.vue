@@ -71,8 +71,8 @@
             ? $t('returns.empty_states.no_results.description')
             : $t('returns.empty_states.no_data.description')
         "
-        :reason="isSearching ? 'no-results' : 'no-data'"
-        entity="returns"
+        :variant="isSearching ? 'search' : 'empty'"
+        icon="returns"
       >
         <template v-if="isSearching" #button>
           <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="resetAll">

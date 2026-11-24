@@ -84,8 +84,8 @@
             ? $t('back_in_stock.list_details.empty_states.no_results.description')
             : $t('back_in_stock.list_details.empty_states.no_data.description')
         "
-        :reason="keyword ? 'no-results' : 'no-data'"
-        entity="back-in-stock"
+        :variant="keyword ? 'search' : 'empty'"
+        icon="back-in-stock"
       >
         <template #button>
           <VcButton v-if="keyword" variant="outline" color="secondary" prepend-icon="reset" @click="resetKeyword">

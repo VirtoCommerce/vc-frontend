@@ -8,8 +8,7 @@
 
     <VcEmptyView
       v-if="!loading && !items.length"
-      reason="no-data"
-      entity="returns"
+      icon="returns"
       :text="$t('returns.select_items.nothing_returnable')"
       :description="$t('returns.select_items.empty_states.nothing_returnable.description')"
     />

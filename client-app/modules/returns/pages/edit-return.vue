@@ -8,12 +8,12 @@
 
     <VcEmptyView
       v-if="!loading && !orderReturn"
-      reason="not-found"
+      icon="not-found"
       :text="$t('return_details.empty_states.not_found.title')"
       :description="$t('return_details.empty_states.not_found.description')"
     />
 
-    <VcEmptyView v-else-if="!loading && !canEdit" reason="no-access" :text="notEditableMessage" />
+    <VcEmptyView v-else-if="!loading && !canEdit" icon="access-denied" color="danger" :text="notEditableMessage" />
 
     <template v-else-if="orderReturn">
       <VcWidget :title="$t('return_edit.details_section')" size="lg">

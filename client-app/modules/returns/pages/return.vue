@@ -8,7 +8,7 @@
 
     <VcEmptyView
       v-if="!loading && !orderReturn"
-      reason="not-found"
+      icon="not-found"
       :text="$t('return_details.empty_states.not_found.title')"
       :description="$t('return_details.empty_states.not_found.description')"
     />

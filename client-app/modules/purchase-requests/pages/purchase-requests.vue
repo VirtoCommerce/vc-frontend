@@ -6,8 +6,7 @@
     <!-- Empty view -->
     <VcEmptyView
       v-if="!loading && !purchaseRequests.length"
-      reason="no-data"
-      entity="purchase-requests"
+      icon="purchase-requests"
       :text="$t('purchase_requests.empty_states.no_data.title')"
       :description="$t('purchase_requests.empty_states.no_data.description')"
     />

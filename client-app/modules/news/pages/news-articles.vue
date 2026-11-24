@@ -48,8 +48,7 @@
 
     <VcEmptyView
       v-if="!loading && !newsArticles?.length"
-      reason="no-data"
-      entity="news"
+      icon="documents"
       :text="$t('news.list.empty_states.no_data.title')"
       :description="$t('news.list.empty_states.no_data.description')"
     />

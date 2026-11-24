@@ -8,7 +8,7 @@
 
     <VcEmptyView
       v-if="!(loading || changing) && !quote?.items?.length"
-      reason="error"
+      variant="error"
       :text="$t('purchase_request.empty_states.failed.title')"
       :description="$t('purchase_request.empty_states.failed.description')"
     >
