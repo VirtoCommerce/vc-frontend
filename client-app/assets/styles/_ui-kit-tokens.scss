@@ -977,4 +977,29 @@
   --vc-tile-button-outline-info-border:      var(--color-neutral-200);
   --vc-tile-button-outline-info-text:        var(--color-neutral-700);
   --vc-tile-button-outline-info-icon:        var(--color-info-500);
+
+  // ============================================================
+  // VcEmptyView — the medallion (plate and icon) per `color`, and the shared parts of the drawings.
+  // Dark values: assets/styles/dark/molecules/vc-empty-view.scss.
+  // ============================================================
+  --vc-empty-view-primary-plate-color:   var(--color-primary-100);
+  --vc-empty-view-primary-icon-color:    var(--color-primary-600);
+  --vc-empty-view-secondary-plate-color: var(--color-secondary-100);
+  --vc-empty-view-secondary-icon-color:  var(--color-secondary-600);
+  --vc-empty-view-accent-plate-color:    var(--color-accent-100);
+  --vc-empty-view-accent-icon-color:     var(--color-accent-600);
+  --vc-empty-view-neutral-plate-color:   var(--color-neutral-100);
+  --vc-empty-view-neutral-icon-color:    var(--color-neutral-600);
+  --vc-empty-view-info-plate-color:      var(--color-info-100);
+  --vc-empty-view-info-icon-color:       var(--color-info-600);
+  --vc-empty-view-success-plate-color:   var(--color-success-100);
+  --vc-empty-view-success-icon-color:    var(--color-success-600);
+  --vc-empty-view-warning-plate-color:   var(--color-warning-100);
+  --vc-empty-view-warning-icon-color:    var(--color-warning-600);
+  --vc-empty-view-danger-plate-color:    var(--color-danger-100);
+  --vc-empty-view-danger-icon-color:     var(--color-danger-500);
+
+  --vc-empty-view-picture-plate-color:   var(--color-secondary-200);
+  --vc-empty-view-picture-shadow-color:  var(--color-secondary-400);
+  --vc-empty-view-picture-paper-color:   var(--color-additional-50);
 }

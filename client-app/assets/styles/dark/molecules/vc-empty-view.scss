@@ -1,13 +1,44 @@
-// S / M circles in dark mode: on the dark panel the -100 steps sit almost on the background. A lifted disc tinted
-// with the scale's 500 step and a pastel glyph keep the three tones apart in every preset. The tokens sit on the
-// root (included by _dark-kit.scss), so a preset stylesheet can still set its own on html[data-preset].
+// VcEmptyView in dark mode. Both mixins are included under html.dark by _dark-kit.scss.
+
+// The public tokens, on the root, so a preset stylesheet can still set its own on html[data-preset].
 @mixin root-tokens {
-  @each $tone, $glyph-mix in (primary: 45%, secondary: 40%, danger: 45%) {
-    --vc-empty-view-#{$tone}-bg-color: color-mix(in srgb, var(--color-#{$tone}-500) 22%, var(--color-additional-50));
-    --vc-empty-view-#{$tone}-icon-color: color-mix(
+  // The medallion: on the dark panel the -100 steps sit almost on the background. A lifted plate tinted with the
+  // colour's 500 step and a pastel icon keep the colours apart in every preset.
+  @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
+    --vc-empty-view-#{$color}-plate-color: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
+    --vc-empty-view-#{$color}-icon-color: color-mix(
       in srgb,
-      var(--color-#{$tone}-500) #{$glyph-mix},
+      var(--color-#{$color}-500) #{$icon-mix},
       var(--color-additional-950)
     );
+  }
+
+  // The drawings: the ground shadow would come out lighter than the object on the inverted scale; the paper stays
+  // light.
+  --vc-empty-view-picture-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
+  --vc-empty-view-picture-paper-color: var(--color-additional-950);
+}
+
+// The drawings' own colours that must not follow the inverted dark scales: tinted plates and shadows, and the light
+// parts (lens glass, highlights). Kit-private: the drawing files read them with their light value as the fallback.
+@mixin picture-parts {
+  .vc-empty-view__picture {
+    // Plates: a lifted disc tinted with the scale's 500 step.
+    --picture-plate-primary-200: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
+    --picture-plate-danger-100: color-mix(in srgb, var(--color-danger-500) 26%, var(--color-additional-50));
+
+    // Shadows: secondary and primary take more of the 500 step than their plate, so on the dark page they come out
+    // lighter than it; danger darkens its plate toward the page.
+    --picture-shadow-secondary-300: color-mix(in srgb, var(--color-secondary-500) 60%, var(--color-secondary-200));
+    --picture-shadow-primary-400: color-mix(in srgb, var(--color-primary-500) 32%, var(--color-additional-50));
+    --picture-shadow-danger-200: color-mix(in srgb, var(--picture-plate-danger-100), var(--color-additional-50) 30%);
+
+    // Light parts stay light: a light tint of the same hue.
+    --picture-light-secondary-100: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-additional-950));
+    --picture-light-secondary-200: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-additional-950));
+    --picture-light-primary-50: color-mix(in srgb, var(--color-primary-500) 12%, var(--color-additional-950));
+    --picture-light-primary-100: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-additional-950));
+
+    --picture-badge-success: var(--color-success-400);
   }
 }
