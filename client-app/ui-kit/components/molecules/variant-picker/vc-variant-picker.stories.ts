@@ -428,8 +428,16 @@ export const Card: StoryType = {
   },
 };
 
-// The badge size whose font is the closest to the picker's description font without exceeding it.
-const BADGE_SIZES = { xxs: "sm", xs: "sm", sm: "sm", md: "md", lg: "md" } as const;
+const CARD_SIZES_SCRIPT = `<script setup lang="ts">
+import { ref } from "vue";
+
+const sizes: VcVariantPickerSizeType[] = ["xxs", "xs", "sm", "md", "lg"];
+const model = ref("md");
+</script>`;
+
+function toCardSizesSfc(template: string): string {
+  return `${CARD_SIZES_SCRIPT}\n\n<template>\n${template.replaceAll(/^(?=.)/gm, "  ")}\n</template>`;
+}
 
 const CARD_SIZES_TEMPLATE = `<VcVariantPickerGroup v-model="model" type="card" name="size" aria-label="Sizes">
   <VcVariantPicker v-for="size in sizes" :key="size" :size="size" :value="size" is-available>
@@ -444,14 +452,14 @@ const CARD_SIZES_TEMPLATE = `<VcVariantPickerGroup v-model="model" type="card" n
     </template>
 
     <template #append>
-      <VcBadge color="success" :size="badgeSizes[size]" rounded nowrap>−12%</VcBadge>
+      <VcBadge color="success" :size="size === 'md' || size === 'lg' ? 'md' : 'sm'" rounded nowrap>−12%</VcBadge>
     </template>
   </VcVariantPicker>
 </VcVariantPickerGroup>`;
 
 export const CardSizes: StoryType = {
   render: () => ({
-    setup: () => ({ model: ref("md"), sizes: SIZES, badgeSizes: BADGE_SIZES }),
+    setup: () => ({ model: ref("md"), sizes: SIZES }),
     template: `<div class="p-6">${CARD_SIZES_TEMPLATE}</div>`,
   }),
   parameters: {
@@ -460,13 +468,13 @@ export const CardSizes: StoryType = {
         story:
           "Every size sets the card's minimum height, the text size of the default and `description` slots " +
           "(a `VcProductPrice` follows) and the size of a `VcIcon` without `size` in `prepend`. The group has no " +
-          "`size`, so each picker keeps its own. `size` sets nothing on the `append` slot: its content keeps its own " +
-          "size, so the `VcBadge` here takes the `size` whose font is the closest to the `description` font without " +
-          "exceeding it. The slot sits at the card's end and is never covered, because the text beside it wraps in the " +
-          "room it leaves.",
+          "`size`, so each picker keeps its own. Plain text in the `append` slot takes the size's font, as the default " +
+          "slot does; a `VcBadge` keeps its own `size`, so the one here takes the `size` whose font is the closest to " +
+          "the `description` font without exceeding it. The slot sits at the card's end and is never covered, because " +
+          "the text beside it wraps in the room it leaves.",
       },
       source: {
-        code: CARD_SIZES_TEMPLATE,
+        code: toCardSizesSfc(CARD_SIZES_TEMPLATE),
       },
     },
   },
@@ -499,12 +507,12 @@ export const CardSizesCorner: StoryType = {
     docs: {
       description: {
         story:
-          "The `corner` slot over the top-end corner of every size. `size` sets nothing on it: the `VcBadge` keeps " +
-          '`size="xs"` at every picker size, since a corner tag stays small. The group keeps room ' +
-          "above and beside its direct-child pickers for the corner content, so it is never cut.",
+          "The `corner` slot over the top-end corner of every size. Plain text there takes the size's font; the " +
+          '`VcBadge` keeps its own `size="xs"` at every picker size, since a corner tag stays small. The group keeps ' +
+          "room for the corner content at its edges and between its direct children, so it is never cut.",
       },
       source: {
-        code: CARD_SIZES_CORNER_TEMPLATE,
+        code: toCardSizesSfc(CARD_SIZES_CORNER_TEMPLATE),
       },
     },
   },

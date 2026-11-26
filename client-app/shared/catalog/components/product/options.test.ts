@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
@@ -80,9 +80,11 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+enableAutoUnmount(afterEach);
+
 describe("product options with the keyboard", () => {
   it("moves the focus with an arrow without dropping a choice; Space and Enter select and keep the focus", async () => {
-    const wrapper = mountOptions();
+    mountOptions();
 
     await flushPromises();
 
@@ -116,7 +118,5 @@ describe("product options with the keyboard", () => {
     expect(checked(sizes)).toEqual(["true", "false", "false"]);
     expect(checked(colors)).toEqual(["false", "true"]);
     expect(colors.map((trigger) => trigger.tabIndex)).toEqual([-1, 0]);
-
-    wrapper.unmount();
   });
 });

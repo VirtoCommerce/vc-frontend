@@ -9,7 +9,6 @@
         'vc-variant-picker--square': type === 'color' || type === 'image',
         'vc-variant-picker--card': isCard,
         [`vc-variant-picker--width--${width}`]: width !== 'content',
-        'vc-variant-picker--with-corner': !!$slots.corner,
         'vc-variant-picker--corner-room': !!$slots.corner && !groupContext,
       },
     ]"
@@ -110,7 +109,7 @@
 
 <script lang="ts" setup>
 import { isEqual, omit } from "lodash-es";
-import { computed, inject, onUpdated, provide, ref, useTemplateRef } from "vue";
+import { computed, inject, onBeforeUnmount, onUpdated, provide, ref, useTemplateRef } from "vue";
 import { INTERACTIVE_PARENT_KEY } from "@/ui-kit/components/molecules/menu-item/vc-menu-item-context";
 import { useComponentId } from "@/ui-kit/composables";
 import { getColorValue, serialize } from "@/ui-kit/utilities";
@@ -177,10 +176,13 @@ const slots = defineSlots<{
   /** `type="card"`: content at the card's end, e.g. a `VcBadge`. It describes the card. */
   append?: (props: { checked: boolean }) => unknown;
   /**
-   * Any type: content over the top-end corner, e.g. a `VcBadge` with `size="xs"`. It rises above the picker and
-   * past its end; VcVariantPickerGroup keeps that room free for its direct-child pickers, and so does a picker on
-   * its own. On colour, image and text pickers it sits inside a `<button>`: phrasing, non-interactive content only.
-   * It describes the picker.
+   * Any type: content over the top-end corner, e.g. a `VcBadge` with `size="xs"`. It rises up to 0.5rem above the
+   * picker and 0.375rem past its end. A picker on its own keeps that room free; inside VcVariantPickerGroup, at any
+   * depth, the group keeps it at its edges and between its direct children. Between pickers you wrap together, your
+   * wrapper keeps it: a gap of at least 0.625rem across and 0.75rem between rows, so the content also clears the
+   * neighbour's focus ring (0.25rem outside its edge; the checked frame lies inside it).
+   * On colour, image and text pickers it sits inside a `<button>`: phrasing, non-interactive content only. It
+   * describes the picker.
    */
   corner?: (props: { checked: boolean }) => unknown;
   /** Tooltip content in place of the `tooltip` prop's text. */
@@ -243,6 +245,14 @@ const image = computed(() => (type.value === "image" ? displayValue.value : ""))
 const tooltipDisabled = computed(() => !props.tooltip && !slots.tooltip);
 
 const trigger = useTemplateRef<HTMLElement>("trigger");
+// Not a computed: slots are not reactive.
+const hasCorner = ref(!!slots.corner);
+const unregister = groupContext?.register?.({ trigger, hasCorner, checked });
+
+onUpdated(() => {
+  hasCorner.value = !!slots.corner;
+});
+onBeforeUnmount(() => unregister?.());
 
 const triggerTabindex = computed(() => {
   if (groupContext?.tabStop && !multiple?.value) {
@@ -352,6 +362,8 @@ function toggleValue(): void {
   --radius: var(--vc-variant-picker-radius, var(--vc-radius, 0.5rem));
   --radius-inner: var(--radius);
   --strike-line-width: 2px;
+  --card-px: var(--px);
+  --card-gap: theme("spacing.2");
 
   @apply inline-block;
 
@@ -385,8 +397,6 @@ function toggleValue(): void {
     @apply flex grow basis-0 min-w-fit;
   }
 
-  // `--with-corner` has no rule here: VcVariantPickerGroup reads it to keep the room for its direct-child pickers'
-  // corners.
   &--corner-room {
     padding-top: $corner-rise;
     padding-inline-end: $corner-overhang;
@@ -541,11 +551,11 @@ function toggleValue(): void {
   &__content {
     $content: &;
 
-    --card-padding: var(--vc-variant-picker-card-padding, theme("padding[1.5]") var(--card-px, var(--px)));
+    --card-padding: var(--vc-variant-picker-card-padding, theme("padding[1.5]") var(--card-px));
 
     @apply flex grow items-stretch min-w-0 p-[--card-padding] rounded-[--radius-inner] overflow-hidden text-start;
 
-    gap: var(--card-gap, theme("spacing.2"));
+    gap: var(--card-gap);
   }
 
   &__prepend {
@@ -595,15 +605,18 @@ function toggleValue(): void {
   }
 
   &__trigger {
+    --frame-width: 1px;
+    --frame-color: var(--color-neutral-200);
+
     @apply relative flex items-stretch justify-center
     min-h-[--size] min-w-[--size]
     bg-cover bg-center bg-no-repeat bg-additional-50
     rounded-[--radius] cursor-pointer;
 
-    box-shadow: 0 0 0 1px var(--color-neutral-200);
+    box-shadow: 0 0 0 var(--frame-width) var(--frame-color);
 
     &:hover {
-      box-shadow: 0 0 0 2px var(--color-neutral-200);
+      --frame-width: 2px;
     }
 
     #{$square} & {
@@ -614,13 +627,13 @@ function toggleValue(): void {
       @apply bg-[--bg-color];
     }
 
-    // A box-shadow cannot be dashed: the frame is the outline of a ::before over the box, drawn where the box-shadow
-    // frame is (just outside the box, its radius grown by its width). Like a box-shadow, an outline takes no room and
-    // adds no scrollable overflow, so the card keeps its size. neutral-500 keeps 3:1 against every preset's surfaces.
+    // A box-shadow cannot be dashed: the solid frame is off, and the dashed one is the outline of a ::before over the
+    // box, drawn where the box-shadow frame is (just outside the box, its radius grown by its width). Like a
+    // box-shadow, an outline takes no room and adds no scrollable overflow, so the card keeps its size. neutral-500
+    // keeps 3:1 against every preset's surfaces.
     #{$dashed} & {
+      --frame-width: 0;
       --dash-width: 1px;
-
-      @apply shadow-none;
 
       &:hover {
         --dash-width: 2px;
@@ -639,7 +652,8 @@ function toggleValue(): void {
 
     #{$active} & {
       &:has(#{$text}, #{$content}) {
-        box-shadow: 0 0 0 2px var(--color-accent-500);
+        --frame-width: 2px;
+        --frame-color: var(--color-accent-500);
       }
 
       &:has(#{$color}, #{$colorGrid}, #{$image}) {

@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { Logger } from "@/ui-kit/utilities/logger";
@@ -106,6 +106,8 @@ function textOf(wrapper: ReturnType<typeof mount>, id: string): string {
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+enableAutoUnmount(afterEach);
 
 describe("VcVariantPicker role and checked state", () => {
   it.each(TYPES)("a %s picker on its own is a radio with aria-checked", (type) => {
@@ -367,16 +369,16 @@ describe("VcVariantPicker corner", () => {
   it.each(TYPES)("a %s picker on its own keeps room for its corner content", (type) => {
     const wrapper = mountPicker({ type }, { corner: () => "New" });
 
-    expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(["vc-variant-picker--with-corner", "vc-variant-picker--corner-room"]),
-    );
+    expect(wrapper.classes()).toContain("vc-variant-picker--corner-room");
   });
 
-  it("leaves the room to the group inside VcVariantPickerGroup", () => {
+  it("leaves the room to the group inside VcVariantPickerGroup", async () => {
     const wrapper = mountGroup({ type: "color" }, [{ value: "red" }], { corner: () => "New" });
     const picker = wrapper.findComponent(VcVariantPicker);
 
-    expect(picker.classes()).toContain("vc-variant-picker--with-corner");
+    await nextTick();
+
+    expect(wrapper.classes()).toContain("vc-variant-picker-group--with-corner");
     expect(picker.classes()).not.toContain("vc-variant-picker--corner-room");
   });
 

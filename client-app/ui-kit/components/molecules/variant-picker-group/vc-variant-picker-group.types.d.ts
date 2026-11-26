@@ -20,6 +20,17 @@ declare global {
      * `-1` otherwise, whatever their `tabindex` prop. A `multiple` group does not use it.
      */
     tabStop?: Readonly<Ref<HTMLElement | null>>;
+    /** Adds a picker to the group, at any depth of its slot; returns the function that removes it. */
+    register?: (item: VcVariantPickerGroupItemType) => () => void;
+  };
+
+  type VcVariantPickerGroupItemType = {
+    /** The picker's focusable element, `null` until it renders; a ref: the element changes with the picker's type. */
+    trigger: Readonly<Ref<HTMLElement | null>>;
+    /** Whether the picker has a `corner` slot; slots are not reactive, so the picker refreshes it on update. */
+    hasCorner: Readonly<Ref<boolean>>;
+    /** Whether the picker's value is selected. */
+    checked: Readonly<Ref<boolean>>;
   };
 
   type VcVariantPickerGroupColumnsType = 1 | 2 | 3 | 4;

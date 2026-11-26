@@ -1,11 +1,11 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { defineComponent, h, ref, vShow, withDirectives } from "vue";
 import VcButton from "../button/vc-button.vue";
 import VcVariantPicker from "../variant-picker/vc-variant-picker.vue";
 import VcVariantPickerGroup from "./vc-variant-picker-group.vue";
 import type { VueWrapper } from "@vue/test-utils";
-import type { Component, VNode } from "vue";
+import type { Component, Ref, VNode } from "vue";
 
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (k: string) => k }),
@@ -132,11 +132,64 @@ function isShowMoreShown(wrapper: ReturnType<typeof mountGroup>): boolean {
   return button.exists() && (button.element as HTMLElement).style.display !== "none";
 }
 
+function stubResizeObserver(): (target?: Element) => void {
+  const observers: { callback: () => void; targets: Set<Element> }[] = [];
+
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private readonly targets = new Set<Element>();
+
+      constructor(callback: () => void) {
+        observers.push({ callback, targets: this.targets });
+      }
+
+      observe(target: Element): void {
+        this.targets.add(target);
+      }
+
+      unobserve(target: Element): void {
+        this.targets.delete(target);
+      }
+
+      disconnect(): void {
+        this.targets.clear();
+      }
+    },
+  );
+
+  return (target) => {
+    observers
+      .filter(({ targets }) => (target ? targets.has(target) : targets.size > 0))
+      .forEach(({ callback }) => callback());
+  };
+}
+
+// jsdom lays nothing out and has no checkVisibility, without which the group counts every trigger as shown.
+function isVisible(element: Element, options?: CheckVisibilityOptions): boolean {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (getComputedStyle(node).display === "none") {
+      return false;
+    }
+  }
+
+  return element.isConnected && !(options?.visibilityProperty && getComputedStyle(element).visibility === "hidden");
+}
+
+beforeEach(() => {
+  HTMLElement.prototype.checkVisibility = function (options) {
+    return isVisible(this, options);
+  };
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility;
   document.body.innerHTML = "";
 });
+
+enableAutoUnmount(afterEach);
 
 describe("VcVariantPickerGroup layout", () => {
   it.each(["color", "image", "text", "card"])("a %s group without columns or fullWidth keeps base markup", (type) => {
@@ -216,6 +269,13 @@ function press(element: HTMLElement, key: string, init: KeyboardEventInit = {}):
   return event;
 }
 
+const MODIFIERS: [string, KeyboardEventInit][] = [
+  ["Shift", { shiftKey: true }],
+  ["Alt", { altKey: true }],
+  ["Ctrl", { ctrlKey: true }],
+  ["Meta", { metaKey: true }],
+];
+
 // The elements Tab visits in document order: tabindex 0 or a native button, none inside a hidden picker.
 function tabSequence(): HTMLElement[] {
   return Array.from(document.body.querySelectorAll<HTMLElement>("button, [tabindex]")).filter(
@@ -288,25 +348,13 @@ describe("VcVariantPickerGroup keyboard: one Tab stop in a single-choice group",
   });
 
   it("keeps the tab stop on a shown picker when a resize measures the same +N again", async () => {
-    let onResize: () => void = () => undefined;
+    const resize = stubResizeObserver();
 
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(callback: () => void) {
-          onResize = callback;
-        }
-
-        observe(): void {}
-        unobserve(): void {}
-        disconnect(): void {}
-      },
-    );
     layOutRows();
     const wrapper = mountGroup({ columns: 2, truncate: true, maxRows: 2, modelValue: "v5" }, 7);
 
     await flushPromises();
-    onResize();
+    resize();
     await new Promise((resolve) => setTimeout(resolve, 150));
     await flushPromises();
 
@@ -392,6 +440,282 @@ describe("VcVariantPickerGroup keyboard: one Tab stop in a single-choice group",
   });
 });
 
+function hiddenByVShow(picker: VNode): VNode {
+  return withDirectives(picker, [[vShow, false]]);
+}
+
+// A child component that renders the pickers, so they change without the group re-rendering.
+function childOptions(values: Ref<string[]>, keyBy: "value" | "index" = "value"): Component {
+  return defineComponent({
+    setup: () => () =>
+      values.value.map((value, index) => h(VcVariantPicker, { key: keyBy === "value" ? value : index, value })),
+  });
+}
+
+describe("VcVariantPickerGroup keyboard: the tab stop over hidden, nested and late pickers", () => {
+  it.each([
+    [
+      "the checked picker hidden in a wrapper",
+      { modelValue: "v1" },
+      () => [
+        h(VcVariantPicker, { value: "v0" }),
+        h("div", [hiddenByVShow(h(VcVariantPicker, { value: "v1" }))]),
+        h(VcVariantPicker, { value: "v2" }),
+      ],
+      ["0", "-1", "-1"],
+    ],
+    [
+      "the first picker hidden in a wrapper, none checked",
+      {},
+      () => [h("div", [hiddenByVShow(h(VcVariantPicker, { value: "v0" }))]), h(VcVariantPicker, { value: "v1" })],
+      ["-1", "0"],
+    ],
+    [
+      "the checked picker hidden by a class",
+      { modelValue: "v0" },
+      () => [h(VcVariantPicker, { value: "v0", class: "hidden-picker" }), h(VcVariantPicker, { value: "v1" })],
+      ["-1", "0"],
+    ],
+    [
+      "the checked picker hidden with v-show",
+      { modelValue: "v0" },
+      () => [hiddenByVShow(h(VcVariantPicker, { value: "v0" })), h(VcVariantPicker, { value: "v1" })],
+      ["-1", "0"],
+    ],
+    [
+      "the checked picker made invisible",
+      { modelValue: "v0" },
+      () => [h(VcVariantPicker, { value: "v0", style: "visibility: hidden" }), h(VcVariantPicker, { value: "v1" })],
+      ["-1", "0"],
+    ],
+  ])("passes %s over", async (_, props, pickers, expected) => {
+    const style = document.head.appendChild(document.createElement("style"));
+
+    style.textContent = ".hidden-picker { display: none; }";
+    onTestFinished(() => style.remove());
+
+    const wrapper = mountGroupWith(props, pickers);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(expected);
+  });
+
+  it("asks checkVisibility which pickers are shown", async () => {
+    const pickers = () => [
+      h(VcVariantPicker, { value: "v0" }),
+      h("div", [hiddenByVShow(h(VcVariantPicker, { value: "v1" }))]),
+    ];
+    const withHidden = mountGroupWith({ modelValue: "v1" }, pickers);
+
+    await flushPromises();
+
+    expect(tabindexes(withHidden)).toEqual(["0", "-1"]);
+
+    vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+    const allShown = mountGroupWith({ modelValue: "v1" }, pickers);
+
+    await flushPromises();
+
+    expect(tabindexes(allShown)).toEqual(["-1", "0"]);
+  });
+
+  it("moves the tab stop off a picker a style hides without a re-render when the group resizes", async () => {
+    const resize = stubResizeObserver();
+    const wrapper = mountGroup({ modelValue: "v0" }, 2);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+
+    (wrapper.findAllComponents(VcVariantPicker)[0].element as HTMLElement).style.display = "none";
+    resize(wrapper.element);
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["-1", "0"]);
+  });
+
+  it.each([
+    ["its trigger", async () => undefined],
+    ["a replacement trigger", (wrapper: ReturnType<typeof mountGroup>) => wrapper.setProps({ type: "text" })],
+  ])("moves the tab stop off a picker a style hides without resizing the group: %s resizes", async (_, change) => {
+    const resize = stubResizeObserver();
+    const wrapper = mountGroup({ modelValue: "v0" }, 2);
+
+    await flushPromises();
+    await change(wrapper);
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+
+    (wrapper.findAllComponents(VcVariantPicker)[0].element as HTMLElement).style.display = "none";
+    resize(triggersOf(wrapper)[0]);
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["-1", "0"]);
+  });
+
+  it("keeps a tab stop in a group mounted in a hidden ancestor, and puts it on a shown picker once shown", async () => {
+    const resize = stubResizeObserver();
+    const ancestor = document.body.appendChild(document.createElement("div"));
+
+    ancestor.style.display = "none";
+
+    const wrapper = mount(VcVariantPickerGroup, {
+      props: { type: "text", name: "size", modelValue: "v1" },
+      slots: {
+        default: () => [
+          h(VcVariantPicker, { value: "v0" }),
+          h(VcVariantPicker, { value: "v1", style: "display: none" }),
+          h(VcVariantPicker, { value: "v2" }),
+        ],
+      },
+      global: GLOBAL,
+      attachTo: ancestor,
+    });
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["-1", "0", "-1"]);
+
+    ancestor.style.display = "";
+    resize(wrapper.element);
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1", "-1"]);
+  });
+
+  it("gives the tab stop to the checked picker a child component renders after mount", async () => {
+    const values = ref<string[]>([]);
+    const Options = childOptions(values);
+    const wrapper = mountGroupWith({ modelValue: "v1" }, () => [h(Options)]);
+
+    await flushPromises();
+    values.value = ["v0", "v1"];
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["-1", "0"]);
+  });
+
+  it("gives the tab stop to the first picker in the document when a child component adds one before the others", async () => {
+    const values = ref(["v1"]);
+    const Options = childOptions(values);
+    const wrapper = mountGroupWith({}, () => [h(Options)]);
+
+    await flushPromises();
+    values.value = ["v0", "v1"];
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+  });
+
+  it("moves the tab stop when a child component removes the picker that holds it", async () => {
+    const values = ref(["v0", "v1", "v2"]);
+    const Options = childOptions(values);
+    const wrapper = mountGroupWith({}, () => [h(Options)]);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1", "-1"]);
+
+    values.value = ["v1", "v2"];
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+  });
+
+  it("moves the tab stop with the checked value when a child component gives its pickers other values", async () => {
+    const values = ref(["v0", "v1", "v2"]);
+    const Options = childOptions(values, "index");
+    const wrapper = mountGroupWith({ modelValue: "v1" }, () => [h(Options)]);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["-1", "0", "-1"]);
+
+    values.value = ["v1", "v2", "v0"];
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1", "-1"]);
+  });
+
+  it("moves the tab stop to the replacement trigger of a picker in a child component", async () => {
+    const type = ref<VcVariantPickerType>("text");
+    const Option = defineComponent({
+      setup: () => () => h(VcVariantPicker, { value: "v0", type: type.value }),
+    });
+    const wrapper = mountGroupWith({ type: undefined }, () => [
+      h(Option),
+      h(VcVariantPicker, { value: "v1", type: "text" }),
+    ]);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+
+    type.value = "card";
+    await flushPromises();
+
+    expect(triggersOf(wrapper)[0].tagName).toBe("DIV");
+    expect(tabindexes(wrapper)).toEqual(["0", "-1"]);
+  });
+
+  it("keeps the tab stops of nested groups apart", async () => {
+    const wrapper = mountGroupWith({ type: "text" }, () => [
+      h(
+        VcVariantPickerGroup,
+        { type: "text", name: "inner" },
+        { default: () => [h(VcVariantPicker, { value: "a" }), h(VcVariantPicker, { value: "b" })] },
+      ),
+      h(VcVariantPicker, { value: "x" }),
+    ]);
+
+    await flushPromises();
+
+    expect(tabindexes(wrapper)).toEqual(["0", "-1", "0"]);
+  });
+});
+
+describe("VcVariantPickerGroup corner room", () => {
+  const CORNER_CLASS = "vc-variant-picker-group--with-corner";
+
+  it("keeps room for a wrapped picker's corner content until the picker drops it", async () => {
+    const hasCorner = ref(true);
+    const Option = defineComponent({
+      setup: () => () => h(VcVariantPicker, { value: "v0" }, hasCorner.value ? { corner: () => "New" } : {}),
+    });
+    const wrapper = mountGroupWith({}, () => [h("div", [h(Option)]), h(VcVariantPicker, { value: "v1" })]);
+
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain(CORNER_CLASS);
+
+    hasCorner.value = false;
+    await flushPromises();
+
+    expect(wrapper.classes()).not.toContain(CORNER_CLASS);
+  });
+
+  it("drops the room when the picker with corner content leaves", async () => {
+    const count = ref(2);
+    const wrapper = mountGroupWith({}, () =>
+      [
+        h(VcVariantPicker, { key: "v0", value: "v0" }),
+        h(VcVariantPicker, { key: "v1", value: "v1" }, { corner: () => "New" }),
+      ].slice(0, count.value),
+    );
+
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain(CORNER_CLASS);
+
+    count.value = 1;
+    await flushPromises();
+
+    expect(wrapper.classes()).not.toContain(CORNER_CLASS);
+  });
+});
+
 describe("VcVariantPickerGroup keyboard: arrows in a single-choice group", () => {
   it.each([
     ["card", "DIV"],
@@ -471,12 +795,7 @@ describe("VcVariantPickerGroup keyboard: arrows in a single-choice group", () =>
     expect(document.activeElement).toBe(triggers[1]);
   });
 
-  it.each([
-    ["Shift", { shiftKey: true }],
-    ["Alt", { altKey: true }],
-    ["Ctrl", { ctrlKey: true }],
-    ["Meta", { metaKey: true }],
-  ])("are left to the browser with %s, and so are Home and End", (_, init) => {
+  it.each(MODIFIERS)("are left to the browser with %s, and so are Home and End", (_, init) => {
     const wrapper = mountGroup({ modelValue: "v1" }, 3);
     const triggers = triggersOf(wrapper);
 
@@ -546,7 +865,7 @@ describe("VcVariantPickerGroup keyboard: Space and Enter in a single-choice grou
   });
 });
 
-describe("VcVariantPickerGroup keyboard in a multiple group: the base keys", () => {
+describe("VcVariantPickerGroup keyboard in a multiple group", () => {
   it("makes every checkbox a Tab stop", async () => {
     const wrapper = mountGroup({ multiple: true, modelValue: ["v1"] }, 3);
 
@@ -591,16 +910,70 @@ describe("VcVariantPickerGroup keyboard in a multiple group: the base keys", () 
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 
-  it("moves the focus with Tab and Shift+Tab between pickers", () => {
+  it("swaps the horizontal arrows in RTL, not the vertical ones, like a single-choice group", () => {
+    const wrapper = mountGroupWith(
+      { multiple: true, modelValue: [] },
+      () => ["v0", "v1", "v2"].map((value) => h(VcVariantPicker, { key: value, value })),
+      { style: "direction: rtl" },
+    );
+    const triggers = triggersOf(wrapper);
+
+    press(triggers[0], "ArrowLeft");
+
+    expect(document.activeElement).toBe(triggers[1]);
+
+    press(triggers[1], "ArrowDown");
+
+    expect(document.activeElement).toBe(triggers[2]);
+
+    press(triggers[2], "ArrowRight");
+
+    expect(document.activeElement).toBe(triggers[1]);
+  });
+
+  it.each(MODIFIERS)("leaves the arrows to the browser with %s, like a single-choice group", (_, init) => {
+    const wrapper = mountGroup({ multiple: true, modelValue: [] }, 3);
+    const triggers = triggersOf(wrapper);
+
+    triggers[1].focus();
+
+    for (const key of ["ArrowRight", "ArrowLeft"]) {
+      expect(press(triggers[1], key, init).defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(triggers[1]);
+    }
+  });
+
+  it("leaves Tab and Shift+Tab to the browser, every checkbox a stop in the document's order", () => {
     const wrapper = mountGroup({ multiple: true }, 3);
     const triggers = triggersOf(wrapper);
 
+    expect(tabSequence()).toEqual(triggers);
+    expect(press(triggers[0], "Tab").defaultPrevented).toBe(false);
+    expect(press(triggers[1], "Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+  });
+
+  it("steps the arrows through pickers inside a wrapper element, and Tab through them in the document's order", () => {
+    const wrapper = mountGroupWith({ multiple: true, modelValue: [] }, () => [
+      h("div", [h(VcVariantPicker, { value: "v0" }), h(VcVariantPicker, { value: "v1" })]),
+      h(VcVariantPicker, { value: "v2" }),
+    ]);
+    const triggers = triggersOf(wrapper);
+
+    expect(tabSequence()).toEqual(triggers);
+    expect(press(triggers[0], "Tab").defaultPrevented).toBe(false);
+
     triggers[0].focus();
 
-    expect(press(triggers[0], "Tab").defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(triggers[1]);
-    expect(press(triggers[1], "Tab", { shiftKey: true }).defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(triggers[0]);
+    for (const [key, index] of [
+      ["ArrowRight", 1],
+      ["ArrowRight", 2],
+      ["ArrowLeft", 1],
+      ["ArrowLeft", 0],
+    ] as const) {
+      press(document.activeElement as HTMLElement, key);
+
+      expect(document.activeElement).toBe(triggers[index]);
+    }
   });
 
   it.each([
@@ -612,7 +985,7 @@ describe("VcVariantPickerGroup keyboard in a multiple group: the base keys", () 
     expect(press(triggersOf(wrapper)[index], "Tab", { shiftKey }).defaultPrevented).toBe(false);
   });
 
-  it("lets Tab on the +N button leave the group and takes Shift+Tab back to the last shown picker", async () => {
+  it("puts the +N button after the shown checkboxes in the Tab order and leaves Tab on it to the browser", async () => {
     layOutRows();
     const wrapper = mountGroup({ multiple: true, columns: 2, truncate: true, maxRows: 2 }, 7);
 
@@ -620,9 +993,9 @@ describe("VcVariantPickerGroup keyboard in a multiple group: the base keys", () 
 
     const button = wrapper.find<HTMLElement>(".vc-variant-picker-group__button").element;
 
+    expect(tabSequence()).toEqual([...triggersOf(wrapper).slice(0, 3), button]);
     expect(press(button, "Tab").defaultPrevented).toBe(false);
-    expect(press(button, "Tab", { shiftKey: true }).defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(triggersOf(wrapper)[2]);
+    expect(press(button, "Tab", { shiftKey: true }).defaultPrevented).toBe(false);
   });
 
   it("moves the focus between the last shown picker and the +N button, the real VcButton passing its keydown on", async () => {
@@ -642,6 +1015,26 @@ describe("VcVariantPickerGroup keyboard in a multiple group: the base keys", () 
     press(button, "ArrowLeft");
 
     expect(document.activeElement).toBe(triggers[2]);
+  });
+
+  it("stops the arrows at the ends of a truncated group: on the first picker and on the +N button", async () => {
+    layOutRows();
+    const wrapper = mountGroup({ multiple: true, columns: 2, truncate: true, maxRows: 2 }, 7);
+
+    await flushPromises();
+
+    const triggers = triggersOf(wrapper);
+    const button = wrapper.find<HTMLElement>(".vc-variant-picker-group__button").element;
+
+    triggers[0].focus();
+    press(triggers[0], "ArrowLeft");
+
+    expect(document.activeElement).toBe(triggers[0]);
+
+    button.focus();
+    press(button, "ArrowRight");
+
+    expect(document.activeElement).toBe(button);
   });
 
   it("toggles the focused picker with Space and Enter", async () => {
@@ -779,4 +1172,49 @@ describe("VcVariantPickerGroup truncation in columns", () => {
       expect(isShowMoreShown(wrapper)).toBe(false);
     },
   );
+});
+
+describe("VcVariantPickerGroup truncation on a resize", () => {
+  it("lays the pickers out again when the group resizes", async () => {
+    const resize = stubResizeObserver();
+
+    layOutRows();
+    const wrapper = mountGroup({ truncate: true, maxRows: 1 }, 4, [50, 50, 50, 50]);
+
+    await flushPromises();
+
+    expect(shownPickers(wrapper)).toBe(1);
+
+    for (const picker of wrapper.findAllComponents(VcVariantPicker)) {
+      (picker.element as HTMLElement).style.width = "20px";
+    }
+
+    resize(wrapper.element);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await flushPromises();
+
+    expect(shownPickers(wrapper)).toBe(4);
+    expect(isShowMoreShown(wrapper)).toBe(false);
+  });
+
+  it("does not show again a picker hidden with v-show when only its trigger resizes", async () => {
+    const resize = stubResizeObserver();
+    const isShown = ref(true);
+    const wrapper = mountGroupWith({ truncate: true }, () => [
+      h(VcVariantPicker, { key: "v0", value: "v0" }),
+      withDirectives(h(VcVariantPicker, { key: "v1", value: "v1" }), [[vShow, isShown.value]]),
+    ]);
+
+    await flushPromises();
+    isShown.value = false;
+    await flushPromises();
+
+    expect(shownPickers(wrapper)).toBe(1);
+
+    resize(triggersOf(wrapper)[1]);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await flushPromises();
+
+    expect(shownPickers(wrapper)).toBe(1);
+  });
 });

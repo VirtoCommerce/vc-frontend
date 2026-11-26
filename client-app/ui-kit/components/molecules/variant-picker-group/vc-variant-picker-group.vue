@@ -5,6 +5,7 @@
     :class="{
       'vc-variant-picker-group--columns': !!columns,
       [`vc-variant-picker-group--columns--${columns}`]: !!columns,
+      'vc-variant-picker-group--with-corner': hasCorner,
     }"
     :role="multiple ? 'group' : 'radiogroup'"
     :aria-label="ariaLabelValue"
@@ -38,9 +39,20 @@
 <script setup lang="ts">
 import { useDebounceFn, useResizeObserver } from "@vueuse/core";
 import { isEqual } from "lodash-es";
-import { ref, computed, onMounted, onUpdated, nextTick, watch, provide, shallowRef, toRefs } from "vue";
+import {
+  ref,
+  computed,
+  onMounted,
+  onUpdated,
+  nextTick,
+  watch,
+  provide,
+  shallowReactive,
+  shallowRef,
+  toRefs,
+} from "vue";
 import { useI18n } from "vue-i18n";
-import { getRovingFocusTarget } from "@/ui-kit/utilities";
+import { getArrowStep, getRovingFocusTarget } from "@/ui-kit/utilities";
 import { Logger } from "@/ui-kit/utilities/logger";
 
 interface IEmits {
@@ -77,12 +89,6 @@ const props = withDefaults(defineProps<IProps>(), {
   fullWidth: false,
 });
 
-const NAV_KEYS = new Map<string, "next" | "prev">([
-  ["ArrowRight", "next"],
-  ["ArrowDown", "next"],
-  ["ArrowLeft", "prev"],
-  ["ArrowUp", "prev"],
-]);
 const TRIGGER_SELECTOR = ".vc-variant-picker__trigger";
 
 const LAYOUT_CONFIG = {
@@ -94,6 +100,7 @@ const containerRef = ref<HTMLElement | null>(null);
 const buttonWrapperRef = ref<HTMLElement | null>(null);
 const buttonRef = ref<VcButtonExposedType | null>(null);
 const tabStop = shallowRef<HTMLElement | null>(null);
+const pickers = shallowReactive(new Set<VcVariantPickerGroupItemType>());
 
 const expanded = ref(false);
 const showButton = ref(false);
@@ -117,8 +124,30 @@ const width: VcVariantPickerGroupContextType["width"] = computed(() => {
 const buttonAriaLabel = computed(() => t("ui_kit.accessibility.show_more_button", { count: hiddenCount.value }));
 const isButtonVisible = computed(() => truncate.value && !expanded.value && showButton.value);
 const ariaExpandedValue = computed(() => (expanded.value ? "true" : "false"));
+const hasCorner = computed(() => Array.from(pickers).some((picker) => picker.hasCorner.value));
 
-useResizeObserver(containerRef, debouncedMeasureAndLayout);
+// A picker shown or hidden by a style or a media query re-renders nothing, but resizes the group or its own trigger.
+// Only the group's resize lays the pickers out again, in a truncated group until "+N" expands it (turning
+// `truncate` off does too): that shows every top-level element, one `v-show` hides too. In a single-choice group a
+// picker made invisible (`visibility: hidden`) after mount resizes nothing: it keeps the tab stop,
+// and Tab passes the group by, until the group next recomputes the stop. It does so only on its own events,
+// re-renders and resizes; a change that causes none of them waits for the next one.
+useResizeObserver(containerRef, () => {
+  updateTabStop();
+  void debouncedMeasureAndLayout();
+});
+useResizeObserver(
+  () => Array.from(pickers, (picker) => picker.trigger.value),
+  () => updateTabStop(),
+);
+
+function register(picker: VcVariantPickerGroupItemType): () => void {
+  pickers.add(picker);
+
+  return () => {
+    pickers.delete(picker);
+  };
+}
 
 function getGroupItems(containerEl: HTMLElement | null, onlyVisible = false): HTMLElement[] {
   if (!containerEl?.children) {
@@ -215,9 +244,7 @@ function prepareLayoutItems(): { items: HTMLElement[]; total: number } | null {
   return { items, total };
 }
 
-function checkIfLayoutNeeded(items: HTMLElement[]): boolean {
-  const { rowCount } = analyzeItemsLayout(items);
-
+function checkIfLayoutNeeded(rowCount: number): boolean {
   if (rowCount <= maxRows.value) {
     showButton.value = false;
     hiddenCount.value = 0;
@@ -297,7 +324,7 @@ async function expand(): Promise<void> {
 async function performLayoutMeasurement(items: HTMLElement[], total: number): Promise<void> {
   const { rowCount: allItemsRowCount } = analyzeItemsLayout(items);
 
-  if (!checkIfLayoutNeeded(items)) {
+  if (!checkIfLayoutNeeded(allItemsRowCount)) {
     return;
   }
 
@@ -352,107 +379,52 @@ function focusPickerAtIndex(index: number): void {
   }
 }
 
-function findCurrentItemIndex(targetElement: HTMLElement, precomputedItems?: HTMLElement[]): number {
-  const container = containerRef.value;
-  if (container === null) {
-    return -1;
-  }
+function navigateBy(step: -1 | 1, from: EventTarget | null): void {
+  const triggers = getTriggers();
 
-  const items = precomputedItems ?? getGroupItems(container, true);
-  return items.findIndex((el) => el.contains(targetElement));
-}
-
-interface INavContext {
-  container: HTMLElement;
-  items: HTMLElement[];
-  currentIndex: number;
-  button: VcButtonExposedType | null;
-}
-
-function getNavContext(from: EventTarget | null): INavContext | null {
-  if (!(from instanceof HTMLElement)) {
-    return null;
-  }
-
-  const container = containerRef.value;
-  if (!container || !container.contains(from)) {
-    return null;
-  }
-
-  const items = getGroupItems(container, true);
-  const currentIndex = findCurrentItemIndex(from, items);
-
-  return {
-    container,
-    items,
-    currentIndex,
-    button: buttonRef.value,
-  };
-}
-
-function navigateBy(direction: "next" | "prev", from: EventTarget | null): void {
-  const ctx = getNavContext(from);
-
-  if (!ctx) {
-    return;
-  }
-
-  const { items, currentIndex, button } = ctx;
-
-  const isFromButton = from instanceof Node && buttonWrapperRef.value?.contains(from);
-  if (isFromButton) {
-    if (direction === "prev" && items.length > 0) {
-      focusPickerAtIndex(items.length - 1);
+  if (from instanceof Node && buttonWrapperRef.value?.contains(from)) {
+    if (step < 0) {
+      triggers.at(-1)?.focus();
     }
 
     return;
   }
 
-  if (currentIndex < 0) {
+  const index = triggers.indexOf(from as HTMLElement);
+
+  if (index < 0) {
     return;
   }
 
-  const delta = direction === "next" ? 1 : -1;
-  const nextIndex = currentIndex + delta;
+  const target = triggers[index + step];
 
-  if (nextIndex >= 0 && nextIndex < items.length) {
-    focusPickerAtIndex(nextIndex);
-    return;
-  }
-
-  if (direction === "next" && isButtonVisible.value && button) {
-    button.focus();
+  if (target) {
+    target.focus();
+  } else if (step > 0 && isButtonVisible.value) {
+    buttonRef.value?.focus();
   }
 }
 
-function onTabKey(event: KeyboardEvent): void {
-  const ctx = getNavContext(event.target);
+function byDocumentOrder(a: Node, b: Node): number {
+  const isFollowedByB = (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
-  if (ctx === null) {
-    return;
-  }
-
-  const isShift = event.shiftKey;
-  const from = event.target;
-  const isFromButton = from instanceof Node && buttonWrapperRef.value?.contains(from);
-
-  const { items, currentIndex } = ctx;
-  const isFirst = currentIndex === 0;
-  const isLast = currentIndex === items.length - 1 && !isButtonVisible.value;
-
-  if ((isShift && isFirst) || (!isShift && (isFromButton || isLast))) {
-    return;
-  }
-
-  event.preventDefault();
-  navigateBy(isShift ? "prev" : "next", event.target);
+  return isFollowedByB ? -1 : 1;
 }
 
-// A picker inside a wrapper element counts too: it reads the group's tab stop like a direct child.
+// No checkVisibility (jsdom): every trigger counts as shown.
+function isShown(trigger: HTMLElement): boolean {
+  return trigger.checkVisibility?.({ visibilityProperty: true }) ?? true;
+}
+
+// The registered pickers' triggers in document order, at any depth of the slot: the shown ones (a truncated picker,
+// one in a hidden wrapper or hidden by a class is not), or all of them while none is (the group in a hidden ancestor).
 function getTriggers(): HTMLElement[] {
-  return getGroupItems(containerRef.value, true).flatMap((item) =>
-    Array.from(item.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR)),
-  );
+  const triggers = Array.from(pickers, (picker) => picker.trigger.value)
+    .filter((trigger): trigger is HTMLElement => !!trigger)
+    .sort(byDocumentOrder);
+  const shown = triggers.filter(isShown);
+
+  return shown.length ? shown : triggers;
 }
 
 // A single-choice group's one Tab stop (roving tabindex): the focused trigger while the focus is on one, else the
@@ -467,10 +439,9 @@ function updateTabStop(focused: EventTarget | null = document.activeElement): vo
     null;
 }
 
-// Bound on the pickers' triggers (through the context) and on the +N button, the elements that take focus. A
-// `multiple` group keeps the base keys: every checkbox is a Tab stop, and Tab and the arrows step through the pickers
-// to the +N button. In a single-choice group an arrow only moves the focus: selecting on the move would drop, on the
-// product page, a choice of another property that the passed option does not come with.
+// Bound on the pickers' triggers (through the context) and on the +N button, the elements that take focus. In a
+// single-choice group an arrow only moves the focus: selecting on the move would drop, on the product page, a choice
+// of another property that the passed option does not come with.
 function onKeydown(event: KeyboardEvent): void {
   if (multiple.value) {
     onCheckboxKeydown(event);
@@ -486,16 +457,11 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function onCheckboxKeydown(event: KeyboardEvent): void {
-  if (event.key === "Tab") {
-    onTabKey(event);
-    return;
-  }
+  const step = containerRef.value ? getArrowStep(event, containerRef.value) : 0;
 
-  const direction = NAV_KEYS.get(event.key);
-
-  if (direction) {
+  if (step) {
     event.preventDefault();
-    navigateBy(direction, event.target);
+    navigateBy(step, event.target);
   }
 }
 
@@ -537,6 +503,7 @@ provide<VcVariantPickerGroupContextType>("variantPickerGroupContext", {
   width,
   onKeydown,
   tabStop,
+  register,
 });
 
 watch(
@@ -573,11 +540,18 @@ watch(
   },
 );
 
-// An unbound group re-renders only its pickers on a selection, so onUpdated misses it; the checked one is read from the
-// DOM, so after they render.
-watch(internalModelValue, () => updateTabStop(), { flush: "post" });
+// A picker added or removed anywhere in the slot (by a child component too), its trigger replaced, or its checked
+// state changed: by a selection, which re-renders only the pickers of an unbound group, or by a value a child component
+// gives it. The checked one is read from the DOM, so after the pickers render. Not seen: keyed pickers that a child
+// component reorders, which re-renders neither the group nor the pickers and changes none of this; with none checked
+// the stop stays on the picker that was first until its next update. Seeing the move would take a MutationObserver.
+watch(
+  () => Array.from(pickers, (picker) => [picker.trigger.value, picker.checked.value]),
+  () => updateTabStop(),
+  { flush: "post" },
+);
 
-// Pickers added, removed or reordered by the parent, and the +N button shown or hidden, re-render the group.
+// Pickers reordered by the parent, and the +N button shown or hidden, re-render the group.
 onUpdated(() => updateTabStop());
 
 onMounted(() => {
@@ -604,9 +578,9 @@ onMounted(() => {
     }
   }
 
-  // Room for the content a direct-child picker shows over its top-end corner (VcVariantPicker `corner` slot), so it
-  // never covers the row above or leaves the group.
-  &:has(> .vc-variant-picker--with-corner) {
+  // Room for the content a picker shows over its top-end corner (VcVariantPicker `corner` slot), so it never covers
+  // the row above or leaves the group: at the group's edges and between its children.
+  &--with-corner {
     padding-top: $corner-rise;
     padding-inline-end: $corner-overhang;
     row-gap: calc(var(--gap) + #{$corner-rise});

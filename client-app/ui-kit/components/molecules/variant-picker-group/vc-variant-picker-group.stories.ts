@@ -30,10 +30,15 @@ const meta: Meta<typeof VcVariantPickerGroup> = {
           "Left forward); Home and End go to the first and the last. An arrow only moves the focus: Space or Enter " +
           "selects the focused picker.\n\n" +
           "Keyboard in a `multiple` group (checkboxes): every picker is a Tab stop. Tab and Shift+Tab step through " +
-          "the shown pickers and the +N button, and so do the arrow keys, which stop at the ends; Space or Enter " +
-          "toggles the focused picker.\n\n" +
+          "the shown pickers and the +N button, and so do the arrow keys, which stop at the ends and swap Left and " +
+          "Right in RTL as above; Space or Enter toggles the focused picker.\n\n" +
           "The +N button is a Tab stop after the pickers. Enter and Space on it show the hidden pickers and focus " +
-          "the first of them.",
+          "the first of them.\n\n" +
+          "Pickers may sit at any depth of the slot, in your own elements or components: the selection and the " +
+          "keyboard follow every picker. `corner` content on any of them makes the group keep room for it at its " +
+          "edges and between the slot's top-level elements; between pickers wrapped together, your wrapper must keep it (see the `corner` slot of VcVariantPicker). " +
+          "`truncate`, its +N count and `columns` work on the slot's top-level elements: an element that holds " +
+          "several pickers is laid out, hidden and counted as one.",
       },
     },
   },
