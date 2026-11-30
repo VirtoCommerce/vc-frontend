@@ -1,5 +1,5 @@
 <template>
-  <div :class="['vc-select-all', { 'vc-select-all--disabled': disabled }]">
+  <div :class="['vc-select-all', { 'vc-select-all--disabled': disabled }]" @click="onClick">
     <VcCheckbox
       ref="checkboxComponent"
       size="sm"
@@ -37,11 +37,25 @@ interface IProps {
   disabled?: boolean;
 }
 
-defineEmits<IEmits>();
+const emit = defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
 
 const checkboxComponent = useTemplateRef<VcCheckboxExposedType>("checkboxComponent");
+
+// A pointer press lands on the checkbox's label, whose click would focus the checkbox: the press is
+// taken here, so focus stays on the trigger (APG). A key press clicks the checkbox itself and keeps it.
+function onClick(event: MouseEvent): void {
+  const input = checkboxComponent.value?.inputElement;
+  const label = event.target instanceof Element ? event.target.closest("label") : null;
+
+  if (!input || event.target === input || label?.control !== input) {
+    return;
+  }
+
+  event.preventDefault();
+  emit("change");
+}
 
 defineExpose({
   // The checkbox is outside the listbox and possibly teleported, so Tab hands focus over explicitly.

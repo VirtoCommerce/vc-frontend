@@ -1591,6 +1591,44 @@ describe("VcSelect", () => {
       expect(wrapper.emitted("update:modelValue")).toEqual([[ITEMS]]);
     });
 
+    it("keeps focus on the trigger when the label is pressed with the pointer", async () => {
+      const wrapper = createWrapper({ ...selectAllProps, autocomplete: true, modelValue: [] });
+      const input = wrapper.get("input");
+      const checkbox = wrapper.get<HTMLInputElement>(".vc-select-all input").element;
+
+      // A browser focuses a label's control before it forwards the click there; jsdom only forwards it.
+      const focusLikeALabel = (event: Event) => {
+        const label = checkbox.closest("label");
+
+        if (!event.defaultPrevented && event.target !== checkbox && label?.contains(event.target as Node)) {
+          checkbox.focus();
+        }
+      };
+      document.addEventListener("click", focusLikeALabel);
+      onTestFinished(() => document.removeEventListener("click", focusLikeALabel));
+
+      (input.element as HTMLInputElement).focus();
+      await input.trigger("click");
+      await wrapper.get(".vc-select-all__text").trigger("click");
+
+      expect(document.activeElement).toBe(input.element);
+      expect(wrapper.emitted("selectAll")).toEqual([[{ action: "select-all", query: "" }]]);
+    });
+
+    it("keeps focus on the checkbox when a key presses it", async () => {
+      const wrapper = createWrapper({ ...selectAllProps, modelValue: [] });
+      const checkbox = wrapper.get<HTMLInputElement>(".vc-select-all input").element;
+
+      await wrapper.get("input").trigger("click");
+      checkbox.focus();
+      // Space on a focused checkbox clicks the checkbox itself.
+      checkbox.click();
+      await nextTick();
+
+      expect(document.activeElement).toBe(checkbox);
+      expect(wrapper.emitted("selectAll")).toEqual([[{ action: "select-all", query: "" }]]);
+    });
+
     it("is not checked for an empty list", () => {
       const wrapper = createWrapper({ ...selectAllProps, items: [], modelValue: [] });
 
