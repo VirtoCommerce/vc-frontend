@@ -22,6 +22,22 @@ import type { CaptureOptionsType } from "../types";
 
 type QueuedEventType = { event: InputAnalyticsEvent; attempts: number };
 
+/**
+ * The backend drops an event whose body is over its limit, so a long one goes without its item list: the totals
+ * of a three-hundred-line cart addition are worth more than nothing.
+ */
+function serializeProperties(properties: Record<string, unknown> = {}): string | undefined {
+  const json = JSON.stringify(properties);
+
+  if (json.length <= MAX_PROPERTIES_LENGTH) {
+    return json;
+  }
+
+  const shortened = JSON.stringify({ ...properties, items: undefined, visible_items: undefined });
+
+  return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
+}
+
 function _useAnalyticsQueue() {
   const { isEnabled } = useModuleSettings(MODULE_ID);
 
@@ -32,22 +48,6 @@ function _useAnalyticsQueue() {
   /** How the current page's path is read; the module passes one that hides what a URL must not leak. */
   function setPagePathResolver(resolver: () => string): void {
     resolvePagePath = resolver;
-  }
-
-  /**
-   * The backend drops an event whose body is over its limit, so a long one goes without its item list: the totals
-   * of a three-hundred-line cart addition are worth more than nothing.
-   */
-  function serializeProperties(properties: Record<string, unknown> = {}): string | undefined {
-    const json = JSON.stringify(properties);
-
-    if (json.length <= MAX_PROPERTIES_LENGTH) {
-      return json;
-    }
-
-    const shortened = JSON.stringify({ ...properties, items: undefined, visible_items: undefined });
-
-    return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
   }
 
   /**

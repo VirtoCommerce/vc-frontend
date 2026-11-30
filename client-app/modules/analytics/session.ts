@@ -31,6 +31,7 @@ export function getSession(getLandingPath: () => string = () => location.pathnam
   const session = startSession(getLandingPath());
 
   try {
+    // nosemgrep: vc-token-in-web-storage -- an analytics visit id and its landing data, no credential
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch {
     sessionWithoutStorage = session;
@@ -50,6 +51,7 @@ export function startSessionFor(identityKey: string): boolean {
       return false;
     }
 
+    // nosemgrep: vc-token-in-web-storage -- the user and organization ids of the visit, no credential
     sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey);
   } catch {
     // No storage to remember it in: reported once per page load.

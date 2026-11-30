@@ -4,5 +4,5 @@ export function createId(): string {
     return crypto.randomUUID();
   }
 
-  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  return btoa(String.fromCodePoint(...crypto.getRandomValues(new Uint8Array(16))));
 }
