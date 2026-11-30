@@ -1,5 +1,6 @@
 <template>
   <VcButton
+    class="vc-select-clear"
     :aria-label="$t('ui_kit.buttons.clear')"
     :disabled="disabled"
     type="button"

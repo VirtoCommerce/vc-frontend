@@ -2183,6 +2183,15 @@ describe("VcSelect", () => {
 
       expect(wrapper.find(".vc-select-field__clear").exists()).toBe(false);
     });
+
+    it.each([
+      ["field", ".vc-select-field__clear", undefined],
+      ["slotted trigger", ".vc-select-button__clear", { selected: () => h("span", "chosen") }],
+    ])("carries its own block on the clear button of the %s", (_label, selector, slots) => {
+      const wrapper = createWrapper({ items: ITEMS, clearable: true, modelValue: "Albania" }, slots);
+
+      expect(wrapper.get(selector).classes()).toContain("vc-select-clear");
+    });
   });
 
   describe("autocomplete", () => {
