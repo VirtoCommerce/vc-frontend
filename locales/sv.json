@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Lägg till med massbeställning",
       "all_orders": "Alla beställningar",
       "my_orders": "Mina beställningar",
-      "scroll_to_top": "Rulla till toppen",
       "show_less": "Visa mindre",
       "expand_all": "Expandera alla",
       "all_products": "Alla produkter",
@@ -352,6 +351,7 @@
           "switching_back": "Byter tillbaka…",
           "no_results": "Inga resultat hittades",
           "organization_locked_tooltip": "Den här organisationen är låst. Kontakta din administratör för åtkomst.",
+          "search_organizations": "Sök organisationer",
           "dark_mode": {
             "system": "Tema: automatiskt",
             "dark": "Tema: mörkt",
@@ -413,6 +413,9 @@
             "navigation": "Navigering",
             "main_navigation": "Huvudnavigering"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Inga artiklar | {n} artikel | {n} artiklar"
