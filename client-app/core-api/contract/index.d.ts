@@ -1205,8 +1205,9 @@ declare const __VLS_export$q: <T, V = T, M extends boolean = false>(__VLS_props:
          * stays partial, and a press reports `select-all` for you to add the rest. Without it such a page
          * shows checked and a press clears, since the row cannot tell it from the whole selection.
          * Its value counts while a `server-filter` query narrows the list: the selected matches among
-         * `total`, loaded or not. Unfiltered the counter counts the model, which holds every selected item.
-         * Capped at `total`, never below the selected matches that are loaded.
+         * `total`, loaded or not. Unfiltered, the counter counts the model, which holds every selected item,
+         * when `total` is bound, and only the selected options loaded when it is not. Capped at `total`,
+         * never below the selected matches that are loaded.
          */
         selectedCount?: number;
         /**
@@ -1229,8 +1230,8 @@ declare const __VLS_export$q: <T, V = T, M extends boolean = false>(__VLS_props:
         serverFilter?: boolean;
         /**
          * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
-         * matches the last `search` (spaces around either ignored), Select all is disabled, keeps counting
-         * the answered query, and no result count is announced. Echo a query you skip (too short) at once.
+         * matches the last `search`, Select all is disabled, keeps counting the answered query, no next
+         * page is asked for, and no result count is announced. Echo a query you skip (too short) at once.
          * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
          * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
          * (host code: `core/api/graphql/composables`).

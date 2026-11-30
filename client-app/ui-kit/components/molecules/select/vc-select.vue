@@ -278,8 +278,9 @@ const props = withDefaults(
      * stays partial, and a press reports `select-all` for you to add the rest. Without it such a page
      * shows checked and a press clears, since the row cannot tell it from the whole selection.
      * Its value counts while a `server-filter` query narrows the list: the selected matches among
-     * `total`, loaded or not. Unfiltered the counter counts the model, which holds every selected item.
-     * Capped at `total`, never below the selected matches that are loaded.
+     * `total`, loaded or not. Unfiltered, the counter counts the model, which holds every selected item,
+     * when `total` is bound, and only the selected options loaded when it is not. Capped at `total`,
+     * never below the selected matches that are loaded.
      */
     selectedCount?: number;
     /**
