@@ -1,7 +1,7 @@
 export const FOCUSABLE_SELECTOR =
   'a[href]:not([data-skip-autofocus]), button:not(:disabled):not([data-skip-autofocus]), input:not(:disabled):not([data-skip-autofocus]), textarea:not(:disabled):not([data-skip-autofocus]), select:not(:disabled):not([data-skip-autofocus]), [tabindex]:not([tabindex="-1"]):not([data-skip-autofocus]), [contenteditable="true"]:not([data-skip-autofocus])';
 
-// Vue renders `:data-autofocus="false"` as the attribute with that value, so presence alone is not a marker.
+// Vue renders `:data-autofocus="false"` as data-autofocus="false".
 const AUTOFOCUS_SELECTOR = '[data-autofocus]:not([data-autofocus="false"])';
 
 const FOCUSABLE_ELEMENTS = [
@@ -121,7 +121,6 @@ export function watchFocusLeavingOwnPopover(event: FocusEvent, onLeft: (blurEven
 }
 
 interface IFocusableLookupOptions {
-  /** The candidates end before the first element matching it: neither it nor anything after it is picked. */
   ignoreSelector?: string;
   extendSelector?: string;
 }
@@ -131,32 +130,33 @@ function resolveContainer(container: HTMLElement | string): HTMLElement | null {
   return element instanceof HTMLElement ? element : null;
 }
 
-function focusableCandidates(
-  scope: HTMLElement,
+// Callers pass `querySelectorAll("*")`: jsdom, unlike browsers, returns `querySelectorAll(selectors)` grouped by selector.
+function findCandidate(
+  elements: Iterable<HTMLElement>,
   { ignoreSelector, extendSelector }: IFocusableLookupOptions,
-  includeSelf = false,
-): HTMLElement[] {
+  accept: (candidate: HTMLElement) => boolean = () => true,
+): HTMLElement | null {
   const selectors = [FOCUSABLE_SELECTOR, extendSelector].filter(Boolean).join(", ");
-  // Not `querySelectorAll(selectors)`: jsdom returns that list grouped by selector, not in DOM order.
-  const elements = [...scope.querySelectorAll<HTMLElement>("*")];
-  const candidates = (includeSelf ? [scope, ...elements] : elements).filter((element) => element.matches(selectors));
-  const ignoredAt = ignoreSelector ? candidates.findIndex((candidate) => candidate.matches(ignoreSelector)) : -1;
+  let candidate: HTMLElement | null = null;
 
-  return ignoredAt === -1 ? candidates : candidates.slice(0, ignoredAt);
+  for (const element of elements) {
+    if (element.matches(selectors) && !(ignoreSelector && element.matches(ignoreSelector)) && accept(element)) {
+      candidate = element;
+      break;
+    }
+  }
+
+  return candidate;
 }
 
-function focusFirstInTabOrder(candidates: HTMLElement[], extendSelector?: string): boolean {
-  return candidates.some((candidate) => {
-    // `useFocusManagement` names VcSelect's container, which is `tabindex="-1"`, through `extendSelector`.
-    const isNamed = !!extendSelector && candidate.matches(extendSelector);
+function tryFocus(candidate: HTMLElement, extendSelector?: string): boolean {
+  // VcSelect's container comes in through `extendSelector` and is `tabindex="-1"` on purpose.
+  if (hasNegativeTabindex(candidate) && !(extendSelector && candidate.matches(extendSelector))) {
+    return false;
+  }
 
-    if (hasNegativeTabindex(candidate) && !isNamed) {
-      return false;
-    }
-
-    candidate.focus();
-    return document.activeElement === candidate;
-  });
+  candidate.focus();
+  return document.activeElement === candidate;
 }
 
 export function findFirstFocusableElement(
@@ -164,17 +164,15 @@ export function findFirstFocusableElement(
   options: IFocusableLookupOptions,
 ): HTMLElement | null {
   const element = resolveContainer(container);
-  return (element && focusableCandidates(element, options)[0]) ?? null;
+  return element ? findCandidate(element.querySelectorAll<HTMLElement>("*"), options) : null;
 }
 
 /**
- * Moves the focus into a container, as a dialog does when it opens. `data-autofocus` on an element inside the
- * container picks that element, or the first focusable one inside it when the marker sits on a wrapper; without the
- * marker, or when nothing there takes the focus, it is the first focusable element in DOM order. The selector reads
- * attributes only, so a match that refuses the focus (a `display: none` control) is passed over for the next one, and
- * so is a control the Tab order skips (a negative `tabindex`, as on the unchecked items of a roving group) unless
- * `extendSelector` names it. `data-autofocus="false"` is not a marker. An element marked `data-skip-autofocus` is never
- * picked. Returns whether the focus landed.
+ * Moves the focus into a container, as a dialog does when it opens: to the element marked `data-autofocus` (not
+ * `="false"`), or the first focusable one inside a marked wrapper; otherwise, or when none of those takes the focus,
+ * to the first focusable element in DOM order. Elements that refuse the focus (`display: none`) or have a negative
+ * `tabindex` (unless `extendSelector` names them) are passed over; `data-skip-autofocus` is never picked.
+ * Returns whether the focus landed.
  */
 export function focusFirstElement(container: HTMLElement | string, options: IFocusableLookupOptions): boolean {
   const element = resolveContainer(container);
@@ -183,11 +181,12 @@ export function focusFirstElement(container: HTMLElement | string, options: IFoc
     return false;
   }
 
+  const accept = (candidate: HTMLElement): boolean => tryFocus(candidate, options.extendSelector);
   const marked = element.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR);
-  const { extendSelector } = options;
 
-  return (
-    (!!marked && focusFirstInTabOrder(focusableCandidates(marked, options, true), extendSelector)) ||
-    focusFirstInTabOrder(focusableCandidates(element, options), extendSelector)
-  );
+  if (marked && findCandidate([marked, ...marked.querySelectorAll<HTMLElement>("*")], options, accept)) {
+    return true;
+  }
+
+  return !!findCandidate(element.querySelectorAll<HTMLElement>("*"), options, accept);
 }
