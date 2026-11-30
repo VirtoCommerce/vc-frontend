@@ -115,7 +115,7 @@ interface IProps$O {
     modelValue?: boolean;
     /**
      * Form field name. Used as the accessible name only when there is neither `ariaLabel` nor a default slot.
-     * Ignored inside a clickable or linked `VcMenuItem`, where no input renders.
+     * Ignored inside a clickable or linked `VcMenuItem` or inside a `VcVariantPicker`, where no input renders.
      */
     name?: string;
     value?: string | number | object;
@@ -130,7 +130,10 @@ interface IProps$O {
     testId?: string;
     preventDefault?: boolean;
     tabindex?: string;
-    /** Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem`, where no input renders. */
+    /**
+     * Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem` or inside a
+     * `VcVariantPicker`, where no input renders.
+     */
     ariaLabel?: string;
     tooltip?: {
         placement?: VcPopoverPlacementType;
@@ -483,8 +486,8 @@ declare const __VLS_base$n: vue.DefineComponent<IProps$D, {
     disabled: boolean;
     tag: string;
     truncate: boolean;
-    noWrap: boolean;
     fullWidth: boolean;
+    noWrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$H: __VLS_WithSlots$n<typeof __VLS_base$n, __VLS_Slots$n>;
 declare const _default$H: typeof __VLS_export$H;
@@ -2933,6 +2936,8 @@ type LineItemType = {
     productOuterId?: Maybe<Scalars['String']['output']>;
     /** Product type: Physical, Digital, or Subscription */
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     /** Line item quantity value */
     quantity: Scalars['Int']['output'];
     /** Requirement for line item shipping */
@@ -3135,6 +3140,8 @@ type OrderLineItemType = {
     productId: Scalars['String']['output'];
     productOuterId?: Maybe<Scalars['String']['output']>;
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     quantity: Scalars['Int']['output'];
     reserveQuantity: Scalars['Int']['output'];
     shippingMethodCode?: Maybe<Scalars['String']['output']>;
