@@ -3735,6 +3735,31 @@ describe("VcSelect", () => {
       expect(wrapper.findAll('[role="option"]').map((option) => option.text())).toEqual(options);
     });
 
+    it("keeps a query composed with an IME over the whole selected label", async () => {
+      const wrapper = createWrapper({ items: [...ITEMS, "日本"], autocomplete: true, modelValue: "Belgium" });
+      const input = wrapper.get<HTMLInputElement>("input");
+
+      function compose(text: string, data: string) {
+        input.element.dispatchEvent(
+          new InputEvent("beforeinput", { data, inputType: "insertCompositionText", isComposing: true, bubbles: true }),
+        );
+        input.element.value = text;
+        // Each update leaves the caret inside the text being composed.
+        input.element.setSelectionRange(text.length, text.length);
+        input.element.dispatchEvent(new InputEvent("input", { data, isComposing: true, bubbles: true }));
+      }
+
+      input.element.setSelectionRange(0, 7);
+      input.element.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      compose("に", "に");
+      compose("日本", "日本");
+      input.element.dispatchEvent(new CompositionEvent("compositionend", { data: "日本", bubbles: true }));
+      await nextTick();
+
+      expect(input.element.value).toBe("日本");
+      expect(wrapper.findAll('[role="option"]').map((option) => option.text())).toEqual(["日本"]);
+    });
+
     it("forgets the replaced selection once the list has opened", async () => {
       const wrapper = createWrapper({ items: ITEMS, autocomplete: true, modelValue: "Belgium" });
       const input = wrapper.get<HTMLInputElement>("input");

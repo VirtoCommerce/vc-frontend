@@ -69,6 +69,8 @@
           @tab="onTab"
           @update:search="onSearchInput($event, open)"
           @beforeinput="onBeforeSearchInput"
+          @compositionstart="onCompositionStart"
+          @compositionend="onCompositionEnd"
           @focusout="onFocusOut($event, close)"
         />
       </template>
@@ -369,6 +371,10 @@ let focusLeft = false;
 // The selection a keystroke is about to replace; Tab selects the whole label. Kept until the list
 // opens, not read once: maska delivers each keystroke twice, and the open may land in between.
 let replacedRange: [number, number] | undefined;
+
+// An IME composition's updates put the caret inside the text being composed, so the range it replaces
+// is the selection at its start.
+let isComposing = false;
 
 const filterValue = ref("");
 const {
@@ -674,12 +680,24 @@ function onSearchInput(value: string, open: () => void): void {
 }
 
 function onBeforeSearchInput(event: Event): void {
-  const { target } = event;
+  if (!isComposing) {
+    replacedRange = getSelectionRange(event.target);
+  }
+}
 
-  replacedRange =
-    target instanceof HTMLInputElement && target.selectionStart !== null && target.selectionEnd !== null
-      ? [target.selectionStart, target.selectionEnd]
-      : undefined;
+function onCompositionStart(event: Event): void {
+  replacedRange = getSelectionRange(event.target);
+  isComposing = true;
+}
+
+function onCompositionEnd(): void {
+  isComposing = false;
+}
+
+function getSelectionRange(target: EventTarget | null): [number, number] | undefined {
+  return target instanceof HTMLInputElement && target.selectionStart !== null && target.selectionEnd !== null
+    ? [target.selectionStart, target.selectionEnd]
+    : undefined;
 }
 
 function clear() {
