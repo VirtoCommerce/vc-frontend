@@ -114,7 +114,7 @@
                   <slot name="loader">
                     <VcLoader />
 
-                    <span class="sr-only">{{ $t("ui_kit.messages.loading_text") }}</span>
+                    <span class="vc-select__loading-text">{{ $t("ui_kit.messages.loading_text") }}</span>
                   </slot>
                 </span>
               </VcMenuItem>
@@ -892,6 +892,10 @@ function onTab(event: KeyboardEvent) {
 
   &__loading {
     @apply flex w-full justify-center;
+  }
+
+  &__loading-text {
+    @apply sr-only;
   }
 }
 </style>

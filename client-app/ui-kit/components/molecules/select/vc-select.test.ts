@@ -2330,6 +2330,13 @@ describe("VcSelect", () => {
       expect(wrapper.get('[role="option"]').text()).toBe("ui_kit.messages.loading_text");
     });
 
+    it("hides the loading row's text with an element of its own block, not a utility", () => {
+      const wrapper = createWrapper({ items: [], loading: true });
+
+      expect(wrapper.get(".vc-select__loading-text").text()).toBe("ui_kit.messages.loading_text");
+      expect(wrapper.find(".vc-select__loading .sr-only").exists()).toBe(false);
+    });
+
     it("drops the highlight when a server-side query is typed", async () => {
       const wrapper = createWrapper({
         items: ITEMS,
