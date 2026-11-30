@@ -115,7 +115,7 @@ interface IProps$_ {
     modelValue?: boolean;
     /**
      * Form field name. Used as the accessible name only when there is neither `ariaLabel` nor a default slot.
-     * Ignored inside a clickable or linked `VcMenuItem`, where no input renders.
+     * Ignored inside a clickable or linked `VcMenuItem` or inside a `VcVariantPicker`, where no input renders.
      */
     name?: string;
     value?: string | number | object;
@@ -130,7 +130,10 @@ interface IProps$_ {
     testId?: string;
     preventDefault?: boolean;
     tabindex?: string;
-    /** Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem`, where no input renders. */
+    /**
+     * Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem` or inside a
+     * `VcVariantPicker`, where no input renders.
+     */
     ariaLabel?: string;
     tooltip?: {
         placement?: VcPopoverPlacementType;
@@ -149,7 +152,10 @@ type __VLS_Slots$C = {} & {
 } & {
     tooltip?: (props: typeof __VLS_19$1) => any;
 };
-declare const __VLS_base$C: vue.DefineComponent<IProps$_, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+declare const __VLS_base$C: vue.DefineComponent<IProps$_, {
+    /** The native input, for a parent that hands focus to it; null inside an interactive parent, which renders none. */
+    inputElement: vue.ComputedRef<HTMLInputElement | null>;
+}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     change: (value: boolean) => any;
     "update:modelValue": (value: boolean) => any;
 }, string, vue.PublicProps, Readonly<IProps$_> & Readonly<{
@@ -536,14 +542,14 @@ declare const __VLS_base$u: vue.DefineComponent<IProps$N, {
     type: VcButtonTypeType;
     to: RouteLocationRaw | null;
     color: VcButtonColorType;
+    tabindex: string | number;
     variant: VcButtonVariantType;
     loading: boolean;
     disabled: boolean;
     tag: string;
     truncate: boolean;
-    tabindex: string | number;
-    noWrap: boolean;
     fullWidth: boolean;
+    noWrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$S: __VLS_WithSlots$u<typeof __VLS_base$u, __VLS_Slots$u>;
 declare const _default$S: typeof __VLS_export$S;
@@ -681,8 +687,8 @@ declare const __VLS_base$s: vue.DefineComponent<IProps$L, {}, {}, {}, {}, vue.Co
     size: VcChipSizeType;
     to: RouteLocationRaw | null;
     color: VcChipColorType;
-    variant: VcChipVariantType;
     tabindex: string | number;
+    variant: VcChipVariantType;
     nowrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$Q: __VLS_WithSlots$s<typeof __VLS_base$s, __VLS_Slots$s>;
@@ -931,6 +937,7 @@ interface IProps$G {
     browserTooltip?: "enabled" | "disabled";
     selectOnClick?: boolean;
     testIdInput?: string;
+    /** Attributes for the native input. A focused input with `aria-expanded: "true"` (a popup the field controls is open) draws the focus ring, even after a mouse click; never when `seamless`. */
     aria?: Record<string, string | number | null>;
     disableAutocomplete?: boolean;
     tabindex?: string | number;
@@ -1003,8 +1010,8 @@ interface IProps$F<T extends VcLineItemType> {
 }
 declare const __VLS_export$I: <T extends VcLineItemType>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$2<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
     props: vue.PublicProps & __VLS_PrettifyLocal$2<IProps$F<T> & {
-        "onRemove:items"?: ((value: string[]) => any) | undefined;
         onLinkClick?: ((value: T) => any) | undefined;
+        "onRemove:items"?: ((value: string[]) => any) | undefined;
         "onSelect:items"?: ((value: {
             itemIds: string[];
             selected: boolean;
@@ -1126,6 +1133,22 @@ interface IProps$C {
     role?: string;
     ariaSelected?: boolean;
     optionId?: string;
+    /**
+     * The active option of an `aria-activedescendant` list, where DOM focus stays on the combobox
+     * and cannot provide the usual focus ring.
+     */
+    highlighted?: boolean;
+    /**
+     * Draws the focus ring on a highlighted item. Turn it off for a highlight that follows the pointer.
+     */
+    highlightRing?: boolean;
+    /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. */
+    tabindex?: number | `${number}`;
+    /**
+     * Draws a separator above the item unless it is the first in its list. Its colour is
+     * `--vc-menu-item-divider-color`.
+     */
+    withDivider?: boolean;
 }
 declare var __VLS_17: {};
 declare var __VLS_19: {};
@@ -1144,7 +1167,9 @@ declare const __VLS_base$i: vue.DefineComponent<IProps$C, {}, {}, {}, {}, vue.Co
 }>, {
     size: "xs" | "sm" | "md" | "lg";
     color: VcMenuItemColorType;
+    tabindex: number | `${number}`;
     clickable: boolean;
+    highlightRing: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$E: __VLS_WithSlots$i<typeof __VLS_base$i, __VLS_Slots$i>;
 declare const _default$E: typeof __VLS_export$E;
@@ -1405,7 +1430,7 @@ declare var __VLS_16: {
     item: any;
     error: boolean;
 };
-declare var __VLS_18$3: {
+declare var __VLS_18$2: {
     error: boolean;
 };
 declare var __VLS_76: {
@@ -1415,7 +1440,7 @@ declare var __VLS_76: {
 type __VLS_Slots$e = {} & {
     selected?: (props: typeof __VLS_16) => any;
 } & {
-    placeholder?: (props: typeof __VLS_18$3) => any;
+    placeholder?: (props: typeof __VLS_18$2) => any;
 } & {
     item?: (props: typeof __VLS_76) => any;
 };
@@ -1443,6 +1468,7 @@ interface IProps$u {
     icon?: string;
     iconColor?: string;
     bgColor?: string;
+    /** A URL, or a file name the `uiKit` plugin's `image.resolveFileName` turns into one. */
     img?: string;
     /** An icon name used as the mask. Without it the shape takes `--vc-shape-mask-image`, a polygon by default. */
     mask?: string;
@@ -1571,51 +1597,76 @@ type __VLS_WithSlots$c<T, S> = T & {
 };
 
 interface IProps$r {
+    /**
+     * `card` is a selectable frame around slot content (`default`, `prepend`, `description`, `append`); the other
+     * types show `value` as a colour, an image or text.
+     */
     type?: VcVariantPickerType;
     modelValue?: string | string[];
     value: string | string[];
     size?: VcVariantPickerSizeType;
     name?: string;
+    /**
+     * Unset is `false`: pass `is-available` to show a picker as available. While it is not checked, an unavailable
+     * picker shows the unavailable look (colour, image and text pickers are struck through, a card draws its frame
+     * dashed); a checked picker never does. It stays selectable: the picker has no disabled state.
+     */
     isAvailable?: boolean;
+    /** Names a colour, image or text picker; describes a card, which its `default` slot names. */
     tooltip?: string;
     tooltipEnableTeleport?: boolean;
     tooltipTeleportSelector?: string;
+    /**
+     * The trigger's tabindex on its own and in a `multiple` VcVariantPickerGroup (unset: `0`). A single-choice group
+     * sets it itself, whatever this prop says: the group is one Tab stop, and the arrow keys move it between the pickers.
+     */
     tabindex?: string | number;
     testId?: string;
-    /**
-     * Text shown in a `text` picker instead of `value`. Top line of a two-line tile.
-     */
-    label?: string;
-    /**
-     * Second line of a `text` picker (price, stock, a note). The `description` slot takes any content,
-     * e.g. `VcProductPrice` with `single-line`.
-     */
-    description?: string;
-    /**
-     * Icon of a `text` picker. In a two-line tile it sits in a circle, centred vertically.
-     */
-    icon?: string;
-    iconPosition?: VcVariantPickerIconPositionType;
-    /**
-     * Short text of a `VcBadge` on a `text` picker: a discount, "Popular", "New".
-     */
-    badge?: string;
-    badgeColor?: VcBadgeColorType;
-    /**
-     * `end` places the badge inside the tile on the right, `top` on the top-right corner.
-     */
-    badgePosition?: VcVariantPickerBadgePositionType;
-    /**
-     * By default the badge is `soft`; a corner badge over a `tinted` or `dark` group surface is `outline`.
-     */
-    badgeVariant?: VcBadgeVariantType;
 }
-declare var __VLS_18$2: {};
-declare var __VLS_43: {};
-type __VLS_Slots$b = {} & {
-    description?: (props: typeof __VLS_18$2) => any;
-} & {
-    tooltip?: (props: typeof __VLS_43) => any;
+type __VLS_Slots$b = {
+    /**
+     * `type="card"`: the card's content; it names the card. Falls back to the first `value`. Used alone, it fills the
+     * card and the card imposes no layout on it; it inherits the font size and weight `size` sets (bold at xxs and xs,
+     * black above) and the accent colour. No interactive content (buttons, links, inputs) inside a card.
+     */
+    default?: (props: {
+        checked: boolean;
+    }) => unknown;
+    /**
+     * `type="card"`: content before the default slot, e.g. a `VcIcon` without `size`: its wrapper sets
+     * `--vc-icon-size` by the picker size and `--vc-icon-color` by the checked state. Decorative: it is not announced.
+     * A `VcRadioButton` or `VcCheckbox` in this or any other slot of the picker renders as an inert indicator.
+     */
+    prepend?: (props: {
+        checked: boolean;
+    }) => unknown;
+    /**
+     * `type="card"`: a second line under the default slot, e.g. a `VcProductPrice`; its text size follows the picker
+     * size, a `VcProductPrice`'s too. It describes the card.
+     */
+    description?: (props: {
+        checked: boolean;
+    }) => unknown;
+    /** `type="card"`: content at the card's end, e.g. a `VcBadge`. It describes the card. */
+    append?: (props: {
+        checked: boolean;
+    }) => unknown;
+    /**
+     * Any type: content over the top-end corner, e.g. a `VcBadge` with `size="xs"`. It rises up to 0.5rem above the
+     * picker and 0.375rem past its end. A picker on its own keeps that room free; inside VcVariantPickerGroup, at any
+     * depth, the group keeps it at its edges and between its direct children. Between pickers you wrap together, your
+     * wrapper keeps it: a gap of at least 0.625rem across and 0.75rem between rows, so the content also clears the
+     * neighbour's focus ring (0.25rem outside its edge; the checked frame lies inside it).
+     * On colour, image and text pickers it sits inside a `<button>`: phrasing, non-interactive content only. It
+     * describes the picker.
+     */
+    corner?: (props: {
+        checked: boolean;
+    }) => unknown;
+    /** Tooltip content in place of the `tooltip` prop's text. */
+    tooltip?: (props: {
+        checked: boolean;
+    }) => unknown;
 };
 declare const __VLS_base$b: vue.DefineComponent<IProps$r, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     change: (value: string | string[]) => any;
@@ -1626,9 +1677,6 @@ declare const __VLS_base$b: vue.DefineComponent<IProps$r, {}, {}, {}, {}, vue.Co
 }>, {
     size: VcVariantPickerSizeType;
     type: VcVariantPickerType;
-    iconPosition: VcVariantPickerIconPositionType;
-    badgeColor: VcBadgeColorType;
-    badgePosition: VcVariantPickerBadgePositionType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$s: __VLS_WithSlots$b<typeof __VLS_base$b, __VLS_Slots$b>;
 declare const _default$s: typeof __VLS_export$s;
@@ -1650,19 +1698,14 @@ interface IProps$q {
     ariaLabel?: string;
     testId?: string;
     /**
-     * `auto` keeps tiles at their own width and wraps them; a number lays them out in that many equal columns.
+     * Lays the pickers out in that many equal columns; text tiles and cards fill their cell, so the cards of a row
+     * share its height. Colour and image swatches keep their size. Not set: the pickers wrap (see `fullWidth`).
      */
     columns?: VcVariantPickerGroupColumnsType;
     /**
-     * Tile width: `false` sizes each tile by its text, `true` stretches tiles to the container (with `columns="auto"`
-     * they share each row but never get narrower than their text). Not set: stretch when `columns` is a number.
+     * Without `columns`: the text tiles and cards of a row share its width and height, none narrower than its content.
      */
-    fill?: boolean;
-    /**
-     * What the group sits on. On `tinted` (a *-50/100 panel) and `dark` surfaces corner badges switch to `outline`.
-     * Set `--vc-variant-picker-surface-color` to the same colour for the badge ring.
-     */
-    surface?: VcVariantPickerGroupSurfaceType;
+    fullWidth?: boolean;
 }
 declare var __VLS_1$1: {};
 type __VLS_Slots$a = {} & {
@@ -1675,10 +1718,8 @@ declare const __VLS_base$a: vue.DefineComponent<IProps$q, {}, {}, {}, {}, vue.Co
     onChange?: ((value: string | string[]) => any) | undefined;
     "onUpdate:modelValue"?: ((value: string | string[]) => any) | undefined;
 }>, {
-    fill: boolean;
-    surface: VcVariantPickerGroupSurfaceType;
-    columns: VcVariantPickerGroupColumnsType;
     multiple: boolean;
+    fullWidth: boolean;
     maxRows: number;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$r: __VLS_WithSlots$a<typeof __VLS_base$a, __VLS_Slots$a>;
@@ -3619,6 +3660,8 @@ type OrderLineItemType = {
     productId: Scalars['String']['output'];
     productOuterId?: Maybe<Scalars['String']['output']>;
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     quantity: Scalars['Int']['output'];
     reserveQuantity: Scalars['Int']['output'];
     shippingMethodCode?: Maybe<Scalars['String']['output']>;
@@ -8781,12 +8824,9 @@ type VcPopoverShiftOptionsType = ShiftOptions;
 type VcPopoverRoleType = "dialog" | "menu" | "listbox" | "tree" | "grid" | "tooltip";
 type VcProductActionsButtonColorType = VcMainColorType;
 type VcTypographyVariantType = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "base";
-type VcVariantPickerType = "color" | "image" | "text";
+type VcVariantPickerType = "color" | "image" | "text" | "card";
 type VcVariantPickerSizeType = "xxs" | "xs" | "sm" | "md" | "lg";
-type VcVariantPickerIconPositionType = "start" | "end";
-type VcVariantPickerBadgePositionType = "end" | "top";
-type VcVariantPickerGroupColumnsType = "auto" | 1 | 2 | 3 | 4;
-type VcVariantPickerGroupSurfaceType = "base" | "tinted" | "dark";
+type VcVariantPickerGroupColumnsType = 1 | 2 | 3 | 4;
 type VcDateRangePickerLayoutType = "combined" | "split";
 type VcStatWidgetColorType = VcMainColorType;
 type VcTableAlignType = "center" | "right" | "left";
