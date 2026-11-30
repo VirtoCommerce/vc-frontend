@@ -74,6 +74,14 @@ describe("findFirstFocusableElement", () => {
 
     expect(firstFocusableId()).toBe("delete");
   });
+
+  it("keeps a control the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="label" tabindex="-1"></button><button id="switch"></button></div>
+    `;
+
+    expect(firstFocusableId()).toBe("label");
+  });
 });
 
 describe("focusFirstElement", () => {
@@ -145,6 +153,38 @@ describe("focusFirstElement", () => {
     `;
 
     expect(focusedId()).toBe("delete");
+  });
+
+  it("passes over a control the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="label" tabindex="-1"></button><button id="switch"></button></div>
+    `;
+
+    expect(focusedId()).toBe("switch");
+  });
+
+  it("opens a marked roving group on its tab stop", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <div role="radiogroup" data-autofocus>
+          <button id="private" role="radio" tabindex="-1"></button>
+          <button id="organization" role="radio" tabindex="0"></button>
+        </div>
+      </div>
+    `;
+
+    expect(focusedId()).toBe("organization");
+  });
+
+  it("keeps an extendSelector match the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><div id="select" class="select" tabindex="-1"><input id="search" /></div></div>
+    `;
+
+    focusFirstElement(el("dialog"), { extendSelector: ".select" });
+
+    expect(document.activeElement?.id).toBe("select");
   });
 
   it("skips the control inside a marked wrapper when it matches ignoreSelector", () => {

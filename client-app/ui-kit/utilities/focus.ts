@@ -145,8 +145,15 @@ function focusableCandidates(
   return ignoredAt === -1 ? candidates : candidates.slice(0, ignoredAt);
 }
 
-function focusFirstTaker(candidates: HTMLElement[]): boolean {
+function focusFirstInTabOrder(candidates: HTMLElement[], extendSelector?: string): boolean {
   return candidates.some((candidate) => {
+    // `useFocusManagement` names VcSelect's container, which is `tabindex="-1"`, through `extendSelector`.
+    const isNamed = !!extendSelector && candidate.matches(extendSelector);
+
+    if (hasNegativeTabindex(candidate) && !isNamed) {
+      return false;
+    }
+
     candidate.focus();
     return document.activeElement === candidate;
   });
@@ -164,9 +171,10 @@ export function findFirstFocusableElement(
  * Moves the focus into a container, as a dialog does when it opens. `data-autofocus` on an element inside the
  * container picks that element, or the first focusable one inside it when the marker sits on a wrapper; without the
  * marker, or when nothing there takes the focus, it is the first focusable element in DOM order. The selector reads
- * attributes only, so a match that refuses the focus (a `display: none` control) is passed over for the next one.
- * `data-autofocus="false"` is not a marker. An element marked `data-skip-autofocus` is never picked.
- * Returns whether the focus landed.
+ * attributes only, so a match that refuses the focus (a `display: none` control) is passed over for the next one, and
+ * so is a control the Tab order skips (a negative `tabindex`, as on the unchecked items of a roving group) unless
+ * `extendSelector` names it. `data-autofocus="false"` is not a marker. An element marked `data-skip-autofocus` is never
+ * picked. Returns whether the focus landed.
  */
 export function focusFirstElement(container: HTMLElement | string, options: IFocusableLookupOptions): boolean {
   const element = resolveContainer(container);
@@ -176,9 +184,10 @@ export function focusFirstElement(container: HTMLElement | string, options: IFoc
   }
 
   const marked = element.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR);
+  const { extendSelector } = options;
 
   return (
-    (!!marked && focusFirstTaker(focusableCandidates(marked, options, true))) ||
-    focusFirstTaker(focusableCandidates(element, options))
+    (!!marked && focusFirstInTabOrder(focusableCandidates(marked, options, true), extendSelector)) ||
+    focusFirstInTabOrder(focusableCandidates(element, options), extendSelector)
   );
 }
