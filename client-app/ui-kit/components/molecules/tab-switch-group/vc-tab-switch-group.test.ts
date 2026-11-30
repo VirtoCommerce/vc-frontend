@@ -114,6 +114,19 @@ describe("VcTabSwitchGroup", () => {
     expect(group.attributes("aria-orientation")).toBe("vertical");
   });
 
+  // The modifier is public API: a fork restyles one direction by its class
+  it.each([
+    [undefined, "horizontal", "vertical"],
+    ["vertical", "vertical", "horizontal"],
+    ["diagonal", "horizontal", "vertical"],
+  ])("classes a group with direction %s as %s", (direction, expected, other) => {
+    const wrapper = createWrapper("light", [], direction as VcTabSwitchGroupDirectionType | undefined);
+    const classes = wrapper.findComponent(VcTabSwitchGroup).classes();
+
+    expect(classes).toContain(`vc-tab-switch-group--direction--${expected}`);
+    expect(classes).not.toContain(`vc-tab-switch-group--direction--${other}`);
+  });
+
   describe("pill", () => {
     // jsdom has no layout and no Web Animations: each item gets a box by its label, and animate is a spy.
     const BOXES: Record<string, { left: number; width: number }> = {

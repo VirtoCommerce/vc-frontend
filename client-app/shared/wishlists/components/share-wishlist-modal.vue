@@ -20,7 +20,6 @@
           :direction="areScopesStacked ? 'vertical' : 'horizontal'"
           :aria-labelledby="scopeLabelId"
           class="share-wishlist-modal__scopes"
-          :class="{ 'share-wishlist-modal__scopes--stacked': areScopesStacked }"
         >
           <VcTabSwitch
             v-for="scope in listSharingScopes"
@@ -335,10 +334,6 @@ async function copySharingLink() {
 
   &__scopes {
     @apply mt-2;
-  }
-
-  &__scopes--stacked {
-    @apply w-full;
   }
 
   &__scope {

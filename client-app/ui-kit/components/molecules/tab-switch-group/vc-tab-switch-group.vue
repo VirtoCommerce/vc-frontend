@@ -1,7 +1,7 @@
 <template>
   <div
     ref="root"
-    :class="['vc-tab-switch-group', { 'vc-tab-switch-group--direction--vertical': isVertical }]"
+    :class="['vc-tab-switch-group', `vc-tab-switch-group--direction--${isVertical ? 'vertical' : 'horizontal'}`]"
     role="radiogroup"
     :aria-orientation="isVertical ? 'vertical' : undefined"
     tabindex="-1"
@@ -32,7 +32,10 @@ interface IEmits {
 }
 
 interface IProps {
-  /** `vertical` stacks the items, each as wide as the group, for a group that does not fit in one row. */
+  /**
+   * `vertical` stacks the items, for a group that does not fit in one row. A vertical group fills the width of its
+   * container and each item fills the group; give the group `w-fit` to keep it as wide as its widest item.
+   */
   direction?: VcTabSwitchGroupDirectionType;
 }
 
@@ -184,7 +187,7 @@ provide(vcTabSwitchGroupKey, {
 
   &--direction {
     &--vertical {
-      @apply flex-col;
+      @apply flex flex-col;
     }
   }
 
