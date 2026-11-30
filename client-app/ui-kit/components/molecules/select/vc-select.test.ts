@@ -2454,7 +2454,7 @@ describe("VcSelect", () => {
         expect(rows(wrapper)).toEqual(["ui_kit.messages.loading_text", ...ITEMS]);
       });
 
-      it("asks for no next page of a query still being typed", async () => {
+      it("asks for no next page of a query until its answer is echoed", async () => {
         const wrapper = createWrapper({
           items: ITEMS,
           autocomplete: true,
@@ -2473,14 +2473,19 @@ describe("VcSelect", () => {
 
         await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
 
+        expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(false);
+
+        await wrapper.setProps({ items: ["Belgium"], answeredQuery: "bel" });
+
         expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(true);
       });
 
-      it("shows one spinner, the pager's, while a paged query loads", async () => {
+      it("shows one spinner, the loading row's above the previous options, while a paged query loads", async () => {
         const wrapper = await typeQueryThenLoad({ items: ITEMS, hasNextPage: true, loading: false });
 
+        expect(rows(wrapper)).toEqual(["ui_kit.messages.loading_text", ...ITEMS]);
         expect(wrapper.findAll(".vc-loader")).toHaveLength(1);
-        expect(wrapper.get(".vc-load-more").find(".vc-loader").exists()).toBe(true);
+        expect(wrapper.get(".vc-load-more").find(".vc-loader").exists()).toBe(false);
         expect(wrapper.emitted("loadMore")).toBeUndefined();
       });
 

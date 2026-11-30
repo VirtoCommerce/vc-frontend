@@ -298,7 +298,8 @@ const props = withDefaults(
     /**
      * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
      * matches the last `search` (spaces around either ignored), Select all is disabled, keeps counting
-     * the answered query, and no result count is announced. Echo a query you skip (too short) at once.
+     * the answered query, no next page is asked for, and no result count is announced. Echo a query you
+     * skip (too short) at once.
      * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
      * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
      * (host code: `core/api/graphql/composables`).
@@ -721,9 +722,9 @@ if (import.meta.env.DEV) {
 
 const isSelectAllShown = computed(() => props.withSelectAll && props.multiple);
 
-// No next page of a query still being typed. The pager shows the spinner while it pages; otherwise
-// the loading row does, so exactly one shows.
-const hasPageToLoad = computed(() => props.hasNextPage && !isQueryPending.value);
+// A next page belongs to the answered query, not to one still typed or awaiting its answer. The pager
+// shows the spinner while it pages; otherwise the loading row does, so exactly one shows.
+const hasPageToLoad = computed(() => props.hasNextPage && !isAnswerPending.value);
 
 const isLoadingRowShown = computed(() => props.loading && !hasPageToLoad.value);
 

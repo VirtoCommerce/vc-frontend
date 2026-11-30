@@ -918,9 +918,9 @@ const selected = ref<string[]>([]);
           "300ms) with the first page of its matches, and page on through `@load-more` as before. " +
           "Filtering only the loaded page instead would report no results for anything below the fold. " +
           "Echo the query the `items` answer in `answered-query`: until it matches the typed one, Select " +
-          "all waits and no result count is announced. `loading` shows the spinner, hides the no-results row " +
-          "and holds `load-more` back; it does not say which query the `items` answer. A query typed while " +
-          "an older one is still loading supersedes it: drop the older answer.",
+          "all and paging wait and no result count is announced. `loading` shows the spinner, hides the " +
+          "no-results row and holds `load-more` back; it does not say which query the `items` answer. A " +
+          "query typed while an older one is still loading supersedes it: drop the older answer.",
       },
     },
   },
