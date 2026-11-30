@@ -1,7 +1,7 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { h, nextTick } from "vue";
-import { afterContentSettles, describeScrollBox as describeBox } from "@/ui-kit/test-mocks/describe-scroll-box";
+import { afterContentSettles, describeScrollBox as describeBox } from "@/ui-kit/test-mocks/describe-scroll-box.mock";
 import VcScrollbar from "./vc-scrollbar.vue";
 
 enableAutoUnmount(afterEach);
