@@ -1,10 +1,11 @@
 import { useApolloClient } from "@vue/apollo-composable";
+import { watch } from "vue";
 import { useRouter } from "vue-router";
 import { filterActiveQueryNames, getFieldValidationErrors } from "@/core/api/graphql";
 import { OperationNames } from "@/core/api/graphql/types";
 import { useAuth, useReturnUrl, useSupportReports } from "@/core/composables";
 import { globals } from "@/core/globals";
-import { buildRedirectUrl, toSameOriginPath } from "@/core/utilities";
+import { buildRedirectUrl, Logger, toSameOriginPath } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useSignMeOut, useUser } from "@/shared/account";
 import {
@@ -102,7 +103,8 @@ export function setupBroadcastGlobalListeners() {
   });
   let userReload: Promise<boolean> | undefined;
   // A failed token refresh emits a 401 and sends the request without a token, so a 403 follows. Once the session is
-  // found gone, its late events are ignored until the user ends up anywhere but Sign In.
+  // found gone, its late events are ignored until a new sign-in stores a token or the user ends up anywhere but
+  // Sign In.
   let sessionLost = false;
 
   // A navigation that the push to Sign In cancels fails as well, and must not end it
@@ -113,8 +115,20 @@ export function setupBroadcastGlobalListeners() {
   }
 
   router.afterEach((to, _from, failure) => endLostSession(to, !!failure));
-  // A chunk that fails to load skips afterEach
-  router.onError((_error, to) => endLostSession(to, true));
+  // A chunk that fails to load skips afterEach. vue-router logs a failed navigation only while no listener is set.
+  router.onError((error, to) => {
+    Logger.error("[router] Navigation failed", error);
+    endLostSession(to, true);
+  });
+
+  watch(
+    () => authHeaders.value.Authorization,
+    (authorization) => {
+      if (authorization) {
+        sessionLost = false;
+      }
+    },
+  );
 
   // True when a signed-in user comes back anonymous. Both events share one `me` request.
   function reloadUser(): Promise<boolean> {

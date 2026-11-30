@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import {
   cartReloadEvent,
@@ -14,7 +15,8 @@ import type { INotification } from "@/shared/notification";
 import type { GraphQLFormattedError } from "graphql";
 import type { NavigationHookAfter, RouteLocationRaw, Router } from "vue-router";
 
-const h = vi.hoisted(() => {
+const h = await vi.hoisted(async () => {
+  const { ref } = await import("vue");
   const user: { value: Record<string, unknown> } = { value: {} };
 
   return {
@@ -30,7 +32,7 @@ const h = vi.hoisted(() => {
     },
     client: { refetchQueries: vi.fn(), cache: { gc: vi.fn() } },
     closeAllModals: vi.fn(),
-    authHeaders: { value: {} },
+    authHeaders: ref<{ Authorization?: string }>({}),
     fetchUser: vi.fn(),
     user,
     // Derived from the user, as in `useUser`
@@ -411,6 +413,44 @@ describe("auth errors", () => {
 
     expect(router.currentRoute.value.name).toBe(ROUTES.SIGN_IN.NAME);
     expect(pushedRouteNames()).toEqual([ROUTES.SIGN_IN.NAME]);
+  });
+
+  // The next user's sign-in requests run on Sign In: merging the lost session's cart into theirs is forbidden
+  it("sends a 403 that follows a new sign-in on Sign In to NoAccess", async () => {
+    signInWithDeadSession();
+
+    await emit(unauthorizedErrorEvent);
+    await reloadUser();
+    h.authHeaders.value = { Authorization: "Bearer new-token" };
+    h.user.value = { userName: "john" };
+    await flushPromises();
+    await emit(forbiddenEvent);
+
+    expect(pushedRouteNames()).toEqual([ROUTES.SIGN_IN.NAME, "NoAccess"]);
+    expect(router.currentRoute.value.name).toBe("NoAccess");
+  });
+
+  it("reloads the user on a 401 that follows a new sign-in on Sign In", async () => {
+    signInWithDeadSession();
+
+    await emit(unauthorizedErrorEvent);
+    await reloadUser();
+    h.authHeaders.value = { Authorization: "Bearer new-token" };
+    await flushPromises();
+    await emit(unauthorizedErrorEvent);
+
+    expect(h.fetchUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("logs a navigation that fails to load", async () => {
+    const logError = vi.spyOn(Logger, "error");
+    const chunkError = new Error("chunk failed to load");
+    router.addRoute({ path: "/broken", name: "Broken", component: () => Promise.reject(chunkError) });
+
+    await router.push("/broken").catch(() => undefined);
+
+    expect(logError).toHaveBeenCalledWith("[router] Navigation failed", chunkError);
+    logError.mockRestore();
   });
 
   it("handles the next errors as usual after a leave guard refuses the push to Sign In", async () => {
