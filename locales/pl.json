@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Dodaj z zamówieniem zbiorczym",
       "all_orders": "Wszystkie zamówienia",
       "my_orders": "Moje zamówienia",
-      "scroll_to_top": "Przewiń do góry",
       "show_less": "Pokaż mniej",
       "expand_all": "Rozwiń wszystko",
       "all_products": "Wszystkie produkty",
@@ -352,6 +351,7 @@
           "switching_back": "Powrót…",
           "no_results": "Nie znaleziono wyników",
           "organization_locked_tooltip": "Ta organizacja jest zablokowana. Skontaktuj się z administratorem, aby uzyskać dostęp.",
+          "search_organizations": "Szukaj organizacji",
           "dark_mode": {
             "system": "Motyw: automatyczny",
             "dark": "Motyw: ciemny",
@@ -413,6 +413,9 @@
             "navigation": "Navigacja",
             "main_navigation": "Główna nawigacja"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"
