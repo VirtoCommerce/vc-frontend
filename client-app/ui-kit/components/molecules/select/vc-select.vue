@@ -92,7 +92,7 @@
             @keydown.tab="onSelectAllTab"
           />
 
-          <VcScrollbar class="vc-select__scroll" vertical>
+          <VcScrollbar ref="scrollElement" class="vc-select__scroll" vertical>
             <!-- Only options may live in a listbox, so the pager sits beside the list, not in it. -->
             <ul
               :id="listboxId"
@@ -732,10 +732,17 @@ const emitSearchDebounced = useDebounceFn((query: string) => {
   }
 }, SEARCH_DEBOUNCE_MS);
 
+const scrollElement = useTemplateRef<{ $el: HTMLElement }>("scrollElement");
+
 watch(typedQuery, (query) => {
   if (props.serverFilter) {
-    // The options under the highlight stay the previous query's until the consumer answers.
+    // The options under the highlight stay the previous query's until the consumer answers, and the
+    // loading row comes above them, out of view in a list scrolled down.
     resetHighlight();
+
+    if (scrollElement.value) {
+      scrollElement.value.$el.scrollTop = 0;
+    }
   }
 
   if (!query) {

@@ -2447,6 +2447,26 @@ describe("VcSelect", () => {
         expect(rows(wrapper)).toEqual(["ui_kit.messages.loading_text", ...ITEMS]);
       });
 
+      it("brings a scrolled list back to its top, where the loading row comes, when a query is typed", async () => {
+        const wrapper = createWrapper({
+          items: ITEMS,
+          autocomplete: true,
+          serverFilter: true,
+          onSearch: noop,
+          answeredQuery: "",
+        });
+        const input = wrapper.get("input");
+
+        await input.trigger("click");
+
+        const scrollBox = wrapper.get<HTMLElement>(".vc-select__scroll").element;
+
+        describeScrollBox(scrollBox, { clientHeight: 100, scrollHeight: 300, scrollTop: 150 });
+        await input.setValue("bel");
+
+        expect(scrollBox.scrollTop).toBe(0);
+      });
+
       it("asks for no next page of a query until its answer is echoed", async () => {
         const wrapper = createWrapper({
           items: ITEMS,
