@@ -3804,6 +3804,15 @@ describe("VcSelect", () => {
       expect(control.attributes("aria-disabled")).toBe("true");
     });
 
+    it("marks a read-only slotted trigger aria-readonly, and an editable one not", () => {
+      expect(
+        createWrapper({ items: ITEMS, readonly: true }, slots).get(".vc-select-button__control").attributes(),
+      ).toHaveProperty("aria-readonly", "true");
+      expect(
+        createWrapper({ items: ITEMS }, slots).get(".vc-select-button__control").attributes("aria-readonly"),
+      ).toBeUndefined();
+    });
+
     it("passes the selected items to the selected slot in multiple mode, with valueField set", () => {
       const wrapper = createWrapper(
         {

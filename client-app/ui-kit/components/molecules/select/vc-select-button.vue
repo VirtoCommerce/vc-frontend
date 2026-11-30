@@ -27,6 +27,7 @@
       :aria-invalid="error || undefined"
       :aria-required="required || undefined"
       :aria-disabled="disabled || undefined"
+      :aria-readonly="readonly || undefined"
       :aria-describedby="detailsId"
       @click.stop="$emit('toggle')"
       @keydown.enter.prevent="$emit('confirm', $event)"
