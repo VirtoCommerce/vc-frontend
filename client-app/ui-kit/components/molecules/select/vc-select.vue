@@ -208,14 +208,17 @@ const emit = defineEmits<{
   /**
    * Select all was pressed: `action` is `select-all` when it selected, `deselect-all` when it cleared.
    * Fires alongside the model update, so a paged consumer can select or clear the options not loaded.
-   * `query` is the text narrowing the list ("" for none): with one, the row acted on the matching
-   * options only, so leave the rest of the selection alone — or, with `serverFilter`, add or clear
-   * the query's matches.
+   * `query` is the text narrowing the list ("" for none; with `serverFilter`, the answered query): with
+   * one, the row acted on the matching options only, so leave the rest of the selection alone — or,
+   * with `serverFilter`, add or clear the query's matches.
    */
   (event: "selectAll", payload: VcSelectSelectAllPayloadType): void;
   /** The list is resting at its end and more pages are available. */
   (event: "loadMore"): void;
-  /** The typed query, debounced; an emptied query is sent at once. Pair with `serverFilter` to filter on the server. */
+  /**
+   * The typed query, trimmed and debounced; an emptied one is sent at once, and spaces typed around the
+   * last one send nothing. Pair with `serverFilter` to filter on the server.
+   */
   (event: "search", value: string): void;
 }>();
 
@@ -297,9 +300,8 @@ const props = withDefaults(
     serverFilter?: boolean;
     /**
      * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
-     * matches the last `search` (spaces around either ignored), Select all is disabled, keeps counting
-     * the answered query, no next page is asked for, and no result count is announced. Echo a query you
-     * skip (too short) at once.
+     * matches the last `search`, Select all is disabled, keeps counting the answered query, no next
+     * page is asked for, and no result count is announced. Echo a query you skip (too short) at once.
      * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
      * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
      * (host code: `core/api/graphql/composables`).
@@ -414,15 +416,16 @@ const {
 const activeDescendantId = computed(() => (isShown.value ? highlightedOptionId.value : undefined));
 
 // With `serverFilter`, the options on screen answer the query the consumer echoes; until it echoes the
-// one sent, and while a typed one waits for its debounce, they answer an earlier query.
+// one sent, and while a typed one waits for its debounce, they answer an earlier query. A query goes
+// out trimmed, so the text sent, echoed and compared is one: spaces around it ask for nothing new.
 const sentQuery = ref("");
-const isQueryPending = computed(() => !!props.serverFilter && filterValue.value !== sentQuery.value);
+const typedQuery = computed(() => filterValue.value.trim());
+const isQueryPending = computed(() => !!props.serverFilter && typedQuery.value !== sentQuery.value);
 
-// Spaces around a query are not compared: a consumer that trims echoes the trimmed text.
-const echoedQuery = computed(() => (props.answeredQuery ?? "").trim());
+const echoedQuery = computed(() => props.answeredQuery ?? "");
 
 const isAnswerPending = computed(
-  () => isQueryPending.value || (!!props.serverFilter && sentQuery.value.trim() !== echoedQuery.value),
+  () => isQueryPending.value || (!!props.serverFilter && sentQuery.value !== echoedQuery.value),
 );
 
 function sendSearch(value: string): void {
@@ -434,8 +437,8 @@ function sendSearch(value: string): void {
 watch(
   () => props.serverFilter,
   (serverFilter) => {
-    if (serverFilter && filterValue.value) {
-      sendSearch(filterValue.value);
+    if (serverFilter && typedQuery.value) {
+      sendSearch(typedQuery.value);
     }
   },
 );
@@ -703,23 +706,23 @@ function focusTrigger() {
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-// A query cleared before its debounce fired must not land after the clear.
-const emitSearchDebounced = useDebounceFn((value: string) => {
-  if (filterValue.value === value) {
-    sendSearch(value);
+// A query cleared or changed before its debounce fired must not land after it.
+const emitSearchDebounced = useDebounceFn((query: string) => {
+  if (typedQuery.value === query) {
+    sendSearch(query);
   }
 }, SEARCH_DEBOUNCE_MS);
 
-watch(filterValue, (value) => {
+watch(typedQuery, (query) => {
   if (props.serverFilter) {
     // The options under the highlight stay the previous query's until the consumer answers.
     resetHighlight();
   }
 
-  if (value) {
-    void emitSearchDebounced(value);
-  } else {
+  if (!query) {
     sendSearch("");
+  } else if (query !== sentQuery.value) {
+    void emitSearchDebounced(query);
   }
 });
 
@@ -783,7 +786,7 @@ function onSelectAll() {
   const { items, action } = toggleAll();
 
   commit(items);
-  emit("selectAll", { action, query: filterValue.value });
+  emit("selectAll", { action, query: props.serverFilter ? echoedQuery.value : filterValue.value });
 }
 
 // Back to the trigger it came from; forward past the select. A teleported list sits outside the select,

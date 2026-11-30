@@ -1250,12 +1250,6 @@ describe("VcSelect", () => {
         }
 
         function onSearch(text: string) {
-          // A trailing space leaves the query the same once trimmed: skipped, and echoed at once.
-          if (/\s$/.test(text)) {
-            answered.value = { ...answered.value, query: text };
-            return;
-          }
-
           query.value = text;
 
           if (raise === "sync") {
@@ -1459,7 +1453,7 @@ describe("VcSelect", () => {
         expect(select.emitted("selectAll")).toEqual([[{ action: "select-all", query: "a" }]]);
       });
 
-      it("takes the options on screen as the answer to a query the consumer skips and echoes", async () => {
+      it("keeps a query answered, and sends nothing, when only spaces are added around it", async () => {
         const { wrapper, answer } = mountServerConsumer();
         const input = wrapper.get("input");
 
@@ -1467,16 +1461,15 @@ describe("VcSelect", () => {
         await input.setValue("a");
         await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
         await answer();
-        await input.setValue("a ");
+        await input.setValue(" a ");
 
-        expect(isSelectAllDisabled(wrapper)).toBe(true);
-        expect(announced(wrapper)).toBe("");
+        expect(isSelectAllDisabled(wrapper)).toBe(false);
+        expect(announced(wrapper)).toBe("10 results available");
 
         await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
 
+        expect(wrapper.findComponent({ name: "VcSelect" }).emitted("search")).toEqual([["a"]]);
         expect(counted(wrapper)).toEqual({ count: "1 of 10", label: "Select all, 1 of 10" });
-        expect(isSelectAllDisabled(wrapper)).toBe(false);
-        expect(announced(wrapper)).toBe("10 results available");
       });
     });
 
@@ -2684,6 +2677,29 @@ describe("VcSelect", () => {
         expect(wrapper.emitted("selectAll")).toEqual([[{ action: "select-all", query: "be" }]]);
       });
 
+      it("reports the query to Select all as it was sent, trimmed", async () => {
+        const wrapper = createWrapper({
+          items: ITEMS,
+          autocomplete: true,
+          serverFilter: true,
+          onSearch: noop,
+          answeredQuery: "",
+          multiple: true,
+          withSelectAll: true,
+          modelValue: [],
+          onSelectAll: noop,
+        });
+        const input = wrapper.get("input");
+
+        await input.trigger("click");
+        await input.setValue(" be ");
+        await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+        await wrapper.setProps({ answeredQuery: "be" });
+        await wrapper.get(".vc-select-all input").trigger("change");
+
+        expect(wrapper.emitted("selectAll")).toEqual([[{ action: "select-all", query: "be" }]]);
+      });
+
       it("hands paging back once the answer lands", async () => {
         const wrapper = await typeQueryThenLoad({ items: ITEMS, hasNextPage: true, loading: false });
 
@@ -2791,11 +2807,31 @@ describe("VcSelect", () => {
         expect(announced(wrapper)).toBe("1 results available");
       });
 
-      it("takes a trimmed echo as the answer to a query typed with spaces", async () => {
+      it("sends a query typed with spaces trimmed, and takes its echo as the answer", async () => {
         const wrapper = await typeQueryInto(" zzz ");
+
+        expect(wrapper.emitted("search")).toEqual([["zzz"]]);
 
         await wrapper.setProps({ answeredQuery: "zzz" });
 
+        expect(announced(wrapper)).toBe("3 results available");
+      });
+
+      it("sends nothing for a query of spaces, which the answer on screen already answers", async () => {
+        const wrapper = createWrapperWithMessages({
+          items: ITEMS,
+          autocomplete: true,
+          serverFilter: true,
+          onSearch: noop,
+          answeredQuery: "",
+        });
+        const input = wrapper.get("input");
+
+        await input.trigger("click");
+        await input.setValue("  ");
+        await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+
+        expect(wrapper.emitted("search")).toBeUndefined();
         expect(announced(wrapper)).toBe("3 results available");
       });
 
