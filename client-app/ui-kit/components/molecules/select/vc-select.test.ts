@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, nextTick, reactive, ref } from "vue";
 import * as UIKitComponents from "@/ui-kit/components";
-import { describeScrollBox } from "@/ui-kit/test-mocks/describe-scroll-box";
+import { describeScrollBox } from "@/ui-kit/test-mocks/describe-scroll-box.mock";
 import {
   ANSWERS,
   ITEMS,

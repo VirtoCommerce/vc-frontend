@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Lisää joukkotilauksella",
       "all_orders": "Kaikki tilaukset",
       "my_orders": "Omat tilaukseni",
-      "scroll_to_top": "Vieritä ylös",
       "show_less": "Näytä vähemmän",
       "expand_all": "Laajenna kaikki",
       "all_products": "Kaikki tuotteet",
@@ -352,6 +351,7 @@
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",
           "organization_locked_tooltip": "Tämä organisaatio on lukittu. Ota yhteyttä pääkäyttäjääsi saadaksesi pääsyn.",
+          "search_organizations": "Hae organisaatioita",
           "dark_mode": {
             "system": "Teema: automaattinen",
             "dark": "Teema: tumma",
@@ -413,6 +413,9 @@
             "navigation": "Navigointi",
             "main_navigation": "Päänavigointi"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ei tuotteita | {n} tuote | {n} tuotetta"

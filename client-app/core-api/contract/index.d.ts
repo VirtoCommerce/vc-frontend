@@ -62,6 +62,16 @@ type VcNotificationsType = {
 interface IUiKitOptions {
     image?: {
         thumbnails?: MaybeRefOrGetter<VcImageThumbnailsType>;
+        /**
+         * The image `VcImage` shows when `src` is empty or fails to load, site-wide: a URL, or a file name in the
+         * app's images. An instance's `fallbackSrc` wins. Default: ui-kit's `no-image.svg`.
+         */
+        fallbackSrc?: MaybeRefOrGetter<string>;
+        /**
+         * Turns a bare file name (`"basket.jpg"`) passed to `VcImage` (`src`, `fallbackSrc`) or `VcShape` (`img`)
+         * into a URL, for example one of the app's images. Without it the file name is used as is.
+         */
+        resolveFileName?: (fileName: string) => string;
     };
     notifications?: VcNotificationsType;
 }
@@ -244,6 +254,7 @@ interface IProps$J {
     lazy?: boolean;
     src?: string;
     alt?: string;
+    /** Shown when `src` is empty or fails to load. Default: the `uiKit` plugin's `image.fallbackSrc`, then ui-kit's `no-image.svg`. */
     fallbackSrc?: string;
     /**
      * First you need to generate thumbnails in admin panel, section "Thumbnails" (vc-module-image-tools).
@@ -254,7 +265,6 @@ interface IProps$J {
 }
 declare const __VLS_export$O: vue.DefineComponent<IProps$J, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$J> & Readonly<{}>, {
     src: string;
-    fallbackSrc: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$O: typeof __VLS_export$O;
 
@@ -474,8 +484,8 @@ declare const __VLS_base$m: vue.DefineComponent<IProps$C, {
     disabled: boolean;
     tag: string;
     truncate: boolean;
-    noWrap: boolean;
     fullWidth: boolean;
+    noWrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$H: __VLS_WithSlots$m<typeof __VLS_base$m, __VLS_Slots$m>;
 declare const _default$H: typeof __VLS_export$H;
@@ -2994,6 +3004,8 @@ type LineItemType = {
     productOuterId?: Maybe<Scalars['String']['output']>;
     /** Product type: Physical, Digital, or Subscription */
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     /** Line item quantity value */
     quantity: Scalars['Int']['output'];
     /** Requirement for line item shipping */
@@ -3196,6 +3208,8 @@ type OrderLineItemType = {
     productId: Scalars['String']['output'];
     productOuterId?: Maybe<Scalars['String']['output']>;
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     quantity: Scalars['Int']['output'];
     reserveQuantity: Scalars['Int']['output'];
     shippingMethodCode?: Maybe<Scalars['String']['output']>;
