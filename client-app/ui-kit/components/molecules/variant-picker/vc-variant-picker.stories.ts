@@ -1,8 +1,11 @@
 import { ref } from "vue";
+import { productImageMocks } from "@/ui-kit/mocks";
 import { VcVariantPicker, VcVariantPickerGroup } from "..";
 import type { Meta, StoryObj, StoryFn } from "@storybook/vue3-vite";
 
 const SIZES = ["xxs", "xs", "sm", "md", "lg"];
+
+const [image1, image2, image3] = productImageMocks;
 
 const meta: Meta<typeof VcVariantPicker> = {
   title: "Components/Molecules/VcVariantPicker",
@@ -119,7 +122,7 @@ export const Unavailable: StoryType = {
 export const Image: StoryType = {
   args: {
     type: "image",
-    value: "product-example-1.webp",
+    value: image1,
     isAvailable: true,
   },
 };
@@ -134,7 +137,7 @@ export const UnavailableImage: StoryType = {
 export const Tooltip: StoryType = {
   args: {
     type: "image",
-    value: "product-example-1.webp",
+    value: image1,
     tooltip: "Tooltip",
     isAvailable: true,
   },
@@ -143,7 +146,7 @@ export const Tooltip: StoryType = {
 export const TooltipSlotWithImage: StoryType = {
   args: {
     type: "image",
-    value: "product-example-1.webp",
+    value: image1,
     isAvailable: true,
   },
   render: renderVariantPicker(`
@@ -165,7 +168,7 @@ export const TooltipSlotWithImage: StoryType = {
     docs: {
       source: {
         code: `
-          <VcVariantPicker type="image" :value="product-example-1.webp" is-available>
+          <VcVariantPicker type="image" value="https://example.com/product-1.webp" is-available>
             <template #tooltip>
               <div class="flex items-center gap-2 max-w-64 font-normal">
                 <VcImage :src="args.value" alt="Variant preview" class="size-12 rounded-md [--vc-image-object-fit:cover]" />
@@ -537,9 +540,9 @@ export const CardFreeLayout: StoryType = {
     setup: () => ({
       model: ref("oak"),
       finishes: [
-        { value: "oak", name: "Oak", image: "product-example-1.webp" },
-        { value: "walnut", name: "Walnut", image: "product-example-2.webp" },
-        { value: "ash", name: "Ash", image: "product-example-3.webp" },
+        { value: "oak", name: "Oak", image: image1 },
+        { value: "walnut", name: "Walnut", image: image2 },
+        { value: "ash", name: "Ash", image: image3 },
       ],
     }),
     template: `<div class="p-6">${CARD_FREE_LAYOUT_TEMPLATE}</div>`,

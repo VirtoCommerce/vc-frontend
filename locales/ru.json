@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Добавить оптом",
       "all_orders": "Все заказы",
       "my_orders": "Мои заказы",
-      "scroll_to_top": "Прокрутить вверх",
       "show_less": "Показать меньше",
       "expand_all": "Развернуть все",
       "all_products": "Все продукты",
@@ -352,6 +351,7 @@
           "switching_back": "Возвращаемся…",
           "no_results": "Результаты не найдены",
           "organization_locked_tooltip": "Эта организация заблокирована. Обратитесь к администратору для получения доступа.",
+          "search_organizations": "Поиск организаций",
           "dark_mode": {
             "system": "Тема: авто",
             "dark": "Тема: тёмная",
@@ -413,6 +413,9 @@
             "navigation": "Навигация",
             "main_navigation": "Основная навигация"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Нет товаров | {n} товар | {n} товара | {n} товаров"
