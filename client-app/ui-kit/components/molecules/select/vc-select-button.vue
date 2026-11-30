@@ -124,27 +124,13 @@ export interface IProps<T> {
 
   @apply relative flex items-center w-full rounded-[--radius] border bg-additional-50;
 
-  min-height: var(--min-height);
+  // The field scale's height as a minimum: the slots may hold taller content.
+  min-height: var(--height);
   font-size: var(--text-size);
   line-height: var(--line-height);
 
-  // The field scale, as a minimum: the slots may hold taller content.
   &--size {
-    @each $size in (xs, sm, md) {
-      &--#{$size} {
-        --min-height: #{field-height($size)};
-        --text-size: #{field-text-size($size)};
-        --line-height: #{field-line-height($size)};
-      }
-    }
-
-    // Guaranteed-invalid, so each declaration is unset (no minimum, inherited text) rather than
-    // taking an ancestor's same-named property.
-    &--auto {
-      --min-height: initial;
-      --text-size: initial;
-      --line-height: initial;
-    }
+    @include field-size-properties;
   }
 
   &--disabled {
