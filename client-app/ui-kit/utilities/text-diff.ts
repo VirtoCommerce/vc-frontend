@@ -27,9 +27,10 @@ export function insertedText(previous: string, next: string, replaced?: readonly
 
   if (replaced) {
     const [start, end] = replaced;
-    // A deletion gives a length of zero or less, which slices to "".
+    // A deletion gives a length of zero or less: the end is held at `start`, as slice() would count a
+    // negative one from the end of `next`.
     // eslint-disable-next-line sonarjs/null-dereference -- false positive: reads the string parameters as nullable
-    return next.slice(start, start + next.length - (previous.length - (end - start)));
+    return next.slice(start, Math.max(start, start + next.length - (previous.length - (end - start))));
   }
 
   let start = 0;

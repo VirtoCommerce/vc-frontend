@@ -57,6 +57,8 @@ describe("insertedText", () => {
       ["Backspace at the end", "Belgium", "Belgiu", [7, 7]],
       ["Delete over the whole label", "Belgium", "", [0, 7]],
       ["Delete over part of the label", "Belgium", "Bgium", [1, 3]],
+      ["Delete at the caret before the label", "Germany", "ermany", [0, 0]],
+      ["Delete pressed three times at the caret after the first character", "Germany", "Gany", [1, 1]],
     ] as const)("returns nothing for %s", (_label, previous, next, replaced) => {
       expect(insertedText(previous, next, replaced)).toBe("");
     });
