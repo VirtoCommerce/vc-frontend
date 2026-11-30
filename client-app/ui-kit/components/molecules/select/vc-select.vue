@@ -441,9 +441,16 @@ watch(
 );
 
 const liveRegionMessage = computed(() => {
-  // An emptied list that is loading has no results to count yet.
-  if (!isShown.value || !filterValue.value || isAnswerPending.value || (props.loading && !filteredItems.value.length)) {
+  if (!isShown.value) {
     return "";
+  }
+
+  // No key reaches the loading row, a disabled option; the pager announces its own spinner.
+  const loadingText = isLoadingRowShown.value ? t("ui_kit.messages.loading_text") : "";
+
+  // An emptied list that is loading has no results to count yet.
+  if (!filterValue.value || isAnswerPending.value || (props.loading && !filteredItems.value.length)) {
+    return loadingText;
   }
 
   // A server-side query's matches, as Select all counts them, not just the options loaded so far.

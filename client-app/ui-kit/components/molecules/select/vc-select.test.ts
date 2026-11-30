@@ -1370,13 +1370,13 @@ describe("VcSelect", () => {
 
         expect(counted(wrapper)).toEqual({ count: "1 of 10", label: "Select all, 1 of 10" });
         expect(isSelectAllDisabled(wrapper)).toBe(true);
-        expect(announced(wrapper)).toBe("");
+        expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
       });
 
-      it.each<[string, RaiseType]>([
-        ["raised in `@search`", "in-search"],
-        ["raised only after a timer", "late"],
-      ])("waits for the echoed query, not `loading`, with `loading` %s", async (_label, raise) => {
+      it.each<[string, RaiseType, string]>([
+        ["raised in `@search`", "in-search", "ui_kit.messages.loading_text"],
+        ["raised only after a timer", "late", ""],
+      ])("waits for the echoed query, not `loading`, with `loading` %s", async (_label, raise, announcedFirst) => {
         const { wrapper, answer } = mountServerConsumer({ raise });
         const input = wrapper.get("input");
 
@@ -1386,7 +1386,7 @@ describe("VcSelect", () => {
 
         expect(counted(wrapper)).toEqual({ count: "40 of 500", label: "Select all, 40 of 500" });
         expect(isSelectAllDisabled(wrapper)).toBe(true);
-        expect(announced(wrapper)).toBe("");
+        expect(announced(wrapper)).toBe(announcedFirst);
 
         await vi.advanceTimersByTimeAsync(50);
         await answer();
@@ -2509,7 +2509,7 @@ describe("VcSelect", () => {
         expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(true);
       });
 
-      it("announces nothing while an emptied list loads", async () => {
+      it("announces only that an emptied list is loading", async () => {
         const wrapper = createWrapperWithMessages({
           items: ITEMS,
           autocomplete: true,
@@ -2528,7 +2528,7 @@ describe("VcSelect", () => {
         await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
         await wrapper.setProps({ loading: true, items: [] });
 
-        expect(wrapper.get('[aria-live="polite"]').text()).toBe("");
+        expect(wrapper.get('[aria-live="polite"]').text()).toBe("ui_kit.messages.loading_text");
       });
 
       it("hands paging back to the local filter once server-filter is switched off", async () => {
@@ -2710,6 +2710,16 @@ describe("VcSelect", () => {
       expect(wrapper.get('[aria-live="polite"]').text()).toBe("");
     });
 
+    it("announces that the first page is loading, which only the loading row shows", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+
+      expect(announced(wrapper)).toBe("");
+
+      await wrapper.get("input").trigger("click");
+
+      expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
+    });
+
     describe("result count announced for a server-side query", () => {
       beforeEach(useFakeTimersInTest);
 
@@ -2755,12 +2765,15 @@ describe("VcSelect", () => {
         expect(announced(wrapper)).toBe("3 results available");
       });
 
-      it("stays silent until the consumer echoes the query, however `loading` goes", async () => {
+      it("announces no count until the consumer echoes the query, only that it is loading", async () => {
         const wrapper = await typeQueryInto();
 
         expect(announced(wrapper)).toBe("");
 
         await wrapper.setProps({ loading: true });
+
+        expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
+
         await wrapper.setProps({ loading: false });
 
         expect(announced(wrapper)).toBe("");
