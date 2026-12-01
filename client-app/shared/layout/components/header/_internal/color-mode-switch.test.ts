@@ -47,12 +47,31 @@ describe("ColorModeSwitch", () => {
     ]);
   });
 
-  it("stores the chosen colour mode", async () => {
+  it.each([
+    ["light", "system"],
+    ["dark", "light"],
+    ["system", "dark"],
+  ] as const)("stores %s when it is chosen over %s", async (chosen, stored) => {
+    colorMode.value = stored;
     const wrapper = mountSwitch();
 
-    await radio(wrapper, "light").trigger("click");
+    await radio(wrapper, chosen).trigger("click");
 
-    expect(colorMode.value).toBe("light");
+    expect(colorMode.value).toBe(chosen);
+  });
+
+  it("names each mode and shows its icon", () => {
+    const wrapper = mountSwitch();
+    const mode = (value: string) => ({
+      label: radio(wrapper, value).text(),
+      icon: radio(wrapper, value).get("vc-icon-stub").attributes("name"),
+    });
+
+    expect(["light", "dark", "system"].map(mode)).toEqual([
+      { label: "shared.layout.header.preferences_menu.color_modes.light", icon: "sun" },
+      { label: "shared.layout.header.preferences_menu.color_modes.dark", icon: "moon" },
+      { label: "shared.layout.header.preferences_menu.color_modes.system", icon: "desktop-computer" },
+    ]);
   });
 
   it("takes its name from the heading the panel points it to", () => {
