@@ -2684,7 +2684,7 @@ describe("VcSelect", () => {
         expect(wrapper.emitted("selectAll")).toEqual([[{ action: "select-all", query: "chi" }]]);
       });
 
-      it("keeps paging and Select all for a query the consumer skips", async () => {
+      it("keeps paging and Select all for a query echoed without a load", async () => {
         const wrapper = createWrapper({
           items: ITEMS,
           autocomplete: true,
@@ -2951,7 +2951,7 @@ describe("VcSelect", () => {
         expect(announced(wrapper)).toBe("");
       });
 
-      it("counts the options on screen for a query the consumer skips and echoes", async () => {
+      it("counts the options on screen for a query echoed without a load", async () => {
         const wrapper = await typeQueryInto();
 
         await wrapper.setProps({ answeredQuery: "zzz" });

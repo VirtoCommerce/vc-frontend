@@ -11,6 +11,7 @@ import {
   announced,
   isSelectAllDisabled,
   mountWithReactiveProps,
+  noop,
   selectAllProps,
 } from "@/ui-kit/test-mocks/vc-select-harness.mock";
 import { useAnsweredQuery } from "./useAnsweredQuery";
@@ -114,7 +115,7 @@ function mountConsumer({
   return { type, respond, requests, frames, answered: () => answeredQuery.value };
 }
 
-// A skipped or failed query counts as answered, so the echo may claim it early.
+// A failed query counts as answered, and so does a skipped one before any answer: the echo may claim it early.
 function claimsUnanswered(frames: FrameType[]): FrameType[] {
   return frames.filter(
     (frame) => frame.answered === frame.typed && frame.shown !== frame.typed && !frame.skipped && !frame.failed,
@@ -193,7 +194,7 @@ describe("useAnsweredQuery", () => {
     expect(claimsUnanswered(frames)).toEqual([]);
   });
 
-  it("answers a skipped query at once, and waits again once querying resumes", async () => {
+  it("keeps the last answered query for a skipped one, and moves on once a sent query is answered", async () => {
     const { type, respond, requests, frames, answered } = mountConsumer({ minLength: 2 });
 
     await respond("");
@@ -201,12 +202,12 @@ describe("useAnsweredQuery", () => {
     await respond("ab");
     await type("a");
 
-    expect(answered()).toBe("a");
+    expect(answered()).toBe("ab");
     expect(requests).toEqual([]);
 
     await type("abc");
 
-    expect(answered()).toBe("a");
+    expect(answered()).toBe("ab");
 
     await respond("abc");
 
@@ -268,10 +269,17 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     }
   `;
 
+  const SEARCH_ANSWERS: typeof ANSWERS = {
+    ...ANSWERS,
+    ab: { items: ["Abkhazia", "Zimbabwe"], total: 12, selectedCount: 0 },
+    abc: { items: ["ABC Islands"], total: 1, selectedCount: 0 },
+  };
+
   type ApolloConsumerOptionsType = {
     fetchPolicy: "network-only" | "cache-first";
     debounce?: number;
     skipShort?: boolean;
+    paged?: boolean;
   };
 
   beforeEach(() => {
@@ -281,7 +289,7 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     });
   });
 
-  function mountApolloConsumer({ fetchPolicy, debounce, skipShort }: ApolloConsumerOptionsType) {
+  function mountApolloConsumer({ fetchPolicy, debounce, skipShort, paged }: ApolloConsumerOptionsType) {
     const requests: { keyword: string; respond: () => void }[] = [];
     const client = new ApolloClient({
       cache: new InMemoryCache(),
@@ -293,7 +301,7 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
             requests.push({
               keyword,
               respond: () => {
-                observer.next({ data: { search: { __typename: "SearchResult", ...ANSWERS[keyword] } } });
+                observer.next({ data: { search: { __typename: "SearchResult", ...SEARCH_ANSWERS[keyword] } } });
                 observer.complete();
               },
             });
@@ -317,13 +325,17 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
 
       return { ...queryReturn, answeredQuery: useAnsweredQuery(queryReturn, (variables) => variables?.keyword) };
     })!;
+    const onSelectAll = vi.fn();
 
     const wrapper = mountWithReactiveProps(
       () => ({
         ...selectAllProps,
         ...result.value?.search,
+        hasNextPage: paged && !!result.value && result.value.search.items.length < result.value.search.total,
         answeredQuery: answeredQuery.value,
         loading: loading.value,
+        onSelectAll,
+        onLoadMore: noop,
         autocomplete: true,
         serverFilter: true,
         modelValue: SELECTED,
@@ -343,7 +355,14 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
       await vi.advanceTimersByTimeAsync(0);
     }
 
-    return { wrapper, requests, respond };
+    return {
+      wrapper,
+      requests,
+      respond,
+      onSelectAll,
+      answered: () => answeredQuery.value,
+      shown: () => result.value?.search.items,
+    };
   }
 
   async function typeInto(wrapper: VueWrapper, value: string) {
@@ -412,15 +431,84 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     expect(state(wrapper)).toEqual({ count: "1 of 10", disabled: false });
   });
 
-  it("takes the result on screen as the answer to a query it skips", async () => {
-    const { wrapper, requests, respond } = mountApolloConsumer({ fetchPolicy: "network-only", skipShort: true });
+  it("keeps echoing the empty query for a query it skips right after it, holding Select all and the count", async () => {
+    const { wrapper, requests, respond, answered } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+    });
 
     await respond("");
     await wrapper.get("input").trigger("click");
     await typeInto(wrapper, "a");
 
     expect(requests).toEqual([]);
-    expect(state(wrapper)).toEqual({ count: "40 of 500", disabled: false });
-    expect(announced(wrapper)).toBe("500 results available");
+    expect(answered()).toBe("");
+    expect(state(wrapper)).toEqual({ count: "40 of 500", disabled: true });
+    expect(announced(wrapper)).toBe("");
+  });
+
+  it("keeps the answered query while a query it skips leaves that query's result on screen", async () => {
+    const { wrapper, requests, respond, answered, shown } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+    });
+
+    await respond("");
+    await wrapper.get("input").trigger("click");
+    await typeInto(wrapper, "ab");
+    await respond("ab");
+    await typeInto(wrapper, "a");
+
+    expect(requests).toEqual([]);
+    expect(shown()).toEqual(SEARCH_ANSWERS.ab.items);
+    expect(answered()).toBe("ab");
+  });
+
+  it("holds Select all and paging for a skipped query, with no spinner, until a sent query is answered", async () => {
+    const { wrapper, respond, onSelectAll } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+      paged: true,
+    });
+    const held = () => ({
+      ...state(wrapper),
+      paging: wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage"),
+      spinner: wrapper.find(".vc-select__loading").exists() || wrapper.find(".vc-load-more--loading").exists(),
+      announced: announced(wrapper),
+    });
+
+    await respond("");
+    await wrapper.get("input").trigger("click");
+    await typeInto(wrapper, "ab");
+    await respond("ab");
+
+    expect(held()).toEqual({
+      count: "0 of 12",
+      disabled: false,
+      paging: true,
+      spinner: false,
+      announced: "12 results available",
+    });
+
+    await typeInto(wrapper, "a");
+    wrapper.findComponent({ name: "VcSelectAll" }).vm.$emit("change");
+
+    expect(held()).toEqual({ count: "0 of 12", disabled: true, paging: false, spinner: false, announced: "" });
+    expect(onSelectAll).not.toHaveBeenCalled();
+
+    await typeInto(wrapper, "abc");
+    await respond("abc");
+
+    expect(held()).toEqual({
+      count: "0 of 1",
+      disabled: false,
+      paging: false,
+      spinner: false,
+      announced: "1 results available",
+    });
+
+    await wrapper.get(".vc-select-all input").trigger("change");
+
+    expect(onSelectAll).toHaveBeenCalledExactlyOnceWith({ action: "select-all", query: "abc" });
   });
 });

@@ -1235,7 +1235,8 @@ declare const __VLS_export$q: <T, V = T, M extends boolean = false>(__VLS_props:
         /**
          * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
          * matches the last `search`, Select all is disabled, keeps counting the answered query, no next
-         * page is asked for, and no result count is announced. Echo a query you skip (too short) at once.
+         * page is asked for, and no result count is announced. For a query you skip (too short), keep
+         * echoing the last answered one: its `items` are still on screen.
          * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
          * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
          * (host code: `core/api/graphql/composables`).
@@ -5848,8 +5849,10 @@ declare const SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: ErrorNotificationsContextTyp
 type AnsweredQuerySourceType<TResult, TVariables extends OperationVariables> = Pick<UseQueryReturn<TResult, TVariables>, "query" | "loading" | "variables" | "options">;
 /**
  * The search query a `useQuery` result answers, for VcSelect's `answered-query` with `server-filter`.
- * It moves to new variables only once their result is in, and at once for a query skipped with
- * `enabled: false`. A failed query counts as answered, so clear the items on error.
+ * It moves to new variables only once their result is in. While a query is skipped with
+ * `enabled: false`, it stays on the last answered query, whose result Apollo leaves on screen (with
+ * none answered yet, it echoes the skipped one). A failed query counts as answered, so clear the
+ * items on error.
  * @param queryReturn - What `useQuery` returned.
  * @param getQuery - Picks the search text out of the variables.
  */

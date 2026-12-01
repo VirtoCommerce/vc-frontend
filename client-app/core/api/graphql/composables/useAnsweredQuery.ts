@@ -10,8 +10,10 @@ type AnsweredQuerySourceType<TResult, TVariables extends OperationVariables> = P
 
 /**
  * The search query a `useQuery` result answers, for VcSelect's `answered-query` with `server-filter`.
- * It moves to new variables only once their result is in, and at once for a query skipped with
- * `enabled: false`. A failed query counts as answered, so clear the items on error.
+ * It moves to new variables only once their result is in. While a query is skipped with
+ * `enabled: false`, it stays on the last answered query, whose result Apollo leaves on screen (with
+ * none answered yet, it echoes the skipped one). A failed query counts as answered, so clear the
+ * items on error.
  * @param queryReturn - What `useQuery` returned.
  * @param getQuery - Picks the search text out of the variables.
  */
@@ -23,8 +25,9 @@ export function useAnsweredQuery<TResult, TVariables extends OperationVariables>
 
   // `loading ? previous : variables` would claim new variables before `loading` rises for them.
   return computed((previous) => {
+    // A skipped query leaves the previous result on screen; with none answered yet, nothing is shown.
     if (unref(options).enabled === false) {
-      return getQuery(variables.value);
+      return previous ?? getQuery(variables.value);
     }
 
     return loading.value || !query.value ? previous : getQuery(query.value.variables);
