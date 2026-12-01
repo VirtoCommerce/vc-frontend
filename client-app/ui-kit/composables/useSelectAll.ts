@@ -15,7 +15,7 @@ export interface IUseSelectAllOptions<T> {
   answeredQuery: MaybeRefOrGetter<string>;
   /** The consumer filters the options (server-side), so `total` counts the query's matches. */
   serverFilter: MaybeRefOrGetter<boolean | undefined>;
-  /** The typed query is not sent yet, or the consumer has not echoed it (spaces aside). */
+  /** The typed query, trimmed, is not sent yet, or the consumer has not echoed it exactly as sent. */
   answerPending: MaybeRefOrGetter<boolean>;
   /** The size of the whole set; defaults to the number of options on screen. */
   total: MaybeRefOrGetter<number | undefined>;
