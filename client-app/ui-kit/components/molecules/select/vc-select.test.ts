@@ -2875,6 +2875,31 @@ describe("VcSelect", () => {
       expect(announced(wrapper)).toBe("No options available");
     });
 
+    it("says there are no options once a page the pager announced brings none", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true, hasNextPage: true });
+
+      await wrapper.get("input").trigger("click");
+
+      expect(wrapper.findComponent({ name: "VcLoadMore" }).props()).toMatchObject({
+        loading: true,
+        hasNextPage: true,
+      });
+
+      await wrapper.setProps({ items: [], loading: false, hasNextPage: false });
+
+      expect(announced(wrapper)).toBe("No options available");
+    });
+
+    it("announces the count once a last page the pager announced brings nothing", async () => {
+      const wrapper = createWrapperWithMessages({ items: ITEMS, hasNextPage: true, loading: false });
+
+      await wrapper.get("input").trigger("click");
+      await wrapper.setProps({ loading: true });
+      await wrapper.setProps({ loading: false, hasNextPage: false });
+
+      expect(announced(wrapper)).toBe("3 results available");
+    });
+
     it("announces the whole list's count when a local filter is cleared", async () => {
       const wrapper = createWrapperWithMessages({ items: ITEMS, autocomplete: true });
       const input = wrapper.get("input");

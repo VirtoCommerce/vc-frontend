@@ -781,7 +781,7 @@ const isLoadingRowShown = computed(() => props.loading && !hasPageToLoad.value);
 const isPagerSpinnerShown = computed(() => props.loading && hasPageToLoad.value);
 
 // The options changed since the list opened: a load, a page or a query, with a spinner or none; or a
-// load the loading row announced ended.
+// load ended.
 const haveOptionsChanged = ref(false);
 
 // A shallow copy: an equal array a parent rebuilds on re-render, as `items ?? []` does, is no change.
@@ -799,9 +799,9 @@ watch([filteredItems, resultCount], ([options, count], [, previousCount]) => {
   seenOptions = [...options];
 });
 
-// A load that leaves the options as they were, none among them, still ends the "Loading..." it announced.
+// A load that leaves the options as they were still ends the "Loading..." the row or the pager announced.
 watch(
-  () => isShown.value && isLoadingRowShown.value,
+  () => isShown.value && props.loading,
   (_shown, wasShown) => {
     if (wasShown && isShown.value) {
       haveOptionsChanged.value = true;
