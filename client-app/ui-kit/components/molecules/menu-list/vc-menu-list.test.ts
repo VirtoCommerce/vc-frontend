@@ -595,6 +595,35 @@ describe("VcMenuList", () => {
       expect(warn).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ["a ul, as in VcDropdownMenu", "<ul>", "</ul>"],
+      ["a menu", '<div role="menu" aria-label="Actions"><div>', "</div></div>"],
+    ])("flags a list placed in %s", async (_, open, close) => {
+      await mountList(
+        `${open}<VcMenuList role="listbox" aria-label="Currency"><VcMenuItem>USD</VcMenuItem></VcMenuList>${close}`,
+      );
+
+      expect(warn.mock.calls).toEqual([
+        ["[VcMenuList] It sits in another list (VcDropdownMenu renders one): put it in VcPopover's #content."],
+      ]);
+    });
+
+    it("flags a row that is neither a button nor a link, as the keys skip it", async () => {
+      await mountList(`
+        <VcMenuList role="listbox" aria-label="Currency">
+          <VcMenuItem :clickable="false">Popular</VcMenuItem>
+          <VcMenuItem :clickable="false" to="/eur">EUR</VcMenuItem>
+          <VcMenuItem disabled>GBP</VcMenuItem>
+        </VcMenuList>
+      `);
+
+      expect(warn.mock.calls).toEqual([
+        [
+          "[VcMenuItem] A row that is neither a button nor a link is skipped by the list's keys; put captions outside the VcMenuList.",
+        ],
+      ]);
+    });
+
     it("accepts an item that sets the menu's own role", async () => {
       await mountList(`
         <VcMenuList role="menu" aria-label="Account">

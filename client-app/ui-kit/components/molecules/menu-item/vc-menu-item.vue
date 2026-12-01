@@ -237,6 +237,13 @@ onMounted(() => {
 
   const listRole = menuList?.listRole.value;
 
+  if (import.meta.env.DEV && isListMember.value && !isInteractive.value) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      "[VcMenuItem] A row that is neither a button nor a link is skipped by the list's keys; put captions outside the VcMenuList.",
+    );
+  }
+
   if (import.meta.env.DEV && listRole && props.role && isListMember.value) {
     if (!VC_MENU_LIST_ITEM_ROLES[listRole].includes(props.role)) {
       const problem =

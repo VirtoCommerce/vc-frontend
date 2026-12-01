@@ -107,9 +107,20 @@ function focus(): void {
 }
 
 onMounted(() => {
-  if (import.meta.env.DEV && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
+  if (!import.meta.env.DEV) {
+    return;
+  }
+
+  if (!attrs["aria-label"] && !attrs["aria-labelledby"]) {
     // eslint-disable-next-line no-console
     console.warn("[VcMenuList] Name the list with `aria-label` or `aria-labelledby`.");
+  }
+
+  const host = root.value?.parentElement;
+
+  if (host?.matches("ul, ol") || host?.closest('[role="listbox"], [role="menu"]')) {
+    // eslint-disable-next-line no-console
+    console.warn("[VcMenuList] It sits in another list (VcDropdownMenu renders one): put it in VcPopover's #content.");
   }
 });
 
