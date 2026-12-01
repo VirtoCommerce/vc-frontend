@@ -48,6 +48,11 @@ function codesList(extraAttrs = "") {
   `;
 }
 
+// A focusable element outside the list, for focus to leave to.
+function codesListAfterButton() {
+  return `<div><button type="button" class="outside">Outside</button>${codesList()}</div>`;
+}
+
 const DISABLED_BY_CODE = ':disabled="disabled.includes(code)"';
 
 function codesSetup(initial?: string, disabled: string[] = []) {
@@ -201,10 +206,7 @@ describe("VcMenuList", () => {
     });
 
     it("goes back to the active item when focus leaves the list", async () => {
-      const wrapper = await mountList(
-        `<div><button type="button" class="outside">Outside</button>${codesList()}</div>`,
-        codesSetup("EUR"),
-      );
+      const wrapper = await mountList(codesListAfterButton(), codesSetup("EUR"));
 
       inners(wrapper)[2].element.focus();
       await nextTick();
@@ -235,10 +237,7 @@ describe("VcMenuList", () => {
     });
 
     it("stays on the focused item when the active item changes, until focus leaves the list", async () => {
-      const wrapper = await mountList(
-        `<div><button type="button" class="outside">Outside</button>${codesList()}</div>`,
-        codesSetup("EUR"),
-      );
+      const wrapper = await mountList(codesListAfterButton(), codesSetup("EUR"));
 
       inners(wrapper)[2].element.focus();
       await nextTick();
