@@ -1430,6 +1430,21 @@ describe("VcSelect", () => {
         expect(isSelectAllDisabled(wrapper)).toBe(false);
       });
 
+      it("announces the whole list's count when a cleared query is answered inside `@search`", async () => {
+        const { wrapper } = mountServerConsumer({ raise: "sync" });
+        const input = wrapper.get("input");
+
+        await input.trigger("click");
+        await input.setValue("a");
+        await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+
+        expect(announced(wrapper)).toBe("10 results available");
+
+        await input.setValue("");
+
+        expect(announced(wrapper)).toBe("500 results available");
+      });
+
       it("ignores Select all pressed before a late consumer's answer lands", async () => {
         const { wrapper, answer } = mountServerConsumer({ raise: "late" });
         const input = wrapper.get("input");
@@ -2763,6 +2778,80 @@ describe("VcSelect", () => {
       await wrapper.setProps({ items: ITEMS, loading: false });
 
       expect(announced(wrapper)).toBe("3 results available");
+    });
+
+    it("stays silent when a loaded list is opened", async () => {
+      const wrapper = createWrapperWithMessages({ items: ITEMS });
+
+      await wrapper.get("input").trigger("click");
+
+      expect(wrapper.classes()).toContain("vc-select--opened");
+      expect(announced(wrapper)).toBe("");
+    });
+
+    it("stays silent when the list is reopened after announcing a load", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+      const input = wrapper.get("input");
+
+      await input.trigger("click");
+      await wrapper.setProps({ items: ITEMS, loading: false });
+
+      expect(announced(wrapper)).toBe("3 results available");
+
+      await input.trigger("click");
+
+      expect(wrapper.classes()).not.toContain("vc-select--opened");
+
+      await input.trigger("click");
+
+      expect(wrapper.classes()).toContain("vc-select--opened");
+      expect(announced(wrapper)).toBe("");
+    });
+
+    it.each([
+      ["while its first page loads", true],
+      ["after its first page has loaded", false],
+    ])("announces the count a next page brings to a list opened %s", async (_label, opensFirst) => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+      const input = wrapper.get("input");
+      const firstPage = { items: ITEMS, hasNextPage: true, loading: false };
+
+      if (opensFirst) {
+        await input.trigger("click");
+        await wrapper.setProps(firstPage);
+      } else {
+        await wrapper.setProps(firstPage);
+        await input.trigger("click");
+      }
+
+      await wrapper.setProps({ loading: true });
+      await wrapper.setProps({ items: [...ITEMS, "Denmark", "Estonia", "France"], loading: false });
+
+      expect(announced(wrapper)).toBe("6 results available");
+    });
+
+    it("announces the count a next page pushed into the same items array brings", async () => {
+      const items = reactive([...ITEMS]);
+      const wrapper = mountWithReactiveProps(
+        () => ({ items, hasNextPage: true, loading: false }),
+        undefined,
+        WITH_MESSAGES,
+      );
+
+      await wrapper.get("input").trigger("click");
+      items.push("Denmark", "Estonia", "France");
+      await nextTick();
+
+      expect(announced(wrapper)).toBe("6 results available");
+    });
+
+    it("says there are no options, as the empty row does, once a first page with none has loaded", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+
+      await wrapper.get("input").trigger("click");
+      await wrapper.setProps({ items: [], loading: false });
+
+      expect(announced(wrapper)).toBe("No options available");
     });
 
     describe("result count announced for a server-side query", () => {

@@ -451,6 +451,11 @@ watch(
   },
 );
 
+// A server-side query's matches, as Select all counts them, not just the options loaded so far.
+const resultCount = computed(() =>
+  props.serverFilter ? (props.total ?? filteredItems.value.length) : filteredItems.value.length,
+);
+
 const liveRegionMessage = computed(() => {
   if (!isShown.value) {
     return "";
@@ -459,20 +464,22 @@ const liveRegionMessage = computed(() => {
   // No key reaches the loading row, a disabled option; the pager announces its own spinner.
   const loadingText = isLoadingRowShown.value ? t("ui_kit.messages.loading_text") : "";
 
-  // A plain open stays silent, unless a load it announced has ended; an emptied list that is loading has
-  // no results to count yet.
+  // The count is news only when a query narrows the options or they change in the open list, so a plain
+  // open stays silent; an unanswered query, or an emptied list that is loading, has nothing to count yet.
   if (
-    (!filterValue.value && !hasLoadEnded.value) ||
+    (!filterValue.value && !haveOptionsChanged.value) ||
     isAnswerPending.value ||
     (props.loading && !filteredItems.value.length)
   ) {
     return loadingText;
   }
 
-  // A server-side query's matches, as Select all counts them, not just the options loaded so far.
-  const count = props.serverFilter ? (props.total ?? filteredItems.value.length) : filteredItems.value.length;
+  if (resultCount.value) {
+    return t("ui_kit.select.results_available", [resultCount.value]);
+  }
 
-  return count ? t("ui_kit.select.results_available", [count]) : t("ui_kit.select.no_results_found");
+  // In the empty row's words.
+  return t(filterValue.value ? "ui_kit.select.no_results_found" : "ui_kit.select.no_options");
 });
 
 function toLabel(value: unknown): string {
@@ -772,15 +779,16 @@ const isLoadingRowShown = computed(() => props.loading && !hasPageToLoad.value);
 
 const isPagerSpinnerShown = computed(() => props.loading && hasPageToLoad.value);
 
-// The loading row hid in the open list since the last keystroke, so what it loaded can be counted.
-const hasLoadEnded = ref(false);
+// The options changed since the list opened: a load, a page or a query, with a spinner or none.
+const haveOptionsChanged = ref(false);
 
-watch(isLoadingRowShown, (shown, wasShown) => {
-  hasLoadEnded.value = isShown.value && !!wasShown && !shown;
+watch([filteredItems, resultCount], () => {
+  haveOptionsChanged.value = true;
 });
 
-watch([isShown, filterValue], () => {
-  hasLoadEnded.value = false;
+// What changed while the list was closed is no news when it opens.
+watch(isShown, () => {
+  haveOptionsChanged.value = false;
 });
 
 const {

@@ -27,6 +27,7 @@ const countingI18n = createI18n({
           items_selected: "{0} items selected",
           results_available: "{0} results available",
           no_results_found: "No results found",
+          no_options: "No options available",
           selected_of_total: "{selected} of {total}",
           select_all_label: "Select all, {selected} of {total}",
         },
