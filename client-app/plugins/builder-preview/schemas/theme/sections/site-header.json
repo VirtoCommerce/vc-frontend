@@ -35,7 +35,7 @@
       "id": "icons_menu",
       "label": "Menu",
       "type": "menu",
-      "info": "A store link list. Links to Bulk order, Compare, Lists, Orders or Cart keep their icon and count. Empty: those five."
+      "info": "A store link list. Links to Bulk order, Compare, Lists, Orders or Cart keep their icon and count; the preferences menu follows the links. Empty: those five, then the preferences menu."
     }
   ]
 }
