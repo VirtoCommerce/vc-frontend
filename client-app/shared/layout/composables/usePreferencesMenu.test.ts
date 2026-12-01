@@ -26,9 +26,10 @@ vi.mock("@/shared/catalog/composables/useCatalogBasePath", () => ({
   useCatalogBasePath: () => state.catalogBasePath,
 }));
 
+// Three of each: "more than one" is the rule, not "exactly two".
 beforeEach(() => {
-  state.currencies = ref([{ code: "USD" }, { code: "EUR" }]);
-  state.languages = ref([{ cultureName: "en-US" }, { cultureName: "de-DE" }]);
+  state.currencies = ref([{ code: "USD" }, { code: "EUR" }, { code: "GBP" }]);
+  state.languages = ref([{ cultureName: "en-US" }, { cultureName: "de-DE" }, { cultureName: "fr-FR" }]);
   state.isDarkModeAvailable = ref(true);
   state.catalogBasePath = ref("");
 });
