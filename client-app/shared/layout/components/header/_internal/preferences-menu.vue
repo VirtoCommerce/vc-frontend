@@ -162,16 +162,18 @@ const triggerLabel = computed(() =>
   }
 
   &__column {
-    @apply flex min-h-0 min-w-64 flex-col gap-4;
+    // A window too short for the lists' floor below scrolls the column instead.
+    @apply flex min-h-0 min-w-64 flex-col gap-4 overflow-y-auto;
   }
 
   &__group {
     // neutral-200: the colour VcPopover gives its own card outline.
     @apply flex flex-col gap-0.5 rounded-[--vc-radius] border border-neutral-200 p-2;
 
-    // Only a list gives up height when the panel is capped: it scrolls, the appearance switch stays whole.
+    // Only a list gives up height when the panel is capped: it scrolls, the appearance switch stays whole. It keeps
+    // about a row and a half, so it never collapses out of sight.
     &--list {
-      @apply min-h-0;
+      @apply min-h-24;
     }
   }
 
