@@ -326,7 +326,7 @@ describe("useSortableList — moving between lists by keyboard", () => {
       apply?: (payload: SortableMovePayloadType) => boolean | string;
       source?: SetupType;
       target?: SetupType;
-      third?: boolean;
+      third?: boolean | SetupType;
     } = {},
   ) {
     const order = ["shown", "parked", "archived"];
@@ -368,7 +368,14 @@ describe("useSortableList — moving between lists by keyboard", () => {
     });
     lists.archived = [];
     const archived = third
-      ? setup({ name: "archived", group: "stats", listOrder: order, orientation: "horizontal", ...own("archived") })
+      ? setup({
+          name: "archived",
+          group: "stats",
+          listOrder: order,
+          orientation: "horizontal",
+          ...own("archived"),
+          ...(typeof third === "object" ? third : {}),
+        })
       : undefined;
     return { ...source, moves, order: () => lists.shown, target: { ...target, order: () => lists.parked }, archived };
   }
@@ -636,6 +643,22 @@ describe("useSortableList — moving between lists by keyboard", () => {
 
     expect(accepts).toHaveBeenCalledWith("b", "shown");
     expect(source.moves).toEqual([{ id: "b", from: "shown", to: "parked" }]);
+  });
+
+  it("asks the next list about the list a carried item leaves, the `from` of the move it gates", async () => {
+    const accepts = vi.fn((id: string, from: string) => id === "b" && from === "parked");
+    const { press, moves, target } = setupPair(undefined, { third: { accepts } });
+
+    press(" ", "b");
+    press("ArrowDown", "b");
+    await nextTick();
+    target.press("ArrowDown", "b");
+
+    expect(accepts.mock.calls).toEqual([["b", "parked"]]);
+    expect(moves).toEqual([
+      { id: "b", from: "shown", to: "parked" },
+      { id: "b", from: "parked", to: "archived" },
+    ]);
   });
 
   it("skips a list that is not mounted, and one that is disabled", () => {

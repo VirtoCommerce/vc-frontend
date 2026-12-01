@@ -80,8 +80,10 @@ export interface IProps<TItem = unknown> {
    */
   listOrder?: readonly string[];
   /**
-   * Per-item acceptance for items arriving from `from`, asked on the pointer AND the keyboard path. Called on
-   * every check, so it may close over reactive state.
+   * Per-item acceptance, asked on the pointer AND the keyboard path. `from` is the list the item leaves in the
+   * `move` this check gates: for the pointer, the list the drag started in, as a drag emits its one `move` at the
+   * drop; for the keyboard, the list holding the grab, as every keyboard step between lists is a `move` of its
+   * own — A → B → C asks C about an item from B. Called on every check, so it may close over reactive state.
    */
   accepts?: (id: string, from: string) => boolean;
   /**
