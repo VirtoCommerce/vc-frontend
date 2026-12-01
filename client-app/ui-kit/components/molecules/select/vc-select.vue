@@ -303,10 +303,10 @@ const props = withDefaults(
      */
     serverFilter?: boolean;
     /**
-     * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
-     * matches the last `search`, Select all is disabled, keeps counting the answered query, no next
-     * page is asked for, and no result count is announced. For a query you skip (too short), keep
-     * echoing the last answered one: its `items` are still on screen.
+     * With `server-filter`: the query the current `items` and `total` answer, echoed back; `undefined`
+     * for no answer yet, before the first one and for a query you skip (too short). Until it matches
+     * the last `search`, Select all is disabled, keeps counting the last answered query, no next page
+     * is asked for, and no result count is announced.
      * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
      * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
      * (host code: `core/api/graphql/composables`).
@@ -431,10 +431,24 @@ const sentQuery = ref("");
 const typedQuery = computed(() => filterValue.value.trim());
 const isQueryPending = computed(() => !!props.serverFilter && typedQuery.value !== sentQuery.value);
 
-const echoedQuery = computed(() => props.answeredQuery ?? "");
+// `undefined` answers no query yet: one the consumer skipped, or none since mount.
+const echoedQuery = computed(() => props.answeredQuery);
 
 const isAnswerPending = computed(
   () => isQueryPending.value || (!!props.serverFilter && sentQuery.value !== echoedQuery.value),
+);
+
+// The options under an unanswered query are still the last answered one's, so Select all counts against it.
+const countedQuery = ref("");
+
+watch(
+  echoedQuery,
+  (query) => {
+    if (query !== undefined) {
+      countedQuery.value = query;
+    }
+  },
+  { immediate: true, flush: "sync" },
 );
 
 function sendSearch(value: string): void {
@@ -827,7 +841,7 @@ const {
   selectedItems,
   isSameItem,
   filterValue,
-  answeredQuery: echoedQuery,
+  answeredQuery: countedQuery,
   serverFilter: () => props.serverFilter,
   answerPending: isAnswerPending,
   total: () => props.total,
@@ -861,7 +875,7 @@ function onSelectAll() {
   const { items, action } = toggleAll();
 
   commit(items);
-  emit("selectAll", { action, query: props.serverFilter ? echoedQuery.value : filterValue.value });
+  emit("selectAll", { action, query: props.serverFilter ? countedQuery.value : filterValue.value });
 }
 
 // Back to the trigger it came from; forward past the select. A teleported list sits outside the select,

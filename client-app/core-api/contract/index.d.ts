@@ -1233,10 +1233,10 @@ declare const __VLS_export$q: <T, V = T, M extends boolean = false>(__VLS_props:
          */
         serverFilter?: boolean;
         /**
-         * With `server-filter`: the query the current `items` and `total` answer, echoed back. Until it
-         * matches the last `search`, Select all is disabled, keeps counting the answered query, no next
-         * page is asked for, and no result count is announced. For a query you skip (too short), keep
-         * echoing the last answered one: its `items` are still on screen.
+         * With `server-filter`: the query the current `items` and `total` answer, echoed back; `undefined`
+         * for no answer yet, before the first one and for a query you skip (too short). Until it matches
+         * the last `search`, Select all is disabled, keeps counting the last answered query, no next page
+         * is asked for, and no result count is announced.
          * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
          * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
          * (host code: `core/api/graphql/composables`).

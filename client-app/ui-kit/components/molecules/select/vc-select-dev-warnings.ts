@@ -144,9 +144,9 @@ function warnFiltering<T>(
 
       if (serverFilter && !hasAnsweredQuery) {
         warnOnce(
-          "VcSelect: `server-filter` needs `answered-query`, the query your `items` answer; without it only the " +
-            "unfiltered list counts as answered, so under a typed query Select all stays disabled, no next page " +
-            "is asked for and no result count is announced.",
+          "VcSelect: `server-filter` needs `answered-query`, the query your `items` answer; without it no query " +
+            "counts as answered, so Select all stays disabled, no next page is asked for and no result count " +
+            "is announced.",
         );
       }
 

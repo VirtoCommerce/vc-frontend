@@ -2508,6 +2508,48 @@ describe("VcSelect", () => {
         expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(true);
       });
 
+      it("waits while `answered-query` is undefined, even for the empty query, until it echoes the query sent", async () => {
+        const wrapper = createWrapperWithMessages({
+          ...selectAllProps,
+          items: [],
+          autocomplete: true,
+          serverFilter: true,
+          onSearch: noop,
+          onLoadMore: noop,
+          answeredQuery: undefined,
+          hasNextPage: true,
+          loading: true,
+          selectedCount: 0,
+          modelValue: [],
+        });
+        const paging = () => wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage");
+
+        await wrapper.get("input").trigger("click");
+
+        expect(rows(wrapper)).toEqual(["ui_kit.messages.loading_text"]);
+        expect(paging()).toBe(false);
+
+        // Options that answer no query yet, with `loading` down: no spinner is left behind.
+        await wrapper.setProps({ items: ITEMS, total: 30, loading: false });
+
+        expect(rows(wrapper)).toEqual(ITEMS);
+        expect(wrapper.findAll(".vc-loader")).toHaveLength(0);
+        expect(isSelectAllDisabled(wrapper)).toBe(true);
+        expect(paging()).toBe(false);
+        expect(announced(wrapper)).toBe("");
+
+        wrapper.findComponent({ name: "VcSelectAll" }).vm.$emit("change");
+
+        expect(wrapper.emitted("selectAll")).toBeUndefined();
+        expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
+        await wrapper.setProps({ answeredQuery: "" });
+
+        expect(isSelectAllDisabled(wrapper)).toBe(false);
+        expect(paging()).toBe(true);
+        expect(announced(wrapper)).toBe("30 results available");
+      });
+
       it("shows one spinner, the loading row's above the previous options, while a paged query loads", async () => {
         const wrapper = await typeQueryThenLoad({ items: ITEMS, hasNextPage: true, loading: false });
 
@@ -2600,7 +2642,7 @@ describe("VcSelect", () => {
         });
 
         await wrapper.get("input").trigger("click");
-        await wrapper.setProps({ serverFilter: true });
+        await wrapper.setProps({ serverFilter: true, answeredQuery: "" });
 
         expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(true);
       });
