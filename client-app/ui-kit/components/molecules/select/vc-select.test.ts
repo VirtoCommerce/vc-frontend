@@ -2756,6 +2756,15 @@ describe("VcSelect", () => {
       expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
     });
 
+    it("announces the count the first page brought once it has loaded", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+
+      await wrapper.get("input").trigger("click");
+      await wrapper.setProps({ items: ITEMS, loading: false });
+
+      expect(announced(wrapper)).toBe("3 results available");
+    });
+
     describe("result count announced for a server-side query", () => {
       beforeEach(useFakeTimersInTest);
 
@@ -2876,6 +2885,20 @@ describe("VcSelect", () => {
         await wrapper.setProps({ items: [...ITEMS], loading: false, answeredQuery: "" });
 
         expect(announced(wrapper)).toBe("");
+      });
+
+      it("announces the whole list's count once a cleared query is answered", async () => {
+        const wrapper = await typeQueryInto("a");
+
+        await wrapper.setProps({ items: ["Albania"], answeredQuery: "a" });
+        await wrapper.get("input").setValue("");
+        await wrapper.setProps({ loading: true });
+
+        expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
+
+        await wrapper.setProps({ items: [...ITEMS], loading: false, answeredQuery: "" });
+
+        expect(announced(wrapper)).toBe("3 results available");
       });
     });
 

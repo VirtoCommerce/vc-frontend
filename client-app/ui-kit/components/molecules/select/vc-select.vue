@@ -459,8 +459,13 @@ const liveRegionMessage = computed(() => {
   // No key reaches the loading row, a disabled option; the pager announces its own spinner.
   const loadingText = isLoadingRowShown.value ? t("ui_kit.messages.loading_text") : "";
 
-  // An emptied list that is loading has no results to count yet.
-  if (!filterValue.value || isAnswerPending.value || (props.loading && !filteredItems.value.length)) {
+  // A plain open stays silent, unless a load it announced has ended; an emptied list that is loading has
+  // no results to count yet.
+  if (
+    (!filterValue.value && !hasLoadEnded.value) ||
+    isAnswerPending.value ||
+    (props.loading && !filteredItems.value.length)
+  ) {
     return loadingText;
   }
 
@@ -766,6 +771,17 @@ const hasPageToLoad = computed(() => props.hasNextPage && !isAnswerPending.value
 const isLoadingRowShown = computed(() => props.loading && !hasPageToLoad.value);
 
 const isPagerSpinnerShown = computed(() => props.loading && hasPageToLoad.value);
+
+// The loading row hid in the open list since the last keystroke, so what it loaded can be counted.
+const hasLoadEnded = ref(false);
+
+watch(isLoadingRowShown, (shown, wasShown) => {
+  hasLoadEnded.value = isShown.value && !!wasShown && !shown;
+});
+
+watch([isShown, filterValue], () => {
+  hasLoadEnded.value = false;
+});
 
 const {
   totalCount,
