@@ -4,7 +4,7 @@
     :id="componentId"
     v-bind="$attrs"
     ref="currentElement"
-    class="vc-menu-item"
+    :class="['vc-menu-item', { 'vc-menu-item--with-divider': withDivider }]"
     :role="wrapperRole"
   >
     <component
@@ -22,6 +22,8 @@
         `vc-menu-item__inner--color--${color}`,
         {
           'vc-menu-item__inner--active': active,
+          'vc-menu-item__inner--highlighted': highlighted,
+          'vc-menu-item__inner--highlight-ring': highlighted && highlightRing,
           'vc-menu-item__inner--disabled': disabled,
           'vc-menu-item__inner--truncate': truncate,
           'vc-menu-item__inner--nowrap': nowrap,
@@ -83,6 +85,22 @@ interface IProps {
   /** Rendered for roles that support it (`option`, `tab`, …). In a `VcMenuList role="listbox"` it follows `active` unless you set it. */
   ariaSelected?: boolean;
   optionId?: string;
+  /**
+   * The active option of an `aria-activedescendant` list, where DOM focus stays on the combobox
+   * and cannot provide the usual focus ring.
+   */
+  highlighted?: boolean;
+  /**
+   * Draws the focus ring on a highlighted item. Turn it off for a highlight that follows the pointer.
+   */
+  highlightRing?: boolean;
+  /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. In a `VcMenuList` it applies to the tab stop only; the other items get -1. */
+  tabindex?: number | `${number}`;
+  /**
+   * Draws a separator above the item unless it is the first in its list. Its colour is
+   * `--vc-menu-item-divider-color`.
+   */
+  withDivider?: boolean;
 }
 
 defineOptions({
@@ -97,6 +115,8 @@ const props = withDefaults(defineProps<IProps>(), {
   clickable: true,
   // Without it Vue casts an unset boolean to `false`, and in a listbox `aria-selected` could not follow `active`.
   ariaSelected: undefined,
+  tabindex: 0,
+  highlightRing: true,
 });
 
 const currentElement = ref<HTMLElement>();
@@ -163,19 +183,19 @@ const isListMember = computed(() => !!menuList?.contains(listItem));
 const effectiveRole = computed(() => props.role ?? (isListMember.value ? menuList?.itemRole.value : undefined));
 
 // A list has one tab stop; the arrow keys reach the other items.
-const tabindex = computed(() => (isListMember.value && !menuList?.isTabStop(listItem) ? -1 : 0));
+const innerTabindex = computed(() => (isListMember.value && !menuList?.isTabStop(listItem) ? -1 : props.tabindex));
 
 const attrs = computed(() => {
   if (innerTag.value === "router-link") {
-    return { to: props.to, target: props.target, tabindex: tabindex.value };
+    return { to: props.to, target: props.target, tabindex: innerTabindex.value };
   }
 
   if (innerTag.value === "a") {
-    return { href: props.externalLink, target: props.target, tabindex: tabindex.value };
+    return { href: props.externalLink, target: props.target, tabindex: innerTabindex.value };
   }
 
   if (innerTag.value === "button") {
-    return { type: "button", tabindex: tabindex.value };
+    return { type: "button", tabindex: innerTabindex.value };
   }
 
   return {};
@@ -240,10 +260,16 @@ onMounted(() => {
   $colors: primary, secondary, success, info, warning, danger, neutral;
 
   $active: "";
+  $highlighted: "";
+  $highlightRing: "";
   $truncate: "";
   $maxLines: "";
 
   @apply list-none select-none;
+
+  &--with-divider:where(:not(:first-child)) {
+    border-block-start: 1px solid var(--vc-menu-item-divider-color, var(--color-neutral-100));
+  }
 
   &__inner {
     --vc-icon-size: var(--content-height);
@@ -263,6 +289,14 @@ onMounted(() => {
       $active: &;
 
       @apply font-bold;
+    }
+
+    &--highlight-ring {
+      $highlightRing: &;
+    }
+
+    &--highlighted {
+      $highlighted: &;
     }
 
     &--truncate {
@@ -307,6 +341,11 @@ onMounted(() => {
       &--color--#{$color} {
         --vc-icon-color: var(--color-#{$color}-600);
 
+        // Before `:hover`, so the pointer's hover look wins on the item it highlights.
+        &#{$highlighted} {
+          @apply bg-[--color-#{$color}-50];
+        }
+
         &:hover {
           background-color: var(--vc-menu-item-hover-bg-color, var(--color-#{$color}-50));
         }
@@ -315,6 +354,11 @@ onMounted(() => {
           background-color: var(--vc-menu-item-active-bg-color, var(--color-#{$color}-100));
         }
       }
+    }
+
+    // The background step alone is under 3:1 (WCAG 1.4.11) and `--active` overrides it.
+    &#{$highlightRing} {
+      @include focus-ring($inset: true);
     }
 
     // Menu lists render inside a VcScrollbar with zero clearance (measured in the
@@ -353,10 +397,6 @@ onMounted(() => {
 
   &__append {
     @apply flex-none flex items-center h-[--content-height] empty:hidden;
-  }
-
-  .vc-icon {
-    @apply flex-none;
   }
 }
 </style>

@@ -104,7 +104,7 @@
                   @click="
                     $emit('headerClick', {
                       column: column.id,
-                      direction: toggleSortDirection(sort.direction),
+                      direction: getNextSortDirection(column.id),
                     })
                   "
                 >
@@ -860,8 +860,12 @@ const mobileBorderWidth = computed(() => (props.mobileBordered ? "var(--vc-table
 const desktopRadius = computed(() => (props.bordered ? "var(--radius)" : "0"));
 const mobileRadius = computed(() => (props.mobileBordered ? "var(--radius)" : "0"));
 
-function toggleSortDirection(currentDirection: VcTableSortDirectionType): VcTableSortDirectionType {
-  return currentDirection === "desc" ? "asc" : "desc";
+function getNextSortDirection(columnId: string): VcTableSortDirectionType {
+  if (props.sort?.column !== columnId) {
+    return "asc";
+  }
+
+  return props.sort.direction === "desc" ? "asc" : "desc";
 }
 
 function getAriaSort(columnId: string): "ascending" | "descending" | "none" {
