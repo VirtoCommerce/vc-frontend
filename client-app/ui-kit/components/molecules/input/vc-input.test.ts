@@ -1,10 +1,42 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { createWrapperFactory } from "@/core/utilities/tests";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import postcss from "postcss";
+import { compileString } from "sass";
+import tailwindcss from "tailwindcss";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+import { parse } from "vue/compiler-sfc";
 import { VcInputDetails } from "@/ui-kit/components/atoms";
+import { createWrapperFactory } from "@/ui-kit/test-mocks/wrapper-factory";
+import { uiKitPreset } from "../../../tailwind-preset";
 import VcDateInput from "../date-input/vc-date-input.vue";
 import VcInput from "./vc-input.vue";
 import type { DirectiveBinding } from "vue";
+
+enableAutoUnmount(afterEach);
+
+// Not `new URL("…", import.meta.url)`: Vite rewrites that literal form into an http:// dev-server URL.
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+// Relative to the kit, not to client-app: the kit's own repository has no client-app folder.
+const KIT = path.resolve(HERE, "../../..");
+const KIT_ALIAS = "@/ui-kit/";
+
+async function compileInputStyles(): Promise<string> {
+  const { descriptor } = parse(readFileSync(path.join(HERE, "vc-input.vue"), "utf8"));
+  const { css } = compileString(descriptor.styles[0].content, {
+    importers: [
+      {
+        findFileUrl: (url) =>
+          url.startsWith(KIT_ALIAS) ? pathToFileURL(path.join(KIT, url.slice(KIT_ALIAS.length))) : null,
+      },
+    ],
+  });
+  const tailwind = tailwindcss({ presets: [uiKitPreset], content: [{ raw: "" }] });
+
+  return (await postcss([tailwind]).process(css, { from: undefined })).css;
+}
 
 const stubs = { VcLabel: true, VcButton: true, VcIcon: true, VcTooltip: true };
 
@@ -97,6 +129,179 @@ describe("VcInput aria-describedby", () => {
   });
 });
 
+describe("VcInput focus modality", () => {
+  it("marks pointer-driven focus", async () => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    await nextTick();
+
+    expect(wrapper.classes()).not.toContain("vc-input--pointer-modality");
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    await nextTick();
+
+    expect(wrapper.classes()).toContain("vc-input--pointer-modality");
+  });
+
+  it("drops the mark as soon as a key is pressed", async () => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    await nextTick();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    await nextTick();
+
+    expect(wrapper.classes()).not.toContain("vc-input--pointer-modality");
+  });
+
+  it.each([
+    ["Shift alone", { key: "Shift", shiftKey: true }],
+    ["Meta alone", { key: "Meta", metaKey: true }],
+    ["Control alone", { key: "Control", ctrlKey: true }],
+    ["Alt alone", { key: "Alt", altKey: true }],
+    ["AltGraph alone", { key: "AltGraph" }],
+    ["a Cmd+C copy", { key: "c", metaKey: true }],
+    ["a Ctrl+C copy", { key: "c", ctrlKey: true }],
+  ])("keeps the mark on %s, which moves no focus", async (_label, init) => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    document.dispatchEvent(new KeyboardEvent("keydown", init));
+    await nextTick();
+
+    expect(wrapper.classes()).toContain("vc-input--pointer-modality");
+  });
+
+  it("drops the mark on a modified navigation key such as Shift+Tab", async () => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true }));
+    await nextTick();
+
+    expect(wrapper.classes()).not.toContain("vc-input--pointer-modality");
+  });
+
+  it("keeps the mark across a blur, since the pointer is still what is driving", async () => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    await nextTick();
+    await wrapper.get("input").trigger("blur");
+
+    expect(wrapper.classes()).toContain("vc-input--pointer-modality");
+    expect(wrapper.emitted("blur")).toHaveLength(1);
+  });
+
+  it("reads the modality even when a handler stops the event", async () => {
+    const wrapper = createInputWrapper({ props: { readonly: true } });
+    const stopper = document.createElement("div");
+
+    stopper.addEventListener("pointerdown", (event) => event.stopPropagation());
+    stopper.addEventListener("keydown", (event) => event.stopPropagation());
+    document.body.append(stopper);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+
+    stopper.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+
+    expect(wrapper.classes()).toContain("vc-input--pointer-modality");
+
+    stopper.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    await nextTick();
+
+    expect(wrapper.classes()).not.toContain("vc-input--pointer-modality");
+
+    stopper.remove();
+  });
+
+  it("leaves an editable field unmarked", async () => {
+    const wrapper = createInputWrapper();
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    await nextTick();
+
+    expect(wrapper.classes()).not.toContain("vc-input--pointer-modality");
+  });
+});
+
+// The ring is CSS alone, so these run VcInput's own stylesheet through jsdom's cascade.
+describe("VcInput focus ring", () => {
+  const RING = "var(--vc-focus-ring-color)";
+  const style = document.createElement("style");
+
+  beforeAll(async () => {
+    style.textContent = await compileInputStyles();
+    document.head.append(style);
+  });
+
+  afterAll(() => style.remove());
+
+  beforeEach(() => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+  });
+
+  // The input's parent is the container, the element that draws the ring.
+  function outline(wrapper: ReturnType<typeof createInputWrapper>): string {
+    return getComputedStyle(wrapper.get("input").element.parentElement!).outline;
+  }
+
+  it("rings an expanded field while it holds focus", async () => {
+    const wrapper = createInputWrapper({
+      props: { readonly: true, aria: { "aria-expanded": "true" } },
+      attachTo: document.body,
+    });
+
+    wrapper.get("input").element.focus();
+    await nextTick();
+
+    expect(outline(wrapper)).toContain(RING);
+  });
+
+  it("does not ring an expanded field without focus, as with an always-open inline list", () => {
+    const wrapper = createInputWrapper({
+      props: { type: "search", aria: { role: "combobox", "aria-expanded": "true" } },
+      attachTo: document.body,
+    });
+
+    expect(outline(wrapper)).not.toContain(RING);
+  });
+
+  it("does not ring a read-only field focused by pointer unless it is expanded", async () => {
+    const wrapper = createInputWrapper({
+      props: { readonly: true, aria: { "aria-expanded": "false" } },
+      attachTo: document.body,
+    });
+
+    wrapper.get("input").element.focus();
+    await nextTick();
+
+    expect(outline(wrapper)).toContain(RING);
+
+    document.dispatchEvent(new PointerEvent("pointerdown"));
+    await nextTick();
+
+    expect(outline(wrapper)).not.toContain(RING);
+
+    await wrapper.setProps({ aria: { "aria-expanded": "true" } });
+
+    expect(outline(wrapper)).toContain(RING);
+  });
+
+  it("never rings a seamless field, even expanded and focused", async () => {
+    const wrapper = createInputWrapper({
+      props: { seamless: true, aria: { "aria-expanded": "true" } },
+      attachTo: document.body,
+    });
+
+    wrapper.get("input").element.focus();
+    await nextTick();
+
+    expect(outline(wrapper)).not.toContain(RING);
+  });
+});
+
 // VCST-5912: the error state was visual only, so assistive tech never heard about it.
 describe("VcInput aria-invalid", () => {
   it("is absent on an untouched input", () => {
@@ -159,6 +364,46 @@ describe("VcInput aria-invalid", () => {
     const wrapper = createInputWrapper({ props: { aria: { "aria-invalid": null } } });
 
     expect(wrapper.get("input").attributes("aria-invalid")).toBeUndefined();
+  });
+});
+
+describe("VcInput aria-required", () => {
+  it("is exposed when the field is required", () => {
+    const wrapper = createInputWrapper({ props: { label: "Email", required: true } });
+
+    expect(wrapper.get("input").attributes("aria-required")).toBe("true");
+  });
+
+  it("is absent on an optional field", () => {
+    const wrapper = createInputWrapper({ props: { label: "Email" } });
+
+    expect(wrapper.get("input").attributes("aria-required")).toBeUndefined();
+  });
+
+  it("does not switch on native validation", () => {
+    const wrapper = createInputWrapper({ props: { required: true } });
+
+    expect(wrapper.get("input").attributes("required")).toBeUndefined();
+  });
+
+  it.each(["false", "FALSE", "False"])("lets a consumer-supplied %j win over required", (value) => {
+    const wrapper = createInputWrapper({ props: { required: true, aria: { "aria-required": value } } });
+
+    expect(wrapper.get("input").attributes("aria-required")).toBe("false");
+  });
+
+  it.each(["true", "TRUE", "True"])("maps the consumer value %j to true on an optional field", (value) => {
+    const wrapper = createInputWrapper({ props: { aria: { "aria-required": value } } });
+
+    expect(wrapper.get("input").attributes("aria-required")).toBe("true");
+  });
+
+  it.each([null, "", "0", "no", "off", "yes", 0, 1])("treats the consumer value %j as unset", (value) => {
+    const required = createInputWrapper({ props: { required: true, aria: { "aria-required": value } } });
+    const optional = createInputWrapper({ props: { aria: { "aria-required": value } } });
+
+    expect(required.get("input").attributes("aria-required")).toBe("true");
+    expect(optional.get("input").attributes("aria-required")).toBeUndefined();
   });
 });
 

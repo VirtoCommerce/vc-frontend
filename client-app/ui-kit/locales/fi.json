@@ -18,7 +18,8 @@
       "see_less": "Näytä vähemmän",
       "show_hide_password": "Näytä/piilota salasana",
       "toggle_dropdown": "Avaa/sulje pudotusvalikko",
-      "update_cart": "Päivitä ostoskori"
+      "update_cart": "Päivitä ostoskori",
+      "scroll_to_top": "Vieritä ylös"
     },
     "accessibility": {
       "close_alert": "Sulje hälytys",
@@ -37,7 +38,9 @@
       "nav_previous": "Edellinen",
       "nav_next": "Seuraava",
       "nav_up": "Ylös",
-      "nav_down": "Alas"
+      "nav_down": "Alas",
+      "select_item": "Valitse {name}",
+      "select_all_items": "Valitse kaikki tuotteet"
     },
     "calendar": {
       "aria_label": "Kalenteri",
@@ -178,6 +181,10 @@
       "moved_list": "Siirretty luetteloon {position}/{total}",
       "moved_list_dropped": "Siirretty luetteloon {position}/{total} ja pudotettu",
       "no_target": "Mikään luettelo siihen suuntaan ei ota sitä vastaan"
+    },
+    "stat_widget": {
+      "loading": "{label}: ladataan",
+      "error": "{label}: {error}"
     }
   }
 }

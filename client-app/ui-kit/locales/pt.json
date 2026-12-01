@@ -18,7 +18,8 @@
       "see_less": "Ver menos",
       "show_hide_password": "Mostrar/ocultar senha",
       "toggle_dropdown": "Alternar menu suspenso",
-      "update_cart": "Atualizar carrinho"
+      "update_cart": "Atualizar carrinho",
+      "scroll_to_top": "Voltar ao topo"
     },
     "accessibility": {
       "close_alert": "Fechar alerta",
@@ -37,7 +38,9 @@
       "nav_previous": "Anterior",
       "nav_next": "Próximo",
       "nav_up": "Acima",
-      "nav_down": "Abaixo"
+      "nav_down": "Abaixo",
+      "select_item": "Selecionar {name}",
+      "select_all_items": "Selecionar todos os itens"
     },
     "calendar": {
       "aria_label": "Calendário",
@@ -178,6 +181,10 @@
       "moved_list": "Movido para a lista {position} de {total}",
       "moved_list_dropped": "Movido para a lista {position} de {total} e solto",
       "no_target": "Nenhuma lista nessa direção o aceita"
+    },
+    "stat_widget": {
+      "loading": "{label}: carregando",
+      "error": "{label}: {error}"
     }
   }
 }

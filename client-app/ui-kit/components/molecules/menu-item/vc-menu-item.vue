@@ -4,7 +4,7 @@
     :id="componentId"
     v-bind="$attrs"
     ref="currentElement"
-    class="vc-menu-item"
+    :class="['vc-menu-item', { 'vc-menu-item--with-divider': withDivider }]"
     :role="wrapperRole"
   >
     <component
@@ -21,6 +21,8 @@
         `vc-menu-item__inner--color--${color}`,
         {
           'vc-menu-item__inner--active': active,
+          'vc-menu-item__inner--highlighted': highlighted,
+          'vc-menu-item__inner--highlight-ring': highlighted && highlightRing,
           'vc-menu-item__inner--disabled': disabled,
           'vc-menu-item__inner--truncate': truncate,
           'vc-menu-item__inner--nowrap': nowrap,
@@ -46,8 +48,8 @@
 
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from "vue";
-import { getLinkAttr } from "@/core/utilities/common";
 import { useComponentId } from "@/ui-kit/composables";
+import { getLinkAttr } from "@/ui-kit/utilities";
 import { INTERACTIVE_PARENT_KEY } from "./vc-menu-item-context";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -72,6 +74,22 @@ interface IProps {
   role?: string;
   ariaSelected?: boolean;
   optionId?: string;
+  /**
+   * The active option of an `aria-activedescendant` list, where DOM focus stays on the combobox
+   * and cannot provide the usual focus ring.
+   */
+  highlighted?: boolean;
+  /**
+   * Draws the focus ring on a highlighted item. Turn it off for a highlight that follows the pointer.
+   */
+  highlightRing?: boolean;
+  /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. */
+  tabindex?: number | `${number}`;
+  /**
+   * Draws a separator above the item unless it is the first in its list. Its colour is
+   * `--vc-menu-item-divider-color`.
+   */
+  withDivider?: boolean;
 }
 
 defineOptions({
@@ -84,6 +102,8 @@ const props = withDefaults(defineProps<IProps>(), {
   color: "primary",
   size: "md",
   clickable: true,
+  tabindex: 0,
+  highlightRing: true,
 });
 
 const currentElement = ref<HTMLElement>();
@@ -130,15 +150,15 @@ provide(INTERACTIVE_PARENT_KEY, isInteractive);
 
 const attrs = computed(() => {
   if (innerTag.value === "router-link") {
-    return { to: props.to, target: props.target, tabindex: 0 };
+    return { to: props.to, target: props.target, tabindex: props.tabindex };
   }
 
   if (innerTag.value === "a") {
-    return { href: props.externalLink, target: props.target, tabindex: 0 };
+    return { href: props.externalLink, target: props.target, tabindex: props.tabindex };
   }
 
   if (innerTag.value === "button") {
-    return { type: "button", tabindex: 0 };
+    return { type: "button", tabindex: props.tabindex };
   }
 
   return {};
@@ -189,15 +209,26 @@ onMounted(() => {
   $colors: primary, secondary, success, info, warning, danger, neutral;
 
   $active: "";
+  $highlighted: "";
+  $highlightRing: "";
   $truncate: "";
   $maxLines: "";
 
   @apply list-none select-none;
 
+  &--with-divider:where(:not(:first-child)) {
+    border-block-start: 1px solid var(--vc-menu-item-divider-color, var(--color-neutral-100));
+  }
+
   &__inner {
     --vc-icon-size: var(--content-height);
 
-    @apply flex items-center w-full px-3 bg-additional-50 text-left rounded-[inherit] font-normal;
+    @apply flex items-center w-full text-left font-normal;
+
+    padding-inline: var(--vc-menu-item-padding-x, theme("padding.3"));
+    // `inherit` sits in the property itself: routed through a private variable it is no longer the keyword.
+    border-radius: var(--vc-menu-item-radius, inherit);
+    background-color: var(--vc-menu-item-bg-color, theme("colors.additional.50"));
 
     &:not(:disabled) {
       @apply text-neutral-950;
@@ -209,12 +240,20 @@ onMounted(() => {
       @apply font-bold;
     }
 
+    &--highlight-ring {
+      $highlightRing: &;
+    }
+
+    &--highlighted {
+      $highlighted: &;
+    }
+
     &--truncate {
       $truncate: &;
     }
 
     &--nowrap {
-      @apply whitespace-nowrap #{!important};
+      @apply whitespace-nowrap;
     }
 
     &--max-lines {
@@ -251,21 +290,29 @@ onMounted(() => {
       &--color--#{$color} {
         --vc-icon-color: var(--color-#{$color}-600);
 
-        &:hover {
+        // Before `:hover`, so the pointer's hover look wins on the item it highlights.
+        &#{$highlighted} {
           @apply bg-[--color-#{$color}-50];
         }
 
+        &:hover {
+          background-color: var(--vc-menu-item-hover-bg-color, var(--color-#{$color}-50));
+        }
+
         &#{$active} {
-          @apply bg-[--color-#{$color}-100];
+          background-color: var(--vc-menu-item-active-bg-color, var(--color-#{$color}-100));
         }
       }
+    }
+
+    // The background step alone is under 3:1 (WCAG 1.4.11) and `--active` overrides it.
+    &#{$highlightRing} {
+      @include focus-ring($inset: true);
     }
 
     // Menu lists render inside a VcScrollbar with zero clearance (measured in the
     // language dropdown), so an outset ring is clipped: invert the shared offset.
     &:focus-visible {
-      @apply rounded-[inherit];
-
       @include focus-ring($inset: true);
     }
 
@@ -299,10 +346,6 @@ onMounted(() => {
 
   &__append {
     @apply flex-none flex items-center h-[--content-height] empty:hidden;
-  }
-
-  .vc-icon {
-    @apply flex-none;
   }
 }
 </style>

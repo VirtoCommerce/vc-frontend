@@ -1,6 +1,16 @@
-import { Logger } from "@/core/utilities";
-import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
+import { Logger } from "./logger";
+import { ignoreChunkLoadFailure } from "./optional-chunk";
 import type { LocaleMessageValue } from "vue-i18n";
+
+// A glob, not `import(`../locales/${locale}.json`)`: Vite leaves an import with variables in node_modules as it is,
+// so an app that installs the kit as a package would load no messages.
+const LOCALES = import.meta.glob<LocaleMessageValue>("../locales/*.json", { import: "default" });
+
+function loadLocale(locale: string | undefined): Promise<LocaleMessageValue> {
+  const load = LOCALES[`../locales/${locale}.json`];
+
+  return load ? load() : Promise.reject(new Error(`No UI Kit locale file for "${locale}"`));
+}
 
 export async function getLocales(
   fallbackLocale: string,
@@ -9,14 +19,14 @@ export async function getLocales(
   try {
     const [fallbackMessages, messages] = await Promise.all<LocaleMessageValue[]>([
       locale !== fallbackLocale
-        ? import(`../locales/${fallbackLocale}.json`).catch((error) => {
+        ? loadLocale(fallbackLocale).catch((error) => {
             ignoreChunkLoadFailure(error);
             Logger.error(`Fallback locale: ${fallbackLocale} for the UI Kit not found`, error);
 
             return {};
           })
         : Promise.resolve({}),
-      import(`../locales/${locale}.json`).catch((error) => {
+      loadLocale(locale).catch((error) => {
         ignoreChunkLoadFailure(error);
         Logger.error(`Locale: ${locale} for the UI Kit not found`, error);
 

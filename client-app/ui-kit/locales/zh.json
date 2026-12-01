@@ -18,7 +18,8 @@
       "see_less": "收起",
       "show_hide_password": "显示/隐藏密码",
       "toggle_dropdown": "切换下拉菜单",
-      "update_cart": "更新购物车"
+      "update_cart": "更新购物车",
+      "scroll_to_top": "回到顶部"
     },
     "accessibility": {
       "close_alert": "关闭提醒",
@@ -37,7 +38,9 @@
       "nav_previous": "上一个",
       "nav_next": "下一个",
       "nav_up": "向上",
-      "nav_down": "向下"
+      "nav_down": "向下",
+      "select_item": "选择{name}",
+      "select_all_items": "选择所有商品"
     },
     "calendar": {
       "aria_label": "日历",
@@ -178,6 +181,10 @@
       "moved_list": "已移至第 {position} 个列表，共 {total} 个",
       "moved_list_dropped": "已移至第 {position} 个列表（共 {total} 个）并放下",
       "no_target": "该方向没有可接收的列表"
+    },
+    "stat_widget": {
+      "loading": "{label}：加载中",
+      "error": "{label}：{error}"
     }
   }
 }
