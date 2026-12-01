@@ -363,6 +363,36 @@ describe("VcMenuList", () => {
       expect(event.defaultPrevented).toBe(false);
     });
 
+    it.each(["ArrowLeft", "ArrowRight"])("leaves %s to the page: the list is vertical", async (key) => {
+      const wrapper = await mountList(codesList(), codesSetup("EUR"));
+      const eur = inners(wrapper)[1].element;
+      eur.focus();
+
+      const event = keydown(eur, key);
+
+      expect(document.activeElement).toBe(eur);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it("leaves the keys of a control in the list that is not an item to that control", async () => {
+      const wrapper = await mountList(
+        `
+          <VcMenuList role="listbox" aria-label="Currency">
+            <VcMenuItem v-for="code in codes" :key="code" :active="code === current">{{ code }}</VcMenuItem>
+            <button type="button" class="more">More</button>
+          </VcMenuList>
+        `,
+        codesSetup("EUR"),
+      );
+      const more = wrapper.get(".more").element as HTMLElement;
+      more.focus();
+
+      const events = ["ArrowDown", "ArrowUp", "Home", "End"].map((key) => keydown(more, key));
+
+      expect(document.activeElement).toBe(more);
+      expect(events.map((event) => event.defaultPrevented)).toEqual([false, false, false, false]);
+    });
+
     it("moves between links", async () => {
       const wrapper = await mountList(`
         <VcMenuList role="menu" aria-label="Account">

@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { useEventListener } from "@vueuse/core";
 import { computed, onMounted, provide, shallowReactive, shallowRef, toRef, useAttrs, useTemplateRef } from "vue";
+import { getRovingFocusTarget } from "@/ui-kit/utilities";
 import { vcMenuListKey } from "./vc-menu-list-context";
 
 interface IProps {
@@ -84,29 +85,13 @@ function register(item: VcMenuListItemType): () => void {
 
 // On the element, not in the template: a handler there trips vuejs-accessibility/no-static-element-interactions.
 useEventListener(root, "keydown", (event: KeyboardEvent) => {
-  // Leave modified keys to the browser: Shift+Down extends a text selection.
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+  // A vertical list: Left and Right stay with the page (the shared helper steps on them for rows of items).
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     return;
   }
 
   const elements = getEnabledItems().map((item) => item.el()!);
-  const index = elements.indexOf(event.target as HTMLElement);
-
-  if (index === -1) {
-    return;
-  }
-
-  let target: HTMLElement | undefined;
-
-  if (event.key === "ArrowDown") {
-    target = elements[(index + 1) % elements.length];
-  } else if (event.key === "ArrowUp") {
-    target = elements[(index - 1 + elements.length) % elements.length];
-  } else if (event.key === "Home") {
-    target = elements[0];
-  } else if (event.key === "End") {
-    target = elements.at(-1);
-  }
+  const target = root.value && getRovingFocusTarget(event, elements, root.value);
 
   if (!target) {
     return;
