@@ -12,12 +12,6 @@ _Checked against `dev` on 2026-10-27._
       themes that set `module_federation_enabled` to `false` per the 2.60.0 notes must set it back to `true`; the
       bundle cost of the MF host; MF is a preview, and an installed plugin runs with the storefront's full rights.
 - [ ] **The module's own README**: a "Storefront plugin" section that links the scenarios.
-- [ ] **Export `VcSortable`, `useSortableList`, `useSortableItem` and the `Sortable*` types from the facade**, from one
-      copy, before a plugin uses them: `useSortableItem` injects what `VcSortable` provides under
-      a module-private symbol, so a plugin bundling its own copy of either gets no drag handles. The lists of a group
-      find each other in a module-level registry in `useSortableList`, and SortableJS keeps one drag per copy, so a
-      bundled copy's lists also cannot exchange items with the host's. `sortablejs` itself then needs no entry in
-      `MF_SHARED_RANGES`.
 - [ ] **E2E smoke** in vc-testing-module: the plugin loads, a rep sees the hub menu.
 - [ ] **Backend:** any SalesRep version crashes a platform running `ASPNETCORE_ENVIRONMENT=Development`
       (`ValidateOnBuild` rejects a scoped resolver in a singleton). Every local platform hits it. Fix in review:
@@ -46,6 +40,12 @@ _Checked against `dev` on 2026-10-27._
 
 - [ ] **Export the whole ui-kit barrel.** Blocked by: swiper's subpath types, the file-uploader `status` type
       clash, and the generator not resolving `export *`.
+- [ ] **Export `VcSortable`, `useSortableList`, `useSortableItem` and the `Sortable*` types from the facade**, from one
+      copy, before a plugin uses them: `useSortableItem` injects what `VcSortable` provides under
+      a module-private symbol, so a plugin bundling its own copy of either gets no drag handles. The lists of a group
+      find each other in a module-level registry in `useSortableList`, and SortableJS keeps one drag per copy, so a
+      bundled copy's lists also cannot exchange items with the host's. `sortablejs` itself then needs no entry in
+      `MF_SHARED_RANGES`.
 - [ ] **Detect breaking changes beyond export names** (signatures, props), or require a human classification.
 - [ ] **Watch the subpaths' exports too**: a removal from `/federation`, `/manifest`, `/codegen` or `/testing`
       gets an automatic patch bump today.

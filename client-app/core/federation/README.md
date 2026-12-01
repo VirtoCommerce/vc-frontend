@@ -197,7 +197,7 @@ How the facade itself is versioned and released: [`core-api/README.md`](../../co
    across the host/plugin line, through `provide`/`inject` or module-level state such as a registry; then it must
    join the shared list first. Host code with such state comes from the facade instead: a plugin bundling its own
    `VcSortable` (and `sortablejs` under it) gets lists that cannot exchange items with the host's
-   ([open item](TODO.md#releasing-sales-rep-as-a-plugin)).
+   ([open item](TODO.md#facade)).
 
 What is exported: [`core-api/index.ts`](../../core-api/index.ts), grouped and commented; the types are in
 `core-api/contract/index.d.ts`. How to add to it: [`core-api/README.md`](../../core-api/README.md).
