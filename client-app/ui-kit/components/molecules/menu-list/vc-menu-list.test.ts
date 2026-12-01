@@ -506,7 +506,10 @@ describe("VcMenuList", () => {
 
     beforeEach(() => {
       isVisible = false;
-      HTMLElement.prototype.checkVisibility = () => isVisible;
+      // The list's visibility, and a row's own `display: none` (v-show) on top of it.
+      HTMLElement.prototype.checkVisibility = function () {
+        return isVisible && !this.closest('[style*="display: none"]');
+      };
       vi.stubGlobal(
         "ResizeObserver",
         class {
@@ -554,6 +557,36 @@ describe("VcMenuList", () => {
       onResize();
 
       expect(scroller.scrollTop).toBe(0);
+    });
+
+    // VcPopover's lazy content: mounted once, then only hidden and shown again.
+    it("is scrolled into view again when the list is shown again", async () => {
+      const wrapper = await mountList(codesList(), codesSetup("GBP"));
+      const scroller = layOut(wrapper);
+
+      isVisible = true;
+      onResize();
+      scroller.scrollTop = 180;
+      isVisible = false;
+      onResize();
+      isVisible = true;
+      onResize();
+
+      expect(scroller.scrollTop).toBe(160);
+    });
+
+    // A hidden row measures all zeros, which would read as a row above the scroller's top.
+    it("is left alone while the active row itself is hidden", async () => {
+      const wrapper = await mountList(codesList(`v-show="code !== 'GBP'"`), codesSetup("GBP"));
+      const scroller = layOut(wrapper);
+
+      scroller.getBoundingClientRect = () => rect(50, 100);
+      inners(wrapper)[2].element.getBoundingClientRect = () => rect(0, 0);
+      scroller.scrollTop = 120;
+      isVisible = true;
+      onResize();
+
+      expect(scroller.scrollTop).toBe(120);
     });
   });
 

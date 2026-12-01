@@ -113,13 +113,18 @@ useEventListener(root, "keydown", (event: KeyboardEvent) => {
 function revealActiveItem(): void {
   const el = activeItem.value?.el();
 
-  for (let node = el?.parentElement; node && root.value?.contains(node); node = node.parentElement) {
+  // A hidden row (v-show) measures all zeros, which would read as a row above the scroller.
+  if (!el || !isShown(el)) {
+    return;
+  }
+
+  for (let node = el.parentElement; node && root.value?.contains(node); node = node.parentElement) {
     if (node.scrollHeight <= node.clientHeight || !["auto", "scroll"].includes(getComputedStyle(node).overflowY)) {
       continue;
     }
 
     const box = node.getBoundingClientRect();
-    const row = el!.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
 
     if (row.top < box.top) {
       node.scrollTop -= box.top - row.top;
