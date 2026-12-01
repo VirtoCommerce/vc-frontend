@@ -2845,6 +2845,15 @@ describe("VcSelect", () => {
       expect(announced(wrapper)).toBe("6 results available");
     });
 
+    it("stays silent when the open list gets the same options in a new array", async () => {
+      const wrapper = createWrapperWithMessages({ items: ITEMS });
+
+      await wrapper.get("input").trigger("click");
+      await wrapper.setProps({ items: [...ITEMS] });
+
+      expect(announced(wrapper)).toBe("");
+    });
+
     it("says there are no options, as the empty row does, once a first page with none has loaded", async () => {
       const wrapper = createWrapperWithMessages({ items: [], loading: true });
 
@@ -2852,6 +2861,32 @@ describe("VcSelect", () => {
       await wrapper.setProps({ items: [], loading: false });
 
       expect(announced(wrapper)).toBe("No options available");
+    });
+
+    it("says there are no options once a load that brought none ends in the same items array", async () => {
+      const wrapper = createWrapperWithMessages({ items: [], loading: true });
+
+      await wrapper.get("input").trigger("click");
+
+      expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
+
+      await wrapper.setProps({ loading: false });
+
+      expect(announced(wrapper)).toBe("No options available");
+    });
+
+    it("announces the whole list's count when a local filter is cleared", async () => {
+      const wrapper = createWrapperWithMessages({ items: ITEMS, autocomplete: true });
+      const input = wrapper.get("input");
+
+      await input.trigger("click");
+      await input.setValue("bel");
+
+      expect(announced(wrapper)).toBe("1 results available");
+
+      await input.setValue("");
+
+      expect(announced(wrapper)).toBe("3 results available");
     });
 
     describe("result count announced for a server-side query", () => {

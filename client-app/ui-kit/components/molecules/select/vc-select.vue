@@ -464,8 +464,9 @@ const liveRegionMessage = computed(() => {
   // No key reaches the loading row, a disabled option; the pager announces its own spinner.
   const loadingText = isLoadingRowShown.value ? t("ui_kit.messages.loading_text") : "";
 
-  // The count is news only when a query narrows the options or they change in the open list, so a plain
-  // open stays silent; an unanswered query, or an emptied list that is loading, has nothing to count yet.
+  // The count is news only when a query narrows the options, or they change or a load ends in the open
+  // list, so a plain open stays silent; an unanswered query, or an emptied list that is loading, has
+  // nothing to count yet.
   if (
     (!filterValue.value && !haveOptionsChanged.value) ||
     isAnswerPending.value ||
@@ -779,12 +780,34 @@ const isLoadingRowShown = computed(() => props.loading && !hasPageToLoad.value);
 
 const isPagerSpinnerShown = computed(() => props.loading && hasPageToLoad.value);
 
-// The options changed since the list opened: a load, a page or a query, with a spinner or none.
+// The options changed since the list opened: a load, a page or a query, with a spinner or none; or a
+// load the loading row announced ended.
 const haveOptionsChanged = ref(false);
 
-watch([filteredItems, resultCount], () => {
-  haveOptionsChanged.value = true;
+// A shallow copy: an equal array a parent rebuilds on re-render, as `items ?? []` does, is no change.
+let seenOptions = [...filteredItems.value];
+
+watch([filteredItems, resultCount], ([options, count], [, previousCount]) => {
+  if (
+    count !== previousCount ||
+    options.length !== seenOptions.length ||
+    options.some((option, index) => option !== seenOptions[index])
+  ) {
+    haveOptionsChanged.value = true;
+  }
+
+  seenOptions = [...options];
 });
+
+// A load that leaves the options as they were, none among them, still ends the "Loading..." it announced.
+watch(
+  () => isShown.value && isLoadingRowShown.value,
+  (_shown, wasShown) => {
+    if (wasShown && isShown.value) {
+      haveOptionsChanged.value = true;
+    }
+  },
+);
 
 // What changed while the list was closed is no news when it opens.
 watch(isShown, () => {
