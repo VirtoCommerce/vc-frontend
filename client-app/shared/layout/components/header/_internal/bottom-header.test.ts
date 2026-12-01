@@ -186,4 +186,19 @@ describe("BottomHeader icons menu", () => {
 
     expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }]);
   });
+
+  it("keeps the preferences menu after the theme's links", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES];
+    h.iconsMenuLinks.value = [{ title: "Basket", route: "/cart" }];
+
+    expect(shownItems()).toEqual([{ ...BUILT_IN_CART, title: "Basket" }, PREFERENCES]);
+  });
+
+  it("leaves the preferences menu out of the theme's links when the store offers no choice", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES];
+    h.iconsMenuLinks.value = [{ title: "Basket", route: "/cart" }];
+    h.hasPreferences.value = false;
+
+    expect(shownItems()).toEqual([{ ...BUILT_IN_CART, title: "Basket" }]);
+  });
 });

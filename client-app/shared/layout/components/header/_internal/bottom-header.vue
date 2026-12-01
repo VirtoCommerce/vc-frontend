@@ -131,6 +131,11 @@ const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() =>
     : desktopMainMenuItems.value,
 );
 
+// A theme's menu cannot list the preferences menu (it has no route to link to), so the menu follows the theme's links.
+const preferencesAfterThemeLinks = computed(() =>
+  iconsMenuLinks.value ? desktopMainMenuItems.value.filter((item) => item.id === "preferences") : [],
+);
+
 const bottomHeader = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);
 const showCatalogMenuButton = shallowRef<HTMLElement | null>(null);
@@ -142,7 +147,7 @@ const route = useRoute();
 // The organizations menu is for members of several organizations, the preferences menu for stores that offer a choice;
 // otherwise each would leave an empty list item.
 const mainMenuItems = computed(() =>
-  iconsMenuItems.value.filter(
+  [...iconsMenuItems.value, ...preferencesAfterThemeLinks.value].filter(
     (item) =>
       (item.id !== "organizations" || isMultiOrganization.value) && (item.id !== "preferences" || hasPreferences.value),
   ),
