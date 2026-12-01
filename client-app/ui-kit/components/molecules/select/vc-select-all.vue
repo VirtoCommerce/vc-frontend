@@ -1,5 +1,5 @@
 <template>
-  <div :class="['vc-select-all', { 'vc-select-all--disabled': disabled }]" @click="onClick">
+  <div :class="['vc-select-all', { 'vc-select-all--disabled': disabled }]">
     <VcCheckbox
       ref="checkboxComponent"
       size="sm"
@@ -10,6 +10,7 @@
       :aria-label="accessibleLabel"
       prevent-default
       @change="$emit('change')"
+      @click="onClick"
     >
       <span class="vc-select-all__text" aria-hidden="true">{{ $t("ui_kit.select.select_all") }}</span>
     </VcCheckbox>
