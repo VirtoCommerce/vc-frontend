@@ -1,0 +1,25 @@
+.account-menu-footer {
+  --vc-menu-item-bg-color: transparent;
+  --vc-menu-item-hover-bg-color: var(--color-neutral-100);
+  --vc-menu-item-padding-x: theme("spacing[2.5]");
+
+  @apply border-t-0 pt-0;
+
+  &__icon {
+    // The design draws the footer icons in their row's ink.
+    --vc-icon-color: currentColor;
+
+    &--danger {
+      --vc-icon-color: var(--color-danger-700);
+    }
+  }
+
+  &__label {
+    // 16px on a 20px line: the row stays 40px, text where the design's 24px line in 8px padding puts it.
+    @apply text-base/5;
+
+    &--danger {
+      @apply text-danger-700;
+    }
+  }
+}

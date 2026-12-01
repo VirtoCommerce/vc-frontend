@@ -32,6 +32,8 @@ defineProps<IProps>();
 
   &:hover:not(#{$opened}) {
     --bg-color: theme("colors.neutral.300");
+    // A step deeper than the rest ink: neutral-800 on this fill falls under 4.5:1 in coffee and watermelon dark.
+    --text-color: theme("colors.neutral.900");
   }
 
   @media (prefers-reduced-motion: no-preference) {

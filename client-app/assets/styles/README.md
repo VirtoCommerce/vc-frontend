@@ -278,12 +278,20 @@ Soft's organization switcher and preferences menu set `--vc-popover-padding` and
 `--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way (the preferences
 menu's padding in both designs), and their panels subtract both from the card's size (20rem × 50vh; 38.75rem,
 or 23.25rem with one column).
-Override them on `html[data-design="soft"] .organization-switcher` or `html[data-design="soft"] .preferences-menu`
-in `_custom.scss`, as lengths (`0px`, not `0`). The preferences menu also sets the `--vc-menu-item-*` row
+The account menu does the same on `.account-menu` (34.5rem; with one column the panel is half the two-column panel;
+its padding in both designs).
+Override them on `html[data-design="soft"] .organization-switcher`, `html[data-design="soft"] .preferences-menu` or
+`html[data-design="soft"] .account-menu` in `_custom.scss`, as lengths (`0px`, not `0`). The preferences menu also sets the `--vc-menu-item-*` row
 tokens and `--vc-focus-ring-color` (`--color-vc-focus-ring` still wins) on `.preferences-menu__list` and
 `--vc-icon-color` on `.preferences-menu__trigger`, and its appearance switch sets `--vc-icon-color` and
 `--vc-tab-switch-color` on `.color-mode-switch` (`html.dark[data-design="soft"]` for dark): override them on
-those blocks, not on `html`.
+those blocks, not on `html`. The account menu's panel sets the ring token on `.account-menu-panel`,
+`--vc-icon-color` on `.account-menu-panel__avatar` and the `--vc-menu-item-*` fills on `.account-menu-panel__sections`
+(and the selected fill); its footer sets the fills and the inline padding on `.account-menu-footer`, and
+`--vc-icon-color` on `.account-menu-footer__icon` (and its `--danger` modifier). The avatar's icon colour and
+`--vc-menu-item-radius` (on `.account-menu-panel__sections` and `.account-menu-footer`) are set in both designs, the
+rest in soft: override them on those blocks and elements (under `html[data-design="soft"]` for soft's values,
+`html.dark[data-design="soft"]` for dark).
 Soft's typography block sets every `--vc-typography-*` size, weight, case, line height and letter
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
 them on `html[data-design="soft"] .vc-typography--variant--h1` (and so on) in `_custom.scss`: your value
@@ -409,7 +417,7 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   preset's default, so a block that sets the same token on its own element (an app block, a design's
   block) wins: the footer keeps its transparent `VcWidget` plate. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
-- Soft's organizations and preferences panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
+- Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
 - Target a block or BEM part only for a part with no token, and set the property itself there: the
