@@ -6,6 +6,19 @@ import { useBroadcast } from "@/shared/broadcast/composables/useBroadcast";
 import { dataChangedEvent } from "@/shared/broadcast/utils/events";
 import type { ILanguage } from "@/core/types";
 
+function getCountryCode(language: ILanguage): string {
+  return (
+    languageToCountryMap[language.cultureName.toLocaleLowerCase()] ||
+    languageToCountryMap[language.twoLetterLanguageName] ||
+    "xx" // placeholder for unknown country
+  );
+}
+
+// Drops a region in ASCII brackets ("Deutsch (Deutschland)" → "Deutsch"); full-width ones stay: "中文（中国）".
+function getLanguageName(language: ILanguage): string {
+  return language.nativeName.replace(/\([^()]*\)/g, "").trim();
+}
+
 export function useLanguageSwitch() {
   const {
     supportedLanguages,
@@ -51,19 +64,6 @@ export function useLanguageSwitch() {
     removeLocaleFromUrl();
     void broadcast.emit(dataChangedEvent);
     location.reload();
-  }
-
-  function getCountryCode(language: ILanguage): string {
-    return (
-      languageToCountryMap[language.cultureName.toLocaleLowerCase()] ||
-      languageToCountryMap[language.twoLetterLanguageName] ||
-      "xx" // placeholder for unknown country
-    );
-  }
-
-  // Drops a region in ASCII brackets ("Deutsch (Deutschland)" → "Deutsch"); full-width ones stay: "中文（中国）".
-  function getLanguageName(language: ILanguage): string {
-    return language.nativeName.replace(/\([^()]*\)/g, "").trim();
   }
 
   return {
