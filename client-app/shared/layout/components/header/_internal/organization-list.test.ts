@@ -1,7 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
+import { VcScrollbar } from "@/ui-kit/components/atoms";
 import { VcMenuItem, VcMenuList } from "@/ui-kit/components/molecules";
+import { CONTENT_DEBOUNCE_MS, describeScrollBox } from "@/ui-kit/test-mocks/describe-scroll-box.mock";
 import type { VueWrapper } from "@vue/test-utils";
 
 type RequestType = {
@@ -16,7 +18,10 @@ const hoisted = vi.hoisted(() => ({
 }));
 
 const user = ref({ contact: { organizationId: "org-0" } });
-const organization = ref({ id: "org-0", name: "Org 0" });
+const organization = ref<{ id: string; name: string; isLockedForCurrentUser?: boolean }>({
+  id: "org-0",
+  name: "Org 0",
+});
 
 vi.mock("@/core/api/graphql/account", () => ({
   getOrganizations: vi.fn(
@@ -67,7 +72,7 @@ function page(count: number, total = count, locked: number[] = []) {
 }
 
 // The panel the list sits in: VcPopover's dialog, which takes focus on open.
-async function mountList(): Promise<VueWrapper> {
+async function mountList({ realScrollbar = false } = {}): Promise<VueWrapper> {
   const { default: OrganizationList } = await import("./organization-list.vue");
   const Panel = defineComponent({
     components: { OrganizationList },
@@ -82,7 +87,13 @@ async function mountList(): Promise<VueWrapper> {
 
   const wrapper = mount(Panel, {
     attachTo: document.body,
-    global: { stubs, components: { VcMenuItem, VcMenuList }, mocks: { $t: (key: string) => key } },
+    global: {
+      stubs: realScrollbar
+        ? Object.fromEntries(Object.entries(stubs).filter(([name]) => name !== "VcScrollbar"))
+        : stubs,
+      components: { VcMenuItem, VcMenuList, VcScrollbar },
+      mocks: { $t: (key: string) => key },
+    },
   });
   await flushPromises();
   return wrapper;
@@ -291,6 +302,39 @@ describe("OrganizationList: keyboard", () => {
     const aria = wrapper.findComponent({ name: "VcInput" }).props("aria");
 
     expect(aria).toEqual({ "aria-controls": wrapper.get('[role="listbox"]').attributes("id") });
+  });
+});
+
+// The real VcScrollbar: its own tab stop yields only to a listbox that is its direct child.
+describe("OrganizationList: scroll region", () => {
+  const REGION = '[data-test-id="organizations-list"]';
+
+  afterEach(() => {
+    organization.value = { id: "org-0", name: "Org 0" };
+  });
+
+  async function mountRows(locked: number[]): Promise<VueWrapper> {
+    const wrapper = await mountList({ realScrollbar: true });
+    // jsdom lays nothing out: the region overflows, as a long list does.
+    describeScrollBox(wrapper.get<HTMLElement>(REGION).element, { clientHeight: 240, scrollHeight: 480, scrollTop: 0 });
+    hoisted.requests.splice(0).forEach((request) => request.resolve(page(4, 4, locked)));
+    await flushPromises();
+    await new Promise((resolve) => setTimeout(resolve, CONTENT_DEBOUNCE_MS + 60));
+    return wrapper;
+  }
+
+  it("is no tab stop when every row is locked", async () => {
+    organization.value = { ...organization.value, isLockedForCurrentUser: true };
+    const wrapper = await mountRows([0, 1, 2, 3]);
+
+    expect(options(wrapper).every((row) => row.attributes("disabled") !== undefined)).toBe(true);
+    expect(wrapper.get(REGION).attributes("tabindex")).toBe("-1");
+  });
+
+  it("leaves the tab stop to the list when a row can take focus", async () => {
+    const wrapper = await mountRows([1, 2, 3]);
+
+    expect(wrapper.get(REGION).attributes("tabindex")).toBeUndefined();
   });
 });
 

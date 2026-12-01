@@ -40,14 +40,15 @@
     </div>
 
     <div class="organization-list__items">
-      <VcMenuList
-        :id="listboxId"
-        ref="list"
-        role="listbox"
-        :aria-label="$t('common.labels.organizations')"
-        class="organization-list__options"
-      >
-        <VcScrollbar vertical class="organization-list__scroll" test-id="organizations-list">
+      <!-- The listbox is the region's direct child: VcScrollbar yields its own tab stop to it. -->
+      <VcScrollbar vertical class="organization-list__scroll" test-id="organizations-list">
+        <VcMenuList
+          :id="listboxId"
+          ref="list"
+          role="listbox"
+          :aria-label="$t('common.labels.organizations')"
+          class="organization-list__options"
+        >
           <VcMenuItem
             v-for="item in displayedOrganizations"
             :key="item.id"
@@ -78,18 +79,18 @@
               <VcIcon name="lock-closed" size="xs" />
             </template>
           </VcMenuItem>
+        </VcMenuList>
 
-          <VcInfinityScrollLoader
-            v-if="hasNextPage"
-            :loading="loading"
-            :page-number="currentPage"
-            :pages-count="pagesCount"
-            distance="50"
-            class="organization-list__loader"
-            @visible="loadOrganizations"
-          />
-        </VcScrollbar>
-      </VcMenuList>
+        <VcInfinityScrollLoader
+          v-if="hasNextPage"
+          :loading="loading"
+          :page-number="currentPage"
+          :pages-count="pagesCount"
+          distance="50"
+          class="organization-list__loader"
+          @visible="loadOrganizations"
+        />
+      </VcScrollbar>
 
       <!-- Outside the listbox (only options belong there) and always rendered, so an empty result is announced. -->
       <output>
