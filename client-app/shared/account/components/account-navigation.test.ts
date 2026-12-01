@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
   registered: { value: [] as SectionType[] },
 }));
 
-vi.mock("@/core/composables", () => ({
+vi.mock("@/core/composables/useNavigations", () => ({
   useNavigations: () => ({
     desktopPurchasingMenuItems: h.purchasing,
     desktopMarketingMenuItems: h.marketing,
@@ -34,7 +34,7 @@ vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isCorporateMember: h.isCorporateMember }),
 }));
 
-vi.mock("@/core/utilities", () => ({
+vi.mock("@/core/utilities/menu", () => ({
   // Passthrough — the merge logic under test, not translation, is what matters here.
   getTranslatedMenuLink: (link: unknown) => link,
 }));
