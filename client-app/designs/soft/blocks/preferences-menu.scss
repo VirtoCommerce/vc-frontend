@@ -48,6 +48,8 @@
     --vc-menu-item-active-bg-color: var(--color-secondary-200);
     --vc-menu-item-padding-x: theme("spacing.2");
     --vc-menu-item-radius: calc(var(--vc-radius) - 0.125rem);
+    // One step darker than the kit's ring, which falls under 3:1 against that selected fill (dark/ steps it lighter).
+    --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-600));
   }
 
   &__modes {
