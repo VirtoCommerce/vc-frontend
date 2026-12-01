@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontaktieren Sie uns",
           "call_us_label": "Rufen Sie uns an: ",
           "logged_in_as": "eingeloggt als",
-          "account_menu_label": "Kontomenü",
           "back_to_operator": "Zurück zu {name}",
           "switching_back": "Wechsle zurück…",
           "no_results": "Keine Ergebnisse gefunden",

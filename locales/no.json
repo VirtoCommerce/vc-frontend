@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontaktinformasjon",
           "call_us_label": "Ring oss: ",
           "logged_in_as": "logget inn som",
-          "account_menu_label": "Kontomeny",
           "back_to_operator": "Tilbake til {name}",
           "switching_back": "Bytter tilbake…",
           "no_results": "Ingen resultater funnet",

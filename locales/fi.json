@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Yhteystiedot",
           "call_us_label": "Soita meille: ",
           "logged_in_as": "kirjautuneena nimellä",
-          "account_menu_label": "Tilivalikko",
           "back_to_operator": "Takaisin: {name}",
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",

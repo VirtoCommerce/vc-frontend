@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Контакты",
           "call_us_label": "Поддержка: ",
           "logged_in_as": "вход под именем",
-          "account_menu_label": "Меню аккаунта",
           "back_to_operator": "Вернуться к {name}",
           "switching_back": "Возвращаемся…",
           "no_results": "Результаты не найдены",
