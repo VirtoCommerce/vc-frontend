@@ -70,6 +70,14 @@ describe("CurrencyList", () => {
     expect(["USD", "EUR"].map((code) => option(wrapper, code).attributes("aria-selected"))).toEqual(["true", "false"]);
   });
 
+  it("gives only the current currency's row the state class a design styles", async () => {
+    const wrapper = await mountList();
+    const isCurrent = (code: string) =>
+      wrapper.get(`[data-currency-code="${code}"]`).classes("currency-list__item--current");
+
+    expect(["USD", "EUR"].map(isCurrent)).toEqual([true, false]);
+  });
+
   it("is one tab stop: the current currency", async () => {
     state.currentCurrency.value = { code: "EUR" };
     const wrapper = await mountList();

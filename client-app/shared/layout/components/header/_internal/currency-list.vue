@@ -6,6 +6,7 @@
         :key="currency.code"
         color="secondary"
         class="currency-list__item"
+        :class="{ 'currency-list__item--current': isCurrent(currency) }"
         :active="isCurrent(currency)"
         :data-currency-code="currency.code"
         truncate

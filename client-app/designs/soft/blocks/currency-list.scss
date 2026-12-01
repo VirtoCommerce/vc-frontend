@@ -1,0 +1,15 @@
+.currency-list {
+  $current: "";
+
+  &__item--current {
+    $current: &;
+  }
+
+  // Soft's deeper selected fill leaves the grey under 4.5:1 in several presets; the row's own text colour holds.
+  &__symbol,
+  &__name {
+    #{$current} & {
+      color: inherit;
+    }
+  }
+}
