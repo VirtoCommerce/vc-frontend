@@ -1,18 +1,23 @@
+import { generateSnapshotFromManifest, getResourceUrl } from "@module-federation/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initFederatedModules } from "./index";
 import type { IPlatformPlugin } from "./index";
+import type { Manifest } from "@module-federation/sdk";
 
-const { loadRemoteMock, registerRemotesMock, loggerErrorMock, loggerWarnMock, loggerInfoMock } = vi.hoisted(() => ({
-  loadRemoteMock: vi.fn(),
-  registerRemotesMock: vi.fn(),
-  loggerErrorMock: vi.fn(),
-  loggerWarnMock: vi.fn(),
-  loggerInfoMock: vi.fn(),
-}));
+const { loadRemoteMock, registerRemotesMock, registerPluginsMock, loggerErrorMock, loggerWarnMock, loggerInfoMock } =
+  vi.hoisted(() => ({
+    loadRemoteMock: vi.fn(),
+    registerRemotesMock: vi.fn(),
+    registerPluginsMock: vi.fn(),
+    loggerErrorMock: vi.fn(),
+    loggerWarnMock: vi.fn(),
+    loggerInfoMock: vi.fn(),
+  }));
 
 vi.mock("@module-federation/enhanced/runtime", () => ({
   loadRemote: loadRemoteMock,
   registerRemotes: registerRemotesMock,
+  registerPlugins: registerPluginsMock,
 }));
 
 vi.mock("@/core/utilities", () => ({
@@ -88,6 +93,62 @@ describe("platform-served plugin discovery", () => {
 
     const expected = `${globalThis.location.origin}/modules/$(VirtoCommerce.SalesRep)/plugins/vc-frontend/mf-manifest.json?v=8DBA4F3C`;
     expect(fetchMock).toHaveBeenCalledWith(expected, expect.anything());
+  });
+
+  /** The URL the MF runtime imports: snapshot from the manifest, our hook, then publicPath + remoteEntry. */
+  async function remoteEntryUrlFor(plugin: IPlatformPlugin, remoteEntryName = "remoteEntry.js"): Promise<string> {
+    vi.resetModules();
+    const { initFederatedModules: freshInit } = await import("./index");
+    const manifest = {
+      id: "sales-rep",
+      name: "sales-rep",
+      metaData: {
+        requiredHostVersion: "^1.0.0",
+        name: "sales-rep",
+        type: "app",
+        buildInfo: { buildVersion: "1.0.0", buildName: "sales-rep" },
+        remoteEntry: { name: remoteEntryName, path: "", type: "module" },
+        types: { path: "", name: "" },
+        globalName: "sales-rep",
+        pluginVersion: "1.23.3",
+        publicPath: "auto",
+      },
+      shared: [],
+      remotes: [],
+      exposes: [],
+    };
+    stubManifestFetch(manifest);
+
+    await freshInit({ plugins: [plugin] });
+
+    const [[[{ entry: manifestUrl }]]] = registerRemotesMock.mock.calls as [[[{ entry: string }]]];
+    const [[runtimePlugins]] = registerPluginsMock.mock.calls as [[{ name: string; loadRemoteSnapshot?: HookType }[]]];
+    const hook = runtimePlugins.find(({ name }) => name === "vc-versioned-remote-entry")?.loadRemoteSnapshot;
+    const remoteSnapshot = generateSnapshotFromManifest(manifest as unknown as Manifest, { version: manifestUrl });
+    const { remoteSnapshot: versioned } = hook!({ remoteSnapshot, manifestUrl, from: "manifest" });
+    return getResourceUrl(versioned as { publicPath: string }, (versioned as { remoteEntry: string }).remoteEntry);
+  }
+
+  type HookType = (args: { remoteSnapshot: object; manifestUrl?: string; from: string }) => { remoteSnapshot: object };
+
+  const PLUGIN_FOLDER = "/modules/$(VirtoCommerce.SalesRep)/plugins/vc-frontend";
+
+  it("imports remoteEntry.js versioned with the entry's hash, not only the manifest", async () => {
+    expect(await remoteEntryUrlFor(platformPlugin())).toBe(
+      `${globalThis.location.origin}${PLUGIN_FOLDER}/remoteEntry.js?v=8DBA4F3C`,
+    );
+  });
+
+  it("imports remoteEntry.js unversioned when the platform declares no hash", async () => {
+    const plugin = platformPlugin({ entry: { type: "script", path: `${PLUGIN_FOLDER}/remoteEntry.js` } });
+
+    expect(await remoteEntryUrlFor(plugin)).toBe(`${globalThis.location.origin}${PLUGIN_FOLDER}/remoteEntry.js`);
+  });
+
+  it("replaces a version the manifest already gives remoteEntry, keeping its other parameters and fragment", async () => {
+    expect(await remoteEntryUrlFor(platformPlugin(), "remoteEntry.js?v=old&x=1#f")).toBe(
+      `${globalThis.location.origin}${PLUGIN_FOLDER}/remoteEntry.js?v=8DBA4F3C&x=1#f`,
+    );
   });
 
   it("loads the expose key the plugin declares", async () => {
