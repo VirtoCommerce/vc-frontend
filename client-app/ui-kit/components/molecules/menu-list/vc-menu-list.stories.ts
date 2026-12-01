@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import { VcInput, VcMenuItem, VcMenuList } from "..";
 import { VcScrollbar } from "../../atoms";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
@@ -27,8 +27,9 @@ const meta: Meta<typeof VcMenuList> = {
           "  `menu` for actions or links (rows become `menuitem`). Name the list with `aria-label` or `aria-labelledby`.",
           "- One tab stop: the `active` row, else the first enabled one; while focus stays inside, the row focused last.",
           "- Keys: Up and Down move between the enabled rows and wrap, Home and End go to the ends;",
-          "  keys with Shift, Ctrl, Alt or Meta are left to the browser.",
+          "  Left, Right and keys with Shift, Ctrl, Alt or Meta are left to the browser.",
           "- Rows may sit at any depth (a `VcScrollbar` between them is fine); a row teleported out of the list does not join it.",
+          "  Hide a row with `v-if`: the keys skip one hidden by `v-show` or a class, the tab stop may not.",
           "- Inside a popover, put it in `VcPopover`'s `#content`: `VcDropdownMenu` already renders its content in a list.",
           "- `focus()` (template ref) moves focus to the tab stop — e.g. ArrowDown in a search field above the list.",
         ].join("\n"),
@@ -46,7 +47,22 @@ function source(code: string) {
   return { docs: { source: { code } } };
 }
 
-const LISTBOX = (role: string) => `<VcMenuList ${role} aria-label="Currency" class="w-64">
+const BASIC = (role: string) => `<VcMenuList ${role} aria-label="Currency" class="w-64">
+  <VcMenuItem v-for="code in currencies" :key="code" :active="code === current" @click="current = code">
+    {{ code }}
+  </VcMenuItem>
+</VcMenuList>`;
+
+export const Basic: StoryType = {
+  render: (args) => ({
+    components: { VcMenuItem, VcMenuList },
+    setup: () => ({ args, currencies: CURRENCIES.slice(0, 4), current: ref("EUR") }),
+    template: BASIC(BIND_ARGS),
+  }),
+  parameters: source(BASIC('role="listbox"')),
+};
+
+const WITH_SCROLLBAR = (role: string) => `<VcMenuList ${role} aria-label="Currency" class="w-64">
   <VcScrollbar vertical class="max-h-48">
     <VcMenuItem
       v-for="code in currencies"
@@ -60,13 +76,13 @@ const LISTBOX = (role: string) => `<VcMenuList ${role} aria-label="Currency" cla
   </VcScrollbar>
 </VcMenuList>`;
 
-export const Listbox: StoryType = {
+export const WithScrollbar: StoryType = {
   render: (args) => ({
     components: { VcMenuItem, VcMenuList, VcScrollbar },
     setup: () => ({ args, currencies: CURRENCIES, current: ref("EUR") }),
-    template: LISTBOX(BIND_ARGS),
+    template: WITH_SCROLLBAR(BIND_ARGS),
   }),
-  parameters: source(LISTBOX('role="listbox"')),
+  parameters: source(WITH_SCROLLBAR('role="listbox"')),
 };
 
 const MENU_OF_LINKS = (role: string) => `<VcMenuList ${role} aria-label="Account" class="w-64">
@@ -126,9 +142,16 @@ export const WithSearchField: StoryType = {
       args,
       currencies: CURRENCIES.slice(0, 4),
       current: ref("EUR"),
-      list: ref<{ focus: () => void }>(),
+      list: useTemplateRef<InstanceType<typeof VcMenuList>>("list"),
     }),
     template: WITH_SEARCH_FIELD(BIND_ARGS),
   }),
-  parameters: source(WITH_SEARCH_FIELD('role="listbox"')),
+  parameters: source(`<script setup lang="ts">
+const list = useTemplateRef<InstanceType<typeof VcMenuList>>("list");
+const current = ref("EUR");
+</script>
+
+<template>
+${WITH_SEARCH_FIELD('role="listbox"')}
+</template>`),
 };
