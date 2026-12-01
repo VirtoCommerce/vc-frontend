@@ -85,8 +85,8 @@ describe("findFirstFocusableElement", () => {
 });
 
 describe("focusFirstElement", () => {
-  function focusedId(): string | undefined {
-    focusFirstElement(el("dialog"), {});
+  function focusedId(options: Parameters<typeof focusFirstElement>[1] = {}): string | undefined {
+    focusFirstElement(el("dialog"), options);
     return document.activeElement?.id;
   }
 
@@ -181,9 +181,7 @@ describe("focusFirstElement", () => {
       <div id="dialog"><div id="select" class="select" tabindex="-1"><input id="search" /></div></div>
     `;
 
-    focusFirstElement(el("dialog"), { extendSelector: ".select" });
-
-    expect(document.activeElement?.id).toBe("select");
+    expect(focusedId({ extendSelector: ".select" })).toBe("select");
   });
 
   it("skips the control inside a marked wrapper when it matches ignoreSelector", () => {
@@ -194,9 +192,7 @@ describe("focusFirstElement", () => {
       </div>
     `;
 
-    focusFirstElement(el("dialog"), { ignoreSelector: ".select input" });
-
-    expect(document.activeElement?.id).toBe("delete");
+    expect(focusedId({ ignoreSelector: ".select input" })).toBe("delete");
   });
 
   it("passes over a candidate matching ignoreSelector", () => {
@@ -204,9 +200,7 @@ describe("focusFirstElement", () => {
       <div id="dialog"><div class="select"><input id="search" /></div><button id="delete"></button></div>
     `;
 
-    focusFirstElement(el("dialog"), { extendSelector: ".select", ignoreSelector: ".select input" });
-
-    expect(document.activeElement?.id).toBe("delete");
+    expect(focusedId({ extendSelector: ".select", ignoreSelector: ".select input" })).toBe("delete");
   });
 
   it("counts an extendSelector match inside a marked wrapper", () => {
@@ -217,9 +211,7 @@ describe("focusFirstElement", () => {
       </div>
     `;
 
-    focusFirstElement(el("dialog"), { extendSelector: ".menu" });
-
-    expect(document.activeElement?.id).toBe("menu");
+    expect(focusedId({ extendSelector: ".menu" })).toBe("menu");
   });
 
   it("takes a later marker when an earlier one is bound to false", () => {
@@ -244,6 +236,15 @@ describe("focusFirstElement", () => {
     document.body.innerHTML = `<div id="dialog"><input id="token" type="hidden" /></div>`;
 
     expect(focusFirstElement(el("dialog"), {})).toBe(false);
+  });
+
+  it("never focuses a control it passes over", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="close" data-skip-autofocus></button><div class="select"><input id="search" /></div></div>
+    `;
+
+    expect(focusFirstElement(el("dialog"), { ignoreSelector: ".select input" })).toBe(false);
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("does nothing when the container selector resolves to a non-HTML element", () => {

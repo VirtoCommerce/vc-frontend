@@ -137,16 +137,14 @@ function findCandidate(
   accept: (candidate: HTMLElement) => boolean = () => true,
 ): HTMLElement | null {
   const selectors = [FOCUSABLE_SELECTOR, extendSelector].filter(Boolean).join(", ");
-  let candidate: HTMLElement | null = null;
 
   for (const element of elements) {
     if (element.matches(selectors) && !(ignoreSelector && element.matches(ignoreSelector)) && accept(element)) {
-      candidate = element;
-      break;
+      return element;
     }
   }
 
-  return candidate;
+  return null;
 }
 
 function tryFocus(candidate: HTMLElement, extendSelector?: string): boolean {
