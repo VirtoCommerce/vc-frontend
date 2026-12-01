@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { useEventListener, useResizeObserver } from "@vueuse/core";
 import { computed, onMounted, provide, shallowReactive, shallowRef, toRef, useAttrs, useTemplateRef } from "vue";
-import { getRovingFocusTarget } from "@/ui-kit/utilities";
+import { getRovingFocusTarget, isElementShown } from "@/ui-kit/utilities";
 import { VC_MENU_LIST_ITEM_ROLES, vcMenuListKey } from "./vc-menu-list-context";
 
 interface IProps {
@@ -34,11 +34,6 @@ function contains(item: VcMenuListItemType): boolean {
   const el = item.el();
 
   return !!el && !!root.value?.contains(el);
-}
-
-// No checkVisibility (jsdom): every item counts as shown.
-function isShown(el: HTMLElement): boolean {
-  return el.checkVisibility?.({ visibilityProperty: true }) ?? true;
 }
 
 function isBefore(a: VcMenuListItemType, b: VcMenuListItemType): boolean {
@@ -98,7 +93,7 @@ useEventListener(root, "keydown", (event: KeyboardEvent) => {
 
   const elements = getEnabledItems()
     .map((item) => item.el()!)
-    .filter(isShown);
+    .filter(isElementShown);
   const target = root.value && getRovingFocusTarget(event, elements, root.value);
 
   if (!target) {
@@ -114,7 +109,7 @@ function revealActiveItem(): void {
   const el = activeItem.value?.el();
 
   // A hidden row (v-show) measures all zeros, which would read as a row above the scroller.
-  if (!el || !isShown(el)) {
+  if (!el || !isElementShown(el)) {
     return;
   }
 
@@ -141,7 +136,7 @@ function revealActiveItem(): void {
 let wasShown = false;
 
 useResizeObserver(root, () => {
-  const shown = !!root.value && isShown(root.value);
+  const shown = !!root.value && isElementShown(root.value);
 
   if (shown && !wasShown) {
     revealActiveItem();
