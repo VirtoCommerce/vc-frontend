@@ -1,7 +1,8 @@
-import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
+import menu from "@/config/menu.json";
 import BottomHeader from "./bottom-header.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import ExtensionPoint from "@/shared/common/components/extension-point.vue";
@@ -14,6 +15,7 @@ type HoistedType = {
   menuItems: { value: ExtendedMenuLinkType[] };
   iconsMenuLinks: { value: ExtendedMenuLinkType[] | undefined };
   hasPreferences: { value: boolean };
+  isAuthenticated: { value: boolean };
 };
 
 const h = vi.hoisted((): HoistedType => ({
@@ -21,6 +23,7 @@ const h = vi.hoisted((): HoistedType => ({
   menuItems: { value: [] },
   iconsMenuLinks: { value: undefined },
   hasPreferences: { value: true },
+  isAuthenticated: { value: true },
 }));
 
 const BUILT_IN_CART: ExtendedMenuLinkType = {
@@ -41,6 +44,8 @@ const PREFERENCES: ExtendedMenuLinkType = {
   dataTestId: "test-preferences-item",
 };
 
+const ACCOUNT: ExtendedMenuLinkType = { id: "account", title: "Account menu", dataTestId: "test-account-item" };
+
 vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", () => ({
   useExtensionRegistry: () => ({
     getComponent: () => null,
@@ -55,7 +60,7 @@ vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ catalogMenuItems: ref([]), desktopMainMenuItems: h.menuItems }),
 }));
 vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({ organization: ref(), isMultiOrganization: ref(true) }),
+  useUser: () => ({ isAuthenticated: h.isAuthenticated, organization: ref(), isMultiOrganization: ref(true) }),
 }));
 vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({ useHeaderLogo: () => ({ headerLogoUrl: ref("") }) }));
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
@@ -77,6 +82,8 @@ vi.mock("vue-i18n", () => ({
     n: (value: number) => String(value),
   }),
 }));
+
+enableAutoUnmount(afterEach);
 
 const VcBadgeStub = { name: "VcBadge", template: "<span><slot /></span>" };
 
@@ -112,6 +119,7 @@ describe("BottomHeader", () => {
     h.menuItems.value = [MY_LIST];
     h.iconsMenuLinks.value = undefined;
     h.hasPreferences.value = true;
+    h.isAuthenticated.value = true;
   });
 
   it("shows the count a headerMenu entry contributes as a badge on the host's link", () => {
@@ -160,6 +168,20 @@ describe("BottomHeader", () => {
     expect(wrapper.findAll('[data-test-id="test-preferences-item"]')).toHaveLength(hasPreferences ? 1 : 0);
     expect(wrapper.text()).toContain("My list");
   });
+
+  it.each([
+    ["a signed-in user", true],
+    ["a guest", false],
+  ])("lists the account item for %s", (_, isAuthenticated) => {
+    h.entries = {};
+    h.menuItems.value = [MY_LIST, ACCOUNT];
+    h.isAuthenticated.value = isAuthenticated;
+
+    const wrapper = mountHeader();
+
+    expect(wrapper.findAll('[data-test-id="test-account-item"]')).toHaveLength(1);
+    expect(wrapper.findAll("li")).toHaveLength(2);
+  });
 });
 
 describe("BottomHeader icons menu", () => {
@@ -168,6 +190,7 @@ describe("BottomHeader icons menu", () => {
     h.menuItems.value = [BUILT_IN_CART];
     h.iconsMenuLinks.value = undefined;
     h.hasPreferences.value = true;
+    h.isAuthenticated.value = true;
   });
 
   function shownItems(): ExtendedMenuLinkType[] {
@@ -212,5 +235,20 @@ describe("BottomHeader icons menu", () => {
     h.hasPreferences.value = false;
 
     expect(shownItems()).toEqual([{ ...BUILT_IN_CART, title: "Basket" }]);
+  });
+
+  it("ends the shipped menu with the preferences, the account and the organizations menus", () => {
+    const ids = [...menu.header.desktop.main]
+      .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+      .map((item) => item.id);
+
+    expect(ids.slice(-3)).toEqual(["preferences", "account", "organizations"]);
+  });
+
+  it("keeps the preferences, the account and the organizations menus after the theme's links", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES, ACCOUNT, ORGANIZATIONS];
+    h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
+
+    expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }, PREFERENCES, ACCOUNT, ORGANIZATIONS]);
   });
 });

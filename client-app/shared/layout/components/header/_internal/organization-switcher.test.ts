@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { VcPopover } from "@/ui-kit/components/molecules";
 import OrganizationSwitcher from "./organization-switcher.vue";
+import type { ExtendedMenuLinkType } from "@/core/types";
 import type { VueWrapper } from "@vue/test-utils";
 
 // Hoisted: the switcher, imported above, reads them while the mocks load.
@@ -33,21 +34,23 @@ const OrganizationList = defineComponent({
 
 const Page = defineComponent({
   components: { OrganizationSwitcher },
+  props: { item: { type: Object, required: true } },
 
   template: `
     <div>
-      <OrganizationSwitcher :item="{ id: 'organizations', title: 'Companies' }" />
+      <OrganizationSwitcher :item="item" />
       <a class="test-next" href="#">All products</a>
     </div>
   `,
 });
 
-function mountPage(): VueWrapper {
+function mountPage(item: ExtendedMenuLinkType = { id: "organizations", title: "Companies", icon: "case" }): VueWrapper {
   return mount(Page, {
     attachTo: document.body,
+    props: { item },
     global: {
       components: { VcPopover },
-      stubs: { OrganizationList, BottomHeaderLink: { template: '<button type="button"><slot /></button>' } },
+      stubs: { OrganizationList, VcIcon: { props: ["name"], template: `<i :data-icon="name" />` } },
       mocks: { $t: (key: string) => key },
     },
   });
@@ -75,13 +78,35 @@ describe("OrganizationSwitcher", () => {
     expect(mountPage().find('[data-test-id="organizations-button"]').exists()).toBe(false);
   });
 
-  it("names the trigger by its caption and the current organization", () => {
-    const wrapper = mountPage();
-    const label = wrapper.get(`#${trigger(wrapper).attributes("aria-labelledby")}`);
+  it("is the header's round pod with the item's icon and no caption", () => {
+    const button = trigger(mountPage());
 
-    expect(label.text()).toBe(
+    expect(button.classes()).toEqual(["header-pod"]);
+    expect(button.find('[data-icon="case"]').exists()).toBe(true);
+    expect(button.text()).toBe("");
+  });
+
+  it("shows the briefcase for an item without an icon", () => {
+    const button = trigger(mountPage({ id: "organizations", title: "Companies" }));
+
+    expect(button.find('[data-icon="briefcase-business"]').exists()).toBe(true);
+  });
+
+  it("names the trigger by the menu title and the current organization, and titles it with the organization", () => {
+    const button = trigger(mountPage());
+
+    expect(button.attributes("aria-label")).toBe(
       'shared.layout.header.organization_switcher.trigger_label {"title":"Companies","name":"Northwind Traders"}',
     );
+    expect(button.attributes("title")).toBe("Northwind Traders");
+  });
+
+  it("takes the opened look while the menu is open", async () => {
+    const wrapper = mountPage();
+
+    await open(wrapper);
+
+    expect(trigger(wrapper).classes()).toEqual(["header-pod", "header-pod--opened"]);
   });
 
   it("closes once an organization is chosen", async () => {
