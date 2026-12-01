@@ -95,6 +95,15 @@ describe("LanguageList", () => {
     ]);
   });
 
+  it("keeps the flag decorative: the row text alone names the option", async () => {
+    const wrapper = await mountList();
+
+    expect(["en-US", "de-DE"].map((name) => option(wrapper, name).get("vc-image-stub").attributes("alt"))).toEqual([
+      "",
+      "",
+    ]);
+  });
+
   it("starts the switch and reports the choice", async () => {
     const wrapper = await mountList();
 

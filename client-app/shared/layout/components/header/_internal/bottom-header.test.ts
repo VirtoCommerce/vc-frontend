@@ -152,7 +152,8 @@ describe("BottomHeader", () => {
 
     const wrapper = mountHeader();
 
-    expect(wrapper.find('[data-test-id="test-preferences-item"]').exists()).toBe(hasPreferences);
+    // Once at most: without a theme menu the preferences item is among the built-in links already.
+    expect(wrapper.findAll('[data-test-id="test-preferences-item"]')).toHaveLength(hasPreferences ? 1 : 0);
     expect(wrapper.text()).toContain("My list");
   });
 });

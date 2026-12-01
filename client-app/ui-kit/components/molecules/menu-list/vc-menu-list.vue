@@ -107,7 +107,7 @@ useEventListener(root, "keydown", (event: KeyboardEvent) => {
   target.focus();
 });
 
-/** Focuses the tab stop: inside the list the item focused last; otherwise the enabled `active` item, else the first enabled one. */
+/** Focuses the tab stop: inside the list the item focused last; otherwise the `active` item, else the first one; a disabled or hidden item is passed over. */
 function focus(): void {
   tabStop.value?.el()?.focus();
 }

@@ -52,16 +52,21 @@ function listStub(name: string) {
 const Page = defineComponent({
   components: { PreferencesMenu },
 
+  props: {
+    item: { type: Object, default: () => ({ id: "preferences", title: "Preferences" }) },
+  },
+
   template: `
     <div>
-      <PreferencesMenu :item="{ id: 'preferences', title: 'Preferences' }" />
+      <PreferencesMenu :item="item" />
       <a data-test-id="test-next" href="#">All products</a>
     </div>
   `,
 });
 
-function mountPage(): VueWrapper {
+function mountPage(item?: { id: string; title?: string }): VueWrapper {
   return mount(Page, {
+    props: item ? { item } : {},
     attachTo: document.body,
     global: {
       components: { VcPopover },
@@ -136,6 +141,13 @@ describe("PreferencesMenu: trigger", () => {
     expect(trigger(mountPage()).attributes("aria-label")).toBe(
       'shared.layout.header.preferences_menu.trigger_label {"title":"Preferences","value":"USD · EN"}',
     );
+  });
+
+  it("leaves the trigger named by its value when the menu has no title", () => {
+    const wrapper = mountPage({ id: "preferences" });
+
+    expect(trigger(wrapper).text()).toBe("USD · EN");
+    expect(trigger(wrapper).attributes("aria-label")).toBeUndefined();
   });
 });
 

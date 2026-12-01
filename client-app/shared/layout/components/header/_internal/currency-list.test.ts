@@ -103,6 +103,12 @@ describe("CurrencyList", () => {
     expect(option(await mountList(), "QQQ").text()).toContain("Store points");
   });
 
+  it("falls back to the platform's English name for a locale the browser rejects", async () => {
+    state.currentLanguage.value = { cultureName: "en_US" };
+
+    expect(option(await mountList(), "USD").text()).toContain("US Dollar");
+  });
+
   it("keeps the symbol out of the option's name", async () => {
     const symbol = option(await mountList(), "USD").get('[aria-hidden="true"]');
 
