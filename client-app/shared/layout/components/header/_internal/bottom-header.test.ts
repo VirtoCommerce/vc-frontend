@@ -33,7 +33,11 @@ const BUILT_IN_CART: ExtendedMenuLinkType = {
 
 const MY_LIST: ExtendedMenuLinkType = { id: "my-list", title: "My list", route: { name: "MyList" } };
 
-const PREFERENCES: ExtendedMenuLinkType = { id: "preferences", title: "Preferences", dataTestId: "test-preferences-item" };
+const PREFERENCES: ExtendedMenuLinkType = {
+  id: "preferences",
+  title: "Preferences",
+  dataTestId: "test-preferences-item",
+};
 
 vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", () => ({
   useExtensionRegistry: () => ({
@@ -103,6 +107,7 @@ describe("BottomHeader", () => {
   beforeEach(() => {
     h.menuItems.value = [MY_LIST];
     h.iconsMenuLinks.value = undefined;
+    h.hasPreferences.value = true;
   });
 
   it("shows the count a headerMenu entry contributes as a badge on the host's link", () => {
@@ -157,6 +162,7 @@ describe("BottomHeader icons menu", () => {
     h.entries = {};
     h.menuItems.value = [BUILT_IN_CART];
     h.iconsMenuLinks.value = undefined;
+    h.hasPreferences.value = true;
   });
 
   function shownItems(): ExtendedMenuLinkType[] {
