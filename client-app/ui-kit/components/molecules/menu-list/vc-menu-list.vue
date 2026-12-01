@@ -21,7 +21,7 @@ interface IProps {
 const props = defineProps<IProps>();
 
 defineSlots<{
-  /** `VcMenuItem` rows, at any depth (a VcScrollbar between them is fine). Name the list with `aria-label` or `aria-labelledby`. */
+  /** `VcMenuItem` rows, at any depth (a VcScrollbar between them is fine). Name the list with `aria-label` or `aria-labelledby`. Hide a row with `v-if`: the keys skip one hidden by `v-show` or a class, the tab stop may not. */
   default?: () => unknown;
 }>();
 
@@ -36,16 +36,22 @@ function contains(item: VcMenuListItemType): boolean {
   return !!el && !!root.value?.contains(el);
 }
 
+// No checkVisibility (jsdom): every item counts as shown.
+function isShown(el: HTMLElement): boolean {
+  return el.checkVisibility?.({ visibilityProperty: true }) ?? true;
+}
+
 function isBefore(a: VcMenuListItemType, b: VcMenuListItemType): boolean {
   return (a.el()!.compareDocumentPosition(b.el()!) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 // Sorted by DOM position on each call: a keyed re-order moves elements without touching the registered set. The
 // computeds below cache the result, so with no active item a bare re-order keeps the stop on the old first item
-// until focus, `active`, `disabled` or the set of items changes.
+// until focus, `active`, `disabled` or the set of items changes. A hidden item is left out the same way: the keys skip
+// it at once, the tab stop once one of those changes.
 function getEnabledItems(): VcMenuListItemType[] {
   return Array.from(items)
-    .filter((item) => !item.disabled() && contains(item))
+    .filter((item) => !item.disabled() && contains(item) && isShown(item.el()!))
     .sort((a, b) => (isBefore(a, b) ? -1 : 1));
 }
 

@@ -408,6 +408,51 @@ describe("VcMenuList", () => {
     });
   });
 
+  describe("a row the page hides", () => {
+    // jsdom has no checkVisibility; this one answers from `display`, as v-show sets it.
+    function isDisplayed(element: HTMLElement): boolean {
+      for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+        if (node.style.display === "none") {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    beforeEach(() => {
+      HTMLElement.prototype.checkVisibility = function () {
+        return isDisplayed(this);
+      };
+    });
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility;
+    });
+
+    const HIDDEN_EUR = `
+      <VcMenuList role="listbox" aria-label="Currency">
+        <VcMenuItem v-for="code in codes" v-show="code !== 'EUR'" :key="code" :active="code === current">
+          {{ code }}
+        </VcMenuItem>
+      </VcMenuList>
+    `;
+
+    it("is stepped over by the arrows", async () => {
+      const wrapper = await mountList(HIDDEN_EUR, codesSetup("USD"));
+      const [usd, , gbp] = inners(wrapper).map((inner) => inner.element);
+
+      keydown(usd, "ArrowDown");
+      expect(document.activeElement).toBe(gbp);
+    });
+
+    it("does not take the tab stop when it is the active one", async () => {
+      const wrapper = await mountList(HIDDEN_EUR, codesSetup("EUR"));
+
+      expect(attrsOf(wrapper, "tabindex")).toEqual(["0", "-1", "-1"]);
+    });
+  });
+
   describe("focus()", () => {
     async function mountWithButton(initial?: string) {
       return mountList(
