@@ -13,7 +13,7 @@ _Checked against `dev` on 2026-10-27._
       bundle cost of the MF host; MF is a preview, and an installed plugin runs with the storefront's full rights.
 - [ ] **The module's own README**: a "Storefront plugin" section that links the scenarios.
 - [ ] **Export `VcSortable`, `useSortableList`, `useSortableItem` and the `Sortable*` types from the facade**, from one
-      copy, before the plugin moves onto VCST-5902's layout: `useSortableItem` injects what `VcSortable` provides under
+      copy, before a plugin uses them: `useSortableItem` injects what `VcSortable` provides under
       a module-private symbol, so a plugin bundling its own copy of either gets no drag handles. The lists of a group
       find each other in a module-level registry in `useSortableList`, and SortableJS keeps one drag per copy, so a
       bundled copy's lists also cannot exchange items with the host's. `sortablejs` itself then needs no entry in
