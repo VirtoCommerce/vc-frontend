@@ -5,12 +5,12 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import postcss from "postcss";
 import { compileString } from "sass";
 import tailwindcss from "tailwindcss";
-import loadConfig from "tailwindcss/loadConfig.js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { parse } from "vue/compiler-sfc";
 import { VcInputDetails } from "@/ui-kit/components/atoms";
 import { createWrapperFactory } from "@/ui-kit/test-mocks/wrapper-factory";
+import { uiKitPreset } from "../../../tailwind-preset";
 import VcDateInput from "../date-input/vc-date-input.vue";
 import VcInput from "./vc-input.vue";
 import type { DirectiveBinding } from "vue";
@@ -19,21 +19,21 @@ enableAutoUnmount(afterEach);
 
 // Not `new URL("…", import.meta.url)`: Vite rewrites that literal form into an http:// dev-server URL.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CLIENT_APP = path.resolve(HERE, "../../../..");
+// Relative to the kit, not to client-app: the kit's own repository has no client-app folder.
+const KIT = path.resolve(HERE, "../../..");
+const KIT_ALIAS = "@/ui-kit/";
 
 async function compileInputStyles(): Promise<string> {
   const { descriptor } = parse(readFileSync(path.join(HERE, "vc-input.vue"), "utf8"));
   const { css } = compileString(descriptor.styles[0].content, {
     importers: [
       {
-        findFileUrl: (url) => (url.startsWith("@/") ? pathToFileURL(path.join(CLIENT_APP, url.slice(2))) : null),
+        findFileUrl: (url) =>
+          url.startsWith(KIT_ALIAS) ? pathToFileURL(path.join(KIT, url.slice(KIT_ALIAS.length))) : null,
       },
     ],
   });
-  const tailwind = tailwindcss({
-    ...loadConfig(path.resolve(CLIENT_APP, "../tailwind.config.ts")),
-    content: [{ raw: "" }],
-  });
+  const tailwind = tailwindcss({ presets: [uiKitPreset], content: [{ raw: "" }] });
 
   return (await postcss([tailwind]).process(css, { from: undefined })).css;
 }
