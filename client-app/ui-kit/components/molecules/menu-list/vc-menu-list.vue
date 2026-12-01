@@ -8,7 +8,7 @@
 import { useEventListener } from "@vueuse/core";
 import { computed, onMounted, provide, shallowReactive, shallowRef, toRef, useAttrs, useTemplateRef } from "vue";
 import { getRovingFocusTarget } from "@/ui-kit/utilities";
-import { vcMenuListKey } from "./vc-menu-list-context";
+import { VC_MENU_LIST_ITEM_ROLES, vcMenuListKey } from "./vc-menu-list-context";
 
 interface IProps {
   /**
@@ -115,7 +115,7 @@ onMounted(() => {
 
 provide(vcMenuListKey, {
   listRole: toRef(props, "role"),
-  itemRole: computed(() => (props.role === "listbox" ? "option" : "menuitem")),
+  itemRole: computed(() => VC_MENU_LIST_ITEM_ROLES[props.role][0]),
   contains,
   isTabStop: (item) => tabStop.value === item,
   onItemFocus: (item) => {
