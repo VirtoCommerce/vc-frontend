@@ -2,29 +2,36 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { VcMenuItem, VcMenuList } from "@/ui-kit/components/molecules";
+import { getFlagIconUrl } from "@/ui-kit/utilities";
 import LanguageList from "./language-list.vue";
 
 const state = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return {
-    currentLanguage: ref({ cultureName: "en-US", nativeName: "English" }),
+    currentLanguage: ref({ cultureName: "en-US" }),
     supportedLanguages: ref([
-      { cultureName: "en-US", nativeName: "English" },
-      { cultureName: "de-DE", nativeName: "Deutsch" },
+      { cultureName: "en-US", twoLetterLanguageName: "en", nativeName: "English (United States)" },
+      { cultureName: "de-DE", twoLetterLanguageName: "de", nativeName: "Deutsch (Deutschland)" },
     ]),
     selectLanguage: vi.fn(),
   };
 });
 
-vi.mock("@/shared/layout/composables/useLanguageSwitch", () => ({
-  useLanguageSwitch: () => ({
-    currentLanguage: state.currentLanguage,
-    supportedLanguages: state.supportedLanguages,
-    selectLanguage: state.selectLanguage,
-    getCountryCode: () => "xx",
-    getLanguageName: (language: { nativeName: string }) => language.nativeName,
-  }),
-}));
+// The real flag and name helpers; the language state and the switch are the test's.
+vi.mock("@/shared/layout/composables/useLanguageSwitch", async (importOriginal) => {
+  const { getCountryCode, getLanguageName } =
+    await importOriginal<typeof import("@/shared/layout/composables/useLanguageSwitch")>();
+
+  return {
+    useLanguageSwitch: () => ({
+      currentLanguage: state.currentLanguage,
+      supportedLanguages: state.supportedLanguages,
+      selectLanguage: state.selectLanguage,
+      getCountryCode,
+      getLanguageName,
+    }),
+  };
+});
 
 enableAutoUnmount(afterEach);
 
@@ -47,7 +54,7 @@ function option(wrapper: Awaited<ReturnType<typeof mountList>>, cultureName: str
 }
 
 beforeEach(() => {
-  state.currentLanguage.value = { cultureName: "en-US", nativeName: "English" };
+  state.currentLanguage.value = { cultureName: "en-US" };
   state.selectLanguage.mockReset();
 });
 
@@ -69,10 +76,23 @@ describe("LanguageList", () => {
   });
 
   it("is one tab stop: the current language", async () => {
-    state.currentLanguage.value = { cultureName: "de-DE", nativeName: "Deutsch" };
+    state.currentLanguage.value = { cultureName: "de-DE" };
     const wrapper = await mountList();
 
     expect(["en-US", "de-DE"].map((name) => option(wrapper, name).attributes("tabindex"))).toEqual(["-1", "0"]);
+  });
+
+  it("shows each language's flag and its name without the region", async () => {
+    const wrapper = await mountList();
+    const row = (name: string) => ({
+      flag: option(wrapper, name).get("vc-image-stub").attributes("src"),
+      name: option(wrapper, name).text(),
+    });
+
+    expect(["en-US", "de-DE"].map(row)).toEqual([
+      { flag: getFlagIconUrl("us"), name: "English" },
+      { flag: getFlagIconUrl("de"), name: "Deutsch" },
+    ]);
   });
 
   it("starts the switch and reports the choice", async () => {

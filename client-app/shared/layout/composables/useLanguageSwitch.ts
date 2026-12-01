@@ -6,7 +6,7 @@ import { useBroadcast } from "@/shared/broadcast/composables/useBroadcast";
 import { dataChangedEvent } from "@/shared/broadcast/utils/events";
 import type { ILanguage } from "@/core/types";
 
-function getCountryCode(language: ILanguage): string {
+export function getCountryCode(language: ILanguage): string {
   return (
     languageToCountryMap[language.cultureName.toLocaleLowerCase()] ||
     languageToCountryMap[language.twoLetterLanguageName] ||
@@ -15,7 +15,7 @@ function getCountryCode(language: ILanguage): string {
 }
 
 // Drops a region in ASCII brackets ("Deutsch (Deutschland)" → "Deutsch"); full-width ones stay: "中文（中国）".
-function getLanguageName(language: ILanguage): string {
+export function getLanguageName(language: ILanguage): string {
   return language.nativeName.replace(/\([^()]*\)/g, "").trim();
 }
 
