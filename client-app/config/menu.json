@@ -42,13 +42,18 @@
         {
           "id": "organizations",
           "title": "common.labels.organizations",
-          "icon": "case",
-          "priority": 110
+          "icon": "briefcase-business",
+          "priority": 140
         },
         {
           "id": "preferences",
           "title": "shared.layout.header.preferences_menu.title",
           "priority": 120
+        },
+        {
+          "id": "account",
+          "title": "shared.layout.header.account_menu.title",
+          "priority": 130
         }
       ],
       "purchasing": {

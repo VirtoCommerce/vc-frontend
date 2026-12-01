@@ -5202,6 +5202,11 @@ type ExtensionCategoryMapType = {
     mobileMenu: ExtensionEntryType<{
         item: ExtendedMenuLinkType;
     }, MenuCountContributionType>;
+    /**
+     * A row of the account sidebar and of the header's account menu, named by the link's id. Render one link, a
+     * `VcMenuItem` with `to`: the header puts the rows in a `role="menu"` list and closes on a click on a link. The header
+     * shows its plain row for `orders` and `lists`, whatever is registered under them.
+     */
     accountMenu: ExtensionEntryType<{
         item: ExtendedMenuLinkType;
     }>;

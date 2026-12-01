@@ -429,6 +429,11 @@
             "system": "Системная"
           }
         },
+        "account_menu": {
+          "title": "Меню аккаунта",
+          "trigger_label": "{title}: {name}",
+          "sections": "Разделы аккаунта"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Нет товаров | {n} товар | {n} товара | {n} товаров"
       },

@@ -429,6 +429,11 @@
             "system": "跟随系统"
           }
         },
+        "account_menu": {
+          "title": "帐户菜单",
+          "trigger_label": "{title}：{name}",
+          "sections": "帐户栏目"
+        },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "无商品 | {n} 件商品 | {n} 件商品"
       },

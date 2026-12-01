@@ -429,6 +429,11 @@
             "system": "システム"
           }
         },
+        "account_menu": {
+          "title": "アカウントメニュー",
+          "trigger_label": "{title}: {name}",
+          "sections": "アカウントのセクション"
+        },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "商品なし | {n} 点 | {n} 点"
       },

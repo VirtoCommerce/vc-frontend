@@ -429,6 +429,11 @@
             "system": "System"
           }
         },
+        "account_menu": {
+          "title": "Account menu",
+          "trigger_label": "{title}: {name}",
+          "sections": "Account sections"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "No items | {n} item | {n} items"
       },

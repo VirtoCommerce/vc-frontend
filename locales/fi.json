@@ -429,6 +429,11 @@
             "system": "Järjestelmä"
           }
         },
+        "account_menu": {
+          "title": "Tilivalikko",
+          "trigger_label": "{title}: {name}",
+          "sections": "Tilin osiot"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ei tuotteita | {n} tuote | {n} tuotetta"
       },
