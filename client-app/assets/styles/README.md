@@ -275,8 +275,9 @@ overridden on that element's block, not on `html`: in the design's `blocks/<bloc
 dropdown menus set `--vc-popover-radius` on their popover the same way; set `--vc-tooltip-radius`
 and `--vc-dropdown-menu-radius` instead, on `html` as usual.
 Soft's organization switcher and preferences menu set `--vc-popover-padding` and
-`--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way, and their
-panels subtract both from the card's size (20rem × 50vh; 38.75rem, or 23.25rem with one column).
+`--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way (the preferences
+menu's padding in both designs), and their panels subtract both from the card's size (20rem × 50vh; 38.75rem,
+or 23.25rem with one column).
 Override them on `html[data-design="soft"] .organization-switcher` or `html[data-design="soft"] .preferences-menu`
 in `_custom.scss`, as lengths (`0px`, not `0`). The preferences menu also sets the `--vc-menu-item-*` row
 tokens and `--vc-focus-ring-color` (`--color-vc-focus-ring` still wins) on `.preferences-menu__list` and
