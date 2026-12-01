@@ -1,8 +1,6 @@
-import { generateSnapshotFromManifest, getResourceUrl } from "@module-federation/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initFederatedModules } from "./index";
 import type { IPlatformPlugin } from "./index";
-import type { Manifest } from "@module-federation/sdk";
 
 const { loadRemoteMock, registerRemotesMock, registerPluginsMock, loggerErrorMock, loggerWarnMock, loggerInfoMock } =
   vi.hoisted(() => ({
@@ -95,41 +93,33 @@ describe("platform-served plugin discovery", () => {
     expect(fetchMock).toHaveBeenCalledWith(expected, expect.anything());
   });
 
-  /** The URL the MF runtime imports: snapshot from the manifest, our hook, then publicPath + remoteEntry. */
+  /**
+   * The URL the MF runtime imports. Its snapshot of a manifest with `publicPath: "auto"` carries the manifest's
+   * folder as `publicPath` and `metaData.remoteEntry.name` as `remoteEntry`; it imports `publicPath + remoteEntry`.
+   */
   async function remoteEntryUrlFor(plugin: IPlatformPlugin, remoteEntryName = "remoteEntry.js"): Promise<string> {
     vi.resetModules();
     const { initFederatedModules: freshInit } = await import("./index");
-    const manifest = {
-      id: "sales-rep",
-      name: "sales-rep",
-      metaData: {
-        requiredHostVersion: "^1.0.0",
-        name: "sales-rep",
-        type: "app",
-        buildInfo: { buildVersion: "1.0.0", buildName: "sales-rep" },
-        remoteEntry: { name: remoteEntryName, path: "", type: "module" },
-        types: { path: "", name: "" },
-        globalName: "sales-rep",
-        pluginVersion: "1.23.3",
-        publicPath: "auto",
-      },
-      shared: [],
-      remotes: [],
-      exposes: [],
-    };
-    stubManifestFetch(manifest);
+    stubManifestFetch();
 
     await freshInit({ plugins: [plugin] });
 
     const [[[{ entry: manifestUrl }]]] = registerRemotesMock.mock.calls as [[[{ entry: string }]]];
     const [[runtimePlugins]] = registerPluginsMock.mock.calls as [[{ name: string; loadRemoteSnapshot?: HookType }[]]];
     const hook = runtimePlugins.find(({ name }) => name === "vc-versioned-remote-entry")?.loadRemoteSnapshot;
-    const remoteSnapshot = generateSnapshotFromManifest(manifest as unknown as Manifest, { version: manifestUrl });
-    const { remoteSnapshot: versioned } = hook!({ remoteSnapshot, manifestUrl, from: "manifest" });
-    return getResourceUrl(versioned as { publicPath: string }, (versioned as { remoteEntry: string }).remoteEntry);
+    const publicPath = new URL(".", manifestUrl).href;
+    const { remoteSnapshot } = hook!({
+      remoteSnapshot: { remoteEntry: remoteEntryName, publicPath },
+      manifestUrl,
+      from: "manifest",
+    });
+    return `${remoteSnapshot.publicPath}${remoteSnapshot.remoteEntry}`;
   }
 
-  type HookType = (args: { remoteSnapshot: object; manifestUrl?: string; from: string }) => { remoteSnapshot: object };
+  type SnapshotType = { remoteEntry: string; publicPath: string };
+  type HookType = (args: { remoteSnapshot: SnapshotType; manifestUrl?: string; from: string }) => {
+    remoteSnapshot: SnapshotType;
+  };
 
   const PLUGIN_FOLDER = "/modules/$(VirtoCommerce.SalesRep)/plugins/vc-frontend";
 
