@@ -232,7 +232,7 @@ const item = useSortableItem(); // undefined outside a VcSortable
 
 <style lang="scss">
 .my-widget__handle[aria-pressed="true"] {
-  --vc-button-ghost-secondary-icon: var(--vc-sortable-accent-color);
+  --vc-button-ghost-secondary-icon: var(--vc-sortable-accent-color, var(--color-vc-border-outline-primary, var(--color-primary-500)));
 }
 </style>`,
       },

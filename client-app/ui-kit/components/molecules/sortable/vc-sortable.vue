@@ -342,28 +342,41 @@ const ItemScope = defineComponent({
 // No box properties: layout is the consumer's, and this class must be safe on a `tbody`. What is here is
 // only the drag affordance, tokenized; the states double the item class so they outrank the consumer's
 // resting styles regardless of stylesheet order.
+// Item and handle are the consumer's elements (often another component's root; under `useSortableList` alone,
+// with no `.vc-sortable` above): each reads the tokens itself, prefixed so a root's own `--accent-color` cannot clash.
 .vc-sortable {
   &__item {
     $item: &;
+
+    --item-cursor: var(--vc-sortable-cursor, grab);
+    --item-active-cursor: var(--vc-sortable-active-cursor, grabbing);
+    --item-accent-color: var(
+      --vc-sortable-accent-color,
+      var(--color-vc-border-outline-primary, var(--color-primary-500))
+    );
+    // Unfaded: a keyboard-held item carries the focus ring, and a fade takes the ring below 3:1.
+    --item-grabbed-opacity: var(--vc-sortable-grabbed-opacity, 1);
+    --item-grabbed-shadow: var(--vc-sortable-grabbed-shadow, theme("boxShadow.xl"));
+    --item-ghost-opacity: var(--vc-sortable-ghost-opacity, 0.45);
 
     @apply select-none;
 
     // Before `--whole`: a held whole item shows the focus ring, not the accent, on its outline.
     &#{$item}--grabbed {
-      @apply opacity-[--vc-sortable-grabbed-opacity] outline-[color:--vc-sortable-accent-color];
+      @apply opacity-[--item-grabbed-opacity] outline-[color:--item-accent-color];
     }
 
     // Handle mode only: there the ring is on the handle, inside the item. Under a whole item a shadow fills
     // the gap between the item and its ring.
     &#{$item}--grabbed:not(#{$item}--whole) {
-      box-shadow: var(--vc-sortable-grabbed-shadow);
+      box-shadow: var(--item-grabbed-shadow);
     }
 
     &--whole {
-      @apply cursor-[--vc-sortable-cursor];
+      @apply cursor-[--item-cursor];
 
       &:active {
-        @apply cursor-[--vc-sortable-active-cursor];
+        @apply cursor-[--item-active-cursor];
       }
 
       &[aria-pressed="true"] {
@@ -374,7 +387,7 @@ const ItemScope = defineComponent({
     // SortableJS moves the dragged element to the insertion point, so this previews what lands there. No
     // radius: the item's shape is the consumer's.
     &#{$item}--ghost {
-      @apply outline-dashed outline-1 outline-offset-2 opacity-[--vc-sortable-ghost-opacity] outline-[color:--vc-sortable-accent-color];
+      @apply outline-dashed outline-1 outline-offset-2 opacity-[--item-ghost-opacity] outline-[color:--item-accent-color];
     }
 
     // The clone under the pointer stays solid, so what is carried reads as the real item.
@@ -385,10 +398,13 @@ const ItemScope = defineComponent({
 
   // The handle is the consumer's element, often a kit component: only the cursor and the held ring are set here.
   &__handle {
-    @apply cursor-[--vc-sortable-cursor];
+    --handle-cursor: var(--vc-sortable-cursor, grab);
+    --handle-active-cursor: var(--vc-sortable-active-cursor, grabbing);
+
+    @apply cursor-[--handle-cursor];
 
     &:active {
-      @apply cursor-[--vc-sortable-active-cursor];
+      @apply cursor-[--handle-active-cursor];
     }
 
     &[aria-pressed="true"] {
