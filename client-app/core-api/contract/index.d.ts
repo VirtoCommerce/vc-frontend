@@ -1220,7 +1220,8 @@ declare const __VLS_export$q: <T, V = T, M extends boolean = false>(__VLS_props:
         loading?: boolean;
         /**
          * More options exist beyond `items`. While it is set, the list asks for the next page with
-         * `load-more` whenever it comes to rest at its bottom — including a page too short to scroll.
+         * `load-more` whenever it comes to rest at its bottom — including a page too short to scroll;
+         * with `server-filter`, only once `answered-query` echoes the query last typed.
          * `loading` must be bound alongside it, or one request becomes many. A page that fails is not
          * asked for again while the list rests at its end: scrolling away and back retries it, or call
          * the loader again yourself (a short list cannot scroll).
