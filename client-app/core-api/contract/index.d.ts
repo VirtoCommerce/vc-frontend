@@ -887,7 +887,7 @@ interface IProps$v {
     externalLink?: string;
     target?: "_self" | "_blank";
     title?: string;
-    /** The current or selected item's look. In any `VcMenuList` it is also the tab stop; in a `role="listbox"` also the selection (`aria-selected`). */
+    /** The current or selected item's look. A `VcMenuList` is entered at it: the tab stop while focus is outside the list, unless it is disabled. In a `role="listbox"` it is also the selection (`aria-selected`). */
     active?: boolean;
     disabled?: boolean;
     truncate?: boolean;
@@ -897,7 +897,7 @@ interface IProps$v {
     clickable?: boolean;
     /** ARIA role of the inner element. In a `VcMenuList` it defaults to `option` (listbox) or `menuitem` (menu); a role of your own wins. */
     role?: string;
-    /** Rendered for roles that support it (`option`, `tab`, …). In a `VcMenuList role="listbox"` it follows `active` unless you set it. */
+    /** Unset by default (`undefined`, not `false`). Rendered for roles that support it (`option`, `tab`, …). In a `VcMenuList role="listbox"` it follows `active` unless you set it. */
     ariaSelected?: boolean;
     optionId?: string;
     /**
