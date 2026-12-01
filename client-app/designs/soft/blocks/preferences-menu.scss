@@ -50,7 +50,7 @@
     // A shade deeper than the kit's 100, so the selected row stays stronger than the hover in every preset.
     --vc-menu-item-active-bg-color: var(--color-secondary-200);
     --vc-menu-item-padding-x: theme("spacing.2");
-    --vc-menu-item-radius: calc(var(--vc-radius) - 2px);
+    --vc-menu-item-radius: calc(var(--vc-radius) - 0.125rem);
   }
 
   &__modes {
