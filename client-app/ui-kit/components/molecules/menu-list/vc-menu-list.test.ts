@@ -588,6 +588,22 @@ describe("VcMenuList", () => {
 
       expect(scroller.scrollTop).toBe(120);
     });
+
+    // The page's scrolling belongs to the page: only a scroller inside the list is moved.
+    it("leaves a scroller outside the list alone", async () => {
+      const wrapper = await mountList(`<div class="outer">${codesList()}</div>`, codesSetup("GBP"));
+      const outer = wrapper.get<HTMLElement>(".outer").element;
+
+      outer.style.overflowY = "auto";
+      Object.defineProperty(outer, "scrollHeight", { configurable: true, value: 300 });
+      Object.defineProperty(outer, "clientHeight", { configurable: true, value: 100 });
+      outer.getBoundingClientRect = () => rect(0, 100);
+      inners(wrapper)[2].element.getBoundingClientRect = () => rect(160 - outer.scrollTop, 40);
+      isVisible = true;
+      onResize();
+
+      expect(outer.scrollTop).toBe(0);
+    });
   });
 
   describe("focus()", () => {
