@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useEventListener } from "@vueuse/core";
+import { useEventListener, useResizeObserver } from "@vueuse/core";
 import { computed, onMounted, provide, shallowReactive, shallowRef, toRef, useAttrs, useTemplateRef } from "vue";
 import { getRovingFocusTarget } from "@/ui-kit/utilities";
 import { VC_MENU_LIST_ITEM_ROLES, vcMenuListKey } from "./vc-menu-list-context";
@@ -107,6 +107,42 @@ useEventListener(root, "keydown", (event: KeyboardEvent) => {
 
   event.preventDefault();
   target.focus();
+});
+
+// Within the list's own scroller only: scrollIntoView would move the page too, and a popover just shown may not be placed yet.
+function revealActiveItem(): void {
+  const el = activeItem.value?.el();
+
+  for (let node = el?.parentElement; node && root.value?.contains(node); node = node.parentElement) {
+    if (node.scrollHeight <= node.clientHeight || !["auto", "scroll"].includes(getComputedStyle(node).overflowY)) {
+      continue;
+    }
+
+    const box = node.getBoundingClientRect();
+    const row = el!.getBoundingClientRect();
+
+    if (row.top < box.top) {
+      node.scrollTop -= box.top - row.top;
+    } else if (row.bottom > box.bottom) {
+      node.scrollTop += row.bottom - box.bottom;
+    }
+
+    return;
+  }
+}
+
+// A list mounted hidden (VcPopover's content stays mounted while closed) shows its selection each time it is shown,
+// not wherever it was last scrolled to; a resize while shown leaves the scroll to the user.
+let wasShown = false;
+
+useResizeObserver(root, () => {
+  const shown = !!root.value && isShown(root.value);
+
+  if (shown && !wasShown) {
+    revealActiveItem();
+  }
+
+  wasShown = shown;
 });
 
 /** Focuses the tab stop: inside the list the item focused last; otherwise the enabled `active` item, else the first enabled one (a row hidden by `v-show` counts). */

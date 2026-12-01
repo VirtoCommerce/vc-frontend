@@ -481,6 +481,82 @@ describe("VcMenuList", () => {
     });
   });
 
+  // A popover keeps its closed content mounted, so the list would reopen wherever it was last scrolled.
+  describe("the active item when the list is shown", () => {
+    let isVisible = false;
+    let onResize: () => void = () => undefined;
+
+    function rect(top: number, height: number): DOMRect {
+      return { top, bottom: top + height, height, left: 0, right: 100, width: 100, x: 0, y: top } as DOMRect;
+    }
+
+    // The scroller shows 0–100; the active row sits at 160–200 in it, below the fold.
+    function layOut(wrapper: WrapperType) {
+      const scroller = wrapper.get<HTMLElement>(".scroll").element;
+      const gbp = inners(wrapper)[2].element;
+
+      scroller.style.overflowY = "auto";
+      Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 300 });
+      Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 100 });
+      scroller.getBoundingClientRect = () => rect(0, 100);
+      gbp.getBoundingClientRect = () => rect(160 - scroller.scrollTop, 40);
+
+      return scroller;
+    }
+
+    beforeEach(() => {
+      isVisible = false;
+      HTMLElement.prototype.checkVisibility = () => isVisible;
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            onResize = callback;
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+    });
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility;
+      vi.unstubAllGlobals();
+    });
+
+    it("is scrolled into view within the list's scroller", async () => {
+      const wrapper = await mountList(codesList(), codesSetup("GBP"));
+      const scroller = layOut(wrapper);
+
+      isVisible = true;
+      onResize();
+
+      expect(scroller.scrollTop).toBe(100);
+    });
+
+    it("is left alone while the list stays hidden", async () => {
+      const wrapper = await mountList(codesList(), codesSetup("GBP"));
+      const scroller = layOut(wrapper);
+
+      onResize();
+
+      expect(scroller.scrollTop).toBe(0);
+    });
+
+    it("is not scrolled back to while the shown list only resizes", async () => {
+      const wrapper = await mountList(codesList(), codesSetup("GBP"));
+      const scroller = layOut(wrapper);
+
+      isVisible = true;
+      onResize();
+      scroller.scrollTop = 0;
+      onResize();
+
+      expect(scroller.scrollTop).toBe(0);
+    });
+  });
+
   describe("focus()", () => {
     async function mountWithButton(initial?: string) {
       return mountList(
