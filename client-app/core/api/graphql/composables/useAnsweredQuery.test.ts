@@ -3,6 +3,7 @@ import { DefaultApolloClient, provideApolloClient, useQuery } from "@vue/apollo-
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, effectScope, h, ref } from "vue";
+import { afterContentSettles, describeScrollBox } from "@/ui-kit/test-mocks/describe-scroll-box.mock";
 import {
   ANSWERS,
   SEARCH_DEBOUNCE_MS,
@@ -11,7 +12,6 @@ import {
   announced,
   isSelectAllDisabled,
   mountWithReactiveProps,
-  noop,
   selectAllProps,
 } from "@/ui-kit/test-mocks/vc-select-harness.mock";
 import { useAnsweredQuery } from "./useAnsweredQuery";
@@ -32,7 +32,7 @@ type ConsumerOptionsType = {
   minLength?: number;
 };
 
-type FrameType = { typed: string; shown?: string; answered?: string; skipped: boolean; failed: boolean };
+type FrameType = { typed: string; shown?: string; answered?: string; failed: boolean };
 
 enableAutoUnmount(afterEach);
 
@@ -87,7 +87,6 @@ function mountConsumer({
           typed: keyword.value,
           shown: result.value?.search.items[0]?.split("#")[0],
           answered: answeredQuery.value,
-          skipped: !isEnabled.value,
           failed: !!error.value && !loading.value,
         });
 
@@ -115,11 +114,10 @@ function mountConsumer({
   return { type, respond, requests, frames, answered: () => answeredQuery.value };
 }
 
-// A failed query counts as answered, and so does a skipped one before any answer: the echo may claim it early.
+// A failed query counts as answered, so the echo may claim it while its items are not shown; a skipped
+// one is never answered.
 function claimsUnanswered(frames: FrameType[]): FrameType[] {
-  return frames.filter(
-    (frame) => frame.answered === frame.typed && frame.shown !== frame.typed && !frame.skipped && !frame.failed,
-  );
+  return frames.filter((frame) => frame.answered === frame.typed && frame.shown !== frame.typed && !frame.failed);
 }
 
 describe("useAnsweredQuery", () => {
@@ -194,7 +192,7 @@ describe("useAnsweredQuery", () => {
     expect(claimsUnanswered(frames)).toEqual([]);
   });
 
-  it("keeps the last answered query for a skipped one, and moves on once a sent query is answered", async () => {
+  it("leaves a skipped query unanswered until a sent query is answered", async () => {
     const { type, respond, requests, frames, answered } = mountConsumer({ minLength: 2 });
 
     await respond("");
@@ -202,12 +200,12 @@ describe("useAnsweredQuery", () => {
     await respond("ab");
     await type("a");
 
-    expect(answered()).toBe("ab");
+    expect(answered()).toBeUndefined();
     expect(requests).toEqual([]);
 
     await type("abc");
 
-    expect(answered()).toBe("ab");
+    expect(answered()).toBeUndefined();
 
     await respond("abc");
 
@@ -279,6 +277,8 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     fetchPolicy: "network-only" | "cache-first";
     debounce?: number;
     skipShort?: boolean;
+    // Skips every shorter query, the empty one at mount included.
+    minLength?: number;
     paged?: boolean;
   };
 
@@ -289,8 +289,8 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     });
   });
 
-  function mountApolloConsumer({ fetchPolicy, debounce, skipShort, paged }: ApolloConsumerOptionsType) {
-    const requests: { keyword: string; respond: () => void }[] = [];
+  function mountApolloConsumer({ fetchPolicy, debounce, skipShort, minLength = 0, paged }: ApolloConsumerOptionsType) {
+    const requests: { keyword: string; respond: () => void; fail: () => void }[] = [];
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link: new ApolloLink(
@@ -304,17 +304,20 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
                 observer.next({ data: { search: { __typename: "SearchResult", ...SEARCH_ANSWERS[keyword] } } });
                 observer.complete();
               },
+              fail: () => observer.error(new Error(keyword)),
             });
           }),
       ),
     });
     const keyword = ref("");
-    const isEnabled = computed(() => !skipShort || keyword.value.length !== 1);
+    const isEnabled = computed(() => (!skipShort || keyword.value.length !== 1) && keyword.value.length >= minLength);
     const scope = effectScope();
+    // Each `load-more` the select emits, and whether Apollo had a query to page then.
+    const loadMores: { keyword: string; querying: boolean }[] = [];
 
     onTestFinished(() => scope.stop());
 
-    const { result, loading, answeredQuery } = scope.run(() => {
+    const { result, error, loading, query, answeredQuery } = scope.run(() => {
       const queryReturn = provideApolloClient(client)(() =>
         useQuery<{ search: (typeof ANSWERS)[string] }, { keyword: string }>(
           COUNTED_SEARCH_DOCUMENT,
@@ -330,12 +333,13 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     const wrapper = mountWithReactiveProps(
       () => ({
         ...selectAllProps,
-        ...result.value?.search,
+        // Apollo keeps the previous result on an error, so the consumer shows no items, as the docs ask.
+        ...(error.value ? { items: [] } : result.value?.search),
         hasNextPage: paged && !!result.value && result.value.search.items.length < result.value.search.total,
         answeredQuery: answeredQuery.value,
         loading: loading.value,
         onSelectAll,
-        onLoadMore: noop,
+        onLoadMore: () => loadMores.push({ keyword: keyword.value, querying: !!query.value }),
         autocomplete: true,
         serverFilter: true,
         modelValue: SELECTED,
@@ -347,11 +351,11 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
       WITH_MESSAGES,
     );
 
-    async function respond(expected: string) {
+    async function respond(expected: string, outcome: "respond" | "fail" = "respond") {
       const request = requests.shift();
 
       expect(request?.keyword).toBe(expected);
-      request?.respond();
+      request?.[outcome]();
       await vi.advanceTimersByTimeAsync(0);
     }
 
@@ -360,6 +364,7 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
       requests,
       respond,
       onSelectAll,
+      loadMores,
       answered: () => answeredQuery.value,
       shown: () => result.value?.search.items,
     };
@@ -431,7 +436,7 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     expect(state(wrapper)).toEqual({ count: "1 of 10", disabled: false });
   });
 
-  it("keeps echoing the empty query for a query it skips right after it, holding Select all and the count", async () => {
+  it("leaves a query it skips right after the empty one unanswered, holding Select all and the count", async () => {
     const { wrapper, requests, respond, answered } = mountApolloConsumer({
       fetchPolicy: "network-only",
       skipShort: true,
@@ -442,15 +447,16 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
     await typeInto(wrapper, "a");
 
     expect(requests).toEqual([]);
-    expect(answered()).toBe("");
+    expect(answered()).toBeUndefined();
     expect(state(wrapper)).toEqual({ count: "40 of 500", disabled: true });
     expect(announced(wrapper)).toBe("");
   });
 
-  it("keeps the answered query while a query it skips leaves that query's result on screen", async () => {
+  it("leaves a skipped query unanswered over the answered query's result, holding Select all and paging", async () => {
     const { wrapper, requests, respond, answered, shown } = mountApolloConsumer({
       fetchPolicy: "network-only",
       skipShort: true,
+      paged: true,
     });
 
     await respond("");
@@ -461,7 +467,131 @@ describe("useAnsweredQuery bound to a server-filter VcSelect", () => {
 
     expect(requests).toEqual([]);
     expect(shown()).toEqual(SEARCH_ANSWERS.ab.items);
+    expect(answered()).toBeUndefined();
+    expect(state(wrapper)).toEqual({ count: "0 of 12", disabled: true });
+    expect(wrapper.findComponent({ name: "VcLoadMore" }).props("hasNextPage")).toBe(false);
+    expect(wrapper.find(".vc-select__loading").exists()).toBe(false);
+  });
+
+  it("holds Select all for the empty query cleared to after a skip, until Apollo answers it", async () => {
+    const { wrapper, respond, onSelectAll, answered } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+    });
+
+    await respond("");
+    await wrapper.get("input").trigger("click");
+    await typeInto(wrapper, "ab");
+    await respond("ab");
+    await typeInto(wrapper, "a");
+    await typeInto(wrapper, "");
+
+    expect(answered()).toBeUndefined();
+    expect(isSelectAllDisabled(wrapper)).toBe(true);
+
+    wrapper.findComponent({ name: "VcSelectAll" }).vm.$emit("change");
+
+    expect(onSelectAll).not.toHaveBeenCalled();
+    expect(wrapper.findComponent({ name: "VcSelect" }).emitted("update:modelValue")).toBeUndefined();
+
+    await respond("");
+
+    expect(answered()).toBe("");
+    expect(state(wrapper)).toEqual({ count: "40 of 500", disabled: false });
+  });
+
+  it("holds Select all for a failed query typed again after a skip, until Apollo answers it", async () => {
+    // apollo-composable calls ObservableQuery methods deprecated in Apollo 3.14 on an error.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    onTestFinished(() => warn.mockRestore());
+
+    const { wrapper, respond, onSelectAll, answered, shown } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+    });
+
+    await respond("");
+    await wrapper.get("input").trigger("click");
+    await typeInto(wrapper, "ab");
+    await respond("ab", "fail");
+    await typeInto(wrapper, "a");
+    await typeInto(wrapper, "ab");
+
+    // Apollo restarts the query and shows the empty query's result again while "ab" is on its way.
+    expect(shown()).toEqual(ANSWERS[""].items);
+    expect(isSelectAllDisabled(wrapper)).toBe(true);
+    expect(announced(wrapper)).toBe("ui_kit.messages.loading_text");
+
+    wrapper.findComponent({ name: "VcSelectAll" }).vm.$emit("change");
+
+    expect(onSelectAll).not.toHaveBeenCalled();
+    expect(answered()).not.toBe("ab");
+
+    await respond("ab");
+
     expect(answered()).toBe("ab");
+    expect(state(wrapper)).toEqual({ count: "0 of 12", disabled: false });
+    expect(announced(wrapper)).toBe("12 results available");
+  });
+
+  it("asks for no page of a query typed again after a skip until Apollo answers it, then asks again", async () => {
+    const { wrapper, respond, loadMores } = mountApolloConsumer({
+      fetchPolicy: "network-only",
+      skipShort: true,
+      paged: true,
+    });
+
+    await respond("");
+    await wrapper.get("input").trigger("click");
+    // A page too short to scroll: the list rests at its end.
+    describeScrollBox(wrapper.get(".vc-scrollbar").element as HTMLElement, {
+      clientHeight: 400,
+      scrollHeight: 400,
+      scrollTop: 0,
+    });
+    await typeInto(wrapper, "ab");
+    await respond("ab");
+    await afterContentSettles();
+
+    expect(loadMores).toEqual([{ keyword: "ab", querying: true }]);
+
+    await typeInto(wrapper, "a");
+    await typeInto(wrapper, "ab");
+    await afterContentSettles();
+
+    expect(loadMores).toEqual([{ keyword: "ab", querying: true }]);
+
+    await respond("ab");
+    await afterContentSettles();
+
+    expect(loadMores).toEqual([
+      { keyword: "ab", querying: true },
+      { keyword: "ab", querying: true },
+    ]);
+  });
+
+  it("leaves a query skipped from mount unanswered, with no loading row, until a sent query is answered", async () => {
+    const { wrapper, requests, respond, answered } = mountApolloConsumer({ fetchPolicy: "network-only", minLength: 2 });
+
+    await wrapper.get("input").trigger("click");
+    await typeInto(wrapper, "a");
+
+    expect(requests).toEqual([]);
+    expect(answered()).toBeUndefined();
+    expect(isSelectAllDisabled(wrapper)).toBe(true);
+    expect(wrapper.find(".vc-select__loading").exists()).toBe(false);
+    expect(announced(wrapper)).toBe("");
+
+    await typeInto(wrapper, "abc");
+
+    expect(answered()).toBeUndefined();
+
+    await respond("abc");
+
+    expect(answered()).toBe("abc");
+    expect(state(wrapper)).toEqual({ count: "0 of 1", disabled: false });
+    expect(wrapper.find(".vc-select__loading").exists()).toBe(false);
+    expect(announced(wrapper)).toBe("1 results available");
   });
 
   it("holds Select all and paging for a skipped query, with no spinner, until a sent query is answered", async () => {

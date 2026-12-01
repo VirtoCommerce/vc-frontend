@@ -5846,13 +5846,12 @@ type ErrorNotificationsContextType = {
 };
 declare const SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: ErrorNotificationsContextType;
 
-type AnsweredQuerySourceType<TResult, TVariables extends OperationVariables> = Pick<UseQueryReturn<TResult, TVariables>, "query" | "loading" | "variables" | "options">;
+type AnsweredQuerySourceType<TResult, TVariables extends OperationVariables> = Pick<UseQueryReturn<TResult, TVariables>, "query" | "loading" | "options">;
 /**
  * The search query a `useQuery` result answers, for VcSelect's `answered-query` with `server-filter`.
- * It moves to new variables only once their result is in. While a query is skipped with
- * `enabled: false`, it stays on the last answered query, whose result Apollo leaves on screen (with
- * none answered yet, it echoes the skipped one). A failed query counts as answered, so clear the
- * items on error.
+ * It moves to new variables only once their result is in, and is `undefined` for no answer yet: before
+ * the first result, and from a query skipped with `enabled: false` until a sent query is answered. A
+ * failed query counts as answered, so clear the items on error.
  * @param queryReturn - What `useQuery` returned.
  * @param getQuery - Picks the search text out of the variables.
  */
