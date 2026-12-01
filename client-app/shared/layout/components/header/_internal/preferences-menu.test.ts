@@ -140,6 +140,15 @@ describe("PreferencesMenu: trigger", () => {
 });
 
 describe("PreferencesMenu: panel", () => {
+  it("is a dialog named by the menu title", async () => {
+    const wrapper = mountPage();
+    await open(wrapper);
+    const dialog = wrapper.get('[role="dialog"]');
+
+    expect(dialog.attributes("aria-label")).toBe("Preferences");
+    expect(dialog.find('[data-test-id="preferences-menu-panel"]').exists()).toBe(true);
+  });
+
   it.each(["CurrencyList", "LanguageList"])("closes once a choice is made in the %s", async (list) => {
     const wrapper = mountPage();
     await open(wrapper);
