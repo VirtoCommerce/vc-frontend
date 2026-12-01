@@ -72,7 +72,7 @@ interface IProps {
   externalLink?: string;
   target?: "_self" | "_blank";
   title?: string;
-  /** The current or selected item's look. A `VcMenuList` is entered at it: the tab stop while focus is outside the list, unless it is disabled or hidden. In a `role="listbox"` it is also the selection (`aria-selected`). */
+  /** The current or selected item's look. A `VcMenuList` is entered at it: the tab stop while focus is outside the list, unless it is disabled (hidden by `v-show`, it still is: hide rows with `v-if`). In a `role="listbox"` it is also the selection (`aria-selected`). */
   active?: boolean;
   disabled?: boolean;
   truncate?: boolean;

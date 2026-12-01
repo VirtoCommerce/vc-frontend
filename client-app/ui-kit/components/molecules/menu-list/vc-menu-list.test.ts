@@ -446,10 +446,38 @@ describe("VcMenuList", () => {
       expect(document.activeElement).toBe(gbp);
     });
 
-    it("does not take the tab stop when it is the active one", async () => {
+    // The tab stop is cached and visibility is not reactive, so it is left to the page: hide rows with v-if.
+    it("can still be the tab stop when it is the active one", async () => {
       const wrapper = await mountList(HIDDEN_EUR, codesSetup("EUR"));
 
-      expect(attrsOf(wrapper, "tabindex")).toEqual(["0", "-1", "-1"]);
+      expect(attrsOf(wrapper, "tabindex")).toEqual(["-1", "0", "-1"]);
+    });
+  });
+
+  describe("a list mounted hidden", () => {
+    let isVisible = false;
+
+    beforeEach(() => {
+      isVisible = false;
+      HTMLElement.prototype.checkVisibility = () => isVisible;
+    });
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility;
+    });
+
+    // As in a VcPopover, which mounts its content at display: none until it opens.
+    it("has one tab stop once it is shown", async () => {
+      const wrapper = await mountList(`<div v-show="open">${codesList()}</div>`, () => ({
+        ...codesSetup("EUR")(),
+        open: ref(false),
+      }));
+
+      isVisible = true;
+      (wrapper.vm as unknown as { open: boolean }).open = true;
+      await nextTick();
+
+      expect(attrsOf(wrapper, "tabindex")).toEqual(["-1", "0", "-1"]);
     });
   });
 
