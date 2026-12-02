@@ -70,7 +70,7 @@ describe("CurrencyList", () => {
     expect(["USD", "EUR"].map((code) => option(wrapper, code).attributes("aria-selected"))).toEqual(["true", "false"]);
   });
 
-  it("gives only the current currency's row the state class a design styles", async () => {
+  it("marks only the current currency's row with the state class the list styles", async () => {
     const wrapper = await mountList();
     const isCurrent = (code: string) =>
       wrapper.get(`[data-currency-code="${code}"]`).classes("currency-list__item--current");

@@ -69,11 +69,22 @@ function select(code: string): void {
 
 <style lang="scss">
 .currency-list {
+  $item: "";
+  $current: "";
+
   // The rows scroll within whatever height the list is given.
   @apply flex flex-col;
 
+  &__item {
+    $item: &;
+
+    &--current {
+      $current: &;
+    }
+  }
+
   &__symbol {
-    @apply w-8 flex-none text-center text-neutral-600;
+    @apply w-8 flex-none text-center;
   }
 
   &__code {
@@ -81,7 +92,20 @@ function select(code: string): void {
   }
 
   &__name {
-    @apply ms-auto ps-6 text-neutral-600;
+    @apply ms-auto ps-6;
+  }
+
+  &__symbol,
+  &__name {
+    --text-color: var(--color-neutral-600);
+
+    @apply text-[--text-color];
+
+    // On the hover and selected fills the grey falls under 4.5:1 in some presets; the row's own text colour holds.
+    #{$current} &,
+    #{$item}:hover & {
+      --text-color: currentColor;
+    }
   }
 }
 </style>
