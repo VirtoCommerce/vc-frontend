@@ -24,13 +24,14 @@
       size="xs"
       truncate
       icon-size="1.25rem"
-      prepend-icon="bookmark-solid"
-      :variant="selected ? 'no-border' : 'solid-light'"
+      :icon="icons ? 'bookmark-solid' : null"
+      :prepend-icon="!icons ? 'bookmark-solid' : null"
+      variant="soft"
       :disabled="disabled"
       data-test-id="save-for-later-button"
       @click="$emit('saveForLater')"
     >
-      <span>{{ $t("pages.cart.save_for_later") }}</span>
+      <span v-if="!icons">{{ $t("pages.cart.save_for_later") }}</span>
     </VcButton>
   </div>
 </template>
@@ -44,9 +45,9 @@ interface IEmits {
 }
 
 interface IProps {
-  selected?: boolean;
   saveableForLater?: boolean;
   disabled?: boolean;
+  icons?: boolean;
   /** Renders the action as a `VcMenuItem` for a ⋮ menu. */
   menuItem?: boolean;
 }

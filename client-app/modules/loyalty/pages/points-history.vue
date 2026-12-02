@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <div class="flex items-center justify-between gap-2">
+  <div class="points-history">
+    <div class="points-history__header">
       <VcTypography tag="h1">
         {{ $t("loyalty.points-history.meta.title") }}
       </VcTypography>
@@ -42,20 +42,20 @@
           </template>
 
           <template #desktop-body>
-            <tr v-for="log in historyLogs" :key="log.id" class="cursor-default even:bg-neutral-50 hover:bg-neutral-200">
-              <td class="overflow-hidden text-ellipsis p-5">
+            <tr v-for="log in historyLogs" :key="log.id" class="points-history__row">
+              <td class="points-history__cell">
                 {{ getOperation(log) }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5">
+              <td class="points-history__cell">
                 {{ getOperationType(log) }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5">
+              <td class="points-history__cell">
                 {{ $d(log?.createdDate) }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5 text-right">
+              <td class="points-history__cell points-history__cell--amount">
                 {{ log.amount }}
               </td>
             </tr>
@@ -89,7 +89,7 @@ const { t } = useI18n();
 const columns = computed<VcTableColumnType[]>(() => [
   { id: "operation", title: t("loyalty.points-history.operation"), sortable: false },
   { id: "operationType", title: t("loyalty.points-history.operation-type"), sortable: false },
-  { id: "createdDate", title: t("loyalty.points-history.date"), sortable: false, classes: "!px-3" },
+  { id: "createdDate", title: t("loyalty.points-history.date"), sortable: false, classes: "px-3" },
   { id: "amount", title: t("loyalty.points-history.amount"), sortable: false, align: "right" },
 ]);
 
@@ -139,3 +139,60 @@ onMounted(async () => {
   await Promise.all([fetchHistory(), fetchLoyaltyBalance()]);
 });
 </script>
+
+<style lang="scss">
+.points-history {
+  &__header {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  &__card {
+    @apply grid w-full cursor-pointer appearance-none grid-cols-2 items-center gap-y-4 border-b border-neutral-200 p-6 text-left;
+  }
+
+  &__field {
+    @apply flex flex-col;
+
+    &--type {
+      @apply items-end justify-center;
+    }
+  }
+
+  &__label {
+    @apply text-sm text-neutral-400;
+  }
+
+  &__operation {
+    @apply overflow-hidden text-ellipsis pr-4 font-black;
+  }
+
+  &__value {
+    @apply overflow-hidden text-ellipsis;
+
+    &--strong {
+      @apply font-black;
+    }
+  }
+
+  &__row {
+    @apply cursor-default;
+
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+
+    // After the zebra: a hovered even row takes the hover colour.
+    &:hover {
+      @apply bg-[var(--vc-table-row-hover-bg-color,var(--color-neutral-200))];
+    }
+  }
+
+  &__cell {
+    @apply overflow-hidden text-ellipsis p-5;
+
+    &--amount {
+      @apply text-right;
+    }
+  }
+}
+</style>

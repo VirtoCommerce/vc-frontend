@@ -18,7 +18,8 @@
       "see_less": "Vedi meno",
       "show_hide_password": "Mostra/nascondi password",
       "toggle_dropdown": "Attiva/disattiva menu a tendina",
-      "update_cart": "Aggiorna carrello"
+      "update_cart": "Aggiorna carrello",
+      "scroll_to_top": "Torna su"
     },
     "accessibility": {
       "close_alert": "Chiudi avviso",
@@ -37,7 +38,9 @@
       "nav_previous": "Precedente",
       "nav_next": "Successivo",
       "nav_up": "Su",
-      "nav_down": "Giù"
+      "nav_down": "Giù",
+      "select_item": "Seleziona {name}",
+      "select_all_items": "Seleziona tutti gli articoli"
     },
     "calendar": {
       "aria_label": "Calendario",
@@ -169,6 +172,17 @@
       "rating_label": "Valutazione {value} su {maxValue}",
       "read_only_button_aria_label": "Valutazione {value} su {maxValue}, non disponibile per la selezione",
       "set_rating_aria_label": "Imposta valutazione a {value} su {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Afferrato, posizione {position} di {total}. Le frecce lo spostano, Spazio lo rilascia, Esc annulla.",
+      "grabbed_lists": "Afferrato, posizione {position} di {total}. Le frecce lo spostano, anche in un altro elenco; Spazio lo rilascia, Esc annulla.",
+      "moved": "Posizione {position} di {total}",
+      "dropped": "Rilasciato in posizione {position} di {total}",
+      "edge": "Impossibile andare oltre",
+      "cancelled": "Annullato, tornato al suo posto",
+      "moved_list": "Spostato nell'elenco {position} di {total}",
+      "moved_list_dropped": "Spostato nell'elenco {position} di {total} e rilasciato",
+      "no_target": "Nessun elenco in quella direzione lo accetta"
     },
     "stat_widget": {
       "loading": "{label}: caricamento",

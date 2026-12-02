@@ -31,7 +31,7 @@
       >
         <AddToList :product="product" />
 
-        <AddToCompareCatalog v-if="$cfg.product_compare_enabled" :product="product" />
+        <ExtensionPointList category="productActions" :product="product" :condition-params="product" />
       </VcProductActions>
     </template>
 
@@ -126,8 +126,6 @@
 
     <template v-if="viewMode === 'list'" #menu="{ close }">
       <AddToList :product="product" menu-item @click="close" />
-
-      <AddToCompareCatalog v-if="$cfg.product_compare_enabled" :product="product" menu-item @click="close" />
     </template>
 
     <template v-if="viewMode === 'list'" #expanded-content>
@@ -173,7 +171,6 @@ import { useProducts } from "@/shared/catalog/composables/useProducts";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/catalog/utilities/variations";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
-import { AddToCompareCatalog } from "@/shared/compare/components";
 import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
 import CountInCart from "./count-in-cart.vue";

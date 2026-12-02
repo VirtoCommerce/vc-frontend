@@ -1,2 +1,6 @@
-@use "vendors/swiper";
-@use "vendors/builder-io";
+@use "layers";
+@use "sass:meta";
+
+@layer vc.app {
+  @include meta.load-css("vendors/builder-io");
+}

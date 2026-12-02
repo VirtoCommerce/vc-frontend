@@ -5,6 +5,7 @@
       `vc-input--size--${size}`,
       {
         'vc-input--readonly': readonly,
+        'vc-input--pointer-modality': readonly && isPointerFocus,
         'vc-input--disabled': disabled,
         'vc-input--error': error,
         'vc-input--no-border': noBorder,
@@ -44,6 +45,7 @@
         :aria-label="ariaLabel ?? label"
         :aria-describedby="describedById"
         :aria-invalid="invalid"
+        :aria-required="ariaRequired"
         :title="browserTooltip === 'enabled' ? message : ''"
         class="vc-input__input"
         :tabindex="tabindex"
@@ -105,7 +107,7 @@
 <script setup lang="ts" generic="T extends string | number | null">
 import { vMaska } from "maska/vue";
 import { provide, computed, ref, useTemplateRef } from "vue";
-import { useAttrsOnly, useComponentId, useListeners } from "@/ui-kit/composables";
+import { useAttrsOnly, useComponentId, useFocusModality, useListeners } from "@/ui-kit/composables";
 import { getInputClearIconSize } from "@/ui-kit/utilities";
 import type { MaskOptions } from "maska";
 import type { AriaAttributes } from "vue";
@@ -115,6 +117,7 @@ export interface IProps {
   autocomplete?: string;
   readonly?: boolean;
   disabled?: boolean;
+  /** Draws the label's asterisk and exposes `aria-required`, unless `aria["aria-required"]` is "true" or "false" (any case). No native validation. */
   required?: boolean;
   name?: string;
   ariaLabel?: string;
@@ -152,6 +155,7 @@ export interface IProps {
   browserTooltip?: "enabled" | "disabled";
   selectOnClick?: boolean;
   testIdInput?: string;
+  /** Attributes for the native input. A focused input with `aria-expanded: "true"` (a popup the field controls is open) draws the focus ring, even after a mouse click; never when `seamless`. */
   aria?: Record<string, string | number | null>;
   disableAutocomplete?: boolean;
   tabindex?: string | number;
@@ -186,6 +190,7 @@ const LIMITED_TYPES: IProps["type"][] = ["number", "date"];
 
 const componentId = useComponentId("input");
 const detailsId = componentId + "-details";
+const { isPointerFocus } = useFocusModality();
 const listeners = useListeners();
 const attrs = useAttrsOnly();
 
@@ -207,6 +212,18 @@ const invalid = computed<AriaAttributes["aria-invalid"]>(() => {
   }
 
   return override === "false" || override === "grammar" || override === "spelling" ? override : "true";
+});
+
+// Not native `required`: forms validate through their schema, and the browser's own bubbles must not appear.
+const ariaRequired = computed<AriaAttributes["aria-required"]>(() => {
+  const override = String(props.aria?.["aria-required"]).toLowerCase();
+
+  // aria-required takes only true/false; any other value is ignored, so `required` decides.
+  if (override === "true" || override === "false") {
+    return override;
+  }
+
+  return props.required ? "true" : undefined;
 });
 
 const computedAutocomplete = computed(() => {
@@ -288,6 +305,7 @@ provide<VcInputContextType>("inputContext", {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/field-size" as *;
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-input {
@@ -296,6 +314,7 @@ provide<VcInputContextType>("inputContext", {
   $sizeMd: "";
 
   $readonly: "";
+  $pointerModality: "";
   $disabled: "";
   $error: "";
   $noBorder: "";
@@ -311,6 +330,8 @@ provide<VcInputContextType>("inputContext", {
   @apply flex flex-col;
 
   &--size {
+    @include field-size-properties;
+
     &--xs {
       $sizeXs: &;
     }
@@ -326,6 +347,10 @@ provide<VcInputContextType>("inputContext", {
 
   &--readonly {
     $readonly: &;
+  }
+
+  &--pointer-modality {
+    $pointerModality: &;
   }
 
   &--disabled {
@@ -357,20 +382,22 @@ provide<VcInputContextType>("inputContext", {
   &__container {
     @apply flex items-stretch p-0.5 border border-neutral-400 rounded-[--radius] bg-additional-50 select-none;
 
-    #{$sizeXs} & {
-      @apply h-8 text-sm;
-    }
+    // Unset without the knob, so the container keeps inheriting its cursor.
+    cursor: var(--vc-input-cursor);
 
-    #{$sizeSm} & {
-      @apply h-[2.375rem] text-base;
-    }
+    height: var(--height);
+    font-size: var(--text-size);
+    line-height: var(--line-height);
 
-    #{$sizeMd} & {
-      @apply h-11 text-base;
-    }
-
-    &:has(input:focus-visible) {
+    // Expanded rings only with focus, so an always-open inline list does not; `:where` keeps the focus-visible weight.
+    &:has(input:focus-visible),
+    &:has(input:where([aria-expanded="true"]):focus) {
       @include focus-ring;
+    }
+
+    // A read-only field takes no typing, so a mouse click on it is not a reason to ring; an open popup still is.
+    #{$pointerModality} &:not(:has(input[aria-expanded="true"])) {
+      @apply outline-none;
     }
 
     #{$error} & {
@@ -390,7 +417,8 @@ provide<VcInputContextType>("inputContext", {
       @apply border-0 bg-transparent p-0;
 
       // Mirrors the container's own focus rule: #2468 made it an outline, and ring-0 cancels box-shadow.
-      &:has(input:focus-visible) {
+      &:has(input:focus-visible),
+      &:has(input[aria-expanded="true"]) {
         @apply outline-none;
       }
 
@@ -420,6 +448,7 @@ provide<VcInputContextType>("inputContext", {
     @apply relative m-px bg-transparent rounded-[3px] leading-none w-full min-w-0 appearance-none font-normal;
 
     padding-inline: var(--vc-input-padding-x, theme("padding.2"));
+    cursor: var(--vc-input-cursor, auto);
 
     &::-webkit-search-cancel-button {
       @apply appearance-none;
@@ -437,6 +466,11 @@ provide<VcInputContextType>("inputContext", {
       @apply -me-8;
 
       clip-path: inset(0 2rem 0 0);
+    }
+
+    // Restates preflight's Firefox number reset, which `appearance-none` above outranks.
+    &[type="number"] {
+      -moz-appearance: textfield;
     }
 
     &:focus {

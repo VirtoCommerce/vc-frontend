@@ -18,7 +18,8 @@
       "see_less": "少なく見る",
       "show_hide_password": "パスワードを表示/非表示",
       "toggle_dropdown": "ドロップダウンを切り替え",
-      "update_cart": "カートを更新"
+      "update_cart": "カートを更新",
+      "scroll_to_top": "トップへスクロール"
     },
     "accessibility": {
       "close_alert": "アラートを閉じる",
@@ -37,7 +38,9 @@
       "nav_previous": "前へ",
       "nav_next": "次へ",
       "nav_up": "上へ",
-      "nav_down": "下へ"
+      "nav_down": "下へ",
+      "select_item": "{name}を選択",
+      "select_all_items": "すべての商品を選択"
     },
     "calendar": {
       "aria_label": "カレンダー",
@@ -169,6 +172,17 @@
       "rating_label": "評価：{value}/{maxValue}",
       "read_only_button_aria_label": "評価：{value}/{maxValue}、選択はできません",
       "set_rating_aria_label": "評価を{value}/{maxValue}に設定"
+    },
+    "sortable": {
+      "grabbed": "つかみました。{total} 件中 {position} 番目。矢印キーで移動、Space で配置、Escape で取り消し。",
+      "grabbed_lists": "つかみました。{total} 件中 {position} 番目。矢印キーで移動（別のリストへも可）、Space で配置、Escape で取り消し。",
+      "moved": "{total} 件中 {position} 番目",
+      "dropped": "{total} 件中 {position} 番目に配置しました",
+      "edge": "これ以上移動できません",
+      "cancelled": "取り消しました。元の位置に戻りました",
+      "moved_list": "{total} 個中 {position} 番目のリストに移動しました",
+      "moved_list_dropped": "{total} 個中 {position} 番目のリストに移動して配置しました",
+      "no_target": "その方向に受け入れるリストはありません"
     },
     "stat_widget": {
       "loading": "{label}：読み込み中",
