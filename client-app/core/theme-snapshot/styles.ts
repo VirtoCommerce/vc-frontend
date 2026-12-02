@@ -79,7 +79,7 @@ function getShadowVariables(shadow: IThemeStyles["shadow"]): [name: string, valu
 function getVariables({ tokens, shadow }: IThemeStyles, fonts: ThemeFontType[]): [name: string, value: string][] {
   const families = new Set(fonts.map(({ family }) => family));
   const variables = Object.entries(tokens ?? {}).flatMap(([token, value]): [string, string][] => {
-    const type = Object.hasOwn(STYLE_TOKENS, token) ? STYLE_TOKENS[token] : undefined;
+    const type = Object.hasOwn(STYLE_TOKENS, token) ? STYLE_TOKENS[token].type : undefined;
 
     if (!type || (type === "font" && !families.has(value))) {
       return [];

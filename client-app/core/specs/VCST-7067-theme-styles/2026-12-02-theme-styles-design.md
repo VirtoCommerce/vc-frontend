@@ -44,26 +44,36 @@ The theme stores a family name and weights, never a stylesheet address: the stor
 }
 ```
 
-| Token | Type |
+The tokens are in `client-app/core/theme-snapshot/style-tokens.ts`; a test checks each against the token table of `client-app/assets/styles/README.md`. Each has a type and a level.
+
+| Level | Tokens |
 |---|---|
-| `vc_base_font_family`, `vc_heading_font_family` | `font`: a family of `fonts` |
-| `vc_heading_font_weight` | `weight`: 100 to 900, by 100 |
-| `vc_heading_text_transform` | `text-transform`: none, uppercase, lowercase, capitalize |
-| `vc_heading_letter_spacing` | `letter-spacing`: -0.2em to 0.2em |
-| `vc_radius`, and the radius of the button, input, product card, product image, image gallery, widget, chip, select, dropdown menu and tooltip | `length`: 0 to 64px, or 0 to 4rem |
-| `vc_button_text_transform` | `text-transform` |
-| `vc_frame_max_width` | `width`: 640px to 2560px, or 40rem to 160rem |
-| `vc_frame_padding_x`, `vc_frame_gap`, `vc_frame_header_offset_x`, `vc_frame_footer_offset_x` | `length` |
+| `basic`: what a person would set by hand | text and heading font, heading weight and letter case, the radius of controls, button, input and product card, button letter case, content width, side space and gap |
+| `advanced`: mostly for agents | the radius of every other component, the radius scale, heading style and letter spacing, `VcTypography`, widget title and tab tokens, header and footer offsets, the scales of font size, line height, weight and letter spacing |
+
+| Type | Value |
+|---|---|
+| `font` | a family of `fonts` |
+| `weight` | 100 to 900, by 100 |
+| `font-style` | normal, italic |
+| `text-transform` | none, uppercase, lowercase, capitalize |
+| `letter-spacing` | 0, or -0.2em to 0.2em |
+| `length` | 0 to 64px, or 0 to 4rem |
+| `size` | 8px to 160px, or 0.5rem to 10rem |
+| `width` | 640px to 2560px, or 40rem to 160rem |
+
+Left out: tokens the storefront's components set themselves (product price, title and property font sizes, the page's minimum height), the raw shadow tokens (`shadow` covers them) and `--vc-frame-bg-color`.
 
 `shadow` is `none` or `strong`; without it the storefront's own shadows show.
 
 ## Behaviour
 
-- The storefront announces `styleTokens` (token to type) in its schema catalog, as it does `paletteTokens`. Without it, the tool refuses an edit and says the storefront does not support styles.
+- The storefront announces `styleTokens` (token to type and level) in its schema catalog, as it does `paletteTokens`. Without it, the tool refuses an edit and says the storefront does not support styles.
 - A publication of a styles draft refuses a token the catalog lacks (only the shape is checked when the catalog has no `styleTokens`), a value of the wrong type, a font token whose family is not in `fonts`, and a file address outside the asset library (`CustomSectionUrlPolicy.IsAssetUrl`).
 - The storefront writes the tokens with `setProperty` to its own unlayered `<style>`, as the palette. A design's tokens are in `@layer theme`, so the theme's value of a token wins over a design's. A component radius that a design such as `soft` sets itself stays; `shadow` also covers the design's own widget shadow. White-labeling does not touch them.
 - `edit_theme_draft` gets the part `styles`: draft, dry run, version token and publication with a second person's approval, as the palette.
-- The designer has no new fields. It loads the draft of `styles.json` into the preview, so an approver sees it.
+- Reading the part (`dryRun` and nothing else) returns `style_tokens`: every token with its type and level.
+- The designer has no new fields: a form for the basic tokens is a separate decision, as AC 12 says nothing changes there. It loads the draft of `styles.json` into the preview, so an approver sees it.
 
 ## Limits
 
