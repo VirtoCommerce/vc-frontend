@@ -540,8 +540,7 @@ const LOCALE_FILES = import.meta.glob<{ default: Record<string, unknown> }>("./l
 
 /** A culture with its own file ("pt-BR") loads it; any other culture loads its language's file ("pt-PT" → "pt"). */
 async function loadFile(culture: string): Promise<Record<string, unknown>> {
-  const load =
-    LOCALE_FILES[\`./locales/\${culture}.json\`] ?? LOCALE_FILES[\`./locales/\${culture.split("-")[0]}.json\`];
+  const load = LOCALE_FILES[\`./locales/\${culture}.json\`] ?? LOCALE_FILES[\`./locales/\${culture.split("-")[0]}.json\`];
   return load ? (await load()).default : {};
 }
 
