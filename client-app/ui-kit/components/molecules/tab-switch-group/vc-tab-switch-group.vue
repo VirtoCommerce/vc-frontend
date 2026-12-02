@@ -1,7 +1,8 @@
 <template>
   <div
     ref="root"
-    :class="['vc-tab-switch-group', `vc-tab-switch-group--direction--${isVertical ? 'vertical' : 'horizontal'}`]"
+    class="vc-tab-switch-group"
+    :class="`vc-tab-switch-group--direction--${orientation}`"
     role="radiogroup"
     :aria-orientation="isVertical ? 'vertical' : undefined"
     tabindex="-1"
@@ -33,8 +34,9 @@ interface IEmits {
 
 interface IProps {
   /**
-   * `vertical` stacks the items, for a group that does not fit in one row. A vertical group fills the width of its
-   * container and each item fills the group; give the group `w-fit` to keep it as wide as its widest item.
+   * `vertical` stacks the items, for a group that does not fit in one row. A vertical group is block-level, with each
+   * item as wide as the group: it fills its container in normal flow, a flex-row parent keeps it as
+   * wide as its widest item, and `width: fit-content` (`@apply w-fit`) in your own element class keeps it so anywhere.
    */
   direction?: VcTabSwitchGroupDirectionType;
 }
@@ -72,6 +74,7 @@ const name = useComponentId("tab-switch-group");
 const registeredItems = shallowReactive(new Set<VcTabSwitchGroupItemType>());
 
 const isVertical = computed(() => props.direction === "vertical");
+const orientation = computed<VcTabSwitchGroupDirectionType>(() => (isVertical.value ? "vertical" : "horizontal"));
 
 function select(value: VcTabSwitchGroupValueType): void {
   model.value = value;
@@ -102,7 +105,7 @@ function placePill(animate: boolean): void {
   const checkedEl = root.value?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
   // A move during a running slide starts where the pill is drawn, not at the previous target.
   const drawnPill = pillAnimation?.playState === "running" ? pill.value : null;
-  const { start, size, offsetStart, offsetSize } = isVertical.value ? PILL_AXES.vertical : PILL_AXES.horizontal;
+  const { start, size, offsetStart, offsetSize } = PILL_AXES[orientation.value];
   const from =
     drawnPill && pillRect.value
       ? { ...pillRect.value, [start]: drawnPill[offsetStart], [size]: drawnPill[offsetSize] }
@@ -183,11 +186,18 @@ provide(vcTabSwitchGroupKey, {
   --bg-color: var(--vc-tab-switch-group-bg-color, transparent);
 
   // isolate: the pill sits under the items but above the track.
-  @apply relative isolate inline-flex max-w-full gap-[--gap] p-[--padding] rounded-[--radius] bg-[--bg-color];
+  @apply relative isolate [display:var(--display)] max-w-full gap-[--gap] p-[--padding] rounded-[--radius] bg-[--bg-color];
 
   &--direction {
+    &--horizontal {
+      --display: inline-flex;
+    }
+
+    // Block-level: the stack fills its container in normal flow.
     &--vertical {
-      @apply flex flex-col;
+      --display: flex;
+
+      @apply flex-col;
     }
   }
 

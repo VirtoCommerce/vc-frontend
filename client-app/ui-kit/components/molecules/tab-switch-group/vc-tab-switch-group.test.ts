@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
 import { VcTabSwitch, VcTabSwitchGroup } from "@/ui-kit/components/molecules";
 
-function createWrapper(initial?: string, disabled: string[] = [], direction?: VcTabSwitchGroupDirectionType) {
+function createWrapper(
+  initial?: string,
+  { disabled = [], direction }: { disabled?: string[]; direction?: VcTabSwitchGroupDirectionType } = {},
+) {
   return mount(
     defineComponent({
       components: { VcTabSwitch, VcTabSwitchGroup },
@@ -78,13 +81,13 @@ describe("VcTabSwitchGroup", () => {
   });
 
   it("keeps the enabled items reachable while the checked item is disabled", () => {
-    const wrapper = createWrapper("dark", ["dark"]);
+    const wrapper = createWrapper("dark", { disabled: ["dark"] });
 
     expect(radios(wrapper).map((radio) => radio.attributes("tabindex"))).toEqual(["0", "-1", "0"]);
   });
 
   it("takes a disabled item out of the tab order and does not select it", async () => {
-    const wrapper = createWrapper(undefined, ["dark"]);
+    const wrapper = createWrapper(undefined, { disabled: ["dark"] });
 
     expect(radios(wrapper)[1].attributes("tabindex")).toBe("-1");
 
@@ -120,7 +123,7 @@ describe("VcTabSwitchGroup", () => {
     ["vertical", "vertical", "horizontal"],
     ["diagonal", "horizontal", "vertical"],
   ])("classes a group with direction %s as %s", (direction, expected, other) => {
-    const wrapper = createWrapper("light", [], direction as VcTabSwitchGroupDirectionType | undefined);
+    const wrapper = createWrapper("light", { direction: direction as VcTabSwitchGroupDirectionType | undefined });
     const classes = wrapper.findComponent(VcTabSwitchGroup).classes();
 
     expect(classes).toContain(`vc-tab-switch-group--direction--${expected}`);
@@ -216,7 +219,7 @@ describe("VcTabSwitchGroup", () => {
 
     it("slides along the stack in a vertical group", async () => {
       const animate = stubLayout();
-      const wrapper = createWrapper("light", [], "vertical");
+      const wrapper = createWrapper("light", { direction: "vertical" });
       await nextTick();
 
       await radios(wrapper)[2].trigger("click");
@@ -234,7 +237,7 @@ describe("VcTabSwitchGroup", () => {
     it("starts a vertical move during a running slide from where the pill is drawn", async () => {
       const animate = stubLayout();
       animate.mockReturnValue({ playState: "running", cancel: vi.fn() });
-      const wrapper = createWrapper("light", [], "vertical");
+      const wrapper = createWrapper("light", { direction: "vertical" });
       await nextTick();
 
       await radios(wrapper)[2].trigger("click");
@@ -245,18 +248,26 @@ describe("VcTabSwitchGroup", () => {
       expect(keyframes[0]).toEqual({ top: "10px", height: "50px" });
     });
 
-    it("moves the pill without animation when the direction changes", async () => {
+    it.each([
+      ["horizontal", "vertical", "top: 30px"],
+      ["vertical", "horizontal", "top: 0px"],
+    ] as const)("moves the pill without animation when the direction changes from %s to %s", async (from, to, top) => {
       const animate = stubLayout();
       vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
         return this.closest('[aria-orientation="vertical"]') ? 30 : 0;
       });
-      const wrapper = createWrapper("dark");
+      const leftSpy = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get");
+      const stubbedLeft = leftSpy.getMockImplementation()!;
+      leftSpy.mockImplementation(function (this: HTMLElement) {
+        return this.closest('[aria-orientation="vertical"]') ? 0 : stubbedLeft.call(this);
+      });
+      const wrapper = createWrapper("dark", { direction: from });
       await nextTick();
 
-      await wrapper.setProps({ direction: "vertical" });
+      await wrapper.setProps({ direction: to });
 
       expect(animate).not.toHaveBeenCalled();
-      expect(pill(wrapper).attributes("style")).toContain("top: 30px");
+      expect(pill(wrapper).attributes("style")).toContain(top);
     });
 
     it("jumps without animation when the user prefers reduced motion", async () => {
@@ -337,7 +348,7 @@ describe("VcTabSwitchGroup", () => {
     });
 
     it("skips a disabled item", async () => {
-      const wrapper = createWrapper("light", ["dark"]);
+      const wrapper = createWrapper("light", { disabled: ["dark"] });
 
       await radios(wrapper)[0].trigger("keydown", { key: "ArrowRight" });
 

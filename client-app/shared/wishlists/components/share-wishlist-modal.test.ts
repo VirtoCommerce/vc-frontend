@@ -398,15 +398,14 @@ describe("ShareWishlistModal", () => {
     it("orders the tabs as the scopes declare, with unordered contributions last", () => {
       renderModal(privateList());
 
-      const order = component.getAllByTestId(/^wishlist-sharing-scope-/).map((tab) => tab.dataset.testId);
-      expect(order).toEqual(
+      expect(component.getAllByTestId(/^wishlist-sharing-scope-/)).toEqual(
         [
           WishlistScopeType.Private,
           WishlistScopeType.Organization,
           WishlistScopeType.AnyoneAnonymous,
           TARGETED_SCOPE,
           ASYNC_SCOPE,
-        ].map((scope) => `wishlist-sharing-scope-${scope}`),
+        ].map(scopeTab),
       );
     });
 

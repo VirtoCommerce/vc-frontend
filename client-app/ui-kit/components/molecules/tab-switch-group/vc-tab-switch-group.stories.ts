@@ -37,7 +37,7 @@ export default meta;
 type StoryType = StoryObj<typeof meta>;
 
 // The group around one VcTabSwitch per colour mode; `itemAttrs` are that switch's extra attributes.
-// "Show code" gets the same markup with the items written out.
+// "Show code" shows the story's own markup with the items written out; the direction control does not change it.
 function groupStory(itemAttrs: ItemAttrsType, direction?: VcTabSwitchGroupDirectionType): StoryType {
   const directionAttr = direction ? ` direction="${direction}"` : "";
 

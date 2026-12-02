@@ -17,7 +17,7 @@
 
         <VcTabSwitchGroup
           v-model="sharingScope"
-          :direction="areScopesStacked ? 'vertical' : 'horizontal'"
+          :direction="isScopeListStacked ? 'vertical' : 'horizontal'"
           :aria-labelledby="scopeLabelId"
           class="share-wishlist-modal__scopes"
         >
@@ -175,7 +175,7 @@ const listSharingScopes = computed(() => {
     icon: scope.icon,
   }));
 });
-const areScopesStacked = computed(() => isMobile.value || listSharingScopes.value.length > MAX_SCOPES_IN_ROW);
+const isScopeListStacked = computed(() => isMobile.value || listSharingScopes.value.length > MAX_SCOPES_IN_ROW);
 
 const activeScope = computed(() => getSharingScope(sharingScope.value));
 // Such a scope stays listed but must not offer its controls.
@@ -332,8 +332,13 @@ async function copySharingLink() {
     @apply space-y-4;
   }
 
+  // The group alone owns the gap: the label's margin collapses into it only when the group is block-level.
+  &__scope-label {
+    @apply mb-0;
+  }
+
   &__scopes {
-    @apply mt-2;
+    @apply mt-2.5;
   }
 
   &__scope {
