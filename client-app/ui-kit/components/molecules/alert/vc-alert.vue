@@ -245,7 +245,7 @@ const iconName = computed<string>(() => {
   }
 
   &__actions {
-    @apply flex shrink-0 gap-2;
+    @apply flex shrink-0 items-center gap-2;
 
     &--bottom {
       @apply flex-wrap mt-2;
