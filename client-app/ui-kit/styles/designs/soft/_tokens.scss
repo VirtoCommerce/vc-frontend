@@ -3,6 +3,17 @@ html[data-design="soft"] {
   --vc-base-font-family: Inter, sans-serif;
   --vc-heading-font-family: Geologica, sans-serif;
 
+  // Corners: buttons, tab switches, badges, chips and VcInput are pills, and so is everything that renders a VcInput,
+  // a VcSelect without a #selected or #placeholder slot included, and VcDateRangeInput, which renders none but reads
+  // --vc-input-radius itself. --vc-radius stays on a VcSelect with one of those slots, on every select's dropdown
+  // panel, on VcTextarea and on the product page gallery, through --vc-image-gallery-radius. VcProductImage takes 10px.
+  --vc-button-radius: 9999px;
+  --vc-input-radius: 9999px;
+  --vc-tab-switch-radius: 9999px;
+  --vc-badge-radius: 9999px;
+  --vc-chip-radius: 9999px;
+  --vc-product-image-radius: 0.625rem;
+
   // VcPagination
   --vc-pagination-pages-gap: 0.125rem;
   --vc-pagination-page-radius: 9999px;
