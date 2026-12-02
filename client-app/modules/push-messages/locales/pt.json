@@ -2,13 +2,13 @@
   "push_messages": {
     "title": "Notificações",
     "menu_item_name": "Notificações",
-    "empty_list": "Você não tem novas notificações no momento",
+    "empty_list": "Não tem notificações novas de momento",
     "options": {
       "make_all_as_read": "Marcar tudo como lido",
       "make_all_as_unread": "Marcar tudo como não lido"
     },
     "empty": {
-      "title": "Sem novas notificações no momento.",
+      "title": "Sem notificações novas de momento.",
       "description": "Fique atento a atualizações e mensagens importantes."
     },
     "clear_all": "Limpar tudo",

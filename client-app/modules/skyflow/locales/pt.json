@@ -1,11 +1,11 @@
 {
   "skyflow": {
     "saved_credit_cards": {
-      "menu_title": "Cartões de Crédito Salvos",
-      "no_cards": "Você ainda não salvou nenhum cartão de crédito",
+      "menu_title": "Cartões de crédito guardados",
+      "no_cards": "Ainda não guardou nenhum cartão de crédito",
       "delete_credit_card_modal": {
-        "title": "Confirmar Exclusão",
-        "message": "Tem certeza de que deseja remover o cartão de crédito?"
+        "title": "Confirmar eliminação",
+        "message": "Tem a certeza de que pretende remover o cartão de crédito?"
       }
     }
   }
