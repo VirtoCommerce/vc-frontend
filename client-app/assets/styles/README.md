@@ -581,6 +581,12 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-image-gallery-radius` | Product image gallery: the corners of the images and thumbnails (`shared/catalog/components/image-gallery.vue`) | `var(--vc-radius)` |
 | `--badges-wrapper-radius` | Product badges: the bottom-right corner of their wrapper (`shared/catalog/components/badges-wrapper.vue`) | `calc(var(--vc-radius) + 2px)` |
 
+A size outside the table: `--vc-scrollbar-size` (`0.375rem`, on `:root` in `ui-kit/styles/_ui-kit-tokens.scss`) is the
+thickness of VcScrollbar's bars where the browser draws `::-webkit-scrollbar` (Chromium, desktop Safari). Firefox keeps
+its thin bar, and iOS/iPadOS Safari draws overlay bars although it passes `@supports selector(::-webkit-scrollbar)`.
+Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads it to centre its bar in the card's
+end padding.
+
 ### Where a design's value goes
 
 - **Token values:** in the design's `_tokens.scss` (soft's: `client-app/ui-kit/styles/designs/soft/`, and `client-app/designs/soft/` for a value taken from an app colour; a fork's own design's: `client-app/designs/<name>/`), on

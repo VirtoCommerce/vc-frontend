@@ -397,7 +397,7 @@ const _thumbColor = computed(() => getColorValue(props.thumbColor));
     }
 
     &::-webkit-scrollbar {
-      @apply size-1.5;
+      @apply size-[--vc-scrollbar-size];
     }
 
     &::-webkit-scrollbar-track {
