@@ -61,6 +61,16 @@ type VcNotificationsType = {
 interface IUiKitOptions {
     image?: {
         thumbnails?: MaybeRefOrGetter<VcImageThumbnailsType>;
+        /**
+         * The image `VcImage` shows when `src` is empty or fails to load, site-wide: a URL, or a file name in the
+         * app's images. An instance's `fallbackSrc` wins. Default: ui-kit's `no-image.svg`.
+         */
+        fallbackSrc?: MaybeRefOrGetter<string>;
+        /**
+         * Turns a bare file name (`"basket.jpg"`) passed to `VcImage` (`src`, `fallbackSrc`) or `VcShape` (`img`)
+         * into a URL, for example one of the app's images. Without it the file name is used as is.
+         */
+        resolveFileName?: (fileName: string) => string;
     };
     notifications?: VcNotificationsType;
 }
@@ -105,7 +115,7 @@ interface IProps$O {
     modelValue?: boolean;
     /**
      * Form field name. Used as the accessible name only when there is neither `ariaLabel` nor a default slot.
-     * Ignored inside a clickable or linked `VcMenuItem`, where no input renders.
+     * Ignored inside a clickable or linked `VcMenuItem` or inside a `VcVariantPicker`, where no input renders.
      */
     name?: string;
     value?: string | number | object;
@@ -120,7 +130,10 @@ interface IProps$O {
     testId?: string;
     preventDefault?: boolean;
     tabindex?: string;
-    /** Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem`, where no input renders. */
+    /**
+     * Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem` or inside a
+     * `VcVariantPicker`, where no input renders.
+     */
     ariaLabel?: string;
     tooltip?: {
         placement?: VcPopoverPlacementType;
@@ -139,7 +152,10 @@ type __VLS_Slots$u = {} & {
 } & {
     tooltip?: (props: typeof __VLS_19$1) => any;
 };
-declare const __VLS_base$u: vue.DefineComponent<IProps$O, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+declare const __VLS_base$u: vue.DefineComponent<IProps$O, {
+    /** The native input, for a parent that hands focus to it; null inside an interactive parent, which renders none. */
+    inputElement: vue.ComputedRef<HTMLInputElement | null>;
+}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     change: (value: boolean) => any;
     "update:modelValue": (value: boolean) => any;
 }, string, vue.PublicProps, Readonly<IProps$O> & Readonly<{
@@ -240,6 +256,7 @@ interface IProps$K {
     lazy?: boolean;
     src?: string;
     alt?: string;
+    /** Shown when `src` is empty or fails to load. Default: the `uiKit` plugin's `image.fallbackSrc`, then ui-kit's `no-image.svg`. */
     fallbackSrc?: string;
     /**
      * First you need to generate thumbnails in admin panel, section "Thumbnails" (vc-module-image-tools).
@@ -250,7 +267,6 @@ interface IProps$K {
 }
 declare const __VLS_export$O: vue.DefineComponent<IProps$K, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$K> & Readonly<{}>, {
     src: string;
-    fallbackSrc: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$O: typeof __VLS_export$O;
 
@@ -464,14 +480,14 @@ declare const __VLS_base$n: vue.DefineComponent<IProps$D, {
     type: VcButtonTypeType;
     to: RouteLocationRaw | null;
     color: VcButtonColorType;
+    tabindex: string | number;
     variant: VcButtonVariantType;
     loading: boolean;
     disabled: boolean;
     tag: string;
     truncate: boolean;
-    tabindex: string | number;
-    noWrap: boolean;
     fullWidth: boolean;
+    noWrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$H: __VLS_WithSlots$n<typeof __VLS_base$n, __VLS_Slots$n>;
 declare const _default$H: typeof __VLS_export$H;
@@ -609,8 +625,8 @@ declare const __VLS_base$l: vue.DefineComponent<IProps$B, {}, {}, {}, {}, vue.Co
     size: VcChipSizeType;
     to: RouteLocationRaw | null;
     color: VcChipColorType;
-    variant: VcChipVariantType;
     tabindex: string | number;
+    variant: VcChipVariantType;
     nowrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$F: __VLS_WithSlots$l<typeof __VLS_base$l, __VLS_Slots$l>;
@@ -797,6 +813,7 @@ interface IProps$x {
     browserTooltip?: "enabled" | "disabled";
     selectOnClick?: boolean;
     testIdInput?: string;
+    /** Attributes for the native input. A focused input with `aria-expanded: "true"` (a popup the field controls is open) draws the focus ring, even after a mouse click; never when `seamless`. */
     aria?: Record<string, string | number | null>;
     disableAutocomplete?: boolean;
     tabindex?: string | number;
@@ -880,6 +897,22 @@ interface IProps$v {
     role?: string;
     ariaSelected?: boolean;
     optionId?: string;
+    /**
+     * The active option of an `aria-activedescendant` list, where DOM focus stays on the combobox
+     * and cannot provide the usual focus ring.
+     */
+    highlighted?: boolean;
+    /**
+     * Draws the focus ring on a highlighted item. Turn it off for a highlight that follows the pointer.
+     */
+    highlightRing?: boolean;
+    /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. */
+    tabindex?: number | `${number}`;
+    /**
+     * Draws a separator above the item unless it is the first in its list. Its colour is
+     * `--vc-menu-item-divider-color`.
+     */
+    withDivider?: boolean;
 }
 declare var __VLS_17: {};
 declare var __VLS_19: {};
@@ -898,7 +931,9 @@ declare const __VLS_base$e: vue.DefineComponent<IProps$v, {}, {}, {}, {}, vue.Co
 }>, {
     size: "xs" | "sm" | "md" | "lg";
     color: VcMenuItemColorType;
+    tabindex: number | `${number}`;
     clickable: boolean;
+    highlightRing: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$x: __VLS_WithSlots$e<typeof __VLS_base$e, __VLS_Slots$e>;
 declare const _default$x: typeof __VLS_export$x;
@@ -2901,6 +2936,8 @@ type LineItemType = {
     productOuterId?: Maybe<Scalars['String']['output']>;
     /** Product type: Physical, Digital, or Subscription */
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     /** Line item quantity value */
     quantity: Scalars['Int']['output'];
     /** Requirement for line item shipping */
@@ -3103,6 +3140,8 @@ type OrderLineItemType = {
     productId: Scalars['String']['output'];
     productOuterId?: Maybe<Scalars['String']['output']>;
     productType?: Maybe<Scalars['String']['output']>;
+    /** Purchase order line number */
+    purchaseOrderLineNumber?: Maybe<Scalars['String']['output']>;
     quantity: Scalars['Int']['output'];
     reserveQuantity: Scalars['Int']['output'];
     shippingMethodCode?: Maybe<Scalars['String']['output']>;
