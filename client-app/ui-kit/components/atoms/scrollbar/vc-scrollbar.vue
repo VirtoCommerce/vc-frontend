@@ -11,6 +11,7 @@
         'vc-scrollbar--horizontal': horizontal,
         'vc-scrollbar--disabled': disabled,
         'vc-scrollbar--no-bar': noBar,
+        'vc-scrollbar--stable-gutter': stableGutter,
       },
     ]"
     @scroll="onScroll"
@@ -44,6 +45,13 @@ interface IProps {
   horizontal?: boolean;
   noBar?: boolean;
   /**
+   * Keeps the vertical bar's space while the content fits, so the content does not move when the bar comes or goes,
+   * or when `disabled` stops the scroll. No effect on a horizontal bar, with `noBar`, or with overlay scrollbars
+   * (they never move the content). Off: Chrome and Safari reserve nothing; in Firefox VcScrollbar keeps the space
+   * anyway.
+   */
+  stableGutter?: boolean;
+  /**
    * Always a tab stop. Without it an overflowing region with nothing focusable inside becomes one,
    * unless it holds an interactive role (a listbox, a menu…) and nothing tabbable: that region gets
    * `tabindex="-1"`, and a press on its own area does not focus it. axe reports that region
@@ -65,10 +73,19 @@ const props = withDefaults(defineProps<IProps>(), {
   horizontal: false,
   disabled: false,
   noBar: false,
+  stableGutter: false,
   focusable: false,
   tag: "div",
   edgeThreshold: 0,
 });
+
+if (import.meta.env.DEV && props.stableGutter && props.horizontal && !props.vertical) {
+  // eslint-disable-next-line no-console
+  console.warn(
+    "VcScrollbar: `stable-gutter` keeps the vertical bar's space only; CSS cannot reserve a horizontal bar's. " +
+      "Drop `stable-gutter`, or add `vertical` if the region also scrolls vertically.",
+  );
+}
 
 const el = useTemplateRef<HTMLElement>("el");
 
@@ -292,6 +309,7 @@ const _thumbColor = computed(() => getColorValue(props.thumbColor));
   $horizontal: "";
   $disabled: "";
   $no-bar: "";
+  $stable-gutter: "";
 
   --props-track-color: v-bind(_trackColor);
   --track-color: var(--vc-scrollbar-track-color, var(--props-track-color, theme("colors.neutral.100")));
@@ -340,12 +358,20 @@ const _thumbColor = computed(() => getColorValue(props.thumbColor));
     }
   }
 
+  &--stable-gutter {
+    $stable-gutter: &;
+  }
+
   &#{$vertical}:not(#{$horizontal}) {
     @apply overflow-x-hidden;
   }
 
   &#{$horizontal}:not(#{$vertical}) {
     @apply overflow-y-hidden;
+  }
+
+  &#{$vertical}#{$stable-gutter} {
+    scrollbar-gutter: stable;
   }
 
   &#{$horizontal}:not(#{$no-bar}),
