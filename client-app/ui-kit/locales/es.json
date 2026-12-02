@@ -18,7 +18,8 @@
       "see_less": "Ver menos",
       "show_hide_password": "Mostrar/ocultar contraseña",
       "toggle_dropdown": "Alternar desplegable",
-      "update_cart": "Actualizar carrito"
+      "update_cart": "Actualizar carrito",
+      "scroll_to_top": "Ir arriba"
     },
     "accessibility": {
       "close_alert": "Cerrar alerta",
@@ -169,6 +170,17 @@
       "rating_label": "Clasificación {value} de {maxValue}",
       "read_only_button_aria_label": "Clasificación {value} de {maxValue}, no disponible para seleccionar",
       "set_rating_aria_label": "Establecer la clasificación en {value} de {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Tomado, posición {position} de {total}. Las flechas lo mueven, Espacio lo suelta, Escape cancela.",
+      "grabbed_lists": "Tomado, posición {position} de {total}. Las flechas lo mueven, también a otra lista; Espacio lo suelta, Escape cancela.",
+      "moved": "Posición {position} de {total}",
+      "dropped": "Soltado en la posición {position} de {total}",
+      "edge": "No se puede mover más",
+      "cancelled": "Cancelado, de vuelta en su lugar",
+      "moved_list": "Movido a la lista {position} de {total}",
+      "moved_list_dropped": "Movido a la lista {position} de {total} y soltado",
+      "no_target": "Ninguna lista en esa dirección lo acepta"
     },
     "stat_widget": {
       "loading": "{label}: cargando",
