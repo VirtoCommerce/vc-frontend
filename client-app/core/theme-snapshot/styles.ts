@@ -14,6 +14,8 @@ const DEFAULT_FONT_WEIGHT = 400;
 /** `none` is invalid inside a shadow list and voids the whole `box-shadow`. */
 const NO_SHADOW = "0 0 #0000";
 
+const STRONG_WIDGET_SHADOW = "var(--vc-shadow-md-1), var(--vc-shadow-md-2)";
+
 const black = (alpha: number) => `rgb(0 0 0 / ${alpha})`;
 const ink = (alpha: number) => `rgb(from var(--color-additional-950) r g b / ${alpha})`;
 
@@ -44,6 +46,11 @@ const CLASSIC_SHADOWS: Record<string, [geometry: string, color: (alpha: number) 
   inner: [["inset 0 2px 4px 0", ink, 0.05]],
 };
 
+/** A theme file edited by hand may hold anything. */
+function asList<T>(value: T[] | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
 /** Built here from a family and weights, so a theme never names a stylesheet. */
 export function getGoogleFontsUrl({ family, weights, italic }: IThemeGoogleFont): string {
   const sorted = [...new Set(weights?.length ? weights : [DEFAULT_FONT_WEIGHT])].sort((a, b) => a - b);
@@ -58,12 +65,15 @@ function getShadowVariables(shadow: IThemeStyles["shadow"]): [name: string, valu
     return [];
   }
 
-  return Object.entries(CLASSIC_SHADOWS).flatMap(([key, parts]) =>
+  const scale = Object.entries(CLASSIC_SHADOWS).flatMap(([key, parts]) =>
     parts.map(([geometry, color, alpha], index): [string, string] => [
       `--vc-shadow-${key}-${index + 1}`,
       shadow === "none" ? NO_SHADOW : `${geometry} ${color(alpha * 2)}`,
     ]),
   );
+
+  // A design may give VcWidget a shadow of its own, outside the scale.
+  return [...scale, ["--vc-widget-shadow", shadow === "none" ? NO_SHADOW : STRONG_WIDGET_SHADOW]];
 }
 
 function getVariables({ tokens, shadow }: IThemeStyles, fonts: ThemeFontType[]): [name: string, value: string][] {
@@ -116,7 +126,7 @@ function writeGoogleFonts(fonts: IThemeGoogleFont[]): void {
 }
 
 function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
-  return files.flatMap(({ url, weight, style }) => {
+  return asList(files).flatMap(({ url, weight, style }) => {
     const href = resolveUrl(url);
 
     return href
@@ -140,7 +150,7 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
   let faces: FontFace[] = [];
 
   function apply(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
-    const fonts = (styles?.fonts ?? []).filter(({ family }) => FAMILY_REGEX.test(family));
+    const fonts = asList(styles?.fonts).filter(({ family }) => FAMILY_REGEX.test(family));
 
     writeVariables(styles ? getVariables(styles, fonts) : []);
     writeGoogleFonts(fonts.filter((font) => font.source === "google"));
@@ -152,9 +162,10 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
     faces.forEach((face) => document.fonts.add(face));
   }
 
+  // By value: each draft is a new copy, and fonts loaded again flash the fallback.
   watch(
-    () => [theme.value?.styles, theme.value?.assetsBaseUrl] as const,
-    ([styles, assetsBaseUrl]) => apply(styles, assetsBaseUrl),
+    () => JSON.stringify([theme.value?.styles, theme.value?.assetsBaseUrl]),
+    () => apply(theme.value?.styles, theme.value?.assetsBaseUrl),
     { immediate: true },
   );
 }

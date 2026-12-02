@@ -142,6 +142,39 @@ describe("setupThemeStyles", () => {
     });
   });
 
+  it.each([
+    ["none", "0 0 #0000"],
+    ["strong", "var(--vc-shadow-md-1), var(--vc-shadow-md-2)"],
+  ] as const)("sets the shadow %s on the widgets of a design with its own widget shadow", (shadow, value) => {
+    setup({ shadow });
+
+    expect(styleText()).toContain(`--vc-widget-shadow: ${value}`);
+  });
+
+  it("keeps the fonts in place when the theme changes but its styles do not", async () => {
+    const styles = (): IThemeStyles => ({
+      fonts: [{ source: "google", family: "Roboto" }],
+      tokens: { vc_base_font_family: "Roboto" },
+    });
+    setup(styles());
+    const [link] = fontLinks();
+
+    publishTheme({ styles: styles(), assetsBaseUrl: ASSETS, palette: { light: { color_primary_500: "#111111" } } });
+    await nextTick();
+
+    expect(fontLinks()).toHaveLength(1);
+    expect(fontLinks()[0]).toBe(link);
+  });
+
+  it("ignores fonts and files that are not lists, as in a theme file edited by hand", () => {
+    setup({ fonts: {}, tokens: { vc_radius: "4px" } } as unknown as IThemeStyles);
+    expect(styleText()).toContain("--vc-radius: 4px");
+
+    scope?.stop();
+    setup({ fonts: [{ source: "file", family: "Acme Sans" }] } as unknown as IThemeStyles);
+    expect(addFace).not.toHaveBeenCalled();
+  });
+
   it("replaces the tokens and the fonts of the previous theme", async () => {
     setup({
       fonts: [
