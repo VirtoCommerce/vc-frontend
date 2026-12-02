@@ -74,7 +74,7 @@ Left out: tokens the storefront's components set themselves (product price, titl
 - The storefront writes the tokens with `setProperty` to its own unlayered `<style>`, as the palette. A design's tokens are in `@layer theme`, so the theme's value of a token wins over a design's. A component radius that a design such as `soft` sets itself stays; `shadow` also covers the design's own widget shadow. White-labeling does not touch them.
 - `edit_theme_draft` gets the part `styles`: draft, dry run, version token and publication with a second person's approval, as the palette.
 - Reading the part (`dryRun` and nothing else) returns `style_tokens`: every token with its type and level.
-- The designer has no new fields: a form for the basic tokens is a separate decision, as AC 12 says nothing changes there. It loads the draft of `styles.json` into the preview, so an approver sees it.
+- The designer's Theme tab has a section for the fonts, the `basic` tokens and the shadow, and says that an AI agent can change more. It keeps the `advanced` values an agent set. AC 12 says nothing changes in the designer; this section is an addition to it, made on request.
 
 ## Limits
 
