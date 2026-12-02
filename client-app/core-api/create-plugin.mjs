@@ -538,19 +538,27 @@ import type { I18n, ILanguage } from "@vc-frontend/core";
 const FALLBACK_LOCALE = "en";
 const LOCALE_FILES = import.meta.glob<{ default: Record<string, unknown> }>("./locales/*.json");
 
-async function loadFile(locale: string): Promise<Record<string, unknown>> {
-  const load = LOCALE_FILES[\`./locales/\${locale}.json\`];
+/** A culture with its own file ("pt-BR") loads it; any other culture loads its language's file ("pt-PT" → "pt"). */
+async function loadFile(culture: string): Promise<Record<string, unknown>> {
+  const load =
+    LOCALE_FILES[\`./locales/\${culture}.json\`] ?? LOCALE_FILES[\`./locales/\${culture.split("-")[0]}.json\`];
   return load ? (await load()).default : {};
 }
 
 /**
- * Merges this plugin's messages for a locale, and the \`en\` fallback, into the storefront's i18n.
+ * Merges this plugin's messages for a culture, and the \`en\` fallback, into the storefront's i18n,
+ * under the two-letter key, like the host's module messages.
  * setLocaleMessage on a fresh object, never mergeLocaleMessage: the host's messages can be frozen.
  */
-async function mergeLocale(i18n: I18n, locale: string): Promise<void> {
-  const locales = locale === FALLBACK_LOCALE ? [FALLBACK_LOCALE] : [FALLBACK_LOCALE, locale];
-  const messages = await Promise.all(locales.map(loadFile));
-  locales.forEach((name, index) => {
+async function mergeLocale(i18n: I18n, culture: string): Promise<void> {
+  const locale = culture.split("-")[0];
+  // [i18n key, file]: the fallback first, then the culture's own messages.
+  const entries: [string, string][] = [[FALLBACK_LOCALE, FALLBACK_LOCALE]];
+  if (locale !== FALLBACK_LOCALE) {
+    entries.push([locale, culture]);
+  }
+  const messages = await Promise.all(entries.map(([, file]) => loadFile(file)));
+  entries.forEach(([name], index) => {
     const existing = i18n.global.getLocaleMessage(name) as Record<string, unknown>;
     i18n.global.setLocaleMessage(name, { ...existing, ...messages[index] });
   });
@@ -559,12 +567,12 @@ async function mergeLocale(i18n: I18n, locale: string): Promise<void> {
 /** Merges the current locale now, and again on every language switch. */
 export function loadLocales(): void {
   registerLocaleLoader("plugin:${pluginName}", (i18n: I18n, language: ILanguage) =>
-    mergeLocale(i18n, language?.twoLetterLanguageName || FALLBACK_LOCALE),
+    mergeLocale(i18n, language?.cultureName || FALLBACK_LOCALE),
   );
   const { locale } = globals.i18n.global;
-  // i18n holds the full culture ("en-US"); the message files are two-letter, like the host's.
+  // i18n holds the full culture ("pt-BR"): its own file if the plugin has one, else the language's ("pt").
   const current = typeof locale === "object" ? locale.value : locale;
-  void mergeLocale(globals.i18n, current?.split("-")[0] || FALLBACK_LOCALE);
+  void mergeLocale(globals.i18n, current || FALLBACK_LOCALE);
 }
 `;
 
@@ -734,7 +742,8 @@ gives; test its own behaviour in the storefront, not here.`,
 ## Translations
 
 Messages live in \`src/locales/<two-letter locale>.json\`, all under one top-level key, \`${messagesNamespace}\`, so they
-cannot clash with the storefront's. The scaffold wrote one file per storefront language, each in English:
+cannot clash with the storefront's. A culture with its own file (\`pt-BR.json\`) uses it; other cultures of that
+language use the two-letter file (\`pt.json\`). The scaffold wrote one file per storefront language, each in English:
 translate them. Languages: ${HOST_LOCALES.join(", ")}.
 
 \`src/i18n.ts\` merges them into the storefront's i18n at startup and again on every language switch. A language
