@@ -145,6 +145,20 @@ describe("preview protocol 2", () => {
     ).toBe(catalog.hash);
   });
 
+  it("announces the style tokens a theme may set, with their types", () => {
+    expect(buildPreviewCatalog(SCHEMAS, KIT).styleTokens).toEqual({
+      vc_base_font_family: "font",
+      vc_heading_font_family: "font",
+      vc_heading_font_weight: "weight",
+      vc_heading_text_transform: "text-transform",
+      vc_heading_letter_spacing: "letter-spacing",
+      vc_radius: "length",
+      vc_button_radius: "length",
+      vc_input_radius: "length",
+      vc_product_card_radius: "length",
+    });
+  });
+
   it("carries the custom section kit, in the hash too", () => {
     const catalog = buildPreviewCatalog(SCHEMAS, KIT);
 

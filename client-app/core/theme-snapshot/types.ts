@@ -53,6 +53,36 @@ export interface IThemePalette {
   dark?: Record<string, string>;
 }
 
+export interface IThemeGoogleFont {
+  source: "google";
+  family: string;
+  weights?: number[];
+  italic?: boolean;
+}
+
+export interface IThemeFontFile {
+  /** In the store's asset library. */
+  url: string;
+  weight?: number;
+  style?: "normal" | "italic";
+}
+
+export interface IThemeFileFont {
+  source: "file";
+  family: string;
+  files: IThemeFontFile[];
+}
+
+export type ThemeFontType = IThemeGoogleFont | IThemeFileFont;
+
+export interface IThemeStyles {
+  fonts?: ThemeFontType[];
+  /** Keyed by `STYLE_TOKENS`; a font token holds a family of `fonts`. */
+  tokens?: Record<string, string>;
+  /** Without it, the design's own shadows show. */
+  shadow?: "none" | "strong";
+}
+
 /** A setting of a section schema, as the designer builds its form from it. */
 export interface IThemeSchemaField {
   id?: string;
@@ -95,6 +125,7 @@ export interface IThemeSnapshot {
   footer?: IThemeSectionGroup;
   brand?: IThemeBrand;
   palette?: IThemePalette;
+  styles?: IThemeStyles;
   /** Keyed by section type. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's public base URL: a custom section's images come only from under it. */
@@ -123,6 +154,8 @@ export interface IThemeDraft {
   brand?: IThemeBrand;
   /** `null`: the theme has no palette (the preset shows), as its next publication will have none. */
   palette?: IThemePalette | null;
+  /** `null`: the theme sets no styles, as its next publication will not. */
+  styles?: IThemeStyles | null;
   /** Every custom section type of the theme: replaces the published ones. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
@@ -165,6 +198,7 @@ export interface IThemeView {
   footer?: IThemeSectionGroup;
   brand: IThemeBrand;
   palette?: IThemePalette;
+  styles?: IThemeStyles;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;
