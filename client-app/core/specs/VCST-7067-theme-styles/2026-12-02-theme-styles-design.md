@@ -50,7 +50,10 @@ The theme stores a family name and weights, never a stylesheet address: the stor
 | `vc_heading_font_weight` | `weight`: 100 to 900, by 100 |
 | `vc_heading_text_transform` | `text-transform`: none, uppercase, lowercase, capitalize |
 | `vc_heading_letter_spacing` | `letter-spacing`: -0.2em to 0.2em |
-| `vc_radius`, `vc_button_radius`, `vc_input_radius`, `vc_product_card_radius` | `length`: 0 to 64px, or 0 to 4rem |
+| `vc_radius`, and the radius of the button, input, product card, product image, image gallery, widget, chip, select, dropdown menu and tooltip | `length`: 0 to 64px, or 0 to 4rem |
+| `vc_button_text_transform` | `text-transform` |
+| `vc_frame_max_width` | `width`: 640px to 2560px, or 40rem to 160rem |
+| `vc_frame_padding_x`, `vc_frame_gap`, `vc_frame_header_offset_x`, `vc_frame_footer_offset_x` | `length` |
 
 `shadow` is `none` or `strong`; without it the storefront's own shadows show.
 
@@ -64,6 +67,7 @@ The theme stores a family name and weights, never a stylesheet address: the stor
 
 ## Limits
 
+- Tested on the stand and left out: `--vc-product-price-font-size` and `--vc-product-title-font-size` (the card and the listing set them themselves), and `--vc-frame-bg-color` (it paints only the margins around the header; a grey page is the palette's `color_body_bg`). The badge and dialog radii were not on the pages tested.
 - The heading weight, letter case and letter spacing reach bare headings and widget titles. `VcTypography` reads only the spacing, on h4 to h6. The fix is in ui-kit and waits for a decision.
 - No upload of font files by an agent. It waits for the image decision with VCST-6920.
 - Not checked: CORS of an asset library on another domain, and a store with its own file extension white list. `.woff2` is not in the platform's default black list.
