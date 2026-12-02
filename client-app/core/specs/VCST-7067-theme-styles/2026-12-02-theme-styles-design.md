@@ -57,13 +57,14 @@ The theme stores a family name and weights, never a stylesheet address: the stor
 ## Behaviour
 
 - The storefront announces `styleTokens` (token to type) in its schema catalog, as it does `paletteTokens`. Without it, the tool refuses an edit and says the storefront does not support styles.
-- A publication refuses a token the catalog lacks, a value of the wrong type, a font token whose family is not in `fonts`, and a file address outside the asset library (`CustomSectionUrlPolicy.IsAssetUrl`).
-- The storefront writes the tokens with `setProperty` to its own unlayered `<style>`, as the palette. A design's tokens are in `@layer theme`, so the theme's win over any design. White-labeling does not touch them.
+- A publication of a styles draft refuses a token the catalog lacks (only the shape is checked when the catalog has no `styleTokens`), a value of the wrong type, a font token whose family is not in `fonts`, and a file address outside the asset library (`CustomSectionUrlPolicy.IsAssetUrl`).
+- The storefront writes the tokens with `setProperty` to its own unlayered `<style>`, as the palette. A design's tokens are in `@layer theme`, so the theme's value of a token wins over a design's. A component radius that a design such as `soft` sets itself stays; `shadow` also covers the design's own widget shadow. White-labeling does not touch them.
 - `edit_theme_draft` gets the part `styles`: draft, dry run, version token and publication with a second person's approval, as the palette.
 - The designer has no new fields. It loads the draft of `styles.json` into the preview, so an approver sees it.
 
 ## Limits
 
+- The heading weight, letter case and letter spacing reach bare headings and widget titles. `VcTypography` reads only the spacing, on h4 to h6. The fix is in ui-kit and waits for a decision.
 - No upload of font files by an agent. It waits for the image decision with VCST-6920.
 - Not checked: CORS of an asset library on another domain, and a store with its own file extension white list. `.woff2` is not in the platform's default black list.
 - A production Content-Security-Policy with its own `font-src` or `style-src` must allow Google Fonts. The repository sets only `frame-ancestors`, and only for the dev server.
