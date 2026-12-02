@@ -60,6 +60,7 @@ export const EXTENSION_CATEGORIES = {
   productCard: "productCard",
   productPage: "productPage",
   productActions: "productActions",
+  productMenu: "productMenu",
   paymentPage: "paymentPage",
   orderPaymentPage: "orderPaymentPage",
   cartPayment: "cartPayment",

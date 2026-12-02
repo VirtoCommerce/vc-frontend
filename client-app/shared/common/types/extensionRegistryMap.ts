@@ -22,6 +22,19 @@ export type ProductActionPropsType = {
   configurationSections?: ConfigurationSectionInput[];
 };
 
+/**
+ * One item of a product row's ⋮ menu (catalog list view below lg, where the action icons do not fit). The host draws
+ * it as a `VcMenuItem` and closes the menu on select; the entry decides only what the item says and does.
+ */
+export type ProductMenuActionContributionType = {
+  /** A kit icon name. */
+  icon: string;
+  label: (product: Product) => string;
+  /** Marks the item, as the active state of the matching action icon does. */
+  active?: (product: Product) => boolean;
+  select: (product: Product) => void | Promise<void>;
+};
+
 /** The plugin renders its own markup in place of the host's. */
 type ReplaceEntryType<
   Props = never,
@@ -82,6 +95,8 @@ export type ExtensionCategoryMapType = {
   productPage: ExtensionEntryType<{ product?: Product }, never, (product: Product) => boolean>;
   /** The icon buttons beside "Add to list" on the catalog card, the related-product card and the product page. */
   productActions: ExtensionEntryType<Partial<ProductActionPropsType>, never, (product: Product) => boolean>;
+  /** Items of a product row's ⋮ menu, keyed by action; an action with an icon in `productActions` adds its item here. */
+  productMenu: DecorateEntryType<ProductMenuActionContributionType, (product: Product) => boolean>;
   paymentPage: ExtensionEntryType<
     { order: CustomerOrderType; paymentTypeName: string },
     never,

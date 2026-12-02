@@ -93,7 +93,11 @@ export { useExtensionRegistry } from "@/shared/common/composables/extensionRegis
 // The registration keys the host matches against.
 export { EXTENSION_CATEGORIES, EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 // What the host passes to a `productActions` entry, and the count a `headerMenu` or `mobileMenu` entry contributes.
-export type { MenuCountContributionType, ProductActionPropsType } from "@/shared/common/types/extensionRegistryMap";
+export type {
+  MenuCountContributionType,
+  ProductActionPropsType,
+  ProductMenuActionContributionType,
+} from "@/shared/common/types/extensionRegistryMap";
 // The custom section kit: tags and behaviors a Site Builder section template may use.
 export {
   registerCustomSectionBehavior,

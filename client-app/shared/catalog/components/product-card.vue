@@ -126,6 +126,31 @@
 
     <template v-if="viewMode === 'list'" #menu="{ close }">
       <AddToList :product="product" menu-item @click="close" />
+
+      <ExtensionPoint
+        v-for="name in productMenuNames"
+        :key="name"
+        category="productMenu"
+        :name="name"
+        :condition-parameter="product"
+      >
+        <template #default="{ extensionProps }">
+          <VcMenuItem
+            v-if="extensionProps"
+            color="secondary"
+            :active="extensionProps.active?.(product)"
+            nowrap
+            :data-test-id="`product-menu-${name}-menu-item`"
+            @click="selectMenuAction(extensionProps, close)"
+          >
+            <template #prepend>
+              <VcIcon :name="extensionProps.icon" />
+            </template>
+
+            <span>{{ extensionProps.label(product) }}</span>
+          </VcMenuItem>
+        </template>
+      </ExtensionPoint>
     </template>
 
     <template v-if="viewMode === 'list'" #expanded-content>
@@ -170,6 +195,7 @@ import { useProductVariations } from "@/shared/catalog/composables/useProductVar
 import { useProducts } from "@/shared/catalog/composables/useProducts";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/catalog/utilities/variations";
+import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
 import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
@@ -179,6 +205,7 @@ import InStock from "./in-stock.vue";
 import VariationsDefault from "./product/variations-default.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
+import type { ProductMenuActionContributionType } from "@/shared/common/types/extensionRegistryMap";
 import AddToCartSimple from "@/shared/cart/components/add-to-cart-simple.vue";
 
 interface IEmits {
@@ -202,6 +229,10 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 const product = toRef(props, "product");
+
+const { getEntries } = useExtensionRegistry();
+/** Actions that add an item to the row's ⋮ menu (`productMenu`), e.g. compare from its plugin. */
+const productMenuNames = computed(() => Object.keys(getEntries("productMenu")));
 const isExpanded = ref(false);
 const productCard = useTemplateRef("productCard");
 
@@ -259,6 +290,11 @@ const { variationsSearchParams, updateSearchParams } = useProductVariations({
 });
 
 const variationsPageNumber = computed(() => variationsSearchParams.value.page ?? 1);
+
+async function selectMenuAction(action: ProductMenuActionContributionType, close: () => void): Promise<void> {
+  close();
+  await action.select(product.value);
+}
 
 async function loadVariations() {
   if (!variationsLoaded.value) {

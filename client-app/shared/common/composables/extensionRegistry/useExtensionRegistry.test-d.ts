@@ -35,8 +35,10 @@ describe("register", () => {
 });
 
 describe("registerContribution", () => {
-  it("takes only a category that declared a contributed shape — today, the two menus and signInMethods", () => {
-    expectTypeOf(registerContribution).parameter(0).toEqualTypeOf<"headerMenu" | "mobileMenu" | "signInMethods">();
+  it("takes only a category that declared a contributed shape — today, the two menus, signInMethods and productMenu", () => {
+    expectTypeOf(registerContribution)
+      .parameter(0)
+      .toEqualTypeOf<"headerMenu" | "mobileMenu" | "signInMethods" | "productMenu">();
 
     registerContribution("headerMenu", "name", { use: () => ({ count: 1 }) });
     registerContribution("mobileMenu", "name", { use: () => ({ count: 1 }) });
