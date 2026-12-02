@@ -75,6 +75,25 @@ describe("setupThemeStyles", () => {
     expect(styleText()).toContain("--vc-heading-font-weight: 700");
   });
 
+  it("points a color token at the palette's color, so it follows the dark theme", () => {
+    setup({ tokens: { vc_frame_bg_color: "color_body_bg" } });
+
+    expect(styleText()).toContain("--vc-frame-bg-color: var(--color-body-bg)");
+  });
+
+  it("ignores a color token whose value is not a palette token", () => {
+    setup({ tokens: { vc_frame_bg_color: "#fff;", vc_radius: "4px" } });
+
+    expect(styleText()).not.toContain("--vc-frame-bg-color");
+  });
+
+  it("gives a zero length its unit, as the frame's widths calculate with it", () => {
+    setup({ tokens: { vc_frame_header_offset_x: "0", vc_heading_letter_spacing: "0" } });
+
+    expect(styleText()).toContain("--vc-frame-header-offset-x: 0px");
+    expect(styleText()).toContain("--vc-heading-letter-spacing: 0;");
+  });
+
   it("ignores a token the storefront does not announce", () => {
     setup({ tokens: { vc_radius: "4px", vc_unknown: "1px" } });
 

@@ -1,8 +1,9 @@
 import { watch } from "vue";
-import { getThemeVariableName } from "@/core/plugins/config.plugin";
+import { getThemeVariableName, toPaletteVariable } from "@/core/plugins/config.plugin";
 import { Logger } from "@/core/utilities/logger";
 import { STYLE_TOKENS } from "./style-tokens";
 import { useThemeSnapshot } from "./useThemeSnapshot";
+import type { StyleTokenType } from "./style-tokens";
 import type { IThemeFileFont, IThemeGoogleFont, IThemeStyles, ThemeFontType } from "./types";
 
 type AssetUrlResolverType = (url: string, assetsBaseUrl: string | undefined) => string | undefined;
@@ -76,16 +77,28 @@ function getShadowVariables(shadow: IThemeStyles["shadow"]): [name: string, valu
   return [...scale, ["--vc-widget-shadow", shadow === "none" ? NO_SHADOW : STRONG_WIDGET_SHADOW]];
 }
 
+function toTokenValue(type: StyleTokenType, value: string, families: Set<string>): string | undefined {
+  switch (type) {
+    case "font":
+      return families.has(value) ? `"${value}", sans-serif` : undefined;
+    case "color":
+      return toPaletteVariable(value);
+    case "length":
+      // The frame's widths calculate with it, and a bare zero is a number there.
+      return value === "0" ? "0px" : value;
+    default:
+      return value;
+  }
+}
+
 function getVariables({ tokens, shadow }: IThemeStyles, fonts: ThemeFontType[]): [name: string, value: string][] {
   const families = new Set(fonts.map(({ family }) => family));
   const variables = Object.entries(tokens ?? {}).flatMap(([token, value]): [string, string][] => {
-    const type = Object.hasOwn(STYLE_TOKENS, token) ? STYLE_TOKENS[token].type : undefined;
+    const tokenValue = Object.hasOwn(STYLE_TOKENS, token)
+      ? toTokenValue(STYLE_TOKENS[token].type, value, families)
+      : undefined;
 
-    if (!type || (type === "font" && !families.has(value))) {
-      return [];
-    }
-
-    return [[getThemeVariableName(token), type === "font" ? `"${value}", sans-serif` : value]];
+    return tokenValue === undefined ? [] : [[getThemeVariableName(token), tokenValue]];
   });
 
   return [...variables, ...getShadowVariables(shadow)];

@@ -1,5 +1,5 @@
 export type StyleTokenType =
-  "font" | "weight" | "font-style" | "text-transform" | "letter-spacing" | "length" | "size" | "width";
+  "font" | "weight" | "font-style" | "text-transform" | "letter-spacing" | "length" | "size" | "width" | "color";
 
 /** `basic`: what a person would set by hand; `advanced`: a single component or a step of a scale, mostly for agents. */
 export type StyleTokenLevelType = "basic" | "advanced";
@@ -72,6 +72,7 @@ export const STYLE_TOKENS: Readonly<Record<string, IStyleToken>> = {
     vc_frame_max_width: "width",
     vc_frame_padding_x: "length",
     vc_frame_gap: "length",
+    vc_frame_bg_color: "color",
   }),
   ...describeTokens("advanced", {
     vc_heading_font_style: "font-style",

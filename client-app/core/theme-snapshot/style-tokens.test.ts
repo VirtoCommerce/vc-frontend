@@ -37,6 +37,7 @@ describe("STYLE_TOKENS", () => {
       "vc_frame_max_width",
       "vc_frame_padding_x",
       "vc_frame_gap",
+      "vc_frame_bg_color",
     ]);
   });
 

@@ -8,22 +8,22 @@ An agent restyles a storefront to a brand through `edit_theme_draft`. Colours an
 
 ## Approaches
 
-| Approach | Trade-off |
-|---|---|
-| **A. A theme part with a closed token list (chosen)** | A new theme file and storefront support. The server can check every value. |
-| B. Tokens inside the palette | Less code, but a white-labeling preset replaces the whole palette, so the fonts would go with it. |
-| C. Pick a bundled design (`classic`, `soft`) | Designs are built into the storefront, so a brand's own font or shape is out of reach. |
+| Approach                                              | Trade-off                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **A. A theme part with a closed token list (chosen)** | A new theme file and storefront support. The server can check every value.                        |
+| B. Tokens inside the palette                          | Less code, but a white-labeling preset replaces the whole palette, so the fonts would go with it. |
+| C. Pick a bundled design (`classic`, `soft`)          | Designs are built into the storefront, so a brand's own font or shape is out of reach.            |
 
 Free CSS is not offered: it cannot be checked before publication. Custom sections refuse `@font-face` and `@import` for the same reason.
 
 ## Fonts: two sources
 
-| | Google Fonts | A file in the store's assets |
-|---|---|---|
-| An agent can do it alone | Yes: a name and weights | No: there is no upload tool, so a person uploads the file |
-| Brand or paid fonts | No | Yes, when the licence allows web use |
-| Privacy | The visitor's browser asks Google, which sees the IP address | No third party |
-| Other risks | Blocked in some networks | A CDN must answer with `Access-Control-Allow-Origin` |
+|                          | Google Fonts                                                 | A file in the store's assets                              |
+| ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------- |
+| An agent can do it alone | Yes: a name and weights                                      | No: there is no upload tool, so a person uploads the file |
+| Brand or paid fonts      | No                                                           | Yes, when the licence allows web use                      |
+| Privacy                  | The visitor's browser asks Google, which sees the IP address | No third party                                            |
+| Other risks              | Blocked in some networks                                     | A CDN must answer with `Access-Control-Allow-Origin`      |
 
 Google Fonts adds no new third party by default: `index.html` loads Lato from it, and the `soft` design loads Inter and Geologica. A store that must not call Google uses files, and has to remove the Lato link in its own storefront.
 
@@ -46,23 +46,24 @@ The theme stores a family name and weights, never a stylesheet address: the stor
 
 The tokens are in `client-app/core/theme-snapshot/style-tokens.ts`; a test checks each against the token table of `client-app/assets/styles/README.md`. Each has a type and a level.
 
-| Level | Tokens |
-|---|---|
-| `basic`: what a person would set by hand | text and heading font, heading weight and letter case, the radius of controls, button, input and product card, button letter case, content width, side space and gap |
-| `advanced`: mostly for agents | the radius of every other component, the radius scale, heading style and letter spacing, `VcTypography`, widget title and tab tokens, header and footer offsets, the scales of font size, line height, weight and letter spacing |
+| Level                                    | Tokens                                                                                                                                                                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `basic`: what a person would set by hand | text and heading font, heading weight and letter case, the radius of controls, button, input and product card, button letter case, content width, side space and gap, the canvas around the page                                 |
+| `advanced`: mostly for agents            | the radius of every other component, the radius scale, heading style and letter spacing, `VcTypography`, widget title and tab tokens, header and footer offsets, the scales of font size, line height, weight and letter spacing |
 
-| Type | Value |
-|---|---|
-| `font` | a family of `fonts` |
-| `weight` | 100 to 900, by 100 |
-| `font-style` | normal, italic |
-| `text-transform` | none, uppercase, lowercase, capitalize |
-| `letter-spacing` | 0, or -0.2em to 0.2em |
-| `length` | 0 to 64px, or 0 to 4rem |
-| `size` | 8px to 160px, or 0.5rem to 10rem |
-| `width` | 640px to 2560px, or 40rem to 160rem |
+| Type             | Value                                                         |
+| ---------------- | ------------------------------------------------------------- |
+| `font`           | a family of `fonts`                                           |
+| `weight`         | 100 to 900, by 100                                            |
+| `font-style`     | normal, italic                                                |
+| `text-transform` | none, uppercase, lowercase, capitalize                        |
+| `letter-spacing` | 0, or -0.2em to 0.2em                                         |
+| `length`         | 0 to 64px, or 0 to 4rem                                       |
+| `size`           | 8px to 160px, or 0.5rem to 10rem                              |
+| `width`          | 640px to 2560px, or 40rem to 160rem                           |
+| `color`          | a token of the palette, so the dark theme keeps its own color |
 
-Left out: tokens the storefront's components set themselves (product price, title and property font sizes, the page's minimum height), the raw shadow tokens (`shadow` covers them) and `--vc-frame-bg-color`.
+Left out: tokens the storefront's components set themselves (product price, title and property font sizes, the page's minimum height) and the raw shadow tokens (`shadow` covers them).
 
 `shadow` is `none` or `strong`; without it the storefront's own shadows show.
 
@@ -77,7 +78,7 @@ Left out: tokens the storefront's components set themselves (product price, titl
 
 ## Limits
 
-- Tested on the stand and left out: `--vc-product-price-font-size` and `--vc-product-title-font-size` (the card and the listing set them themselves), and `--vc-frame-bg-color` (it paints only the margins around the header; a grey page is the palette's `color_body_bg`). The badge and dialog radii were not on the pages tested.
+- Tested on the stand and left out: `--vc-product-price-font-size` and `--vc-product-title-font-size` (the card and the listing set them themselves). `--vc-frame-bg-color` paints only the canvas around the page; a grey page is the palette's `color_body_bg`. The badge and dialog radii were not on the pages tested.
 - The heading weight, letter case and letter spacing reach bare headings and widget titles. `VcTypography` reads only the spacing, on h4 to h6. The fix is in ui-kit and waits for a decision.
 - No upload of font files by an agent. It waits for the image decision with VCST-6920.
 - Not checked: CORS of an asset library on another domain, and a store with its own file extension white list. `.woff2` is not in the platform's default black list.
