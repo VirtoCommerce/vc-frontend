@@ -5,6 +5,7 @@ export * from "./groups";
 export * from "./palette";
 export * from "./request";
 export * from "./style-tokens";
+export * from "./styles";
 export * from "./translatable";
 export * from "./types";
 export * from "./useThemeSnapshot";
