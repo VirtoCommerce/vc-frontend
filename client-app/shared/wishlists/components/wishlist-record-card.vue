@@ -59,7 +59,15 @@ const { isCorporateMember } = useUser();
 const itemsCountText = computed(() => t("shared.wishlists.list_card.items_count", props.list.itemsCount ?? 0));
 
 const meta = computed<VcRecordCardMetaItemType[]>(() =>
-  props.list.modifiedDate ? [{ icon: "history", text: d(props.list.modifiedDate, "short") }] : [],
+  props.list.modifiedDate
+    ? [
+        {
+          icon: "history",
+          label: t("shared.wishlists.list_card.last_modified"),
+          text: d(props.list.modifiedDate, "short"),
+        },
+      ]
+    : [],
 );
 </script>
 

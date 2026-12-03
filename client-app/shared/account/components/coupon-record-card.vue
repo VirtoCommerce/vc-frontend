@@ -30,7 +30,7 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { d } = useI18n();
+const { t, d } = useI18n();
 const { copyCoupon } = useCouponCopy();
 
 const couponCode = computed(() => props.coupon.couponCode?.toUpperCase());
@@ -43,7 +43,11 @@ const meta = computed<VcRecordCardMetaItemType[]>(() => {
   }
 
   if (props.coupon.endDate) {
-    items.push({ icon: "calendar-clock", text: d(props.coupon.endDate, "short") });
+    items.push({
+      icon: "calendar-clock",
+      label: t("shared.account.promotion_coupons.expires"),
+      text: d(props.coupon.endDate, "short"),
+    });
   }
 
   return items;

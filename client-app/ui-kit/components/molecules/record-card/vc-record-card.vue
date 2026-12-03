@@ -53,12 +53,12 @@
       </div>
     </div>
 
-    <div v-if="hasContext" class="vc-record-card__context">
+    <div v-if="hasContext()" class="vc-record-card__context">
       <div class="vc-record-card__description">
         <slot name="description">{{ description }}</slot>
       </div>
 
-      <div v-if="hasMetric" class="vc-record-card__metric">
+      <div v-if="hasMetric()" class="vc-record-card__metric">
         <slot name="metric">{{ metric }}</slot>
       </div>
     </div>
@@ -67,13 +67,15 @@
       <slot />
     </div>
 
-    <div v-if="hasFooter" class="vc-record-card__footer">
+    <div v-if="hasFooter()" class="vc-record-card__footer">
       <div class="vc-record-card__meta">
         <slot name="meta-content">
           <span v-for="(item, index) in meta" :key="index" class="vc-record-card__meta-item" :title="item.text">
             <VcIcon v-if="item.icon" class="vc-record-card__meta-icon" :name="item.icon" />
 
-            <span class="vc-record-card__meta-text">{{ item.text }}</span>
+            <span class="vc-record-card__meta-text">
+              <span v-if="item.label" class="vc-record-card__meta-label">{{ item.label }}</span> {{ item.text }}
+            </span>
           </span>
         </slot>
       </div>
@@ -180,12 +182,19 @@ const titleAttrs = computed(() => {
   };
 });
 
+// `slots` is not reactive, so the checks below run on every render.
 // `0` is a valid metric (a zero balance), so only nullish and empty values hide it.
-const hasMetric = computed(() => !!slots.metric || (props.metric != null && props.metric !== ""));
+function hasMetric(): boolean {
+  return !!slots.metric || (props.metric != null && props.metric !== "");
+}
 
-const hasContext = computed(() => !!slots.description || !!props.description || hasMetric.value);
+function hasContext(): boolean {
+  return !!slots.description || !!props.description || hasMetric();
+}
 
-const hasFooter = computed(() => !!slots["meta-content"] || props.meta.length > 0 || !!slots.status);
+function hasFooter(): boolean {
+  return !!slots["meta-content"] || props.meta.length > 0 || !!slots.status;
+}
 
 function onTitleClick(event: MouseEvent): void {
   if (isLink.value) {
@@ -314,6 +323,10 @@ function onTitleClick(event: MouseEvent): void {
 
   &__meta-text {
     @apply truncate;
+  }
+
+  &__meta-label {
+    @apply sr-only;
   }
 
   &__status {

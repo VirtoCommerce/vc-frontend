@@ -1086,6 +1086,7 @@
         "remove_list_button": "Удалить список",
         "make_private_button": "Сделать приватным",
         "share_button": "Поделиться",
+        "last_modified": "Последнее изменение",
         "last_modified_label": "Последнее изменение: {date}",
         "items_count": "Нет товаров | {count} товар | {count} товара | {count} товаров"
       },

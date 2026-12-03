@@ -245,11 +245,11 @@ watch(
       &--list {
         #{$wrapperSelector} {
           // Compact row: the input sits in the control cell, the availability chips on the meta line below.
-          // A box-less element can't answer size queries, so it stops being a container for its children.
+          // Not a size container: the input and badge queries below must read the card's width.
+          container-type: normal;
+
           @container (width < theme("containers.2xl")) {
             @apply contents;
-
-            container-type: normal;
           }
 
           @container (min-width: theme("containers.2xl")) {

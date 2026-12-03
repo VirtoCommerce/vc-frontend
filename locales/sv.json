@@ -1086,6 +1086,7 @@
         "remove_list_button": "Ta bort lista",
         "make_private_button": "Gör privat",
         "share_button": "Dela",
+        "last_modified": "Senast ändrad",
         "last_modified_label": "Senast ändrad: {date}",
         "items_count": "Inga artiklar | {count} artikel | {count} artiklar"
       },

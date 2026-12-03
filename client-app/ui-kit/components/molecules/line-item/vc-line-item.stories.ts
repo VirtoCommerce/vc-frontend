@@ -125,7 +125,7 @@ export const BadgesAndMenu: StoryType = {
   render: (args) => ({
     components: { VcLineItem, VcAddToCart },
     setup: () => ({ args }),
-    template: `<div class="max-w-sm"><VcLineItem v-bind="args">
+    template: `<div class="@container max-w-sm"><VcLineItem v-bind="args">
       <VcAddToCart hide-button />
 
       <template #badges>
@@ -158,7 +158,7 @@ export const ReadonlyQuantity: StoryType = {
   render: (args) => ({
     components: { VcLineItem, VcAddToCart },
     setup: () => ({ args }),
-    template: `<div class="max-w-sm"><VcLineItem v-bind="args">
+    template: `<div class="@container max-w-sm"><VcLineItem v-bind="args">
       <VcAddToCart :model-value="2" hide-button disabled />
     </VcLineItem></div>`,
   }),

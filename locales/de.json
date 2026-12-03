@@ -1086,6 +1086,7 @@
         "remove_list_button": "Liste entfernen",
         "make_private_button": "Privat machen",
         "share_button": "Teilen",
+        "last_modified": "Zuletzt geändert",
         "last_modified_label": "Zuletzt geändert: {date}",
         "items_count": "Keine Artikel | {count} Artikel | {count} Artikel"
       },

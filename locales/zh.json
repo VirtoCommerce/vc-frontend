@@ -1086,6 +1086,7 @@
         "remove_list_button": "删除列表",
         "make_private_button": "设为私人",
         "share_button": "分享",
+        "last_modified": "最后修改",
         "last_modified_label": "最后修改：{date}",
         "items_count": "无商品 | {count} 件商品 | {count} 件商品"
       },

@@ -120,7 +120,7 @@
 
             <VcProductPrice
               :list-price="listPrice"
-              :actual-price="actualPrice || listPrice"
+              :actual-price="showPlacedPrice ? actualPrice || listPrice : listPrice"
               :disabled="disabled"
               single-line
             />
@@ -199,7 +199,7 @@
                 <VcIcon name="trash-2" />
               </template>
 
-              <span>{{ $t("ui_kit.buttons.remove_from_cart") }}</span>
+              <span>{{ $t("ui_kit.buttons.remove") }}</span>
             </VcMenuItem>
           </template>
         </VcDropdownMenu>

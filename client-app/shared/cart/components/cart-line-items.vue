@@ -84,6 +84,7 @@
 
     <template #menu="{ item, close }">
       <CartItemActions
+        v-if="!item.deleted"
         menu-item
         :saveable-for-later="!hideControls?.includes('save-for-later')"
         :disabled="disabled"

@@ -1086,6 +1086,7 @@
         "remove_list_button": "Poista lista",
         "make_private_button": "Tee yksityiseksi",
         "share_button": "Jaa",
+        "last_modified": "Viimeksi muokattu",
         "last_modified_label": "Viimeksi muokattu: {date}",
         "items_count": "Ei tuotteita | {count} tuote | {count} tuotetta"
       },

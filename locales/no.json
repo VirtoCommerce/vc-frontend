@@ -1086,6 +1086,7 @@
         "remove_list_button": "Fjern liste",
         "make_private_button": "Gjør privat",
         "share_button": "Del",
+        "last_modified": "Sist endret",
         "last_modified_label": "Sist endret: {date}",
         "items_count": "Ingen varer | {count} vare | {count} varer"
       },

@@ -1086,6 +1086,7 @@
         "remove_list_button": "リストを削除",
         "make_private_button": "Make private",
         "share_button": "Share",
+        "last_modified": "最終更新",
         "last_modified_label": "Last modified: {date}",
         "items_count": "商品なし | {count} 点 | {count} 点"
       },

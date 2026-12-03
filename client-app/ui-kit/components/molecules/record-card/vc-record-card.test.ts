@@ -1,22 +1,39 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { defineComponent, nextTick, ref } from "vue";
 import VcRecordCard from "./vc-record-card.vue";
 import type { ComponentMountingOptions } from "@vue/test-utils";
 
+const GLOBAL_OPTIONS = {
+  stubs: {
+    VcIcon: true,
+    VcDropdownMenu: true,
+    VcButton: true,
+    VcBadge: { name: "VcBadge", template: "<span><slot /></span>" },
+    RouterLink: RouterLinkStub,
+  },
+  mocks: { $t: (key: string) => key },
+};
+
 function mountCard(options: ComponentMountingOptions<typeof VcRecordCard> = {}) {
-  return mount(VcRecordCard, {
-    ...options,
-    global: {
-      stubs: {
-        VcIcon: true,
-        VcDropdownMenu: true,
-        VcButton: true,
-        VcBadge: { name: "VcBadge", template: "<span><slot /></span>" },
-        RouterLink: RouterLinkStub,
-      },
-      mocks: { $t: (key: string) => key },
-    },
+  return mount(VcRecordCard, { ...options, global: GLOBAL_OPTIONS });
+}
+
+function mountWithConditionalSlots() {
+  const shown = ref(false);
+  const host = defineComponent({
+    components: { VcRecordCard },
+    setup: () => ({ shown }),
+
+    template: `
+      <VcRecordCard title="A">
+        <template v-if="shown" #metric><span data-test-id="metric">$10</span></template>
+        <template v-if="shown" #status><span data-test-id="status">Active</span></template>
+      </VcRecordCard>
+    `,
   });
+
+  return { wrapper: mount(host, { global: GLOBAL_OPTIONS }), shown };
 }
 
 describe("VcRecordCard", () => {
@@ -77,6 +94,14 @@ describe("VcRecordCard", () => {
     expect(wrapper.text()).toContain("2h ago");
     expect(wrapper.text()).toContain("Credit card");
     expect(wrapper.findAllComponents({ name: "VcIcon" }).map((icon) => icon.attributes("name"))).toEqual(["clock"]);
+  });
+
+  it("puts a meta item's label before its text", () => {
+    const wrapper = mountCard({
+      props: { title: "A", meta: [{ icon: "calendar-clock", label: "Expires", text: "Dec 3, 2026" }] },
+    });
+
+    expect(wrapper.text()).toContain("Expires Dec 3, 2026");
   });
 
   it("renders the lead, status and default slots", () => {
@@ -150,5 +175,15 @@ describe("VcRecordCard", () => {
 
     expect(wrapper.find('[data-test-id="custom-action"]').exists()).toBe(true);
     expect(wrapper.findComponent({ name: "VcDropdownMenu" }).exists()).toBe(false);
+  });
+
+  it("renders conditional slots that appear after mount", async () => {
+    const { wrapper, shown } = mountWithConditionalSlots();
+
+    shown.value = true;
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="metric"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test-id="status"]').exists()).toBe(true);
   });
 });
