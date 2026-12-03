@@ -20,7 +20,7 @@
     background: linear-gradient(
       180deg,
       color-mix(in srgb, #{$glass} 94%, transparent),
-      color-mix(in srgb, #{$glass} 82%, transparent) 58%,
+      color-mix(in srgb, #{$glass} var(--glass-thinnest, 82%), transparent) 58%,
       color-mix(in srgb, #{$glass} 86%, transparent)
     );
 
@@ -29,6 +29,8 @@
     }
 
     &--stuck {
+      // Over page content: thick enough under the pill's 12px text for 4.5:1 in coffee dark.
+      --glass-thinnest: 88%;
       --vc-shadow-default-2: 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
     }
   }
