@@ -4,7 +4,9 @@
 
   @apply px-[calc(0.625rem+0.125rem*#{$scale})];
 
-  transition: padding-inline var(--app-header-transition);
+  transition:
+    padding-left var(--app-header-transition),
+    padding-right var(--app-header-transition);
 
   &__icon-box {
     --vc-icon-color: var(--color-secondary-600);
@@ -14,8 +16,8 @@
     @apply block overflow-hidden leading-[1.16667] max-h-[calc(1rem*#{$scale})] max-w-[calc(8rem*#{$scale})] text-[length:calc(0.75rem*#{$scale})] opacity-[#{$scale}];
 
     transition:
-      max-block-size var(--app-header-transition),
-      max-inline-size var(--app-header-transition),
+      max-height var(--app-header-transition),
+      max-width var(--app-header-transition),
       font-size var(--app-header-transition),
       opacity var(--app-header-transition);
   }
