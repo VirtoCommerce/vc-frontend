@@ -273,12 +273,12 @@ const hasImageContainer = computed(() => !!slots["after-image"] || props.withIma
 
 const hasFixedQuantity = computed(() => props.quantity != null);
 
-const hasTotalLine = computed(() => props.withTotal && !hasFixedQuantity.value);
+const hasTotalLine = computed(() => props.withTotal && !hasFixedQuantity.value && !props.deleted);
 
-const hasMetaLine = computed(() => !!slots.badges || hasTotalLine.value);
+const hasMetaLine = computed(() => !props.deleted && (!!slots.badges || hasTotalLine.value));
 
 const hasMobileRow = computed(
-  () => (props.withPrice && !props.deleted) || props.withTotal || !!slots.default || !!slots.badges,
+  () => ((props.withPrice || !!slots.default) && !props.deleted) || props.withTotal || !!slots.badges,
 );
 
 const isSelected = ref<boolean>(true);
@@ -632,7 +632,8 @@ watchEffect(() => {
 
       grid-area: total;
 
-      #{$readonly} & {
+      #{$readonly} &,
+      #{$deleted} & {
         @apply pt-0;
 
         grid-area: control;

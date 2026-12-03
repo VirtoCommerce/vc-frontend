@@ -201,7 +201,8 @@ onMounted(() => {
         }
 
         &#{$hasTitleOnly},
-        &#{$hasTitleVendorOnly} {
+        &#{$hasTitleVendorOnly},
+        &#{$hasTitlePriceOnly} {
           &::after {
             @apply hidden;
           }
@@ -222,8 +223,8 @@ onMounted(() => {
         &#{$hasTitlePriceOnly} {
           grid-template-areas:
             "media title title menu"
-            "divider divider divider divider"
-            "price price price price";
+            "media price price price";
+          grid-auto-rows: 1fr 1fr;
         }
 
         &#{$hasTitleAddToCartOnly},
