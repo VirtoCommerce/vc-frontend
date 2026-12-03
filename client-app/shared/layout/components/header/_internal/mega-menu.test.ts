@@ -1,6 +1,7 @@
-import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ref } from "vue";
+import { VcPopover } from "@/ui-kit/components/molecules";
 import MegaMenu from "./mega-menu.vue";
 
 vi.mock("vue-router", () => ({ useRoute: () => ({}) }));
@@ -16,8 +17,11 @@ vi.mock("@/core/utilities", () => ({ categoryToExtendedMenuLink: () => undefined
 vi.mock("@/shared/catalog", () => ({
   useCategory: () => ({ category: ref(), fetchCategory: vi.fn(), loading: ref(false) }),
 }));
-vi.mock("./subcategories.vue", () => ({ default: { render: () => null } }));
+vi.mock("./subcategories.vue", () => ({
+  default: { template: `<button type="button" class="test-item">Category</button>` },
+}));
 
+// A failed assertion skips a trailing unmount(), and these suites read document.activeElement.
 enableAutoUnmount(afterEach);
 
 describe("MegaMenu", () => {
@@ -28,5 +32,97 @@ describe("MegaMenu", () => {
     });
 
     expect(wrapper.classes().includes("mega-menu--stuck")).toBe(stuck);
+  });
+});
+
+type MenuWrapperType = ReturnType<typeof mountMenu>;
+
+function mountMenu() {
+  const wrapper = mount(MegaMenu, {
+    props: { stuck: false },
+    attachTo: document.body,
+    global: { components: { VcPopover }, stubs: { VcIcon: true }, mocks: { $t: (key: string) => key } },
+  });
+
+  // jsdom has no Web Animations: the row has nothing left to finish when the header pins.
+  Object.assign(wrapper.element, { getAnimations: () => [] });
+
+  return wrapper;
+}
+
+function trigger(wrapper: MenuWrapperType) {
+  return wrapper.get<HTMLElement>(".mega-menu__button");
+}
+
+function panel(wrapper: MenuWrapperType) {
+  return wrapper.get<HTMLElement>(".vc-popover__body");
+}
+
+async function open(wrapper: MenuWrapperType): Promise<void> {
+  await trigger(wrapper).trigger("click");
+  await flushPromises();
+  expect(trigger(wrapper).attributes("aria-expanded")).toBe("true");
+}
+
+async function pin(wrapper: MenuWrapperType): Promise<void> {
+  await wrapper.setProps({ stuck: true });
+  await flushPromises();
+}
+
+describe("MegaMenu: the header pins", () => {
+  it("closes the open panel", async () => {
+    const wrapper = mountMenu();
+    await open(wrapper);
+
+    await pin(wrapper);
+
+    expect(trigger(wrapper).attributes("aria-expanded")).toBe("false");
+    expect(panel(wrapper).element.style.display).toBe("none");
+  });
+
+  it("lets the panel open again while the header stays pinned", async () => {
+    const wrapper = mountMenu();
+    await open(wrapper);
+    await pin(wrapper);
+
+    await open(wrapper);
+
+    expect(panel(wrapper).element.style.display).toBe("block");
+  });
+
+  it("hands focus back to the trigger when it was in the panel", async () => {
+    const wrapper = mountMenu();
+    await open(wrapper);
+    wrapper.get<HTMLElement>(".test-item").element.focus();
+
+    await pin(wrapper);
+
+    expect(document.activeElement).toBe(trigger(wrapper).element);
+  });
+
+  it("leaves focus alone when it was not in the panel", async () => {
+    const wrapper = mountMenu();
+    // A click does not move focus in jsdom, as in Safari: it stays on the body.
+    await open(wrapper);
+
+    await pin(wrapper);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("leaves focus on the body when the pinned row hides the trigger", async () => {
+    // As soft does: its pinned row folds away, the trigger with it.
+    const style = document.head.appendChild(document.createElement("style"));
+
+    style.textContent = ".mega-menu--stuck { visibility: hidden; }";
+    onTestFinished(() => style.remove());
+
+    const wrapper = mountMenu();
+    await open(wrapper);
+    wrapper.get<HTMLElement>(".test-item").element.focus();
+
+    await pin(wrapper);
+
+    expect(document.activeElement).toBe(document.body);
   });
 });
