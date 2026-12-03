@@ -9,6 +9,23 @@ const COLORS = ["primary", "secondary", "success", "info", "neutral", "warning",
 const meta: Meta<typeof VcMenuItem> = {
   title: "Components/Molecules/VcMenuItem",
   component: VcMenuItem,
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          "A row of a menu or a list. A theme, a design or a list restyles its rows through these CSS variables:",
+          "",
+          "| Variable | Classic value |",
+          "| --- | --- |",
+          "| `--vc-menu-item-bg-color` | additional-50; dark: the root's background (none) |",
+          "| `--vc-menu-item-hover-bg-color` | the `color` prop's 50 shade; dark: its 100 shade |",
+          "| `--vc-menu-item-active-bg-color` | the `color` prop's 100 shade |",
+          "| `--vc-menu-item-padding-x` | 0.75rem |",
+          "| `--vc-menu-item-radius` | the root's radius (none) |",
+        ].join("\n"),
+      },
+    },
+  },
   argTypes: {
     size: {
       control: "inline-radio",
@@ -45,6 +62,81 @@ export const Basic: StoryType = {};
 export const Active: StoryType = {
   args: {
     active: true,
+  },
+};
+
+export const Highlighted: StoryType = {
+  args: {
+    highlighted: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The active option of an `aria-activedescendant` list, which keeps DOM focus on its combobox: " +
+          "`highlighted` draws a highlight background and a focus ring in place of real focus.",
+      },
+    },
+  },
+};
+
+export const HighlightStates: StoryType = {
+  render: () => ({
+    template: `<ul role="listbox" aria-label="Highlight states" class="w-64 space-y-1">
+      <VcMenuItem role="option" :aria-selected="false" :tabindex="-1" highlighted>Highlighted</VcMenuItem>
+      <VcMenuItem role="option" :aria-selected="false" :tabindex="-1" highlighted :highlight-ring="false">
+        Highlighted, no ring
+      </VcMenuItem>
+      <VcMenuItem role="option" :aria-selected="true" :tabindex="-1" highlighted active>Highlighted and active</VcMenuItem>
+      <VcMenuItem role="option" :aria-selected="false" :tabindex="-1">Not highlighted</VcMenuItem>
+    </ul>`,
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Options of a listbox the way VcSelect renders them: `tabindex="-1"` keeps them out of the Tab order, ' +
+          "and `highlight-ring` is off for a highlight that follows the pointer, which needs no ring.",
+      },
+      source: {
+        code: `
+<VcMenuItem role="option" :tabindex="-1" highlighted>Highlighted</VcMenuItem>
+<VcMenuItem role="option" :tabindex="-1" highlighted :highlight-ring="false">Highlighted, no ring</VcMenuItem>
+<VcMenuItem role="option" :tabindex="-1" highlighted active>Highlighted and active</VcMenuItem>
+<VcMenuItem role="option" :tabindex="-1">Not highlighted</VcMenuItem>
+        `,
+      },
+    },
+  },
+};
+
+export const WithDivider: StoryType = {
+  render: () => ({
+    template: `<ul class="w-64">
+      <VcMenuItem with-divider>First item, no line above</VcMenuItem>
+      <VcMenuItem with-divider>Second item</VcMenuItem>
+      <VcMenuItem with-divider>Third item</VcMenuItem>
+    </ul>`,
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "`with-divider` draws a line above each item but the first in its list, as VcSelect draws its options. " +
+          "`--vc-menu-item-divider-color` sets the line's colour (default `--color-neutral-100`).",
+      },
+      source: {
+        code: `
+<ul>
+  <VcMenuItem with-divider>First item, no line above</VcMenuItem>
+  <VcMenuItem with-divider>Second item</VcMenuItem>
+  <VcMenuItem with-divider>Third item</VcMenuItem>
+</ul>
+        `,
+      },
+    },
   },
 };
 
@@ -220,5 +312,18 @@ export const AllStates: StoryType = {
       </div>
     </div>
     `,
+  }),
+};
+
+export const CustomTokens: StoryType = {
+  render: () => ({
+    setup: () => ({ items: ["Inbox", "Drafts", "Archive"] }),
+    template: `<div
+      class="w-64 space-y-0.5 rounded-lg border border-neutral-200 bg-neutral-50 p-1 [--vc-menu-item-active-bg-color:var(--color-secondary-100)] [--vc-menu-item-bg-color:transparent] [--vc-menu-item-hover-bg-color:var(--color-neutral-100)] [--vc-menu-item-padding-x:0.625rem] [--vc-menu-item-radius:0.5rem]"
+    >
+      <VcMenuItem v-for="(item, index) in items" :key="item" :active="index === 0">
+        {{ item }}
+      </VcMenuItem>
+    </div>`,
   }),
 };
