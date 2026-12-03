@@ -198,6 +198,10 @@ function change() {
       @apply cursor-pointer;
     }
 
+    #{$disabled} & {
+      @apply cursor-not-allowed;
+    }
+
     &:focus {
       @apply outline-none;
     }
@@ -222,6 +226,10 @@ function change() {
 
     #{$self}:not(#{$disabled}) & {
       @apply cursor-pointer;
+    }
+
+    #{$disabled} & {
+      @apply cursor-not-allowed;
     }
   }
 
