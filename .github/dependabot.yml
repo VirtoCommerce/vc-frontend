@@ -20,6 +20,16 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    # Every failed run counts toward the consecutive failures after which Dependabot
+    # pauses the ecosystem, so skip updates that can only fail.
+    ignore:
+      # Local portal (client-app/core-api), not published to npm: the lookup always 404s.
+      - dependency-name: "@vc-frontend/core"
+      # Yarn's built-in typescript patch cannot fetch TypeScript 7, so the lockfile
+      # update fails. Major TypeScript upgrades are done by hand.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       # Batch routine, low-risk version bumps into a single PR to reduce noise.
       dependencies:
