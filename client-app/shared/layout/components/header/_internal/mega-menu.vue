@@ -146,7 +146,7 @@ function focusMenuItem() {
 }
 
 const isOpen = ref(false);
-// VcPopover closes an open panel while it is disabled. Pinning closes it: a design may fold the row away then.
+// VcPopover closes an open panel while it is disabled. Pinning closes it whatever a design does to the pinned row.
 const isClosingOnPin = ref(false);
 let hadFocusInPanel = false;
 
