@@ -19,7 +19,7 @@ How the rest of the app uses the kit is in `ui-kit.md`.
 3. Boundaries: the kit must not import anything else in `client-app`, `@/core` included (`no-ui-kit-to-host` in
    dependency-cruiser). Use kit-local types, string-literal unions instead of enums, constants in
    `ui-kit/constants`, and theme services through the `uiKit` plugin options.
-4. Kit text (labels, aria-labels) uses keys from `client-app/ui-kit/locales/*.json` (`ui_kit.*`), all 13 locales.
+4. Kit text (labels, aria-labels) uses keys from `client-app/ui-kit/locales/*.json` (`ui_kit.*`), all 14 locales.
 5. Styling inside the kit:
    - block `vc-<name>`; modifiers `vc-x--flag`, `vc-x--size--md`, `vc-x--color--primary`, `vc-x--{variant}--{color}`;
    - prop values reach CSS through `--props-<name>: v-bind(props.x)` at the top of the block;

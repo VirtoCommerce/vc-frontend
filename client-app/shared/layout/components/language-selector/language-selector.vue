@@ -41,7 +41,7 @@
         <VcImage :src="getFlagIconUrl(getCountryCode(item))" alt="" class="language-selector__item-img" lazy />
 
         <span class="language-selector__item-text">
-          {{ item.nativeName.replace(/ *\([^)]*\) */g, "") }}
+          {{ getItemName(item) }}
         </span>
       </VcMenuItem>
     </template>
@@ -97,6 +97,14 @@ async function select(cultureName: string) {
   removeLocaleFromUrl();
   void broadcast.emit(dataChangedEvent);
   location.reload();
+}
+
+// "português (Brasil)" → "português", unless another store language shares the language (pt-BR and pt-PT).
+function getItemName(language: ILanguage): string {
+  const isShared =
+    supportedLanguages.value.filter((item) => item.twoLetterLanguageName === language.twoLetterLanguageName).length > 1;
+
+  return isShared ? language.nativeName : language.nativeName.split(" (")[0];
 }
 
 function getCountryCode(language: ILanguage): string {

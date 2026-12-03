@@ -18,6 +18,18 @@ describe("getLocales", () => {
     expect(fallbackMessages).toEqual({});
   });
 
+  it("loads the culture's own file when there is one", async () => {
+    const { messages } = await getLocales("en", "pt-BR");
+
+    expect(messages).toHaveProperty("ui_kit.buttons.show_hide_password", "Mostrar/ocultar senha");
+  });
+
+  it("loads the language file for a culture without its own file", async () => {
+    const { messages } = await getLocales("en", "pt-PT");
+
+    expect(messages).toHaveProperty("ui_kit.buttons.show_hide_password", "Mostrar/ocultar palavra-passe");
+  });
+
   it("returns empty messages and logs when the locale has no file", async () => {
     const error = vi.spyOn(Logger, "error").mockImplementation(() => undefined);
 
