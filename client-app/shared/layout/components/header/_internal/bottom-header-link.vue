@@ -80,13 +80,14 @@ const externalUrl = computed(() => {
     --text-color: var(--header-bottom-link-hover-color);
   }
 
+  // On the box, so an icon passed in the `icon` slot takes the colour too.
   &__icon-box {
+    --vc-icon-color: theme("colors.primary.500");
+
     @apply relative;
   }
 
   &__icon {
-    --vc-icon-color: theme("colors.primary.500");
-
     @apply mb-0.5;
   }
 }

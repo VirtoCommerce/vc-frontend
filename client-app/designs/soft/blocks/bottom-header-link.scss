@@ -5,7 +5,7 @@
   padding-inline: calc(0.625rem + 0.125rem * #{$scale});
   transition: padding-inline var(--app-header-transition);
 
-  &__icon {
+  &__icon-box {
     --vc-icon-color: var(--color-secondary-600);
   }
 
