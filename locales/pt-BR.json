@@ -224,7 +224,7 @@
       "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para usuários autenticados",
       "no_addresses": "Você ainda não tem nenhum endereço",
       "confirm_delete_address": "Tem certeza de que deseja excluir este endereço?",
-      "save_changes": "Você gostaria de salvar as alterações",
+      "save_changes": "Você gostaria de salvar as alterações?",
       "address_deletion_successful": "O endereço foi excluído com sucesso",
       "cart_contains_deleted_products": "O carrinho contém produtos que não podem mais ser comprados. Por favor, remova esses produtos e tente novamente",
       "fail_add_product_to_cart": "Desculpe, este produto não pode ser adicionado ao carrinho. {reason}",
@@ -964,7 +964,7 @@
         "title": "Selecionar método de pagamento"
       },
       "select_address_modal": {
-        "message": "Selecione um endereço de envio",
+        "message": "Toque no endereço para selecioná-lo",
         "meta": {
           "table_description": "endereços disponíveis"
         },
@@ -1195,7 +1195,7 @@
       "status": {
         "shared": "Compartilhada",
         "private": "Privada",
-        "shared_with_me": "Compartilhado comigo"
+        "shared_with_me": "Compartilhada comigo"
       }
     },
     "sorting": {
@@ -1922,7 +1922,7 @@
     "AlreadyMemberOfOrganization": "Esta pessoa já é membro desta organização",
     "DuplicateEmail": "O e-mail {0} já está em uso",
     "DuplicateUserName": "O nome de usuário {0} já está em uso",
-    "InvalidEmail": "Por favor, insira um endereço de e-mail válido, ex. johndoe@gmail.com",
+    "InvalidEmail": "Por favor, insira um endereço de e-mail válido, ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "O PasswordHasherCompatibilityMode fornecido é inválido",
     "InvalidPasswordHasherIterationCount": "O número de iterações deve ser um número inteiro positivo",
     "InvalidToken": "O token é inválido ou expirou",
