@@ -328,10 +328,12 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       right: "auto",
     };
 
+    // Stuck through the offset variable itself, not its number, so the element follows a change of the offset (a
+    // header folding after the last scroll event) at once, with no scroll needed to measure again.
     const stickyTopStyle: CSSProperties = {
       ...baseStyle,
       position: "sticky",
-      top: `${dims.topSpacing}px`,
+      top: `var(${topOffsetVar}, ${dims.topSpacing}px)`,
       bottom: "auto",
     };
 
@@ -339,7 +341,7 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       ...baseStyle,
       position: "sticky",
       top: "auto",
-      bottom: `${dims.bottomSpacing}px`,
+      bottom: `var(${bottomOffsetVar}, ${dims.bottomSpacing}px)`,
       alignSelf: "flex-end",
     };
 
