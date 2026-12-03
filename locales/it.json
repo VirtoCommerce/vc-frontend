@@ -1886,7 +1886,7 @@
     "AlreadyMemberOfOrganization": "Questa persona è già membro di questa organizzazione",
     "DuplicateEmail": "Email {0} è già in uso",
     "DuplicateUserName": "Nome utente {0} è già in uso",
-    "InvalidEmail": "Inserisci un indirizzo email valido, ad es. johndoe@gmail.com",
+    "InvalidEmail": "Inserisci un indirizzo email valido, ad es. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Il PasswordHasherCompatibilityMode fornito non è valido",
     "InvalidPasswordHasherIterationCount": "Il conteggio delle iterazioni deve essere un numero intero positivo",
     "InvalidToken": "Il token non è valido o è scaduto",

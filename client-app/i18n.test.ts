@@ -127,6 +127,33 @@ const LOCALE_MESSAGES: Record<string, LocaleFileType> = Object.fromEntries(
   ),
 );
 
+function getLeafKeys(messages: object, prefix = ""): string[] {
+  return Object.entries(messages).flatMap(([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return typeof value === "object" && value !== null ? getLeafKeys(value as object, path) : [path];
+  });
+}
+
+describe("storefront locale messages", () => {
+  // A literal "@" starts a linked message, so an unescaped one (not `{'@'}`) makes `t()` throw.
+  it.each(Object.keys(LOCALE_MESSAGES))("%s compiles every message", (locale) => {
+    const i18n = createI18n(locale, "USD", undefined, [locale]);
+    i18n.global.setLocaleMessage(locale, LOCALE_MESSAGES[locale]);
+    i18n.global.locale.value = locale;
+
+    const failing = getLeafKeys(LOCALE_MESSAGES[locale]).filter((key) => {
+      try {
+        i18n.global.t(key);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+
+    expect(failing).toEqual([]);
+  });
+});
+
 function renderVariationsButton(locale: string, count: number): string {
   const i18n = createI18n(locale, "USD", undefined, [locale]);
   i18n.global.setLocaleMessage(locale, LOCALE_MESSAGES[locale]);
