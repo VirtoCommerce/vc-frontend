@@ -1,0 +1,7 @@
+// Soft's header plate is glass over the canvas. Paprika's dark header colour is its canvas colour, so the glass takes
+// the surface step instead.
+@layer vc.preset {
+  html.dark[data-preset="paprika"] {
+    --app-header-glass-color: var(--color-neutral-100);
+  }
+}

@@ -17,9 +17,17 @@
     @include meta.load-css("blocks/account-menu-panel");
     @include meta.load-css("blocks/account-menu-footer");
     @include meta.load-css("blocks/color-mode-switch");
+    @include meta.load-css("blocks/app-header");
+    @include meta.load-css("blocks/top-header");
+    @include meta.load-css("blocks/top-header-link");
+    @include meta.load-css("blocks/ship-to-selector");
+    @include meta.load-css("blocks/bottom-header");
+    @include meta.load-css("blocks/bottom-header-link");
+    @include meta.load-css("blocks/mega-menu");
   }
 
   html.dark[data-design="soft"] {
+    @include meta.load-css("dark/app-header");
     @include meta.load-css("dark/preferences-menu");
     @include meta.load-css("dark/account-menu-panel");
     @include meta.load-css("dark/account-menu-footer");

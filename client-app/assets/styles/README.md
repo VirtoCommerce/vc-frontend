@@ -420,6 +420,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
+- Soft's desktop header plate is glass over the canvas, tinted with `--app-header-glass-color` (`--header-bottom-bg-color`
+  when unset). A preset whose header colour is its canvas colour sets it to a surface step, as paprika's dark does in
+  `assets/presets/paprika.scss`; classic never reads it.
 - Target a block or BEM part only for a part with no token, and set the property itself there: the
   rule sits below the preset's `html` and styles a BEM block, element or modifier, kit (`.vc-*`) or
   app, like `.vc-widget__title` above.

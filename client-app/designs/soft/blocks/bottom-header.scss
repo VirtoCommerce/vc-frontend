@@ -1,0 +1,45 @@
+.bottom-header {
+  // The header plate paints; the row is transparent on it.
+  @apply bg-transparent;
+
+  &__row {
+    @apply px-6;
+  }
+
+  &__logo-link {
+    &:hover {
+      @apply opacity-[0.72];
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-opacity duration-200 ease-[ease];
+    }
+  }
+
+  &__logo {
+    @apply h-11;
+
+    // A theme's logo width still wins over the height above.
+    &--sized {
+      @apply h-auto;
+    }
+  }
+
+  &__catalog {
+    --vc-icon-color: currentColor;
+
+    @apply gap-2 rounded-full border-0 px-3.5 py-2;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--header-bottom-text-color) 5%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-colors duration-200 ease-[ease];
+    }
+  }
+
+  &__dropdown {
+    @apply rounded-[--vc-radius];
+  }
+}

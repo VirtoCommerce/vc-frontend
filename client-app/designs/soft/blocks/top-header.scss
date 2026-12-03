@@ -1,0 +1,31 @@
+// No fill: the strip is air above the header plate, so the canvas shows through and its items take the page's inks,
+// which every preset sets against the canvas. The items read these through the strip's own tokens.
+.top-header {
+  --header-top-text-color: var(--body-text-color);
+  --header-top-link-color: var(--link-color);
+  --header-top-link-hover-color: var(--link-hover-color);
+  --header-top-link-active-color: var(--link-hover-color);
+
+  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-[0.78125rem]/[1.55];
+
+  &__end {
+    @apply gap-5;
+  }
+
+  &__icon {
+    --vc-icon-color: var(--color-secondary-600);
+  }
+
+  &__label {
+    @apply font-normal;
+  }
+
+  &__phone {
+    @apply font-normal;
+  }
+
+  // The gap between the items separates them.
+  &__divider {
+    @apply hidden;
+  }
+}
