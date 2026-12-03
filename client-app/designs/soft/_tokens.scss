@@ -2,6 +2,8 @@
 html[data-design="soft"] {
   // VcFrame paints the page colour.
   --vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)));
+  // The page column grows with the window up to 1900px, the design's widest; below 1614px the window's width binds.
+  --vc-frame-max-width: 118.75rem;
   // A quarter of the frame's gap above the header: on desktop the transparent strip adds its own air above the plate.
   --vc-frame-header-offset-top: calc(var(--vc-frame-gap) / 4);
   // One curve for everything that moves when the desktop header pins, so the height the rows give up and the space
