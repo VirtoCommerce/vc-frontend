@@ -62,7 +62,7 @@ describe("AppHeader stuck state", () => {
   it.each([
     ["at the window's top edge", 0, true],
     ["below it", 80, false],
-  ])("marks the sticky part and both rows stuck only %s", async (_, top, isStuck) => {
+  ])("%s (top %spx): the sticky part and both rows are stuck: %s", async (_, top, isStuck) => {
     stickyRect.top = top;
 
     const wrapper = mount(AppHeader, mountOptions);
