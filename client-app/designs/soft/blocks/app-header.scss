@@ -6,7 +6,7 @@
     $with-mega-menu: "";
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari.
-    @apply isolate rounded-[1.75rem] text-[--header-bottom-text-color];
+    @apply isolate rounded-[--vc-widget-radius] text-[--header-bottom-text-color];
 
     // Three stops, not a flat wash: it reads as thickness rather than as a scrim.
     background: linear-gradient(
