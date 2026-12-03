@@ -3,6 +3,7 @@
     <VcInput
       v-model="searchPhrase"
       type="search"
+      size="sm"
       :maxlength="maxSearchLength"
       class="search-bar__input"
       :clearable="!!searchPhrase"
