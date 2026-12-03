@@ -23,7 +23,7 @@
     );
 
     @supports not (backdrop-filter: blur(1px)) {
-      background: $glass;
+      @apply bg-none bg-[var(--vc-plate-bg-color,var(--header-bottom-bg-color))];
     }
 
     &--stuck {

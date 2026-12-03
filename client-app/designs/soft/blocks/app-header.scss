@@ -27,7 +27,7 @@
 
     // Translucent with nothing blurred behind it reads washed out, so the plate takes the solid colour.
     @supports not (backdrop-filter: blur(1px)) {
-      background: $glass;
+      @apply bg-none bg-[--header-bottom-bg-color];
     }
 
     &--with-mega-menu {

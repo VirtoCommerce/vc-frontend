@@ -1,8 +1,9 @@
 .bottom-header-link {
   // 1 shows the caption, 0 folds it away and closes the item up around its icon; the pinned header sets 0.
-  $scale: var(--bottom-header-link-label-scale, 1);
+  $scale: "var(--bottom-header-link-label-scale,1)";
 
-  padding-inline: calc(0.625rem + 0.125rem * #{$scale});
+  @apply px-[calc(0.625rem+0.125rem*#{$scale})];
+
   transition: padding-inline var(--app-header-transition);
 
   &__icon-box {
@@ -10,12 +11,8 @@
   }
 
   &__label {
-    @apply block overflow-hidden leading-[1.16667];
+    @apply block overflow-hidden leading-[1.16667] max-h-[calc(1rem*#{$scale})] max-w-[calc(8rem*#{$scale})] text-[length:calc(0.75rem*#{$scale})] opacity-[#{$scale}];
 
-    max-block-size: calc(1rem * #{$scale});
-    max-inline-size: calc(8rem * #{$scale});
-    font-size: calc(0.75rem * #{$scale});
-    opacity: $scale;
     transition:
       max-block-size var(--app-header-transition),
       max-inline-size var(--app-header-transition),
