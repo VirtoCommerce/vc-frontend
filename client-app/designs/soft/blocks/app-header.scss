@@ -37,10 +37,8 @@
       $with-mega-menu: &;
     }
 
-    // Pinned: flush with the window's top edge, where the top corners have nothing to round against, and hanging over
-    // the page, so it takes the deeper shadow. The rows give their height back on screen and this margin keeps it in
-    // the flow: a shorter page makes the browser's scroll anchoring pull the plate back over the edge, and the header
-    // flickers between the two states.
+    // Pinned: square top corners and a deeper shadow.
+    // The margin keeps the folded height in the flow, or scroll anchoring pulls the plate back and the header flickers.
     &--stuck {
       @apply mb-6 rounded-t-none;
 

@@ -65,9 +65,8 @@ const appHeaderHeightVar = useCssVar("--vc-app-header-height");
 const isMobile = breakpoints.smaller("lg");
 const { top: headerTop, height: headerHeight } = useElementBounding(stickyHeader);
 
-// Pinned to the window's top edge. Read from the geometry, not from the scroll position, so it holds through anchor
-// jumps, resizes and pages that open scrolled. A design may fold the header while it is pinned; classic does not.
-// A header with no box (out of the page while KeepAlive holds it, or not rendered) measures top 0 and is not pinned.
+// Read from the geometry, not the scroll position, so anchor jumps, resizes and pages opened scrolled count.
+// A header with no box (held by KeepAlive, not rendered) is never pinned.
 const isStuck = computed(() => headerHeight.value > 0 && headerTop.value <= 0.5);
 
 const desktopMenuMode = computed(() => themeContext.value?.settings?.desktop_menu_mode);

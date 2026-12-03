@@ -65,9 +65,7 @@ interface IUseSmartStickyReturn {
 
 const BOUNDING_OPTIONS = { windowResize: true, immediate: true };
 
-// Read on every measure: an offset can change while the page lives (VcLayout's top offset reads
-// `--vc-layout-sidebar-offset-top`, which the app header publishes on :root and a design may fold when it pins).
-// Read once, the first value would stay in force.
+// Read on every measure: an offset can change while the page lives (a header that folds when it pins).
 function readSpacing(element: HTMLElement, name: string): number {
   return Number.parseFloat(readCssVar(name, element)) || 0;
 }
@@ -330,9 +328,8 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       right: "auto",
     };
 
-    // Stuck through the offset variable itself, not its number, so the element follows a change of the offset (a
-    // header folding after the last scroll event) at once, with no scroll needed to measure again. An unset variable
-    // measures 0, hence the fallback.
+    // Through the variable, not its number: an offset that changes after the last scroll moves the element at once.
+    // An unset variable measures 0, hence the `0px` fallback.
     const stickyTopStyle: CSSProperties = {
       ...baseStyle,
       position: "sticky",
