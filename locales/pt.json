@@ -58,7 +58,7 @@
       "payment_details": "Detalhes do Pagamento",
       "reorder_all": "Encomendar Tudo Novamente",
       "view_cart": "Ver Carrinho",
-      "add_new": "Adicionar Novo",
+      "add_new": "Adicionar Nova",
       "add_new_address": "Adicionar Nova Morada",
       "remove_selected": "Remover Selecionados",
       "resend_link": "Reenviar Ligação",
@@ -80,7 +80,7 @@
       "add_items_to_cart": "Adicionar Artigos ao Carrinho",
       "show_details": "Mostrar Detalhes",
       "add_with_bulk_order": "Adicionar com encomenda em massa",
-      "all_orders": "Todas as encomendas.",
+      "all_orders": "Todas as encomendas",
       "my_orders": "As minhas encomendas",
       "show_less": "Mostrar menos",
       "expand_all": "Expandir tudo",
@@ -132,8 +132,8 @@
       "false_property": "Não",
       "product": "Produto",
       "properties": "Propriedades",
-      "price_per_item": "Preço por item",
-      "created": "Criado",
+      "price_per_item": "Preço por artigo",
+      "created": "Data de criação",
       "purchase_order_number": "Número da Nota de Encomenda",
       "promotion_code": "Código Promocional",
       "secure_checkout": "Finalização de Compra Segura",
@@ -224,7 +224,7 @@
       "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para utilizadores autenticados",
       "no_addresses": "Ainda não tem nenhuma morada",
       "confirm_delete_address": "Tem a certeza de que pretende eliminar esta morada?",
-      "save_changes": "Pretende guardar as alterações",
+      "save_changes": "Pretende guardar as alterações?",
       "address_deletion_successful": "A morada foi eliminada com sucesso",
       "cart_contains_deleted_products": "O carrinho contém produtos que já não podem ser comprados. Por favor, remova esses produtos e tente novamente",
       "fail_add_product_to_cart": "Lamentamos, este produto não pode ser adicionado ao carrinho. {reason}",
@@ -345,7 +345,7 @@
           "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contactos",
           "call_us_label": "Ligue-nos: ",
-          "logged_in_as": "sessão iniciada como",
+          "logged_in_as": "em nome de",
           "account_menu_label": "Menu da conta",
           "back_to_operator": "Voltar para {name}",
           "switching_back": "A voltar…",
@@ -400,7 +400,7 @@
           "view_all_catalog": "Ver todos os produtos na categoria"
         },
         "ship_to_selector": {
-          "add_new": "Adicionar novo",
+          "add_new": "Adicionar nova",
           "add_new_address": "Adicionar nova morada",
           "no_results": "Nenhuma morada corresponde à sua pesquisa",
           "search": "Pesquisar",
@@ -442,8 +442,8 @@
         "returns_cancellations_link": "Devoluções e Cancelamentos",
         "online_resources_ling_group": "Recursos Online",
         "catalog_link": "Catálogo",
-        "hot_buys_link": "Hot Buys",
-        "rebates_link": "Rebates",
+        "hot_buys_link": "Ofertas especiais",
+        "rebates_link": "Reembolsos",
         "replacement_parts_link": "Peças de Substituição",
         "demo_landing_link": "Página de Demonstração",
         "demo_page_link": "Página de Demonstração",
@@ -460,7 +460,7 @@
         "scope_remove_label": "Remover: {label}",
         "barcode_detector": {
           "title": "Leitura de código de barras",
-          "description": "Para continuar, ative a câmara para ler o código de barras do produto. Isto ajuda-nos a identificar o item rapidamente e a fornecer as informações necessárias.",
+          "description": "Para continuar, ative a câmara para ler o código de barras do produto. Isto ajuda-nos a identificar o artigo rapidamente e a fornecer as informações necessárias.",
           "browse": "Procurar ficheiros",
           "cancel": "@:common.buttons.cancel",
           "errors": {
@@ -664,7 +664,7 @@
         "recent_orders": {
           "title": "As minhas encomendas recentes",
           "view_all": "Todas as encomendas",
-          "filter_all": "Todos",
+          "filter_all": "Todas",
           "empty": "Ainda não há encomendas",
           "no_results": "Nenhuma encomenda com este estado",
           "load_failed": "Falha ao carregar as encomendas",
@@ -964,7 +964,7 @@
         "title": "Selecionar método de pagamento"
       },
       "select_address_modal": {
-        "message": "Selecione uma morada de envio",
+        "message": "Toque na morada para a selecionar",
         "meta": {
           "table_description": "moradas disponíveis"
         },
@@ -1195,7 +1195,7 @@
       "status": {
         "shared": "Partilhada",
         "private": "Privada",
-        "shared_with_me": "Partilhado comigo"
+        "shared_with_me": "Partilhada comigo"
       }
     },
     "sorting": {
@@ -1211,7 +1211,7 @@
       "edit": "Editar disposição",
       "editing": "A editar a disposição",
       "hint": "— arraste um bloco pela pega para o reordenar, ou oculte-o com ✕.",
-      "hint_keyboard": "Teclado: a barra de espaço pega um bloco, as setas movem-no, espaço solta, Esc cancela.",
+      "hint_keyboard": "Teclado: a barra de espaço pega num bloco, as setas movem-no, espaço solta, Esc cancela.",
       "save": "Guardar disposição",
       "cancel": "Cancelar",
       "reset": "Repor",
@@ -1234,7 +1234,7 @@
         "reorder": "Reordenar {title}",
         "hide": "Ocultar {title}",
         "show": "Mostrar {title}",
-        "editing": "A editar a disposição. Teclado: a barra de espaço pega um bloco, as setas movem-no, espaço solta, Esc cancela.",
+        "editing": "A editar a disposição. Teclado: a barra de espaço pega num bloco, as setas movem-no, espaço solta, Esc cancela.",
         "grabbed": "{title} agarrado. Posição {position} de {total}. Use as setas para mover, espaço para largar, escape para cancelar.",
         "grabbed_parkable": "{title} agarrado. Posição {position} de {total}. Use as setas esquerda e direita para mover, cima e baixo para ocultar ou mostrar, espaço para largar, escape para cancelar.",
         "moved": "{title} movido para a posição {position} de {total}.",
@@ -1832,7 +1832,7 @@
     },
     "demo_landing": {
       "meta": {
-        "title": "Demo Landing"
+        "title": "Página de demonstração"
       },
       "header": "Visão geral do mercado de impressoras",
       "primary_block": {
@@ -1854,7 +1854,7 @@
           "text": "Com o Phantom 3 Professional, pode gravar vídeos 4K até 30 fotogramas por segundo e captar fotografias de 12MP."
         },
         "feature_2": {
-          "title": "Live HD View",
+          "title": "Visualização HD em direto",
           "text": "Basta ligar o seu telemóvel ou tablet para ver uma imagem HD 720p de tudo o que a sua câmara vê."
         },
         "feature_3": {
@@ -1886,7 +1886,7 @@
       }
     },
     "loyalty_catalog": {
-      "title": "Catálogo de fidelização"
+      "title": "Catálogo de fidelidade"
     },
     "branch": {
       "address": "Morada",
@@ -1922,7 +1922,7 @@
     "AlreadyMemberOfOrganization": "Esta pessoa já é membro desta organização",
     "DuplicateEmail": "O e-mail {0} já está a ser utilizado",
     "DuplicateUserName": "O nome de utilizador {0} já está a ser utilizado",
-    "InvalidEmail": "Introduza um endereço de e-mail válido, p. ex. johndoe@gmail.com",
+    "InvalidEmail": "Introduza um endereço de e-mail válido, p. ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "O PasswordHasherCompatibilityMode fornecido é inválido",
     "InvalidPasswordHasherIterationCount": "O número de iterações tem de ser um número inteiro positivo",
     "InvalidToken": "O token é inválido ou expirou",

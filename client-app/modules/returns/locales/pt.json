@@ -106,7 +106,7 @@
     "items_section": "Artigos",
     "order_number": "Número da encomenda",
     "requested_by": "Pedida por",
-    "customer_reference": "Referência da encomenda",
+    "customer_reference": "Referência da nota de encomenda",
     "customer_comment": "Comentário",
     "cancel_reason": "Motivo do cancelamento",
     "reject_reason": "Motivo da recusa",
