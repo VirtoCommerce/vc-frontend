@@ -1,6 +1,14 @@
 .bottom-header {
+  $stuck: "";
+
   // The header plate paints; the row is transparent on it.
   @apply bg-transparent;
+
+  // Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their
+  // icons, or the bare icons would sit almost touching.
+  &--stuck {
+    $stuck: &;
+  }
 
   &__row {
     @apply px-6;
@@ -8,6 +16,10 @@
     transition:
       min-height var(--app-header-transition),
       padding-block var(--app-header-transition);
+
+    #{$stuck} & {
+      @apply min-h-16 py-2;
+    }
   }
 
   &__logo-link {
@@ -28,6 +40,10 @@
     // A theme's logo width still wins over the height above.
     &--sized {
       @apply h-auto;
+    }
+
+    #{$stuck} & {
+      @apply h-[2.125rem];
     }
   }
 
@@ -51,27 +67,15 @@
     @apply me-0;
 
     transition: gap var(--app-header-transition);
+
+    #{$stuck} & {
+      --bottom-header-link-label-scale: 0;
+
+      @apply gap-1;
+    }
   }
 
   &__dropdown {
     @apply rounded-[--vc-radius];
-  }
-}
-
-// Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their
-// icons, or the bare icons would sit almost touching.
-.bottom-header--stuck {
-  .bottom-header__row {
-    @apply min-h-16 py-2;
-  }
-
-  .bottom-header__logo {
-    @apply h-[2.125rem];
-  }
-
-  .bottom-header__links {
-    --bottom-header-link-label-scale: 0;
-
-    @apply gap-1;
   }
 }
