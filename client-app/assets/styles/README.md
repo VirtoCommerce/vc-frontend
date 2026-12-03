@@ -423,6 +423,10 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's desktop header plate is glass over the canvas, tinted with `--app-header-glass-color` (`--header-bottom-bg-color`
   when unset). A preset whose header colour is its canvas colour sets it to a surface step, as paprika's dark does in
   `assets/presets/paprika.scss`; classic never reads it.
+- Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
+  `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
+  `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets
+  `--bottom-header-link-label-scale: 0` on its links, which soft's link block reads: `1` shows the caption, `0` folds it.
 - Target a block or BEM part only for a part with no token, and set the property itself there: the
   rule sits below the preset's `html` and styles a BEM block, element or modifier, kit (`.vc-*`) or
   app, like `.vc-widget__title` above.

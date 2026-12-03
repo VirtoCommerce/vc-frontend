@@ -9,10 +9,20 @@
 
       <TopHeader class="app-header__top" />
 
-      <div ref="stickyHeader" class="app-header__sticky">
-        <BottomHeader :is-menu-shown="isCatalogMenuShown && desktopMenuMode === DESKTOP_MENU_MODES.fullscreen" />
+      <div
+        ref="stickyHeader"
+        class="app-header__sticky"
+        :class="{
+          'app-header__sticky--stuck': isStuck,
+          'app-header__sticky--with-mega-menu': isMegamenuShown,
+        }"
+      >
+        <BottomHeader
+          :is-menu-shown="isCatalogMenuShown && desktopMenuMode === DESKTOP_MENU_MODES.fullscreen"
+          :stuck="isStuck"
+        />
 
-        <MegaMenu v-if="isMegamenuShown" />
+        <MegaMenu v-if="isMegamenuShown" :stuck="isStuck" />
       </div>
 
       <div class="app-header__print">
@@ -53,7 +63,11 @@ const appHeaderHeightVar = useCssVar("--vc-app-header-height");
 
 // For optimization on mobile devices
 const isMobile = breakpoints.smaller("lg");
-const { height: headerHeight } = useElementBounding(stickyHeader);
+const { top: headerTop, height: headerHeight } = useElementBounding(stickyHeader);
+
+// Pinned to the window's top edge. Read from the geometry, not from the scroll position, so it holds through anchor
+// jumps, resizes and pages that open scrolled. A design may fold the header while it is pinned; classic does not.
+const isStuck = computed(() => !!stickyHeader.value && headerTop.value <= 0.5);
 
 const desktopMenuMode = computed(() => themeContext.value?.settings?.desktop_menu_mode);
 

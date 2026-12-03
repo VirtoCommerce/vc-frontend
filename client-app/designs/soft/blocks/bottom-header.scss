@@ -4,6 +4,10 @@
 
   &__row {
     @apply px-6;
+
+    transition:
+      min-height var(--app-header-transition),
+      padding-block var(--app-header-transition);
   }
 
   &__logo-link {
@@ -18,6 +22,8 @@
 
   &__logo {
     @apply h-11;
+
+    transition: height var(--app-header-transition);
 
     // A theme's logo width still wins over the height above.
     &--sized {
@@ -39,7 +45,29 @@
     }
   }
 
+  &__links {
+    transition: gap var(--app-header-transition);
+  }
+
   &__dropdown {
     @apply rounded-[--vc-radius];
+  }
+}
+
+// Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their
+// icons, or the bare icons would sit almost touching.
+.bottom-header--stuck {
+  .bottom-header__row {
+    @apply min-h-16 py-2;
+  }
+
+  .bottom-header__logo {
+    @apply h-[2.125rem];
+  }
+
+  .bottom-header__links {
+    --bottom-header-link-label-scale: 0;
+
+    @apply gap-1;
   }
 }

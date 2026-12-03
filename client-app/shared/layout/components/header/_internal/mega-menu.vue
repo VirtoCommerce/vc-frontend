@@ -2,6 +2,7 @@
   <nav
     ref="megaMenuElement"
     class="mega-menu"
+    :class="{ 'mega-menu--stuck': stuck }"
     :aria-label="$t('shared.layout.header.mega_menu.aria_labels.main_navigation')"
   >
     <VcPopover
@@ -68,6 +69,13 @@ import { useNavigations } from "@/core/composables";
 import { categoryToExtendedMenuLink } from "@/core/utilities";
 import { useCategory } from "@/shared/catalog";
 import Subcategories from "./subcategories.vue";
+
+interface IProps {
+  /** The header is pinned to the window's top edge; a design may fold the row away then. */
+  stuck?: boolean;
+}
+
+defineProps<IProps>();
 
 const MENU_PADDING_RIGHT = 20;
 

@@ -2,4 +2,11 @@
 html[data-design="soft"] {
   // VcFrame paints the page colour.
   --vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)));
+  // One curve for everything that moves when the desktop header pins, so the height the rows give up and the space
+  // that takes its place cancel out in every frame, not only at the ends.
+  --app-header-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    --app-header-transition: 0s;
+  }
 }

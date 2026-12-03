@@ -20,10 +20,32 @@
       inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
       inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent),
       0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+    transition:
+      border-radius var(--app-header-transition),
+      margin-block-end var(--app-header-transition);
 
     // Translucent with nothing blurred behind it reads washed out, so the plate takes the solid colour.
     @supports not (backdrop-filter: blur(1px)) {
       background: $glass;
     }
+
+    // Pinned: flush with the window's top edge, where the top corners have nothing to round against, and hanging over
+    // the page, so it takes the deeper shadow. The rows give their height back on screen and this margin keeps it in
+    // the flow: a shorter page makes the browser's scroll anchoring pull the plate back over the edge, and the header
+    // flickers between the two states.
+    &--stuck {
+      @apply mb-6 rounded-t-none;
+
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
+        inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent),
+        0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent),
+        0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+    }
   }
+}
+
+// Plus the category row's height, which folds away too.
+.app-header__sticky--stuck.app-header__sticky--with-mega-menu {
+  @apply mb-16;
 }

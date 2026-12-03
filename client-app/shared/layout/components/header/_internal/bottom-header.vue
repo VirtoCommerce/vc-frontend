@@ -1,5 +1,5 @@
 <template>
-  <div class="bottom-header" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
+  <div class="bottom-header" :class="{ 'bottom-header--stuck': stuck }" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
     <nav ref="bottomHeader" class="bottom-header__row" :aria-label="$t('shared.layout.header.bottom_header.main_menu')">
       <router-link
         :to="$context.settings.default_return_url ?? '/'"
@@ -85,6 +85,8 @@ import LinkDefault from "@/shared/layout/components/header/_internal/link-compon
 
 interface IProps {
   isMenuShown?: boolean;
+  /** The header is pinned to the window's top edge; a design may fold the row then. */
+  stuck?: boolean;
 }
 
 defineProps<IProps>();

@@ -2,11 +2,18 @@
   // Transparent on the header plate, with the line above it only: the plate's edge closes it below.
   @apply border-b-0 bg-transparent px-6;
 
+  transition: height var(--app-header-transition);
+
   &__nav {
     @apply gap-4;
   }
 
   &__link {
     @apply leading-[1.55];
+  }
+
+  // Pinned: the row folds away into the plate.
+  &--stuck {
+    @apply h-0 overflow-hidden border-t-0;
   }
 }
