@@ -7,8 +7,7 @@
     // The hairline rim under the drop; a string, so the custom properties keep its text as written.
     $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
 
-    // No preset key is black in every dark preset; the default shadow step's tokens keep Tailwind's black. Each token
-    // holds its layers in paint order: the edges, then the drop and the rim.
+    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black.
     --vc-shadow-default-1:
       inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent),
       inset 0 -1px 0 rgb(0 0 0 / 0.35),
