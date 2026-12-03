@@ -1,5 +1,6 @@
 import { useElementBounding, useThrottleFn } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref, toValue, watch } from "vue";
+import { readCssVar } from "@/ui-kit/utilities/css";
 import type { CSSProperties, MaybeRefOrGetter, Ref } from "vue";
 
 const AFFIX_TYPES = {
@@ -64,10 +65,11 @@ interface IUseSmartStickyReturn {
 
 const BOUNDING_OPTIONS = { windowResize: true, immediate: true };
 
-// Read on every measure: the app header publishes these offsets on :root and changes them while the page lives (a
-// design may fold the header when it pins). Read once, the first value would stay in force.
+// Read on every measure: an offset can change while the page lives (VcLayout's top offset reads
+// `--vc-layout-sidebar-offset-top`, which the app header publishes on :root and a design may fold when it pins).
+// Read once, the first value would stay in force.
 function readSpacing(element: HTMLElement, name: string): number {
-  return Number.parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0;
+  return Number.parseFloat(readCssVar(name, element)) || 0;
 }
 
 function checkShortElement(
