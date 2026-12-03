@@ -174,7 +174,7 @@ A design is a folder in `client-app/designs/`:
 client-app/designs/
   <name>/             # one folder per design; ours is soft
     design.ts         # export const design = { fonts: ["https://…"] }: its font stylesheet URLs
-    _tokens.scss      # html[data-design="<name>"] { token values }; soft's here only map app colours, the rest are in ui-kit (below)
+    _tokens.scss      # html[data-design="<name>"] { token values }; soft's here only map app colours and time the app header, the rest are in ui-kit (below)
     index.scss        # the wiring, the same in every design (below)
     blocks/           # one file per app BEM block, named after it
       footer-links.scss
