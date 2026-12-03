@@ -15,6 +15,10 @@
 
   &__value {
     @apply tracking-[0.02em];
+
+    // Capitals only: centred as a full line they sit above the middle by the descender's room, so the box is trimmed
+    // to the capitals and the pill's own height (min-height above) keeps the size.
+    text-box: trim-both cap alphabetic;
   }
 
   &__panel {
