@@ -2,7 +2,7 @@
   // The plate: one glass surface under the logo row and the category row, both transparent on it. The strip above
   // stays outside it, as air.
   &__sticky {
-    $glass: var(--app-header-glass-color, var(--header-bottom-bg-color));
+    $glass: var(--header-bottom-bg-color);
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari.
     @apply isolate rounded-[1.75rem] text-[--header-bottom-text-color];

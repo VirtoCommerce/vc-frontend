@@ -1,12 +1,26 @@
 // In dark the sheen is a light tint off the other end of the scale, and the shadow is deeper with a hairline rim.
 .app-header {
   &__sticky {
+    // The glass takes the preset's plate colour where it sets one: paprika's dark header colour is its canvas colour,
+    // which does not show as glass over that canvas.
+    $glass: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
+
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, #{$glass} 94%, transparent),
+      color-mix(in srgb, #{$glass} 82%, transparent) 58%,
+      color-mix(in srgb, #{$glass} 86%, transparent)
+    );
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent),
       inset 0 -1px 0 rgb(0 0 0 / 0.35),
       0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent),
       0 16px 48px -8px rgb(0 0 0 / 0.55),
       0 0 0 0.5px rgb(0 0 0 / 0.5);
+
+    @supports not (backdrop-filter: blur(1px)) {
+      background: $glass;
+    }
 
     &--stuck {
       box-shadow:

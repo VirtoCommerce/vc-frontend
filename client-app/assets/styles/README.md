@@ -420,9 +420,8 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
-- Soft's desktop header plate is glass over the canvas, tinted with `--app-header-glass-color` (`--header-bottom-bg-color`
-  when unset). A preset whose header colour is its canvas colour sets it to a surface step, as paprika's dark does in
-  `assets/presets/paprika.scss`; classic never reads it.
+- Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
+  `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
 - Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
   `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
   `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets
