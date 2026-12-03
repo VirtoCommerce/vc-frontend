@@ -11,6 +11,7 @@
       "deny": "Verweigern",
       "filters": "Filter",
       "ok": "OK",
+      "remove": "Entfernen",
       "remove_all": "Alle entfernen",
       "remove_from_cart": "Aus dem Warenkorb entfernen",
       "remove_selected": "Ausgewählte entfernen",
@@ -70,11 +71,13 @@
       "unavailable_date": "Dieses Datum ist nicht verfügbar"
     },
     "labels": {
+      "actions": "Aktionen",
       "not_available": "N/V",
       "price_per_item": "Preis pro Artikel",
       "product": "Produkt",
       "product_quantity": "Produktmenge",
       "properties": "Eigenschaften",
+      "quantity_times": "{quantity} ×",
       "subtotal": "Zwischensumme",
       "toggle_vendor_select": "Anbieter-Auswahl umschalten",
       "total": "Gesamt",

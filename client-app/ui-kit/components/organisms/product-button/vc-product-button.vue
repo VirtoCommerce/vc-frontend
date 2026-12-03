@@ -86,6 +86,7 @@ withDefaults(defineProps<IProps>(), {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-product-button {
   $self: &;
   $link: &;
@@ -142,6 +143,11 @@ withDefaults(defineProps<IProps>(), {
       }
 
       &--list #{$wrapperSelector} {
+        // Compact row: a control on the right of the price, like the quantity stepper.
+        @include compact-row {
+          @apply justify-self-end max-w-full;
+        }
+
         @container (min-width: theme("containers.sm")) {
           @apply w-60;
         }

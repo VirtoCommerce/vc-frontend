@@ -11,6 +11,7 @@
       "deny": "Odmów",
       "filters": "Filtry",
       "ok": "OK",
+      "remove": "Usuń",
       "remove_all": "Usuń wszystko",
       "remove_from_cart": "Usuń z koszyka",
       "remove_selected": "Usuń wybrane",
@@ -70,11 +71,13 @@
       "unavailable_date": "Ta data jest niedostępna"
     },
     "labels": {
+      "actions": "Akcje",
       "not_available": "N/D",
       "price_per_item": "Cena za sztukę",
       "product": "Produkt",
       "product_quantity": "Ilość produktu",
       "properties": "Właściwości",
+      "quantity_times": "{quantity} ×",
       "subtotal": "Suma częściowa",
       "toggle_vendor_select": "Przełącz wybór dostawcy",
       "total": "Razem",

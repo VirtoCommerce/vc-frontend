@@ -16,3 +16,29 @@ export const RETURN_SCOPE = {
   ORGANIZATION: "organization",
   OWN: "own",
 } as const;
+
+export const RETURN_STATUSES = [
+  "Draft",
+  "Requested",
+  "New",
+  "Processing",
+  "PartiallyApproved",
+  "Approved",
+  "Completed",
+  "Rejected",
+  "Cancelled",
+  "Canceled",
+] as const;
+
+export const RETURN_STATUS_COLORS: Record<(typeof RETURN_STATUSES)[number], VcChipColorType> = {
+  Draft: "neutral",
+  Requested: "info",
+  New: "info",
+  Processing: "info",
+  PartiallyApproved: "warning",
+  Approved: "success",
+  Completed: "success",
+  Rejected: "danger",
+  Cancelled: "neutral",
+  Canceled: "neutral",
+};

@@ -221,6 +221,7 @@ watch(
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-quantity-stepper {
   $self: &;
 
@@ -244,10 +245,34 @@ watch(
 
       &--list {
         #{$wrapperSelector} {
+          // Not a size container: the compact-row queries of the input and badges below must read the card's width.
+          container-type: normal;
+
           @apply mt-3 w-full max-w-60;
+
+          // Compact row: the input sits in the control cell, the availability chips on the meta line below.
+          @include compact-row {
+            @apply contents;
+          }
 
           @container (min-width: theme("containers.2xl")) {
             @apply mt-0 ms-3 w-[10.625rem] max-w-none;
+          }
+        }
+
+        #{$wrapperSelector} > #{$self}__input {
+          @include compact-row {
+            @apply w-32 justify-self-end;
+
+            grid-area: add-to-cart;
+          }
+        }
+
+        #{$wrapperSelector} > #{$self}__badges {
+          @include compact-row {
+            @apply mt-3 pt-2.5 border-t border-dashed border-neutral-200;
+
+            grid-area: meta;
           }
         }
       }

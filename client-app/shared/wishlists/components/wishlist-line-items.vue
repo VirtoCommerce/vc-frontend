@@ -36,11 +36,7 @@
         @remove="() => removeSingleItem(item.id)"
         @link-click="$emit('linkClick', item.product)"
       >
-        <div
-          v-if="(editable || addableToCart) && !item.deleted"
-          ref="itemDefaultSlot"
-          :style="{ width: itemDefaultSlotWidth }"
-        >
+        <div v-if="canShop && !item.deleted" ref="itemDefaultSlot" :style="{ width: itemDefaultSlotWidth }">
           <VcProductButton
             v-if="item.isConfigurable"
             no-wrap
@@ -58,7 +54,7 @@
           />
 
           <VcAddToCart
-            v-else
+            v-else-if="hasAddToCart(item)"
             class="w-full"
             :model-value="item.quantity"
             :min-quantity="item.minQuantity"
@@ -81,24 +77,26 @@
             @update:model-value="changeItemQuantity(item, $event)"
             @update:cart-item-quantity="changeCartItemQuantity(item, $event)"
             @update:validation="setValidationStatus(item, $event)"
-          >
-            <InStock
-              :is-in-stock="item.availabilityData?.isInStock"
-              :is-available="!item.deleted"
-              :quantity="item.availabilityData?.availableQuantity"
-              :is-digital="item.productType === ProductType.Digital"
-            />
-
-            <CountInCart :product-id="item.productId" />
-          </VcAddToCart>
+          />
         </div>
+
+        <template v-if="hasAddToCart(item)" #badges>
+          <InStock
+            :is-in-stock="item.availabilityData?.isInStock"
+            :is-available="!item.deleted"
+            :quantity="item.availabilityData?.availableQuantity"
+            :is-digital="item.productType === ProductType.Digital"
+          />
+
+          <CountInCart :product-id="item.productId" />
+        </template>
 
         <template #after>
           <VcAlert v-if="item.deleted" color="danger" size="sm" variant="outline-dark" icon>
             {{ $t("validation_error.CART_PRODUCT_UNAVAILABLE") }}
           </VcAlert>
 
-          <div v-if="(editable || addableToCart) && validationErrors.length" class="flex flex-col gap-1">
+          <div v-if="canShop && validationErrors.length" class="flex flex-col gap-1">
             <template v-for="(validationError, index) in validationErrors" :key="index">
               <VcAlert
                 v-if="validationError.objectId === item.id && !!validationError.errorMessage"
@@ -144,7 +142,7 @@ interface IProps {
 }
 
 const emit = defineEmits<IEmits>();
-withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<IProps>(), {
   pendingItems: () => ({}),
   editable: true,
   addableToCart: false,
@@ -153,12 +151,18 @@ withDefaults(defineProps<IProps>(), {
 
 const { browserTarget } = useBrowserTarget();
 
+const canShop = computed(() => props.editable || props.addableToCart);
+
 const validationErrors = ref<ValidationErrorType[]>([]);
 const itemDefaultSlot = ref<HTMLElement[] | null>(null);
 const itemDefaultSlotWidth = computed<string>(() => {
   const maxSlotWidth = Math.max(...(itemDefaultSlot.value?.map((el) => el.clientWidth) || [0]));
   return maxSlotWidth ? `${maxSlotWidth}px` : "";
 });
+
+function hasAddToCart(item: PreparedLineItemType): boolean {
+  return canShop.value && !item.deleted && !item.isConfigurable && !item.hasVariations;
+}
 
 function addToCartDisabled(item: PreparedLineItemType) {
   if (item.actualPrice?.amount === 0 || item.listPrice?.amount === 0) {

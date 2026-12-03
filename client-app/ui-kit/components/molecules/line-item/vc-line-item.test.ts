@@ -48,6 +48,10 @@ function getWidePrice(wrapper: ReturnType<typeof mountLineItem>) {
   return wrapper.findAllComponents({ name: "VcProductPrice" }).filter((price) => !property.contains(price.element))[0];
 }
 
+function getCompactPrice(wrapper: ReturnType<typeof mountLineItem>) {
+  return wrapper.findAllComponents({ name: "VcProductPrice" }).find((price) => price.props("singleLine"));
+}
+
 describe("VcLineItem price per item", () => {
   it("shows the list price in the narrow slot when showPlacedPrice is false", () => {
     const wrapper = mountLineItem(false);
@@ -67,6 +71,15 @@ describe("VcLineItem price per item", () => {
       const wrapper = mountLineItem(showPlacedPrice);
 
       expect(getNarrowPrice(wrapper).props("listPrice")).toEqual(getWidePrice(wrapper).props("actualPrice"));
+    },
+  );
+
+  it.each([false, true])(
+    "shows the same price in the compact and wide slots when showPlacedPrice is %s",
+    (showPlacedPrice) => {
+      const wrapper = mountLineItem(showPlacedPrice);
+
+      expect(getCompactPrice(wrapper)?.props("actualPrice")).toEqual(getWidePrice(wrapper).props("actualPrice"));
     },
   );
 });

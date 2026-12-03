@@ -38,6 +38,7 @@ export const initialExtensionRegistry: ExtensionRegistryStateType = {
   productCard: {},
   productPage: {},
   productActions: {},
+  productMenu: {},
   paymentPage: {},
   orderPaymentPage: {},
   orderDetails: {},

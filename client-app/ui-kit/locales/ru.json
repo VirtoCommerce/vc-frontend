@@ -11,6 +11,7 @@
       "deny": "Отказать",
       "filters": "Фильтры",
       "ok": "OK",
+      "remove": "Удалить",
       "remove_all": "Удалить все",
       "remove_from_cart": "Удалить из корзины",
       "remove_selected": "Удалить выбранные",
@@ -70,11 +71,13 @@
       "unavailable_date": "Эта дата недоступна"
     },
     "labels": {
+      "actions": "Действия",
       "not_available": "Н/Д",
       "price_per_item": "Цена за единицу",
       "product": "Продукт",
       "product_quantity": "Количество продукта",
       "properties": "Свойства",
+      "quantity_times": "{quantity} ×",
       "subtotal": "Промежуточный итог",
       "toggle_vendor_select": "Переключить выбор поставщика",
       "total": "Итого",

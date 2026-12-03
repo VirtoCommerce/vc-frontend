@@ -11,6 +11,7 @@
       "deny": "Hylkää",
       "filters": "Suodattimet",
       "ok": "OK",
+      "remove": "Poista",
       "remove_all": "Poista kaikki",
       "remove_from_cart": "Poista ostoskorista",
       "remove_selected": "Poista valitut",
@@ -70,11 +71,13 @@
       "unavailable_date": "Tämä päivämäärä ei ole saatavilla"
     },
     "labels": {
+      "actions": "Toiminnot",
       "not_available": "Ei saatavilla",
       "price_per_item": "Hinta per tuote",
       "product": "Tuote",
       "product_quantity": "Tuotteen määrä",
       "properties": "Ominaisuudet",
+      "quantity_times": "{quantity} ×",
       "subtotal": "Välisumma",
       "toggle_vendor_select": "Avaa/sulje myyjän valinta",
       "total": "Yhteensä",

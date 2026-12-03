@@ -11,6 +11,7 @@
       "deny": "拒否",
       "filters": "フィルター",
       "ok": "OK",
+      "remove": "削除",
       "remove_all": "すべて削除",
       "remove_from_cart": "カートから削除",
       "remove_selected": "選択を削除",
@@ -70,11 +71,13 @@
       "unavailable_date": "この日付は利用できません"
     },
     "labels": {
+      "actions": "操作",
       "not_available": "N/A",
       "price_per_item": "単価",
       "product": "商品",
       "product_quantity": "商品数量",
       "properties": "プロパティ",
+      "quantity_times": "{quantity} ×",
       "subtotal": "小計",
       "toggle_vendor_select": "ベンダー選択を切り替え",
       "total": "合計",

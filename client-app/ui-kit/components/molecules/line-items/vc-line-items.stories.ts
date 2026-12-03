@@ -150,3 +150,61 @@ export const AddToCart: StoryType = {
     </VcLineItems>`,
   }),
 };
+
+/** Compact rows (narrow container): `#badges` go to the meta line under a dashed rule, `#menu` items to the ⋮ menu above "Remove". */
+export const BadgesAndMenu: StoryType = {
+  args: {
+    items: [
+      { ...preparedLineItemMock2, id: "1", quantity: 2 },
+      { ...preparedLineItemMock2, id: "2", quantity: 1 },
+    ],
+    removable: true,
+    withImage: true,
+    withProperties: true,
+    withPrice: true,
+    withTotal: true,
+  },
+  render: (args) => ({
+    setup: () => ({ args }),
+    template: `<div class="max-w-sm"><VcLineItems v-bind="args">
+      <template #default="{ item }">
+        <VcAddToCart :model-value="item.quantity" hide-button />
+      </template>
+
+      <template #badges>
+        <VcBadge color="success" variant="outline" rounded>In stock</VcBadge>
+      </template>
+
+      <template #menu="{ close }">
+        <VcMenuItem color="secondary" @click="close">
+          <template #prepend>
+            <VcIcon name="bookmark" />
+          </template>
+
+          <span>Save for later</span>
+        </VcMenuItem>
+      </template>
+    </VcLineItems></div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<VcLineItems :items="items" removable with-image with-properties with-price with-total>
+  <template #default="{ item }">
+    <VcAddToCart :model-value="item.quantity" hide-button />
+  </template>
+
+  <template #badges>
+    <VcBadge color="success" variant="outline" rounded>In stock</VcBadge>
+  </template>
+
+  <template #menu="{ close }">
+    <VcMenuItem color="secondary" @click="close">Save for later</VcMenuItem>
+  </template>
+</VcLineItems>
+        `,
+      },
+    },
+  },
+};

@@ -1,5 +1,6 @@
 import { computed, ref, watch } from "vue";
 import { VcBadge, VcCheckbox } from "@/ui-kit/components/atoms";
+import { VcChip, VcRecordCard } from "@/ui-kit/components/molecules";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import { VcTable, VcTableColumn, VcWidget } from "..";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
@@ -358,6 +359,68 @@ export const Responsive: StoryType = {
   </VcTableColumn>
   <VcTableColumn id="email" title="Email" v-slot="{ item }">
     {{ item.email }}
+  </VcTableColumn>
+</VcTable>
+        `,
+      },
+    },
+  },
+};
+
+// 3b. MobileCards
+export const MobileCards: StoryType = {
+  args: {
+    items: sampleItems,
+    pages: 1,
+    page: 1,
+    mobileBreakpoint: "lg",
+  },
+  render: (args) => ({
+    components: { VcTable, VcTableColumn, VcRecordCard, VcChip },
+    setup: () => ({ args }),
+    template: `
+      <VcTable :items="args.items" :pages="args.pages" :page="args.page" :mobile-breakpoint="args.mobileBreakpoint" mobile-cards>
+        <template #mobile-item="{ item }">
+          <VcRecordCard :title="item.name" :description="item.email" :meta="[{ icon: 'user', text: item.role }]">
+            <template #status>
+              <VcChip :color="item.status === 'Active' ? 'success' : 'neutral'" variant="outline" size="sm" rounded nowrap>
+                {{ item.status }}
+              </VcChip>
+            </template>
+          </VcRecordCard>
+        </template>
+
+        <VcTableColumn id="name" title="Name" v-slot="{ item }">
+          {{ item.name }}
+        </VcTableColumn>
+        <VcTableColumn id="email" title="Email" v-slot="{ item }">
+          {{ item.email }}
+        </VcTableColumn>
+        <VcTableColumn id="role" title="Role" v-slot="{ item }">
+          {{ item.role }}
+        </VcTableColumn>
+      </VcTable>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`mobile-cards` renders `#mobile-item` as a stack of separate cards (`VcRecordCard`) with `--vc-table-mobile-cards-gap` between them and no outer border.",
+      },
+      source: {
+        code: `
+<VcTable :items="items" mobile-breakpoint="lg" mobile-cards>
+  <template #mobile-item="{ item }">
+    <VcRecordCard :title="item.name" :description="item.email" :meta="[{ icon: 'user', text: item.role }]">
+      <template #status>
+        <VcChip color="success" variant="outline" size="sm" rounded nowrap>{{ item.status }}</VcChip>
+      </template>
+    </VcRecordCard>
+  </template>
+
+  <VcTableColumn id="name" title="Name" v-slot="{ item }">
+    {{ item.name }}
   </VcTableColumn>
 </VcTable>
         `,

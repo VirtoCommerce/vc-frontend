@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from "vue";
 import { useComponentId } from "@/ui-kit/composables";
-import { getLinkAttr } from "@/ui-kit/utilities";
+import { getLinkAttr, getLinkRel } from "@/ui-kit/utilities";
 import { INTERACTIVE_PARENT_KEY } from "./vc-menu-item-context";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -148,13 +148,15 @@ const isInteractive = computed(
 );
 provide(INTERACTIVE_PARENT_KEY, isInteractive);
 
+const linkRel = computed(() => getLinkRel(props.target));
+
 const attrs = computed(() => {
   if (innerTag.value === "router-link") {
-    return { to: props.to, target: props.target, tabindex: props.tabindex };
+    return { to: props.to, target: props.target, rel: linkRel.value, tabindex: props.tabindex };
   }
 
   if (innerTag.value === "a") {
-    return { href: props.externalLink, target: props.target, tabindex: props.tabindex };
+    return { href: props.externalLink, target: props.target, rel: linkRel.value, tabindex: props.tabindex };
   }
 
   if (innerTag.value === "button") {

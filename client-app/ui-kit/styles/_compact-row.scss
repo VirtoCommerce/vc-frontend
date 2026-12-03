@@ -1,0 +1,11 @@
+// The compact product row (VcLineItem, VcProductCard list view): a narrow container on a phone or tablet.
+// A narrow column on a desktop (a modal, a side column) keeps the regular narrow layout.
+// Mixins only — a rule here would be emitted once per consumer.
+
+@mixin compact-row($container: "width < theme('containers.2xl')") {
+  @media (width < theme("screens.lg")) {
+    @container (#{$container}) {
+      @content;
+    }
+  }
+}

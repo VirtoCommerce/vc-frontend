@@ -525,6 +525,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-heading-text-transform` | The letter case of bare `h1`–`h6` | `inherit` |
 | `--vc-heading-letter-spacing` | The letter spacing of bare `h1`–`h6` | `inherit` |
 | `--vc-alert-radius` | VcAlert corners | `var(--vc-radius)` |
+| `--vc-badge-font-size` | VcBadge text size, for every `size` step (initials avatar) | Not set: each `size` sets its own |
 | `--vc-badge-radius` | VcBadge corners | `var(--vc-radius)` |
 | `--vc-button-radius` | VcButton corners. VcInput and VcDateRangeInput set it on themselves for their buttons (see [Two ways a design changes the look](#two-ways-a-design-changes-the-look)) | `var(--vc-radius)` |
 | `--vc-button-text-transform` | VcButton letter case (sizes `sm`, `md`, `lg`; `xxs` and `xs` ignore it) | `none` |
@@ -548,6 +549,8 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-property-font-size` | VcProperty font size | `0.75rem` |
 | `--vc-range-calendar-radius` | VcRangeCalendar corners | `var(--vc-calendar-radius)` |
 | `--vc-range-calendar-day-radius` | VcRangeCalendar day cell corners | `var(--vc-calendar-day-radius)` |
+| `--vc-record-card-radius` | VcRecordCard corners | `var(--vc-radius)` |
+| `--vc-record-card-initials-font-size` | VcRecordCard initials text size (sets `--vc-badge-font-size`) | The `xs` step, 0.75rem |
 | `--vc-select-radius` | VcSelect corners | `var(--vc-radius)` |
 | `--vc-sortable-grabbed-shadow` | VcSortable item shadow while held, in handle mode | The `shadow-xl` parts: `var(--vc-shadow-xl-1), var(--vc-shadow-xl-2)` |
 | `--vc-stat-widget-radius` | VcStatWidget corners | `var(--vc-radius)` |

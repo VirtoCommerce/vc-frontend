@@ -7,6 +7,7 @@ export * from "./useFocusManagement";
 export * from "./useFocusModality";
 export * from "./useHorizontalScrollSync";
 export * from "./useListeners";
+export * from "./usePopoverHostTeleport";
 export * from "./useQuantityField";
 export * from "./useQuantityValidationSchema";
 export * from "./useShellFocusEvents";

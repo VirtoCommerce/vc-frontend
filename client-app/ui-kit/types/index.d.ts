@@ -167,5 +167,7 @@ declare global {
     listTotal?: VcMoneyType;
     showPlacedPrice?: boolean;
     deleted?: boolean;
+    /** Shown on the mobile card of a read-only line. */
+    quantity?: number;
   };
 }

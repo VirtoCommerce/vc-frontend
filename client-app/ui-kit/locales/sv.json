@@ -11,6 +11,7 @@
       "deny": "Neka",
       "filters": "Filter",
       "ok": "OK",
+      "remove": "Ta bort",
       "remove_all": "Ta bort alla",
       "remove_from_cart": "Ta bort från kundvagnen",
       "remove_selected": "Ta bort valda",
@@ -70,11 +71,13 @@
       "unavailable_date": "Detta datum är inte tillgängligt"
     },
     "labels": {
+      "actions": "Åtgärder",
       "not_available": "Ej tillgänglig",
       "price_per_item": "Pris per enhet",
       "product": "Produkt",
       "product_quantity": "Produktantal",
       "properties": "Egenskaper",
+      "quantity_times": "{quantity} ×",
       "subtotal": "Delsumma",
       "toggle_vendor_select": "Växla leverantörsval",
       "total": "Totalt",

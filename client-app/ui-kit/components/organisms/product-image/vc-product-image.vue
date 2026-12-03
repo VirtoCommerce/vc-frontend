@@ -121,6 +121,7 @@ function slideChanged(swiper: SwiperInstance) {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-product-image {
@@ -226,6 +227,10 @@ function slideChanged(swiper: SwiperInstance) {
 
       &--list #{$self} {
         @apply size-[4.5rem];
+
+        @include compact-row {
+          @apply size-[var(--vc-product-image-list-size,3.5rem)];
+        }
 
         @container (min-width: theme("containers.2xl")) {
           @apply me-3 size-[5.375rem];

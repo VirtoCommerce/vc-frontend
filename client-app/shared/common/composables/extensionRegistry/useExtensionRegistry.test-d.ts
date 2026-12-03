@@ -20,6 +20,9 @@ describe("register", () => {
 
     // @ts-expect-error -- signInMethods renders only contributions, so a component would never show
     register("signInMethods", "name", { component: Widget });
+
+    // @ts-expect-error -- productMenu renders only contributions, so a component would never show
+    register("productMenu", "name", { component: Widget });
   });
 
   it("gives a product action's condition the product", () => {
@@ -35,8 +38,10 @@ describe("register", () => {
 });
 
 describe("registerContribution", () => {
-  it("takes only a category that declared a contributed shape — today, the two menus and signInMethods", () => {
-    expectTypeOf(registerContribution).parameter(0).toEqualTypeOf<"headerMenu" | "mobileMenu" | "signInMethods">();
+  it("takes only a category that declared a contributed shape — today, the two menus, signInMethods and productMenu", () => {
+    expectTypeOf(registerContribution)
+      .parameter(0)
+      .toEqualTypeOf<"headerMenu" | "mobileMenu" | "signInMethods" | "productMenu">();
 
     registerContribution("headerMenu", "name", { use: () => ({ count: 1 }) });
     registerContribution("mobileMenu", "name", { use: () => ({ count: 1 }) });
@@ -63,5 +68,12 @@ describe("registerContribution", () => {
     registerContribution("mobileMenu", "name", { use: () => ({ label: "x" }) });
     // @ts-expect-error -- headerMenu contributes a count, not a label
     registerContribution("headerMenu", "name", { use: () => ({ label: "x" }) });
+
+    registerContribution("productMenu", "name", {
+      use: () => ({ icon: "heart", label: (product: Product) => product.name, select: () => undefined }),
+    });
+
+    // @ts-expect-error -- a productMenu item carries an icon, a label and select, not a count
+    registerContribution("productMenu", "name", { use: () => ({ count: 1 }) });
   });
 });

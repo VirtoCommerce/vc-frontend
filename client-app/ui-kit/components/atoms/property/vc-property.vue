@@ -32,19 +32,24 @@ defineProps<IProps>();
   --font-size: var(--vc-property-font-size, 0.75rem);
   --label-color: var(--vc-property-label-color, var(--color-neutral-700));
   --value-color: var(--vc-property-value-color, var(--color-neutral-950));
+  // A compact host lays properties out inline through these two tokens.
+  --columns: var(--vc-property-columns, auto 1fr auto);
+  --dots-display: var(--vc-property-dots-display, block);
 
   &--disabled {
     --label-color: var(--color-neutral-500);
     --value-color: var(--color-neutral-500);
   }
 
-  @apply grid grid-cols-[auto_1fr_auto] gap-1 items-end text-[length:var(--font-size)] leading-[1.5];
+  @apply grid grid-cols-[var(--columns)] gap-1 items-end text-[length:var(--font-size)] leading-[1.5];
 
   &__label {
     @apply min-w-0 truncate text-[--label-color];
   }
 
   &__dots {
+    display: var(--dots-display);
+
     @apply mb-[3px] border-b border-dotted border-neutral-200;
   }
 

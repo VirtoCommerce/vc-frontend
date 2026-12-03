@@ -233,3 +233,81 @@ describe("product card actions", () => {
     ).toBe(false);
   });
 });
+
+describe("product card ⋮ menu items from modules", () => {
+  const MENU_ACTION_NAME = "compare";
+  const close = vi.fn();
+
+  /** The list-view ⋮ menu slot receives `close`, as `VcProductCard` passes it. */
+  const ProductCardMenuStub = defineComponent({
+    name: "VcProductCard",
+
+    setup(_props, { slots }) {
+      return () => h("div", [slots.menu?.({ close }), slots.default?.()]);
+    },
+  });
+
+  function mountCardMenu(product: Product) {
+    const i18n = createI18n("en", "USD");
+    i18n.global.setLocaleMessage("en", enMessages);
+
+    return shallowMount(ProductCard, {
+      props: { product, viewMode: "list" as const },
+      global: {
+        plugins: [i18n, uiKit],
+        directives: { trackItem: vTrackItem },
+        components: { ExtensionPoint },
+        mocks: {
+          $cfg: {},
+          $canRenderExtensionPoint: () => false,
+        },
+        stubs: {
+          VcProductCard: ProductCardMenuStub,
+          ExtensionPoint: false,
+          ExtensionContribution: false,
+          VcMenuItem: false,
+        },
+        renderStubDefaultSlot: true,
+      },
+    });
+  }
+
+  function menuItem(wrapper: VueWrapper) {
+    return wrapper.find(`[data-test-id='product-menu-${MENU_ACTION_NAME}-menu-item']`);
+  }
+
+  beforeEach(() => {
+    close.mockClear();
+  });
+
+  afterEach(() => {
+    useExtensionRegistry().unregister("productMenu", MENU_ACTION_NAME);
+  });
+
+  it("renders a contributed item with its label and calls select with the card's product", async () => {
+    const select = vi.fn();
+    useExtensionRegistry().registerContribution("productMenu", MENU_ACTION_NAME, {
+      use: () => ({ icon: "compare", label: (product) => `Compare ${product.name}`, select }),
+    });
+    const product = createProduct({ siblings: 0 });
+
+    const wrapper = mountCardMenu(product);
+    const item = menuItem(wrapper);
+
+    expect(item.text()).toBe("Compare Test product");
+
+    await item.get("button").trigger("click");
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(select).toHaveBeenCalledWith(product);
+  });
+
+  it("does not render a contributed item whose condition rejects the product", () => {
+    useExtensionRegistry().registerContribution("productMenu", MENU_ACTION_NAME, {
+      use: () => ({ icon: "compare", label: () => "Compare", select: vi.fn() }),
+      condition: (product) => !product.hasVariations,
+    });
+
+    expect(menuItem(mountCardMenu(createProduct({ siblings: 0 }))).exists()).toBe(false);
+  });
+});

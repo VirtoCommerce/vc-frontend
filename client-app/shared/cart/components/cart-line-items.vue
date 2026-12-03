@@ -43,15 +43,16 @@
         :aria="getQuantityAria(item.id)"
         @update:model-value="$emit('change:itemQuantity', { itemId: item.id, quantity: $event })"
       />
+    </template>
 
-      <div v-if="item.availabilityData?.isInStock" class="mt-2 text-center">
-        <InStock
-          :is-in-stock="item.availabilityData?.isInStock"
-          :is-available="!item.deleted"
-          :quantity="item.availabilityData?.availableQuantity"
-          :is-digital="item.productType === ProductType.Digital"
-        />
-      </div>
+    <template #badges="{ item }">
+      <InStock
+        v-if="item.availabilityData?.isInStock"
+        :is-in-stock="item.availabilityData?.isInStock"
+        :is-available="!item.deleted"
+        :quantity="item.availabilityData?.availableQuantity"
+        :is-digital="item.productType === ProductType.Digital"
+      />
     </template>
 
     <template #after-content="{ item }">
@@ -88,6 +89,19 @@
         :disabled="disabled"
         data-test-id="cart-item-actions-after-image"
         @save-for-later="$emit('saveForLater', [item.id])"
+      />
+    </template>
+
+    <template #menu="{ item, close }">
+      <CartItemActions
+        v-if="!item.deleted"
+        menu-item
+        :saveable-for-later="!hideControls?.includes('save-for-later')"
+        :disabled="disabled"
+        @save-for-later="
+          close();
+          $emit('saveForLater', [item.id]);
+        "
       />
     </template>
 

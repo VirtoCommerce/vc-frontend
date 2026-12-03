@@ -10,6 +10,7 @@
     :bordered="bordered"
     :skeleton-rows="skeletonRows"
     mobile-breakpoint="lg"
+    mobile-cards
     class="orders-table"
     @header-click="emit('headerClick', $event)"
     @page-changed="emit('pageChanged', $event)"

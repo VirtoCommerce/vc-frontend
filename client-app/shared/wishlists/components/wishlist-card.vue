@@ -25,15 +25,15 @@
       </div>
 
       <div class="wishlist-card__status">
-        <WishlistStatus v-if="isCorporateMember && list.sharingSetting" :sharing-setting="list.sharingSetting" />
+        <WishlistStatus v-if="hasSharingStatus && list.sharingSetting" :sharing-setting="list.sharingSetting" />
       </div>
     </div>
 
     <div class="wishlist-card__dropdown">
       <WishlistDropdownMenu
-        v-if="list.sharingSetting?.access === WishlistAccessType.Write"
-        :shareable="isCorporateMember && !!list.sharingSetting?.isOwner"
-        :removable="!!list.sharingSetting?.isOwner"
+        v-if="isEditable"
+        :shareable="isShareable"
+        :removable="isRemovable"
         @edit="$emit('settings', $event)"
         @share="$emit('share', $event)"
         @remove="$emit('remove', $event)"
@@ -43,8 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { WishlistAccessType } from "@/core/api/graphql/types";
-import { useUser } from "@/shared/account/composables";
+import { useWishlistAccess } from "../composables/useWishlistAccess";
 import WishlistDropdownMenu from "./wishlist-dropdown-menu.vue";
 import WishlistStatus from "./wishlist-status.vue";
 import type { WishlistType } from "@/core/api/graphql/types";
@@ -61,9 +60,9 @@ interface IProps {
 
 defineEmits<IEmits>();
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
 
-const { isCorporateMember } = useUser();
+const { isEditable, isRemovable, isShareable, hasSharingStatus } = useWishlistAccess(() => props.list);
 </script>
 
 <style lang="scss">

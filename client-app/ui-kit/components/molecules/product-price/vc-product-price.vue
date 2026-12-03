@@ -44,6 +44,7 @@ defineProps<IProps>();
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-product-price {
   $self: &;
   $truncate: "";
@@ -125,6 +126,10 @@ defineProps<IProps>();
             --vc-product-price-font-size: theme("fontSize.base");
 
             @apply self-start mt-1 flex-row items-center gap-x-1.5 flex-wrap;
+          }
+
+          @include compact-row {
+            @apply self-auto mt-0;
           }
 
           @container (min-width: theme("containers.2xl")) {
