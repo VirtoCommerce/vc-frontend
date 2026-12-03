@@ -33,7 +33,7 @@ enableAutoUnmount(afterEach);
 
 const STUCK = "app-header__sticky--stuck";
 
-/** Where the sticky part sits in the window. A node out of the document has no box, as in a browser. */
+/** A node out of the document has no box, as in a browser. */
 const stickyRect = { top: 0, height: 88 };
 
 function rectOf(element: HTMLElement): DOMRect {
