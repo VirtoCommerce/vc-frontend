@@ -3,7 +3,7 @@
 // the canvas for this small text in every preset, light and dark. The strip's links and ship-to selector set the same
 // inks in their own files.
 .top-header {
-  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-[0.78125rem]/[1.55] text-[--body-text-color];
+  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-xs/[1.55] text-[--body-text-color];
 
   &__end {
     @apply gap-5;
