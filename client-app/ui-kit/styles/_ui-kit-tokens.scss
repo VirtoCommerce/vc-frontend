@@ -982,3 +982,72 @@
   --vc-tile-button-outline-info-text:        var(--color-neutral-700);
   --vc-tile-button-outline-info-icon:        var(--color-info-500);
 }
+
+// Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
+// a design's or a fork's token in dark, and `_dark-kit.scss` (`vc.kit`) would beat a design's `html.dark[data-design]`.
+html.dark {
+  // Dark -50 sits too close to the panel, so tonal badges keep -100.
+  --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
+  --vc-badge-tonal-secondary-bg: var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
+  --vc-badge-tonal-neutral-bg:   var(--color-vc-background-tonal-neutral,   var(--color-neutral-100));
+  --vc-badge-tonal-info-bg:      var(--color-vc-background-tonal-info,      var(--color-info-100));
+  --vc-badge-tonal-success-bg:   var(--color-vc-background-tonal-success,   var(--color-success-100));
+  --vc-badge-tonal-warning-bg:   var(--color-vc-background-tonal-warning,   var(--color-warning-100));
+  --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
+  --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
+
+  // Dark -500 is darker than -700, so soft, outline and tonal badge and chip icons keep -700.
+  --vc-badge-soft-primary-icon:   var(--color-vc-icon-soft-primary,   var(--color-primary-700));
+  --vc-badge-soft-secondary-icon: var(--color-vc-icon-soft-secondary, var(--color-secondary-700));
+  --vc-badge-soft-neutral-icon:   var(--color-vc-icon-soft-neutral,   var(--color-neutral-700));
+  --vc-badge-soft-info-icon:      var(--color-vc-icon-soft-info,      var(--color-info-700));
+  --vc-badge-soft-success-icon:   var(--color-vc-icon-soft-success,   var(--color-success-700));
+  --vc-badge-soft-warning-icon:   var(--color-vc-icon-soft-warning,   var(--color-warning-700));
+  --vc-badge-soft-danger-icon:    var(--color-vc-icon-soft-danger,    var(--color-danger-700));
+  --vc-badge-soft-accent-icon:    var(--color-vc-icon-soft-accent,    var(--color-accent-700));
+
+  --vc-badge-outline-primary-icon:   var(--color-vc-icon-outline-primary,   var(--color-primary-700));
+  --vc-badge-outline-secondary-icon: var(--color-vc-icon-outline-secondary, var(--color-secondary-700));
+  --vc-badge-outline-neutral-icon:   var(--color-vc-icon-outline-neutral,   var(--color-neutral-700));
+  --vc-badge-outline-info-icon:      var(--color-vc-icon-outline-info,      var(--color-info-700));
+  --vc-badge-outline-success-icon:   var(--color-vc-icon-outline-success,   var(--color-success-700));
+  --vc-badge-outline-warning-icon:   var(--color-vc-icon-outline-warning,   var(--color-warning-700));
+  --vc-badge-outline-danger-icon:    var(--color-vc-icon-outline-danger,    var(--color-danger-700));
+  --vc-badge-outline-accent-icon:    var(--color-vc-icon-outline-accent,    var(--color-accent-700));
+
+  --vc-badge-tonal-primary-icon:   var(--color-vc-icon-tonal-primary,   var(--color-primary-700));
+  --vc-badge-tonal-secondary-icon: var(--color-vc-icon-tonal-secondary, var(--color-secondary-700));
+  --vc-badge-tonal-neutral-icon:   var(--color-vc-icon-tonal-neutral,   var(--color-neutral-700));
+  --vc-badge-tonal-info-icon:      var(--color-vc-icon-tonal-info,      var(--color-info-700));
+  --vc-badge-tonal-success-icon:   var(--color-vc-icon-tonal-success,   var(--color-success-700));
+  --vc-badge-tonal-warning-icon:   var(--color-vc-icon-tonal-warning,   var(--color-warning-700));
+  --vc-badge-tonal-danger-icon:    var(--color-vc-icon-tonal-danger,    var(--color-danger-700));
+  --vc-badge-tonal-accent-icon:    var(--color-vc-icon-tonal-accent,    var(--color-accent-700));
+
+  --vc-chip-soft-primary-icon:   var(--color-vc-icon-soft-primary,   var(--color-primary-700));
+  --vc-chip-soft-secondary-icon: var(--color-vc-icon-soft-secondary, var(--color-secondary-700));
+  --vc-chip-soft-neutral-icon:   var(--color-vc-icon-soft-neutral,   var(--color-neutral-700));
+  --vc-chip-soft-info-icon:      var(--color-vc-icon-soft-info,      var(--color-info-700));
+  --vc-chip-soft-success-icon:   var(--color-vc-icon-soft-success,   var(--color-success-700));
+  --vc-chip-soft-warning-icon:   var(--color-vc-icon-soft-warning,   var(--color-warning-700));
+  --vc-chip-soft-danger-icon:    var(--color-vc-icon-soft-danger,    var(--color-danger-700));
+  --vc-chip-soft-accent-icon:    var(--color-vc-icon-soft-accent,    var(--color-accent-700));
+
+  --vc-chip-outline-primary-icon:   var(--color-vc-icon-outline-primary,   var(--color-primary-700));
+  --vc-chip-outline-secondary-icon: var(--color-vc-icon-outline-secondary, var(--color-secondary-700));
+  --vc-chip-outline-neutral-icon:   var(--color-vc-icon-outline-neutral,   var(--color-neutral-700));
+  --vc-chip-outline-info-icon:      var(--color-vc-icon-outline-info,      var(--color-info-700));
+  --vc-chip-outline-success-icon:   var(--color-vc-icon-outline-success,   var(--color-success-700));
+  --vc-chip-outline-warning-icon:   var(--color-vc-icon-outline-warning,   var(--color-warning-700));
+  --vc-chip-outline-danger-icon:    var(--color-vc-icon-outline-danger,    var(--color-danger-700));
+  --vc-chip-outline-accent-icon:    var(--color-vc-icon-outline-accent,    var(--color-accent-700));
+
+  --vc-chip-tonal-primary-icon:   var(--color-vc-icon-tonal-primary,   var(--color-primary-700));
+  --vc-chip-tonal-secondary-icon: var(--color-vc-icon-tonal-secondary, var(--color-secondary-700));
+  --vc-chip-tonal-neutral-icon:   var(--color-vc-icon-tonal-neutral,   var(--color-neutral-700));
+  --vc-chip-tonal-info-icon:      var(--color-vc-icon-tonal-info,      var(--color-info-700));
+  --vc-chip-tonal-success-icon:   var(--color-vc-icon-tonal-success,   var(--color-success-700));
+  --vc-chip-tonal-warning-icon:   var(--color-vc-icon-tonal-warning,   var(--color-warning-700));
+  --vc-chip-tonal-danger-icon:    var(--color-vc-icon-tonal-danger,    var(--color-danger-700));
+  --vc-chip-tonal-accent-icon:    var(--color-vc-icon-tonal-accent,    var(--color-accent-700));
+}
