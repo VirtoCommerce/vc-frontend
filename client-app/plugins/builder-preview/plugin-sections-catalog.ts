@@ -1,14 +1,14 @@
 import type { PageBuilderDescriptorType } from "./models/PageBuilderComponentType";
 import type { PageBuilderSchemaItemType, PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
-import type { IDeclaredSectionType } from "@/core/federation/contributions/sections";
-import type { SectionKindType } from "@/core/federation/contributions/types";
+import type { IDeclaredSiteBuilderSectionType } from "@/core/federation/contributions/site-builder-sections";
+import type { SiteBuilderSectionKindType } from "@/core/federation/contributions/types";
 
 interface ITemplateSchemaType {
   /** The only section types the designer offers on the template, when present. */
   sections?: unknown;
 }
 
-function schemasOf(declared: ReadonlyMap<string, IDeclaredSectionType>, kind: SectionKindType) {
+function schemasOf(declared: ReadonlyMap<string, IDeclaredSiteBuilderSectionType>, kind: SiteBuilderSectionKindType) {
   return Object.fromEntries(
     [...declared]
       .filter(([, section]) => section.kind === kind)
@@ -35,7 +35,7 @@ function withTargetedSections(templates: PageBuilderSchemaItemType, sections: Pa
 /** The plugins' declared section and block types added to the host's; a host type of the same name wins. */
 export function withPluginSections(
   schemas: PageBuilderSchemaType,
-  declared: ReadonlyMap<string, IDeclaredSectionType>,
+  declared: ReadonlyMap<string, IDeclaredSiteBuilderSectionType>,
 ): PageBuilderSchemaType {
   if (!declared.size) {
     return schemas;

@@ -3,7 +3,7 @@ import { declareAccountSection, declareMenuLinks, withdrawDeclaredNavigation } f
 import { Logger } from "@/core/utilities";
 import { evaluateResidual, isGloballyTrue, resolveGlobalTerms } from "./evaluate";
 import { PLACEHOLDER_META_KEY } from "./placeholder";
-import { declareSections, withdrawSections } from "./sections";
+import { declareSiteBuilderSections, withdrawSiteBuilderSections } from "./site-builder-sections";
 import { isPluginSettled } from "./status";
 import type { IConditionContextType, ResidualConditionType } from "./evaluate";
 import type {
@@ -195,7 +195,7 @@ export function applyContributions(
     declareRoutes(contributions, context, router, applied);
     declareMenu(contributions, context, router, applied);
     declareSlots(contributions, context, plugin);
-    declareSections(plugin, contributions.sections);
+    declareSiteBuilderSections(plugin, contributions.siteBuilderSections);
   } catch (error) {
     releaseContributions(applied, router, false);
     throw error;
@@ -210,7 +210,7 @@ export function applyContributions(
  */
 export function releaseContributions(applied: IAppliedContributionsType, router: Router, loaded: boolean): void {
   if (!loaded) {
-    withdrawSections(applied.plugin);
+    withdrawSiteBuilderSections(applied.plugin);
   }
 
   for (const name of applied.placeholderRoutes) {

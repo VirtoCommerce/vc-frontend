@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withPluginSections } from "./plugin-sections-catalog";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
-import type { IDeclaredSectionType } from "@/core/federation/contributions/sections";
+import type { IDeclaredSiteBuilderSectionType } from "@/core/federation/contributions/site-builder-sections";
 
 function hostSchemas(): PageBuilderSchemaType {
   return {
@@ -17,7 +17,9 @@ function hostSchemas(): PageBuilderSchemaType {
   };
 }
 
-function declared(entries: Record<string, Partial<IDeclaredSectionType>>): Map<string, IDeclaredSectionType> {
+function declared(
+  entries: Record<string, Partial<IDeclaredSiteBuilderSectionType>>,
+): Map<string, IDeclaredSiteBuilderSectionType> {
   return new Map(
     Object.entries(entries).map(([type, entry]) => [
       type,

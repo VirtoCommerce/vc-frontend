@@ -52,14 +52,14 @@ Every field is optional. `definePluginManifest({})` declares nothing.
 
 ## 2. Entries
 
-| Entry        | What the storefront does with it                                     | Notes                                                                                                                      |
-| ------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `when`       | false ⇒ the plugin is skipped: nothing of it is fetched              | Global conditions only                                                                                                     |
-| `blocksBoot` | the first render waits for this plugin's `init()`                    | Off by default. Every page pays the wait                                                                                   |
-| `routes[]`   | a placeholder route under `parent`, until `init()` adds the real one | `parent` is a host route name; none = a root route, and its `path` starts with `/`                                         |
-| `menu[]`     | a menu entry, shown before the code loads                            | `surface: "header"` takes a `group` (`main`, `purchasing`, `marketing`, `user`, `corporate`); `"account"` takes `children` |
-| `slots[]`    | holds the place in a host page while the plugin loads                | `at` is `"<category>/<name>"`; `policy` below                                                                              |
-| `sections[]` | offers a section or block type in the Site Builder designer          | `type` is `"<remote name>-<name>"`; [section 3](#3-site-builder-sections)                                                  |
+| Entry                   | What the storefront does with it                                     | Notes                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `when`                  | false ⇒ the plugin is skipped: nothing of it is fetched              | Global conditions only                                                                                                     |
+| `blocksBoot`            | the first render waits for this plugin's `init()`                    | Off by default. Every page pays the wait                                                                                   |
+| `routes[]`              | a placeholder route under `parent`, until `init()` adds the real one | `parent` is a host route name; none = a root route, and its `path` starts with `/`                                         |
+| `menu[]`                | a menu entry, shown before the code loads                            | `surface: "header"` takes a `group` (`main`, `purchasing`, `marketing`, `user`, `corporate`); `"account"` takes `children` |
+| `slots[]`               | holds the place in a host page while the plugin loads                | `at` is `"<category>/<name>"`; `policy` below                                                                              |
+| `siteBuilderSections[]` | offers a section or block type in the Site Builder designer          | `type` is `"<remote name>-<name>"`; [section 3](#3-site-builder-sections)                                                  |
 
 **Slot policies:**
 
@@ -85,7 +85,7 @@ and the component, which `init()` registers.
 import { definePluginManifest } from "@vc-frontend/core/manifest";
 
 export default definePluginManifest({
-  sections: [
+  siteBuilderSections: [
     {
       type: "sample-plugin-promo",
       schema: {
@@ -122,7 +122,7 @@ export function init(): void {
 The build writes the entries into `plugin.json` with `kind` filled in:
 
 ```json
-"sections": [
+"siteBuilderSections": [
   { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "megaphone", "blocks": ["sample-plugin-promo-item"], "settings": [ … ] } },
   { "type": "sample-plugin-promo-item", "kind": "block", "schema": { "name": "Promo item", "settings": [ … ] } }
 ]

@@ -1,5 +1,5 @@
 import { computed, watch } from "vue";
-import { getDeclaredSections } from "@/core/federation/contributions/sections";
+import { getDeclaredSiteBuilderSections } from "@/core/federation/contributions/site-builder-sections";
 import { isTranslatableDictionary, useThemeSnapshot } from "@/core/theme-snapshot";
 import { isRecord } from "@/core/utilities";
 import { registerBuiltInKit } from "@/shared/static-content/custom-sections/kit";
@@ -84,7 +84,7 @@ export function watchCustomSectionCatalog(
   registerBuiltInKit();
 
   const customSchemas = computed(() => toCustomSectionSchemas(theme.value?.customSections ?? {}));
-  const withPlugins = computed(() => withPluginSections(schemas, getDeclaredSections()));
+  const withPlugins = computed(() => withPluginSections(schemas, getDeclaredSiteBuilderSections()));
   const kit = computed(() => getKitCatalog());
 
   watch(

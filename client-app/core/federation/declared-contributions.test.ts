@@ -4,7 +4,10 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { Logger } from "@/core/utilities";
 import { resetDeclaredSlots } from "./contributions/declare";
 import { PLACEHOLDER_META_KEY } from "./contributions/placeholder";
-import { getDeclaredSections, resetDeclaredSections } from "./contributions/sections";
+import {
+  getDeclaredSiteBuilderSections,
+  resetDeclaredSiteBuilderSections,
+} from "./contributions/site-builder-sections";
 import { resetPluginStatuses, usePluginsStatus } from "./contributions/status";
 import {
   DEFAULT_DEFERRED_TIMEOUT_MS,
@@ -95,7 +98,7 @@ describe("declared contributions in the loader", () => {
     globalsMock.router = router;
     resetPluginStatuses();
     resetDeclaredSlots();
-    resetDeclaredSections();
+    resetDeclaredSiteBuilderSections();
   });
 
   afterEach(() => {
@@ -272,7 +275,7 @@ describe("declared contributions in the loader", () => {
   describe("Site Builder sections", () => {
     const WITH_SECTIONS = {
       ...DECLARED,
-      sections: [{ type: "sales-rep-promo", kind: "section", schema: { name: "Promo", settings: [] } }],
+      siteBuilderSections: [{ type: "sales-rep-promo", kind: "section", schema: { name: "Promo", settings: [] } }],
     };
 
     it("declares no section of a plugin whose declared `when` is false", async () => {
@@ -280,7 +283,7 @@ describe("declared contributions in the loader", () => {
 
       await prepareFederatedModules({ plugins: [plugin(WITH_SECTIONS)], conditionContext: context(false) });
 
-      expect(getDeclaredSections().size).toBe(0);
+      expect(getDeclaredSiteBuilderSections().size).toBe(0);
     });
 
     it("declares a plugin's sections before its code loads, and keeps them once it loads", async () => {
@@ -291,10 +294,10 @@ describe("declared contributions in the loader", () => {
         plugins: [plugin(WITH_SECTIONS)],
         conditionContext: context(true),
       });
-      expect([...getDeclaredSections().keys()]).toEqual(["sales-rep-promo"]);
+      expect([...getDeclaredSiteBuilderSections().keys()]).toEqual(["sales-rep-promo"]);
       await loadPreparedModules(prepared).all;
 
-      expect([...getDeclaredSections().keys()]).toEqual(["sales-rep-promo"]);
+      expect([...getDeclaredSiteBuilderSections().keys()]).toEqual(["sales-rep-promo"]);
     });
 
     it("withdraws a failed plugin's sections", async () => {
@@ -307,17 +310,17 @@ describe("declared contributions in the loader", () => {
       });
       await loadPreparedModules(prepared).all;
 
-      expect(getDeclaredSections().size).toBe(0);
+      expect(getDeclaredSiteBuilderSections().size).toBe(0);
     });
 
     it("skips a plugin whose section is malformed, with all it declared", async () => {
       stubFetch();
-      const malformed = { ...WITH_SECTIONS, sections: [{ type: "sales-rep-promo", kind: "section" }] };
+      const malformed = { ...WITH_SECTIONS, siteBuilderSections: [{ type: "sales-rep-promo", kind: "section" }] };
 
       const prepared = await prepareFederatedModules({ plugins: [plugin(malformed)], conditionContext: context(true) });
 
       expect(prepared.result.skipped).toEqual(["sales-rep"]);
-      expect(getDeclaredSections().size).toBe(0);
+      expect(getDeclaredSiteBuilderSections().size).toBe(0);
       expect(router.hasRoute("SalesRepDocuments")).toBe(false);
     });
   });

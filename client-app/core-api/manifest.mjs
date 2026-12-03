@@ -316,7 +316,7 @@ function normalizeSectionSchema(schema, where) {
 }
 
 function normalizeSection(section, index) {
-  const where = `sections[${index}]`;
+  const where = `siteBuilderSections[${index}]`;
   if (!isPlainObject(section)) {
     throw new ManifestError(where, "must be an object");
   }
@@ -410,10 +410,10 @@ export function definePluginManifest(config) {
     rejectDuplicates(slots, "at", "slots");
     out.slots = slots;
   }
-  const sections = normalizeList(config.sections, "sections", normalizeSection);
+  const sections = normalizeList(config.siteBuilderSections, "siteBuilderSections", normalizeSection);
   if (sections) {
-    rejectDuplicates(sections, "type", "sections");
-    out.sections = sections;
+    rejectDuplicates(sections, "type", "siteBuilderSections");
+    out.siteBuilderSections = sections;
   }
   return out;
 }
@@ -436,9 +436,9 @@ export function pluginContributions(contributions) {
       }
       // The platform's own fallback when plugin.json names no remote.
       const remoteName = pluginJson.remote?.name || pluginJson.id;
-      const unprefixed = rejectUnprefixedSections(contributions?.sections, remoteName);
+      const unprefixed = rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName);
       if (unprefixed) {
-        this.error(`[plugin manifest] sections: ${unprefixed}`);
+        this.error(`[plugin manifest] siteBuilderSections: ${unprefixed}`);
       }
     },
     // Runs after Vite copied public/plugin.json.

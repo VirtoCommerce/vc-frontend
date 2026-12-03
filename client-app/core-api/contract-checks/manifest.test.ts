@@ -144,14 +144,14 @@ describe("definePluginManifest", () => {
 
     expect(
       definePluginManifest({
-        sections: [
+        siteBuilderSections: [
           { type: "sample-promo", schema },
           { type: "sample-promo-item", kind: "block", schema: { name: "Item", settings: [] } },
         ],
       }),
     ).toEqual({
       format: 1,
-      sections: [
+      siteBuilderSections: [
         { type: "sample-promo", kind: "section", schema },
         { type: "sample-promo-item", kind: "block", schema: { name: "Item", settings: [] } },
       ],
@@ -161,29 +161,29 @@ describe("definePluginManifest", () => {
   it("refuses a section the designer could not show", () => {
     const ok = { name: "P", settings: [] };
 
-    expect(() => definePluginManifest({ sections: [{ type: "", schema: ok }] })).toThrow(/sections\[0\]: `type`/);
-    expect(() => definePluginManifest({ sections: [{ type: "custom-promo", schema: ok }] })).toThrow(
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "", schema: ok }] })).toThrow(/siteBuilderSections\[0\]: `type`/);
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "custom-promo", schema: ok }] })).toThrow(
       /must not start with "custom-"/,
     );
-    expect(() => definePluginManifest({ sections: [{ type: "p-a", kind: "widget", schema: ok } as never] })).toThrow(
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", kind: "widget", schema: ok } as never] })).toThrow(
       /`kind` must be "section" or "block"/,
     );
-    expect(() => definePluginManifest({ sections: [{ type: "p-a" } as never] })).toThrow(/`schema` must be an object/);
-    expect(() => definePluginManifest({ sections: [{ type: "p-a", schema: { name: " ", settings: [] } }] })).toThrow(
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a" } as never] })).toThrow(/`schema` must be an object/);
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: " ", settings: [] } }] })).toThrow(
       /`schema.name`/,
     );
-    expect(() => definePluginManifest({ sections: [{ type: "p-a", schema: { name: "P" } } as never] })).toThrow(
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: "P" } } as never] })).toThrow(
       /`schema.settings` must be a list/,
     );
     expect(() =>
-      definePluginManifest({ sections: [{ type: "p-a", schema: { name: "P", settings: [{ id: "x" }] } } as never] }),
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: "P", settings: [{ id: "x" }] } } as never] }),
     ).toThrow(/settings\[0\]: `type`/);
     expect(() =>
-      definePluginManifest({ sections: [{ type: "p-a", schema: { ...ok, targetTemplates: "product" } } as never] }),
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, targetTemplates: "product" } } as never] }),
     ).toThrow(/`schema.targetTemplates` must be a list/);
     expect(() =>
       definePluginManifest({
-        sections: [
+        siteBuilderSections: [
           { type: "p-a", schema: ok },
           { type: "p-a", kind: "block", schema: ok },
         ],
@@ -302,7 +302,7 @@ describe("pluginContributions", () => {
       dir = mkdtempSync(join(tmpdir(), "vc-contributions-"));
       writeFileSync(join(dir, "plugin.json"), JSON.stringify(pluginJson));
       const plugin = pluginContributions(
-        definePluginManifest({ sections: types.map((type) => ({ type, schema: { name: "P", settings: [] } })) }),
+        definePluginManifest({ siteBuilderSections: types.map((type) => ({ type, schema: { name: "P", settings: [] } })) }),
       );
       plugin.configResolved({ publicDir: dir, root: dir, build: { outDir: "dist" } });
       const context = { error: vi.fn((message: string) => { throw new Error(message); }) };

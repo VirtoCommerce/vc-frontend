@@ -78,20 +78,20 @@ export interface ISlotContributionType {
  * - `section` — offered in the designer's "Add section" list.
  * - `block` — offered only inside a section whose schema lists it in `blocks`.
  */
-export type SectionKindType = "section" | "block";
+export type SiteBuilderSectionKindType = "section" | "block";
 
 /** A setting the designer edits, as a section schema of the theme writes it (`id`, `type`, `label`, `default`, …). */
-export interface ISectionSchemaFieldType {
+export interface ISiteBuilderSectionFieldType {
   id?: string;
   type: string;
   [key: string]: unknown;
 }
 
 /** What the designer shows for a Site Builder section or block type. */
-export interface ISectionSchemaType {
+export interface ISiteBuilderSectionSchemaType {
   /** The name in the designer: a text, or one per language. */
   name: string | Record<string, string>;
-  settings: ISectionSchemaFieldType[];
+  settings: ISiteBuilderSectionFieldType[];
   icon?: string;
   info?: string;
   /** The templates the section may go on; any when left out. */
@@ -106,11 +106,11 @@ export interface ISectionSchemaType {
   excludeShared?: boolean | string[];
 }
 
-export interface ISectionContributionType {
+export interface ISiteBuilderSectionContributionType {
   /** `<remote name>-<name>`: the type pages store and `pageBuilderSection` registrations use. */
   type: string;
-  kind: SectionKindType;
-  schema: ISectionSchemaType;
+  kind: SiteBuilderSectionKindType;
+  schema: ISiteBuilderSectionSchemaType;
 }
 
 export interface IPluginContributionsType {
@@ -123,7 +123,7 @@ export interface IPluginContributionsType {
   routes?: IRouteContributionType[];
   menu?: MenuContributionType[];
   slots?: ISlotContributionType[];
-  sections?: ISectionContributionType[];
+  siteBuilderSections?: ISiteBuilderSectionContributionType[];
 }
 
 // ── Written in `plugin.config.ts` ──
@@ -196,7 +196,9 @@ export type SlotDeclarationType = {
 }[SlotIdType];
 
 /** A section or block type for the Site Builder designer; `kind` defaults to `section`. */
-export type SectionDeclarationType = Omit<ISectionContributionType, "kind"> & { kind?: SectionKindType };
+export type SiteBuilderSectionDeclarationType = Omit<ISiteBuilderSectionContributionType, "kind"> & {
+  kind?: SiteBuilderSectionKindType;
+};
 
 export interface IPluginManifestConfigType {
   when?: GlobalConditionType;
@@ -205,5 +207,5 @@ export interface IPluginManifestConfigType {
   routes?: RouteDeclarationType[];
   menu?: MenuDeclarationType[];
   slots?: SlotDeclarationType[];
-  sections?: SectionDeclarationType[];
+  siteBuilderSections?: SiteBuilderSectionDeclarationType[];
 }

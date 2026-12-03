@@ -1,11 +1,15 @@
 import { shallowRef } from "vue";
 import { isRecord, Logger } from "@/core/utilities";
-import type { ISectionContributionType, ISectionSchemaType, SectionKindType } from "./types";
+import type {
+  ISiteBuilderSectionContributionType,
+  ISiteBuilderSectionSchemaType,
+  SiteBuilderSectionKindType,
+} from "./types";
 
-export interface IDeclaredSectionType {
+export interface IDeclaredSiteBuilderSectionType {
   plugin: string;
-  kind: SectionKindType;
-  schema: ISectionSchemaType;
+  kind: SiteBuilderSectionKindType;
+  schema: ISiteBuilderSectionSchemaType;
 }
 
 const SECTION_KINDS = new Set<unknown>(["section", "block"]);
@@ -13,10 +17,10 @@ const SECTION_KINDS = new Set<unknown>(["section", "block"]);
 /** The server keeps it for the theme's own section types. */
 const RESERVED_PREFIX = "custom-";
 
-const declaredSections = shallowRef(new Map<string, IDeclaredSectionType>());
+const declaredSections = shallowRef(new Map<string, IDeclaredSiteBuilderSectionType>());
 
 function malformed(plugin: string, entry: unknown, what: string): never {
-  throw new Error(`"${plugin}" declares a malformed section ${JSON.stringify(entry)}: ${what}`);
+  throw new Error(`"${plugin}" declares a malformed Site Builder section ${JSON.stringify(entry)}: ${what}`);
 }
 
 function isSectionName(name: unknown): boolean {
@@ -28,7 +32,7 @@ function isSectionName(name: unknown): boolean {
 }
 
 /** Throws on what the plugin's build would have refused. */
-function checkShape(plugin: string, entry: ISectionContributionType): void {
+function checkShape(plugin: string, entry: ISiteBuilderSectionContributionType): void {
   if (!isRecord(entry) || typeof entry.type !== "string") {
     malformed(plugin, entry, "`type` must be a string");
   }
@@ -45,7 +49,11 @@ function checkShape(plugin: string, entry: ISectionContributionType): void {
 }
 
 /** Why this storefront cannot take the type; empty if it can. */
-function unplaceableReason(plugin: string, type: string, sections: Map<string, IDeclaredSectionType>): string {
+function unplaceableReason(
+  plugin: string,
+  type: string,
+  sections: Map<string, IDeclaredSiteBuilderSectionType>,
+): string {
   const prefix = `${plugin}-`;
   if (!type.startsWith(prefix) || type.length === prefix.length) {
     return `which does not start with "${prefix}"`;
@@ -61,7 +69,10 @@ function unplaceableReason(plugin: string, type: string, sections: Map<string, I
 }
 
 /** Declares a plugin's section and block types. Throws on a malformed entry, before declaring any. */
-export function declareSections(plugin: string, entries: ISectionContributionType[] | undefined): void {
+export function declareSiteBuilderSections(
+  plugin: string,
+  entries: ISiteBuilderSectionContributionType[] | undefined,
+): void {
   const list = Array.isArray(entries) ? entries : [];
   list.forEach((entry) => checkShape(plugin, entry));
 
@@ -69,7 +80,7 @@ export function declareSections(plugin: string, entries: ISectionContributionTyp
   for (const { type, kind, schema } of list) {
     const reason = unplaceableReason(plugin, type, sections);
     if (reason) {
-      Logger.warn(`[MF] "${plugin}" declares section "${type}", ${reason} - skipped`);
+      Logger.warn(`[MF] "${plugin}" declares Site Builder section "${type}", ${reason} - skipped`);
       continue;
     }
     sections.set(type, { plugin, kind, schema });
@@ -79,7 +90,7 @@ export function declareSections(plugin: string, entries: ISectionContributionTyp
   }
 }
 
-export function withdrawSections(plugin: string): void {
+export function withdrawSiteBuilderSections(plugin: string): void {
   const sections = new Map([...declaredSections.value].filter(([, declared]) => declared.plugin !== plugin));
   if (sections.size !== declaredSections.value.size) {
     declaredSections.value = sections;
@@ -87,11 +98,11 @@ export function withdrawSections(plugin: string): void {
 }
 
 /** Reactive: the types of the plugins that passed their `when`, minus those that failed to load. */
-export function getDeclaredSections(): ReadonlyMap<string, IDeclaredSectionType> {
+export function getDeclaredSiteBuilderSections(): ReadonlyMap<string, IDeclaredSiteBuilderSectionType> {
   return declaredSections.value;
 }
 
 /** Specs only. */
-export function resetDeclaredSections(): void {
+export function resetDeclaredSiteBuilderSections(): void {
   declaredSections.value = new Map();
 }
