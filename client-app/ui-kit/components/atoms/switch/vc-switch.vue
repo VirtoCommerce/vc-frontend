@@ -115,7 +115,17 @@ function change() {
 <style lang="scss">
 .vc-switch {
   $self: &;
-  $colors: primary, secondary, success, info, neutral, warning, danger, accent;
+  // neutral-500 is the unchecked track, so a checked neutral switch takes 800.
+  $checked-bg: (
+    primary: 500,
+    secondary: 500,
+    success: 500,
+    info: 500,
+    neutral: 800,
+    warning: 500,
+    danger: 500,
+    accent: 500,
+  );
 
   $checked: "";
   $disabled: "";
@@ -123,7 +133,7 @@ function change() {
   $left: "";
   $right: "";
 
-  --color: var(--color-neutral-300);
+  --color: var(--color-neutral-500);
 
   @apply relative inline-flex items-center;
 
@@ -169,10 +179,10 @@ function change() {
     $checked: &;
   }
 
-  @each $color in $colors {
+  @each $color, $shade in $checked-bg {
     &--color {
       &--#{$color}#{$checked} {
-        --color: var(--color-#{$color}-500);
+        --color: var(--color-#{$color}-#{$shade});
 
         &#{$disabled} {
           --color: var(--color-#{$color}-200);
