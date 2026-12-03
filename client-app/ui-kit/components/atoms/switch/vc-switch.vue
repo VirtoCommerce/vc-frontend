@@ -122,17 +122,7 @@ function change() {
 
 <style lang="scss">
 .vc-switch {
-  // neutral-500 is the unchecked track, so a checked neutral switch takes 800.
-  $checked-bg: (
-    primary: 500,
-    secondary: 500,
-    success: 500,
-    info: 500,
-    neutral: 800,
-    warning: 500,
-    danger: 500,
-    accent: 500,
-  );
+  $colors: primary, secondary, success, info, neutral, warning, danger, accent;
 
   $checked: "";
   $disabled: "";
@@ -140,7 +130,11 @@ function change() {
   $left: "";
   $right: "";
 
-  --color: var(--color-neutral-500);
+  // The light unchecked fill is under 3:1 against the page and the knob (WCAG 1.4.11), so the unchecked
+  // track takes a border and its knob a ring; the dark kit file retunes the ring for the dark scales.
+  --color: var(--color-neutral-300);
+  --border-color: var(--color-neutral-500);
+  --knob-ring-color: var(--unchecked-knob-ring-color, var(--color-neutral-500));
 
   @apply relative inline-flex items-center;
 
@@ -178,18 +172,23 @@ function change() {
     $disabled: &;
 
     --color: var(--color-neutral-200);
+    --border-color: var(--color-neutral-300);
+    --knob-ring-color: var(--color-neutral-300);
 
     @apply cursor-not-allowed;
   }
 
   &:has(input:checked) {
     $checked: &;
+
+    --border-color: var(--color);
+    --knob-ring-color: transparent;
   }
 
-  @each $color, $shade in $checked-bg {
+  @each $color in $colors {
     &--color {
       &--#{$color}#{$checked} {
-        --color: var(--color-#{$color}-#{$shade});
+        --color: var(--color-#{$color}-500);
 
         &#{$disabled} {
           --color: var(--color-#{$color}-200);
@@ -235,7 +234,7 @@ function change() {
   &__bg {
     $bg: &;
 
-    @apply order-1 relative block h-[--circle-size] w-[--w] box-content rounded-full bg-current border border-current text-[--color] p-0.5 cursor-pointer;
+    @apply order-1 relative block h-[--circle-size] w-[--w] box-content rounded-full bg-current border border-[--border-color] text-[--color] p-0.5 cursor-pointer;
 
     #{$disabled} & {
       @apply cursor-not-allowed;
@@ -243,7 +242,7 @@ function change() {
   }
 
   &__circle {
-    @apply relative block left-0 size-[--circle-size] bg-additional-50 rounded-full transition-[left];
+    @apply relative block left-0 size-[--circle-size] bg-additional-50 rounded-full ring-1 ring-[color:--knob-ring-color] transition-[left];
 
     #{$checked} & {
       @apply left-[calc(100%-var(--circle-size))];
