@@ -15,14 +15,6 @@
         />
       </router-link>
 
-      <template v-if="organization">
-        <div class="bottom-header__organization-rule"></div>
-
-        <div class="bottom-header__organization">
-          {{ organization?.name }}
-        </div>
-      </template>
-
       <!-- Catalog button -->
       <a
         v-if="isMenuShown"
@@ -98,7 +90,7 @@ interface IProps {
 defineProps<IProps>();
 
 const router = useRouter();
-const { organization, isMultiOrganization } = useUser();
+const { isMultiOrganization } = useUser();
 const { hasPreferences } = usePreferencesMenu();
 const { headerLogoUrl } = useHeaderLogo();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
@@ -224,22 +216,6 @@ onDeactivated(() => {
       &:where([dir="rtl"], [dir="rtl"] *) {
         --vc-image-object-position: right center;
       }
-    }
-  }
-
-  &__organization-rule {
-    @apply hidden h-6 w-0.5 bg-primary;
-
-    @media (width >= theme("screens.xl")) {
-      @apply block;
-    }
-  }
-
-  &__organization {
-    @apply hidden max-w-36 text-base italic leading-[18px] text-neutral-800;
-
-    @media (width >= theme("screens.xl")) {
-      @apply line-clamp-2;
     }
   }
 
