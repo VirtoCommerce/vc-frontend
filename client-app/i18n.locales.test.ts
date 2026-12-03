@@ -19,6 +19,7 @@ describe("locale messages", () => {
   // vue-i18n reads a bare "@" as the start of a linked message ("@:key"); a literal one must be written {'@'}.
   // A message that does not compile makes t() throw, so the text never shows (e.g. the sign-up email error).
   it.each(Object.entries(LOCALE_FILES))("every message in %s compiles", (path, { default: messages }) => {
+    // eslint-disable-next-line sonarjs/null-dereference -- false positive: an Object.entries key is always a string
     const locale = (path.split("/").pop() ?? path).replace(".json", "");
     const i18n = createI18n(locale, "USD");
     i18n.global.setLocaleMessage(locale, messages);
