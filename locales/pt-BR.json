@@ -442,8 +442,8 @@
         "returns_cancellations_link": "Devoluções e Cancelamentos",
         "online_resources_ling_group": "Recursos Online",
         "catalog_link": "Catálogo",
-        "hot_buys_link": "Hot Buys",
-        "rebates_link": "Rebates",
+        "hot_buys_link": "Ofertas especiais",
+        "rebates_link": "Reembolsos",
         "replacement_parts_link": "Peças de Reposição",
         "demo_landing_link": "Página de Demonstração",
         "demo_page_link": "Página de Demonstração",
@@ -1832,7 +1832,7 @@
     },
     "demo_landing": {
       "meta": {
-        "title": "Demo Landing"
+        "title": "Página de demonstração"
       },
       "header": "Visão geral do mercado de impressoras",
       "primary_block": {
@@ -1854,7 +1854,7 @@
           "text": "Com o Phantom 3 Professional, você pode gravar vídeos 4K a até 30 quadros por segundo e capturar fotos de 12MP."
         },
         "feature_2": {
-          "title": "Live HD View",
+          "title": "Visualização HD ao vivo",
           "text": "Basta conectar seu celular ou tablet e exibir uma visualização HD 720p de tudo que sua câmera vê."
         },
         "feature_3": {

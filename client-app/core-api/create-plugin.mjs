@@ -41,7 +41,7 @@ const hostPkg = require(resolve(REPO_ROOT, "package.json"));
 const corePkg = require("./package.json");
 // The storefront's languages, read from its own locales/: a language the host adds reaches every new plugin.
 const HOST_LOCALES = readdirSync(resolve(REPO_ROOT, "locales"))
-  .filter((name) => /^[a-z]{2}\.json$/.test(name))
+  .filter((name) => /^[a-z]{2}(-[A-Z]{2})?\.json$/.test(name))
   .map((name) => name.slice(0, -".json".length))
   .sort((a, b) => a.localeCompare(b));
 
@@ -740,7 +740,7 @@ gives; test its own behaviour in the storefront, not here.`,
     `
 ## Translations
 
-Messages live in \`src/locales/<two-letter locale>.json\`, all under one top-level key, \`${messagesNamespace}\`, so they
+Messages live in \`src/locales/<locale>.json\`, all under one top-level key, \`${messagesNamespace}\`, so they
 cannot clash with the storefront's. A culture with its own file (\`pt-BR.json\`) uses it; other cultures of that
 language use the two-letter file (\`pt.json\`). The scaffold wrote one file per storefront language, each in English:
 translate them. Languages: ${HOST_LOCALES.join(", ")}.
