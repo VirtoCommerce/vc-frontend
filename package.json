@@ -71,7 +71,7 @@
     "@virto-commerce/front-modules-hotjar": "^1.0.6",
     "@vue/apollo-composable": "^4.2.2",
     "@vue/eslint-config-typescript": "^14.9.0",
-    "@vueuse/components": "^14.4.0",
+    "@vueuse/components": "^15.1.0",
     "@vueuse/core": "^14.4.0",
     "@vueuse/integrations": "^14.4.0",
     "axios": "^1.21.1",
