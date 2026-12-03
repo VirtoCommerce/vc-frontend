@@ -69,6 +69,27 @@ async function pin(wrapper: MenuWrapperType): Promise<void> {
   await flushPromises();
 }
 
+function pressArrowDown(wrapper: MenuWrapperType): KeyboardEvent {
+  const event = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+
+  trigger(wrapper).element.dispatchEvent(event);
+
+  return event;
+}
+
+describe("MegaMenu: ArrowDown on the trigger", () => {
+  it("keeps the page from scrolling while the panel is open", async () => {
+    const wrapper = mountMenu();
+    await open(wrapper);
+
+    expect(pressArrowDown(wrapper).defaultPrevented).toBe(true);
+  });
+
+  it("leaves the page to scroll while the panel is closed", () => {
+    expect(pressArrowDown(mountMenu()).defaultPrevented).toBe(false);
+  });
+});
+
 describe("MegaMenu: the header pins", () => {
   it("closes the open panel", async () => {
     const wrapper = mountMenu();

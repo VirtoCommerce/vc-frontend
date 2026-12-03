@@ -17,7 +17,6 @@
       @toggle="onToggle"
     >
       <template #default="{ triggerProps }">
-        <!-- keydown.prevent: the key's own page scroll would pin the header, which closes the panel. -->
         <button
           ref="triggerElement"
           type="button"
@@ -25,7 +24,7 @@
           :disabled="loading"
           tabindex="0"
           v-bind="triggerProps"
-          @keydown.arrow-down.prevent="focusMenuItem"
+          @keydown.arrow-down="onTriggerArrowDown"
         >
           <VcLoader v-if="loading" class="mega-menu__loader" />
 
@@ -187,6 +186,15 @@ async function returnFocusAfterPin() {
     // preventScroll: a plain focus() scrolls the pinned header's trigger back to its place in the page.
     trigger.focus({ preventScroll: true });
   }
+}
+
+function onTriggerArrowDown(event: KeyboardEvent) {
+  // With the panel open, the key's own page scroll would pin the header, which closes the panel.
+  if (isOpen.value) {
+    event.preventDefault();
+  }
+
+  focusMenuItem();
 }
 
 watchDebounced(
