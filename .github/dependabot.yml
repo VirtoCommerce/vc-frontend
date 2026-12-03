@@ -21,13 +21,31 @@ updates:
     cooldown:
       default-days: 7
     # Every failed run counts toward the consecutive failures after which Dependabot
-    # pauses the ecosystem, so skip updates that can only fail.
+    # pauses the ecosystem, so skip updates that can only fail. The majors after them
+    # are deferred on purpose; drop an entry when its reason no longer holds.
     ignore:
       # Local portal (client-app/core-api), not published to npm: the lookup always 404s.
       - dependency-name: "@vc-frontend/core"
       # Yarn's built-in typescript patch cannot fetch TypeScript 7, so the lockfile
       # update fails. Major TypeScript upgrades are done by hand.
       - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # Types follow the Node version in .nvmrc, not the latest Node release.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+      # vite-node 6 requires Vite 8; upgrade it together with Vite.
+      - dependency-name: vite-node
+        update-types:
+          - version-update:semver-major
+      # @vueuse/core is a plugin-facade shared singleton: a new major bumps the facade
+      # minor, and storefronts then refuse every plugin built for the current one.
+      - dependency-name: "@vueuse/*"
+        update-types:
+          - version-update:semver-major
+      # tw-elements 2 Free no longer ships Lightbox (the product gallery uses it).
+      - dependency-name: tw-elements
         update-types:
           - version-update:semver-major
     groups:
