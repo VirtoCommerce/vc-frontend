@@ -81,7 +81,7 @@ const support_phone_number = getSettingValue(MODULE_XAPI_KEYS.SUPPORT_PHONE_NUMB
   }
 
   &__label {
-    @apply font-thin;
+    @apply font-normal;
   }
 
   &__phone {
