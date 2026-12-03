@@ -6,7 +6,8 @@
   &__trigger {
     --vc-icon-color: currentColor;
 
-    @apply px-[0.6875rem] py-[0.4375rem] text-xs/[1.55];
+    // The sm button's height, so the pill lines up with the guest's Sign in beside it.
+    @apply min-h-[2.375rem] px-[0.6875rem] py-[0.4375rem] text-xs/[1.55];
   }
 
   &__value {
