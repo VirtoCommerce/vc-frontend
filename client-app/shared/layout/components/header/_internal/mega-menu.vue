@@ -13,15 +13,19 @@
       class="mega-menu__popover"
       :aria-label="$t('common.buttons.all_products')"
       role="menu"
+      :disabled="isClosingOnPin"
+      @toggle="onToggle"
     >
       <template #default="{ triggerProps }">
+        <!-- keydown.prevent: the key's own page scroll would pin the header, which closes the panel. -->
         <button
+          ref="triggerElement"
           type="button"
           class="mega-menu__button"
           :disabled="loading"
           tabindex="0"
           v-bind="triggerProps"
-          @keyup.arrow-down="focusMenuItem"
+          @keydown.arrow-down.prevent="focusMenuItem"
         >
           <VcLoader v-if="loading" class="mega-menu__loader" />
 
@@ -32,7 +36,7 @@
       </template>
 
       <template v-if="category" #content="{ close }">
-        <div class="mega-menu__content">
+        <div ref="panelElement" class="mega-menu__content">
           <Subcategories
             :item="category"
             :aria-label="$t('shared.layout.header.mega_menu.aria_labels.categories')"
@@ -63,7 +67,7 @@
 
 <script setup lang="ts">
 import { useElementBounding, watchDebounced } from "@vueuse/core";
-import { ref, computed, onMounted, useTemplateRef, nextTick } from "vue";
+import { ref, computed, onMounted, useTemplateRef, nextTick, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useNavigations } from "@/core/composables";
 import { categoryToExtendedMenuLink } from "@/core/utilities";
@@ -75,13 +79,15 @@ interface IProps {
   stuck?: boolean;
 }
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
 
 const MENU_PADDING_RIGHT = 20;
 
 const calculating = ref(false);
 const navRef = useTemplateRef<HTMLElement>("navElement");
 const menuRef = useTemplateRef<HTMLElement>("megaMenuElement");
+const triggerRef = useTemplateRef<HTMLElement>("triggerElement");
+const panelRef = useTemplateRef<HTMLElement>("panelElement");
 const visibleItemsCount = ref(1);
 
 const { width: menuRight } = useElementBounding(menuRef);
@@ -136,6 +142,50 @@ function focusMenuItem() {
 
   if (item) {
     item.focus();
+  }
+}
+
+const isOpen = ref(false);
+// VcPopover closes an open panel while it is disabled. Pinning closes it: a design may fold the row away then.
+const isClosingOnPin = ref(false);
+let hadFocusInPanel = false;
+
+watch(
+  () => props.stuck,
+  (stuck) => {
+    if (!stuck || !isOpen.value) {
+      return;
+    }
+
+    hadFocusInPanel = panelRef.value?.contains(document.activeElement) ?? false;
+    isClosingOnPin.value = true;
+  },
+);
+
+function onToggle(opened: boolean) {
+  isOpen.value = opened;
+
+  if (opened || !isClosingOnPin.value) {
+    return;
+  }
+
+  isClosingOnPin.value = false;
+
+  if (hadFocusInPanel) {
+    void returnFocusAfterPin();
+  }
+}
+
+// Read once the row has settled: a folding design hides the trigger only at the end of its fold.
+async function returnFocusAfterPin() {
+  await nextTick();
+  await Promise.allSettled(menuRef.value?.getAnimations().map((animation) => animation.finished) ?? []);
+
+  const trigger = triggerRef.value;
+
+  if (trigger && document.activeElement === document.body && getComputedStyle(trigger).visibility === "visible") {
+    // preventScroll: a plain focus() scrolls the pinned header's trigger back to its place in the page.
+    trigger.focus({ preventScroll: true });
   }
 }
 
