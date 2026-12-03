@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createI18n, createIntlPluralRule } from "./i18n";
+import { createI18n, createIntlPluralRule, DEFAULT_DATETIME_FORMATS } from "./i18n";
 
 const RU_REVIEWS = "нет отзывов | {n} отзыв | {n} отзыва | {n} отзывов";
 const PL_REVIEWS = "brak opinii | {n} opinia | {n} opinie | {n} opinii";
@@ -167,5 +167,82 @@ describe("catalog variations_button message", () => {
     [22, "22 warianty"],
   ])("renders the Polish form for %i", (count, expected) => {
     expect(renderVariationsButton("pl", count)).toBe(expected);
+  });
+});
+
+describe("named date formats", () => {
+  // Noon UTC, so the calendar day is the same in every time zone the suite may run in.
+  const DATE = new Date(Date.UTC(2026, 11, 17, 12, 5, 9));
+  const FORMAT_NAMES = Object.keys(DEFAULT_DATETIME_FORMATS);
+  // The store culture names and the two-letter codes app-runner registers for every supported language.
+  const SUPPORTED_LOCALES = [
+    ["en-US", "en"],
+    ["de-DE", "de"],
+    ["es-ES", "es"],
+    ["fi-FI", "fi"],
+    ["fr-FR", "fr"],
+    ["it-IT", "it"],
+    ["ja-JP", "ja"],
+    ["nb-NO", "nb"],
+    ["pl-PL", "pl"],
+    ["pt-PT", "pt"],
+    ["pt-BR", "pt"],
+    ["ru-RU", "ru"],
+    ["sv-SE", "sv"],
+    ["zh-CN", "zh"],
+  ];
+
+  function formatDate(locale: string, format: string): string {
+    const i18n = createI18n(locale, "USD", { locale: "en", message: {} }, SUPPORTED_LOCALES.flat());
+    i18n.global.locale.value = locale;
+
+    return i18n.global.d(DATE, format);
+  }
+
+  function formatEnglish(format: string): string {
+    return new Intl.DateTimeFormat("en", DEFAULT_DATETIME_FORMATS[format]).format(DATE);
+  }
+
+  it.each(SUPPORTED_LOCALES.flat().flatMap((locale) => FORMAT_NAMES.map((format) => [locale, format])))(
+    "formats %s with the locale's own conventions for %s",
+    (locale, format) => {
+      expect(formatDate(locale, format)).toBe(
+        new Intl.DateTimeFormat(locale, DEFAULT_DATETIME_FORMATS[format]).format(DATE),
+      );
+    },
+  );
+
+  it.each(
+    ["de-DE", "es-ES", "fr-FR", "it-IT", "ja-JP", "pl-PL", "pt-PT", "pt-BR", "ru-RU", "zh-CN"].flatMap((locale) =>
+      FORMAT_NAMES.map((format) => [locale, format]),
+    ),
+  )("does not render %s in English (%s)", (locale, format) => {
+    expect(formatDate(locale, format)).not.toBe(formatEnglish(format));
+  });
+
+  it.each([
+    ["ru-RU", "дек"],
+    ["ru", "дек"],
+    ["fr-FR", "déc"],
+    ["pl-PL", "gru"],
+    ["pt-BR", "dez"],
+    ["pt", "dez"],
+  ])("names the month in %s (%s)", (locale, month) => {
+    expect(formatDate(locale, "short")).toContain(month);
+  });
+
+  it.each(["pt-PT", "pt-BR", "ru-RU", "fr-FR"])("uses a 24-hour clock for the long format in %s", (locale) => {
+    expect(formatDate(locale, "long")).not.toMatch(/AM|PM/);
+  });
+
+  it("keeps the 12-hour clock in English", () => {
+    expect(formatDate("en-US", "long")).toMatch(/AM|PM/);
+  });
+
+  it("registers the formats for a locale that is not in the supported list", () => {
+    const i18n = createI18n("fr-FR", "USD", { locale: "en", message: {} });
+    i18n.global.locale.value = "fr-FR";
+
+    expect(i18n.global.d(DATE, "short")).toContain("déc");
   });
 });
