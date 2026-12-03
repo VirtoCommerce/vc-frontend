@@ -1,6 +1,7 @@
 import { useElementBounding, useThrottleFn } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref, toValue, watch } from "vue";
-import { readCssVar } from "@/ui-kit/utilities/css";
+import { isValidCssVariableName, readCssVar } from "@/ui-kit/utilities/css";
+import { Logger } from "@/ui-kit/utilities/logger";
 import type { CSSProperties, MaybeRefOrGetter, Ref } from "vue";
 
 const AFFIX_TYPES = {
@@ -17,6 +18,7 @@ const DEFAULT_TOP_OFFSET_VAR = "--sticky-offset-top";
 const DEFAULT_BOTTOM_OFFSET_VAR = "--sticky-offset-bottom";
 const DEFAULT_THROTTLE_DELAY = 50;
 const POSITION_TOLERANCE = 2;
+const PX_LENGTH = /^(?:-?(?:\d+\.?\d*|\.\d+)px|0)$/;
 
 interface ISmartStickyOptions {
   container: MaybeRefOrGetter<HTMLElement | null>;
@@ -65,9 +67,18 @@ interface IUseSmartStickyReturn {
 
 const BOUNDING_OPTIONS = { windowResize: true, immediate: true };
 
+const warnedOffsetNames = new Set<string>();
+
 // Read on every measure: an offset can change while the page lives (a header that folds when it pins).
 function readSpacing(element: HTMLElement, name: string): number {
-  return Number.parseFloat(readCssVar(name, element)) || 0;
+  const value = readCssVar(name, element);
+
+  if (import.meta.env.DEV && value && !PX_LENGTH.test(value) && !warnedOffsetNames.has(name)) {
+    warnedOffsetNames.add(name);
+    Logger.warn(`useSmartSticky: ${name} is "${value}"; an offset must be a px length.`);
+  }
+
+  return Number.parseFloat(value) || 0;
 }
 
 function checkShortElement(
@@ -190,6 +201,14 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
     enabled = true,
     scrollContainer = globalThis.window,
   } = options;
+
+  if (import.meta.env.DEV) {
+    for (const name of [topOffsetVar, bottomOffsetVar]) {
+      if (!isValidCssVariableName(name)) {
+        Logger.warn(`useSmartSticky: "${name}" is not a custom property name; an offset variable starts with "--".`);
+      }
+    }
+  }
 
   const style = ref<CSSProperties>({});
   const isActive = ref(false);

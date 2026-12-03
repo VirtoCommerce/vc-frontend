@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
+import { Logger } from "@/ui-kit/utilities/logger";
 import { useSmartSticky } from "./useSmartSticky";
 
 enableAutoUnmount(afterEach);
@@ -18,7 +19,9 @@ function rectOf(element: HTMLElement): DOMRect {
   return { x: 0, y: top, top, left: 0, right: 0, bottom: top + height, width: 0, height, toJSON: () => ({}) };
 }
 
-function mountSticky(topOffset = "20px") {
+type OffsetVarsType = Pick<Parameters<typeof useSmartSticky>[0], "topOffsetVar" | "bottomOffsetVar">;
+
+function mountSticky(topOffset = "20px", offsetVars: OffsetVarsType = {}) {
   const offset = ref(topOffset);
   let result!: ReturnType<typeof useSmartSticky>;
 
@@ -27,7 +30,7 @@ function mountSticky(topOffset = "20px") {
       const container = ref<HTMLElement | null>(null);
       const stickyElement = ref<HTMLElement | null>(null);
 
-      result = useSmartSticky({ container, stickyElement, throttleDelay: 0 });
+      result = useSmartSticky({ container, stickyElement, throttleDelay: 0, ...offsetVars });
 
       return () =>
         h("div", { ref: container, "data-test-id": "container" }, [
@@ -98,6 +101,26 @@ describe("useSmartSticky offsets", () => {
     // 310 + 0 is past the container's top at 300; a NaN offset would never pin it.
     await scrollTo(310);
     expect(sticky.isStuckTop.value).toBe(true);
+  });
+
+  it("warns in development when an offset option is not a custom property name", () => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => {});
+
+    mountSticky("20px", { topOffsetVar: "sticky-offset-top" });
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"sticky-offset-top"'));
+  });
+
+  it("warns once in development when an offset is not a px length", async () => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => {});
+
+    mountSticky("5rem");
+    await nextTick();
+    await scrollTo(100);
+    await scrollTo(200);
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"5rem"'));
   });
 
   it("pins to the top through the offset variable itself", async () => {
