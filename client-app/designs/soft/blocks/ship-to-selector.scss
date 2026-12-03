@@ -1,14 +1,9 @@
 // The desktop strip only (the mobile header keeps its filled strip): the selector's inks come from the strip's tokens,
-// and in soft it reads as the strip's other links, not as a bold control.
+// its icons take the strip's icon colour.
 .ship-to-selector {
   @media (width >= theme("screens.lg")) {
     &__trigger {
       --vc-icon-color: var(--color-secondary-600);
-    }
-
-    &__placeholder,
-    &__selected {
-      @apply font-normal;
     }
   }
 }
