@@ -4,7 +4,7 @@
       <button
         type="button"
         v-bind="triggerProps"
-        :aria-label="getCountLabel($t('push_messages.title'), unreadCount)"
+        :aria-label="getCountLabel($t('push_messages.alerts'), unreadCount)"
         class="relative"
       >
         <transition :name="unreadCount ? 'shake' : ''" mode="out-in">
