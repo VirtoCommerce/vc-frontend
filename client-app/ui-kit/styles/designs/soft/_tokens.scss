@@ -57,7 +57,8 @@ html[data-design="soft"] {
   // VcFrame: the preset's page colour, else the palette's; the app maps its own in designs/soft/_tokens.scss.
   --vc-frame-bg-color: var(--color-body-bg, var(--color-neutral-50));
   --vc-frame-padding-x: 0.75rem;
-  --vc-frame-max-width: 96.875rem;
+  // The page column grows with the window up to 1900px, the design's widest.
+  --vc-frame-max-width: 118.75rem;
   --vc-frame-gap: 0.8125rem;
   --vc-frame-header-offset-x: var(--vc-frame-padding-x);
   --vc-frame-footer-offset-x: var(--vc-frame-padding-x);
@@ -71,6 +72,9 @@ html[data-design="soft"] {
     --vc-widget-radius: 1.75rem;
     --vc-widget-padding-x: 2rem;
     --vc-frame-padding-x: 2rem;
+    // A quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate. The
+    // mobile header keeps its filled strip and the whole gap.
+    --vc-frame-header-offset-top: calc(var(--vc-frame-gap) / 4);
   }
 
   // Forced colours drop the shadow, so the plate keeps an edge.
