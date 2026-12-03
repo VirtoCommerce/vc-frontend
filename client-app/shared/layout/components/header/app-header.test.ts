@@ -61,6 +61,8 @@ describe("AppHeader stuck state", () => {
 
   it.each([
     ["at the window's top edge", 0, true],
+    ["within the sub-pixel tolerance", 0.5, true],
+    ["just past the tolerance", 0.6, false],
     ["below it", 80, false],
   ])("%s (top %spx): the sticky part and both rows are stuck: %s", async (_, top, isStuck) => {
     stickyRect.top = top;
