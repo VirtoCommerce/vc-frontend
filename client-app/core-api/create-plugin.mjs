@@ -551,8 +551,9 @@ async function loadFile(culture: string): Promise<Record<string, unknown>> {
  */
 async function mergeLocale(i18n: I18n, culture: string): Promise<void> {
   const locale = culture.split("-")[0];
-  // [i18n key, file]: the fallback first, then the culture's own messages.
-  const entries: [string, string][] = [[FALLBACK_LOCALE, FALLBACK_LOCALE]];
+  // [i18n key, file]: the fallback first, then the culture's own messages. An English culture ("en-GB") is the
+  // fallback itself, so its own file takes the fallback's place.
+  const entries: [string, string][] = [[FALLBACK_LOCALE, locale === FALLBACK_LOCALE ? culture : FALLBACK_LOCALE]];
   if (locale !== FALLBACK_LOCALE) {
     entries.push([locale, culture]);
   }
