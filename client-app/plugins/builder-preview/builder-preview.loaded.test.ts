@@ -6,8 +6,9 @@ import type { Router } from "vue-router";
 const state = vi.hoisted(() => ({
   isEnabled: false,
   isProtocolRequested: false,
-  schemas: { sections: {} },
+  schemas: { sections: { banner: { type: "banner", name: "Background" } } },
   catalog: { sections: {}, protocol: 2 },
+  catalogSchemas: [] as unknown[],
 }));
 
 vi.mock("@/core/api/common", () => ({ useGlobalInterceptors: () => ({ onRequest: { value: [] } }) }));
@@ -21,7 +22,13 @@ vi.mock("@/shared/static-content/components", () => ({ templateBlocks: {} }));
 vi.mock("./components/preview-page.vue", () => ({ default: {} }));
 vi.mock("./components/scroll-to-element.vue", () => ({ default: {} }));
 vi.mock("@/pages/static-page.vue", () => ({ default: {} }));
-vi.mock("./preview-v2", () => ({ buildPreviewCatalog: () => state.catalog, createPreviewV2: vi.fn() }));
+vi.mock("./preview-v2", () => ({
+  buildPreviewCatalog: (schemas: unknown) => {
+    state.catalogSchemas.push(schemas);
+    return state.catalog;
+  },
+  createPreviewV2: vi.fn(),
+}));
 vi.mock("./register-components", () => ({ getRegisteredComponents: async () => state.schemas }));
 vi.mock("./shared-component-overlay", () => ({
   SHARED_COMPONENT_END_ANCHOR_ID: "preview-end",
@@ -69,4 +76,14 @@ describe("the preview's loaded message", () => {
       );
     },
   );
+
+  it("names the built-in schemas' texts per language for Site Builder only, as the Angular designer takes plain texts", async () => {
+    state.isEnabled = true;
+    state.isProtocolRequested = true;
+    await plugin.install({} as App, { router });
+
+    const { name } = (state.catalogSchemas.at(-1) as { sections: Record<string, { name: unknown }> }).sections.banner;
+    expect(name).toMatchObject({ "en-US": "Background", "de-DE": "Hintergrund" });
+    expect(state.schemas.sections.banner.name).toBe("Background");
+  });
 });
