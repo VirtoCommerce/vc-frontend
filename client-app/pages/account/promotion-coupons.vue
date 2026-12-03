@@ -9,7 +9,7 @@
     </div>
 
     <div v-else-if="coupons.length">
-      <div class="promotion-coupons__wrapper">
+      <div class="promotion-coupons__wrapper" :class="{ 'promotion-coupons__wrapper--cards': isMobile }">
         <component
           :is="isMobile ? CouponRecordCard : CouponItem"
           v-for="coupon in coupons"
@@ -44,6 +44,10 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 .promotion-coupons {
   &__wrapper {
     @apply space-y-2.5;
+
+    &--cards {
+      @apply flex flex-col gap-3 space-y-0;
+    }
   }
 
   &__pagination {

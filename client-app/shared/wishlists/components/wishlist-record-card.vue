@@ -19,13 +19,11 @@
     </template>
 
     <template #status>
-      <span class="wishlist-record-card__status">
-        <VcChip color="warning" variant="outline" size="sm" rounded nowrap>
-          {{ itemsCountText }}
-        </VcChip>
+      <VcChip color="warning" variant="outline" size="sm" rounded nowrap>
+        {{ itemsCountText }}
+      </VcChip>
 
-        <WishlistStatus v-if="isCorporateMember && list.sharingSetting" :sharing-setting="list.sharingSetting" chip />
-      </span>
+      <WishlistStatus v-if="isCorporateMember && list.sharingSetting" :sharing-setting="list.sharingSetting" chip />
     </template>
   </VcRecordCard>
 </template>
@@ -70,11 +68,3 @@ const meta = computed<VcRecordCardMetaItemType[]>(() =>
     : [],
 );
 </script>
-
-<style lang="scss">
-.wishlist-record-card {
-  &__status {
-    @apply flex items-center gap-1.5;
-  }
-}
-</style>

@@ -55,17 +55,16 @@ const canonicalVariant = computed(() => resolveVariant("VcBadge", props.variant)
   --max-width: var(--props-max-width, var(--vc-badge-max-width, 100%));
   --radius: var(--vc-badge-radius, var(--vc-radius, 0.5rem));
 
-  @apply flex-none inline-flex align-middle min-h-[--size] min-w-[--size] max-w-[--max-width] border rounded-[--radius] font-bold bg-[--bg-color] border-[--border-color] text-[--text-color];
+  @apply flex-none inline-flex align-middle min-h-[--size] min-w-[--size] max-w-[--max-width] border rounded-[--radius] font-bold text-[length:--font-size] bg-[--bg-color] border-[--border-color] text-[--text-color];
 
   &--size {
     &--xs {
       --size: var(--vc-badge-size, 1rem);
       --vc-icon-size: 0.5rem;
       --gap: 0.25rem;
+      --font-size: var(--vc-badge-font-size, theme("fontSize.xxs"));
 
-      @apply pb-px px-[0.188rem] text-xxs/[1];
-
-      font-size: var(--vc-badge-font-size, theme("fontSize.xxs"));
+      @apply pb-px px-[0.188rem] leading-[1];
 
       &--dot {
         @apply size-1.5;
@@ -76,10 +75,9 @@ const canonicalVariant = computed(() => resolveVariant("VcBadge", props.variant)
       --size: var(--vc-badge-size, 1.125rem);
       --vc-icon-size: 0.75rem;
       --gap: 0.25rem;
+      --font-size: var(--vc-badge-font-size, theme("fontSize.xs"));
 
-      @apply px-[0.188rem] text-xs/[1.2];
-
-      font-size: var(--vc-badge-font-size, theme("fontSize.xs"));
+      @apply px-[0.188rem] leading-[1.2];
 
       &--dot {
         @apply size-2;
@@ -90,10 +88,9 @@ const canonicalVariant = computed(() => resolveVariant("VcBadge", props.variant)
       --size: var(--vc-badge-size, 1.375rem);
       --vc-icon-size: 0.875rem;
       --gap: 0.375rem;
+      --font-size: var(--vc-badge-font-size, theme("fontSize.sm"));
 
-      @apply px-1 text-sm/[1.2];
-
-      font-size: var(--vc-badge-font-size, theme("fontSize.sm"));
+      @apply px-1 leading-[1.2];
 
       &--dot {
         @apply size-2.5;
@@ -104,10 +101,9 @@ const canonicalVariant = computed(() => resolveVariant("VcBadge", props.variant)
       --size: var(--vc-badge-size, 1.625rem);
       --vc-icon-size: 1rem;
       --gap: 0.375rem;
+      --font-size: var(--vc-badge-font-size, theme("fontSize.base"));
 
-      @apply px-1 text-base/[1.25];
-
-      font-size: var(--vc-badge-font-size, theme("fontSize.base"));
+      @apply px-1 leading-[1.25];
 
       &--dot {
         @apply size-3;

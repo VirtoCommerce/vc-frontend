@@ -91,7 +91,7 @@
           >
             <template #mobile-item="{ item }">
               <VcRecordCard :title="item.name" :description="getItemCaption(item)" :meta="getItemMeta(item)">
-                <template v-if="item.imageUrl" #lead>
+                <template v-if="item.imageUrl" #prepend>
                   <ReturnItemImage :src="item.imageUrl" />
                 </template>
 
@@ -156,6 +156,7 @@ import { useReturn } from "@/modules/returns/composables/useReturn";
 import { useReturnActions } from "@/modules/returns/composables/useReturnActions";
 import { useReturnErrors } from "@/modules/returns/composables/useReturnErrors";
 import { useReturnStatusLabel } from "@/modules/returns/composables/useReturnStatusLabel";
+import { RETURN_STATUS_COLORS, RETURN_STATUSES } from "@/modules/returns/constants";
 import { useUser } from "@/shared/account/composables/useUser";
 import { downloadFile } from "@/shared/files";
 import { BackButtonInHeader } from "@/shared/layout";
@@ -218,7 +219,9 @@ function isDecided(itemState: string | undefined): boolean {
 }
 
 function getItemStateColor(itemState: string | undefined): VcChipColorType {
-  return itemState === "Approved" ? "success" : "danger";
+  const code = RETURN_STATUSES.find((value) => value === itemState);
+
+  return code ? RETURN_STATUS_COLORS[code] : "neutral";
 }
 
 function getItemCaption(item: ReturnItemType): string {

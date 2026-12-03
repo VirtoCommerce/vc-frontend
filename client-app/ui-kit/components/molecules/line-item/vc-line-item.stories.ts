@@ -14,6 +14,15 @@ const meta: Meta<typeof VcLineItem> = {
     disabled: false,
     deleted: false,
   },
+  decorators: [() => ({ template: '<div class="@container"><story /></div>' })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Lays itself out by its container's width: render it inside `VcLineItems` (an `@container`) or another `@container` element.",
+      },
+    },
+  },
   render: (args) => ({
     setup: () => ({ args }),
     template: '<VcLineItem v-bind="args" />',

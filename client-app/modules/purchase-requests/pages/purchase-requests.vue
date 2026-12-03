@@ -122,26 +122,6 @@ function changePage(newPage: number): void {
     @apply mb-5;
   }
 
-  &__card {
-    @apply grid cursor-pointer grid-cols-2 gap-y-4 border-b border-neutral-200 p-6;
-  }
-
-  &__field {
-    @apply flex flex-col;
-  }
-
-  &__label {
-    @apply text-sm text-neutral-400;
-  }
-
-  &__number {
-    @apply overflow-hidden text-ellipsis pr-4 font-black;
-  }
-
-  &__value {
-    @apply overflow-hidden text-ellipsis;
-  }
-
   &__row {
     @apply cursor-pointer;
 

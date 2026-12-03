@@ -156,7 +156,7 @@ export const CustomSize: StoryObj = {
     square: true,
   },
   render: renderTemplate(
-    '<VcBadge v-bind="args" style="--vc-badge-size: 2rem; --vc-badge-font-size: 0.75rem">DO</VcBadge>',
+    '<VcBadge v-bind="args" class="[--vc-badge-size:2rem] [--vc-badge-font-size:0.75rem]">DO</VcBadge>',
   ),
 };
 

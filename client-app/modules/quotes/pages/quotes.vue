@@ -69,7 +69,7 @@
             <VcRecordCard
               :title="item.number"
               :external-link="getQuoteRoute(item).href"
-              :target="quoteLinkTarget"
+              :target="browserTarget"
               :description="$d(item.createdDate)"
               :metric="item.totals?.grandTotalInclTax?.formattedAmount"
             >
@@ -135,7 +135,6 @@ usePageHead({
 });
 
 const { browserTarget } = useBrowserTarget();
-const quoteLinkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 
 const { quotes, fetching, pages, page, keyword, sort, fetchQuotes } = useUserQuotes();
 const { mutate: createQuote } = useMutation(CreateQuoteDocument);
@@ -252,34 +251,6 @@ watch(
 
   &__search {
     @apply w-full;
-  }
-
-  &__card {
-    @apply grid w-full cursor-pointer appearance-none grid-cols-2 items-center gap-y-4 border-b border-neutral-200 p-6 text-left;
-  }
-
-  &__field {
-    @apply flex flex-col;
-
-    &--status {
-      @apply items-end justify-center;
-    }
-  }
-
-  &__label {
-    @apply text-sm text-neutral-400;
-  }
-
-  &__number {
-    @apply overflow-hidden text-ellipsis pr-4 font-black;
-  }
-
-  &__value {
-    @apply overflow-hidden text-ellipsis;
-
-    &--strong {
-      @apply font-black;
-    }
   }
 
   &__row {

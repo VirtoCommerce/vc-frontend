@@ -1,8 +1,8 @@
 <template>
   <div class="vc-record-card" :class="{ 'vc-record-card--link': isLink, 'vc-record-card--disabled': disabled }">
     <div class="vc-record-card__head">
-      <div v-if="$slots.lead || initials" class="vc-record-card__lead">
-        <slot name="lead">
+      <div v-if="$slots.prepend || initials" class="vc-record-card__prepend">
+        <slot name="prepend">
           <VcBadge
             class="vc-record-card__initials"
             color="neutral"
@@ -20,12 +20,10 @@
 
       <div class="vc-record-card__identity">
         <slot name="title">
-          <component :is="titleTag" v-bind="titleAttrs" class="vc-record-card__title" @click="onTitleClick">
+          <component :is="titleTag" v-bind="titleAttrs" class="vc-record-card__title">
             {{ title }}
           </component>
         </slot>
-
-        <slot name="subtitle" />
       </div>
 
       <!-- Actions never reach a click/Enter handler bound to the whole card. -->
@@ -92,10 +90,6 @@ import { computed } from "vue";
 import { usePopoverHostTeleport } from "@/ui-kit/composables";
 import type { RouteLocationRaw } from "vue-router";
 
-interface IEmits {
-  (event: "titleClick", value: MouseEvent): void;
-}
-
 interface IProps {
   /** Primary identifier (Row A). Rendered as an accent link when `to` or `externalLink` is set. */
   title?: string | number; // eslint-disable-line sonarjs/no-redundant-optional -- false positive on any optional union
@@ -109,16 +103,14 @@ interface IProps {
   description?: string;
   /** Headline number on the right of Row B (total, amount). */
   metric?: string | number; // eslint-disable-line sonarjs/no-redundant-optional -- false positive on any optional union
-  /** Up to two icon + text items in Row C; the longest one truncates. */
+  /** Up to two icon + text items in Row C; the first one truncates first, the second keeps up to half the row. */
   meta?: VcRecordCardMetaItemType[];
   /** Accessible name of the ⋮ menu button. */
   menuLabel?: string;
-  /** One or two letters shown in a round avatar as the lead (people, organizations). The `lead` slot replaces it. */
+  /** One or two letters shown in a round avatar at the start of Row A (people, organizations). The `prepend` slot replaces it. */
   initials?: string;
   disabled?: boolean;
 }
-
-const emit = defineEmits<IEmits>();
 
 const props = withDefaults(defineProps<IProps>(), {
   to: null,
@@ -127,11 +119,9 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const slots = defineSlots<{
   /** Optional leading element of Row A (unread dot, icon); replaces the `initials` avatar. */
-  lead?: () => unknown;
+  prepend?: () => unknown;
   /** Replaces the whole title element, link included (e.g. a button that opens an editor). */
   title?: () => unknown;
-  /** Extra line under the title inside Row A. */
-  subtitle?: () => unknown;
   /** Replaces the ⋮ menu with custom actions. */
   actions?: () => unknown;
   /** `VcMenuItem`s of the ⋮ menu; `close` closes it. */
@@ -195,12 +185,6 @@ function hasContext(): boolean {
 function hasFooter(): boolean {
   return !!slots["meta-content"] || props.meta.length > 0 || !!slots.status;
 }
-
-function onTitleClick(event: MouseEvent): void {
-  if (isLink.value) {
-    emit("titleClick", event);
-  }
-}
 </script>
 
 <style lang="scss">
@@ -239,7 +223,7 @@ function onTitleClick(event: MouseEvent): void {
     @apply flex min-w-0 items-center gap-2.5;
   }
 
-  &__lead {
+  &__prepend {
     @apply flex flex-none items-center;
   }
 
@@ -248,7 +232,6 @@ function onTitleClick(event: MouseEvent): void {
     --vc-badge-font-size: var(--vc-record-card-initials-font-size, theme("fontSize.xs"));
     --vc-badge-soft-neutral-bg: var(--vc-record-card-initials-bg-color, var(--color-neutral-200));
     --vc-badge-soft-neutral-border: var(--vc-record-card-initials-bg-color, var(--color-neutral-200));
-    --vc-badge-soft-neutral-text: var(--vc-record-card-initials-text-color, var(--color-neutral-800));
   }
 
   &__identity {

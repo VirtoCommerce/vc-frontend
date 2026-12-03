@@ -10,7 +10,7 @@
         'vc-line-item--deleted': deleted,
         'vc-line-item--readonly': hasFixedQuantity,
         'vc-line-item--with-meta': hasMetaLine,
-        'vc-line-item--with-total': hasTotalLine,
+        'vc-line-item--with-total-line': hasTotalLine,
       },
     ]"
     @keydown="changeFocus"
@@ -263,7 +263,7 @@ const slots = defineSlots<{
   after?: () => unknown;
   "after-image"?: () => unknown;
   "after-title"?: () => unknown;
-  /** Availability chips. Compact layout: their own line under a dashed rule; wider: under the control. */
+  /** Availability chips. Compact layout: their own line under a dashed rule; wider: under the control, at its width, so pass them with the default slot. */
   badges?: () => unknown;
   /** Extra `VcMenuItem`s of the compact ⋮ menu, above "Remove"; `close` closes the menu. */
   menu?: (scope: { close: () => void }) => unknown;
@@ -318,7 +318,7 @@ watchEffect(() => {
   $disabled: "";
   $readonly: "";
   $withMeta: "";
-  $withTotal: "";
+  $withTotalLine: "";
   $slotEl: "";
   $badgesEl: "";
 
@@ -364,8 +364,8 @@ watchEffect(() => {
     $withMeta: &;
   }
 
-  &--with-total {
-    $withTotal: &;
+  &--with-total-line {
+    $withTotalLine: &;
   }
 
   &__before,
@@ -526,6 +526,7 @@ watchEffect(() => {
 
   &__property-price {
     --vc-product-price-line-height: 1.5;
+
     @container (width <= theme("containers.2xl")) {
       @apply hidden;
     }
@@ -567,7 +568,7 @@ watchEffect(() => {
         "rule rule"
         "badges badges";
 
-      #{$withTotal} & {
+      #{$withTotalLine} & {
         grid-template-areas:
           "price control"
           "rule rule"

@@ -1,6 +1,6 @@
 <template>
   <span class="return-item-image">
-    <VcImage :src="src" alt="" class="return-item-image__img" />
+    <VcImage :src="src" alt="" size-suffix="sm" lazy class="return-item-image__img" />
   </span>
 </template>
 
@@ -17,7 +17,9 @@ defineProps<IProps>();
   @apply flex size-10 flex-none overflow-hidden rounded-[--vc-radius] border border-neutral-200 bg-additional-50;
 
   &__img {
-    @apply size-full object-contain;
+    --vc-image-object-fit: contain;
+
+    @apply size-full;
   }
 }
 </style>

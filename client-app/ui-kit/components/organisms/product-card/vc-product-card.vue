@@ -231,8 +231,7 @@ onMounted(() => {
           grid-template-areas:
             "media title title menu"
             "divider divider divider divider"
-            "add-to-cart add-to-cart add-to-cart add-to-cart"
-            "meta meta meta meta";
+            "add-to-cart add-to-cart add-to-cart add-to-cart";
         }
       }
 

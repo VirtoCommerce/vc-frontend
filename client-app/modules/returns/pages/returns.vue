@@ -165,7 +165,13 @@ import { usePageHead } from "@/core/composables/usePageHead";
 import { useReturnStatusLabel } from "@/modules/returns/composables/useReturnStatusLabel";
 import { useReturnStatuses } from "@/modules/returns/composables/useReturnStatuses";
 import { useReturns } from "@/modules/returns/composables/useReturns";
-import { BUYER_COLUMN_ID, RETURN_ACTION, RETURN_SCOPE } from "@/modules/returns/constants";
+import {
+  BUYER_COLUMN_ID,
+  RETURN_ACTION,
+  RETURN_SCOPE,
+  RETURN_STATUS_COLORS,
+  RETURN_STATUSES,
+} from "@/modules/returns/constants";
 import { useUser } from "@/shared/account/composables/useUser";
 import type { ReturnListItemFragment } from "@/modules/returns/api/graphql/types";
 import type { ReturnsFilterDataType } from "@/modules/returns/types";
@@ -177,19 +183,6 @@ type ChipType = { id: string; label: string; field: keyof ReturnsFilterDataType;
 type ReturnListItemType = {
   id: string;
   availableActions?: { name: string; isAvailable: boolean }[];
-};
-
-const STATUS_COLORS: Partial<Record<string, VcChipColorType>> = {
-  Draft: "neutral",
-  Requested: "info",
-  New: "info",
-  Processing: "info",
-  PartiallyApproved: "warning",
-  Approved: "success",
-  Completed: "success",
-  Rejected: "danger",
-  Cancelled: "neutral",
-  Canceled: "neutral",
 };
 
 const { t, d } = useI18n();
@@ -303,7 +296,9 @@ function goToReturn(payload: ReturnListItemType): void {
 }
 
 function getStatusColor(status?: string): VcChipColorType {
-  return (status && STATUS_COLORS[status]) || "neutral";
+  const code = RETURN_STATUSES.find((value) => value === status);
+
+  return code ? RETURN_STATUS_COLORS[code] : "neutral";
 }
 
 function getReturnMeta(item: ReturnListItemFragment): VcRecordCardMetaItemType[] {

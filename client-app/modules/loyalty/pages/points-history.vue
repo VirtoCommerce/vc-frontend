@@ -146,34 +146,6 @@ onMounted(async () => {
     @apply flex items-center justify-between gap-2;
   }
 
-  &__card {
-    @apply grid w-full cursor-pointer appearance-none grid-cols-2 items-center gap-y-4 border-b border-neutral-200 p-6 text-left;
-  }
-
-  &__field {
-    @apply flex flex-col;
-
-    &--type {
-      @apply items-end justify-center;
-    }
-  }
-
-  &__label {
-    @apply text-sm text-neutral-400;
-  }
-
-  &__operation {
-    @apply overflow-hidden text-ellipsis pr-4 font-black;
-  }
-
-  &__value {
-    @apply overflow-hidden text-ellipsis;
-
-    &--strong {
-      @apply font-black;
-    }
-  }
-
   &__row {
     @apply cursor-default;
 

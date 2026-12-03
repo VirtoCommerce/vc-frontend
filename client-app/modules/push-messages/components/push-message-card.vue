@@ -1,6 +1,6 @@
 <template>
   <VcRecordCard :class="['push-message-card', { 'push-message-card--unread': !pushMessage.isRead }]" :meta="meta">
-    <template #lead>
+    <template #prepend>
       <VcBadge :color="pushMessage.isRead ? 'neutral' : 'accent'" size="xs" rounded />
     </template>
 

@@ -93,7 +93,7 @@ export const Notification: StoryType = {
     meta: [{ icon: "clock", text: "2h ago" }],
   },
   render: renderCard(`<VcRecordCard v-bind="args">
-    <template #lead>
+    <template #prepend>
       <VcBadge color="accent" size="xs" rounded />
     </template>
 

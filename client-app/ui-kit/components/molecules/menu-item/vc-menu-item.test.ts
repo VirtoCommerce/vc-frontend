@@ -4,7 +4,6 @@ import { h } from "vue";
 import { createWrapperFactory } from "@/ui-kit/test-mocks/wrapper-factory";
 import VcMenuItem from "./vc-menu-item.vue";
 import VcCheckbox from "@/ui-kit/components/atoms/checkbox/vc-checkbox.vue";
-import type { ComponentMountingOptions } from "@vue/test-utils";
 
 const createWrapper = createWrapperFactory(mount, VcMenuItem);
 
@@ -80,31 +79,32 @@ describe("VcMenuItem as an interactive parent", () => {
   );
 });
 
-function mountMenuItem(options: ComponentMountingOptions<typeof VcMenuItem> = {}) {
-  return mount(VcMenuItem, {
-    ...options,
-    slots: { default: "Item" },
-    global: {
-      stubs: { VcIcon: true, RouterLink: RouterLinkStub },
-    },
-  });
-}
+const LINK_MOUNT_OPTIONS = {
+  slots: { default: "Item" },
+  global: { stubs: { VcIcon: true, "router-link": RouterLinkStub } },
+};
 
 describe("VcMenuItem link rel", () => {
   it("adds rel to an external link opened in a new tab", () => {
-    const wrapper = mountMenuItem({ props: { externalLink: "https://example.com", target: "_blank" } });
+    const wrapper = createWrapper({
+      ...LINK_MOUNT_OPTIONS,
+      props: { externalLink: "https://example.com", target: "_blank" },
+    });
 
     expect(wrapper.find("a").attributes("rel")).toBe("noopener noreferrer");
   });
 
   it("adds rel to a router link opened in a new tab", () => {
-    const wrapper = mountMenuItem({ props: { to: "/orders/1", target: "_blank" } });
+    const wrapper = createWrapper({ ...LINK_MOUNT_OPTIONS, props: { to: "/orders/1", target: "_blank" } });
 
     expect(wrapper.findComponent(RouterLinkStub).attributes("rel")).toBe("noopener noreferrer");
   });
 
   it("does not add rel to a link opened in the same tab", () => {
-    const wrapper = mountMenuItem({ props: { externalLink: "https://example.com", target: "_self" } });
+    const wrapper = createWrapper({
+      ...LINK_MOUNT_OPTIONS,
+      props: { externalLink: "https://example.com", target: "_self" },
+    });
 
     expect(wrapper.find("a").attributes("rel")).toBeUndefined();
   });

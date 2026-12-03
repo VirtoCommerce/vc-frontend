@@ -100,7 +100,7 @@ sharing scopes, product configuration sources, anything the plugin keeps to itse
 
 | Slots                                                                                  | Data                            |
 | -------------------------------------------------------------------------------------- | ------------------------------- |
-| `productCard/*`, `productPage/*`, `productActions/*`                                   | the `Product`                   |
+| `productCard/*`, `productPage/*`, `productActions/*`, `productMenu/*`                  | the `Product`                   |
 | `paymentPage/*`, `orderPaymentPage/*`                                                  | `{ order, paymentTypeName }`    |
 | `cartPayment/*`                                                                        | `{ paymentTypeName }`           |
 | `orderDetails/*`                                                                       | the `CustomerOrderType`         |

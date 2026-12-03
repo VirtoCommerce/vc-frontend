@@ -68,17 +68,6 @@ describe("VcRecordCard", () => {
     expect(wrapper.text()).toContain("10479");
   });
 
-  it("emits titleClick only for a link title", async () => {
-    const link = mountCard({ props: { title: "Docs", externalLink: "https://example.com" } });
-    const text = mountCard({ props: { title: "Docs" } });
-
-    await link.find("a").trigger("click");
-    await text.find("span").trigger("click");
-
-    expect(link.emitted("titleClick")).toHaveLength(1);
-    expect(text.emitted("titleClick")).toBeUndefined();
-  });
-
   it("renders the description and a zero metric", () => {
     const wrapper = mountCard({ props: { title: "A", description: "Paid by card", metric: 0 } });
 
@@ -104,22 +93,22 @@ describe("VcRecordCard", () => {
     expect(wrapper.text()).toContain("Expires Dec 3, 2026");
   });
 
-  it("renders the lead, status and default slots", () => {
+  it("renders the prepend, status and default slots", () => {
     const wrapper = mountCard({
       props: { title: "A" },
       slots: {
-        lead: '<span data-test-id="lead">PR</span>',
+        prepend: '<span data-test-id="prepend">PR</span>',
         default: '<p data-test-id="body">Message</p>',
         status: '<span data-test-id="status">Active</span>',
       },
     });
 
-    expect(wrapper.find('[data-test-id="lead"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test-id="prepend"]').exists()).toBe(true);
     expect(wrapper.find('[data-test-id="body"]').exists()).toBe(true);
     expect(wrapper.find('[data-test-id="status"]').exists()).toBe(true);
   });
 
-  it("renders the initials avatar as the lead", () => {
+  it("renders the initials avatar in the prepend area", () => {
     const wrapper = mountCard({ props: { title: "Priya Raman", initials: "PR" } });
     const avatar = wrapper.findComponent({ name: "VcBadge" });
 
@@ -127,10 +116,10 @@ describe("VcRecordCard", () => {
     expect(avatar.text()).toBe("PR");
   });
 
-  it("lets the lead slot replace the initials avatar", () => {
+  it("lets the prepend slot replace the initials avatar", () => {
     const wrapper = mountCard({
       props: { title: "A", initials: "PR" },
-      slots: { lead: '<span data-test-id="dot"></span>' },
+      slots: { prepend: '<span data-test-id="dot"></span>' },
     });
 
     expect(wrapper.find('[data-test-id="dot"]').exists()).toBe(true);

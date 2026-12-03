@@ -47,7 +47,7 @@
           >
             <template #mobile-item="{ item }">
               <VcRecordCard :title="item.name" :description="getItemCaption(item)" :meta="getItemMeta(item)">
-                <template v-if="item.imageUrl" #lead>
+                <template v-if="item.imageUrl" #prepend>
                   <ReturnItemImage :src="item.imageUrl" />
                 </template>
 

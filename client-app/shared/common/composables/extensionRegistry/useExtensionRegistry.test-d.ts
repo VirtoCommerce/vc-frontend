@@ -20,6 +20,9 @@ describe("register", () => {
 
     // @ts-expect-error -- signInMethods renders only contributions, so a component would never show
     register("signInMethods", "name", { component: Widget });
+
+    // @ts-expect-error -- productMenu renders only contributions, so a component would never show
+    register("productMenu", "name", { component: Widget });
   });
 
   it("gives a product action's condition the product", () => {
@@ -65,5 +68,12 @@ describe("registerContribution", () => {
     registerContribution("mobileMenu", "name", { use: () => ({ label: "x" }) });
     // @ts-expect-error -- headerMenu contributes a count, not a label
     registerContribution("headerMenu", "name", { use: () => ({ label: "x" }) });
+
+    registerContribution("productMenu", "name", {
+      use: () => ({ icon: "heart", label: (product: Product) => product.name, select: () => undefined }),
+    });
+
+    // @ts-expect-error -- a productMenu item carries an icon, a label and select, not a count
+    registerContribution("productMenu", "name", { use: () => ({ count: 1 }) });
   });
 });
