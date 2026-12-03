@@ -3,6 +3,9 @@
   --vc-popover-bg-color: var(--vc-plate-bg-color, var(--color-additional-50));
   --vc-popover-border-width: 1px;
 
+  // The design's clear air between the icon links and the pill, so the pill and the avatar read as a pair of their own.
+  @apply ms-5;
+
   &__trigger {
     --vc-icon-color: currentColor;
 

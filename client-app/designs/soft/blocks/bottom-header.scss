@@ -45,7 +45,11 @@
     }
   }
 
+  // The negative margin cancels the icon links' own inset; the row here ends with the account controls, which have none,
+  // so the end keeps the row's full inset.
   &__links {
+    @apply me-0;
+
     transition: gap var(--app-header-transition);
   }
 
