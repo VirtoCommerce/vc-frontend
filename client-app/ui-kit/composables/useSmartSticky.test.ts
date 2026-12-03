@@ -87,6 +87,19 @@ describe("useSmartSticky offsets", () => {
     expect(sticky.isStuckTop.value).toBe(true);
   });
 
+  it("reads an unset offset as 0, not NaN", async () => {
+    // An empty value leaves the sticky element without the variable.
+    const { sticky } = mountSticky("");
+    await nextTick();
+
+    await scrollTo(290);
+    expect(sticky.isStuckTop.value).toBe(false);
+
+    // 310 + 0 is past the container's top at 300; a NaN offset would never pin it.
+    await scrollTo(310);
+    expect(sticky.isStuckTop.value).toBe(true);
+  });
+
   it("pins to the top through the offset variable itself", async () => {
     const { sticky } = mountSticky();
     await nextTick();
