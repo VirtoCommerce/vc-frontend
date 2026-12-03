@@ -4,6 +4,8 @@
     // The glass takes the preset's plate colour where it sets one: paprika's dark header colour is its canvas colour,
     // which does not show as glass over that canvas.
     $glass: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
+    // The hairline rim under the drop; a string, so the custom properties keep its text as written.
+    $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
 
     // No preset key is black in every dark preset; the default shadow step's tokens keep Tailwind's black. Each token
     // holds its layers in paint order: the edges, then the drop and the rim.
@@ -11,7 +13,7 @@
       inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent),
       inset 0 -1px 0 rgb(0 0 0 / 0.35),
       0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent);
-    --vc-shadow-default-2: 0 16px 48px -8px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(0 0 0 / 0.5);
+    --vc-shadow-default-2: 0 16px 48px -8px rgb(0 0 0 / 0.55), #{$rim};
 
     @apply shadow;
 
@@ -27,7 +29,7 @@
     }
 
     &--stuck {
-      --vc-shadow-default-2: 0 24px 64px -10px rgb(0 0 0 / 0.66), 0 0 0 0.5px rgb(0 0 0 / 0.5);
+      --vc-shadow-default-2: 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
     }
   }
 }

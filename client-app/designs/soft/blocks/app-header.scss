@@ -3,6 +3,10 @@
   // stays outside it, as air.
   &__sticky {
     $glass: var(--header-bottom-bg-color);
+    // A sheen along the top and a line underneath.
+    $edges:
+      inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
     $with-mega-menu: "";
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari.
@@ -16,10 +20,9 @@
       color-mix(in srgb, #{$glass} 86%, transparent)
     );
     backdrop-filter: saturate(190%) blur(22px);
-    // A sheen along the top, a line underneath, and the shadow that lifts it off the canvas.
+    // The edges, and the shadow that lifts it off the canvas.
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent),
+      $edges,
       0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
     transition:
       border-radius var(--app-header-transition),
@@ -42,8 +45,7 @@
       @apply mb-6 rounded-t-none;
 
       box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
-        inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent),
+        $edges,
         0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent),
         0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
     }
