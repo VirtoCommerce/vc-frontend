@@ -1,7 +1,5 @@
-// No fill: the strip is air above the header plate, so the canvas shows through and its items take inks set against
-// the canvas: the page's text, and links in the brand colour. Primary 700, not 500: the only step that keeps 4.5:1 on
-// the canvas for this small text in every preset, light and dark. The strip's links and ship-to selector set the same
-// inks in their own files.
+// No fill: the canvas shows through, so the strip's inks are set against it.
+// Primary 700: the lightest step at 4.5:1 on the canvas in every stock preset, light and dark.
 .top-header {
   @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-xs/[1.55] text-[--body-text-color];
 
