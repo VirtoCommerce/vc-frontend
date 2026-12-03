@@ -123,8 +123,8 @@
     "file_uploader": {
       "drag_and_drop": "Arraste e largue o ficheiro aqui ou",
       "browse": "Procure nos seus ficheiros",
-      "requirements": "Os ficheiros que pode carregar estão nos formatos {formats}. Cada ficheiro não deve exceder {fileSize}. São permitidos no máximo {maxFileCount} ficheiros.",
-      "any_format": "qualquer",
+      "requirements": "Formatos permitidos: {formats}. Tamanho máximo por ficheiro: {fileSize}. Número máximo de ficheiros: {maxFileCount}.",
+      "any_format": "todos",
       "errors": {
         "fix_to_continue": "Corrija os erros de carregamento de ficheiros para continuar.",
         "has_max_file_count": "Carregou o número máximo de ficheiros. Não é possível carregar mais.",
