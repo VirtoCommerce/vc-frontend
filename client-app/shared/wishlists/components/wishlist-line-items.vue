@@ -36,11 +36,7 @@
         @remove="() => removeSingleItem(item.id)"
         @link-click="$emit('linkClick', item.product)"
       >
-        <div
-          v-if="(editable || addableToCart) && !item.deleted"
-          ref="itemDefaultSlot"
-          :style="{ width: itemDefaultSlotWidth }"
-        >
+        <div v-if="canShop && !item.deleted" ref="itemDefaultSlot" :style="{ width: itemDefaultSlotWidth }">
           <VcProductButton
             v-if="item.isConfigurable"
             no-wrap
@@ -58,7 +54,7 @@
           />
 
           <VcAddToCart
-            v-else
+            v-else-if="hasAddToCart(item)"
             class="w-full"
             :model-value="item.quantity"
             :min-quantity="item.minQuantity"
@@ -100,7 +96,7 @@
             {{ $t("validation_error.CART_PRODUCT_UNAVAILABLE") }}
           </VcAlert>
 
-          <div v-if="(editable || addableToCart) && validationErrors.length" class="flex flex-col gap-1">
+          <div v-if="canShop && validationErrors.length" class="flex flex-col gap-1">
             <template v-for="(validationError, index) in validationErrors" :key="index">
               <VcAlert
                 v-if="validationError.objectId === item.id && !!validationError.errorMessage"
@@ -155,6 +151,8 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const { browserTarget } = useBrowserTarget();
 
+const canShop = computed(() => props.editable || props.addableToCart);
+
 const validationErrors = ref<ValidationErrorType[]>([]);
 const itemDefaultSlot = ref<HTMLElement[] | null>(null);
 const itemDefaultSlotWidth = computed<string>(() => {
@@ -163,7 +161,7 @@ const itemDefaultSlotWidth = computed<string>(() => {
 });
 
 function hasAddToCart(item: PreparedLineItemType): boolean {
-  return (props.editable || props.addableToCart) && !item.deleted && !item.isConfigurable && !item.hasVariations;
+  return canShop.value && !item.deleted && !item.isConfigurable && !item.hasVariations;
 }
 
 function addToCartDisabled(item: PreparedLineItemType) {

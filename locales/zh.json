@@ -1611,7 +1611,6 @@
           "description": "描述",
           "zip": "邮编",
           "country": "国家",
-          "default": "默认",
           "favorite": "收藏",
           "actions": "操作",
           "company_logo": "公司标志"

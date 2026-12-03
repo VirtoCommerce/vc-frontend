@@ -227,6 +227,7 @@ watchEffect(async () => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-add-to-cart {
   $self: &;
   $hideButton: &;
@@ -269,7 +270,11 @@ watchEffect(async () => {
 
       &--list {
         #{$self} {
-          @apply w-48 justify-self-end;
+          @apply mt-3;
+
+          @include compact-row {
+            @apply mt-0 w-48 justify-self-end;
+          }
 
           @container (min-width: theme("containers.sm")) {
             @apply w-60;

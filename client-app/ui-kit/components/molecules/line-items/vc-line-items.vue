@@ -242,6 +242,7 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-line-items {
   --subtotal-color: var(--vc-line-items-subtotal-color, theme("colors.neutral.900"));
 
@@ -308,7 +309,11 @@ watchEffect(() => {
   }
 
   &__body {
-    @apply flex flex-col gap-3;
+    @apply flex flex-col gap-4;
+
+    @include compact-row("width <= theme('containers.2xl')") {
+      @apply gap-3;
+    }
 
     @container (width > theme("containers.2xl")) {
       @apply gap-0 space-y-0 divide-y;

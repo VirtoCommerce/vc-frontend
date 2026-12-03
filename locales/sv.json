@@ -1611,7 +1611,6 @@
           "description": "Beskrivning",
           "zip": "Postnummer",
           "country": "Land",
-          "default": "Standard",
           "favorite": "Favorit",
           "actions": "Åtgärder",
           "company_logo": "Företagslogotyp"

@@ -3,7 +3,7 @@
     class="order-card"
     :title="item.number"
     :to="orderRoute"
-    :target="linkTarget"
+    :target="browserTarget"
     :description="$d(item.createdDate)"
     :meta="meta"
   >
@@ -22,7 +22,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useBrowserTarget } from "@/core/composables";
-import { BrowserTargetType } from "@/core/enums";
 import { getDisplayTotals } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import OrderStatus from "./order-status.vue";
@@ -39,8 +38,6 @@ const props = defineProps<IProps>();
 const { browserTarget } = useBrowserTarget();
 
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.item.id } }));
-
-const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 
 const displayTotals = computed(() => getDisplayTotals(props.item));
 

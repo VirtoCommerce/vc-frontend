@@ -1611,7 +1611,6 @@
           "description": "Kuvaus",
           "zip": "Postinumero",
           "country": "Maa",
-          "default": "Oletus",
           "favorite": "Suosikki",
           "actions": "Toiminnot",
           "company_logo": "Yrityksen logo"

@@ -12,21 +12,13 @@
   </VcChip>
 
   <div v-else class="flex items-center gap-1.5">
-    <template v-if="sharingSetting.scope === WishlistScopeType.Private">
-      <VcIcon :size="16" class="text-info-700" name="lock-closed" />
+    <VcIcon
+      :size="16"
+      :class="isPrivate ? 'text-info-700' : 'text-primary'"
+      :name="isPrivate ? 'lock-closed' : 'users'"
+    />
 
-      <span>
-        {{ $t("shared.wishlists.status.private") }}
-      </span>
-    </template>
-
-    <template v-else>
-      <VcIcon :size="16" class="text-primary" name="users" />
-
-      <span>
-        {{ statusText }}
-      </span>
-    </template>
+    <span>{{ statusText }}</span>
   </div>
 </template>
 

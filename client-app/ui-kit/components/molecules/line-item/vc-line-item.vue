@@ -168,6 +168,7 @@
           class="vc-line-item__menu"
           placement="bottom-end"
           :disabled="disabled"
+          lazy
         >
           <template #trigger="{ triggerProps }">
             <VcButton
@@ -310,6 +311,10 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
+
+$narrow: "width <= theme('containers.2xl')";
+
 .vc-line-item {
   $selected: "";
   $removable: "";
@@ -326,7 +331,11 @@ watchEffect(() => {
   --selected-edge-color: var(--vc-line-item-selected-edge-color, var(--color-primary-500));
   --menu-icon-size: var(--vc-line-item-menu-icon-size, 1.25rem);
 
-  @apply relative flex flex-col gap-2 p-3.5 rounded-[--vc-radius] border bg-[--bg-color];
+  @apply relative flex flex-col gap-2 p-3 rounded-[--vc-radius] border shadow-md bg-[--bg-color];
+
+  @include compact-row($narrow) {
+    @apply p-3.5 shadow-none;
+  }
 
   @container (width > theme("containers.2xl")) {
     @apply p-4 rounded-none border-0 shadow-none;
@@ -388,37 +397,45 @@ watchEffect(() => {
   }
 
   &__main {
-    // Compact (mobile) product row: thumbnail + identity on top, then price and control under a divider.
-    @apply grid items-start min-h-[1.25rem];
+    @apply flex items-start min-h-[1.25rem];
 
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "check image name  menu"
-      "check image props props"
-      "row   row   row   row";
+    // Compact row: thumbnail + identity on top, then price and control under a divider.
+    @include compact-row($narrow) {
+      @apply grid;
+
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "check image name  menu"
+        "check image props props"
+        "row   row   row   row";
+    }
 
     @container (width > theme("containers.2xl")) {
-      @apply flex items-center gap-3;
+      @apply items-center gap-3;
     }
   }
 
   &__checkbox {
-    @apply flex-none me-2.5 mt-4.5;
+    @apply flex-none z-[1] absolute top-0.5 left-0.5 p-2 rounded bg-[--bg-color];
 
     grid-area: check;
 
+    @include compact-row($narrow) {
+      @apply static p-0 me-2.5 mt-4.5;
+    }
+
     @container (width > theme("containers.2xl")) {
-      @apply -m-2 p-2;
+      @apply static top-auto left-auto -m-2;
     }
   }
 
   &__img-container {
-    @apply flex flex-col shrink-0 size-14;
+    @apply flex flex-col shrink-0 size-16;
 
     grid-area: image;
 
-    @container (width <= theme("containers.2xl")) {
-      @apply me-3;
+    @include compact-row($narrow) {
+      @apply size-14 me-3;
     }
 
     @container (width > theme("containers.2xl")) {
@@ -433,7 +450,11 @@ watchEffect(() => {
   &__img {
     --vc-image-object-fit: contain;
 
-    @apply shrink-0 size-14 rounded-[--vc-radius] border;
+    @apply shrink-0 size-16 rounded-[--vc-radius] border;
+
+    @include compact-row($narrow) {
+      @apply size-14;
+    }
 
     @container (width > theme("containers.2xl")) {
       @apply size-12;
@@ -450,6 +471,11 @@ watchEffect(() => {
   }
 
   &__img-actions {
+    // The compact row keeps these actions in the ⋮ menu.
+    @include compact-row($narrow) {
+      @apply hidden;
+    }
+
     @container (width > theme("containers.2xl")) {
       @apply hidden;
     }
@@ -460,7 +486,23 @@ watchEffect(() => {
   }
 
   &__content {
-    @apply contents;
+    @apply w-full;
+
+    @include compact-row($narrow) {
+      @apply contents;
+    }
+
+    @container (width > theme("containers.2xl")) {
+      @apply contents;
+    }
+
+    &--with-image {
+      @apply w-[calc(100%-theme(width.16))] ps-3;
+    }
+
+    &--selectable {
+      @apply ps-8;
+    }
   }
 
   &__name-container {
@@ -468,12 +510,24 @@ watchEffect(() => {
 
     grid-area: name;
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       @apply min-w-0;
     }
 
     @container (width > theme("containers.2xl")) {
       @apply grow min-h-0;
+    }
+
+    #{$removable} & {
+      @apply pr-10;
+
+      @include compact-row($narrow) {
+        @apply pr-0;
+      }
+
+      @container (width > theme("containers.2xl")) {
+        @apply pr-0;
+      }
     }
   }
 
@@ -492,11 +546,11 @@ watchEffect(() => {
   }
 
   &__properties {
-    @apply flex-none;
+    @apply flex-none mt-3;
 
     grid-area: props;
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       --vc-property-columns: auto auto;
       --vc-property-dots-display: none;
 
@@ -527,7 +581,7 @@ watchEffect(() => {
   &__property-price {
     --vc-product-price-line-height: 1.5;
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       @apply hidden;
     }
 
@@ -557,9 +611,13 @@ watchEffect(() => {
   &__mobile-row {
     @apply contents;
 
-    // Compact: price | control, then a dashed meta line with availability chips | line total.
     @container (width <= theme("containers.2xl")) {
-      @apply grid items-center gap-x-3 mt-3 pt-3 border-t border-neutral-200;
+      @apply flex items-center gap-3 mt-3;
+    }
+
+    // Compact: price | control, then a dashed meta line with availability chips | line total.
+    @include compact-row($narrow) {
+      @apply grid gap-y-0 pt-3 border-t border-neutral-200;
 
       grid-area: row;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -585,7 +643,7 @@ watchEffect(() => {
 
     // Nothing to show under the divider (no price, total or slot content): drop the row and its divider.
     &--empty {
-      @container (width <= theme("containers.2xl")) {
+      @include compact-row($narrow) {
         @apply hidden;
       }
     }
@@ -594,12 +652,12 @@ watchEffect(() => {
   &__unit-price {
     --vc-product-price-font-size: theme(fontSize.base);
 
-    @apply flex min-w-0 items-baseline gap-1;
+    @apply hidden min-w-0 items-baseline gap-1;
 
     grid-area: price;
 
-    @container (width > theme("containers.2xl")) {
-      @apply hidden;
+    @include compact-row($narrow) {
+      @apply flex;
     }
   }
 
@@ -610,15 +668,11 @@ watchEffect(() => {
   &__badges {
     $badgesEl: &;
 
-    @apply flex flex-wrap justify-center gap-x-1.5 gap-y-0.5 mt-2 empty:hidden;
+    // Outside the compact row the chips wrap within the control's width instead of widening the column.
+    @apply flex flex-wrap justify-center gap-x-1.5 gap-y-0.5 mt-2 w-0 min-w-full empty:hidden;
 
-    // Wider rows: the chips wrap within the control's width instead of widening the column.
-    @container (width > theme("containers.2xl")) {
-      @apply w-0 min-w-full;
-    }
-
-    @container (width <= theme("containers.2xl")) {
-      @apply justify-start mt-0 pt-2.5;
+    @include compact-row($narrow) {
+      @apply justify-start mt-0 pt-2.5 w-auto min-w-0;
 
       grid-area: badges;
     }
@@ -627,7 +681,7 @@ watchEffect(() => {
   &__total-row {
     @apply contents;
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       @apply flex items-baseline justify-end gap-2 pt-2.5;
 
       grid-area: total;
@@ -642,10 +696,10 @@ watchEffect(() => {
   }
 
   &__total-label {
-    @apply text-xs font-bold uppercase text-neutral-600;
+    @apply hidden text-xs font-bold uppercase text-neutral-600;
 
-    @container (width > theme("containers.2xl")) {
-      @apply hidden;
+    @include compact-row($narrow) {
+      @apply inline;
     }
 
     #{$readonly} & {
@@ -658,7 +712,7 @@ watchEffect(() => {
 
     @apply flex-none empty:hidden;
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       @apply justify-self-end;
 
       grid-area: control;
@@ -681,7 +735,11 @@ watchEffect(() => {
       * .vc-add-to-cart:not(.vc-add-to-cart--hide-button),
       .vc-product-button
     ) {
-      @apply w-48;
+      @apply w-full;
+
+      @include compact-row($narrow) {
+        @apply w-48;
+      }
 
       @container (width > theme("containers.md")) {
         @apply w-72;
@@ -714,7 +772,7 @@ watchEffect(() => {
       @apply hidden;
     }
 
-    @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
       @apply contents;
     }
   }
@@ -722,10 +780,12 @@ watchEffect(() => {
   &__total {
     --vc-product-price-font-size: theme(fontSize.sm);
 
-    @apply min-w-0;
+    @apply w-full min-w-0;
 
-    #{$readonly} & {
-      @container (width <= theme("containers.2xl")) {
+    @include compact-row($narrow) {
+      @apply w-auto;
+
+      #{$readonly} & {
         --vc-product-price-font-size: theme(fontSize.base);
       }
     }
@@ -747,6 +807,10 @@ watchEffect(() => {
     @apply shrink-0;
 
     @container (width <= theme("containers.2xl")) {
+      @apply top-0.5 right-0.5 absolute;
+    }
+
+    @include compact-row($narrow) {
       @apply hidden;
     }
 
@@ -758,12 +822,12 @@ watchEffect(() => {
   &__menu {
     --vc-button-icon-size: var(--menu-icon-size);
 
-    @apply -mt-1 -me-1.5 ms-2;
+    @apply hidden -mt-1 -me-1.5 ms-2;
 
     grid-area: menu;
 
-    @container (width > theme("containers.2xl")) {
-      @apply hidden;
+    @include compact-row($narrow) {
+      @apply block;
     }
   }
 }

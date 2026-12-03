@@ -1611,7 +1611,6 @@
           "description": "Description",
           "zip": "Code postal",
           "country": "Pays",
-          "default": "Par défaut",
           "favorite": "Favori",
           "actions": "Actions",
           "company_logo": "Logo de l'entreprise"

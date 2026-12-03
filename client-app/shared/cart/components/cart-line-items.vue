@@ -82,6 +82,16 @@
       </div>
     </template>
 
+    <template #after-image="{ item }">
+      <CartItemActions
+        icons
+        :saveable-for-later="!hideControls?.includes('save-for-later')"
+        :disabled="disabled"
+        data-test-id="cart-item-actions-after-image"
+        @save-for-later="$emit('saveForLater', [item.id])"
+      />
+    </template>
+
     <template #menu="{ item, close }">
       <CartItemActions
         v-if="!item.deleted"

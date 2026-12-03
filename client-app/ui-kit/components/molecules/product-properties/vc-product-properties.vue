@@ -5,6 +5,7 @@
 </template>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
 .vc-product-properties {
   $self: &;
 
@@ -26,15 +27,13 @@
 
       &--list {
         #{$self} {
-          @container (width < theme("containers.2xl")) {
+          @apply hidden;
+
+          @include compact-row {
             --vc-property-columns: auto auto;
             --vc-property-dots-display: none;
 
             @apply mt-0.5 flex min-w-0 flex-wrap gap-x-3 gap-y-0.5;
-          }
-
-          @container (min-width: theme("containers.2xl")) {
-            @apply hidden;
           }
 
           @container (min-width: theme("containers.4xl")) {

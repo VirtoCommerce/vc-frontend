@@ -1611,7 +1611,6 @@
           "description": "説明",
           "zip": "郵便番号",
           "country": "国",
-          "default": "既定",
           "favorite": "お気に入り",
           "actions": "操作",
           "company_logo": "会社ロゴ"

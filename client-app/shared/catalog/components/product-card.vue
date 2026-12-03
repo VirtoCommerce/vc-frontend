@@ -341,6 +341,8 @@ const variationsCount = computed(() =>
 </script>
 
 <style scoped lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
+
 .product-card {
   $list: "";
 
@@ -351,7 +353,7 @@ const variationsCount = computed(() =>
   &__actions {
     // Compact list rows keep these actions in the ⋮ menu.
     #{$list} & {
-      @container (width < theme("containers.2xl")) {
+      @include compact-row {
         @apply hidden;
       }
     }

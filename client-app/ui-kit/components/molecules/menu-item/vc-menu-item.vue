@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from "vue";
 import { useComponentId } from "@/ui-kit/composables";
-import { getLinkAttr } from "@/ui-kit/utilities";
+import { getLinkAttr, getLinkRel } from "@/ui-kit/utilities";
 import { INTERACTIVE_PARENT_KEY } from "./vc-menu-item-context";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -148,7 +148,7 @@ const isInteractive = computed(
 );
 provide(INTERACTIVE_PARENT_KEY, isInteractive);
 
-const linkRel = computed(() => (props.target === "_blank" ? "noopener noreferrer" : undefined));
+const linkRel = computed(() => getLinkRel(props.target));
 
 const attrs = computed(() => {
   if (innerTag.value === "router-link") {

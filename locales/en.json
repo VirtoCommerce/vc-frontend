@@ -1611,7 +1611,6 @@
           "description": "Description",
           "zip": "ZIP code",
           "country": "Country",
-          "default": "Default",
           "favorite": "Favorite",
           "actions": "Actions",
           "company_logo": "Company logo"

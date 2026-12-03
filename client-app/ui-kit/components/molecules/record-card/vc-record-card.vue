@@ -29,7 +29,7 @@
       <!-- Actions never reach a click/Enter handler bound to the whole card. -->
       <div v-if="$slots.actions || $slots.menu" class="vc-record-card__actions" @click.stop @keydown.enter.stop>
         <slot name="actions">
-          <VcDropdownMenu placement="bottom-end" :disabled="disabled">
+          <VcDropdownMenu placement="bottom-end" :disabled="disabled" lazy>
             <template #trigger="{ triggerProps }">
               <VcButton
                 class="vc-record-card__menu-button"
@@ -88,6 +88,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { usePopoverHostTeleport } from "@/ui-kit/composables";
+import { getLinkRel } from "@/ui-kit/utilities";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IProps {
@@ -168,7 +169,7 @@ const titleAttrs = computed(() => {
   return {
     ...(titleTag.value === "router-link" ? { to: props.to } : { href: props.externalLink }),
     target: props.target,
-    rel: props.target === "_blank" ? "noopener noreferrer" : undefined,
+    rel: getLinkRel(props.target),
   };
 });
 

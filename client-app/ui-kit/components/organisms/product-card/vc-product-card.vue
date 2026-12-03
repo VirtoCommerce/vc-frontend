@@ -21,7 +21,7 @@
       </div>
 
       <div v-if="viewMode === 'list' && $slots.menu" class="vc-product-card__menu">
-        <VcDropdownMenu placement="bottom-end">
+        <VcDropdownMenu placement="bottom-end" lazy>
           <template #trigger="{ triggerProps }">
             <VcButton
               :aria-label="menuLabel || $t('ui_kit.labels.actions')"
@@ -89,6 +89,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/compact-row" as *;
+
 .vc-product-card {
   $self: &;
   $background: "";
@@ -180,8 +182,45 @@ onMounted(() => {
     #{$list} & {
       @apply grid items-center;
 
-      // Compact product row: thumbnail + identity on top, price and control under a divider.
       @container (width < theme("containers.2xl")) {
+        grid-template-areas:
+          "media title"
+          "media vendor"
+          "media price"
+          "media add-to-cart";
+        grid-auto-rows: min-content min-content min-content min-content;
+        grid-auto-columns: min-content 1fr;
+
+        &#{$hasTitleOnly} {
+          grid-template-areas: "media title";
+          grid-auto-rows: 1fr;
+        }
+
+        &#{$hasTitleVendorOnly} {
+          grid-template-areas:
+            "media title"
+            "media vendor";
+          grid-auto-rows: 1fr 1fr;
+        }
+
+        &#{$hasTitlePriceOnly} {
+          grid-template-areas:
+            "media title"
+            "media price";
+          grid-auto-rows: 1fr 1fr;
+        }
+
+        &#{$hasTitleAddToCartOnly},
+        &#{$hasTitleProductButtonOnly} {
+          grid-template-areas:
+            "media title"
+            "media add-to-cart";
+          grid-auto-rows: min-content min-content;
+        }
+      }
+
+      // Compact product row: thumbnail + identity on top, price and control under a divider.
+      @include compact-row {
         grid-template-areas:
           "media title title menu"
           "media vendor vendor vendor"
@@ -359,12 +398,12 @@ onMounted(() => {
   &__menu {
     --vc-button-icon-size: var(--menu-icon-size);
 
-    @apply relative z-[2] -mt-1 -me-1.5 ms-2 self-start;
+    @apply hidden relative z-[2] -mt-1 -me-1.5 ms-2 self-start;
 
     grid-area: menu;
 
-    @container (min-width: theme("containers.2xl")) {
-      @apply hidden;
+    @include compact-row {
+      @apply block;
     }
   }
 

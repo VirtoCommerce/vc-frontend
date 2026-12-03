@@ -1611,7 +1611,6 @@
           "description": "Beschreibung",
           "zip": "Postleitzahl",
           "country": "Land",
-          "default": "Standard",
           "favorite": "Favorit",
           "actions": "Aktionen",
           "company_logo": "Firmenlogo"

@@ -1611,7 +1611,6 @@
           "description": "Descrizione",
           "zip": "CAP",
           "country": "Paese",
-          "default": "Predefinito",
           "favorite": "Preferito",
           "actions": "Azioni",
           "company_logo": "Logo aziendale"

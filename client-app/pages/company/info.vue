@@ -164,7 +164,7 @@
 
                 <template v-if="item.isDefault" #status>
                   <VcChip color="warning" variant="outline" size="sm" icon="star" rounded nowrap>
-                    {{ $t("pages.company.info.labels.default") }}
+                    {{ $t("common.labels.default") }}
                   </VcChip>
                 </template>
               </VcRecordCard>
@@ -222,7 +222,7 @@
                 <td :class="{ 'text-right': !canEditOrganization }" class="px-5 py-3 text-center">
                   <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="outline-dark">
                     <VcIcon name="apply" />
-                    {{ $t("pages.company.info.labels.default") }}
+                    {{ $t("common.labels.default") }}
                   </VcChip>
                 </td>
 
@@ -352,7 +352,7 @@ const columns = computed<VcTableColumnType[]>(() => {
     },
     {
       id: "isDefault",
-      title: t("pages.company.info.labels.default"),
+      title: t("common.labels.default"),
       classes: "w-28 text-center",
     },
   ];

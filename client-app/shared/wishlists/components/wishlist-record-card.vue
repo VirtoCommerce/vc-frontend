@@ -7,10 +7,10 @@
     :description="list.description"
     :meta="meta"
   >
-    <template v-if="list.sharingSetting?.access === WishlistAccessType.Write" #actions>
+    <template v-if="isEditable" #actions>
       <WishlistDropdownMenu
-        :shareable="isCorporateMember && !!list.sharingSetting?.isOwner"
-        :removable="!!list.sharingSetting?.isOwner"
+        :shareable="isShareable"
+        :removable="isRemovable"
         compact
         @edit="$emit('settings', $event)"
         @share="$emit('share', $event)"
@@ -23,7 +23,7 @@
         {{ itemsCountText }}
       </VcChip>
 
-      <WishlistStatus v-if="isCorporateMember && list.sharingSetting" :sharing-setting="list.sharingSetting" chip />
+      <WishlistStatus v-if="hasSharingStatus && list.sharingSetting" :sharing-setting="list.sharingSetting" chip />
     </template>
   </VcRecordCard>
 </template>
@@ -31,8 +31,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { WishlistAccessType } from "@/core/api/graphql/types";
-import { useUser } from "@/shared/account/composables/useUser";
+import { useWishlistAccess } from "../composables/useWishlistAccess";
 import WishlistDropdownMenu from "./wishlist-dropdown-menu.vue";
 import WishlistStatus from "./wishlist-status.vue";
 import type { WishlistType } from "@/core/api/graphql/types";
@@ -52,7 +51,7 @@ defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const { t, d } = useI18n();
-const { isCorporateMember } = useUser();
+const { isEditable, isRemovable, isShareable, hasSharingStatus } = useWishlistAccess(() => props.list);
 
 const itemsCountText = computed(() => t("shared.wishlists.list_card.items_count", props.list.itemsCount ?? 0));
 
