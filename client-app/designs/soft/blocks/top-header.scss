@@ -1,13 +1,9 @@
 // No fill: the strip is air above the header plate, so the canvas shows through and its items take inks set against
 // the canvas: the page's text, and links in the brand colour. Primary 700, not 500: the only step that keeps 4.5:1 on
-// the canvas for this small text in every preset, light and dark. The items read these through the strip's own tokens.
+// the canvas for this small text in every preset, light and dark. The strip's links and ship-to selector set the same
+// inks in their own files.
 .top-header {
-  --header-top-text-color: var(--body-text-color);
-  --header-top-link-color: var(--color-primary-700);
-  --header-top-link-hover-color: var(--color-primary-800);
-  --header-top-link-active-color: var(--color-primary-800);
-
-  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-[0.78125rem]/[1.55];
+  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-[0.78125rem]/[1.55] text-[--body-text-color];
 
   &__end {
     @apply gap-5;
@@ -19,6 +15,10 @@
 
   &__label {
     @apply font-normal;
+  }
+
+  &__phone {
+    @apply text-[--color-primary-700] hover:text-[--color-primary-800];
   }
 
   // The gap between the items separates them.

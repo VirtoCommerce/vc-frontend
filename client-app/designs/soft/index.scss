@@ -19,6 +19,7 @@
     @include meta.load-css("blocks/color-mode-switch");
     @include meta.load-css("blocks/app-header");
     @include meta.load-css("blocks/top-header");
+    @include meta.load-css("blocks/top-header-link");
     @include meta.load-css("blocks/ship-to-selector");
     @include meta.load-css("blocks/bottom-header");
     @include meta.load-css("blocks/bottom-header-link");
