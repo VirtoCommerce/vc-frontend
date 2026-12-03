@@ -2,8 +2,8 @@
 html[data-design="soft"] {
   // VcFrame paints the page colour.
   --vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)));
-  // The header starts at the window's top edge: on desktop the transparent strip is the air above the plate.
-  --vc-frame-header-offset-top: 0px;
+  // Half the frame's gap above the header: on desktop the transparent strip adds its own air above the plate.
+  --vc-frame-header-offset-top: calc(var(--vc-frame-gap) / 2);
   // One curve for everything that moves when the desktop header pins, so the height the rows give up and the space
   // that takes its place cancel out in every frame, not only at the ends.
   --app-header-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
