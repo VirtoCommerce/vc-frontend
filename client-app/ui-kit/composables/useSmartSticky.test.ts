@@ -5,7 +5,6 @@ import { useSmartSticky } from "./useSmartSticky";
 
 enableAutoUnmount(afterEach);
 
-/** Both the container and the sticky element start 300px down the page. */
 const PAGE_TOP = 300;
 
 let scrollY = 0;
