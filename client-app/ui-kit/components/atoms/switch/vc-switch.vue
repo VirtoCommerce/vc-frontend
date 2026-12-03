@@ -9,9 +9,8 @@
   >
     <!-- Workarounds to fix Firefox label click bug -->
     <button
-      v-if="$slots.default || label"
+      v-if="hasLabel()"
       :id="labelId"
-      :aria-label="ariaLabel || name"
       aria-hidden="true"
       tabindex="-1"
       type="button"
@@ -22,14 +21,15 @@
       <slot>{{ label }}</slot>
     </button>
 
-    <!-- The input is display:none, so the track is the one control assistive technology sees;
-         without ariaLabel or name, the hidden label still names it through aria-labelledby. -->
+    <!-- The input is display:none, so the track is the one control assistive technology sees.
+         Unless ariaLabel is set, a label or default slot names it via aria-labelledby, even though
+         the label button is aria-hidden. -->
     <button
       ref="switchElement"
       role="switch"
       :aria-checked="modelValue ? 'true' : 'false'"
-      :aria-label="ariaLabel || name"
-      :aria-labelledby="!ariaLabel && !name && ($slots.default || label) ? labelId : undefined"
+      :aria-label="ariaLabel || (hasLabel() ? undefined : name)"
+      :aria-labelledby="!ariaLabel && hasLabel() ? labelId : undefined"
       :disabled="disabled"
       type="button"
       class="vc-switch__bg"
@@ -64,12 +64,15 @@ export interface IEmits {
 interface IProps {
   modelValue?: boolean;
   disabled?: boolean;
+  /** Accessible name of last resort: used only when there is neither `ariaLabel` nor a visible label. */
   name?: string;
   value?: boolean;
   color?: VcSwitchColorType;
   size?: "xs" | "sm" | "md" | "lg";
   labelPosition?: "left" | "right";
+  /** Visible label; the default slot replaces it. Names the switch unless `ariaLabel` is set. */
   label?: string;
+  /** Accessible name; overrides the visible label and `name`. Keep the visible label's words in it (WCAG 2.5.3). */
   ariaLabel?: string;
   testId?: string;
 }
@@ -86,9 +89,14 @@ const componentId = useComponentId("input");
 const labelId = useComponentId("switch-label");
 const slots = useSlots();
 
+// Not a computed: slots are not reactive, so a slot added or removed later would leave it stale.
+function hasLabel(): boolean {
+  return !!props.label || !!slots.default;
+}
+
 // Dev warning for accessibility
 if (import.meta.env.DEV) {
-  if (!props.ariaLabel && !props.name && !props.label && !slots.default) {
+  if (!props.ariaLabel && !props.name && !hasLabel()) {
     // eslint-disable-next-line no-console
     console.warn("VcSwitch: Switch should have ariaLabel, name, label, or slot content for accessibility");
   }
@@ -114,7 +122,6 @@ function change() {
 
 <style lang="scss">
 .vc-switch {
-  $self: &;
   // neutral-500 is the unchecked track, so a checked neutral switch takes 800.
   $checked-bg: (
     primary: 500,
@@ -202,11 +209,7 @@ function change() {
   }
 
   &__label {
-    @apply text-neutral-950 font-normal;
-
-    #{$self}:not(#{$disabled}) & {
-      @apply cursor-pointer;
-    }
+    @apply text-neutral-950 font-normal cursor-pointer;
 
     #{$disabled} & {
       @apply cursor-not-allowed;
@@ -232,11 +235,7 @@ function change() {
   &__bg {
     $bg: &;
 
-    @apply order-1 relative block h-[--circle-size] w-[--w] box-content rounded-full bg-current border border-current text-[--color] p-0.5;
-
-    #{$self}:not(#{$disabled}) & {
-      @apply cursor-pointer;
-    }
+    @apply order-1 relative block h-[--circle-size] w-[--w] box-content rounded-full bg-current border border-current text-[--color] p-0.5 cursor-pointer;
 
     #{$disabled} & {
       @apply cursor-not-allowed;

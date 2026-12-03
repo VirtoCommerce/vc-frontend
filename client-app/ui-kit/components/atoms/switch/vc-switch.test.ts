@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { defineComponent, h, nextTick, ref } from "vue";
 import VcSwitch from "./vc-switch.vue";
 import type { ComponentMountingOptions } from "@vue/test-utils";
 
@@ -48,15 +49,18 @@ describe("VcSwitch role and state", () => {
     expect(track.attributes("aria-checked")).toBe("false");
   });
 
-  it("hides the label button from assistive technology", () => {
-    const wrapper = mountSwitch({ ariaLabel: "Notifications", label: "Notifications" });
+  it("hides the label button from assistive technology and gives it no name of its own", () => {
+    const label = mountSwitch({ ariaLabel: "Notifications", name: "notifications", label: "Notifications" }).get(
+      ".vc-switch__label",
+    );
 
-    expect(wrapper.get(".vc-switch__label").attributes("aria-hidden")).toBe("true");
+    expect(label.attributes("aria-hidden")).toBe("true");
+    expect(label.attributes("aria-label")).toBeUndefined();
   });
 });
 
 describe("VcSwitch accessible name", () => {
-  it("prefers ariaLabel over the name and the visible label", () => {
+  it("prefers ariaLabel over the visible label and the name", () => {
     const track = mountSwitch({ ariaLabel: "Show last year", name: "lastYear", label: "Last year" }).get(
       "[role='switch']",
     );
@@ -65,18 +69,21 @@ describe("VcSwitch accessible name", () => {
     expect(track.attributes("aria-labelledby")).toBeUndefined();
   });
 
-  it("falls back to the name over the visible label", () => {
-    const track = mountSwitch({ name: "lastYear", label: "Last year" }).get("[role='switch']");
+  it.each([
+    ["label prop", { label: "Last year" }, {}],
+    ["default slot", {}, { default: "Last year" }],
+  ])("keeps ariaLabel over a visible %s without a name", (_, props, slots) => {
+    const track = mountSwitch({ ariaLabel: "Last year: Monthly sales", ...props }, slots).get("[role='switch']");
 
-    expect(track.attributes("aria-label")).toBe("lastYear");
+    expect(track.attributes("aria-label")).toBe("Last year: Monthly sales");
     expect(track.attributes("aria-labelledby")).toBeUndefined();
   });
 
   it.each([
     ["label prop", { label: "Show unread only" }, {}],
     ["default slot", {}, { default: "Show unread only" }],
-  ])("is named by its visible %s without ariaLabel or name", (_, props, slots) => {
-    const wrapper = mountSwitch(props, slots);
+  ])("is named by its visible %s, also over a name", (_, props, slots) => {
+    const wrapper = mountSwitch({ name: "unreadOnly", ...props }, slots);
     const track = wrapper.get("[role='switch']");
     const label = wrapper.get(".vc-switch__label");
 
@@ -84,6 +91,13 @@ describe("VcSwitch accessible name", () => {
     expect(label.attributes("id")).toBeTruthy();
     expect(track.attributes("aria-labelledby")).toBe(label.attributes("id"));
     expect(label.text()).toBe("Show unread only");
+  });
+
+  it("falls back to the name without a visible label", () => {
+    const track = mountSwitch({ name: "unreadOnly" }).get("[role='switch']");
+
+    expect(track.attributes("aria-label")).toBe("unreadOnly");
+    expect(track.attributes("aria-labelledby")).toBeUndefined();
   });
 
   it("points at no label when there is none", () => {
@@ -95,10 +109,32 @@ describe("VcSwitch accessible name", () => {
   });
 
   it("gives every instance its own label id", () => {
-    const first = mountSwitch({ label: "First" }).get("[role='switch']").attributes("aria-labelledby");
-    const second = mountSwitch({ label: "Second" }).get("[role='switch']").attributes("aria-labelledby");
+    const first = mountSwitch({ label: "Show unread only" }).get("[role='switch']").attributes("aria-labelledby");
+    const second = mountSwitch({ label: "Show unread only" }).get("[role='switch']").attributes("aria-labelledby");
 
+    expect(first).toBeTruthy();
     expect(first).not.toBe(second);
+  });
+
+  it.each([
+    ["added", false],
+    ["removed", true],
+  ])("follows the slot label when it is %s after the first render", async (_, withLabel) => {
+    const showLabel = ref(withLabel);
+    const Host = defineComponent({
+      setup: () => () =>
+        h(VcSwitch, { name: "unreadOnly" }, showLabel.value ? { default: () => "Show unread only" } : {}),
+    });
+    const wrapper = mount(Host);
+
+    showLabel.value = !withLabel;
+    await nextTick();
+
+    const track = wrapper.get("[role='switch']");
+    expect(track.attributes("aria-label")).toBe(withLabel ? "unreadOnly" : undefined);
+    expect(track.attributes("aria-labelledby")).toBe(
+      withLabel ? undefined : wrapper.get(".vc-switch__label").attributes("id"),
+    );
   });
 
   it.each([
@@ -119,7 +155,9 @@ describe("VcSwitch accessible name", () => {
 
     mountSwitch();
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("VcSwitch"));
+    expect(warn).toHaveBeenCalledWith(
+      "VcSwitch: Switch should have ariaLabel, name, label, or slot content for accessibility",
+    );
   });
 });
 
@@ -141,8 +179,10 @@ describe("VcSwitch disabled", () => {
   it("does not change on a click", () => {
     const wrapper = mountSwitch({ ariaLabel: "Notifications", label: "Notifications", disabled: true });
 
-    (wrapper.get("[role='switch']").element as HTMLButtonElement).click();
-    (wrapper.get(".vc-switch__label").element as HTMLButtonElement).click();
+    // A dispatched event reaches the listener even on a disabled button, unlike .click() in jsdom.
+    for (const selector of ["[role='switch']", ".vc-switch__label"]) {
+      wrapper.get(selector).element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
 
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
     expect(wrapper.emitted("change")).toBeUndefined();
