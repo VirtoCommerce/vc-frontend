@@ -391,6 +391,43 @@ describe("initFederatedModules", () => {
     expect(fetchMock.mock.calls.filter(([url]) => url === REMOTE_URL)).toHaveLength(1);
   });
 
+  it("gives the manifest's remoteEntry the manifest URL's cache-buster (VCST-7172)", async () => {
+    vi.resetModules();
+    const { initFederatedModules: freshInit } = await import("./index");
+    const manifest = {
+      metaData: {
+        requiredHostVersion: "^1.0.0",
+        remoteEntry: { name: "remoteEntry.js", path: "", type: "module" },
+      },
+    };
+    stubManifestFetch(manifest);
+    const versionedUrl = `${REMOTE_URL}?v=8DBA4F3C`;
+    stubRemotesEnv({ news: versionedUrl });
+    loadRemoteMock.mockResolvedValue({ init: vi.fn() });
+
+    await freshInit();
+    const [[plugins]] = registerPluginsMock.mock.calls as [[{ fetch: (url: string) => unknown }[]]];
+    const served = await (await (plugins[0].fetch(versionedUrl) as Promise<Response>)).json();
+
+    expect(served.metaData.remoteEntry).toEqual({ name: "remoteEntry.js?v=8DBA4F3C", path: "", type: "module" });
+    expect(served.metaData.requiredHostVersion).toBe("^1.0.0");
+  });
+
+  it("serves the manifest as read when its URL has no cache-buster", async () => {
+    vi.resetModules();
+    const { initFederatedModules: freshInit } = await import("./index");
+    const manifest = { metaData: { requiredHostVersion: "^1.0.0", remoteEntry: { name: "remoteEntry.js", path: "" } } };
+    stubManifestFetch(manifest);
+    stubRemotesEnv({ news: REMOTE_URL });
+    loadRemoteMock.mockResolvedValue({ init: vi.fn() });
+
+    await freshInit();
+    const [[plugins]] = registerPluginsMock.mock.calls as [[{ fetch: (url: string) => unknown }[]]];
+    const served = await (await (plugins[0].fetch(REMOTE_URL) as Promise<Response>)).json();
+
+    expect(served).toEqual(manifest);
+  });
+
   it("never calls init() of a plugin whose load resolved only after the budget", async () => {
     stubManifestFetch();
     stubRemotesEnv({ news: REMOTE_URL });

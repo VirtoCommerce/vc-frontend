@@ -79,6 +79,8 @@ export interface IPlatformPlugin {
 interface IRemoteManifest {
   metaData?: {
     requiredHostVersion?: string;
+    /** Where the runtime loads the plugin's code from: `{publicPath}{path}/{name}`. */
+    remoteEntry?: { name?: unknown; path?: unknown; type?: unknown };
   };
 }
 
@@ -321,8 +323,9 @@ function siblingUrl(fileUrl: string, fileName: string): string {
 }
 
 /**
- * The platform sets no Cache-Control on these files, so `?v={hash}` is the only freshness signal.
- * A hash that is present but unreadable therefore costs more than it looks like it does.
+ * The platform sets no Cache-Control on these files, and a CDN in front of the storefront may cache
+ * them for hours (Cloudflare: `max-age=14400`), so `?v={hash}` is the only freshness signal. A hash
+ * that is present but unreadable therefore costs more than it looks like it does.
  */
 function withCacheBuster(url: string, hash?: unknown): string {
   const value = asString(hash);
@@ -757,6 +760,30 @@ function installManifestReuse(): void {
 }
 
 /**
+ * The runtime loads remoteEntry.js as the manifest names it, and remoteEntry.js is the only file of a
+ * plugin without a content hash in its name. Without a cache-buster, a CDN that cached it keeps
+ * serving the previous build's entry (and so its chunks) for hours after the module is updated
+ * (VCST-7172). It takes the manifest URL's own `?v=`, which changes with every build of the module.
+ * No `v` (an env remote without one) or no readable entry name: the manifest is served as read.
+ */
+function withRemoteEntryCacheBuster(manifest: IRemoteManifest, manifestUrl: string): IRemoteManifest {
+  const remoteEntry = manifest?.metaData?.remoteEntry;
+  const name = asString(remoteEntry?.name);
+  const version = new URL(manifestUrl).searchParams.get("v");
+  if (!remoteEntry || !name || !version) {
+    return manifest;
+  }
+  const separator = name.includes("?") ? "&" : "?";
+  return {
+    ...manifest,
+    metaData: {
+      ...manifest.metaData,
+      remoteEntry: { ...remoteEntry, name: `${name}${separator}v=${encodeURIComponent(version)}` },
+    },
+  };
+}
+
+/**
  * CONTRACT GATE (version gate 1 of 2 — see version-gate.ts and the README). Fetches
  * the remote manifest (plain JSON — no code execution) and checks its declared
  * `requiredHostVersion` (semver version or range) against the host's core version.
@@ -773,7 +800,7 @@ async function isCompatible(remote: IRemoteDescriptor, manifestTimeoutMs: number
       Logger.warn(`[MF] Skipping "${remote.name}": ${compatibility.reason}`);
       return false;
     }
-    gatedManifests.set(remote.entry, manifest);
+    gatedManifests.set(remote.entry, withRemoteEntryCacheBuster(manifest, remote.entry));
     return true;
   } catch (error) {
     Logger.error(`[MF] Could not read/validate manifest for "${remote.name}" (${remote.entry})`, error);
