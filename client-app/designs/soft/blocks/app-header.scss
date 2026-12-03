@@ -3,6 +3,7 @@
   // stays outside it, as air.
   &__sticky {
     $glass: var(--header-bottom-bg-color);
+    $with-mega-menu: "";
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari.
     @apply isolate rounded-[1.75rem] text-[--header-bottom-text-color];
@@ -29,6 +30,10 @@
       background: $glass;
     }
 
+    &--with-mega-menu {
+      $with-mega-menu: &;
+    }
+
     // Pinned: flush with the window's top edge, where the top corners have nothing to round against, and hanging over
     // the page, so it takes the deeper shadow. The rows give their height back on screen and this margin keeps it in
     // the flow: a shorter page makes the browser's scroll anchoring pull the plate back over the edge, and the header
@@ -42,10 +47,10 @@
         0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent),
         0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
     }
-  }
-}
 
-// Plus the category row's height, which folds away too.
-.app-header__sticky--stuck.app-header__sticky--with-mega-menu {
-  @apply mb-16;
+    // Plus the category row's height, which folds away too.
+    &--stuck#{$with-mega-menu} {
+      @apply mb-16;
+    }
+  }
 }
