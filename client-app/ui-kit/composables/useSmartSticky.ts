@@ -24,7 +24,12 @@ interface ISmartStickyOptions {
   container: MaybeRefOrGetter<HTMLElement | null>;
   stickyElement: MaybeRefOrGetter<HTMLElement | null>;
   throttleDelay?: number;
+  /**
+   * Custom property holding the top offset, `--sticky-offset-top` by default: a name starting with `--`, its value a px
+   * length. Read from the sticky element on every measure; the pinned element's `top` is `var(<name>, 0px)`.
+   */
   topOffsetVar?: string;
+  /** The bottom offset's custom property, `--sticky-offset-bottom` by default, on the same terms; it sets `bottom`. */
   bottomOffsetVar?: string;
   enabled?: MaybeRefOrGetter<boolean>;
   scrollContainer?: MaybeRefOrGetter<HTMLElement | Window>;
