@@ -10,16 +10,31 @@
     <!-- Workarounds to fix Firefox label click bug -->
     <button
       v-if="$slots.default || label"
+      :id="labelId"
       :aria-label="ariaLabel || name"
+      aria-hidden="true"
       tabindex="-1"
       type="button"
       class="vc-switch__label"
+      :disabled="disabled"
       @click="onLabelClick"
     >
       <slot>{{ label }}</slot>
     </button>
 
-    <button ref="switchElement" :aria-label="ariaLabel || name" type="button" class="vc-switch__bg" @click="change">
+    <!-- The input is display:none, so the track is the one control assistive technology sees;
+         without ariaLabel or name, the hidden label still names it through aria-labelledby. -->
+    <button
+      ref="switchElement"
+      role="switch"
+      :aria-checked="modelValue ? 'true' : 'false'"
+      :aria-label="ariaLabel || name"
+      :aria-labelledby="!ariaLabel && !name && ($slots.default || label) ? labelId : undefined"
+      :disabled="disabled"
+      type="button"
+      class="vc-switch__bg"
+      @click="change"
+    >
       <span class="vc-switch__circle" />
     </button>
 
@@ -38,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { useSlots, useTemplateRef } from "vue";
 import { useComponentId } from "@/ui-kit/composables";
 
 export interface IEmits {
@@ -68,12 +83,14 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const switchElement = useTemplateRef("switchElement");
 const componentId = useComponentId("input");
+const labelId = useComponentId("switch-label");
+const slots = useSlots();
 
 // Dev warning for accessibility
 if (import.meta.env.DEV) {
-  if (!props.ariaLabel && !props.name) {
+  if (!props.ariaLabel && !props.name && !props.label && !slots.default) {
     // eslint-disable-next-line no-console
-    console.warn("VcSwitch: Switch should have ariaLabel or name for accessibility");
+    console.warn("VcSwitch: Switch should have ariaLabel, name, label, or slot content for accessibility");
   }
 }
 
