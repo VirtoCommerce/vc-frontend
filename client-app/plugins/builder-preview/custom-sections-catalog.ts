@@ -1,9 +1,11 @@
 import { computed, watch } from "vue";
+import { getDeclaredSections } from "@/core/federation/contributions/sections";
 import { isTranslatableDictionary, useThemeSnapshot } from "@/core/theme-snapshot";
 import { isRecord } from "@/core/utilities";
 import { registerBuiltInKit } from "@/shared/static-content/custom-sections/kit";
 import { getKitCatalog } from "@/shared/static-content/custom-sections/kit/catalog";
 import { isCustomSectionType } from "@/shared/static-content/custom-sections/type-name";
+import { withPluginSections } from "./plugin-sections-catalog";
 import type { PageBuilderDescriptorType } from "./models/PageBuilderComponentType";
 import type { PageBuilderSchemaItemType, PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { ICustomSectionDefinition, IThemeSchemaField } from "@/core/theme-snapshot";
@@ -72,7 +74,7 @@ export function toCustomSectionSchemas(types: Record<string, ICustomSectionDefin
   );
 }
 
-/** Calls `apply` now and whenever the theme's custom types or the registered kit change. */
+/** Calls `apply` now and whenever the theme's custom types, the plugins' declared types or the registered kit change. */
 export function watchCustomSectionCatalog(
   schemas: PageBuilderSchemaType,
   apply: (schemas: PageBuilderSchemaType, kit: ICustomSectionKitCatalog) => void,
@@ -82,11 +84,13 @@ export function watchCustomSectionCatalog(
   registerBuiltInKit();
 
   const customSchemas = computed(() => toCustomSectionSchemas(theme.value?.customSections ?? {}));
+  const withPlugins = computed(() => withPluginSections(schemas, getDeclaredSections()));
   const kit = computed(() => getKitCatalog());
 
   watch(
-    () => JSON.stringify([customSchemas.value, kit.value]),
-    () => apply({ ...schemas, sections: { ...customSchemas.value, ...schemas.sections } }, kit.value),
+    () => JSON.stringify([customSchemas.value, withPlugins.value, kit.value]),
+    () =>
+      apply({ ...withPlugins.value, sections: { ...customSchemas.value, ...withPlugins.value.sections } }, kit.value),
     { immediate: true },
   );
 }

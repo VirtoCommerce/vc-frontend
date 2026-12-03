@@ -139,6 +139,58 @@ describe("definePluginManifest", () => {
     expect(() => definePluginManifest({ blocksBoot: "yes" } as never)).toThrow(/`blocksBoot` must be a boolean/);
   });
 
+  it("emits Site Builder sections with their kind, a section when left out", () => {
+    const schema = { name: { en: "Promo", de: "Aktion" }, icon: "megaphone", settings: [{ id: "title", type: "string" }] };
+
+    expect(
+      definePluginManifest({
+        sections: [
+          { type: "sample-promo", schema },
+          { type: "sample-promo-item", kind: "block", schema: { name: "Item", settings: [] } },
+        ],
+      }),
+    ).toEqual({
+      format: 1,
+      sections: [
+        { type: "sample-promo", kind: "section", schema },
+        { type: "sample-promo-item", kind: "block", schema: { name: "Item", settings: [] } },
+      ],
+    });
+  });
+
+  it("refuses a section the designer could not show", () => {
+    const ok = { name: "P", settings: [] };
+
+    expect(() => definePluginManifest({ sections: [{ type: "", schema: ok }] })).toThrow(/sections\[0\]: `type`/);
+    expect(() => definePluginManifest({ sections: [{ type: "custom-promo", schema: ok }] })).toThrow(
+      /must not start with "custom-"/,
+    );
+    expect(() => definePluginManifest({ sections: [{ type: "p-a", kind: "widget", schema: ok } as never] })).toThrow(
+      /`kind` must be "section" or "block"/,
+    );
+    expect(() => definePluginManifest({ sections: [{ type: "p-a" } as never] })).toThrow(/`schema` must be an object/);
+    expect(() => definePluginManifest({ sections: [{ type: "p-a", schema: { name: " ", settings: [] } }] })).toThrow(
+      /`schema.name`/,
+    );
+    expect(() => definePluginManifest({ sections: [{ type: "p-a", schema: { name: "P" } } as never] })).toThrow(
+      /`schema.settings` must be a list/,
+    );
+    expect(() =>
+      definePluginManifest({ sections: [{ type: "p-a", schema: { name: "P", settings: [{ id: "x" }] } } as never] }),
+    ).toThrow(/settings\[0\]: `type`/);
+    expect(() =>
+      definePluginManifest({ sections: [{ type: "p-a", schema: { ...ok, targetTemplates: "product" } } as never] }),
+    ).toThrow(/`schema.targetTemplates` must be a list/);
+    expect(() =>
+      definePluginManifest({
+        sections: [
+          { type: "p-a", schema: ok },
+          { type: "p-a", kind: "block", schema: ok },
+        ],
+      }),
+    ).toThrow(/type "p-a" is declared twice/);
+  });
+
   it("emits only the format for an empty declaration", () => {
     expect(definePluginManifest({})).toEqual({ format: 1 });
   });
@@ -243,5 +295,33 @@ describe("pluginContributions", () => {
     const context = { error: vi.fn((message: string) => { throw new Error(message); }) };
 
     expect(() => plugin.buildStart.call(context)).toThrow(/public\/plugin.json, which is missing/);
+  });
+
+  describe("Site Builder section types", () => {
+    function buildStartWith(pluginJson: unknown, types: string[]) {
+      dir = mkdtempSync(join(tmpdir(), "vc-contributions-"));
+      writeFileSync(join(dir, "plugin.json"), JSON.stringify(pluginJson));
+      const plugin = pluginContributions(
+        definePluginManifest({ sections: types.map((type) => ({ type, schema: { name: "P", settings: [] } })) }),
+      );
+      plugin.configResolved({ publicDir: dir, root: dir, build: { outDir: "dist" } });
+      const context = { error: vi.fn((message: string) => { throw new Error(message); }) };
+      return () => plugin.buildStart.call(context);
+    }
+
+    it("accepts types named after the remote in plugin.json", () => {
+      expect(buildStartWith({ id: "Module.Id", remote: { name: "sample" } }, ["sample-promo", "sample-promo-2"])).not.toThrow();
+    });
+
+    it("names a type after the plugin id when plugin.json names no remote", () => {
+      expect(buildStartWith({ id: "sample" }, ["sample-promo"])).not.toThrow();
+    });
+
+    it.each(["promo", "other-promo", "sample-", "sample-Promo", "sample-promo_2", "sample--promo"])(
+      "fails the build on the type %s",
+      (type) => {
+        expect(buildStartWith({ id: "x", remote: { name: "sample" } }, [type])).toThrow(/must read "sample-</);
+      },
+    );
   });
 });

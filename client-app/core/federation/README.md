@@ -127,6 +127,7 @@ What a declaration buys:
 4. **Slots** (`reserve` / `block`) hold their space, so the page does not jump when the plugin lands.
 5. **`blocksBoot: true`:** the first render waits for this plugin. Use it only when something must exist before the
    first paint.
+6. **Sections:** the Site Builder designer offers the plugin's section types with the host's own.
 
 Full syntax (conditions, slot contexts, examples): [`declarations.md`](./declarations.md).
 

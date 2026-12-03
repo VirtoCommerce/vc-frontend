@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { Logger } from "@/core/utilities";
 import { resetDeclaredSlots } from "./contributions/declare";
 import { PLACEHOLDER_META_KEY } from "./contributions/placeholder";
+import { getDeclaredSections, resetDeclaredSections } from "./contributions/sections";
 import { resetPluginStatuses, usePluginsStatus } from "./contributions/status";
 import {
   DEFAULT_DEFERRED_TIMEOUT_MS,
@@ -94,6 +95,7 @@ describe("declared contributions in the loader", () => {
     globalsMock.router = router;
     resetPluginStatuses();
     resetDeclaredSlots();
+    resetDeclaredSections();
   });
 
   afterEach(() => {
@@ -265,6 +267,59 @@ describe("declared contributions in the loader", () => {
 
     expect(router.hasRoute("SalesRepDocuments")).toBe(false);
     expect(usePluginsStatus().stateOf("sales-rep")).toBe("failed");
+  });
+
+  describe("Site Builder sections", () => {
+    const WITH_SECTIONS = {
+      ...DECLARED,
+      sections: [{ type: "sales-rep-promo", kind: "section", schema: { name: "Promo", settings: [] } }],
+    };
+
+    it("declares no section of a plugin whose declared `when` is false", async () => {
+      stubFetch();
+
+      await prepareFederatedModules({ plugins: [plugin(WITH_SECTIONS)], conditionContext: context(false) });
+
+      expect(getDeclaredSections().size).toBe(0);
+    });
+
+    it("declares a plugin's sections before its code loads, and keeps them once it loads", async () => {
+      stubFetch();
+      loadRemoteMock.mockResolvedValue({ init: () => undefined });
+
+      const prepared = await prepareFederatedModules({
+        plugins: [plugin(WITH_SECTIONS)],
+        conditionContext: context(true),
+      });
+      expect([...getDeclaredSections().keys()]).toEqual(["sales-rep-promo"]);
+      await loadPreparedModules(prepared).all;
+
+      expect([...getDeclaredSections().keys()]).toEqual(["sales-rep-promo"]);
+    });
+
+    it("withdraws a failed plugin's sections", async () => {
+      stubFetch();
+      loadRemoteMock.mockRejectedValue(new Error("chunk 404"));
+
+      const prepared = await prepareFederatedModules({
+        plugins: [plugin(WITH_SECTIONS)],
+        conditionContext: context(true),
+      });
+      await loadPreparedModules(prepared).all;
+
+      expect(getDeclaredSections().size).toBe(0);
+    });
+
+    it("skips a plugin whose section is malformed, with all it declared", async () => {
+      stubFetch();
+      const malformed = { ...WITH_SECTIONS, sections: [{ type: "sales-rep-promo", kind: "section" }] };
+
+      const prepared = await prepareFederatedModules({ plugins: [plugin(malformed)], conditionContext: context(true) });
+
+      expect(prepared.result.skipped).toEqual(["sales-rep"]);
+      expect(getDeclaredSections().size).toBe(0);
+      expect(router.hasRoute("SalesRepDocuments")).toBe(false);
+    });
   });
 
   it("reads no contributions.json a platform plugin lists in contentFiles: only the inline declaration counts", async () => {

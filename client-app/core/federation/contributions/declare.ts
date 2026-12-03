@@ -3,6 +3,7 @@ import { declareAccountSection, declareMenuLinks, withdrawDeclaredNavigation } f
 import { Logger } from "@/core/utilities";
 import { evaluateResidual, isGloballyTrue, resolveGlobalTerms } from "./evaluate";
 import { PLACEHOLDER_META_KEY } from "./placeholder";
+import { declareSections, withdrawSections } from "./sections";
 import { isPluginSettled } from "./status";
 import type { IConditionContextType, ResidualConditionType } from "./evaluate";
 import type {
@@ -194,6 +195,7 @@ export function applyContributions(
     declareRoutes(contributions, context, router, applied);
     declareMenu(contributions, context, router, applied);
     declareSlots(contributions, context, plugin);
+    declareSections(plugin, contributions.sections);
   } catch (error) {
     releaseContributions(applied, router, false);
     throw error;
@@ -203,9 +205,14 @@ export function applyContributions(
 
 /**
  * Drops unclaimed placeholders, slot declarations, and menu entries that now point nowhere (all of
- * them if the plugin failed). A section with one dead child is withdrawn whole.
+ * them if the plugin failed). A section with one dead child is withdrawn whole. Site Builder section
+ * types stay while the plugin is loaded.
  */
 export function releaseContributions(applied: IAppliedContributionsType, router: Router, loaded: boolean): void {
+  if (!loaded) {
+    withdrawSections(applied.plugin);
+  }
+
   for (const name of applied.placeholderRoutes) {
     const record = router.getRoutes().find((route) => route.name === name);
     if (record?.meta?.[PLACEHOLDER_META_KEY] === applied.plugin) {
