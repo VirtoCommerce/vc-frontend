@@ -59,11 +59,9 @@
               </template>
 
               <template v-if="item.isDefault" #status>
-                <VcBadge color="warning" variant="outline" size="sm" rounded nowrap>
-                  <VcIcon name="star" />
-
-                  <span>{{ $t("common.labels.default") }}</span>
-                </VcBadge>
+                <VcChip color="warning" variant="outline" size="sm" icon="star" rounded nowrap>
+                  {{ $t("common.labels.default") }}
+                </VcChip>
               </template>
             </VcRecordCard>
           </template>

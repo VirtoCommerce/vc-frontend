@@ -46,7 +46,12 @@
             mobile-cards
           >
             <template #mobile-item="{ item }">
-              <VcRecordCard :title="item.name" :description="getItemCaption(item)" :meta="getItemMeta(item)">
+              <VcRecordCard
+                :title="item.name"
+                :description="getItemCaption(item)"
+                :meta="getItemMeta(item)"
+                :disabled="!item.isReturnable"
+              >
                 <template v-if="item.imageUrl" #prepend>
                   <ReturnItemImage :src="item.imageUrl" />
                 </template>

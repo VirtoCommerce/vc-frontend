@@ -163,11 +163,9 @@
                 </template>
 
                 <template v-if="item.isDefault" #status>
-                  <VcBadge color="warning" variant="outline" size="sm" rounded nowrap>
-                    <VcIcon name="star" />
-
-                    <span>{{ $t("pages.company.info.labels.default") }}</span>
-                  </VcBadge>
+                  <VcChip color="warning" variant="outline" size="sm" icon="star" rounded nowrap>
+                    {{ $t("pages.company.info.labels.default") }}
+                  </VcChip>
                 </template>
               </VcRecordCard>
             </template>

@@ -225,7 +225,7 @@ function slideChanged(swiper: SwiperInstance) {
       }
 
       &--list #{$self} {
-        @apply size-14;
+        @apply size-[var(--vc-product-image-list-size,3.5rem)];
 
         @container (min-width: theme("containers.2xl")) {
           @apply me-3 size-[5.375rem];

@@ -220,7 +220,10 @@ onMounted(() => {
           grid-auto-rows: 1fr 1fr;
         }
 
+        // Title + price only (header search dropdown): a larger thumbnail.
         &#{$hasTitlePriceOnly} {
+          --vc-product-image-list-size: 4.5rem;
+
           grid-template-areas:
             "media title title menu"
             "media price price price";
