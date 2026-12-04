@@ -82,8 +82,14 @@ vi.mock("@/shared/common", async () => ({
 vi.mock("@/shared/modal", () => ({ closeAllModals: h.closeAllModals }));
 vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ error: h.notifyError, update: vi.fn() }) }));
 
+let afterEachHook: NavigationHookAfter;
+let onErrorHook: Parameters<Router["onError"]>[0];
+
+// Taken here because vitest clears the calls of every mock before each test
 beforeAll(() => {
   setupBroadcastGlobalListeners();
+  afterEachHook = h.router.afterEach.mock.calls[0][0];
+  onErrorHook = h.router.onError.mock.calls[0][0];
 });
 
 beforeEach(() => {
@@ -204,8 +210,8 @@ describe("auth errors", () => {
         { path: "/checkout/payment", name: "CheckoutPayment", component: {}, meta: { redirectable: false } },
       ],
     });
-    router.afterEach(h.router.afterEach.mock.calls[0][0]);
-    router.onError(h.router.onError.mock.calls[0][0]);
+    router.afterEach(afterEachHook);
+    router.onError(onErrorHook);
     await router.push(PAGE_PATH);
 
     h.router.currentRoute = router.currentRoute;
