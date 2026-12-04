@@ -263,64 +263,92 @@ const TEXT_WIDTH_PROPERTIES = [
   "text-transform",
 ] as const;
 
-let textMeasurer: HTMLSpanElement | null = null;
+type ColumnType = "price" | "total";
 
-/** An off-screen, one-line copy of the text with the computed text styles of its element, outside the list. */
-function measureText(text: string, style: CSSStyleDeclaration): number {
-  if (!textMeasurer) {
-    textMeasurer = document.createElement("span");
-    textMeasurer.setAttribute("aria-hidden", "true");
-    textMeasurer.style.cssText =
-      "position:fixed;top:0;left:-9999px;visibility:hidden;white-space:pre;pointer-events:none";
-    document.body.append(textMeasurer);
-  }
-
-  TEXT_WIDTH_PROPERTIES.forEach((property) =>
-    textMeasurer!.style.setProperty(property, style.getPropertyValue(property)),
-  );
-  textMeasurer.textContent = text;
-
-  return textMeasurer.getBoundingClientRect().width;
+/** A run of text in a cell, with the text styles of its element read before anything is measured. */
+interface ITextRun {
+  column: ColumnType;
+  line: Element;
+  text: string;
+  styles: Record<(typeof TEXT_WIDTH_PROPERTIES)[number], string>;
 }
 
 /**
- * Width the text of a cell needs on one line, measured off-screen: the price column has no `truncate`, so text that
- * no longer fits wraps inside the column, and its laid-out lines would never measure wider than the column.
  * Text in one block (with its inline children) is one line; blocks (actual and list price) are separate lines.
+ * Reads only, so collecting every cell costs one style calculation.
  */
-function getTextWidth(cell: HTMLElement): number {
-  const lines = new Map<Element, number>();
-  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const text = node.textContent?.replace(/\s+/g, " ").trim();
-    const parent = node.parentElement;
-
-    if (!text || !parent) {
-      continue;
-    }
-
-    let line: Element = parent;
-    while (line !== cell && getComputedStyle(line).display === "inline" && line.parentElement) {
-      line = line.parentElement;
-    }
-
-    lines.set(line, (lines.get(line) ?? 0) + measureText(text, getComputedStyle(parent)));
-  }
-
-  return Math.max(0, ...lines.values());
-}
-
-function getColumnWidth(root: HTMLElement, selector: string): number {
-  let widest = 0;
+function collectTextRuns(root: HTMLElement, selector: string, column: ColumnType): ITextRun[] {
+  const runs: ITextRun[] = [];
 
   root.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
     // a cell of a nested list belongs to that list; a hidden cell is not part of this layout
-    if (cell.closest(".vc-line-items") === root && getComputedStyle(cell).display !== "none") {
-      widest = Math.max(widest, getTextWidth(cell));
+    if (cell.closest(".vc-line-items") !== root || getComputedStyle(cell).display === "none") {
+      return;
+    }
+
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.replace(/\s+/g, " ").trim();
+      const parent = node.parentElement;
+
+      if (!text || !parent) {
+        continue;
+      }
+
+      let line: Element = parent;
+      while (line !== cell && getComputedStyle(line).display === "inline" && line.parentElement) {
+        line = line.parentElement;
+      }
+
+      const style = getComputedStyle(parent);
+      const styles = Object.fromEntries(
+        TEXT_WIDTH_PROPERTIES.map((property) => [property, style.getPropertyValue(property)]),
+      ) as ITextRun["styles"];
+
+      runs.push({ column, line, text, styles });
     }
   });
 
+  return runs;
+}
+
+/**
+ * Widths the runs need on one line, measured off-screen and all at once (one layout): the price column has no
+ * `truncate`, so text that no longer fits wraps inside the column, and its laid-out lines would never measure wider
+ * than the column.
+ */
+function measureTextRuns(runs: ITextRun[]): number[] {
+  const measure = document.createElement("div");
+  measure.setAttribute("aria-hidden", "true");
+  measure.style.cssText = "position:fixed;top:0;left:-9999px;visibility:hidden;pointer-events:none";
+
+  const spans = runs.map(({ text, styles }) => {
+    const span = document.createElement("span");
+    span.style.cssText = "display:block;width:max-content;white-space:pre";
+    Object.entries(styles).forEach(([property, value]) => span.style.setProperty(property, value));
+    span.textContent = text;
+    return span;
+  });
+
+  measure.append(...spans);
+  document.body.append(measure);
+  const widths = spans.map((span) => span.getBoundingClientRect().width);
+  measure.remove();
+
+  return widths;
+}
+
+function getColumnWidth(runs: ITextRun[], widths: number[], column: ColumnType): number {
+  const lines = new Map<Element, number>();
+
+  runs.forEach((run, index) => {
+    if (run.column === column) {
+      lines.set(run.line, (lines.get(run.line) ?? 0) + widths[index]);
+    }
+  });
+
+  const widest = Math.max(0, ...lines.values());
   return widest ? Math.ceil(widest) + FITTED_COLUMN_GAP : 0;
 }
 
@@ -340,8 +368,11 @@ function fitPriceColumns() {
     return;
   }
 
-  priceColumnWidth.value = getColumnWidth(root, PRICE_CELLS);
-  totalColumnWidth.value = getColumnWidth(root, TOTAL_CELLS);
+  const runs = [...collectTextRuns(root, PRICE_CELLS, "price"), ...collectTextRuns(root, TOTAL_CELLS, "total")];
+  const widths = measureTextRuns(runs);
+
+  priceColumnWidth.value = getColumnWidth(runs, widths, "price");
+  totalColumnWidth.value = getColumnWidth(runs, widths, "total");
 }
 
 let fitFrame = 0;
@@ -384,8 +415,6 @@ onMounted(scheduleFit);
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(fitFrame);
-  textMeasurer?.remove();
-  textMeasurer = null;
 });
 </script>
 

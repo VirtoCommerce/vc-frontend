@@ -132,17 +132,12 @@ describe("VcLineItems fitted price columns", () => {
     expect(fittedWidth("total")).toBe(`${25 * CHAR_WIDTH + 16}px`);
   });
 
-  it("measures the text off-screen on one line and removes the measure with the list", async () => {
+  it("leaves no measuring element on the page after a fit", async () => {
     wrapper = mountList();
     await settle();
 
-    const measure = document.body.querySelector<HTMLElement>(":scope > span[aria-hidden='true']");
-    expect(measure?.style.whiteSpace).toBe("pre");
-
-    wrapper.unmount();
-    wrapper = undefined;
-
-    expect(document.body.querySelector(":scope > span[aria-hidden='true']")).toBeNull();
+    expect(fittedWidth("price")).not.toBe("");
+    expect(document.body.querySelector(":scope > [aria-hidden='true']")).toBeNull();
   });
 
   it("leaves the kit widths when the list has no table head", async () => {
