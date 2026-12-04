@@ -1901,7 +1901,7 @@
     "AlreadyMemberOfOrganization": "Denna person är redan medlem i denna organisation",
     "DuplicateEmail": "E-post {0} är redan upptagen",
     "DuplicateUserName": "Användarnamn {0} är redan upptaget",
-    "InvalidEmail": "Vänligen ange en giltig e-postadress, t.ex. johndoe@gmail.com",
+    "InvalidEmail": "Vänligen ange en giltig e-postadress, t.ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Det angivna PasswordHasherCompatibilityMode är ogiltigt",
     "InvalidPasswordHasherIterationCount": "Antalet iterationer måste vara ett positivt heltal",
     "InvalidToken": "Token är ogiltig eller har upphört",
