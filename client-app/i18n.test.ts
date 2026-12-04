@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { createI18n, createIntlPluralRule, DEFAULT_DATETIME_FORMATS } from "./i18n";
+import { getUncompilableKeys } from "./ui-kit/locales/locale-test-utils";
 
 const RU_REVIEWS = "нет отзывов | {n} отзыв | {n} отзыва | {n} отзывов";
 const PL_REVIEWS = "brak opinii | {n} opinia | {n} opinie | {n} opinii";
@@ -126,6 +127,12 @@ const LOCALE_MESSAGES: Record<string, LocaleFileType> = Object.fromEntries(
     ([filePath, module]) => [filePath.slice(filePath.lastIndexOf("/") + 1, -".json".length), module.default],
   ),
 );
+
+describe("storefront locale messages", () => {
+  it.each(Object.keys(LOCALE_MESSAGES))("%s compiles every message", (locale) => {
+    expect(getUncompilableKeys(LOCALE_MESSAGES[locale])).toEqual([]);
+  });
+});
 
 function renderVariationsButton(locale: string, count: number): string {
   const i18n = createI18n(locale, "USD", undefined, [locale]);
