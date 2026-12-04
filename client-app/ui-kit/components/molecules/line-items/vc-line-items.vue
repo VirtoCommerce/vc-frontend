@@ -247,24 +247,45 @@ watchEffect(() => {
   slotWidth.value = slotElements.value[0] ? `${slotElements.value[0].clientWidth}px` : "";
 });
 
-let textMeasureContext: CanvasRenderingContext2D | null | undefined;
+/** Everything that changes how wide a run of text renders, copied from the text's own element. */
+const TEXT_WIDTH_PROPERTIES = [
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "font-stretch",
+  "font-variant",
+  "font-feature-settings",
+  "font-variation-settings",
+  "font-kerning",
+  "letter-spacing",
+  "word-spacing",
+  "text-transform",
+] as const;
 
+let textMeasurer: HTMLSpanElement | null = null;
+
+/** An off-screen, one-line copy of the text with the computed text styles of its element, outside the list. */
 function measureText(text: string, style: CSSStyleDeclaration): number {
-  textMeasureContext ??= document.createElement("canvas").getContext("2d");
-
-  if (!textMeasureContext) {
-    return 0;
+  if (!textMeasurer) {
+    textMeasurer = document.createElement("span");
+    textMeasurer.setAttribute("aria-hidden", "true");
+    textMeasurer.style.cssText =
+      "position:fixed;top:0;left:-9999px;visibility:hidden;white-space:pre;pointer-events:none";
+    document.body.append(textMeasurer);
   }
 
-  textMeasureContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  textMeasureContext.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+  TEXT_WIDTH_PROPERTIES.forEach((property) =>
+    textMeasurer!.style.setProperty(property, style.getPropertyValue(property)),
+  );
+  textMeasurer.textContent = text;
 
-  return textMeasureContext.measureText(text).width;
+  return textMeasurer.getBoundingClientRect().width;
 }
 
 /**
- * Width the text of a cell needs on one line, from its font: the price column has no `truncate`, so text that no
- * longer fits wraps inside the column, and its laid-out lines would never measure wider than the column.
+ * Width the text of a cell needs on one line, measured off-screen: the price column has no `truncate`, so text that
+ * no longer fits wraps inside the column, and its laid-out lines would never measure wider than the column.
  * Text in one block (with its inline children) is one line; blocks (actual and list price) are separate lines.
  */
 function getTextWidth(cell: HTMLElement): number {
@@ -363,6 +384,8 @@ onMounted(scheduleFit);
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(fitFrame);
+  textMeasurer?.remove();
+  textMeasurer = null;
 });
 </script>
 

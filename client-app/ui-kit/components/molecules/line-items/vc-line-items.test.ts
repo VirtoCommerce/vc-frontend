@@ -26,15 +26,13 @@ const global = {
   },
 };
 
-// jsdom has no canvas: the fitted columns measure text with CHAR_WIDTH per character
+// jsdom has no layout: the fitted columns measure text off-screen, CHAR_WIDTH per character
 const CHAR_WIDTH = 8;
 
 beforeEach(() => {
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-    font: "",
-    letterSpacing: "",
-    measureText: (text: string) => ({ width: String(text).length * CHAR_WIDTH }),
-  } as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return { width: String(this.textContent).length * CHAR_WIDTH } as DOMRect;
+  });
 });
 
 afterEach(() => {
@@ -132,6 +130,19 @@ describe("VcLineItems fitted price columns", () => {
     await settle();
 
     expect(fittedWidth("total")).toBe(`${25 * CHAR_WIDTH + 16}px`);
+  });
+
+  it("measures the text off-screen on one line and removes the measure with the list", async () => {
+    wrapper = mountList();
+    await settle();
+
+    const measure = document.body.querySelector<HTMLElement>(":scope > span[aria-hidden='true']");
+    expect(measure?.style.whiteSpace).toBe("pre");
+
+    wrapper.unmount();
+    wrapper = undefined;
+
+    expect(document.body.querySelector(":scope > span[aria-hidden='true']")).toBeNull();
   });
 
   it("leaves the kit widths when the list has no table head", async () => {
