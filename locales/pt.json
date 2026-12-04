@@ -1,11 +1,11 @@
 {
   "common": {
     "ucp": {
-      "wrong_account": "Este checkout pertence a outra conta ou organização. Entre com a conta usada no seu assistente de compras e tente novamente.",
-      "expired": "Este link de checkout expirou, já foi usado ou não está disponível nesta aba. Solicite um novo link ao seu assistente de compras.",
-      "restore_failed": "Não foi possível abrir o checkout. Tente abrir o link novamente em alguns instantes.",
-      "authorization_failed": "Não foi possível continuar o login",
-      "authorization_retry": "Reinicie a conexão pelo seu assistente de compras. Se o problema persistir, entre em contato com o administrador da loja."
+      "wrong_account": "Esta finalização de compra pertence a outra conta ou organização. Inicie sessão com a conta utilizada no seu assistente de compras e tente novamente.",
+      "expired": "Esta ligação de finalização de compra expirou, já foi utilizada ou não está disponível neste separador. Peça uma nova ligação ao seu assistente de compras.",
+      "restore_failed": "Não foi possível abrir a finalização de compra. Tente abrir a ligação novamente dentro de alguns instantes.",
+      "authorization_failed": "Não foi possível continuar o início de sessão",
+      "authorization_retry": "Reinicie a ligação a partir do seu assistente de compras. Se o problema persistir, contacte o administrador da loja."
     },
     "buttons": {
       "home": "Página Inicial",
@@ -17,20 +17,20 @@
       "create": "Criar",
       "update": "Atualizar",
       "remove": "Remover",
-      "save": "Salvar",
+      "save": "Guardar",
       "edit": "Editar",
-      "settings": "Configurações",
+      "settings": "Definições",
       "change": "Alterar",
-      "delete": "Excluir",
-      "continue_shopping": "Continuar Comprando",
+      "delete": "Eliminar",
+      "continue_shopping": "Continuar a Comprar",
       "select": "Selecionar",
       "choose": "Escolher",
       "allFilters": "Todos os Filtros",
       "filters": "Filtros",
       "back": "Voltar",
       "reset": "Reiniciar",
-      "register": "Registrar",
-      "reset_password": "Redefinir Senha",
+      "register": "Registar",
+      "reset_password": "Redefinir Palavra-passe",
       "reset_filters": "Redefinir Filtros",
       "reset_page": "Redefinir página",
       "add_to_cart": "Adicionar ao Carrinho",
@@ -40,48 +40,48 @@
       "yes": "Sim",
       "no": "Não",
       "clear_cart": "Limpar Carrinho",
-      "save_changes": "Salvar Alterações",
-      "new_address": "Novo Endereço",
-      "review_order": "Revisar Pedido",
-      "show_order": "Mostrar Pedido",
+      "save_changes": "Guardar Alterações",
+      "new_address": "Nova Morada",
+      "review_order": "Rever Encomenda",
+      "show_order": "Mostrar Encomenda",
       "print": "Imprimir",
-      "print_order": "Imprimir Pedido",
-      "place_order": "Fazer Pedido",
+      "print_order": "Imprimir Encomenda",
+      "place_order": "Efetuar Encomenda",
       "back_to_cart": "Voltar ao Carrinho",
-      "back_to_order_details": "Voltar aos Detalhes do Pedido",
-      "go_to_checkout": "Ir para o Checkout",
-      "go_to_billing": "Ir para a Cobrança",
+      "back_to_order_details": "Voltar aos Detalhes da Encomenda",
+      "go_to_checkout": "Finalizar Compra",
+      "go_to_billing": "Ir para a Faturação",
       "show_more": "Mostrar Mais",
       "hide": "Ocultar",
       "view_invoice": "Ver Fatura",
       "pay_now": "Pagar Agora",
       "payment_details": "Detalhes do Pagamento",
-      "reorder_all": "Reordenar Tudo",
+      "reorder_all": "Encomendar Tudo Novamente",
       "view_cart": "Ver Carrinho",
-      "add_new": "Adicionar Novo",
-      "add_new_address": "Adicionar Novo Endereço",
+      "add_new": "Adicionar Nova",
+      "add_new_address": "Adicionar Nova Morada",
       "remove_selected": "Remover Selecionados",
-      "resend_link": "Reenviar Link",
-      "set_new_password": "Definir Nova Senha",
-      "toggle_dropdown": "Alternar Dropdown",
-      "search_orders": "Pesquisar Pedidos",
-      "reset_orders_search_keyword": "Redefinir Palavras-chave de Pesquisa de Pedidos",
+      "resend_link": "Reenviar Ligação",
+      "set_new_password": "Definir Nova Palavra-passe",
+      "toggle_dropdown": "Alternar Menu Pendente",
+      "search_orders": "Pesquisar Encomendas",
+      "reset_orders_search_keyword": "Redefinir Palavras-chave de Pesquisa de Encomendas",
       "remove_credit_card": "Remover Cartão de Crédito",
       "search_company_members": "Pesquisar Membros da Empresa",
       "reset_company_members_search_keyword": "Redefinir Palavras-chave de Pesquisa de Membros da Empresa",
       "previous": "Anterior",
-      "next": "Próximo",
-      "send_link_email": "Enviar Link por E-mail",
-      "share": "Compartilhar",
+      "next": "Seguinte",
+      "send_link_email": "Enviar Ligação por E-mail",
+      "share": "Partilhar",
       "approve": "Aprovar",
       "decline": "Recusar",
       "all_filters": "Todos os Filtros",
       "sort_by": "Ordenar por",
-      "add_items_to_cart": "Adicionar Itens ao Carrinho",
+      "add_items_to_cart": "Adicionar Artigos ao Carrinho",
       "show_details": "Mostrar Detalhes",
-      "add_with_bulk_order": "Adicionar com pedido em lote",
-      "all_orders": "Todas as encomendas.",
-      "my_orders": "Minhas encomendas",
+      "add_with_bulk_order": "Adicionar com encomenda em massa",
+      "all_orders": "Todas as encomendas",
+      "my_orders": "As minhas encomendas",
       "show_less": "Mostrar menos",
       "expand_all": "Expandir tudo",
       "all_products": "Todos os produtos",
@@ -94,21 +94,21 @@
     "labels": {
       "actions": "Ações",
       "notifications": "Notificações",
-      "user_name": "Nome de usuário",
-      "password": "Senha",
-      "confirm_password": "Confirmar senha",
+      "user_name": "Nome de utilizador",
+      "password": "Palavra-passe",
+      "confirm_password": "Confirmar palavra-passe",
       "company_name": "Nome da empresa",
       "first_name": "Nome",
-      "last_name": "Sobrenome",
-      "address": "Endereço",
+      "last_name": "Apelido",
+      "address": "Morada",
       "phone": "Telefone",
       "email": "E-mail",
       "country": "País",
-      "zip_or_postal_code": "CEP / Código Postal",
+      "zip_or_postal_code": "Código Postal",
       "region": "Estado/Província",
       "city": "Cidade",
-      "address_line1": "Endereço",
-      "address_line2": "Apartamento, suíte, número do prédio etc.",
+      "address_line1": "Morada",
+      "address_line2": "Andar, porta, edifício, etc.",
       "description": "Descrição",
       "quantity": "Quantidade",
       "total": "Total",
@@ -117,13 +117,13 @@
       "product_price": "Preço",
       "subtotal": "Subtotal",
       "discount": "Desconto",
-      "line_items": "Itens",
+      "line_items": "Artigos",
       "shipping": "Envio",
       "tax": "Imposto",
       "shipping_cost": "Custo de envio",
       "total_in_currency": "Total em {currency}",
       "products_in_currency": "Produtos em {currency}",
-      "status": "Status",
+      "status": "Estado",
       "date": "Data",
       "created_date": "Data de criação",
       "sort_by": "Ordenar por:",
@@ -132,24 +132,24 @@
       "false_property": "Não",
       "product": "Produto",
       "properties": "Propriedades",
-      "price_per_item": "Preço por item",
-      "created": "Criado",
-      "purchase_order_number": "Número do Pedido",
+      "price_per_item": "Preço por artigo",
+      "created": "Data de criação",
+      "purchase_order_number": "Número da Nota de Encomenda",
       "promotion_code": "Código Promocional",
-      "secure_checkout": "Checkout Seguro",
+      "secure_checkout": "Finalização de Compra Segura",
       "creates": "Cria",
       "payment_number": "Número de pagamento",
       "payment_type": "Tipo de pagamento",
       "recipient_name": "Nome do destinatário",
-      "active_address": "Ativo",
-      "addresses_icon": "Ícone de endereços",
+      "active_address": "Ativa",
+      "addresses_icon": "Ícone de moradas",
       "digital_product": "Digital",
       "search": "Pesquisar {0}",
-      "in_stock": "Em estoque",
+      "in_stock": "Em stock",
       "starts_from": "Início: {0}",
       "ends_to": "Fim: {0}",
-      "saved_cards": "Cartões salvos",
-      "save_card_for_future_payments": "Salvar cartão para pagamentos futuros. É seguro.",
+      "saved_cards": "Cartões guardados",
+      "save_card_for_future_payments": "Guardar cartão para pagamentos futuros. É seguro.",
       "add_new_card": "Adicionar novo cartão",
       "last_day": "Último dia",
       "last_week": "Última semana",
@@ -157,10 +157,10 @@
       "last_year": "Último ano",
       "custom_date": "Data personalizada",
       "background_image": "Imagem de fundo",
-      "default_language": "Idioma padrão",
-      "default_currency": "Moeda padrão",
+      "default_language": "Idioma predefinido",
+      "default_currency": "Moeda predefinida",
       "organizations": "Organizações",
-      "my_organizations": "Minhas organizações",
+      "my_organizations": "As minhas organizações",
       "select_product": "Por favor, selecione um produto",
       "sort_by_date": "Ordenar por data",
       "ascending": "Crescente",
@@ -169,7 +169,7 @@
       "date_old_to_new": "Data, do mais antigo para o mais recente",
       "comments": "Comentários",
       "fields_required": "Campos obrigatórios",
-      "support_phone_number": "Número de telefone de suporte",
+      "support_phone_number": "Número de telefone de apoio",
       "main_menu": "Menu principal",
       "toggle_search_bar": "Alternar barra de pesquisa",
       "slider_image": "Imagem do slider",
@@ -184,18 +184,18 @@
       "expires": "Expira:"
     },
     "suffixes": {
-      "product_count_in_stock": "em estoque"
+      "product_count_in_stock": "em stock"
     },
     "messages": {
       "product_out_of_stock": "Esgotado",
       "required_field": "Este campo é obrigatório",
-      "email_is_not_correct": "Por favor, insira um endereço de e-mail válido, ex. johndoe{'@'}gmail.com",
-      "email_not_unique": "Este e-mail já está registrado conosco",
+      "email_is_not_correct": "Por favor, introduza um endereço de e-mail válido, p. ex. johndoe{'@'}gmail.com",
+      "email_not_unique": "Este e-mail já está registado connosco",
       "max_length": "Este campo não pode conter mais de {max} caracteres",
-      "creating_order_error": "Erro ao criar um pedido",
-      "loyalty_insufficient_balance": "Pontos de fidelidade insuficientes para fazer o pedido. Necessário: {required}, disponível: {available}.",
-      "loyalty_only_point_products_not_allowed": "Os pontos de fidelidade não podem ser usados sozinhos. Adicione pelo menos um produto normal ao seu carrinho para fazer este pedido.",
-      "loyalty_payment_method_not_allowed": "O pagamento com pontos de fidelidade não está disponível para este pedido. Escolha outro método de pagamento.",
+      "creating_order_error": "Erro ao criar uma encomenda",
+      "loyalty_insufficient_balance": "Pontos de fidelidade insuficientes para efetuar a encomenda. Necessário: {required}, disponível: {available}.",
+      "loyalty_only_point_products_not_allowed": "Os pontos de fidelidade não podem ser utilizados sozinhos. Adicione pelo menos um produto normal ao seu carrinho para efetuar esta encomenda.",
+      "loyalty_payment_method_not_allowed": "O pagamento com pontos de fidelidade não está disponível para esta encomenda. Escolha outro método de pagamento.",
       "loyalty_insufficient_balance_compact": "Pontos insuficientes: precisa de {required}, tem {available}.",
       "loyalty_only_point_products_not_allowed_compact": "Adicione um produto normal para finalizar.",
       "loyalty_payment_method_not_allowed_compact": "Pagamento com pontos indisponível: escolha outro método.",
@@ -206,88 +206,88 @@
       "invalid_characters": "Contém caracteres inválidos",
       "html_tags_not_allowed": "Tags HTML não são permitidas",
       "unsafe_content": "Contém conteúdo não permitido",
-      "invalid_addresses": "Alguns dos endereços não são válidos",
-      "invalid_data": "Alguns dos dados inseridos não são válidos",
-      "invalid_user_id_or_token": "ID do usuário ou token inválido.",
-      "product_no_longer_available": "Não está mais disponível",
+      "invalid_addresses": "Algumas das moradas não são válidas",
+      "invalid_data": "Alguns dos dados introduzidos não são válidos",
+      "invalid_user_id_or_token": "ID de utilizador ou token inválido.",
+      "product_no_longer_available": "Já não está disponível",
       "item_quantity_required_field": "O valor da quantidade do item não pode estar vazio",
       "max_value": "O valor máximo é {value}",
       "min_value": "O valor mínimo é {value}",
-      "empty_wish_list": "Não há itens na lista",
-      "no_company_roles_available": "Não há funções disponíveis. Entre em contato com o administrador da sua loja.",
+      "empty_wish_list": "Não há artigos na lista",
+      "no_company_roles_available": "Não há funções disponíveis. Contacte o administrador da sua loja.",
       "not_defined": "Indefinido",
       "invalid_coupon": "Este código não é válido",
-      "failed_coupon": "Algo deu errado com o cupom. Por favor, tente novamente.",
+      "failed_coupon": "Ocorreu um problema com o cupão. Por favor, tente novamente.",
       "fill_all_required": "Por favor, preencha todas as informações obrigatórias para continuar.",
-      "something_went_wrong": "Algo deu errado. Por favor, tente novamente mais tarde.",
-      "checkout_pricing_warning": "Disponibilidade, envio, impostos e promoções não são finais até que você conclua seu pedido.",
-      "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para usuários autenticados",
-      "no_addresses": "Você ainda não tem nenhum endereço",
-      "confirm_delete_address": "Tem certeza de que deseja excluir este endereço?",
-      "save_changes": "Você gostaria de salvar as alterações",
-      "address_deletion_successful": "Endereço foi excluído com sucesso",
-      "cart_contains_deleted_products": "O carrinho contém produtos que não podem mais ser comprados. Por favor, remova esses produtos e tente novamente",
-      "fail_add_product_to_cart": "Desculpe, este produto não pode ser adicionado ao carrinho. {reason}",
-      "fail_to_change_quantity_in_cart": "Desculpe, não é possível atualizar a quantidade do produto no carrinho. {reason}",
-      "unhandled_error": "Desculpe pelo transtorno. Nosso servidor está enfrentando problemas técnicos no momento. Por favor, tente novamente mais tarde.",
-      "report_sent_successfully": "Obrigado! Seu relatório foi enviado com sucesso. Vamos analisá-lo.",
+      "something_went_wrong": "Ocorreu um erro. Por favor, tente novamente mais tarde.",
+      "checkout_pricing_warning": "A disponibilidade, o envio, os impostos e as promoções só são finais quando concluir a sua encomenda.",
+      "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para utilizadores autenticados",
+      "no_addresses": "Ainda não tem nenhuma morada",
+      "confirm_delete_address": "Tem a certeza de que pretende eliminar esta morada?",
+      "save_changes": "Pretende guardar as alterações?",
+      "address_deletion_successful": "A morada foi eliminada com sucesso",
+      "cart_contains_deleted_products": "O carrinho contém produtos que já não podem ser comprados. Por favor, remova esses produtos e tente novamente",
+      "fail_add_product_to_cart": "Lamentamos, este produto não pode ser adicionado ao carrinho. {reason}",
+      "fail_to_change_quantity_in_cart": "Lamentamos, não é possível atualizar a quantidade do produto no carrinho. {reason}",
+      "unhandled_error": "Lamentamos o incómodo. O nosso servidor está a ter problemas técnicos neste momento. Por favor, tente novamente mais tarde.",
+      "report_sent_successfully": "Obrigado! O seu relatório foi enviado com sucesso. Vamos analisá-lo.",
       "copied_to_clipboard": "Copiado para a área de transferência",
-      "role_update_successful": "O papel do cliente foi atualizado com sucesso.",
-      "contact_lock_failed": "Falha ao bloquear/desbloquear o usuário.",
-      "role_update_failed": "Ocorreram erros durante a atualização do papel.",
+      "role_update_successful": "A função do cliente foi atualizada com sucesso.",
+      "contact_lock_failed": "Falha ao bloquear/desbloquear o utilizador.",
+      "role_update_failed": "Ocorreram erros durante a atualização da função.",
       "invite_revoke_failed": "Falha ao revogar o convite.",
       "invite_resend_failed": "Falha ao reenviar o convite.",
-      "passwords_do_not_match": "Os campos de senha devem ter valores correspondentes.",
-      "password_new_same_old": "Sua senha atual e a nova senha devem ser diferentes.",
-      "blocked": "Você foi bloqueado. Não pode acessar nenhuma informação ou criar o pedido. Para mais detalhes, por favor ",
-      "password_about_expire": "Sua senha está prestes a expirar em {value} dia(s). Por favor, defina uma nova senha no perfil.",
-      "password_expired": "Sua senha expirou",
-      "data_changed": "Os dados foram alterados em um dos outros tabs. Por favor, atualize a página para exibir os dados atuais.",
-      "outdated_backend_modules": "A aplicação frontend espera versões mais recentes da Plataforma e de um ou mais Módulos. <br> A Aplicação Frontend está rodando em um backend incompatível. Alguns recursos podem ficar indisponíveis, degradados ou instáveis até que a Plataforma e os Módulos sejam atualizados para atender aos requisitos da loja. Por favor, compartilhe o relatório abaixo com seu administrador.",
-      "logo_changed": "O logotipo foi alterado com sucesso.",
-      "logo_deleted": "O logotipo foi excluído.",
-      "pending_operations_leaving_page_confirmation": "Algumas operações ainda estão em andamento. Tem certeza de que deseja sair desta página? As alterações não salvas podem ser perdidas.",
+      "passwords_do_not_match": "Os campos de palavra-passe devem ter valores correspondentes.",
+      "password_new_same_old": "A sua palavra-passe atual e a nova palavra-passe devem ser diferentes.",
+      "blocked": "Foi bloqueado. Não pode aceder a nenhuma informação nem criar a encomenda. Para mais detalhes, por favor ",
+      "password_about_expire": "A sua palavra-passe vai expirar dentro de {value} dia(s). Por favor, defina uma nova palavra-passe no perfil.",
+      "password_expired": "A sua palavra-passe expirou",
+      "data_changed": "Os dados foram alterados noutro separador. Por favor, atualize a página para apresentar os dados atuais.",
+      "outdated_backend_modules": "A aplicação frontend espera versões mais recentes da Plataforma e de um ou mais Módulos. <br> A Aplicação Frontend está a ser executada num backend incompatível. Algumas funcionalidades podem ficar indisponíveis, degradadas ou instáveis até que a Plataforma e os Módulos sejam atualizados para cumprir os requisitos da loja. Por favor, partilhe o relatório abaixo com o seu administrador.",
+      "logo_changed": "O logótipo foi alterado com sucesso.",
+      "logo_deleted": "O logótipo foi eliminado.",
+      "pending_operations_leaving_page_confirmation": "Algumas operações ainda estão em curso. Tem a certeza de que pretende sair desta página? As alterações não guardadas podem perder-se.",
       "content_failed_to_load": "Não foi possível carregar parte do site. Recarregue a página para continuar.",
-      "page_loading": "Carregando a página…",
+      "page_loading": "A carregar a página…",
       "page_loading_slow": "Esta página está a demorar mais do que o habitual a carregar. Pode continuar a aguardar ou recarregar a página."
     },
     "placeholders": {
-      "enter_value": "Por favor, insira um valor",
+      "enter_value": "Por favor, introduza um valor",
       "not_selected": "Não selecionado",
-      "select_address": "Selecione um endereço",
-      "select_country": "Selecione seu país",
-      "select_region": "Selecione seu estado ou província",
+      "select_address": "Selecione uma morada",
+      "select_country": "Selecione o seu país",
+      "select_region": "Selecione o seu estado ou província",
       "select_delivery_method": "Selecione um método de entrega",
       "select_payment_method": "Selecione um método de pagamento",
-      "company_name": "Insira o nome da sua empresa",
-      "first_name": "Insira seu primeiro nome",
-      "last_name": "Insira seu sobrenome",
-      "email": "Insira seu endereço de e-mail",
-      "password": "Insira sua senha",
-      "confirm_password": "Confirme sua senha",
-      "purchase_order_number": "Insira um número de pedido de compra",
-      "select_credit_card": "Selecione cartão de crédito"
+      "company_name": "Introduza o nome da sua empresa",
+      "first_name": "Introduza o seu nome próprio",
+      "last_name": "Introduza o seu apelido",
+      "email": "Introduza o seu endereço de e-mail",
+      "password": "Introduza a sua palavra-passe",
+      "confirm_password": "Confirme a sua palavra-passe",
+      "purchase_order_number": "Introduza um número de nota de encomenda",
+      "select_credit_card": "Selecione o cartão de crédito"
     },
     "links": {
       "home": "Início",
       "catalog": "Catálogo",
       "loyalty_catalog": "Catálogo de fidelidade",
-      "bulk_order": "Pedido em Massa",
+      "bulk_order": "Encomenda em Massa",
       "compare": "Comparar",
-      "contact_us": "Contate-Nos",
+      "contact_us": "Contacte-nos",
       "dashboard": "Painel",
       "account": "Conta",
       "profile": "Perfil",
-      "change_password": "Alterar Senha",
-      "addresses": "Endereços",
-      "orders": "Pedidos",
+      "change_password": "Alterar Palavra-passe",
+      "addresses": "Moradas",
+      "orders": "Encomendas",
       "lists": "Listas",
-      "promotion_coupons": "Cupons e promoções",
+      "promotion_coupons": "Cupões e promoções",
       "list_details": "Detalhes da Lista",
       "cart": "Carrinho",
       "company_info": "Informações da Empresa",
       "company_members": "Membros da Empresa",
-      "contact_administrator": "contate o administrador do site",
+      "contact_administrator": "contacte o administrador do site",
       "skip_to_main_content": "Ir para o conteúdo principal",
       "skip_to_footer": "Ir para o rodapé",
       "security": "Segurança"
@@ -295,32 +295,32 @@
     "titles": {
       "all_actions": "Todas as ações",
       "other_actions": "Outras ações",
-      "order_summary": "Resumo do Pedido",
-      "billing_address": "Endereço de cobrança",
+      "order_summary": "Resumo da Encomenda",
+      "billing_address": "Morada de faturação",
       "payment_method": "Método de pagamento",
       "payment_details": "Detalhes de pagamento",
       "shipping_method": "Método de envio",
-      "shipping_address": "Endereço de envio",
-      "order_comment": "Comentário do pedido",
-      "order_data": "Dados do pedido",
-      "review_order": "Por favor, revise seu pedido",
-      "new_address": "Novo endereço",
-      "edit_address": "Editar endereço",
-      "addresses": "Endereços",
-      "delete_address": "Excluir endereço",
+      "shipping_address": "Morada de envio",
+      "order_comment": "Comentário da encomenda",
+      "order_data": "Dados da encomenda",
+      "review_order": "Por favor, reveja a sua encomenda",
+      "new_address": "Nova morada",
+      "edit_address": "Editar morada",
+      "addresses": "Moradas",
+      "delete_address": "Eliminar morada",
       "remove_products": "Remover produtos",
-      "change_role": "Alterar papel",
-      "save_changes": "Salvar Alterações",
-      "password_expired": "Senha está prestes a expirar",
+      "change_role": "Alterar função",
+      "save_changes": "Guardar Alterações",
+      "password_expired": "A palavra-passe está prestes a expirar",
       "error_details": "Detalhes do erro",
       "buy_now": "Comprar agora"
     },
     "roles": {
-      "org-maintainer": "Mantenedor da Organização",
+      "org-maintainer": "Responsável da Organização",
       "org-employee": "Funcionário da Organização",
       "purchasing-agent": "Agente de Compras",
       "store-admin": "Administrador da Loja",
-      "store-manager": "Gerente da Loja"
+      "store-manager": "Gestor da Loja"
     },
     "methods": {
       "delivery_by_id": {
@@ -331,11 +331,11 @@
     },
     "accessibility": {
       "open_filters": "Abrir filtros",
-      "switch_to_grid_view": "Mudar para vista em grade",
+      "switch_to_grid_view": "Mudar para vista em grelha",
       "switch_to_list_view": "Mudar para vista em lista",
       "no_image": "Imagem não disponível",
       "image": "Imagem",
-      "share_via_opens_in_new_window": "Compartilhar via {service} (abre em nova janela)"
+      "share_via_opens_in_new_window": "Partilhar via {service} (abre numa nova janela)"
     }
   },
   "shared": {
@@ -343,14 +343,14 @@
       "header": {
         "top_header": {
           "link_dashboard": "@:common.links.dashboard",
-          "link_contact_us": "Contatos",
-          "call_us_label": "Ligue para nós: ",
-          "logged_in_as": "logado como",
+          "link_contact_us": "Contactos",
+          "call_us_label": "Ligue-nos: ",
+          "logged_in_as": "em nome de",
           "account_menu_label": "Menu da conta",
           "back_to_operator": "Voltar para {name}",
-          "switching_back": "Voltando…",
+          "switching_back": "A voltar…",
           "no_results": "Nenhum resultado encontrado",
-          "organization_locked_tooltip": "Esta organização está bloqueada. Entre em contato com o administrador para obter acesso.",
+          "organization_locked_tooltip": "Esta organização está bloqueada. Contacte o administrador para obter acesso.",
           "search_organizations": "Pesquisar organizações",
           "dark_mode": {
             "system": "Tema: automático",
@@ -362,9 +362,9 @@
           "catalog_menu_button": "Catálogo",
           "main_menu": "Menu principal"
         },
-        "link_sign_in": "Entrar",
-        "link_register_now": "Inscreva-se agora",
-        "link_logout": "Sair",
+        "link_sign_in": "Iniciar sessão",
+        "link_register_now": "Registe-se agora",
+        "link_logout": "Terminar sessão",
         "menu": {
           "home": "@:common.links.home",
           "catalog": "@:common.links.catalog",
@@ -384,6 +384,7 @@
             "orders": "@:common.links.orders",
             "saved_for_later": "Guardados para mais tarde",
             "lists": "@:common.links.lists",
+            "payment_methods": "Métodos de pagamento",
             "security": "@:common.links.security"
           },
           "corporate": "@:shared.account.navigation.corporate_title",
@@ -391,7 +392,7 @@
             "company_info": "@:common.links.company_info",
             "company_members": "@:common.links.company_members"
           },
-          "settings": "Configurações",
+          "settings": "Definições",
           "currency": "Moeda",
           "search_bar": {
             "input_placeholder": "Pesquisar"
@@ -399,11 +400,11 @@
           "view_all_catalog": "Ver todos os produtos na categoria"
         },
         "ship_to_selector": {
-          "add_new": "Adicionar novo",
-          "add_new_address": "Adicionar novo endereço",
-          "no_results": "Nenhum endereço corresponde à sua pesquisa",
+          "add_new": "Adicionar nova",
+          "add_new_address": "Adicionar nova morada",
+          "no_results": "Nenhuma morada corresponde à sua pesquisa",
           "search": "Pesquisar",
-          "select_address": "Selecionar endereço",
+          "select_address": "Selecionar morada",
           "title": "Enviar para:"
         },
         "mega_menu": {
@@ -418,7 +419,7 @@
           "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
-        "cart_items_tooltip": "Nenhum item | {n} item | {n} itens"
+        "cart_items_tooltip": "Nenhum artigo | {n} artigo | {n} artigos"
       },
       "footer": {
         "version": "Ver.",
@@ -428,22 +429,22 @@
         "investor_relations_link": "Relações com Investidores",
         "supplier_overview_link": "Visão Geral do Fornecedor",
         "worldwide_link": "Em todo o mundo",
-        "customer_support_link_group": "Suporte ao Cliente",
-        "catalog_request_link": "Solicitação de Catálogo",
-        "contact_us_link": "Contate-Nos",
+        "customer_support_link_group": "Apoio ao Cliente",
+        "catalog_request_link": "Pedido de Catálogo",
+        "contact_us_link": "Contacte-nos",
         "feedback_link": "Feedback",
         "find_a_branch_link": "Encontre uma Filial",
-        "order_support_link_group": "Suporte ao Pedido",
-        "orders_link": "Pedidos",
-        "pick_up_link": "Retirada",
-        "auto_reorder_link": "Reordenação Automática",
-        "special_orders_link": "Pedidos Especiais",
+        "order_support_link_group": "Apoio a Encomendas",
+        "orders_link": "Encomendas",
+        "pick_up_link": "Levantamento",
+        "auto_reorder_link": "Encomenda Automática",
+        "special_orders_link": "Encomendas Especiais",
         "returns_cancellations_link": "Devoluções e Cancelamentos",
         "online_resources_ling_group": "Recursos Online",
         "catalog_link": "Catálogo",
-        "hot_buys_link": "Hot Buys",
-        "rebates_link": "Rebates",
-        "replacement_parts_link": "Peças de Reposição",
+        "hot_buys_link": "Ofertas especiais",
+        "rebates_link": "Reembolsos",
+        "replacement_parts_link": "Peças de Substituição",
         "demo_landing_link": "Página de Demonstração",
         "demo_page_link": "Página de Demonstração",
         "builder_io_page_link": "Página Builder.io",
@@ -459,12 +460,12 @@
         "scope_remove_label": "Remover: {label}",
         "barcode_detector": {
           "title": "Leitura de código de barras",
-          "description": "Para continuar, ative a câmera para ler o código de barras do produto. Isso nos ajudará a identificar o item rapidamente e fornecer as informações necessárias.",
+          "description": "Para continuar, ative a câmara para ler o código de barras do produto. Isto ajuda-nos a identificar o artigo rapidamente e a fornecer as informações necessárias.",
           "browse": "Procurar ficheiros",
           "cancel": "@:common.buttons.cancel",
           "errors": {
             "no_barcode_detected": "Nenhum código de barras detetado na imagem",
-            "wrong_format": "Formato de arquivo não suportado",
+            "wrong_format": "Formato de ficheiro não suportado",
             "no_file": "Nenhum ficheiro carregado"
           }
         },
@@ -477,8 +478,8 @@
         "pages_label": "Páginas",
         "suggestions_and_history_label": "Dicas",
         "view_all_results_button": "Ver todos os {total} resultados",
-        "no_results": "Nada foi encontrado para sua pesquisa. Tente ajustar sua busca.",
-        "start_typing": "Comece a digitar para pesquisar",
+        "no_results": "Nada foi encontrado para a sua pesquisa. Tente ajustar a sua pesquisa.",
+        "start_typing": "Comece a escrever para pesquisar",
         "check_all_products_button": "Ver todos os produtos"
       },
       "language_selector": {
@@ -493,7 +494,7 @@
         "main_title": "Conta",
         "purchasing_title": "Compras",
         "marketing_title": "Marketing",
-        "user_title": "Usuário",
+        "user_title": "Utilizador",
         "corporate_title": "Corporativa",
         "links": {
           "dashboard": "@:common.links.dashboard",
@@ -506,53 +507,54 @@
           "promotion_coupons": "@:common.links.promotion_coupons",
           "company_info": "@:common.links.company_info",
           "company_members": "@:common.links.company_members",
+          "payment_methods": "Métodos de pagamento",
           "security": "@:common.links.security"
         }
       },
       "change_password_form": {
-        "title": "Criar nova senha",
-        "current_pass_label": "Senha atual",
-        "current_pass_placeholder": "Digite sua senha atual",
-        "new_pass_label": "Nova senha",
-        "new_pass_placeholder": "Crie uma nova senha",
-        "confirm_new_pass_label": "Confirmar nova senha",
-        "confirm_new_pass_placeholder": "Repita sua nova senha"
+        "title": "Criar nova palavra-passe",
+        "current_pass_label": "Palavra-passe atual",
+        "current_pass_placeholder": "Introduza a sua palavra-passe atual",
+        "new_pass_label": "Nova palavra-passe",
+        "new_pass_placeholder": "Crie uma nova palavra-passe",
+        "confirm_new_pass_label": "Confirmar nova palavra-passe",
+        "confirm_new_pass_placeholder": "Repita a sua nova palavra-passe"
       },
       "sign_in_form": {
         "remember_me_label": "Lembrar-me",
-        "forgot_password_link": "Esqueceu sua senha?",
-        "login_button": "Entrar",
-        "registration_button": "Registrar-se",
+        "forgot_password_link": "Esqueceu-se da palavra-passe?",
+        "login_button": "Iniciar sessão",
+        "registration_button": "Registar-se",
         "errors": {
-          "login_failed": "Tentativa de login falhou. Por favor, verifique suas credenciais",
-          "email_verification_is_required": "Verificação de e-mail necessária. Por favor, verifique seu endereço de e-mail",
-          "user_is_temporary_locked_out": "Sua conta foi temporariamente bloqueada. Por favor, tente novamente mais tarde",
+          "login_failed": "O início de sessão falhou. Por favor, verifique as suas credenciais",
+          "email_verification_is_required": "É necessária a verificação do e-mail. Por favor, verifique o seu endereço de e-mail",
+          "user_is_temporary_locked_out": "A sua conta foi temporariamente bloqueada. Por favor, tente novamente mais tarde",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "O seu acesso a esta organização foi bloqueado. Entre em contacto com o administrador da sua organização",
-          "user_cannot_login_in_store": "Acesso negado. Você não pode entrar na loja atual",
+          "user_cannot_login_in_store": "Acesso negado. Não pode iniciar sessão na loja atual",
           "password_expired": "@:common.messages.password_expired",
-          "user_not_found": "Usuário não encontrado. Por favor, certifique-se de que você inseriu as informações corretas",
-          "sign_in_not_allowed": "Você não pode entrar com esta conta. Entre em contato com o administrador.",
+          "user_not_found": "Utilizador não encontrado. Por favor, certifique-se de que introduziu as informações corretas",
+          "sign_in_not_allowed": "Não pode iniciar sessão com esta conta. Contacte o administrador.",
           "store_not_found": "Esta loja não existe.",
-          "duplicate_email_login_attempt": "Várias contas usam este e-mail.",
-          "lockout_disabled": "Esta conta não pode entrar com um código.",
+          "duplicate_email_login_attempt": "Várias contas utilizam este e-mail.",
+          "lockout_disabled": "Esta conta não pode iniciar sessão com um código.",
           "invalid_code": "Este código não funcionou.",
           "missing_parameter": "@:common.messages.something_went_wrong",
-          "invalid_two_factor_token": "Sua sessão de login expirou. Faça login novamente.",
-          "code_attempts_exceeded": "Muitos códigos incorretos. Aguarde alguns minutos e faça login novamente.",
-          "mfa_provider_not_available": "Não é possível enviar um código de acesso para esta conta. Entre em contato com o administrador.",
-          "two_factor_unavailable": "Esta conta exige uma segunda etapa de login, mas ela não está disponível. Entre em contato com o administrador.",
+          "invalid_two_factor_token": "O seu início de sessão expirou. Inicie sessão novamente.",
+          "code_attempts_exceeded": "Demasiados códigos incorretos. Aguarde alguns minutos e inicie sessão novamente.",
+          "mfa_provider_not_available": "Não é possível enviar um código de acesso para esta conta. Contacte o administrador.",
+          "two_factor_unavailable": "Esta conta exige um segundo passo de início de sessão, mas este não está disponível. Contacte o administrador.",
           "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
         }
       },
       "impersonate_form": {
-        "email_label": "Email",
-        "email_placeholder": "Digite seu email",
-        "password_label": "Senha",
-        "password_placeholder": "Digite sua senha",
+        "email_label": "E-mail",
+        "email_placeholder": "Introduza o seu e-mail",
+        "password_label": "Palavra-passe",
+        "password_placeholder": "Introduza a sua palavra-passe",
         "submit_button": "Verificar e continuar",
         "cancel_button": "Cancelar",
-        "success": "Verificação bem-sucedida. Mudando para a visão do cliente…",
+        "success": "Verificação bem-sucedida. A mudar para a vista do cliente…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
@@ -562,7 +564,7 @@
           "password_expired": "@:shared.account.sign_in_form.errors.password_expired",
           "user_not_found": "@:shared.account.sign_in_form.errors.user_not_found",
           "impersonate_failed": "Verificação bem-sucedida, mas a mudança para a conta do cliente falhou. Tente novamente.",
-          "generic": "Algo deu errado. Tente novamente.",
+          "generic": "Ocorreu um erro. Tente novamente.",
           "invalid_two_factor_token": "@:shared.account.sign_in_form.errors.invalid_two_factor_token",
           "code_attempts_exceeded": "@:shared.account.sign_in_form.errors.code_attempts_exceeded",
           "sign_in_not_allowed": "@:shared.account.sign_in_form.errors.sign_in_not_allowed",
@@ -575,19 +577,19 @@
         }
       },
       "forgot_password_form": {
-        "error_alert": "Resultado inválido da solicitação de redefinição de senha. Por favor "
+        "error_alert": "Resultado inválido do pedido de redefinição da palavra-passe. Por favor "
       },
       "invite_member_modal": {
         "title": "Convidar membro",
-        "role_label": "Papel",
-        "role_placeholder": "Selecione o papel",
-        "emails_label": "Insira os endereços de e-mail das pessoas que você deseja convidar",
-        "emails_placeholder": "Use vírgulas, ponto e vírgulas ou quebras de linha para separar várias entradas",
+        "role_label": "Função",
+        "role_placeholder": "Selecione a função",
+        "emails_label": "Introduza os endereços de e-mail das pessoas que pretende convidar",
+        "emails_placeholder": "Utilize vírgulas, pontos e vírgulas ou quebras de linha para separar várias entradas",
         "message_label": "Mensagem",
         "cancel_button": "@:common.buttons.cancel",
         "send_button": "@:common.buttons.send",
         "invite_successfully_text": "O convite foi enviado com sucesso",
-        "emails_quantity_exceeded": "Você pode convidar até {maxValue} usuários de uma vez",
+        "emails_quantity_exceeded": "Pode convidar até {maxValue} utilizadores de uma vez",
         "email_length_exceeded": "O comprimento máximo de um endereço de e-mail é {maxValue} caracteres",
         "invalid_emails": "Endereços de e-mail incorretos: {invalidEmails}"
       },
@@ -595,9 +597,9 @@
         "title": "Convites da organização",
         "accept_button": "Aceitar",
         "reject_button": "Recusar",
-        "invite_accepted": "Convite aceito",
+        "invite_accepted": "Convite aceite",
         "invite_rejected": "Convite recusado",
-        "action_failed": "Algo deu errado. Por favor, tente novamente"
+        "action_failed": "Ocorreu um erro. Por favor, tente novamente"
       },
       "profile_update_success_modal": {
         "title": "Atualização de perfil",
@@ -605,36 +607,36 @@
         "ok_button": "@:common.buttons.ok"
       },
       "registration_success_modal": {
-        "title": "Registro",
-        "message": "Registro concluído com sucesso!",
+        "title": "Registo",
+        "message": "Registo concluído com sucesso!",
         "ok_button": "@:common.buttons.home"
       },
       "reorder_info_modal": {
-        "title": "Confirmação de Reordenação",
+        "title": "Confirmação de Nova Encomenda",
         "cancel_button": "@:common.buttons.cancel",
         "confirm_button": "@:common.buttons.confirm",
         "filter": {
           "title": "Filtrar produtos:",
           "reduced_quantity_checkbox": "Quantidade reduzida",
           "can_t_be_purchased_checkbox": "Não pode ser comprado",
-          "items_without_changes_checkbox": "Itens sem alterações"
+          "items_without_changes_checkbox": "Artigos sem alterações"
         },
         "product_card": {
           "quantity_label": "@:common.labels.quantity",
           "total_label": "@:common.labels.total{':'}",
           "in_stock_suffix": "@:common.suffixes.product_count_in_stock",
           "out_of_stock_message": "@:common.messages.product_out_of_stock",
-          "reduced_message": "A quantidade de itens no pedido foi <span class=\"text-neutral\">reduzida de {0} para {1}</span> devido a restrições de estoque",
+          "reduced_message": "A quantidade de artigos na encomenda foi <span class=\"text-neutral\">reduzida de {0} para {1}</span> devido a restrições de stock",
           "item_can_t_be_purchased_message": "@:common.messages.item_can_t_be_purchased",
           "item_is_out_of_stock_message": "@:common.messages.item_is_out_of_stock"
         }
       },
       "orders_filter": {
-        "title": "Filtros de pedidos",
+        "title": "Filtros de encomendas",
         "status_label": "@:common.labels.status",
         "created_date_label": "Data de criação",
         "start_date_label": "Data de início",
-        "end_date_label": "Data de término",
+        "end_date_label": "Data de fim",
         "date_range_label": "Intervalo de datas",
         "apply_button": "@:common.buttons.apply",
         "reset_button": "@:common.buttons.reset"
@@ -642,72 +644,72 @@
       "promotion_coupons": {
         "expires": "Expira",
         "click_to_copy": "Clique para copiar",
-        "clipboard_success": "Cupom copiado com sucesso",
+        "clipboard_success": "Cupão copiado com sucesso",
         "tap_to_copy": "Toque para copiar"
       },
       "dashboard": {
-        "orders_placed_week": "Pedidos desta semana",
-        "orders_placed_mtd": "Pedidos no mês atual",
-        "orders_placed_ytd": "Pedidos do ano atual",
-        "avg_order_value": "Valor médio do pedido",
-        "per_order": "Média por pedido (ano atual)",
+        "orders_placed_week": "Encomendas desta semana",
+        "orders_placed_mtd": "Encomendas no mês atual",
+        "orders_placed_ytd": "Encomendas do ano atual",
+        "avg_order_value": "Valor médio da encomenda",
+        "per_order": "Média por encomenda (ano atual)",
         "vs_last_week": "{delta} vs semana passada",
         "vs_last_month": "{delta} vs mês passado",
         "vs_last_year": "{delta} vs ano passado",
-        "excluded_orders": "{count} pedido em outra moeda não incluído | {count} pedidos em outras moedas não incluídos",
+        "excluded_orders": "{count} encomenda noutra moeda não incluída | {count} encomendas noutras moedas não incluídas",
         "sub_with_excluded": "{sub} · {note}",
         "sales_report": {
           "title": "Estatísticas de vendas"
         },
         "recent_orders": {
-          "title": "Meus pedidos recentes",
-          "view_all": "Todos os pedidos",
-          "filter_all": "Todos",
-          "empty": "Ainda não há pedidos",
-          "no_results": "Nenhum pedido com este status",
-          "load_failed": "Falha ao carregar os pedidos",
-          "statuses_label": "Status a exibir"
+          "title": "As minhas encomendas recentes",
+          "view_all": "Todas as encomendas",
+          "filter_all": "Todas",
+          "empty": "Ainda não há encomendas",
+          "no_results": "Nenhuma encomenda com este estado",
+          "load_failed": "Falha ao carregar as encomendas",
+          "statuses_label": "Estados a apresentar"
         }
       }
     },
     "sign_in": {
       "otp_email_sign_in_form": {
-        "switch_to_otp_link": "Entrar com um código de uso único",
+        "switch_to_otp_link": "Iniciar sessão com um código de utilização única",
         "request": {
-          "subtitle": "Enviaremos um código por e-mail. Nenhuma senha necessária.",
+          "subtitle": "Vamos enviar-lhe um código por e-mail. Não é necessária palavra-passe.",
           "email_label": "@:common.labels.email",
           "continue_button": "Continuar",
-          "switch_to_password_link": "Entrar com uma senha"
+          "switch_to_password_link": "Iniciar sessão com uma palavra-passe"
         },
         "verify": {
-          "header": "Verifique seu e-mail",
-          "subtitle": "Enviamos um código para {email}.",
+          "header": "Verifique o seu e-mail",
+          "subtitle": "Enviámos um código para {email}.",
           "use_different_email_link": "Usar outro e-mail"
         },
         "locked": {
-          "title": "Muitas tentativas malsucedidas",
+          "title": "Demasiadas tentativas falhadas",
           "title_blocked": "Conta bloqueada",
           "text_countdown": "Tente novamente em {time}.",
-          "text_ready": "Você já pode tentar novamente.",
+          "text_ready": "Já pode tentar novamente.",
           "start_over_button": "Tentar novamente"
         },
         "disabled": {
-          "title": "Não foi possível fazer login",
-          "text": "Tente uma senha, ou entre em contato com o administrador da sua conta se isso continuar acontecendo.",
-          "text_no_password": "Entre em contato com o administrador da sua conta se isso continuar acontecendo.",
-          "password_button": "Entrar com uma senha",
-          "back_link": "Voltar ao login"
+          "title": "Não foi possível iniciar sessão",
+          "text": "Experimente uma palavra-passe ou contacte o administrador da sua conta se isto continuar a acontecer.",
+          "text_no_password": "Contacte o administrador da sua conta se isto continuar a acontecer.",
+          "password_button": "Iniciar sessão com uma palavra-passe",
+          "back_link": "Voltar ao início de sessão"
         }
       },
       "mfa_verify_form": {
-        "header": "Digite o código de acesso",
-        "subtitle": "Enviamos um código para {destination}.",
+        "header": "Introduza o código de acesso",
+        "subtitle": "Enviámos um código para {destination}.",
         "back_link": "@:shared.sign_in.otp_email_sign_in_form.disabled.back_link"
       },
       "sign_in_code_form": {
         "code_label": "Código",
-        "paste_hint": "Digite ou cole o código. No celular, toque nele acima do teclado.",
-        "submit_button": "Entrar",
+        "paste_hint": "Introduza ou cole o código. No telemóvel, toque nele acima do teclado.",
+        "submit_button": "Iniciar sessão",
         "resend_button": "Reenviar código",
         "resend_countdown": "Reenviar código em {seconds} s",
         "live_resent": "Novo código enviado."
@@ -715,37 +717,37 @@
     },
     "company": {
       "add_or_update_address_modal": {
-        "address_title": "Informações de endereço",
-        "create_title": "Criar um novo endereço da empresa",
-        "edit_title": "Editar endereço da empresa"
+        "address_title": "Informações da morada",
+        "create_title": "Criar uma nova morada da empresa",
+        "edit_title": "Editar morada da empresa"
       },
       "block_member_modal": {
-        "title": "Bloquear usuário",
-        "text": "Tem certeza de que deseja bloquear o acesso do usuário?"
+        "title": "Bloquear utilizador",
+        "text": "Tem a certeza de que pretende bloquear o acesso do utilizador?"
       },
       "login_on_behalf_modal": {
-        "title": "Entrar em nome de",
-        "text": "Você está entrando em nome de {email}. A sessão será auditada."
+        "title": "Iniciar sessão em nome de",
+        "text": "Está a iniciar sessão em nome de {email}. A sessão será auditada."
       },
       "unblock_member_modal": {
-        "title": "Desbloquear usuário",
-        "text": "Tem certeza de que deseja desbloquear o acesso do usuário?"
+        "title": "Desbloquear utilizador",
+        "text": "Tem a certeza de que pretende desbloquear o acesso do utilizador?"
       },
       "delete_member_modal": {
-        "title": "Excluir membro",
-        "text": "Tem certeza de que deseja remover o usuário {name} da lista de membros da empresa?"
+        "title": "Eliminar membro",
+        "text": "Tem a certeza de que pretende remover o utilizador {name} da lista de membros da empresa?"
       },
       "revoke_invite_modal": {
         "title": "Revogar convite",
-        "text": "Tem certeza de que deseja revogar o convite enviado a {name}?"
+        "text": "Tem a certeza de que pretende revogar o convite enviado a {name}?"
       },
       "notifications": {
-        "user_blocked": "O usuário foi bloqueado com sucesso.",
-        "user_unblocked": "O usuário foi desbloqueado com sucesso."
+        "user_blocked": "O utilizador foi bloqueado com sucesso.",
+        "user_unblocked": "O utilizador foi desbloqueado com sucesso."
       },
       "delete_logo_modal": {
-        "title": "Excluir logotipo da organização",
-        "message": "Você realmente deseja remover o logotipo atual da organização? Este processo é irreversível."
+        "title": "Eliminar logótipo da organização",
+        "message": "Pretende mesmo remover o logótipo atual da organização? Este processo é irreversível."
       }
     },
     "cart": {
@@ -753,22 +755,22 @@
         "errors": {
           "in_cart": "no carrinho",
           "already_in_cart_message": "{0} já foi adicionado ao carrinho",
-          "enter_correct_number_message": "Por favor, insira um número válido",
-          "min": "Pedido mínimo de {0} item(s)",
-          "max": "Pedido máximo de {0} item(s)",
-          "min_max": "Pedido de {0} a {1} item(s)",
-          "min_not_available": "Pedido mínimo de {0} item(s) não está disponível em estoque",
+          "enter_correct_number_message": "Introduza um número válido",
+          "min": "Encomenda mínima de {0} artigo(s)",
+          "max": "Encomenda máxima de {0} artigo(s)",
+          "min_max": "Encomenda de {0} a {1} artigo(s)",
+          "min_not_available": "Encomenda mínima de {0} artigo(s) não disponível em stock",
           "out_of_stock": "Esgotado",
           "positive_number": "O valor deve ser um número positivo",
           "integer_number": "O valor deve ser um número inteiro",
-          "pack_size": "Pedido em pacotes de {0}"
+          "pack_size": "Encomenda em embalagens de {0}"
         }
       },
       "products_section": {
         "title": "Produtos"
       },
       "gifts_section": {
-        "title": "+ Adicionar um Presente"
+        "title": "+ Adicionar uma Oferta"
       },
       "add_bulk_items_to_cart_results_modal": {
         "title": "Resultado ao adicionar produtos ao carrinho",
@@ -784,7 +786,7 @@
       },
       "clear_cart_modal": {
         "title": "Limpar carrinho",
-        "message": "Você deseja limpar seu carrinho?"
+        "message": "Pretende limpar o seu carrinho?"
       },
       "configuration_items": {
         "title": "Lista de componentes",
@@ -792,28 +794,28 @@
         "selected_text": "Texto selecionado: {text}",
         "columns": {
           "number": "Número",
-          "section": "Seção",
+          "section": "Secção",
           "value": "Valor",
           "price": "Preço"
         }
       },
       "coupons_section": {
-        "title": "Descontos e cupons",
+        "title": "Descontos e cupões",
         "expires": "@:shared.account.promotion_coupons.expires",
         "custom_code": "Código personalizado",
-        "enter_custom_code": "Inserir código personalizado",
-        "all_coupons": "Ver todos os cupons e promoções",
-        "apply_aria": "Apply coupon {code}",
-        "remove_aria": "Remove coupon",
-        "coupon_code_aria": "Código do cupom",
-        "applied_announcement": "Cupom {code} aplicado.",
-        "removed_announcement": "Cupom {code} removido.",
+        "enter_custom_code": "Introduzir código personalizado",
+        "all_coupons": "Ver todos os cupões e promoções",
+        "apply_aria": "Aplicar cupão {code}",
+        "remove_aria": "Remover cupão",
+        "coupon_code_aria": "Código do cupão",
+        "applied_announcement": "Cupão {code} aplicado.",
+        "removed_announcement": "Cupão {code} removido.",
         "totals_announcement": "Desconto {discount}, novo total {total}."
       }
     },
     "catalog": {
       "view_mode": {
-        "grid_label": "Grade",
+        "grid_label": "Grelha",
         "list_label": "Lista"
       },
       "page_size": {
@@ -828,22 +830,22 @@
         "technical_specs_block_title": "Propriedades",
         "variations_block_title": "Variações do produto",
         "description_block_title": "Descrição",
-        "assets_block_title": "Arquivos",
+        "assets_block_title": "Ficheiros",
         "vendor_label": "Fornecedor",
-        "all_vendor_products": "Todos Os Produtos Do Fornecedor",
-        "share_product_label": "Compartilhar produto",
+        "all_vendor_products": "Todos os produtos do fornecedor",
+        "share_product_label": "Partilhar produto",
         "create_configuration_button": "Criar nova configuração",
         "price_block": {
           "title": "Preço e Entrega",
-          "mobile_title": "Compartilhar e mais",
+          "mobile_title": "Partilhar e mais",
           "add_to_list_button": "Adicionar à lista",
-          "product_email_title": "Por favor, dê uma olhada no produto: {0}"
+          "product_email_title": "Dê uma vista de olhos a este produto: {0}"
         },
         "variations": {
           "title": "Variações do produto",
           "columns": {
-            "item": "Item",
-            "stock": "Estoque",
+            "item": "Artigo",
+            "stock": "Stock",
             "price": "Preço",
             "quantity": "Quantidade"
           },
@@ -859,8 +861,8 @@
         "product_configuration": {
           "title": "Configurar os parâmetros",
           "none": "Nenhum",
-          "changed_notification": "A configuração do produto foi alterada. Você sempre pode salvar mais tarde clicando no botão \"@:{'ui_kit.buttons.update_cart'}\".",
-          "changed_confirmation": "A configuração do produto foi alterada. Você quer salvar?",
+          "changed_notification": "A configuração do produto foi alterada. Pode sempre guardar mais tarde clicando no botão \"@:{'ui_kit.buttons.update_cart'}\".",
+          "changed_confirmation": "A configuração do produto foi alterada. Pretende guardar?",
           "check_your_configuration": "Verifique a configuração do produto",
           "required_section": "Secção obrigatória",
           "optional_no_selected": "Personalize ainda mais a sua seleção (opcional)",
@@ -872,9 +874,9 @@
             "required": "{name} — obrigatório",
             "optional": "{name} — opcional",
             "fill_it_in": "Preencher",
-            "upload_file": "Enviar um arquivo",
+            "upload_file": "Carregar um ficheiro",
             "check_it_out": "Ver opções",
-            "review": "Revisar"
+            "review": "Rever"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opção personalizada: {0}",
@@ -902,57 +904,57 @@
       "branches_modal": {
         "title": "Selecionar Filial",
         "all_branches": "Todas as filiais",
-        "search_input_placeholder": "Pesquisar por endereço e nome",
+        "search_input_placeholder": "Pesquisar por morada e nome",
         "selected_branches": "Filiais selecionadas",
         "clear_selection": "Limpar seleção",
         "cancel_button": "Cancelar",
         "ok_button": "OK",
         "no_results": "Nenhum resultado encontrado",
         "no_branches": "Nenhuma filial encontrada",
-        "reset_search_button": "Resetar pesquisa"
+        "reset_search_button": "Repor pesquisa"
       },
       "shipment_options": {
         "title": "Opções de envio",
-        "check_pickup_locations": "Verificar pontos de retirada"
+        "check_pickup_locations": "Verificar pontos de recolha"
       }
     },
     "checkout": {
       "accepted_gifts": {
-        "gift_label": "Presente",
+        "gift_label": "Oferta",
         "quantity_label": "@:common.labels.quantity",
-        "title": "Presentes Aceitos"
+        "title": "Ofertas Aceites"
       },
       "shipping_details_section": {
         "title": "Detalhes de envio",
         "switchers": {
-          "pickup": "Retirada",
+          "pickup": "Recolha",
           "shipping": "Envio"
         },
         "labels": {
-          "shipping_address": "Endereço de envio",
+          "shipping_address": "Morada de envio",
           "shipping_method": "Método de entrega",
           "delivery_option": "Opção de entrega",
-          "pickup_point": "Ponto de retirada"
+          "pickup_point": "Ponto de recolha"
         },
         "links": {
-          "select_address": "selecionar um endereço de envio",
-          "select_pickup_point": "selecione um endereço de retirada"
+          "select_address": "selecionar uma morada de envio",
+          "select_pickup_point": "selecione uma morada de recolha"
         }
       },
       "billing_details_section": {
         "title": "Detalhes de pagamento",
         "payment_card": "Cartão de pagamento",
         "labels": {
-          "billing_address": "Endereço de cobrança",
+          "billing_address": "Morada de faturação",
           "payment_method": "Método de pagamento",
-          "same_as_shipping_address": "Mesmo que o endereço de envio"
+          "same_as_shipping_address": "Igual à morada de envio"
         },
         "links": {
-          "select_address": "Selecione um endereço de cobrança"
+          "select_address": "Selecione uma morada de faturação"
         },
         "messages": {
-          "no_addresses": "Você não tem nenhum endereço de cobrança. Por favor, selecione ou especifique um.",
-          "unauthenticated_no_addresses": "Você não tem nenhum endereço de cobrança. Por favor, especifique um."
+          "no_addresses": "Não tem nenhuma morada de faturação. Por favor, selecione ou indique uma.",
+          "unauthenticated_no_addresses": "Não tem nenhuma morada de faturação. Por favor, indique uma."
         }
       },
       "payment_method_modal": {
@@ -962,9 +964,9 @@
         "title": "Selecionar método de pagamento"
       },
       "select_address_modal": {
-        "message": "Selecione um endereço de envio",
+        "message": "Toque na morada para a selecionar",
         "meta": {
-          "table_description": "endereços disponíveis"
+          "table_description": "moradas disponíveis"
         },
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
@@ -973,9 +975,9 @@
         "add_address_button": "@:common.buttons.add_new",
         "phone_label": "@:common.labels.phone{':'}",
         "email_label": "@:common.labels.email{':'}",
-        "no_addresses_message": "Você ainda não tem nenhum endereço",
-        "search_addresses_aria_label": "Pesquisar endereços",
-        "title": "Selecionar endereço"
+        "no_addresses_message": "Ainda não tem nenhuma morada",
+        "search_addresses_aria_label": "Pesquisar moradas",
+        "title": "Selecionar morada"
       },
       "shipping_method_modal": {
         "cancel_button": "@:common.buttons.cancel",
@@ -986,17 +988,17 @@
       },
       "select_bopis_modal": {
         "title": "Pontos de recolha",
-        "location_label": "Endereço",
+        "location_label": "Morada",
         "working_hours_label": "Horário de funcionamento",
         "description_label": "Descrição",
-        "contact_phone_label": "Telefone de contato",
-        "contact_email_label": "Email de contato",
+        "contact_phone_label": "Telefone de contacto",
+        "contact_email_label": "E-mail de contacto",
         "view_list": "Lista",
         "view_map": "Mapa",
         "pick_point_info_title": "Info do ponto de recolha",
         "pick_up_here": "Recolher aqui",
         "load_more": "Carregar mais",
-        "showing_count": "Mostrando {loaded} de {total}"
+        "showing_count": "A mostrar {loaded} de {total}"
       }
     },
     "bulk_order": {
@@ -1007,22 +1009,22 @@
         "add_rows_action_link": "Adicionar mais 5 linhas",
         "reset_button": "@:common.buttons.reset",
         "add_to_cart_button": "@:common.buttons.add_to_cart",
-        "subtitle_message_start": "Adicione rapidamente itens ao seu",
+        "subtitle_message_start": "Adicione rapidamente artigos ao seu",
         "cart_link": "Carrinho",
-        "subtitle_message_end": "inserindo SKU dos itens e quantidades."
+        "subtitle_message_end": "ao introduzir o SKU e a quantidade dos artigos."
       },
       "copy_n_paste": {
         "title": "Copiar&Colar",
-        "subtitle_message": "Quer economizar tempo e encomendar mais rápido?",
-        "guide_message": "Basta copiar e colar os registros de itens do seu arquivo CSV no campo abaixo usando o seguinte formato: <strong>SKU,Quantidade</strong>. Cada registro deve começar com uma nova linha.",
+        "subtitle_message": "Quer poupar tempo e encomendar mais depressa?",
+        "guide_message": "Basta copiar e colar os registos de artigos do seu ficheiro CSV no campo abaixo, utilizando o seguinte formato: <strong>SKU,Quantidade</strong>. Cada registo deve começar numa nova linha.",
         "text_area_placeholder": "Exemplo de formato:\n6AF8SM0VPFV6,10\n3RO1GEQI34E8,20",
         "reset_button": "@:common.buttons.reset",
         "add_to_cart_button": "@:common.buttons.add_to_cart"
       },
       "add_to_cart_sku_errors_modal": {
         "title": "Erros de SKU ao adicionar ao carrinho",
-        "common_message": "Houveram vários problemas ao adicionar itens ao carrinho.",
-        "duplicate_skus_message": "SKUs duplicados detectados. Por favor, verifique os itens para os SKUs relevantes para adicionar ao carrinho.",
+        "common_message": "Ocorreram vários problemas ao adicionar artigos ao carrinho.",
+        "duplicate_skus_message": "Foram detetados SKUs duplicados. Verifique os artigos dos SKUs em causa para os adicionar ao carrinho.",
         "content": {
           "sku": "SKU",
           "products": "Produtos",
@@ -1044,94 +1046,128 @@
         "security_code_label": "Código de segurança",
         "pay_now_button": "Pagar Agora",
         "errors": {
-          "card_number": "Por favor, forneça um número de cartão de crédito válido",
-          "month": "Por favor, forneça um mês de validade válido",
-          "year": "Por favor, forneça um ano de validade válido",
+          "card_number": "Indique um número de cartão de crédito válido",
+          "month": "Indique um mês de validade válido",
+          "year": "Indique um ano de validade válido",
           "expiration_date": "A data de validade deve estar no futuro",
-          "security_code": "Por favor, forneça um código de segurança válido",
-          "cardholder_name": "Por favor, forneça um nome de titular válido"
+          "security_code": "Indique um código de segurança válido",
+          "cardholder_name": "Indique um nome de titular válido"
         },
-        "user_error_message": "Não foi possível inicializar o pagamento. Tente novamente mais tarde ou use outro método de pagamento",
+        "user_error_message": "Não foi possível iniciar o pagamento. Tente novamente mais tarde ou utilize outro método de pagamento",
         "payment_unavailable": "O método de pagamento não está disponível. Tente novamente mais tarde"
       },
       "datatrans_lightbox": {
         "title": "Pagamento seguro",
-        "description": "Você será redirecionado para uma janela de pagamento Datatrans segura para concluir sua compra."
+        "description": "Será redirecionado para uma janela de pagamento Datatrans segura para concluir a sua compra."
       },
       "authorize_net": {
-        "user_agreement_link": "Acordo de Usuário",
+        "user_agreement_link": "Acordo de Utilizador",
         "privacy_policy_link": "Política de Privacidade",
-        "accept_terms_text": "Ao fazer um pedido, você aceita os termos de nosso",
-        "processing_personal_data_text": "e concorda que podemos processar seus dados pessoais de acordo com nossa",
+        "accept_terms_text": "Ao efetuar uma encomenda, aceita os termos do nosso",
+        "processing_personal_data_text": "e concorda que podemos tratar os seus dados pessoais de acordo com a nossa",
         "errors": {
           "incorrect_payment_method": "Método de pagamento incorreto"
         }
       },
       "manual": {
-        "text": "O método de pagamento que você selecionou não suporta pagamento online. Por favor, selecione outro método ou "
+        "text": "O método de pagamento que selecionou não suporta pagamento online. Por favor, selecione outro método ou "
       },
       "redirection": {
-        "text": "Após clicar em <strong>{0}</strong>, você será redirecionado para o serviço de pagamento de terceiros",
+        "text": "Depois de clicar em <strong>{0}</strong>, será redirecionado para o serviço de pagamento de terceiros",
         "errors": {
-          "missing_link": "O link de redirecionamento está ausente",
+          "missing_link": "A ligação de redirecionamento está em falta",
           "incorrect_payment_method": "@:shared.payment.authorize_net.errors.incorrect_payment_method"
         }
+      },
+      "saved_cards": {
+        "pay_with": "Pagar com",
+        "new_card": "Usar um novo cartão",
+        "save_card": "Guardar este cartão para pagamentos futuros",
+        "save_card_required": "Esta compra requer que o cartão seja guardado para pagamentos futuros, por isso é guardado com segurança. Pode alterá-lo a qualquer momento.",
+        "default": "Predefinido",
+        "expired": "Expirado",
+        "needs_update": "Precisa de atualização",
+        "expires": "Expira em {date}",
+        "page_title": "Métodos de pagamento",
+        "page_subtitle": "Cartões guardados para pagamentos mais rápidos. Nunca guardamos o número completo do seu cartão.",
+        "empty": "Ainda não há cartões guardados.",
+        "make_default": "Definir como predefinido",
+        "remove": "Remover",
+        "remove_title": "Remover este cartão?",
+        "remove_text": "O cartão é eliminado da sua conta e no fornecedor de pagamentos.",
+        "removed": "Cartão removido.",
+        "add_title": "Adicionar um cartão",
+        "add": "Guardar cartão",
+        "added": "Cartão guardado.",
+        "set_default": "Usar como o meu cartão predefinido",
+        "billing_title": "Morada de faturação do cartão",
+        "billing_hint": "O seu banco verifica-a quando o cartão é guardado.",
+        "address": "Morada",
+        "city": "Cidade",
+        "state": "Estado",
+        "zip": "Código postal",
+        "form_unavailable": "Não é possível guardar cartões neste momento. Tente novamente mais tarde.",
+        "error": "Algo correu mal. Tente novamente.",
+        "card": "Cartão",
+        "load_failed": "Não foi possível carregar os cartões guardados.",
+        "forms_load_failed": "Não foi possível carregar os formulários de cartão.",
+        "retry": "Tentar novamente"
       }
     },
     "wishlists": {
       "list_card": {
-        "product_count_label": "Contagem de produtos",
-        "rename_list_button": "Renomear",
+        "product_count_label": "Número de produtos",
+        "rename_list_button": "Mudar o nome",
         "remove_list_button": "Remover lista",
         "make_private_button": "Tornar privado",
-        "share_button": "Compartilhar",
+        "share_button": "Partilhar",
         "last_modified_label": "Última modificação: {date}"
       },
       "list_details": {
         "add_all_to_cart_button": "Adicionar tudo ao carrinho",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Sua lista está vazia",
-        "empty_list_button": "Continuar navegando",
+        "empty_list": "A sua lista está vazia",
+        "empty_list_button": "Continuar a navegar",
         "list_icon": "Ícone da lista"
       },
       "add_to_wishlists_modal": {
         "title": "Por favor, selecione a lista",
-        "empty_list": "Você não tem nenhuma lista de compras",
+        "empty_list": "Não tem nenhuma lista de compras",
         "cancel_button": "@:common.buttons.cancel",
         "already_in_the_lists": "Já está nas listas",
         "add_to_other_lists": "Adicionar a outras listas",
         "add_to_list_button": "Adicionar à lista",
         "add_new_list": "Adicionar nova lista",
-        "save_button": "Salvar",
-        "notification_success": "Suas listas foram atualizadas com sucesso",
+        "save_button": "Guardar",
+        "notification_success": "As suas listas foram atualizadas com sucesso",
         "is_required_validation_error": "O <b>Nome da Lista</b> é obrigatório",
         "new_list": "Nova lista"
       },
       "unsuccessful_create_wishlist_modal": {
-        "message": "Você atingiu o número máximo de listas. Por favor, exclua uma que não use ou reorganize os produtos para reutilizar uma lista existente.",
+        "message": "Atingiu o número máximo de listas. Elimine uma que não utilize ou reorganize os produtos para reutilizar uma lista existente.",
         "ok_button": "@:common.buttons.ok"
       },
       "add_or_update_wishlist_modal": {
         "title": "Nova Lista",
         "edit_mode_title": "@:shared.wishlists.list_card.rename_list_button",
         "list_name_label": "Nome da lista",
-        "list_name_placeholder": "Por favor, insira o nome",
-        "sharing_link_label": "Link",
+        "list_name_placeholder": "Introduza o nome",
+        "sharing_link_label": "Ligação",
         "create_button": "Criar lista",
         "save_button": "@:common.buttons.save",
         "cancel_button": "@:common.buttons.cancel",
         "private_list": "Lista privada",
-        "make_shared": "Tornar compartilhada",
+        "make_shared": "Tornar partilhada",
         "sharing_scope": {
           "Private": "Privado",
-          "Organization": "Minha organização",
-          "AnyoneAnonymous": "Qualquer pessoa com o link"
+          "Organization": "A minha organização",
+          "AnyoneAnonymous": "Qualquer pessoa com a ligação"
         },
-        "clipboard_success": "Link copiado",
-        "save_error": "Não foi possível salvar a lista. Tente novamente."
+        "clipboard_success": "Ligação copiada",
+        "save_error": "Não foi possível guardar a lista. Tente novamente."
       },
       "share_wishlist_modal": {
-        "title": "Compartilhar “{listName}”",
+        "title": "Partilhar “{listName}”",
         "who_can_access_label": "Quem tem acesso",
         "scope_selected": "{label}, selecionado"
       },
@@ -1140,26 +1176,26 @@
         "message": "Todas as pessoas com quem a lista é partilhada perderão o acesso. Pode partilhá-la novamente em qualquer momento.",
         "confirm_button": "Parar de partilhar",
         "change_title": "Alterar quem tem acesso?",
-        "change_message": "O link mantém-se o mesmo. Alguns utilizadores poderão perder o acesso.",
+        "change_message": "A ligação mantém-se a mesma. Alguns utilizadores poderão perder o acesso.",
         "change_confirm_button": "Alterar acesso",
         "cancel_button": "@:common.buttons.cancel"
       },
       "delete_wishlist_modal": {
-        "title": "Confirmar Exclusão",
-        "message": "Tem certeza de que deseja remover a lista “{listName}”?",
+        "title": "Confirmar Eliminação",
+        "message": "Tem a certeza de que pretende remover a lista “{listName}”?",
         "delete_button": "@:common.buttons.delete",
         "cancel_button": "@:common.buttons.cancel"
       },
       "delete_wishlist_product_modal": {
-        "title": "Confirmar Exclusão",
-        "message": "Tem certeza de que deseja remover “{productName}” da lista?",
+        "title": "Confirmar Eliminação",
+        "message": "Tem a certeza de que pretende remover “{productName}” da lista?",
         "delete_button": "@:common.buttons.delete",
         "cancel_button": "@:common.buttons.cancel"
       },
       "status": {
-        "shared": "Compartilhada",
+        "shared": "Partilhada",
         "private": "Privada",
-        "shared_with_me": "Compartilhado comigo"
+        "shared_with_me": "Partilhada comigo"
       }
     },
     "sorting": {
@@ -1168,14 +1204,14 @@
       "alphabetically_z_a": "Alfabeticamente, Z-A",
       "price_low_to_high": "Preço, do menor para o maior",
       "price_high_to_low": "Preço, do maior para o menor",
-      "date_new_to_old": "Data, mais recente para o mais antigo",
+      "date_new_to_old": "Data, do mais recente para o mais antigo",
       "date_old_to_new": "Data, do mais antigo para o mais recente"
     },
     "dashboard": {
       "edit": "Editar disposição",
       "editing": "A editar a disposição",
       "hint": "— arraste um bloco pela pega para o reordenar, ou oculte-o com ✕.",
-      "hint_keyboard": "Teclado: a barra de espaço pega um bloco, as setas movem-no, espaço solta, Esc cancela.",
+      "hint_keyboard": "Teclado: a barra de espaço pega num bloco, as setas movem-no, espaço solta, Esc cancela.",
       "save": "Guardar disposição",
       "cancel": "Cancelar",
       "reset": "Repor",
@@ -1198,7 +1234,7 @@
         "reorder": "Reordenar {title}",
         "hide": "Ocultar {title}",
         "show": "Mostrar {title}",
-        "editing": "A editar a disposição. Teclado: a barra de espaço pega um bloco, as setas movem-no, espaço solta, Esc cancela.",
+        "editing": "A editar a disposição. Teclado: a barra de espaço pega num bloco, as setas movem-no, espaço solta, Esc cancela.",
         "grabbed": "{title} agarrado. Posição {position} de {total}. Use as setas para mover, espaço para largar, escape para cancelar.",
         "grabbed_parkable": "{title} agarrado. Posição {position} de {total}. Use as setas esquerda e direita para mover, cima e baixo para ocultar ou mostrar, espaço para largar, escape para cancelar.",
         "moved": "{title} movido para a posição {position} de {total}.",
@@ -1215,26 +1251,26 @@
     },
     "reporting": {
       "aov_chart": {
-        "subtitle_period": "Ticket médio de {aov} no período",
-        "title": "Valor médio do pedido"
+        "subtitle_period": "Valor médio de {aov} por encomenda no período",
+        "title": "Valor médio da encomenda"
       },
       "axis": {
-        "aov": "Ticket médio, {currency}"
+        "aov": "Valor médio da encomenda, {currency}"
       },
-      "cancelled_excluded": "Exceto pedidos cancelados",
+      "cancelled_excluded": "Exceto encomendas canceladas",
       "chart_periods": {
         "quarter": "{period} {year}",
         "six_months": "últimos 6 meses",
         "twelve_months": "últimos 12 meses",
         "year": "{year}"
       },
-      "footnote": "{from} – {to}, mês atual até {today}. As vendas são líquidas, por data do pedido; os pedidos cancelados são excluídos.",
-      "footnote_closed": "{from} – {to}. As vendas são líquidas, por data do pedido; os pedidos cancelados são excluídos.",
+      "footnote": "{from} – {to}, mês atual até {today}. As vendas são líquidas, por data da encomenda; as encomendas canceladas são excluídas.",
+      "footnote_closed": "{from} – {to}. As vendas são líquidas, por data da encomenda; as encomendas canceladas são excluídas.",
       "footnote_upcoming": "Este período ainda não começou.",
       "kpi": {
-        "aov": "Valor médio do pedido · {period}",
+        "aov": "Valor médio da encomenda · {period}",
         "month_to_date": "Acumulado de {month} · dia {day} de {days}",
-        "orders": "Pedidos · {period}",
+        "orders": "Encomendas · {period}",
         "projected": "{share} do mês · projeção de {value}",
         "sales": "Vendas · {period}",
         "vs_last_year": "{change} vs ano passado"
@@ -1242,13 +1278,13 @@
       "last_year": "Ano passado",
       "last_year_toggle": "Ano passado: {chart}",
       "legend": {
-        "aov_closed": "Ticket médio, meses fechados",
+        "aov_closed": "Valor médio da encomenda, meses fechados",
         "current": "Mês atual, até hoje",
-        "down": "queda",
+        "down": "descida",
         "last_year": "Ano passado",
         "projection": "Projeção para o fim do mês",
         "sales_closed": "Vendas, meses fechados",
-        "up": "alta",
+        "up": "subida",
         "vs_last_year": "vs mesmo mês do ano passado"
       },
       "load_failed": "Não foi possível carregar o relatório. Tente novamente mais tarde.",
@@ -1267,18 +1303,18 @@
         "title": "Vendas mensais · {period}"
       },
       "table": {
-        "aov": "Ticket médio",
+        "aov": "Valor médio da encomenda",
         "change": "vs ano passado",
-        "description": "Vendas, pedidos e valor médio do pedido por mês",
+        "description": "Vendas, encomendas e valor médio da encomenda por mês",
         "last_year": "Mesmo mês do ano passado",
         "month": "Mês",
-        "orders": "Pedidos",
+        "orders": "Encomendas",
         "sales": "Vendas",
         "toggle": "Mostrar como tabela"
       },
       "tooltip": {
-        "aov": "Ticket médio",
-        "last_year_aov": "Ticket médio, {month}",
+        "aov": "Valor médio da encomenda",
+        "last_year_aov": "Valor médio da encomenda, {month}",
         "last_year_revenue": "Receita, {month}",
         "projection": "Projeção para o fim do mês",
         "revenue": "Receita",
@@ -1291,29 +1327,29 @@
   "pages": {
     "400": {
       "error_code": "400",
-      "error_text": "Pedido Incorrecto",
+      "error_text": "Pedido Incorreto",
       "message": "O utilizador já não tem permissão para iniciar sessão. Por favor, contacte o administrador.",
-      "img_alt": "Pedido Incorrecto",
+      "img_alt": "Pedido Incorreto",
       "home_button": "@:common.buttons.home"
     },
     "403": {
       "error_code": "403",
       "error_text": "Acesso negado",
-      "message": "Você não tem permissões para acessar a página solicitada.",
+      "message": "Não tem permissões para aceder à página solicitada.",
       "img_alt": "Acesso negado",
       "home_button": "@:common.buttons.home"
     },
     "404": {
       "error_code": "404",
       "error_text": "Página Não Encontrada",
-      "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
+      "message": "Ocorreu um erro. Pretende voltar à página inicial?",
       "img_alt": "Página Não Encontrada",
       "home_button": "@:common.buttons.home"
     },
     "500": {
       "error_code": "500",
       "error_text": "Erro Interno do Servidor",
-      "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
+      "message": "Ocorreu um erro. Pretende voltar à página inicial?",
       "img_alt": "Erro Interno do Servidor",
       "home_button": "@:common.buttons.home"
     },
@@ -1323,73 +1359,73 @@
         "keywords": "teste, página inicial, palavras-chave",
         "description": "Descrição da página inicial de teste"
       },
-      "sign_in_form_title": "Entrar",
+      "sign_in_form_title": "Iniciar sessão",
       "main_banner_block": {
-        "message": "Podemos ajudá-lo a{br}tomar decisões{br}informadas e sábias",
-        "key_feature_1": "Orientado a resultados",
+        "message": "Podemos ajudá-lo a{br}tomar decisões{br}informadas e sensatas",
+        "key_feature_1": "Orientado para resultados",
         "key_feature_2": "Confiável",
         "key_feature_3": "Fiável"
       },
       "feature_descriptions_block": {
-        "title": "Gerenciamento comercial nunca foi tão fácil",
-        "feature_1": "Gerenciamento de conta corporativa",
-        "feature_2": "Gerenciamento de cotações e negociação de preços",
+        "title": "A gestão comercial nunca foi tão fácil",
+        "feature_1": "Gestão de contas empresariais",
+        "feature_2": "Gestão de orçamentos e negociação de preços",
         "feature_3": "Múltiplas lojas, canais e localizações",
-        "feature_4": "Personalização B2B e gerenciamento de preços"
+        "feature_4": "Personalização B2B e gestão de preços"
       },
       "subscription_block": {
-        "subscribe_now": "Inscreva-se agora!",
-        "info_message": "Mantenha-se&nbsp;conectado&nbsp;às&nbsp;notícias&nbsp;do&nbsp;loja B2B!",
-        "email_placeholder": "Seu email",
-        "subscribe_button": "Inscreva-se"
+        "subscribe_now": "Subscreva já!",
+        "info_message": "Mantenha-se&nbsp;informado&nbsp;sobre&nbsp;as&nbsp;notícias&nbsp;da loja B2B!",
+        "email_placeholder": "O seu e-mail",
+        "subscribe_button": "Subscrever"
       }
     },
     "forgot_password": {
       "meta": {
-        "title": "Esqueceu a senha"
+        "title": "Esqueceu-se da palavra-passe"
       },
-      "header": "Redefina sua senha",
-      "email_will_be_sended_message": "Enviaremos um e-mail com instruções para redefinir sua senha",
-      "reset_link_was_sent_message": "Enviamos um link para redefinição de senha para sua caixa de entrada.",
+      "header": "Redefina a sua palavra-passe",
+      "email_will_be_sended_message": "Enviaremos um e-mail com instruções para redefinir a sua palavra-passe",
+      "reset_link_was_sent_message": "Enviámos uma ligação para redefinir a palavra-passe para a sua caixa de entrada.",
       "home_button": "@:common.buttons.home"
     },
     "reset_password": {
       "meta": {
-        "title": "Redefinir senha"
+        "title": "Redefinir palavra-passe"
       },
-      "header": "Redefina sua senha",
-      "enter_new_password_message": "Insira sua nova senha",
-      "success_message": "Sua senha foi redefinida com sucesso",
-      "log_in_button": "Entrar"
+      "header": "Redefina a sua palavra-passe",
+      "enter_new_password_message": "Introduza a sua nova palavra-passe",
+      "success_message": "A sua palavra-passe foi redefinida com sucesso",
+      "log_in_button": "Iniciar sessão"
     },
     "set_password": {
       "meta": {
-        "title": "Registro"
+        "title": "Registo"
       },
-      "header": "Registro",
-      "enter_new_password_message": "Uma conta foi criada para você, por favor defina uma senha para entrar.",
-      "success_message": "Registro concluído com sucesso",
+      "header": "Registo",
+      "enter_new_password_message": "Foi criada uma conta para si. Defina uma palavra-passe para iniciar sessão.",
+      "success_message": "Registo concluído com sucesso",
       "log_in_button": "Continuar"
     },
     "change_password": {
       "meta": {
-        "title": "Alterar senha"
+        "title": "Alterar palavra-passe"
       },
-      "header": "Altere sua senha",
-      "success_message": "Sua senha foi alterada com sucesso. Alterar sua senha encerrará sua sessão em todos os outros dispositivos e navegadores."
+      "header": "Altere a sua palavra-passe",
+      "success_message": "A sua palavra-passe foi alterada com sucesso. A alteração da palavra-passe terminará a sua sessão em todos os outros dispositivos e navegadores."
     },
     "sign_in": {
       "meta": {
         "title": "@:pages.sign_in.header"
       },
-      "header": "Entrar",
+      "header": "Iniciar sessão",
       "divider_text": "Ou",
       "providers": {
         "azure_ad": {
-          "button_text": "Entrar com Entra ID"
+          "button_text": "Iniciar sessão com Entra ID"
         },
         "google_sso": {
-          "button_text": "Entrar com Google"
+          "button_text": "Iniciar sessão com Google"
         }
       }
     },
@@ -1397,42 +1433,42 @@
       "meta": {
         "title": "@:pages.sign_up.header"
       },
-      "header": "Registro",
+      "header": "Registo",
       "personal_registration_kind_label": "Conta pessoal",
       "organization_registration_kind_label": "Conta da empresa",
-      "register_button": "Inscrever-se"
+      "register_button": "Registar-se"
     },
     "confirm_email": {
       "meta": {
         "title": "@:pages.confirm_email.header"
       },
       "header": "Confirmação de e-mail",
-      "subtitle": "Obrigado por verificar seu e-mail.",
-      "text": "Por favor, use seu nome de usuário e senha para entrar na sua conta.",
+      "subtitle": "Obrigado por verificar o seu e-mail.",
+      "text": "Utilize o seu nome de utilizador e palavra-passe para iniciar sessão na sua conta.",
       "continue_button": "@:shared.layout.header.link_sign_in",
       "continue_shopping_button": "@:common.buttons.continue_shopping",
-      "email_confirmation_failed_text": "Para continuar, você ainda precisa finalizar o processo de verificação. Por favor, use o botão abaixo para solicitar um novo link.",
-      "link_sent_successfully_text": "Enviamos o link de confirmação para sua caixa de entrada.",
-      "link_sent_error_text": "Ocorreu um problema ao enviar o link de confirmação. Por favor, tente novamente mais tarde."
+      "email_confirmation_failed_text": "Para continuar, ainda tem de concluir o processo de verificação. Utilize o botão abaixo para pedir uma nova ligação.",
+      "link_sent_successfully_text": "Enviámos a ligação de confirmação para a sua caixa de entrada.",
+      "link_sent_error_text": "Ocorreu um problema ao enviar a ligação de confirmação. Tente novamente mais tarde."
     },
     "confirm_invitation": {
       "meta": {
         "title": "@:pages.confirm_invitation.header"
       },
-      "header": "Registro",
-      "text": "Você recebeu o convite para se juntar à sua empresa.<br />Por favor, complete o registro"
+      "header": "Registo",
+      "text": "Recebeu um convite para se juntar à sua empresa.<br />Conclua o registo"
     },
     "account": {
       "addresses": {
         "meta": {
           "title": "@:pages.account.addresses.title",
-          "table_description": "endereços disponíveis"
+          "table_description": "moradas disponíveis"
         },
-        "title": "Endereços",
-        "new_address_title": "Novo endereço",
-        "edit_address_title": "Editar endereço",
-        "make_default_button": "Definir como padrão",
-        "no_addresses_img_alt": "Sem endereços"
+        "title": "Moradas",
+        "new_address_title": "Nova morada",
+        "edit_address_title": "Editar morada",
+        "make_default_button": "Definir como predefinida",
+        "no_addresses_img_alt": "Sem moradas"
       },
       "dashboard": {
         "meta": {
@@ -1444,7 +1480,7 @@
         "meta": {
           "title": "@:pages.account.change_password.title"
         },
-        "title": "Alterar Senha",
+        "title": "Alterar Palavra-passe",
         "success_message": "@:pages.change_password.success_message"
       },
       "orders": {
@@ -1453,31 +1489,31 @@
           "table_description": "@:pages.account.orders.title"
         },
         "search_placeholder": "Pesquisar por número, nome ou outros dados",
-        "title": "Pedidos",
-        "order_number_label": "Número do pedido",
-        "purchase_number_label": "Número do pedido de compra",
+        "title": "Encomendas",
+        "order_number_label": "Número da encomenda",
+        "purchase_number_label": "Número da nota de encomenda",
         "buyer_name_label": "Nome do comprador",
         "payment_type_label": "Tipo de pagamento",
         "status_label": "@:common.labels.status",
         "invoice_label": "Fatura",
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
-        "no_orders_img_alt": "Sem pedidos",
-        "no_orders_message": "Ainda não há pedidos",
+        "no_orders_img_alt": "Sem encomendas",
+        "no_orders_message": "Ainda não há encomendas",
         "no_results_message": "Nenhum resultado encontrado",
         "buttons": {
-          "no_orders": "Continuar navegando",
-          "reset_search": "Resetar pesquisa"
+          "no_orders": "Continuar a navegar",
+          "reset_search": "Repor pesquisa"
         }
       },
       "order_details": {
         "meta": {
           "title": "@:pages.account.order_details.title"
         },
-        "title": "Pedido #{0}",
-        "created_title": "Pedido concluído",
-        "purchase_order_label": "Número do pedido de compra: ",
-        "placed_on_label": "Realizado em: ",
+        "title": "Encomenda n.º {0}",
+        "created_title": "Encomenda concluída",
+        "purchase_order_label": "Número da nota de encomenda: ",
+        "placed_on_label": "Efetuada em: ",
         "line_items": {
           "product": "@:common.labels.product",
           "properties": "@:common.labels.properties",
@@ -1487,24 +1523,24 @@
           "subtotal": "@:common.labels.subtotal"
         },
         "bopis": {
-          "eta": "Tempo Estimado de Chegada",
+          "eta": "Hora Estimada de Chegada",
           "emailAndPhone": "Ligue para {phone} ou envie um e-mail para {email}",
-          "emailOnly": "Email {email}",
+          "emailOnly": "E-mail {email}",
           "phoneOnly": "Ligar para {phone}",
-          "questions": "Perguntas?",
-          "workingHours": "Horas",
+          "questions": "Dúvidas?",
+          "workingHours": "Horário",
           "name": "Nome",
           "instructions": "Instruções",
-          "address": "Endereço",
-          "pick_point_info": "Informações do ponto de coleta",
+          "address": "Morada",
+          "pick_point_info": "Informações do ponto de recolha",
           "get_directions": "Obter direções",
           "point_info": "Informações",
-          "pickup_address": "Endereço de retirada",
+          "pickup_address": "Morada de recolha",
           "cart_pickup_points_not_found": "Não há pontos de recolha disponíveis para estes produtos. Selecione outro método de envio.",
           "cart_pickup_points_not_found_by_filter": "Locais de recolha não encontrados.",
-          "cart_pickup_points_reset_search": "Resetar pesquisa",
+          "cart_pickup_points_reset_search": "Repor pesquisa",
           "availability": "Disponibilidade",
-          "search_pickup_locations": "Pesquisar locais de retirada"
+          "search_pickup_locations": "Pesquisar locais de recolha"
         }
       },
       "order_payment": {
@@ -1514,32 +1550,32 @@
         "title": "Informações de Pagamento",
         "breadcrumb_title": "Pagamento",
         "processed_title": "@:pages.account.order_details.title",
-        "billing_address_label": "Endereço de cobrança",
+        "billing_address_label": "Morada de faturação",
         "payment_method_label": "Método de pagamento",
         "phone_label": "@:pages.checkout.shipping_details_section.shipping_address_block.phone_label",
         "email_label": "@:pages.checkout.shipping_details_section.shipping_address_block.email_label",
         "edit_button": "Editar",
         "bank_card_title": "Cartão de Crédito",
-        "back_to_order_button": "Voltar ao Pedido",
-        "orders_list_button": "Lista de Pedidos",
+        "back_to_order_button": "Voltar à Encomenda",
+        "orders_list_button": "Lista de Encomendas",
         "try_again_button": "Tentar Novamente",
-        "continue_shopping_button": "Continuar Comprando",
+        "continue_shopping_button": "Continuar a Comprar",
         "status_label": "@:common.labels.status{':'}",
-        "order_date": "Data do pedido:",
+        "order_date": "Data da encomenda:",
         "success": {
           "title": "Pagamento bem-sucedido",
-          "text": "Obrigado, estamos verificando seu pagamento. O pedido será enviado depois de recebermos seu pagamento."
+          "text": "Obrigado, estamos a verificar o seu pagamento. A encomenda será enviada depois de recebermos o seu pagamento."
         },
         "failure": {
-          "title": "Pagamento falhou",
-          "text": "Há um problema com seu pagamento, por favor, tente novamente."
+          "title": "O pagamento falhou",
+          "text": "Há um problema com o seu pagamento. Tente novamente."
         }
       },
       "lists": {
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Você ainda não criou nenhuma lista",
+        "no_lists": "Ainda não criou nenhuma lista",
         "create_list_button": "Criar lista",
         "create_list_button_mobile": "Criar",
         "lists_icon": "Ícone da lista"
@@ -1556,37 +1592,37 @@
           "title": "@:pages.account.profile.title"
         },
         "title": "Perfil",
-        "change_password_title": "Alterar Senha",
-        "update_error_alert": "Ocorreu um erro durante a atualização do perfil"
+        "change_password_title": "Alterar Palavra-passe",
+        "update_error_alert": "Ocorreu um erro ao atualizar o perfil"
       },
       "impersonate": {
         "title": "Verificação de segurança",
-        "subtitle": "Confirme sua identidade para continuar",
-        "description": "Você está fazendo login em nome de um cliente. A sessão será auditada.",
+        "subtitle": "Confirme a sua identidade para continuar",
+        "description": "Está a iniciar sessão em nome de um cliente. A sessão será auditada.",
         "no_permission": "Esta conta não tem permissão para iniciar sessão em nome de um cliente.",
         "back_to_home": "Voltar ao início",
-        "switching_in_progress": "Mudando para a visão do cliente…",
-        "error": "Alguns problemas durante a personificação. Verifique suas permissões"
+        "switching_in_progress": "A mudar para a vista do cliente…",
+        "error": "Ocorreram problemas ao assumir a identidade do cliente. Verifique as suas permissões"
       },
       "promotion_coupons": {
-        "title": "Todos os cupons e promoções",
-        "no_lists": "Você não tem cupons ou promoções"
+        "title": "Todos os cupões e promoções",
+        "no_lists": "Não tem cupões nem promoções"
       },
       "security": {
         "title": "@:common.links.security",
         "no_keys": "Nenhuma chave",
         "unnamed_key": "Chave sem nome",
-        "rename_key_label": "Renomear {name}",
-        "delete_key_label": "Excluir {name}",
+        "rename_key_label": "Mudar o nome de {name}",
+        "delete_key_label": "Eliminar {name}",
         "created": "Criada em {date}",
         "changed": "Alterada em {date}",
         "rename_modal": {
-          "title": "Renomear chave",
+          "title": "Mudar o nome da chave",
           "name_label": "Nome"
         },
         "delete_modal": {
-          "title": "Excluir chave",
-          "message": "Você não poderá mais entrar com esta chave."
+          "title": "Eliminar chave",
+          "message": "Deixará de poder iniciar sessão com esta chave."
         }
       }
     },
@@ -1594,29 +1630,29 @@
       "info": {
         "meta": {
           "title": "@:pages.company.info.title",
-          "table_description": "endereços da empresa"
+          "table_description": "moradas da empresa"
         },
         "title": "Informações da Empresa",
-        "content_header": "Endereços",
-        "no_addresses_message": "Ainda não há endereços",
-        "address_not_delete_message": "O endereço padrão não pode ser excluído",
-        "address_saved_successful_message": "O endereço foi salvo com sucesso",
-        "add_to_favorites": "Marcar como favorito",
+        "content_header": "Moradas",
+        "no_addresses_message": "Ainda não há moradas",
+        "address_not_delete_message": "A morada predefinida não pode ser eliminada",
+        "address_saved_successful_message": "A morada foi guardada com sucesso",
+        "add_to_favorites": "Marcar como favorita",
         "remove_from_favorites": "Remover dos favoritos",
         "labels": {
           "company_name": "Nome da empresa",
-          "address": "Endereço",
+          "address": "Morada",
           "description": "Descrição",
           "zip": "Código Postal",
           "country": "País",
-          "default": "Padrão",
-          "favorite": "Favorito",
+          "default": "Predefinida",
+          "favorite": "Favorita",
           "actions": "Ações",
-          "company_logo": "Logotipo da empresa"
+          "company_logo": "Logótipo da empresa"
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Adicionar novo"
+          "add_new_address_mobile": "Adicionar nova"
         }
       },
       "members": {
@@ -1632,25 +1668,25 @@
         "invite_sent": "Convite enviado",
         "filters": "Filtros de membros",
         "labels": {
-          "role": "Papel",
-          "status": "Status"
+          "role": "Função",
+          "status": "Estado"
         },
         "buttons": {
           "invite_members": "Convidar membros",
           "invite": "Convidar",
-          "reset_search": "Resetar pesquisa",
-          "edit_role": "Editar papel",
-          "login_on_behalf": "Entrar em nome de",
-          "block_user": "Bloquear usuário",
-          "unblock_user": "Desbloquear usuário",
-          "delete": "Excluir",
-          "no_members": "Continuar navegando",
+          "reset_search": "Repor pesquisa",
+          "edit_role": "Editar função",
+          "login_on_behalf": "Iniciar sessão em nome de",
+          "block_user": "Bloquear utilizador",
+          "unblock_user": "Desbloquear utilizador",
+          "delete": "Eliminar",
+          "no_members": "Continuar a navegar",
           "revoke_invite": "Revogar convite",
           "resend_invite": "Reenviar convite"
         },
         "content_header": {
           "name": "Nome",
-          "role": "Papéis",
+          "role": "Funções",
           "email": "E-mail",
           "active": "Ativo"
         },
@@ -1671,23 +1707,23 @@
         "title": "@:pages.cart.title"
       },
       "title": "Carrinho",
-      "empty_cart_description": "Seu carrinho está vazio",
-      "empty_cart_search_text": "Use a pesquisa para encontrar tudo o que precisa",
-      "recently_browsed_products": "Recentemente visualizados",
-      "save_for_later": "Salvar para mais tarde",
-      "saved_for_later": "Salvo para mais tarde",
-      "saved_for_later_not_found": "Você não salvou nenhum produto para mais tarde",
+      "empty_cart_description": "O seu carrinho está vazio",
+      "empty_cart_search_text": "Utilize a pesquisa para encontrar tudo o que precisa",
+      "recently_browsed_products": "Vistos recentemente",
+      "save_for_later": "Guardar para mais tarde",
+      "saved_for_later": "Guardado para mais tarde",
+      "saved_for_later_not_found": "Não guardou nenhum produto para mais tarde",
       "move_to_cart": "Mover para o carrinho"
     },
     "checkout": {
       "meta": {
         "title": "@:pages.checkout.title"
       },
-      "title": "Checkout",
+      "title": "Finalizar compra",
       "steps": {
         "shipping": "Envio",
-        "billing": "Cobrança",
-        "review": "Revisão do Pedido",
+        "billing": "Faturação",
+        "review": "Revisão da Encomenda",
         "payment": "Pagamento",
         "completed": "Concluído"
       }
@@ -1700,20 +1736,20 @@
       },
       "title": "Catálogo",
       "instock_filter_card": {
-        "title": "Em estoque",
-        "checkbox_label": "Mostrar em estoque",
-        "tooltip_text": "Selecione para mostrar apenas produtos que estão em estoque"
+        "title": "Em stock",
+        "checkbox_label": "Mostrar em stock",
+        "tooltip_text": "Selecione para mostrar apenas produtos que estão em stock"
       },
       "purchased_before_filter_card": {
-        "title": "Comprado antes",
+        "title": "Comprado anteriormente",
         "checkbox_label": "Já comprado",
-        "tooltip_text": "Selecionar para mostrar apenas produtos comprados antes"
+        "tooltip_text": "Selecione para mostrar apenas produtos comprados anteriormente"
       },
       "branch_availability_filter_card": {
         "title": "Disponibilidade na Filial",
         "available_in": "Disponível em {0}",
         "branches": "filial | {n} filial | {n} filiais",
-        "select_branch_text": "Selecione uma filial para ver os produtos que estão em estoque agora"
+        "select_branch_text": "Selecione uma filial para ver os produtos que estão em stock neste momento"
       },
       "products_found_message": "resultado | resultados",
       "products_found_message_search": "resultado encontrado | resultados encontrados",
@@ -1725,15 +1761,15 @@
       "in_the_list_tooltip": "Na lista",
       "variations_button": "Sem variações | {count} variação | {count} variações",
       "customize_button": "Personalizar",
-      "show_on_a_separate_page": "Mostrar em uma página separada",
+      "show_on_a_separate_page": "Mostrar numa página separada",
       "no_products_message": "Não há produtos nesta categoria",
       "no_products_filtered_message": "Nenhum resultado encontrado",
       "no_facet_found_message": "Nenhum resultado",
-      "no_products_button": "Resetar pesquisa",
+      "no_products_button": "Repor pesquisa",
       "products_icon": "Ícone de produto",
       "show_all_results": "Mostrar todos os resultados",
       "load_previous_page": "Carregar página anterior",
-      "load_next_page": "Carregar próxima página",
+      "load_next_page": "Carregar página seguinte",
       "available_variations": "Nenhuma variação disponível | 1 variação disponível | {count} variações disponíveis"
     },
     "product": {
@@ -1742,29 +1778,29 @@
       "variations_in_cart_label": "Variações no carrinho:",
       "view_cart_button": "Ver carrinho",
       "recommended_products": {
-        "related-products_section_title": "Recomendado para você",
-        "bought-together_section_title": "Clientes compraram juntos"
+        "related-products_section_title": "Recomendado para si",
+        "bought-together_section_title": "Os clientes compraram em conjunto"
       },
-      "related_product_section_title": "Produtos relacionados a este item",
+      "related_product_section_title": "Produtos relacionados com este artigo",
       "price_label": "@:common.labels.product_price{':'}"
     },
     "checkout_complete": {
-      "title": "Pedido concluído",
-      "subtitle": "O pedido {0} foi submetido com sucesso.",
-      "text": "Você será notificado por e-mail sobre a mudança de status do pedido."
+      "title": "Encomenda concluída",
+      "subtitle": "A encomenda {0} foi submetida com sucesso.",
+      "text": "Será notificado por e-mail sobre a alteração do estado da encomenda."
     },
     "payment_result": {
       "title": {
         "success": "Pagamento bem-sucedido",
-        "failed": "Pagamento falhou"
+        "failed": "O pagamento falhou"
       },
       "subtitle": {
-        "success": "O pedido {0} foi submetido com sucesso.",
-        "failed": "O pedido {0} não foi pago."
+        "success": "A encomenda {0} foi submetida com sucesso.",
+        "failed": "A encomenda {0} não foi paga."
       },
       "text": {
-        "success": "Obrigado, estamos verificando seu pagamento. Você será notificado por e-mail sobre a mudança de status do pedido.",
-        "failed": "Há um problema com seu pagamento, por favor, tente novamente"
+        "success": "Obrigado, estamos a verificar o seu pagamento. Será notificado por e-mail sobre a alteração do estado da encomenda.",
+        "failed": "Há um problema com o seu pagamento. Tente novamente"
       }
     },
     "search": {
@@ -1772,79 +1808,79 @@
         "title": "Pesquisa: {0}"
       },
       "title": "Pesquisar",
-      "header": "Sua pesquisa por {keyword} retornou o seguinte",
-      "header_empty": "Desculpe, sua busca por \"{keyword}\" não retornou nenhum resultado",
-      "header_barcode": "Sua pesquisa pelo código de barras {barcode} retornou o seguinte",
+      "header": "A sua pesquisa por {keyword} devolveu o seguinte",
+      "header_empty": "Lamentamos, a sua pesquisa por \"{keyword}\" não devolveu nenhum resultado",
+      "header_barcode": "A sua pesquisa pelo código de barras {barcode} devolveu o seguinte",
       "header_barcode_empty": "Nenhum produto encontrado para o código de barras {barcode}",
       "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
-      "no_results_message": "Sua consulta <strong>{0}</strong> não retornou nenhum resultado",
+      "no_results_message": "A sua pesquisa <strong>{0}</strong> não devolveu nenhum resultado",
       "home_button": "@:common.buttons.home"
     },
     "bulk_order": {
       "meta": {
-        "title": "Pedido em Massa",
-        "keywords": "pedido, em massa",
-        "description": "Página de pedido em massa"
+        "title": "Encomenda em Massa",
+        "keywords": "encomenda, em massa",
+        "description": "Página de encomenda em massa"
       },
-      "title": "Pad de Pedido em Massa",
-      "product_duplicate_sku_alert": "Existem múltiplos produtos com SKU \"{0}\". Por favor, escolha um para adicionar ao carrinho:",
-      "product_was_not_added_alert": "Produtos com os seguintes SKUs não foram adicionados ao carrinho: {0}",
-      "data_is_invalid_alert": "Os detalhes fornecidos são inválidos.",
+      "title": "Formulário de Encomenda em Massa",
+      "product_duplicate_sku_alert": "Existem vários produtos com o SKU \"{0}\". Escolha um para adicionar ao carrinho:",
+      "product_was_not_added_alert": "Os produtos com os seguintes SKUs não foram adicionados ao carrinho: {0}",
+      "data_is_invalid_alert": "Os dados fornecidos são inválidos.",
       "manually_tab": "Manual",
       "copy_n_paste_tab": "Copiar&Colar"
     },
     "demo_landing": {
       "meta": {
-        "title": "Demo Landing"
+        "title": "Página de demonstração"
       },
       "header": "Visão geral do mercado de impressoras",
       "primary_block": {
-        "primary_text": "Gerenciamento comercial nunca foi tão fácil",
-        "secondary_text": "Tudo o que você sonha pode se tornar realidade no momento em que você decide vencer",
+        "primary_text": "A gestão comercial nunca foi tão fácil",
+        "secondary_text": "Tudo o que sonha pode tornar-se realidade no momento em que decide vencer",
         "first_button": "Saiba mais",
-        "second_button": "Entre em contato",
-        "image_alt": "Um laptop na mesa"
+        "second_button": "Contacte-nos",
+        "image_alt": "Um portátil em cima da secretária"
       },
       "secondary_block": {
-        "primary_text": "A legibilidade é uma preocupação primária do designer",
-        "secondary_text": "A legibilidade é um foco crítico para os designers, pois afeta diretamente a eficácia da comunicação de uma mensagem através do design. Envolve escolhas como fontes, espaçamento e layout para garantir que o conteúdo seja facilmente compreendido. Um ênfase na legibilidade aumenta o engajamento do usuário e o sucesso geral de um design."
+        "primary_text": "A legibilidade é uma preocupação primordial do designer",
+        "secondary_text": "A legibilidade é um foco crítico para os designers, pois afeta diretamente a eficácia com que uma mensagem é comunicada através do design. Envolve escolhas como tipos de letra, espaçamento e disposição para garantir que o conteúdo é facilmente compreendido. A ênfase na legibilidade aumenta o envolvimento do utilizador e o sucesso global de um design."
       },
       "features_block": {
-        "primary_text": "Explore as funções",
-        "secondary_text": "Com uma câmera cristalina, display HD em tempo real e controles de voo intuitivos, o que você vai criar?",
+        "primary_text": "Explore as funcionalidades",
+        "secondary_text": "Com uma câmara cristalina, ecrã HD em tempo real e controlos de voo intuitivos, o que vai criar?",
         "feature_1": {
           "title": "Vídeo Aéreo Épico",
-          "text": "Com o Phantom 3 Professional, você pode gravar vídeos 4K a até 30 quadros por segundo e capturar fotos de 12MP."
+          "text": "Com o Phantom 3 Professional, pode gravar vídeos 4K até 30 fotogramas por segundo e captar fotografias de 12MP."
         },
         "feature_2": {
-          "title": "Live HD View",
-          "text": "Basta conectar seu telefone ou tablet e exibir uma visualização HD 720p de tudo que sua câmera vê."
+          "title": "Visualização HD em direto",
+          "text": "Basta ligar o seu telemóvel ou tablet para ver uma imagem HD 720p de tudo o que a sua câmara vê."
         },
         "feature_3": {
-          "title": "Controle Completo",
-          "text": "Mantenha seu Phantom 3 totalmente sob seu comando enquanto acessa os recursos mais usados diretamente no controle remoto incluído."
+          "title": "Controlo Total",
+          "text": "Mantenha o seu Phantom 3 totalmente sob o seu comando enquanto acede às funcionalidades mais utilizadas diretamente no comando incluído."
         }
       },
       "booking_block": {
-        "message": "Reserve uma sessão de consultoria gratuita de e-commerce",
+        "message": "Reserve uma sessão gratuita de consultoria de e-commerce",
         "first_button": "Saiba mais",
-        "second_button": "Entre em contato"
+        "second_button": "Contacte-nos"
       },
       "products_block": {
         "title": "Impressoras",
-        "message": "As impressoras são necessárias para criar documentos físicos, registros e materiais de comunicação em vários setores e indústrias",
+        "message": "As impressoras são necessárias para criar documentos físicos, registos e materiais de comunicação em vários setores e indústrias",
         "choose_button": "Escolher"
       },
       "after_products_block": {
         "primary_text": "O Mundo Dinâmico das Vendas Business-to-Business",
-        "secondary_text": "O mundo moderno dos negócios é um mundo de vendas. Empresas, grandes e pequenas, interagem ativamente entre si, oferecendo seus produtos e serviços. As empresas bem-sucedidas constroem relações de longo prazo, entendendo as necessidades dos clientes e reagindo às mudanças do mercado. O sucesso e a sobrevivência das empresas dependem de vendas eficazes. Este mundo dinâmico requer adaptação, inovação e aprendizado contínuo para atender às demandas dos parceiros de negócios modernos."
+        "secondary_text": "O mundo moderno dos negócios é um mundo de vendas. Empresas, grandes e pequenas, interagem ativamente entre si, oferecendo os seus produtos e serviços. As empresas bem-sucedidas constroem relações de longo prazo, compreendendo as necessidades dos clientes e reagindo às mudanças do mercado. O sucesso e a sobrevivência das empresas dependem de vendas eficazes. Este mundo dinâmico exige adaptação, inovação e aprendizagem contínua para responder às exigências dos parceiros de negócio modernos."
       },
       "subscription_block": {
-        "primary_text": "Assine nossas promoções",
-        "secondary_text": "Seja um dos primeiros a saber sobre os próximos eventos",
+        "primary_text": "Subscreva as nossas promoções",
+        "secondary_text": "Seja dos primeiros a saber dos próximos eventos",
         "input_placeholder": "tanya.hill{'@'}example.com",
-        "agreement_checkbox_label": "Ao clicar em \"Enviar\", concordo com os",
+        "agreement_checkbox_label": "Ao clicar em \"Enviar\", aceito os",
         "terms_and_policy_link": "Termos e Política",
         "submit_button": "@:common.buttons.submit"
       }
@@ -1853,22 +1889,22 @@
       "title": "Catálogo de fidelidade"
     },
     "branch": {
-      "address": "Endereço",
+      "address": "Morada",
       "phone": "Telefone: ",
       "other_branches": "Outras filiais"
     },
     "welcome": {
       "meta": {
-        "title": "Registro concluído"
+        "title": "Registo concluído"
       },
-      "title": "Registro concluído",
-      "description": "Obrigado por demonstrar interesse em se registrar conosco. Pedimos que verifique seu email para verificar o endereço de email que você inseriu."
+      "title": "Registo concluído",
+      "description": "Obrigado pelo seu interesse em registar-se connosco. Consulte o seu e-mail para confirmar o endereço de e-mail que introduziu."
     },
     "blocked": {
       "meta": {
         "title": "Bloqueado"
       },
-      "title": "Sua conta está bloqueada",
+      "title": "A sua conta está bloqueada",
       "message": "@:common.messages.blocked"
     },
     "brands": {
@@ -1884,64 +1920,64 @@
   },
   "identity_error": {
     "AlreadyMemberOfOrganization": "Esta pessoa já é membro desta organização",
-    "DuplicateEmail": "E-mail {0} já está em uso",
-    "DuplicateUserName": "Nome de usuário {0} já está em uso",
-    "InvalidEmail": "Por favor, insira um endereço de e-mail válido, ex. johndoe{'@'}gmail.com",
+    "DuplicateEmail": "O e-mail {0} já está a ser utilizado",
+    "DuplicateUserName": "O nome de utilizador {0} já está a ser utilizado",
+    "InvalidEmail": "Introduza um endereço de e-mail válido, p. ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "O PasswordHasherCompatibilityMode fornecido é inválido",
-    "InvalidPasswordHasherIterationCount": "O número de iterações deve ser um número inteiro positivo",
+    "InvalidPasswordHasherIterationCount": "O número de iterações tem de ser um número inteiro positivo",
     "InvalidToken": "O token é inválido ou expirou",
-    "InvalidUserName": "Nome de usuário inválido, e pode conter apenas letras ou dígitos",
-    "LoginAlreadyAssociated": "Já existe um usuário com este login",
-    "PasswordTooShort": "Sua senha deve ter pelo menos {0} caracteres",
-    "PasswordRequiresDigit": "As senhas devem ter pelo menos um dígito ('0'-'9')",
-    "PasswordMismatch": "Você inseriu a senha atual errada, por favor, tente novamente ou entre em contato com o suporte",
-    "PasswordRequiresLower": "As senhas devem ter pelo menos uma letra minúscula ('a'-'z')",
-    "PasswordRequiresNonAlphanumeric": "As senhas devem ter pelo menos um caractere não alfanumérico",
-    "PasswordRequiresUpper": "As senhas devem ter pelo menos uma letra maiúscula ('A'-'Z')",
-    "PasswordRequiresUniqueChars": "As senhas devem usar caracteres diferentes",
-    "RecentPasswordUsed": "Você já usou essa senha no passado. Por favor, crie outra.",
-    "user_not_editable": "Este usuário não pode ser editado",
-    "sign_in_key_not_found": "A chave de login não foi encontrada",
-    "last_sign_in_key": "A última chave de login não pode ser removida",
+    "InvalidUserName": "Nome de utilizador inválido: só pode conter letras ou dígitos",
+    "LoginAlreadyAssociated": "Já existe um utilizador com este login",
+    "PasswordTooShort": "A sua palavra-passe tem de ter pelo menos {0} caracteres",
+    "PasswordRequiresDigit": "As palavras-passe têm de ter pelo menos um dígito ('0'-'9')",
+    "PasswordMismatch": "Introduziu a palavra-passe atual errada. Tente novamente ou contacte o suporte",
+    "PasswordRequiresLower": "As palavras-passe têm de ter pelo menos uma letra minúscula ('a'-'z')",
+    "PasswordRequiresNonAlphanumeric": "As palavras-passe têm de ter pelo menos um caráter não alfanumérico",
+    "PasswordRequiresUpper": "As palavras-passe têm de ter pelo menos uma letra maiúscula ('A'-'Z')",
+    "PasswordRequiresUniqueChars": "As palavras-passe têm de utilizar caracteres diferentes",
+    "RecentPasswordUsed": "Já utilizou esta palavra-passe anteriormente. Crie outra.",
+    "user_not_editable": "Este utilizador não pode ser editado",
+    "sign_in_key_not_found": "A chave de início de sessão não foi encontrada",
+    "last_sign_in_key": "A última chave de início de sessão não pode ser removida",
     "operation_not_supported": "Esta operação não é suportada"
   },
   "password_tips": {
-    "title": "Dicas para criar uma senha forte:",
+    "title": "Dicas para criar uma palavra-passe forte:",
     "required_digit": "São necessários dígitos",
     "required_lowercase": "São necessários símbolos minúsculos",
     "required_non_alphanumeric": "São necessários símbolos especiais",
     "required_uppercase": "São necessários símbolos maiúsculos",
-    "required_length": "Pelo menos um caractere | Mínimo de {0} caracteres",
-    "required_unique_chars": "Pelo menos um caractere único | Mínimo de {0} caracteres únicos"
+    "required_length": "Pelo menos um caráter | Mínimo de {0} caracteres",
+    "required_unique_chars": "Pelo menos um caráter único | Mínimo de {0} caracteres únicos"
   },
   "validation_error": {
-    "PRODUCT_QTY_CHANGED": "Você pode encomendar no máximo {availQty} item(s)",
-    "CART_PRODUCT_UNAVAILABLE": "O produto não está mais disponível para compra.",
+    "PRODUCT_QTY_CHANGED": "Pode encomendar no máximo {availQty} artigo(s)",
+    "CART_PRODUCT_UNAVAILABLE": "O produto já não está disponível para compra.",
     "CART_PRODUCT_INACTIVE": "O produto está inativo.",
     "PRODUCT_PRICE_INVALID": "Preço inválido.",
     "PRODUCT_FFC_QTY": "O produto está esgotado",
-    "PRODUCT_MIN_QTY": "Você pode encomendar, no mínimo, {minQty} item(s)",
-    "PRODUCT_MAX_QTY": "Você pode encomendar no máximo {maxQty} item(s)",
-    "PRODUCT_MIN_MAX_QTY": "Você pode encomendar de {minQty} a {maxQty} item(s)",
-    "UNABLE_SET_LESS_PRICE": "Não foi possível definir um preço menor.",
-    "LINE_ITEM_NOT_FOUND": "Item de linha não encontrado.",
-    "LINE_ITEM_IS_READ_ONLY": "Item de linha é somente leitura.",
-    "PRODUCT_QTY_INSUFFICIENT": "A quantidade disponível do produto {availQty} é insuficiente para o solicitado {new_qty}",
-    "PRODUCT_MIN_QTY_NOT_AVAILABLE": "Pedido mínimo de {minQty} item(s) não está disponível em estoque",
-    "PRODUCT_EXACT_QTY": "Você pode encomendar {minQty} item(s)",
-    "PRODUCT_PACK_SIZE_LIMIT": "Peça em pacotes de {packSize}",
-    "LINE_ITEM_LIMIT": "Você pode encomendar no máximo {limit} item(s)",
+    "PRODUCT_MIN_QTY": "Pode encomendar, no mínimo, {minQty} artigo(s)",
+    "PRODUCT_MAX_QTY": "Pode encomendar no máximo {maxQty} artigo(s)",
+    "PRODUCT_MIN_MAX_QTY": "Pode encomendar de {minQty} a {maxQty} artigo(s)",
+    "UNABLE_SET_LESS_PRICE": "Não foi possível definir um preço inferior.",
+    "LINE_ITEM_NOT_FOUND": "Linha de encomenda não encontrada.",
+    "LINE_ITEM_IS_READ_ONLY": "A linha de encomenda é só de leitura.",
+    "PRODUCT_QTY_INSUFFICIENT": "A quantidade disponível do produto {availQty} é insuficiente para a quantidade pedida {new_qty}",
+    "PRODUCT_MIN_QTY_NOT_AVAILABLE": "A encomenda mínima de {minQty} artigo(s) não está disponível em stock",
+    "PRODUCT_EXACT_QTY": "Pode encomendar {minQty} artigo(s)",
+    "PRODUCT_PACK_SIZE_LIMIT": "Encomende em embalagens de {packSize}",
+    "LINE_ITEM_LIMIT": "Pode encomendar no máximo {limit} artigo(s)",
     "CART_INVALID_PRODUCT": "Produto inválido"
   },
   "file_error": {
-    "ALREADY_EXISTS": "Não é possível enviar um arquivo com o mesmo nome.",
-    "INVALID_CONTENT": "Não é possível ler o arquivo.",
-    "INVALID_CONTENT_TYPE": "Não é possível enviar o arquivo.",
-    "EXCEPTION": "Falha ao enviar o arquivo. Por favor, tente novamente.",
-    "INVALID_SCOPE": "O envio de arquivos não está disponível.",
-    "INVALID_EXTENSION": "Formato de arquivo não é permitido.",
-    "INVALID_SIZE": "O tamanho do arquivo excede o permitido {0}.",
-    "INVALID_MIN_SIZE": "O tamanho do arquivo é menor que o mínimo permitido de {0}.",
-    "CANNOT_DELETE": "Falha ao excluir o arquivo."
+    "ALREADY_EXISTS": "Não é possível carregar um ficheiro com o mesmo nome.",
+    "INVALID_CONTENT": "Não é possível ler o ficheiro.",
+    "INVALID_CONTENT_TYPE": "Não é possível carregar o ficheiro.",
+    "EXCEPTION": "Falha ao carregar o ficheiro. Tente novamente.",
+    "INVALID_SCOPE": "O carregamento de ficheiros não está disponível.",
+    "INVALID_EXTENSION": "O formato do ficheiro não é permitido.",
+    "INVALID_SIZE": "O tamanho do ficheiro excede o máximo permitido de {0}.",
+    "INVALID_MIN_SIZE": "O tamanho do ficheiro é inferior ao mínimo permitido de {0}.",
+    "CANNOT_DELETE": "Falha ao eliminar o ficheiro."
   }
 }

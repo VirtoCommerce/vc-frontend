@@ -16,8 +16,8 @@
       "remove_selected": "Remover selecionados",
       "see_more": "Ver mais",
       "see_less": "Ver menos",
-      "show_hide_password": "Mostrar/ocultar senha",
-      "toggle_dropdown": "Alternar menu suspenso",
+      "show_hide_password": "Mostrar/ocultar palavra-passe",
+      "toggle_dropdown": "Alternar menu pendente",
       "update_cart": "Atualizar carrinho",
       "scroll_to_top": "Voltar ao topo"
     },
@@ -34,20 +34,20 @@
       "sidebar": "Barra lateral",
       "close_chip": "Fechar chip",
       "carousel_previous": "Slide anterior",
-      "carousel_next": "Próximo slide",
+      "carousel_next": "Slide seguinte",
       "nav_previous": "Anterior",
-      "nav_next": "Próximo",
+      "nav_next": "Seguinte",
       "nav_up": "Acima",
       "nav_down": "Abaixo",
       "select_item": "Selecionar {name}",
-      "select_all_items": "Selecionar todos os itens"
+      "select_all_items": "Selecionar todos os artigos"
     },
     "calendar": {
       "aria_label": "Calendário",
       "previous_month": "Mês anterior",
-      "next_month": "Próximo mês",
+      "next_month": "Mês seguinte",
       "previous_year": "Ano anterior",
-      "next_year": "Próximo ano",
+      "next_year": "Ano seguinte",
       "today": "Hoje",
       "clear": "Limpar",
       "outside_suggested_range": "Fora do intervalo sugerido"
@@ -55,8 +55,8 @@
     "date_range_input": {
       "aria_label": "Intervalo de datas",
       "clear": "Limpar intervalo de datas",
-      "end_date": "Data de término",
-      "invalid_range": "A data de término deve ser igual ou posterior à data de início",
+      "end_date": "Data de fim",
+      "invalid_range": "A data de fim deve ser igual ou posterior à data de início",
       "start_date": "Data de início"
     },
     "date_selector": {
@@ -71,7 +71,7 @@
     },
     "labels": {
       "not_available": "N/D",
-      "price_per_item": "Preço por item",
+      "price_per_item": "Preço por artigo",
       "product": "Produto",
       "product_quantity": "Quantidade do produto",
       "properties": "Propriedades",
@@ -82,34 +82,34 @@
     },
     "suffixes": {
       "from": "De",
-      "per_item": " por item"
+      "per_item": " por artigo"
     },
     "messages": {
-      "loading_text": "Carregando...",
+      "loading_text": "A carregar...",
       "no_results": "Nenhum resultado encontrado"
     },
     "add_to_cart": {
       "errors": {
         "in_cart": "no carrinho",
         "already_in_cart_message": "{0} já foi adicionado ao carrinho",
-        "enter_correct_number_message": "Por favor, insira um número válido",
-        "min": "Pedido mínimo de {0} item(ns)",
-        "max": "Pedido máximo de {0} item(ns)",
-        "min_max": "Pedido de {0} a {1} item(ns)",
-        "min_not_available": "Pedido mínimo de {0} item(ns) não está disponível em estoque",
+        "enter_correct_number_message": "Introduza um número válido",
+        "min": "Encomenda mínima de {0} artigo(s)",
+        "max": "Encomenda máxima de {0} artigo(s)",
+        "min_max": "Encomende de {0} a {1} artigo(s)",
+        "min_not_available": "A encomenda mínima de {0} artigo(s) não está disponível em stock",
         "exact_qty": "Pode encomendar {0} artigo(s)",
-        "out_of_stock": "Fora de estoque",
+        "out_of_stock": "Sem stock",
         "positive_number": "O valor deve ser um número positivo",
         "integer_number": "O valor deve ser um número inteiro",
-        "pack_size": "Peça em pacotes de {0}"
+        "pack_size": "Encomende em embalagens de {0}"
       }
     },
     "pagination": {
       "previous": "Anterior",
-      "next": "Próximo"
+      "next": "Seguinte"
     },
     "select": {
-      "items_selected": "{0} itens selecionados",
+      "items_selected": "{0} artigos selecionados",
       "results_available": "{0} resultados disponíveis",
       "no_results_found": "Nenhum resultado encontrado",
       "no_options": "Nenhuma opção disponível",
@@ -119,55 +119,55 @@
     },
     "file": {
       "progress": "{percent} concluído",
-      "uploaded": "Upload concluído",
-      "reload": "Recarregar arquivo",
-      "remove": "Remover arquivo"
+      "uploaded": "Carregamento concluído",
+      "reload": "Recarregar ficheiro",
+      "remove": "Remover ficheiro"
     },
     "file_uploader": {
-      "drag_and_drop": "Arraste e solte o arquivo aqui ou",
-      "browse": "Navegue pelos seus arquivos",
-      "requirements": "Os arquivos disponíveis para upload estão nos formatos {formats}. Cada arquivo não deve exceder {fileSize}. Máximo de {maxFileCount} arquivos permitidos.",
-      "any_format": "qualquer",
+      "drag_and_drop": "Arraste e largue o ficheiro aqui ou",
+      "browse": "Procure nos seus ficheiros",
+      "requirements": "Formatos permitidos: {formats}. Tamanho máximo por ficheiro: {fileSize}. Número máximo de ficheiros: {maxFileCount}.",
+      "any_format": "todos",
       "errors": {
-        "fix_to_continue": "Corrija os erros de upload de arquivos para continuar.",
-        "has_max_file_count": "Você carregou o número máximo de arquivos possível. Mais uploads não são possíveis.",
-        "tried_more_than_max_file_count": "Você tentou carregar mais do que o número máximo de arquivos permitidos.",
-        "unavailable": "O envio de arquivos não está disponível."
+        "fix_to_continue": "Corrija os erros de carregamento de ficheiros para continuar.",
+        "has_max_file_count": "Carregou o número máximo de ficheiros. Não é possível carregar mais.",
+        "tried_more_than_max_file_count": "Tentou carregar mais do que o número máximo de ficheiros permitido.",
+        "unavailable": "O envio de ficheiros não está disponível."
       }
     },
     "reach_limit": {
-      "end_list": "Você chegou ao final da lista.",
-      "page_limit_filters": "Não há mais resultados. Tente mudar os filtros.",
+      "end_list": "Chegou ao fim da lista.",
+      "page_limit_filters": "Não há mais resultados. Experimente alterar os filtros.",
       "page_limit": "Não é possível mostrar mais resultados."
     },
     "table": {
-      "empty": "Nenhum registro encontrado",
+      "empty": "Nenhum registo encontrado",
       "error": "Falha ao carregar os dados",
       "retry": "Tentar novamente",
-      "select_row_number": "Select row {number}",
+      "select_row_number": "Selecionar linha {number}",
       "select_all": "Selecionar tudo",
       "deselect_all": "Desmarcar tudo",
       "selection_column": "Seleção de linha"
     },
     "slider": {
-      "tooltip": "{count} itens",
-      "aria_label": "Slider de intervalo de {min} a {max}",
-      "legend": "Slider de intervalo de {min} a {max}",
+      "tooltip": "{count} artigos",
+      "aria_label": "Controlo deslizante de intervalo de {min} a {max}",
+      "legend": "Controlo deslizante de intervalo de {min} a {max}",
       "start_input_label": "Valor inicial (entre {min} e {max})",
       "end_input_label": "Valor final (entre {min} e {max})",
       "start_input_aria_label": "Valor inicial, intervalo de {min} a {max}",
       "end_input_aria_label": "Valor final, intervalo de {min} a {max}",
-      "start_input_help": "Insira um número entre {min} e {max}, incremento de {step}",
-      "end_input_help": "Insira um número entre {min} e {max}, incremento de {step}",
-      "column_aria_label": "Coluna com {count} itens, intervalo de {from} a {to}",
-      "current_value_announcement": "Valor do slider: {start} a {end}, intervalo {min} a {max}",
-      "start_handle_label": "Controle de valor mínimo",
-      "end_handle_label": "Controle de valor máximo",
+      "start_input_help": "Introduza um número entre {min} e {max}, incremento de {step}",
+      "end_input_help": "Introduza um número entre {min} e {max}, incremento de {step}",
+      "column_aria_label": "Coluna com {count} artigos, intervalo de {from} a {to}",
+      "current_value_announcement": "Valor do controlo deslizante: {start} a {end}, intervalo {min} a {max}",
+      "start_handle_label": "Controlo de valor mínimo",
+      "end_handle_label": "Controlo de valor máximo",
       "start_handle_aria_label": "Valor inicial {value}, intervalo de {min} a {max}",
       "end_handle_aria_label": "Valor final {value}, intervalo de {min} a {max}"
     },
     "breadcrumbs": {
-      "aria_label": "Navegação de trilha"
+      "aria_label": "Navegação estrutural"
     },
     "rating": {
       "rating_label": "Classificação {value} de {maxValue}",
@@ -186,7 +186,7 @@
       "no_target": "Nenhuma lista nessa direção o aceita"
     },
     "stat_widget": {
-      "loading": "{label}: carregando",
+      "loading": "{label}: a carregar",
       "error": "{label}: {error}"
     }
   }

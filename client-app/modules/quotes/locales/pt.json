@@ -2,49 +2,49 @@
   "quotes": {
     "meta": {
       "title": "@:quotes.title",
-      "table_description": "cotações solicitadas"
+      "table_description": "pedidos de orçamento"
     },
-    "title": "Solicitações de Cotação",
-    "no_quotes_message": "Ainda não há solicitações de cotação",
-    "quote_number_label": "Número da cotação",
+    "title": "Pedidos de orçamento",
+    "no_quotes_message": "Ainda não há pedidos de orçamento",
+    "quote_number_label": "Número do orçamento",
     "date_label": "@:common.labels.date",
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
-    "search_placeholder": "Pesquisar por número ou status",
-    "no_quote_message": "Ainda não há solicitações de cotação",
+    "search_placeholder": "Pesquisar por número ou estado",
+    "no_quote_message": "Ainda não há pedidos de orçamento",
     "no_results_message": "Nenhum resultado encontrado",
     "buttons": {
-      "reset_search": "Redefinir pesquisa"
+      "reset_search": "Repor pesquisa"
     },
-    "request_quote_button": "Solicitar Cotação",
-    "search_quote_requests": "Pesquisar solicitações de cotação",
-    "reset_search": "Redefinir pesquisa",
+    "request_quote_button": "Pedir orçamento",
+    "search_quote_requests": "Pesquisar pedidos de orçamento",
+    "reset_search": "Repor pesquisa",
     "cart_widget": {
-      "quote_request_hint": "Você pode solicitar itens no seu carrinho através de um serviço especial",
-      "create_quote_button": "Adicionar itens do carrinho à cotação",
-      "title": "Solicitação de cotação"
+      "quote_request_hint": "Pode pedir orçamento para os artigos do seu carrinho através de um serviço especial",
+      "create_quote_button": "Adicionar artigos do carrinho ao orçamento",
+      "title": "Pedido de orçamento"
     },
     "navigation": {
-      "route_name": "Solicitações de Cotação"
+      "route_name": "Pedidos de orçamento"
     },
     "errors": {
-      "creating_quote_error": "Erro ao criar uma cotação"
+      "creating_quote_error": "Erro ao criar o orçamento"
     }
   },
   "quote_details": {
-    "quote_request_comment": "Comentário da solicitação de cotação",
-    "title": "Solicitação de Cotação #{0}",
+    "quote_request_comment": "Comentário do pedido de orçamento",
+    "title": "Pedido de orçamento #{0}",
     "comment": "Comentário",
-    "comment_field_label": "Você tem algum comentário geral para esta solicitação de cotação?",
+    "comment_field_label": "Tem algum comentário geral para este pedido de orçamento?",
     "products": "Produtos",
-    "shipping_address": "Endereço de Entrega",
-    "billing_address": "Endereço de Cobrança",
+    "shipping_address": "Morada de envio",
+    "billing_address": "Morada de faturação",
     "save_changes": "@:common.buttons.save_changes",
     "submit": "@:common.buttons.submit",
-    "no_address_message": "Você não definiu um endereço. Por favor, especifique um.",
-    "same_as_shipping_address": "Igual ao endereço de entrega",
-    "quote_summary": "Resumo da Cotação",
-    "quote_data": "Dados da Cotação",
+    "no_address_message": "Não definiu uma morada. Indique uma.",
+    "same_as_shipping_address": "Igual à morada de envio",
+    "quote_summary": "Resumo do orçamento",
+    "quote_data": "Dados do orçamento",
     "subTotal": "@:common.labels.subtotal",
     "discountTotal": "@:common.labels.discount",
     "shippingTotal": "@:common.labels.shipping_cost",
@@ -52,11 +52,11 @@
     "total": "@:common.labels.total",
     "created": "@:common.labels.created",
     "status": "@:common.labels.status",
-    "no_items_message": "A solicitação de cotação não possui itens",
-    "save_changes_notification_success": "A solicitação de cotação foi salva com sucesso",
-    "select_shipping_address": "Selecione um endereço de entrega",
-    "select_billing_address": "Selecione um endereço de cobrança",
-    "files": "Arquivos",
+    "no_items_message": "O pedido de orçamento não tem artigos",
+    "save_changes_notification_success": "O pedido de orçamento foi guardado com sucesso",
+    "select_shipping_address": "Selecione uma morada de envio",
+    "select_billing_address": "Selecione uma morada de faturação",
+    "files": "Ficheiros",
     "line_items": {
       "product": "@:common.labels.product",
       "properties": "@:common.labels.properties",
@@ -66,8 +66,8 @@
       "subtotal": "@:common.labels.subtotal"
     },
     "error": {
-      "approve": "A cotação não pode ser aprovada",
-      "decline": "A cotação não pode ser recusada"
+      "approve": "O orçamento não pode ser aprovado",
+      "decline": "O orçamento não pode ser recusado"
     }
   }
 }

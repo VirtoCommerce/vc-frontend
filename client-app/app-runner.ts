@@ -217,7 +217,8 @@ export default async () => {
   // The UI kit loads its locale bundles through the shared locale-loader seam, so boot and any
   // runtime locale switch (e.g. builder preview, VCST-5219) share one copy of this logic.
   registerLocaleLoader("ui-kit", async (i18nInstance, language) => {
-    const uiKitMessages = await getUIKitLocales(FALLBACK_LOCALE, language.twoLetterLanguageName);
+    // The culture picks the file (pt-BR or pt); messages go under the two-letter key, like the module ones.
+    const uiKitMessages = await getUIKitLocales(FALLBACK_LOCALE, language.cultureName);
     mergeLocalesMessages(i18nInstance, language.twoLetterLanguageName, uiKitMessages.messages);
     if (language.twoLetterLanguageName !== FALLBACK_LOCALE) {
       mergeLocalesMessages(i18nInstance, FALLBACK_LOCALE, uiKitMessages.fallbackMessages);
