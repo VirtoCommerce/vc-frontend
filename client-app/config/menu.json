@@ -44,6 +44,11 @@
           "title": "common.labels.organizations",
           "icon": "case",
           "priority": 110
+        },
+        {
+          "id": "preferences",
+          "title": "shared.layout.header.preferences_menu.title",
+          "priority": 120
         }
       ],
       "purchasing": {
