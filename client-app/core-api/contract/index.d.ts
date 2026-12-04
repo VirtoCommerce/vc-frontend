@@ -20,7 +20,7 @@ import { DeepPartial } from 'utility-types';
 import * as _vue_apollo_composable_dist_useLazyQuery_js from '@vue/apollo-composable/dist/useLazyQuery.js';
 import * as _intlify_core_base from '@intlify/core-base';
 import * as vue_i18n from 'vue-i18n';
-import { LocaleMessageValue, IntlNumberFormat } from 'vue-i18n';
+import { LocaleMessageValue, IntlDateTimeFormat, IntlNumberFormat } from 'vue-i18n';
 import * as _vue_shared from '@vue/shared';
 import { CalendarDate } from '@internationalized/date';
 
@@ -6772,38 +6772,7 @@ declare function getProductRoute(productId: string, productSlug?: string, basePa
 declare function createI18n(locale: string, currency: string, fallback?: {
     locale: string;
     message: Record<string, LocaleMessageValue>;
-}, pluralRuleLocales?: string[]): vue_i18n.I18n<{}, {
-    en: {
-        short: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-        };
-        long: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-            hour: "numeric";
-            minute: "numeric";
-            second: "numeric";
-        };
-    };
-    de: {
-        short: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-        };
-        long: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-            hour: "numeric";
-            minute: "numeric";
-            second: "numeric";
-        };
-    };
-}, {
+}, supportedLocales?: string[]): vue_i18n.I18n<{}, Record<string, IntlDateTimeFormat>, {
     [x: string]: IntlNumberFormat;
 }, string, false>;
 type I18n = ReturnType<typeof createI18n>;
