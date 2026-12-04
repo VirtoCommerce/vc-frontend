@@ -715,9 +715,11 @@ describe("SbSection", () => {
 
       expect(external.props()).toMatchObject({
         externalLink: "https://example.com",
-        color: "primary",
-        variant: "solid",
+        color: undefined,
+        variant: undefined,
       });
+      expect(external.classes()).toContain("vc-button--color--primary");
+      expect(external.classes()).toContain("vc-button--solid--primary");
       expect(unsafe.props()).toMatchObject({ to: null, externalLink: undefined });
     });
 
