@@ -37,15 +37,15 @@ describe("MegaMenu", () => {
 
 type MenuWrapperType = ReturnType<typeof mountMenu>;
 
-function mountMenu() {
+function mountMenu(animations: { finished: Promise<unknown> }[] = []) {
   const wrapper = mount(MegaMenu, {
     props: { stuck: false },
     attachTo: document.body,
     global: { components: { VcPopover }, stubs: { VcIcon: true }, mocks: { $t: (key: string) => key } },
   });
 
-  // jsdom has no Web Animations: the row has nothing left to finish when the header pins.
-  Object.assign(wrapper.element, { getAnimations: () => [] });
+  // jsdom has no Web Animations: the row runs only what a spec hands in, by default nothing.
+  Object.assign(wrapper.element, { getAnimations: () => animations });
 
   return wrapper;
 }
@@ -145,5 +145,29 @@ describe("MegaMenu: the header pins", () => {
     await pin(wrapper);
 
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it("waits for the row's fold, then yields to a focus moved meanwhile", async () => {
+    let finishFold!: () => void;
+    const fold = new Promise<void>((resolve) => {
+      finishFold = resolve;
+    });
+    const elsewhere = document.body.appendChild(document.createElement("button"));
+
+    onTestFinished(() => elsewhere.remove());
+
+    const wrapper = mountMenu([{ finished: fold }]);
+    await open(wrapper);
+    wrapper.get<HTMLElement>(".test-item").element.focus();
+
+    await pin(wrapper);
+
+    expect(document.activeElement).toBe(document.body);
+
+    elsewhere.focus();
+    finishFold();
+    await flushPromises();
+
+    expect(document.activeElement).toBe(elsewhere);
   });
 });
