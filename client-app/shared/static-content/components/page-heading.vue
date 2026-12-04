@@ -23,5 +23,10 @@ defineProps<IProps>();
   @media (width >= theme("screens.lg")) {
     @apply pb-10;
   }
+
+  /* The designer's preview puts an empty scroll anchor before each section. */
+  :where(.page-breadcrumbs, .page-breadcrumbs + .empty-block-for-scroll-to) + & {
+    @apply mt-0;
+  }
 }
 </style>

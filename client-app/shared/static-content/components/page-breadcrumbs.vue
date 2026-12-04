@@ -30,13 +30,8 @@ const breadcrumbs = useBreadcrumbs(() => (props.pageTitle ? [{ title: props.page
   }
 
   /* The designer's preview puts an empty scroll anchor before each section. */
-  &:has(+ .page-heading, + .empty-block-for-scroll-to + .page-heading) {
+  &:where(:has(+ .page-heading, + .empty-block-for-scroll-to + .page-heading)) {
     @apply pb-0;
-  }
-
-  & + .page-heading,
-  & + .empty-block-for-scroll-to + .page-heading {
-    @apply mt-0;
   }
 
   &__items {
