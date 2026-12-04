@@ -9,7 +9,7 @@
     },
     {
       "id": "heading",
-      "label": "Heading",
+      "label": "Heading level",
       "type": "select",
       "default": "h2",
       "required": true,

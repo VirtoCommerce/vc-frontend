@@ -21,6 +21,7 @@ import ScrollToElement from "./components/scroll-to-element.vue";
 import { watchCustomSectionCatalog } from "./custom-sections-catalog";
 import { buildPreviewCatalog, createPreviewV2 } from "./preview-v2";
 import { getRegisteredComponents } from "./register-components";
+import { loadSchemaTranslations, translateSchemaTexts } from "./schema-translations";
 import {
   SHARED_COMPONENT_END_ANCHOR_ID,
   SharedComponentOverlay,
@@ -608,7 +609,9 @@ export default {
       const registeredSchemas = await getRegisteredComponents();
 
       if (isPreviewV2Frame()) {
-        watchCustomSectionCatalog(registeredSchemas, (schemas, kit) => {
+        // Site Builder shows each text in its own language; the Angular designer of protocol 1 takes plain texts.
+        const translatedSchemas = translateSchemaTexts(registeredSchemas, await loadSchemaTranslations());
+        watchCustomSectionCatalog(translatedSchemas, (schemas, kit) => {
           context.schemas.value = schemas;
           loadedNotifier.setData(buildPreviewCatalog(schemas, kit));
         });
