@@ -144,9 +144,9 @@
 </template>
 
 <script setup lang="ts" generic="T extends VcLineItemType">
-import { useMutationObserver, useResizeObserver } from "@vueuse/core";
+import { useEventListener, useMutationObserver, useResizeObserver } from "@vueuse/core";
 import { intersection, map, sumBy } from "lodash-es";
-import { computed, onMounted, ref, watchEffect } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
 
 export interface IEmits<T extends VcLineItemType> {
   (event: "remove:items", value: string[]): void;
@@ -185,15 +185,17 @@ const slotWidth = ref<string>("");
 
 /** Room between a fitted price column and the column before it. */
 const FITTED_COLUMN_GAP = 16;
-const FITTED_COLUMN_TOKENS = ["--vc-line-item-price-width", "--vc-line-item-total-width"] as const;
+const PRICE_CELLS = ".vc-line-items__price, .vc-line-item__price";
+const TOTAL_CELLS = ".vc-line-items__total, .vc-line-item__total";
 
 const rootElement = ref<HTMLElement | null>(null);
 const priceColumnWidth = ref<number>(0);
 const totalColumnWidth = ref<number>(0);
 
+// Private: VcLineItem reads them under its public --vc-line-item-*-width tokens and caps them at the kit widths.
 const fittedColumnWidths = computed(() => ({
-  "--vc-line-item-price-width": priceColumnWidth.value ? `${priceColumnWidth.value}px` : undefined,
-  "--vc-line-item-total-width": totalColumnWidth.value ? `${totalColumnWidth.value}px` : undefined,
+  "--fitted-price-width": priceColumnWidth.value ? `${priceColumnWidth.value}px` : undefined,
+  "--fitted-total-width": totalColumnWidth.value ? `${totalColumnWidth.value}px` : undefined,
 }));
 
 const showImage = computed(() => props.withImage && props.items.some((item) => item.imageUrl));
@@ -245,13 +247,42 @@ watchEffect(() => {
   slotWidth.value = slotElements.value[0] ? `${slotElements.value[0].clientWidth}px` : "";
 });
 
-function getWidestCell(root: HTMLElement, selector: string): number {
+/** Width of the text in a cell, line by line, independent of the width the cell has now (clipped text included). */
+function getTextWidth(cell: HTMLElement): number {
+  const lines = new Map<number, { left: number; right: number }>();
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) {
+      continue;
+    }
+
+    range.selectNodeContents(node);
+
+    Array.from(range.getClientRects()).forEach(({ top, left, right, width }) => {
+      if (!width) {
+        return;
+      }
+
+      const line = lines.get(Math.round(top));
+      lines.set(Math.round(top), {
+        left: Math.min(line?.left ?? left, left),
+        right: Math.max(line?.right ?? right, right),
+      });
+    });
+  }
+
+  return Math.max(0, ...Array.from(lines.values(), ({ left, right }) => right - left));
+}
+
+function getColumnWidth(root: HTMLElement, selector: string): number {
   let widest = 0;
 
   root.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
-    // a cell of a nested list belongs to that list
-    if (cell.closest(".vc-line-items") === root && cell.offsetParent !== null) {
-      widest = Math.max(widest, cell.getBoundingClientRect().width);
+    // a cell of a nested list belongs to that list; a hidden cell is not part of this layout
+    if (cell.closest(".vc-line-items") === root && getComputedStyle(cell).display !== "none") {
+      widest = Math.max(widest, getTextWidth(cell));
     }
   });
 
@@ -259,9 +290,10 @@ function getWidestCell(root: HTMLElement, selector: string): number {
 }
 
 /**
- * The kit widths of Price per item and Total are sized for the biggest prices. Each list sets them to its own
- * widest value instead, the head label included, and the title column gets the room left over.
- * Only the table layout (head visible) has these columns.
+ * The kit widths of Price per item and Total are sized for the biggest prices. Each list narrows them to its own
+ * widest value, the head label included, and the title column gets the room left over. VcLineItem caps them at the
+ * kit widths, so a list never gives the title less room than before. Only the table layout (head visible) has
+ * these columns.
  */
 function fitPriceColumns() {
   const root = rootElement.value;
@@ -273,35 +305,50 @@ function fitPriceColumns() {
     return;
   }
 
-  // measure every cell at its natural width (not at the width fitted last time); synchronous, so never painted
-  const fittedStyle = root.style.cssText;
-  FITTED_COLUMN_TOKENS.forEach((token) => root.style.setProperty(token, "max-content"));
-  priceColumnWidth.value = getWidestCell(root, ".vc-line-items__price, .vc-line-item__price");
-  totalColumnWidth.value = getWidestCell(root, ".vc-line-items__total, .vc-line-item__total");
-  root.style.cssText = fittedStyle;
+  priceColumnWidth.value = getColumnWidth(root, PRICE_CELLS);
+  totalColumnWidth.value = getColumnWidth(root, TOTAL_CELLS);
 }
 
-let isFitScheduled = false;
+let fitFrame = 0;
 
 function scheduleFit() {
-  if (isFitScheduled) {
+  if (fitFrame) {
     return;
   }
 
-  isFitScheduled = true;
-  requestAnimationFrame(() => {
-    isFitScheduled = false;
+  fitFrame = requestAnimationFrame(() => {
+    fitFrame = 0;
     fitPriceColumns();
   });
 }
 
-// container width switches between the table and the card layout; prices change with quantity and currency
-useResizeObserver(rootElement, scheduleFit);
-useMutationObserver(rootElement, scheduleFit, { childList: true, subtree: true, characterData: true });
+/** Rows added or removed, or the text of a price or total changed (quantity, currency). Other text is left alone. */
+function onListMutation(records: MutationRecord[]) {
+  const touchesPrices = records.some(
+    ({ type, target }) =>
+      type === "childList" ||
+      !!(target.parentElement?.closest(PRICE_CELLS) ?? target.parentElement?.closest(TOTAL_CELLS)),
+  );
 
-onMounted(() => {
-  scheduleFit();
-  void document.fonts?.ready.then(scheduleFit);
+  if (touchesPrices) {
+    scheduleFit();
+  }
+}
+
+// container width switches between the table and the card layout
+useResizeObserver(rootElement, scheduleFit);
+useMutationObserver(rootElement, onListMutation, { childList: true, subtree: true, characterData: true });
+// fonts change the width of the same text: a design, preset or dark switch on <html>, a web font that finished loading
+useMutationObserver(document.documentElement, scheduleFit, {
+  attributes: true,
+  attributeFilter: ["class", "style", "data-design", "data-preset"],
+});
+useEventListener(document.fonts, "loadingdone", scheduleFit);
+
+onMounted(scheduleFit);
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(fitFrame);
 });
 </script>
 
@@ -351,7 +398,7 @@ onMounted(() => {
     @apply hidden;
 
     @container (width > theme("containers.4xl")) {
-      @apply flex-none block w-[var(--vc-line-item-price-width,8.25rem)] text-end;
+      @apply flex-none block w-[var(--vc-line-item-price-width,min(var(--fitted-price-width,8.25rem),8.25rem))] text-end;
     }
   }
 
@@ -359,11 +406,11 @@ onMounted(() => {
     @apply text-end;
 
     @container (width > theme("containers.2xl")) {
-      @apply shrink-0 w-[var(--vc-line-item-total-width,6.5rem)];
+      @apply shrink-0 w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,6.5rem),6.5rem))];
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply w-[var(--vc-line-item-total-width,8.625rem)];
+      @apply w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,8.625rem),8.625rem))];
     }
   }
 
