@@ -1901,7 +1901,7 @@
     "AlreadyMemberOfOrganization": "This person is already a member of this organization",
     "DuplicateEmail": "Email {0} is already taken",
     "DuplicateUserName": "Username {0} is already taken",
-    "InvalidEmail": "Please enter a valid email address, e.g. johndoe@gmail.com",
+    "InvalidEmail": "Please enter a valid email address, e.g. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "The provided PasswordHasherCompatibilityMode is invalid",
     "InvalidPasswordHasherIterationCount": "The iteration count must be a positive integer",
     "InvalidToken": "The token is invalid or expired",

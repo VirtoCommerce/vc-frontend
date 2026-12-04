@@ -721,6 +721,43 @@ async function fetchRemoteJson(
   return await withTimeout(read(), timeoutMs, `${file} fetch for "${remote.name}"`);
 }
 
+/**
+ * Sets `v` in a remoteEntry URL, which may be relative, keeping its other parameters and its fragment.
+ */
+function withEntryVersion(remoteEntry: string, version: string): string {
+  const hashIndex = remoteEntry.indexOf("#");
+  const beforeHash = hashIndex === -1 ? remoteEntry : remoteEntry.slice(0, hashIndex);
+  const fragment = hashIndex === -1 ? "" : remoteEntry.slice(hashIndex);
+  const queryIndex = beforeHash.indexOf("?");
+  const path = queryIndex === -1 ? beforeHash : beforeHash.slice(0, queryIndex);
+  const params = new URLSearchParams(queryIndex === -1 ? "" : beforeHash.slice(queryIndex + 1));
+  params.set("v", version);
+  return `${path}?${params.toString()}${fragment}`;
+}
+
+/**
+ * The runtime builds the remoteEntry URL from the manifest's `metaData.remoteEntry`, so the `?v` on
+ * the manifest URL never reaches it, and remoteEntry.js is the one file of a plugin build that keeps
+ * its name. Without this, a copy cached before the module's last deploy imports chunks that are gone.
+ */
+function versionRemoteEntry<T extends { remoteSnapshot: object; manifestUrl?: string; from: string }>(args: T): T {
+  const { remoteSnapshot, manifestUrl } = args;
+  if (args.from !== "manifest" || !manifestUrl || !("remoteEntry" in remoteSnapshot)) {
+    return args;
+  }
+  const { remoteEntry } = remoteSnapshot;
+  let version: string | null = null;
+  try {
+    version = new URL(manifestUrl, globalThis.location?.href).searchParams.get("v");
+  } catch {
+    return args;
+  }
+  if (!version || typeof remoteEntry !== "string" || !remoteEntry) {
+    return args;
+  }
+  return { ...args, remoteSnapshot: { ...remoteSnapshot, remoteEntry: withEntryVersion(remoteEntry, version) } };
+}
+
 /** Manifests the contract gate has read, by entry URL, until the MF runtime asks for them. */
 const gatedManifests = new Map<string, unknown>();
 let isManifestReuseInstalled = false;
@@ -750,9 +787,16 @@ function installManifestReuse(): void {
           );
         },
       },
+      {
+        name: "vc-versioned-remote-entry",
+        loadRemoteSnapshot: versionRemoteEntry,
+      },
     ]);
   } catch (error) {
-    Logger.warn("[MF] could not install the manifest reuse hook - the runtime will fetch manifests again", error);
+    Logger.warn(
+      "[MF] could not install the runtime hooks - manifests are fetched again and remoteEntry.js is not versioned",
+      error,
+    );
   }
 }
 
