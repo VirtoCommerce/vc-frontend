@@ -1885,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Cette personne est déjà membre de cette organisation",
     "DuplicateEmail": "L'email {0} est déjà pris",
     "DuplicateUserName": "Le nom d'utilisateur {0} est déjà pris",
-    "InvalidEmail": "Veuillez entrer une adresse email valide, par ex. johndoe@gmail.com",
+    "InvalidEmail": "Veuillez entrer une adresse email valide, par ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Le mode de compatibilité PasswordHasher fourni est invalide",
     "InvalidPasswordHasherIterationCount": "Le nombre d'itérations doit être un entier positif",
     "InvalidToken": "Le token est invalide ou a expiré",
