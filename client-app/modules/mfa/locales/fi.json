@@ -3,6 +3,7 @@
     "user": {
       "title": "Kaksivaiheinen tunnistautuminen",
       "not_required": "Kirjautumiseen tarvitaan vain salasanasi.",
+      "lockout_disabled": "Kirjautumiseen tarvitaan koodi, mutta tämä tili ei voi käyttää sitä.",
       "required_by": {
         "User": "Otit sen käyttöön: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
         "Administrator": "Järjestelmänvalvoja otti sen käyttöön tilillesi: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
@@ -37,10 +38,11 @@
       "admin_managed": "Kaupan ylläpitäjä hallitsee kaksivaiheista tunnistautumista.",
       "locked": "Järjestelmänvalvojan asettama: et voi poistaa sitä käytöstä.",
       "organization": "Yrityksesi on ottanut sen käyttöön kaikille jäsenilleen, joten et voi muuttaa sitä täällä.",
+      "lockout_disabled": "Kaksivaiheinen tunnistautuminen ei ole käytettävissä tililläsi, joten et voi muuttaa sitä täällä. Ota yhteyttä järjestelmänvalvojaan.",
       "operator": "Et voi muuttaa tätä, kun toimit asiakkaan puolesta."
     },
     "messages": {
-      "confirm_email": "Vahvista sähköpostiosoitteesi, jotta voit ottaa kaksivaiheisen tunnistautumisen käyttöön.",
+      "provider_not_available": "Emme voi lähettää koodia tälle tilille. Ota yhteyttä järjestelmänvalvojaan.",
       "turned_on": "Kaksivaiheinen tunnistautuminen on käytössä.",
       "turned_off": "Kaksivaiheinen tunnistautuminen on pois käytöstä."
     },

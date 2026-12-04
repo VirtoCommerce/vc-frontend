@@ -3,6 +3,7 @@
     "user": {
       "title": "Tvåfaktorsautentisering",
       "not_required": "Du behöver bara ditt lösenord för att logga in.",
+      "lockout_disabled": "Inloggningen kräver en kod, men det här kontot kan inte använda någon.",
       "required_by": {
         "User": "Du har aktiverat den: vi skickar en kod till {destination} varje gång du loggar in.",
         "Administrator": "Administratören har aktiverat den för ditt konto: vi skickar en kod till {destination} varje gång du loggar in.",
@@ -37,10 +38,11 @@
       "admin_managed": "Butiksadministratören hanterar tvåfaktorsautentiseringen.",
       "locked": "Inställd av administratören: du kan inte inaktivera den.",
       "organization": "Ditt företag har aktiverat den för alla sina medlemmar, så du kan inte ändra den här.",
+      "lockout_disabled": "Tvåfaktorsautentisering är inte tillgänglig för ditt konto, så du kan inte ändra den här. Kontakta administratören.",
       "operator": "Du kan inte ändra detta medan du agerar för kundens räkning."
     },
     "messages": {
-      "confirm_email": "Bekräfta din e-post för att aktivera tvåfaktorsautentisering.",
+      "provider_not_available": "Vi kan inte skicka någon kod till det här kontot. Kontakta administratören.",
       "turned_on": "Tvåfaktorsautentisering är aktiverad.",
       "turned_off": "Tvåfaktorsautentisering är inaktiverad."
     },

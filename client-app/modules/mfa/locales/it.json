@@ -3,6 +3,7 @@
     "user": {
       "title": "Autenticazione a due fattori",
       "not_required": "Per accedere basta la tua password.",
+      "lockout_disabled": "Per accedere serve un codice, ma questo account non può usarlo.",
       "required_by": {
         "User": "L'hai attivata tu: a ogni accesso ti inviamo un codice a {destination}.",
         "Administrator": "L'amministratore l'ha attivata per il tuo account: a ogni accesso ti inviamo un codice a {destination}.",
@@ -37,10 +38,11 @@
       "admin_managed": "L'autenticazione a due fattori è gestita dall'amministratore del negozio.",
       "locked": "Impostata dall'amministratore: non puoi disattivarla.",
       "organization": "La tua azienda l'ha attivata per tutti i suoi membri, quindi non puoi modificarla qui.",
+      "lockout_disabled": "L'autenticazione a due fattori non è disponibile per il tuo account, quindi non puoi modificarla qui. Contatta l'amministratore.",
       "operator": "Non puoi modificarlo mentre agisci per conto del cliente."
     },
     "messages": {
-      "confirm_email": "Conferma la tua e-mail per attivare l'autenticazione a due fattori.",
+      "provider_not_available": "Non possiamo inviare un codice a questo account. Contatta l'amministratore.",
       "turned_on": "L'autenticazione a due fattori è attivata.",
       "turned_off": "L'autenticazione a due fattori è disattivata."
     },
