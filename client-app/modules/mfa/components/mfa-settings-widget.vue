@@ -154,6 +154,11 @@ const statusText = computed(() => {
     return t("mfa.user.not_required");
   }
 
+  // The sign-in with a code is refused before any code is sent
+  if (settings.value.isLockoutEnabled === false) {
+    return t("mfa.user.lockout_disabled");
+  }
+
   const requiredBy =
     settings.value.requiredBy === MFA_REQUIRED_BY.user && mode.value === MFA_MODES.required
       ? "Administrator"
@@ -167,16 +172,16 @@ const hint = computed(() => {
     return t("mfa.hints.admin_managed");
   }
 
+  if (isLockoutDisabled.value) {
+    return t("mfa.hints.lockout_disabled");
+  }
+
   if (mode.value === MFA_MODES.required) {
     return t("mfa.hints.locked");
   }
 
   if (isRequiredByOrganization.value) {
     return t("mfa.hints.organization");
-  }
-
-  if (isLockoutDisabled.value) {
-    return t("mfa.hints.lockout_disabled");
   }
 
   if (isOperator.value && canChange.value) {

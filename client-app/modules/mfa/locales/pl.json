@@ -3,6 +3,7 @@
     "user": {
       "title": "Uwierzytelnianie dwuskładnikowe",
       "not_required": "Do zalogowania wystarczy samo hasło.",
+      "lockout_disabled": "Do zalogowania potrzebny jest kod, ale to konto nie może go użyć.",
       "required_by": {
         "User": "Włączone przez Ciebie: przy każdym logowaniu wysyłamy kod na adres {destination}.",
         "Administrator": "Administrator włączył je dla Twojego konta: przy każdym logowaniu wysyłamy kod na adres {destination}.",

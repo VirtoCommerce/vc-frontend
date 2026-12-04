@@ -3,6 +3,7 @@
     "user": {
       "title": "Tofaktorautentisering",
       "not_required": "Du trenger bare passordet ditt for å logge inn.",
+      "lockout_disabled": "Du trenger en kode for å logge inn, men denne kontoen kan ikke bruke en.",
       "required_by": {
         "User": "Du har slått den på: vi sender en kode til {destination} hver gang du logger inn.",
         "Administrator": "Administratoren har slått den på for kontoen din: vi sender en kode til {destination} hver gang du logger inn.",

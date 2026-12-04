@@ -3,6 +3,7 @@
     "user": {
       "title": "Authentification à deux facteurs",
       "not_required": "La connexion ne nécessite que votre mot de passe.",
+      "lockout_disabled": "La connexion nécessite un code, mais ce compte ne peut pas en utiliser.",
       "required_by": {
         "User": "Vous l'avez activée : nous envoyons un code à {destination} à chaque connexion.",
         "Administrator": "L'administrateur l'a activée pour votre compte : nous envoyons un code à {destination} à chaque connexion.",

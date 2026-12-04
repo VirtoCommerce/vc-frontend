@@ -3,6 +3,7 @@
     "user": {
       "title": "Tvåfaktorsautentisering",
       "not_required": "Du behöver bara ditt lösenord för att logga in.",
+      "lockout_disabled": "Inloggningen kräver en kod, men det här kontot kan inte använda någon.",
       "required_by": {
         "User": "Du har aktiverat den: vi skickar en kod till {destination} varje gång du loggar in.",
         "Administrator": "Administratören har aktiverat den för ditt konto: vi skickar en kod till {destination} varje gång du loggar in.",
