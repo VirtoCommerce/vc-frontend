@@ -421,7 +421,7 @@ watchEffect(() => {
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply shrink-0 w-[var(--vc-line-item-price-width,min(var(--fitted-price-width,8.25rem),8.25rem))];
+      @apply shrink-0 w-[var(--vc-line-item-price-width,min(var(--line-items-fitted-price-width,8.25rem),8.25rem))];
     }
 
     #{$deleted} & {
@@ -489,13 +489,13 @@ watchEffect(() => {
     @container (width > theme("containers.2xl")) {
       --vc-product-price-font-size: theme(fontSize.sm);
 
-      @apply shrink-0 w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,6.5rem),6.5rem))];
+      @apply shrink-0 w-[var(--vc-line-item-total-width,min(var(--line-items-fitted-total-width,6.5rem),6.5rem))];
     }
 
     @container (width > theme("containers.4xl")) {
       --vc-product-price-font-size: theme(fontSize.base);
 
-      @apply w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,8.625rem),8.625rem))];
+      @apply w-[var(--vc-line-item-total-width,min(var(--line-items-fitted-total-width,8.625rem),8.625rem))];
     }
   }
 

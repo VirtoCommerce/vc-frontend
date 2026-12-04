@@ -89,7 +89,7 @@ describe("VcLineItems fitted price columns", () => {
   }
 
   function fittedWidth(column: "price" | "total") {
-    return (wrapper!.element as HTMLElement).style.getPropertyValue(`--fitted-${column}-width`);
+    return (wrapper?.element as HTMLElement | undefined)?.style.getPropertyValue(`--line-items-fitted-${column}-width`);
   }
 
   beforeEach(() => {
@@ -126,7 +126,11 @@ describe("VcLineItems fitted price columns", () => {
     wrapper = mountList();
     await settle();
 
-    wrapper.find("[data-test-id='total-1']").element.firstChild!.textContent = "$1,186,000,000,000,000.00";
+    const totalText = wrapper.find("[data-test-id='total-1']").element.firstChild;
+    if (!totalText) {
+      throw new Error("total cell has no text");
+    }
+    totalText.textContent = "$1,186,000,000,000,000.00";
     await settle();
 
     expect(fittedWidth("total")).toBe(`${25 * CHAR_WIDTH + 16}px`);

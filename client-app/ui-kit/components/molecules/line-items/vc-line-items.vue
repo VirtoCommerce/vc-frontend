@@ -146,7 +146,7 @@
 <script setup lang="ts" generic="T extends VcLineItemType">
 import { useEventListener, useMutationObserver, useResizeObserver } from "@vueuse/core";
 import { intersection, map, sumBy } from "lodash-es";
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watchEffect } from "vue";
 
 export interface IEmits<T extends VcLineItemType> {
   (event: "remove:items", value: string[]): void;
@@ -188,14 +188,14 @@ const FITTED_COLUMN_GAP = 16;
 const PRICE_CELLS = ".vc-line-items__price, .vc-line-item__price";
 const TOTAL_CELLS = ".vc-line-items__total, .vc-line-item__total";
 
-const rootElement = ref<HTMLElement | null>(null);
+const rootElement = useTemplateRef<HTMLElement>("rootElement");
 const priceColumnWidth = ref<number>(0);
 const totalColumnWidth = ref<number>(0);
 
 // Private: VcLineItem reads them under its public --vc-line-item-*-width tokens and caps them at the kit widths.
 const fittedColumnWidths = computed(() => ({
-  "--fitted-price-width": priceColumnWidth.value ? `${priceColumnWidth.value}px` : undefined,
-  "--fitted-total-width": totalColumnWidth.value ? `${totalColumnWidth.value}px` : undefined,
+  "--line-items-fitted-price-width": priceColumnWidth.value ? `${priceColumnWidth.value}px` : undefined,
+  "--line-items-fitted-total-width": totalColumnWidth.value ? `${totalColumnWidth.value}px` : undefined,
 }));
 
 const showImage = computed(() => props.withImage && props.items.some((item) => item.imageUrl));
@@ -360,7 +360,7 @@ function getColumnWidth(runs: ITextRun[], widths: number[], column: ColumnType):
  */
 function fitPriceColumns() {
   const root = rootElement.value;
-  const head = root?.querySelector<HTMLElement>(".vc-line-items__head");
+  const head = root?.querySelector<HTMLElement>(":scope > .vc-line-items__container > .vc-line-items__head");
 
   if (!root || !head || getComputedStyle(head).display === "none") {
     priceColumnWidth.value = 0;
@@ -407,7 +407,7 @@ useMutationObserver(rootElement, onListMutation, { childList: true, subtree: tru
 // fonts change the width of the same text: a design, preset or dark switch on <html>, a web font that finished loading
 useMutationObserver(document.documentElement, scheduleFit, {
   attributes: true,
-  attributeFilter: ["class", "style", "data-design", "data-preset"],
+  attributeFilter: ["class", "data-design", "data-preset"],
 });
 useEventListener(document.fonts, "loadingdone", scheduleFit);
 
@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
     @apply hidden;
 
     @container (width > theme("containers.4xl")) {
-      @apply flex-none block w-[var(--vc-line-item-price-width,min(var(--fitted-price-width,8.25rem),8.25rem))] text-end;
+      @apply flex-none block w-[var(--vc-line-item-price-width,min(var(--line-items-fitted-price-width,8.25rem),8.25rem))] text-end;
     }
   }
 
@@ -472,11 +472,11 @@ onBeforeUnmount(() => {
     @apply text-end;
 
     @container (width > theme("containers.2xl")) {
-      @apply shrink-0 w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,6.5rem),6.5rem))];
+      @apply shrink-0 w-[var(--vc-line-item-total-width,min(var(--line-items-fitted-total-width,6.5rem),6.5rem))];
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply w-[var(--vc-line-item-total-width,min(var(--fitted-total-width,8.625rem),8.625rem))];
+      @apply w-[var(--vc-line-item-total-width,min(var(--line-items-fitted-total-width,8.625rem),8.625rem))];
     }
   }
 
