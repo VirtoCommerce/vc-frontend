@@ -112,7 +112,10 @@
       "items_selected": "{0} Artikel ausgewählt",
       "results_available": "{0} Ergebnisse verfügbar",
       "no_results_found": "Keine Ergebnisse gefunden",
-      "no_options": "Keine Optionen verfügbar"
+      "no_options": "Keine Optionen verfügbar",
+      "select_all": "Alle auswählen",
+      "select_all_label": "Alle auswählen, {selected} von {total}",
+      "selected_of_total": "{selected} von {total}"
     },
     "file": {
       "progress": "{percent} erledigt",
@@ -170,6 +173,17 @@
       "rating_label": "Bewertung {value} von {maxValue}",
       "read_only_button_aria_label": "Bewertung {value} von {maxValue}, nicht zur Auswahl verfügbar",
       "set_rating_aria_label": "Bewertung auf {value} von {maxValue} setzen"
+    },
+    "sortable": {
+      "grabbed": "Aufgenommen, Position {position} von {total}. Pfeiltasten verschieben, Leertaste legt ab, Escape bricht ab.",
+      "grabbed_lists": "Aufgenommen, Position {position} von {total}. Pfeiltasten verschieben, auch in eine andere Liste; Leertaste legt ab, Escape bricht ab.",
+      "moved": "Position {position} von {total}",
+      "dropped": "Abgelegt an Position {position} von {total}",
+      "edge": "Weiter geht es nicht",
+      "cancelled": "Abgebrochen, wieder am Ausgangsort",
+      "moved_list": "In Liste {position} von {total} verschoben",
+      "moved_list_dropped": "In Liste {position} von {total} verschoben und abgelegt",
+      "no_target": "In dieser Richtung nimmt keine Liste es an"
     },
     "stat_widget": {
       "loading": "{label}: wird geladen",

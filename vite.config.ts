@@ -23,7 +23,7 @@ const graphql = graphqlImport.default ?? graphqlImport;
 // `vendor` chunk so they stay in their own lazy chunks. `@module-federation/*` is reached
 // only through the switch-gated dynamic import in app-runner, so deferring it keeps the MF
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.
-const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "@module-federation"];
+const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "sortablejs", "@module-federation"];
 
 // Everything else from node_modules goes to a single shared eager `vendor` chunk.
 function getVendorChunk(id = ""): string | undefined {
@@ -89,6 +89,9 @@ function getBackendHostname(): string | undefined {
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }): UserConfig => {
   const isServe = command == "serve" && mode !== "test";
+  // CI runs vite-node scripts (check-locales, check:designs) that load this config but need no HTTPS. mkcert
+  // would fetch its binary through the unauthenticated GitHub API there and fail the job on its rate limit.
+  const shouldUseMkcert = isServe && !process.env.CI;
 
   // https://stackoverflow.com/a/66389044
   process.env = {
@@ -101,7 +104,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
     envPrefix: "APP_",
     publicDir: "./client-app/public",
     plugins: [
-      isServe
+      shouldUseMkcert
         ? mkcert({
             force: true,
             savePath: path.resolve(__dirname, ".certificates"),

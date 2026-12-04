@@ -1,20 +1,17 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { useErrorsTranslator } from "./useErrorsTranslator";
 
-function mockI18n(): void {
-  vi.mock("vue-i18n", () => {
-    return {
-      useI18n: vi.fn().mockReturnValue({
-        t: (key: string) => key,
-        te: (key: string) => key,
-      }),
-    };
-  });
-}
+vi.mock("vue-i18n", () => {
+  return {
+    useI18n: vi.fn().mockReturnValue({
+      t: (key: string) => key,
+      te: (key: string) => key,
+    }),
+  };
+});
 
 describe("use-errors-translator", () => {
-  mockI18n();
-
   it("should return undefined error", () => {
     const { localizedItemsErrors, setErrors } = useErrorsTranslator("validation_error");
 

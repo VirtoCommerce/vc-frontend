@@ -112,7 +112,10 @@
       "items_selected": "{0} artículos seleccionados",
       "results_available": "{0} resultados disponibles",
       "no_results_found": "No se encontraron resultados",
-      "no_options": "No hay opciones disponibles"
+      "no_options": "No hay opciones disponibles",
+      "select_all": "Seleccionar todo",
+      "select_all_label": "Seleccionar todo, {selected} de {total}",
+      "selected_of_total": "{selected} de {total}"
     },
     "file": {
       "progress": "{percent} completado",
@@ -170,6 +173,17 @@
       "rating_label": "Clasificación {value} de {maxValue}",
       "read_only_button_aria_label": "Clasificación {value} de {maxValue}, no disponible para seleccionar",
       "set_rating_aria_label": "Establecer la clasificación en {value} de {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Tomado, posición {position} de {total}. Las flechas lo mueven, Espacio lo suelta, Escape cancela.",
+      "grabbed_lists": "Tomado, posición {position} de {total}. Las flechas lo mueven, también a otra lista; Espacio lo suelta, Escape cancela.",
+      "moved": "Posición {position} de {total}",
+      "dropped": "Soltado en la posición {position} de {total}",
+      "edge": "No se puede mover más",
+      "cancelled": "Cancelado, de vuelta en su lugar",
+      "moved_list": "Movido a la lista {position} de {total}",
+      "moved_list_dropped": "Movido a la lista {position} de {total} y soltado",
+      "no_target": "Ninguna lista en esa dirección lo acepta"
     },
     "stat_widget": {
       "loading": "{label}: cargando",
