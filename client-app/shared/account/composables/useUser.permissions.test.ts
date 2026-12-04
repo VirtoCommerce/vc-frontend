@@ -16,7 +16,7 @@ vi.mock("@/shared/broadcast", () => ({
 vi.mock("@/core/composables/useAuth", () => ({ useAuth: () => ({}) }));
 
 // What xAPI `me.permissions` returns for an operator whose role has
-// Login on behalf scoped to B2B-store (captured on the VCST-7174 stand).
+// Login on behalf scoped to B2B-store.
 const SCOPED_LOGIN_ON_BEHALF =
   'platform:security:loginOnBehalf|[{"storeId":"B2B-store","type":"StoreSelectedScope","label":"B2B-store","scope":"B2B-store"}]';
 
@@ -26,7 +26,7 @@ function signIn(permissions: string[]) {
   return user;
 }
 
-describe("useUser.checkPermissions with Login on behalf (VCST-7174)", () => {
+describe("useUser.checkPermissions with Login on behalf", () => {
   it("accepts the plain permission", () => {
     expect(signIn([PlatformPermissions.CanImpersonate]).checkPermissions(PlatformPermissions.CanImpersonate)).toBe(
       true,
@@ -35,5 +35,14 @@ describe("useUser.checkPermissions with Login on behalf (VCST-7174)", () => {
 
   it("accepts the store-scoped permission", () => {
     expect(signIn([SCOPED_LOGIN_ON_BEHALF]).checkPermissions(PlatformPermissions.CanImpersonate)).toBe(true);
+  });
+
+  it("does not accept a permission whose name only starts with the requested one", () => {
+    const user = signIn([
+      `${PlatformPermissions.CanImpersonate}Extra`,
+      `${PlatformPermissions.CanImpersonate}Extra|[{"type":"StoreSelectedScope","scope":"B2B-store"}]`,
+    ]);
+
+    expect(user.checkPermissions(PlatformPermissions.CanImpersonate)).toBe(false);
   });
 });
