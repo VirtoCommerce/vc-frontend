@@ -41,7 +41,7 @@ function mountPage() {
       stubs: {
         VcTypography: { template: "<h1><slot /></h1>" },
         VcWidget: { template: "<section><slot name='default-container' /><slot /></section>" },
-        VcAlert: { template: "<div role='alert'><slot /></div>" },
+        VcAlert: { template: "<div role='alert'><slot /><slot name='actions' /></div>" },
         VcButton: { template: "<button type='button'><slot /></button>" },
         VcEmptyView: { props: ["text"], template: "<p>{{ text }}</p>" },
         VcLoaderOverlay: true,
