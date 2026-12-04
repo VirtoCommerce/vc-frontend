@@ -30,12 +30,12 @@ describe("declareSiteBuilderSections", () => {
   it("declares a plugin's section and block types under their own type", () => {
     declareSiteBuilderSections("sample", [
       section("sample-promo"),
-      section("sample-promo-item", { kind: "block", schema: { name: { en: "Item" }, settings: [] } }),
+      section("sample-promo-item", { kind: "block", schema: { name: { "en-US": "Item" }, settings: [] } }),
     ]);
 
     expect([...getDeclaredSiteBuilderSections()]).toEqual([
       ["sample-promo", { plugin: "sample", kind: "section", schema: { name: "Promo", settings: [] } }],
-      ["sample-promo-item", { plugin: "sample", kind: "block", schema: { name: { en: "Item" }, settings: [] } }],
+      ["sample-promo-item", { plugin: "sample", kind: "block", schema: { name: { "en-US": "Item" }, settings: [] } }],
     ]);
   });
 
@@ -76,7 +76,14 @@ describe("declareSiteBuilderSections", () => {
     ["an unknown kind", { type: "sample-p", kind: "widget", schema: { name: "P", settings: [] } }],
     ["no schema", { type: "sample-p", kind: "section" }],
     ["a blank name", { type: "sample-p", kind: "section", schema: { name: " ", settings: [] } }],
-    ["a blank name in one language", { type: "sample-p", kind: "section", schema: { name: { en: "" }, settings: [] } }],
+    [
+      "a blank name in one language",
+      { type: "sample-p", kind: "section", schema: { name: { "en-US": "" }, settings: [] } },
+    ],
+    [
+      "a name per language with no region",
+      { type: "sample-p", kind: "section", schema: { name: { en: "P" }, settings: [] } },
+    ],
     ["settings that are not a list", { type: "sample-p", kind: "section", schema: { name: "P", settings: {} } }],
     ["a setting that is not an object", { type: "sample-p", kind: "section", schema: { name: "P", settings: [1] } }],
   ])("throws on an entry with %s, declaring none of the plugin's types", (_, entry) => {

@@ -1,4 +1,5 @@
 import { shallowRef } from "vue";
+import { isTranslatableDictionary } from "@/core/theme-snapshot/translatable";
 import { isRecord, Logger } from "@/core/utilities";
 import type {
   ISiteBuilderSectionContributionType,
@@ -23,12 +24,11 @@ function malformed(plugin: string, entry: unknown, what: string): never {
   throw new Error(`"${plugin}" declares a malformed Site Builder section ${JSON.stringify(entry)}: ${what}`);
 }
 
+/** As the designer reads a name: a text, or a text per culture name such as "en-US", none of them blank. */
 function isSectionName(name: unknown): boolean {
   return typeof name === "string"
     ? name.trim() !== ""
-    : isRecord(name) &&
-        Object.keys(name).length > 0 &&
-        Object.values(name).every((text) => typeof text === "string" && text.trim() !== "");
+    : isTranslatableDictionary(name) && Object.values(name).every((text) => text.trim() !== "");
 }
 
 /** Throws on what the plugin's build would have refused. */
@@ -41,7 +41,7 @@ function checkShape(plugin: string, entry: ISiteBuilderSectionContributionType):
   }
   const { schema } = entry;
   if (!isRecord(schema) || !isSectionName(schema.name)) {
-    malformed(plugin, entry.type, "`schema.name` must be a text or a text per language");
+    malformed(plugin, entry.type, '`schema.name` must be a text or a text per culture name such as "en-US"');
   }
   if (!Array.isArray(schema.settings) || !schema.settings.every((field) => isRecord(field))) {
     malformed(plugin, entry.type, "`schema.settings` must be a list of fields");

@@ -15,6 +15,9 @@ const SECTION_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SECTION_TEXT = 256;
 /** The server keeps it for the theme's own section types. */
 const RESERVED_SECTION_PREFIX = "custom-";
+/** As the designer reads a text per culture: culture names, at least one with a region such as "en-US". */
+const CULTURE_NAME = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const CULTURE_NAME_WITH_REGION = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})+$/i;
 
 function readJsonFile(path) {
   try {
@@ -281,6 +284,15 @@ function sectionName(name, where) {
   const texts = textsOf(name);
   if (!texts.length || texts.some((text) => typeof text !== "string" || text.trim() === "")) {
     throw new ManifestError(where, "`schema.name` must be a non-empty text, or a non-empty text per language");
+  }
+  if (isPlainObject(name)) {
+    const cultures = Object.keys(name);
+    if (
+      !cultures.every((key) => CULTURE_NAME.test(key)) ||
+      !cultures.some((key) => CULTURE_NAME_WITH_REGION.test(key))
+    ) {
+      throw new ManifestError(where, '`schema.name` per language must be keyed by culture names, such as "en-US"');
+    }
   }
   if (texts.some((text) => text.length > MAX_SECTION_TEXT)) {
     throw new ManifestError(where, `\`schema.name\` must be at most ${MAX_SECTION_TEXT} characters`);

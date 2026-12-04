@@ -132,7 +132,7 @@ The build writes the entries into `plugin.json` with `kind` filled in:
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `type`                                                 | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections    |
 | `kind`                                                 | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it     |
-| `schema.name`                                          | the name in the designer: a text, or `{ "en": …, "de": … }`                                              |
+| `schema.name`                                          | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                        |
 | `schema.settings`                                      | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …) |
 | `schema.targetTemplates`                               | the templates the section may go on; any when left out                                                   |
 | `schema.limit`                                         | how many times one page may hold it                                                                      |

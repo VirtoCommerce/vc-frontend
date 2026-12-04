@@ -140,7 +140,7 @@ describe("definePluginManifest", () => {
   });
 
   it("emits Site Builder sections with their kind, a section when left out", () => {
-    const schema = { name: { en: "Promo", de: "Aktion" }, icon: "megaphone", settings: [{ id: "title", type: "string" }] };
+    const schema = { name: { "en-US": "Promo", de: "Aktion" }, icon: "megaphone", settings: [{ id: "title", type: "string" }] };
 
     expect(
       definePluginManifest({
@@ -172,6 +172,12 @@ describe("definePluginManifest", () => {
     expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: " ", settings: [] } }] })).toThrow(
       /`schema.name`/,
     );
+    expect(() =>
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: { en: "P" }, settings: [] } }] }),
+    ).toThrow(/keyed by culture names, such as "en-US"/);
+    expect(() =>
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: { "en-US": "P", title: "X" }, settings: [] } }] }),
+    ).toThrow(/keyed by culture names/);
     expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: "P" } } as never] })).toThrow(
       /`schema.settings` must be a list/,
     );

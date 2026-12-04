@@ -89,7 +89,7 @@ export interface ISiteBuilderSectionFieldType {
 
 /** What the designer shows for a Site Builder section or block type. */
 export interface ISiteBuilderSectionSchemaType {
-  /** The name in the designer: a text, or one per language. */
+  /** The name in the designer: a text, or one per culture name such as `en-US`. */
   name: string | Record<string, string>;
   settings: ISiteBuilderSectionFieldType[];
   icon?: string;
