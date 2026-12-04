@@ -72,9 +72,10 @@ html[data-design="soft"] {
     --vc-widget-radius: 1.75rem;
     --vc-widget-padding-x: 2rem;
     --vc-frame-padding-x: 2rem;
-    // A quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate. The
-    // mobile header keeps its filled strip and the whole gap.
-    --vc-frame-header-offset-top: calc(var(--vc-frame-gap) / 4);
+    // About a quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate.
+    // A whole pixel, not the exact 6.5px quarter: on a half pixel the header's text snaps 1px up inside its boxes, and
+    // the counters' digits touch the top of their pills. The mobile header keeps its filled strip and the whole gap.
+    --vc-frame-header-offset-top: 0.375rem;
   }
 
   // Forced colours drop the shadow, so the plate keeps an edge.
