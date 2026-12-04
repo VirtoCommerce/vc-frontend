@@ -18,14 +18,16 @@ export function isMenuLinkActive(
   return link.activeWhen?.(route) ?? isRecordActive;
 }
 
-/** Menus are edited content: a link that would run script opens nothing. */
+/**
+ * Menus are edited content: a link that would run script opens nothing. The API returns the links in order, and
+ * their `priority` is left out: the higher one is first there, while the storefront's own items go the other way.
+ */
 export function convertToExtendedMenuLink(item: MenuLinkType, isCatalogItem?: boolean): ExtendedMenuLinkType {
   return {
     isCatalogItem,
     title: item.title,
     route: isSafeLinkUrl(item.url) ? item.url : undefined,
     children: item.childItems?.map((child) => convertToExtendedMenuLink(child, isCatalogItem)),
-    priority: item.priority,
   };
 }
 
