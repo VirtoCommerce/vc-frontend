@@ -309,6 +309,9 @@ describe("create-plugin scaffolder", () => {
     expect(readFileSync(join(dir, "src", "index.ts"), "utf8")).toContain("loadLocales();");
     expect(readFileSync(join(dir, "src", "pages", "my-page.vue"), "utf8")).toContain('$t("my_plugin.title")');
     expect(readFileSync(join(dir, "README.md"), "utf8")).toContain("## Translations");
+    expectParseableTs(join(dir, "src", "locales.test.ts"));
+    expect(readFileSync(join(dir, "src", "locales.test.ts"), "utf8")).toContain("import.meta.glob<");
+    expect(readFileSync(join(dir, "src", "locales.test.ts"), "utf8")).toContain("compiles every message");
   });
 
   it("writes no translations without --with-i18n", () => {
@@ -316,6 +319,7 @@ describe("create-plugin scaffolder", () => {
 
     expect(existsSync(join(dir, "src", "i18n.ts"))).toBe(false);
     expect(existsSync(join(dir, "src", "locales"))).toBe(false);
+    expect(existsSync(join(dir, "src", "locales.test.ts"))).toBe(false);
     expect(readFileSync(join(dir, "src", "index.ts"), "utf8")).not.toContain("loadLocales");
   });
 

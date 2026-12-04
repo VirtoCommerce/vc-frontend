@@ -2,7 +2,7 @@
 // Self-contained public type contract of @vc-frontend/core.
 // Regenerate with: yarn build:core-types
 
-import type { FlipOptions, OffsetOptions, Placement, ShiftOptions, Strategy } from "@floating-ui/vue";
+import type { AlignedPlacement, FlipOptions, OffsetOptions, ShiftOptions, Side, Strategy } from "@floating-ui/vue";
 import * as vue from 'vue';
 import { MaybeRefOrGetter, Plugin, Ref, ComputedRef, MaybeRef, Component, ObjectDirective, ShallowRef, WritableComputedRef, DeepReadonly, ComponentObjectPropsOptions } from 'vue';
 import * as vue_router from 'vue-router';
@@ -12,10 +12,11 @@ import { NumberSchema } from 'yup';
 import { MaskOptions } from 'maska';
 import * as _apollo_client_cache from '@apollo/client/cache';
 import * as _apollo_client_core from '@apollo/client/core';
-import { ApolloClient, TypePolicies } from '@apollo/client/core';
+import { ApolloClient, TypePolicies, OperationVariables } from '@apollo/client/core';
+import * as _vue_apollo_composable from '@vue/apollo-composable';
+import { UseQueryReturn } from '@vue/apollo-composable';
 import * as _vueuse_core from '@vueuse/core';
 import { DeepPartial } from 'utility-types';
-import * as _vue_apollo_composable from '@vue/apollo-composable';
 import * as _vue_apollo_composable_dist_useLazyQuery_js from '@vue/apollo-composable/dist/useLazyQuery.js';
 import * as _intlify_core_base from '@intlify/core-base';
 import * as vue_i18n from 'vue-i18n';
@@ -77,7 +78,7 @@ interface IUiKitOptions {
 
 declare const uiKit: Plugin<[IUiKitOptions?]>;
 
-interface IProps$10 {
+interface IProps$$ {
     color?: VcBadgeColorType;
     size?: VcBadgeSizeType;
     variant?: VcBadgeVariantType;
@@ -87,31 +88,33 @@ interface IProps$10 {
     square?: boolean;
     maxWidth?: string;
 }
-declare var __VLS_1$e: {};
-type __VLS_Slots$D = {} & {
-    default?: (props: typeof __VLS_1$e) => any;
+declare const __VLS_template$B: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$D: vue.DefineComponent<IProps$10, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$10> & Readonly<{}>, {
+type __VLS_Slots$C = ReturnType<typeof __VLS_template$B>['__VLS_Slots'];
+declare const __VLS_base$C: vue.DefineComponent<IProps$$, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$$> & Readonly<{}>, {
     size: VcBadgeSizeType;
-    color: VcBadgeColorType;
+    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     variant: VcBadgeVariantType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$16: __VLS_WithSlots$D<typeof __VLS_base$D, __VLS_Slots$D>;
+declare const __VLS_export$16: __VLS_WithSlots$C<typeof __VLS_base$C, __VLS_Slots$C>;
 declare const _default$16: typeof __VLS_export$16;
 
-type __VLS_WithSlots$D<T, S> = T & {
+type __VLS_WithSlots$C<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$$ {
+interface IProps$_ {
     items: IBreadcrumb[];
 }
-declare const __VLS_export$15: vue.DefineComponent<IProps$$, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$$> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$15: vue.DefineComponent<IProps$_, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$_> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$15: typeof __VLS_export$15;
 
-interface IProps$_ {
+interface IProps$Z {
     modelValue?: boolean;
     /**
      * Form field name. Used as the accessible name only when there is neither `ariaLabel` nor a default slot.
@@ -141,28 +144,29 @@ interface IProps$_ {
         disabled?: boolean;
     };
 }
-declare var __VLS_16$4: {
-    checked: boolean;
+declare const __VLS_template$A: () => {
+    __VLS_Slots: {
+        default?: (props: {
+            checked: boolean;
+        }) => any;
+    } & {
+        tooltip?: (props: {
+            checked: boolean;
+        }) => any;
+    };
 };
-declare var __VLS_19$1: {
-    checked: boolean;
-};
-type __VLS_Slots$C = {} & {
-    default?: (props: typeof __VLS_16$4) => any;
-} & {
-    tooltip?: (props: typeof __VLS_19$1) => any;
-};
-declare const __VLS_base$C: vue.DefineComponent<IProps$_, {
+type __VLS_Slots$B = ReturnType<typeof __VLS_template$A>['__VLS_Slots'];
+declare const __VLS_base$B: vue.DefineComponent<IProps$Z, {
     /** The native input, for a parent that hands focus to it; null inside an interactive parent, which renders none. */
     inputElement: vue.ComputedRef<HTMLInputElement | null>;
 }, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     change: (value: boolean) => any;
     "update:modelValue": (value: boolean) => any;
-}, string, vue.PublicProps, Readonly<IProps$_> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$Z> & Readonly<{
     onChange?: ((value: boolean) => any) | undefined;
     "onUpdate:modelValue"?: ((value: boolean) => any) | undefined;
 }>, {
-    size: "xs" | "sm" | "md";
+    size: "sm" | "md" | "xs";
     modelValue: boolean;
     labelPosition: "left" | "right";
     tooltip: {
@@ -171,34 +175,8 @@ declare const __VLS_base$C: vue.DefineComponent<IProps$_, {
         disabled?: boolean;
     };
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$14: __VLS_WithSlots$C<typeof __VLS_base$C, __VLS_Slots$C>;
+declare const __VLS_export$14: __VLS_WithSlots$B<typeof __VLS_base$B, __VLS_Slots$B>;
 declare const _default$14: typeof __VLS_export$14;
-
-type __VLS_WithSlots$C<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};
-
-type CheckboxGroupValueType = string | number | object;
-interface IProps$Z {
-    modelValue?: (string | number | object)[];
-}
-declare var __VLS_1$d: {};
-type __VLS_Slots$B = {} & {
-    default?: (props: typeof __VLS_1$d) => any;
-};
-declare const __VLS_base$B: vue.DefineComponent<IProps$Z, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
-    change: (value: CheckboxGroupValueType[]) => any;
-    "update:modelValue": (value: CheckboxGroupValueType[]) => any;
-}, string, vue.PublicProps, Readonly<IProps$Z> & Readonly<{
-    onChange?: ((value: CheckboxGroupValueType[]) => any) | undefined;
-    "onUpdate:modelValue"?: ((value: CheckboxGroupValueType[]) => any) | undefined;
-}>, {
-    modelValue: (string | number | object)[];
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$13: __VLS_WithSlots$B<typeof __VLS_base$B, __VLS_Slots$B>;
-declare const _default$13: typeof __VLS_export$13;
 
 type __VLS_WithSlots$B<T, S> = T & {
     new (): {
@@ -206,24 +184,54 @@ type __VLS_WithSlots$B<T, S> = T & {
     };
 };
 
+type CheckboxGroupValueType = string | number | object;
 interface IProps$Y {
+    modelValue?: (string | number | object)[];
+}
+declare const __VLS_template$z: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
+};
+type __VLS_Slots$A = ReturnType<typeof __VLS_template$z>['__VLS_Slots'];
+declare const __VLS_base$A: vue.DefineComponent<IProps$Y, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+    change: (value: CheckboxGroupValueType[]) => any;
+    "update:modelValue": (value: CheckboxGroupValueType[]) => any;
+}, string, vue.PublicProps, Readonly<IProps$Y> & Readonly<{
+    onChange?: ((value: CheckboxGroupValueType[]) => any) | undefined;
+    "onUpdate:modelValue"?: ((value: CheckboxGroupValueType[]) => any) | undefined;
+}>, {
+    modelValue: (string | number | object)[];
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$13: __VLS_WithSlots$A<typeof __VLS_base$A, __VLS_Slots$A>;
+declare const _default$13: typeof __VLS_export$13;
+
+type __VLS_WithSlots$A<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+interface IProps$X {
     loading?: boolean;
     maxWidth?: string;
     bgColor?: string;
     hasBgImage?: boolean;
     noPadding?: boolean;
 }
-declare var __VLS_1$c: {};
-type __VLS_Slots$A = {} & {
-    default?: (props: typeof __VLS_1$c) => any;
+declare const __VLS_template$y: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$A: vue.DefineComponent<IProps$Y, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$Y> & Readonly<{}>, {
+type __VLS_Slots$z = ReturnType<typeof __VLS_template$y>['__VLS_Slots'];
+declare const __VLS_base$z: vue.DefineComponent<IProps$X, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$X> & Readonly<{}>, {
     hasBgImage: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$12: __VLS_WithSlots$A<typeof __VLS_base$A, __VLS_Slots$A>;
+declare const __VLS_export$12: __VLS_WithSlots$z<typeof __VLS_base$z, __VLS_Slots$z>;
 declare const _default$12: typeof __VLS_export$12;
 
-type __VLS_WithSlots$A<T, S> = T & {
+type __VLS_WithSlots$z<T, S> = T & {
     new (): {
         $slots: S;
     };
@@ -238,7 +246,7 @@ declare function getFileSize(bytes?: number): IFileSize;
 
 type IconVariantType = "solid" | "outline";
 
-interface IProps$X {
+interface IProps$W {
     name?: string;
     size?: VcIconSizeType;
     color?: string;
@@ -246,13 +254,13 @@ interface IProps$X {
     label?: string;
     strokeWidth?: number;
 }
-declare const __VLS_export$11: vue.DefineComponent<IProps$X, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$X> & Readonly<{}>, {
+declare const __VLS_export$11: vue.DefineComponent<IProps$W, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$W> & Readonly<{}>, {
     name: string;
     color: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$11: typeof __VLS_export$11;
 
-interface IProps$W {
+interface IProps$V {
     lazy?: boolean;
     src?: string;
     alt?: string;
@@ -265,12 +273,12 @@ interface IProps$W {
      */
     sizeSuffix?: "sm" | "md" | "lg";
 }
-declare const __VLS_export$10: vue.DefineComponent<IProps$W, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$W> & Readonly<{}>, {
+declare const __VLS_export$10: vue.DefineComponent<IProps$V, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$V> & Readonly<{}>, {
     src: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$10: typeof __VLS_export$10;
 
-interface IProps$V {
+interface IProps$U {
     id?: string;
     message?: string;
     singleLine?: boolean;
@@ -280,12 +288,12 @@ interface IProps$V {
     textLength?: number;
     maxLength?: number | string;
 }
-declare const __VLS_export$$: vue.DefineComponent<IProps$V, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$V> & Readonly<{}>, {
+declare const __VLS_export$$: vue.DefineComponent<IProps$U, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$U> & Readonly<{}>, {
     textLength: number;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$$: typeof __VLS_export$$;
 
-interface IProps$U {
+interface IProps$T {
     required?: boolean;
     error?: boolean;
     /**
@@ -295,34 +303,38 @@ interface IProps$U {
     forId?: string;
     size?: "xs" | "sm" | "md" | "lg";
 }
-declare var __VLS_8$8: {};
-type __VLS_Slots$z = {} & {
-    default?: (props: typeof __VLS_8$8) => any;
+declare const __VLS_template$x: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$z: vue.DefineComponent<IProps$U, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$U> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$_: __VLS_WithSlots$z<typeof __VLS_base$z, __VLS_Slots$z>;
+type __VLS_Slots$y = ReturnType<typeof __VLS_template$x>['__VLS_Slots'];
+declare const __VLS_base$y: vue.DefineComponent<IProps$T, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$T> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$_: __VLS_WithSlots$y<typeof __VLS_base$y, __VLS_Slots$y>;
 declare const _default$_: typeof __VLS_export$_;
 
-type __VLS_WithSlots$z<T, S> = T & {
+type __VLS_WithSlots$y<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$T {
+interface IProps$S {
     to?: RouteLocationRaw;
     externalLink?: RouteLocationRaw;
     disabled?: boolean;
 }
-declare var __VLS_8$7: {};
-type __VLS_Slots$y = {} & {
-    default?: (props: typeof __VLS_8$7) => any;
+declare const __VLS_template$w: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$y: vue.DefineComponent<IProps$T, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$T> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$Z: __VLS_WithSlots$y<typeof __VLS_base$y, __VLS_Slots$y>;
+type __VLS_Slots$x = ReturnType<typeof __VLS_template$w>['__VLS_Slots'];
+declare const __VLS_base$x: vue.DefineComponent<IProps$S, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$S> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$Z: __VLS_WithSlots$x<typeof __VLS_base$x, __VLS_Slots$x>;
 declare const _default$Z: typeof __VLS_export$Z;
 
-type __VLS_WithSlots$y<T, S> = T & {
+type __VLS_WithSlots$x<T, S> = T & {
     new (): {
         $slots: S;
     };
@@ -331,19 +343,19 @@ type __VLS_WithSlots$y<T, S> = T & {
 declare const __VLS_export$Y: vue.DefineComponent<{}, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 declare const _default$Y: typeof __VLS_export$Y;
 
-interface IProps$S {
+interface IProps$R {
     src: string;
 }
-declare const __VLS_export$X: vue.DefineComponent<IProps$S, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$S> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$X: vue.DefineComponent<IProps$R, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$R> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$X: typeof __VLS_export$X;
 
-interface IProps$R {
+interface IProps$Q {
     value?: Pick<VcMoneyType, "formattedAmount">;
 }
-declare const __VLS_export$W: vue.DefineComponent<IProps$R, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$R> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$W: vue.DefineComponent<IProps$Q, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$Q> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$W: typeof __VLS_export$W;
 
-interface IProps$Q {
+interface IProps$P {
     label?: string;
     name?: string;
     value: string;
@@ -361,20 +373,22 @@ interface IProps$Q {
     ariaLabel?: string;
     tabindex?: number;
 }
-type __VLS_Props$2 = IProps$Q;
+type __VLS_Props$2 = IProps$P;
 type __VLS_ModelProps$2 = {
-    modelValue?: IProps$Q["value"];
+    modelValue?: IProps$P["value"];
 };
 type __VLS_PublicProps$2 = __VLS_Props$2 & __VLS_ModelProps$2;
-declare var __VLS_9$5: {
-    checked: boolean;
-    value: string;
-    label: string | undefined;
+declare const __VLS_template$v: () => {
+    __VLS_Slots: {
+        default?: (props: {
+            checked: boolean;
+            value: string;
+            label: string | undefined;
+        }) => any;
+    };
 };
-type __VLS_Slots$x = {} & {
-    default?: (props: typeof __VLS_9$5) => any;
-};
-declare const __VLS_base$x: vue.DefineComponent<__VLS_PublicProps$2, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
+type __VLS_Slots$w = ReturnType<typeof __VLS_template$v>['__VLS_Slots'];
+declare const __VLS_base$w: vue.DefineComponent<__VLS_PublicProps$2, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
     "update:modelValue": (value: string | undefined) => any;
 } & {
     input: (value: string) => any;
@@ -384,19 +398,19 @@ declare const __VLS_base$x: vue.DefineComponent<__VLS_PublicProps$2, {}, {}, {},
     onChange?: ((value: string) => any) | undefined;
     "onUpdate:modelValue"?: ((value: string | undefined) => any) | undefined;
 }>, {
-    size: "xs" | "sm" | "md";
+    size: "sm" | "md" | "xs";
     labelPosition: "left" | "right";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$V: __VLS_WithSlots$x<typeof __VLS_base$x, __VLS_Slots$x>;
+declare const __VLS_export$V: __VLS_WithSlots$w<typeof __VLS_base$w, __VLS_Slots$w>;
 declare const _default$V: typeof __VLS_export$V;
 
-type __VLS_WithSlots$x<T, S> = T & {
+type __VLS_WithSlots$w<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$P {
+interface IProps$O {
     placement?: VcTooltipPlacementType;
     strategy?: VcTooltipStrategyType;
     flipOptions?: VcTooltipFlipOptionsType;
@@ -408,52 +422,52 @@ interface IProps$P {
     enableTeleport?: boolean;
     teleportSelector?: string;
 }
-declare var __VLS_9$4: {
-    opened: boolean;
-    triggerProps: {
-        'aria-describedby': string;
-        onMouseenter: (() => void) | undefined;
-        onMouseleave: (() => void) | undefined;
-        onFocusin: (() => void) | undefined;
-        onFocusout: (() => void) | undefined;
-        onClick: (() => void) | undefined;
-        onKeydown: (e: KeyboardEvent) => void;
-        "aria-haspopup": ("menu" | "dialog" | "grid" | "listbox" | "tree") | undefined;
-        "aria-expanded": boolean;
-        "aria-controls": string | undefined;
-        role: "button";
+declare const __VLS_template$u: () => {
+    __VLS_Slots: {
+        default?: (props: {
+            opened: boolean;
+            triggerProps: {
+                'aria-describedby': string;
+                onMouseenter: (() => void) | undefined;
+                onMouseleave: (() => void) | undefined;
+                onFocusin: (() => void) | undefined;
+                onFocusout: (() => void) | undefined;
+                onClick: (() => void) | undefined;
+                onKeydown: (e: KeyboardEvent) => void;
+                "aria-haspopup": ("menu" | "dialog" | "grid" | "listbox" | "tree") | undefined;
+                "aria-expanded": boolean;
+                "aria-controls": string | undefined;
+                role: "button";
+            };
+            tooltipId: string;
+        }) => any;
+    } & {
+        trigger?: (props: {}) => any;
+    } & {
+        content?: (props: {}) => any;
     };
-    tooltipId: string;
 };
-declare var __VLS_12$2: {};
-declare var __VLS_15$1: {};
-type __VLS_Slots$w = {} & {
-    default?: (props: typeof __VLS_9$4) => any;
-} & {
-    trigger?: (props: typeof __VLS_12$2) => any;
-} & {
-    content?: (props: typeof __VLS_15$1) => any;
-};
-declare const __VLS_base$w: vue.DefineComponent<IProps$P, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$v = ReturnType<typeof __VLS_template$u>['__VLS_Slots'];
+declare const __VLS_base$v: vue.DefineComponent<IProps$O, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     shown: (isShown: boolean) => any;
-}, string, vue.PublicProps, Readonly<IProps$P> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$O> & Readonly<{
     onShown?: ((isShown: boolean) => any) | undefined;
 }>, {
     width: string;
-    placement: VcTooltipPlacementType;
-    offsetOptions: VcTooltipOffsetOptionsType;
+    placement: VcPopoverPlacementType;
+    offsetOptions: VcPopoverOffsetOptionsType;
     hover: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$U: __VLS_WithSlots$w<typeof __VLS_base$w, __VLS_Slots$w>;
+declare const __VLS_export$U: __VLS_WithSlots$v<typeof __VLS_base$v, __VLS_Slots$v>;
 declare const _default$U: typeof __VLS_export$U;
 
-type __VLS_WithSlots$w<T, S> = T & {
+type __VLS_WithSlots$v<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$O {
+interface IProps$N {
     color?: VcAlertColorType;
     icon?: boolean | string;
     variant?: VcAlertVariantType;
@@ -464,25 +478,23 @@ interface IProps$O {
     /** Where the `actions` slot renders: under the text, or at the end of the row before the close button. */
     actionsPosition?: VcAlertActionsPositionType;
 }
-declare var __VLS_1$b: {};
-declare var __VLS_8$6: {};
-declare var __VLS_16$3: {};
-declare var __VLS_24$1: {};
-declare var __VLS_26$1: {};
-type __VLS_Slots$v = {} & {
-    'main-icon'?: (props: typeof __VLS_1$b) => any;
-} & {
-    default?: (props: typeof __VLS_8$6) => any;
-} & {
-    actions?: (props: typeof __VLS_16$3) => any;
-} & {
-    actions?: (props: typeof __VLS_24$1) => any;
-} & {
-    'close-icon'?: (props: typeof __VLS_26$1) => any;
+declare const __VLS_template$t: () => {
+    __VLS_Slots: {
+        'main-icon'?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        actions?: (props: {}) => any;
+    } & {
+        actions?: (props: {}) => any;
+    } & {
+        'close-icon'?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$v: vue.DefineComponent<IProps$O, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$u = ReturnType<typeof __VLS_template$t>['__VLS_Slots'];
+declare const __VLS_base$u: vue.DefineComponent<IProps$N, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     close: () => any;
-}, string, vue.PublicProps, Readonly<IProps$O> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$N> & Readonly<{
     onClose?: (() => any) | undefined;
 }>, {
     size: VcAlertSizeType;
@@ -490,16 +502,16 @@ declare const __VLS_base$v: vue.DefineComponent<IProps$O, {}, {}, {}, {}, vue.Co
     variant: VcAlertVariantType;
     actionsPosition: VcAlertActionsPositionType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$T: __VLS_WithSlots$v<typeof __VLS_base$v, __VLS_Slots$v>;
+declare const __VLS_export$T: __VLS_WithSlots$u<typeof __VLS_base$u, __VLS_Slots$u>;
 declare const _default$T: typeof __VLS_export$T;
 
-type __VLS_WithSlots$v<T, S> = T & {
+type __VLS_WithSlots$u<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$N {
+interface IProps$M {
     /**
      * Taken from the nearest container's button context when not set.
      * @default "primary"
@@ -538,30 +550,29 @@ interface IProps$N {
 }
 declare function focus(): void;
 declare function blur(): void;
-declare var __VLS_16$2: {};
-declare var __VLS_23: {};
-declare var __VLS_25: {};
-declare var __VLS_32: {};
-type __VLS_Slots$u = {} & {
-    prepend?: (props: typeof __VLS_16$2) => any;
-} & {
-    default?: (props: typeof __VLS_23) => any;
-} & {
-    append?: (props: typeof __VLS_25) => any;
-} & {
-    loader?: (props: typeof __VLS_32) => any;
+declare const __VLS_template$s: () => {
+    __VLS_Slots: {
+        prepend?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        append?: (props: {}) => any;
+    } & {
+        loader?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$u: vue.DefineComponent<IProps$N, {
+type __VLS_Slots$t = ReturnType<typeof __VLS_template$s>['__VLS_Slots'];
+declare const __VLS_base$t: vue.DefineComponent<IProps$M, {
     focus: typeof focus;
     blur: typeof blur;
     el: vue.ComputedRef<HTMLElement | null>;
 }, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     click: (value: MouseEvent) => any;
-}, string, vue.PublicProps, Readonly<IProps$N> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$M> & Readonly<{
     onClick?: ((value: MouseEvent) => any) | undefined;
 }>, {
     type: VcButtonTypeType;
-    to: RouteLocationRaw | null;
+    to: string | vue_router.RouteLocationAsRelativeGeneric | vue_router.RouteLocationAsPathGeneric | null;
     tabindex: string | number;
     loading: boolean;
     disabled: boolean;
@@ -570,16 +581,16 @@ declare const __VLS_base$u: vue.DefineComponent<IProps$N, {
     fullWidth: boolean;
     noWrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$S: __VLS_WithSlots$u<typeof __VLS_base$u, __VLS_Slots$u>;
+declare const __VLS_export$S: __VLS_WithSlots$t<typeof __VLS_base$t, __VLS_Slots$t>;
 declare const _default$S: typeof __VLS_export$S;
 
-type __VLS_WithSlots$u<T, S> = T & {
+type __VLS_WithSlots$t<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$M {
+interface IProps$L {
     modelValue?: string;
     size?: VcCalendarSizeType;
     min?: string;
@@ -620,26 +631,28 @@ interface IProps$M {
     dayDescriptions?: Record<string, string>;
     dataTestId?: string;
 }
-declare var __VLS_99: {
-    date: string;
-    dayValue: string;
-    disabled: boolean;
-    selected: boolean;
-    today: boolean;
-    outsideView: boolean;
-    outsideVisibleView: boolean;
-    unavailable: boolean;
+declare const __VLS_template$r: () => {
+    __VLS_Slots: {
+        day?: (props: {
+            date: string;
+            dayValue: string;
+            disabled: boolean;
+            selected: boolean;
+            today: boolean;
+            outsideView: boolean;
+            outsideVisibleView: boolean;
+            unavailable: boolean;
+        }) => any;
+    };
 };
-type __VLS_Slots$t = {} & {
-    day?: (props: typeof __VLS_99) => any;
-};
-declare const __VLS_base$t: vue.DefineComponent<IProps$M, {
+type __VLS_Slots$s = ReturnType<typeof __VLS_template$r>['__VLS_Slots'];
+declare const __VLS_base$s: vue.DefineComponent<IProps$L, {
     focusActiveCell: () => void;
 }, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     clear: () => any;
     "update:modelValue": (value: string | undefined) => any;
     "update:month": (value: string) => any;
-}, string, vue.PublicProps, Readonly<IProps$M> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$L> & Readonly<{
     onClear?: (() => any) | undefined;
     "onUpdate:modelValue"?: ((value: string | undefined) => any) | undefined;
     "onUpdate:month"?: ((value: string) => any) | undefined;
@@ -660,16 +673,16 @@ declare const __VLS_base$t: vue.DefineComponent<IProps$M, {
     weekdayFormat: VcCalendarWeekdayFormatType;
     dayDescriptions: Record<string, string>;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$R: __VLS_WithSlots$t<typeof __VLS_base$t, __VLS_Slots$t>;
+declare const __VLS_export$R: __VLS_WithSlots$s<typeof __VLS_base$s, __VLS_Slots$s>;
 declare const _default$R: typeof __VLS_export$R;
 
-type __VLS_WithSlots$t<T, S> = T & {
+type __VLS_WithSlots$s<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$L {
+interface IProps$K {
     color?: VcChipColorType;
     variant?: VcChipVariantType;
     size?: VcChipSizeType;
@@ -689,31 +702,32 @@ interface IProps$L {
     externalLink?: string;
     target?: "_self" | "_blank";
 }
-declare var __VLS_14: {};
-declare var __VLS_16$1: {};
-type __VLS_Slots$s = {} & {
-    default?: (props: typeof __VLS_14) => any;
-} & {
-    'close-icon'?: (props: typeof __VLS_16$1) => any;
+declare const __VLS_template$q: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    } & {
+        'close-icon'?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$s: vue.DefineComponent<IProps$L, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$r = ReturnType<typeof __VLS_template$q>['__VLS_Slots'];
+declare const __VLS_base$r: vue.DefineComponent<IProps$K, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     click: () => any;
     close: () => any;
-}, string, vue.PublicProps, Readonly<IProps$L> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$K> & Readonly<{
     onClick?: (() => any) | undefined;
     onClose?: (() => any) | undefined;
 }>, {
     size: VcChipSizeType;
-    to: RouteLocationRaw | null;
-    color: VcChipColorType;
+    to: string | vue_router.RouteLocationAsRelativeGeneric | vue_router.RouteLocationAsPathGeneric | null;
+    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     tabindex: string | number;
     variant: VcChipVariantType;
     nowrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$Q: __VLS_WithSlots$s<typeof __VLS_base$s, __VLS_Slots$s>;
+declare const __VLS_export$Q: __VLS_WithSlots$r<typeof __VLS_base$r, __VLS_Slots$r>;
 declare const _default$Q: typeof __VLS_export$Q;
 
-type __VLS_WithSlots$s<T, S> = T & {
+type __VLS_WithSlots$r<T, S> = T & {
     new (): {
         $slots: S;
     };
@@ -731,7 +745,7 @@ declare function useQuantityValidationSchema(payload: {
     quantitySchema: vue.ComputedRef<NumberSchema<number | undefined, yup.AnyObject, undefined, "">>;
 };
 
-interface IProps$K {
+interface IProps$J {
     dividers?: boolean;
     width?: string;
     maxHeight?: string;
@@ -739,38 +753,18 @@ interface IProps$K {
     autoFocus?: boolean;
     trapFocus?: boolean;
 }
-declare var __VLS_1$a: {};
-type __VLS_Slots$r = {} & {
-    default?: (props: typeof __VLS_1$a) => any;
+declare const __VLS_template$p: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$r: vue.DefineComponent<IProps$K, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$K> & Readonly<{}>, {
+type __VLS_Slots$q = ReturnType<typeof __VLS_template$p>['__VLS_Slots'];
+declare const __VLS_base$q: vue.DefineComponent<IProps$J, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$J> & Readonly<{}>, {
     size: VcDialogSizeType;
     autoFocus: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$P: __VLS_WithSlots$r<typeof __VLS_base$r, __VLS_Slots$r>;
+declare const __VLS_export$P: __VLS_WithSlots$q<typeof __VLS_base$q, __VLS_Slots$q>;
 declare const _default$P: typeof __VLS_export$P;
-
-type __VLS_WithSlots$r<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};
-
-interface IProps$J {
-    scrollable?: boolean;
-}
-declare var __VLS_8$5: {};
-declare var __VLS_10$1: {};
-type __VLS_Slots$q = {} & {
-    container?: (props: typeof __VLS_8$5) => any;
-} & {
-    default?: (props: typeof __VLS_10$1) => any;
-};
-declare const __VLS_base$q: vue.DefineComponent<IProps$J, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$J> & Readonly<{}>, {
-    scrollable: boolean;
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$O: __VLS_WithSlots$q<typeof __VLS_base$q, __VLS_Slots$q>;
-declare const _default$O: typeof __VLS_export$O;
 
 type __VLS_WithSlots$q<T, S> = T & {
     new (): {
@@ -778,20 +772,22 @@ type __VLS_WithSlots$q<T, S> = T & {
     };
 };
 
-declare var __VLS_1$9: {};
-declare var __VLS_3$3: {};
-type __VLS_Slots$p = {} & {
-    container?: (props: typeof __VLS_1$9) => any;
-} & {
-    default?: (props: typeof __VLS_3$3) => any;
+interface IProps$I {
+    scrollable?: boolean;
+}
+declare const __VLS_template$o: () => {
+    __VLS_Slots: {
+        container?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$p: vue.DefineComponent<{}, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
-    close: () => any;
-}, string, vue.PublicProps, Readonly<{}> & Readonly<{
-    onClose?: (() => any) | undefined;
-}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
-declare const __VLS_export$N: __VLS_WithSlots$p<typeof __VLS_base$p, __VLS_Slots$p>;
-declare const _default$N: typeof __VLS_export$N;
+type __VLS_Slots$p = ReturnType<typeof __VLS_template$o>['__VLS_Slots'];
+declare const __VLS_base$p: vue.DefineComponent<IProps$I, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$I> & Readonly<{}>, {
+    scrollable: boolean;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$O: __VLS_WithSlots$p<typeof __VLS_base$p, __VLS_Slots$p>;
+declare const _default$O: typeof __VLS_export$O;
 
 type __VLS_WithSlots$p<T, S> = T & {
     new (): {
@@ -799,29 +795,21 @@ type __VLS_WithSlots$p<T, S> = T & {
     };
 };
 
-interface IProps$I {
-    color?: VcMainColorType;
-    icon?: string;
-    closable?: boolean;
-    size?: VcDialogSizeType;
-}
-declare var __VLS_1$8: {};
-declare var __VLS_8$4: {};
-type __VLS_Slots$o = {} & {
-    main?: (props: typeof __VLS_1$8) => any;
-} & {
-    default?: (props: typeof __VLS_8$4) => any;
+declare const __VLS_template$n: () => {
+    __VLS_Slots: {
+        container?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$o: vue.DefineComponent<IProps$I, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$o = ReturnType<typeof __VLS_template$n>['__VLS_Slots'];
+declare const __VLS_base$o: vue.DefineComponent<{}, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     close: () => any;
-}, string, vue.PublicProps, Readonly<IProps$I> & Readonly<{
+}, string, vue.PublicProps, Readonly<{}> & Readonly<{
     onClose?: (() => any) | undefined;
-}>, {
-    color: VcMainColorType;
-    closable: boolean;
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$M: __VLS_WithSlots$o<typeof __VLS_base$o, __VLS_Slots$o>;
-declare const _default$M: typeof __VLS_export$M;
+}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
+declare const __VLS_export$N: __VLS_WithSlots$o<typeof __VLS_base$o, __VLS_Slots$o>;
+declare const _default$N: typeof __VLS_export$N;
 
 type __VLS_WithSlots$o<T, S> = T & {
     new (): {
@@ -830,6 +818,37 @@ type __VLS_WithSlots$o<T, S> = T & {
 };
 
 interface IProps$H {
+    color?: VcMainColorType;
+    icon?: string;
+    closable?: boolean;
+    size?: VcDialogSizeType;
+}
+declare const __VLS_template$m: () => {
+    __VLS_Slots: {
+        main?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
+};
+type __VLS_Slots$n = ReturnType<typeof __VLS_template$m>['__VLS_Slots'];
+declare const __VLS_base$n: vue.DefineComponent<IProps$H, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+    close: () => any;
+}, string, vue.PublicProps, Readonly<IProps$H> & Readonly<{
+    onClose?: (() => any) | undefined;
+}>, {
+    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    closable: boolean;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$M: __VLS_WithSlots$n<typeof __VLS_base$n, __VLS_Slots$n>;
+declare const _default$M: typeof __VLS_export$M;
+
+type __VLS_WithSlots$n<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+interface IProps$G {
     placement?: VcDropdownMenuPlacementType;
     maxHeight?: string;
     offsetOptions?: VcDropdownMenuOffsetOptionsType;
@@ -846,46 +865,47 @@ interface IProps$H {
     /** Teleport target selector for the menu content; defaults to the global popover host (forwarded to VcPopover). */
     teleportSelector?: string;
 }
-declare var __VLS_11$2: {
-    toggle: () => void;
-    open: () => void;
-    close: () => void;
-    opened: boolean;
-    triggerProps: {
-        onMouseenter: (() => void) | undefined;
-        onMouseleave: (() => void) | undefined;
-        onFocusin: (() => void) | undefined;
-        onFocusout: (() => void) | undefined;
-        onClick: (() => void) | undefined;
-        onKeydown: (e: KeyboardEvent) => void;
-        "aria-haspopup": ("menu" | "dialog" | "grid" | "listbox" | "tree") | undefined;
-        "aria-expanded": boolean;
-        "aria-controls": string | undefined;
-        role: "button";
+declare const __VLS_template$l: () => {
+    __VLS_Slots: {
+        trigger?: (props: {
+            toggle: () => void;
+            open: () => void;
+            close: () => void;
+            opened: boolean;
+            triggerProps: {
+                onMouseenter: (() => void) | undefined;
+                onMouseleave: (() => void) | undefined;
+                onFocusin: (() => void) | undefined;
+                onFocusout: (() => void) | undefined;
+                onClick: (() => void) | undefined;
+                onKeydown: (e: KeyboardEvent) => void;
+                "aria-haspopup": ("menu" | "dialog" | "grid" | "listbox" | "tree") | undefined;
+                "aria-expanded": boolean;
+                "aria-controls": string | undefined;
+                role: "button";
+            };
+        }) => any;
+    } & {
+        content?: (props: {
+            close: () => void;
+        }) => any;
     };
 };
-declare var __VLS_20$1: {
-    close: () => void;
-};
-type __VLS_Slots$n = {} & {
-    trigger?: (props: typeof __VLS_11$2) => any;
-} & {
-    content?: (props: typeof __VLS_20$1) => any;
-};
-declare const __VLS_base$n: vue.DefineComponent<IProps$H, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$m = ReturnType<typeof __VLS_template$l>['__VLS_Slots'];
+declare const __VLS_base$m: vue.DefineComponent<IProps$G, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     toggle: (value: boolean) => any;
-}, string, vue.PublicProps, Readonly<IProps$H> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$G> & Readonly<{
     onToggle?: ((value: boolean) => any) | undefined;
 }>, {
     dividers: boolean;
-    zIndex: number | string;
-    placement: VcDropdownMenuPlacementType;
-    offsetOptions: VcDropdownMenuOffsetOptionsType;
+    zIndex: string | number;
+    placement: VcPopoverPlacementType;
+    offsetOptions: VcPopoverOffsetOptionsType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$L: __VLS_WithSlots$n<typeof __VLS_base$n, __VLS_Slots$n>;
+declare const __VLS_export$L: __VLS_WithSlots$m<typeof __VLS_base$m, __VLS_Slots$m>;
 declare const _default$L: typeof __VLS_export$L;
 
-type __VLS_WithSlots$n<T, S> = T & {
+type __VLS_WithSlots$m<T, S> = T & {
     new (): {
         $slots: S;
     };
@@ -896,29 +916,29 @@ interface IProp {
     icon?: string;
     variant?: VcEmptyViewVariantType;
 }
-declare var __VLS_1$7: {};
-declare var __VLS_8$3: {};
-declare var __VLS_10: {};
-type __VLS_Slots$m = {} & {
-    icon?: (props: typeof __VLS_1$7) => any;
-} & {
-    default?: (props: typeof __VLS_8$3) => any;
-} & {
-    button?: (props: typeof __VLS_10) => any;
+declare const __VLS_template$k: () => {
+    __VLS_Slots: {
+        icon?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        button?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$m: vue.DefineComponent<IProp, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProp> & Readonly<{}>, {
+type __VLS_Slots$l = ReturnType<typeof __VLS_template$k>['__VLS_Slots'];
+declare const __VLS_base$l: vue.DefineComponent<IProp, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProp> & Readonly<{}>, {
     variant: VcEmptyViewVariantType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$K: __VLS_WithSlots$m<typeof __VLS_base$m, __VLS_Slots$m>;
+declare const __VLS_export$K: __VLS_WithSlots$l<typeof __VLS_base$l, __VLS_Slots$l>;
 declare const _default$K: typeof __VLS_export$K;
 
-type __VLS_WithSlots$m<T, S> = T & {
+type __VLS_WithSlots$l<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$G {
+interface IProps$F {
     modelModifiers?: Record<string, boolean>;
     autocomplete?: string;
     readonly?: boolean;
@@ -962,8 +982,8 @@ interface IProps$G {
     tabindex?: string | number;
     mask?: string | MaskOptions;
 }
-declare const __VLS_export$J: <T extends string | number | null>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$3<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
-    props: vue.PublicProps & __VLS_PrettifyLocal$3<(IProps$G & {
+declare const __VLS_export$J: <T extends string | number | null>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$4<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
+    props: vue.PublicProps & __VLS_PrettifyLocal$4<(IProps$F & {
         modelValue?: T;
     }) & {
         onBlur?: ((blurEvent: FocusEvent) => any) | undefined;
@@ -996,7 +1016,7 @@ declare const __VLS_export$J: <T extends string | number | null>(__VLS_props: No
 };
 declare const _default$J: typeof __VLS_export$J;
 
-type __VLS_PrettifyLocal$3<T> = (T extends any ? {
+type __VLS_PrettifyLocal$4<T> = (T extends any ? {
     [K in keyof T]: T[K];
 } : {
     [K in keyof T as K]: T[K];
@@ -1010,7 +1030,7 @@ interface IEmits<T extends VcLineItemType> {
     }): void;
     (event: "linkClick", value: T): void;
 }
-interface IProps$F<T extends VcLineItemType> {
+interface IProps$E<T extends VcLineItemType> {
     disabled?: boolean;
     readonly?: boolean;
     removable?: boolean;
@@ -1027,8 +1047,8 @@ interface IProps$F<T extends VcLineItemType> {
     /** Currency code used to format the subtotal (e.g. for foreign-currency groups). Defaults to the app currency. */
     subtotalCurrencyCode?: string;
 }
-declare const __VLS_export$I: <T extends VcLineItemType>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$2<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
-    props: vue.PublicProps & __VLS_PrettifyLocal$2<IProps$F<T> & {
+declare const __VLS_export$I: <T extends VcLineItemType>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$3<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
+    props: vue.PublicProps & __VLS_PrettifyLocal$3<IProps$E<T> & {
         onLinkClick?: ((value: T) => any) | undefined;
         "onRemove:items"?: ((value: string[]) => any) | undefined;
         "onSelect:items"?: ((value: {
@@ -1073,40 +1093,21 @@ declare const __VLS_export$I: <T extends VcLineItemType>(__VLS_props: NonNullabl
 };
 declare const _default$I: typeof __VLS_export$I;
 
-type __VLS_PrettifyLocal$2<T> = (T extends any ? {
+type __VLS_PrettifyLocal$3<T> = (T extends any ? {
     [K in keyof T]: T[K];
 } : {
     [K in keyof T as K]: T[K];
 }) & {};
 
-declare var __VLS_1$6: {};
-type __VLS_Slots$l = {} & {
-    default?: (props: typeof __VLS_1$6) => any;
-};
-declare const __VLS_base$l: vue.DefineComponent<{}, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
-declare const __VLS_export$H: __VLS_WithSlots$l<typeof __VLS_base$l, __VLS_Slots$l>;
-declare const _default$H: typeof __VLS_export$H;
-
-type __VLS_WithSlots$l<T, S> = T & {
-    new (): {
-        $slots: S;
+declare const __VLS_template$j: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
     };
 };
-
-interface IProps$E {
-    title?: string;
-    description?: string;
-}
-declare var __VLS_1$5: {};
-declare var __VLS_3$2: {};
-type __VLS_Slots$k = {} & {
-    title?: (props: typeof __VLS_1$5) => any;
-} & {
-    default?: (props: typeof __VLS_3$2) => any;
-};
-declare const __VLS_base$k: vue.DefineComponent<IProps$E, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$E> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$G: __VLS_WithSlots$k<typeof __VLS_base$k, __VLS_Slots$k>;
-declare const _default$G: typeof __VLS_export$G;
+type __VLS_Slots$k = ReturnType<typeof __VLS_template$j>['__VLS_Slots'];
+declare const __VLS_base$k: vue.DefineComponent<{}, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
+declare const __VLS_export$H: __VLS_WithSlots$k<typeof __VLS_base$k, __VLS_Slots$k>;
+declare const _default$H: typeof __VLS_export$H;
 
 type __VLS_WithSlots$k<T, S> = T & {
     new (): {
@@ -1115,19 +1116,20 @@ type __VLS_WithSlots$k<T, S> = T & {
 };
 
 interface IProps$D {
-    visible?: boolean;
-    fixedSpinner?: boolean;
-    noBg?: boolean;
+    title?: string;
+    description?: string;
 }
-declare var __VLS_12$1: {};
-type __VLS_Slots$j = {} & {
-    default?: (props: typeof __VLS_12$1) => any;
+declare const __VLS_template$i: () => {
+    __VLS_Slots: {
+        title?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$j: vue.DefineComponent<IProps$D, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$D> & Readonly<{}>, {
-    visible: boolean;
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$F: __VLS_WithSlots$j<typeof __VLS_base$j, __VLS_Slots$j>;
-declare const _default$F: typeof __VLS_export$F;
+type __VLS_Slots$j = ReturnType<typeof __VLS_template$i>['__VLS_Slots'];
+declare const __VLS_base$j: vue.DefineComponent<IProps$D, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$D> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$G: __VLS_WithSlots$j<typeof __VLS_base$j, __VLS_Slots$j>;
+declare const _default$G: typeof __VLS_export$G;
 
 type __VLS_WithSlots$j<T, S> = T & {
     new (): {
@@ -1136,6 +1138,29 @@ type __VLS_WithSlots$j<T, S> = T & {
 };
 
 interface IProps$C {
+    visible?: boolean;
+    fixedSpinner?: boolean;
+    noBg?: boolean;
+}
+declare const __VLS_template$h: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
+};
+type __VLS_Slots$i = ReturnType<typeof __VLS_template$h>['__VLS_Slots'];
+declare const __VLS_base$i: vue.DefineComponent<IProps$C, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$C> & Readonly<{}>, {
+    visible: boolean;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$F: __VLS_WithSlots$i<typeof __VLS_base$i, __VLS_Slots$i>;
+declare const _default$F: typeof __VLS_export$F;
+
+type __VLS_WithSlots$i<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+interface IProps$B {
     color?: VcMenuItemColorType;
     size?: "xs" | "sm" | "md" | "lg";
     to?: RouteLocationRaw;
@@ -1169,37 +1194,37 @@ interface IProps$C {
      */
     withDivider?: boolean;
 }
-declare var __VLS_17: {};
-declare var __VLS_19: {};
-declare var __VLS_21$1: {};
-type __VLS_Slots$i = {} & {
-    prepend?: (props: typeof __VLS_17) => any;
-} & {
-    default?: (props: typeof __VLS_19) => any;
-} & {
-    append?: (props: typeof __VLS_21$1) => any;
+declare const __VLS_template$g: () => {
+    __VLS_Slots: {
+        prepend?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        append?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$i: vue.DefineComponent<IProps$C, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$h = ReturnType<typeof __VLS_template$g>['__VLS_Slots'];
+declare const __VLS_base$h: vue.DefineComponent<IProps$B, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     click: (value: MouseEvent) => any;
-}, string, vue.PublicProps, Readonly<IProps$C> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$B> & Readonly<{
     onClick?: ((value: MouseEvent) => any) | undefined;
 }>, {
-    size: "xs" | "sm" | "md" | "lg";
-    color: VcMenuItemColorType;
+    size: "sm" | "md" | "lg" | "xs";
+    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     tabindex: number | `${number}`;
     clickable: boolean;
     highlightRing: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$E: __VLS_WithSlots$i<typeof __VLS_base$i, __VLS_Slots$i>;
+declare const __VLS_export$E: __VLS_WithSlots$h<typeof __VLS_base$h, __VLS_Slots$h>;
 declare const _default$E: typeof __VLS_export$E;
 
-type __VLS_WithSlots$i<T, S> = T & {
+type __VLS_WithSlots$h<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$B {
+interface IProps$A {
     placement?: VcPopoverPlacementType;
     strategy?: VcPopoverStrategyType;
     flipOptions?: VcPopoverFlipOptionsType;
@@ -1247,77 +1272,57 @@ type HaspopupTokenType = Exclude<VcPopoverRoleType, "tooltip">;
 declare function open(): void;
 declare function close$2(): void;
 declare function toggle(): void;
-declare var __VLS_1$4: {
-    open: typeof open;
-    close: typeof close$2;
-    toggle: typeof toggle;
-    opened: boolean;
-    triggerProps: {
-        onMouseenter: typeof open | undefined;
-        onMouseleave: typeof close$2 | undefined;
-        onFocusin: typeof open | undefined;
-        onFocusout: typeof close$2 | undefined;
-        onClick: typeof toggle | undefined;
-        onKeydown: (e: KeyboardEvent) => void;
-        "aria-haspopup": HaspopupTokenType | undefined;
-        "aria-expanded": boolean;
-        "aria-controls": string | undefined;
-        role: "button";
+declare const __VLS_template$f: () => {
+    __VLS_Slots: {
+        default?: (props: {
+            open: typeof open;
+            close: typeof close$2;
+            toggle: typeof toggle;
+            opened: boolean;
+            triggerProps: {
+                onMouseenter: typeof open | undefined;
+                onMouseleave: typeof close$2 | undefined;
+                onFocusin: typeof open | undefined;
+                onFocusout: typeof close$2 | undefined;
+                onClick: typeof toggle | undefined;
+                onKeydown: (e: KeyboardEvent) => void;
+                "aria-haspopup": HaspopupTokenType | undefined;
+                "aria-expanded": boolean;
+                "aria-controls": string | undefined;
+                role: "button";
+            };
+        }) => any;
+    } & {
+        trigger?: (props: {
+            open: typeof open;
+            close: typeof close$2;
+            toggle: typeof toggle;
+            opened: boolean;
+            triggerProps: {
+                "aria-haspopup": HaspopupTokenType | undefined;
+                "aria-expanded": boolean;
+                "aria-controls": string | undefined;
+            };
+        }) => any;
+    } & {
+        content?: (props: {
+            close: typeof close$2;
+        }) => any;
     };
 };
-declare var __VLS_3$1: {
-    open: typeof open;
-    close: typeof close$2;
-    toggle: typeof toggle;
-    opened: boolean;
-    triggerProps: {
-        "aria-haspopup": HaspopupTokenType | undefined;
-        "aria-expanded": boolean;
-        "aria-controls": string | undefined;
-    };
-};
-declare var __VLS_11$1: {
-    close: typeof close$2;
-};
-type __VLS_Slots$h = {} & {
-    default?: (props: typeof __VLS_1$4) => any;
-} & {
-    trigger?: (props: typeof __VLS_3$1) => any;
-} & {
-    content?: (props: typeof __VLS_11$1) => any;
-};
-declare const __VLS_base$h: vue.DefineComponent<IProps$B, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$g = ReturnType<typeof __VLS_template$f>['__VLS_Slots'];
+declare const __VLS_base$g: vue.DefineComponent<IProps$A, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     toggle: (value: boolean) => any;
-}, string, vue.PublicProps, Readonly<IProps$B> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$A> & Readonly<{
     onToggle?: ((value: boolean) => any) | undefined;
 }>, {
-    zIndex: number | string;
+    zIndex: string | number;
     placement: VcPopoverPlacementType;
     enableTeleport: boolean | null;
     teleportSelector: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$D: __VLS_WithSlots$h<typeof __VLS_base$h, __VLS_Slots$h>;
+declare const __VLS_export$D: __VLS_WithSlots$g<typeof __VLS_base$g, __VLS_Slots$g>;
 declare const _default$D: typeof __VLS_export$D;
-
-type __VLS_WithSlots$h<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};
-
-interface IProps$A {
-    direction?: "horizontal" | "vertical";
-    withBackground?: boolean;
-}
-declare var __VLS_1$3: {};
-type __VLS_Slots$g = {} & {
-    default?: (props: typeof __VLS_1$3) => any;
-};
-declare const __VLS_base$g: vue.DefineComponent<IProps$A, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$A> & Readonly<{}>, {
-    direction: "horizontal" | "vertical";
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$C: __VLS_WithSlots$g<typeof __VLS_base$g, __VLS_Slots$g>;
-declare const _default$C: typeof __VLS_export$C;
 
 type __VLS_WithSlots$g<T, S> = T & {
     new (): {
@@ -1326,6 +1331,28 @@ type __VLS_WithSlots$g<T, S> = T & {
 };
 
 interface IProps$z {
+    direction?: "horizontal" | "vertical";
+    withBackground?: boolean;
+}
+declare const __VLS_template$e: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
+};
+type __VLS_Slots$f = ReturnType<typeof __VLS_template$e>['__VLS_Slots'];
+declare const __VLS_base$f: vue.DefineComponent<IProps$z, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$z> & Readonly<{}>, {
+    direction: "horizontal" | "vertical";
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$C: __VLS_WithSlots$f<typeof __VLS_base$f, __VLS_Slots$f>;
+declare const _default$C: typeof __VLS_export$C;
+
+type __VLS_WithSlots$f<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+interface IProps$y {
     disabled?: boolean;
     loading?: boolean;
     active?: boolean;
@@ -1336,18 +1363,18 @@ interface IProps$z {
     icon?: string;
     iconSize?: VcIconSizeType;
 }
-declare const __VLS_export$B: vue.DefineComponent<IProps$z, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+declare const __VLS_export$B: vue.DefineComponent<IProps$y, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     click: () => any;
-}, string, vue.PublicProps, Readonly<IProps$z> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$y> & Readonly<{
     onClick?: (() => any) | undefined;
 }>, {
-    color: VcProductActionsButtonColorType;
+    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     icon: string;
     tooltipText: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$B: typeof __VLS_export$B;
 
-interface IProps$y {
+interface IProps$x {
     actualPrice?: VcMoneyType;
     listPrice?: VcMoneyType;
     align?: "start" | "end";
@@ -1356,10 +1383,10 @@ interface IProps$y {
     disabled?: boolean;
     withFromLabel?: boolean;
 }
-declare const __VLS_export$A: vue.DefineComponent<IProps$y, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$y> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$A: vue.DefineComponent<IProps$x, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$x> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$A: typeof __VLS_export$A;
 
-interface IProps$x {
+interface IProps$w {
     to?: RouteLocationRaw | null;
     target?: BrowserTargetType;
     title?: string;
@@ -1368,29 +1395,31 @@ interface IProps$x {
     linesNumber?: number | string;
     tabindex?: number | string;
 }
-declare var __VLS_9$3: {};
-type __VLS_Slots$f = {} & {
-    default?: (props: typeof __VLS_9$3) => any;
+declare const __VLS_template$d: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
-declare const __VLS_base$f: vue.DefineComponent<IProps$x, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+type __VLS_Slots$e = ReturnType<typeof __VLS_template$d>['__VLS_Slots'];
+declare const __VLS_base$e: vue.DefineComponent<IProps$w, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     click: (globalEvent: PointerEvent) => any;
-}, string, vue.PublicProps, Readonly<IProps$x> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$w> & Readonly<{
     onClick?: ((globalEvent: PointerEvent) => any) | undefined;
 }>, {
-    to: RouteLocationRaw | null;
-    tabindex: number | string;
-    linesNumber: number | string;
+    to: string | vue_router.RouteLocationAsRelativeGeneric | vue_router.RouteLocationAsPathGeneric | null;
+    tabindex: string | number;
+    linesNumber: string | number;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$z: __VLS_WithSlots$f<typeof __VLS_base$f, __VLS_Slots$f>;
+declare const __VLS_export$z: __VLS_WithSlots$e<typeof __VLS_base$e, __VLS_Slots$e>;
 declare const _default$z: typeof __VLS_export$z;
 
-type __VLS_WithSlots$f<T, S> = T & {
+type __VLS_WithSlots$e<T, S> = T & {
     new (): {
         $slots: S;
     };
 };
 
-interface IProps$w {
+interface IProps$v {
     mode?: "mini" | "full";
     readOnly?: boolean;
     reviewCount?: number;
@@ -1401,12 +1430,12 @@ interface IProps$w {
     label?: string;
     buttonAriaLabel?: (index: number) => string;
 }
-declare const __VLS_export$y: vue.DefineComponent<IProps$w, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+declare const __VLS_export$y: vue.DefineComponent<IProps$v, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     setRating: (value: number) => any;
-}, string, vue.PublicProps, Readonly<IProps$w> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$v> & Readonly<{
     onSetRating?: ((value: number) => any) | undefined;
 }>, {
-    size: "xs" | "sm" | "md";
+    size: "sm" | "md" | "xs";
     value: number;
     mode: "mini" | "full";
     maxValue: number;
@@ -1414,73 +1443,146 @@ declare const __VLS_export$y: vue.DefineComponent<IProps$w, {}, {}, {}, {}, vue.
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$y: typeof __VLS_export$y;
 
-interface IProps$v {
-    modelValue?: object | string | Array<object | string>;
-    label?: string;
-    ariaLabel?: string;
-    /**
-     * Draws the label's asterisk and exposes `aria-required` on the input trigger. A `selected`/`placeholder` slot
-     * trigger is a `role="button"`, which cannot carry it, so there only the label's asterisk shows it. No native validation.
-     */
-    required?: boolean;
-    disabled?: boolean;
-    readonly?: boolean;
-    items: any[];
-    size?: "xs" | "sm" | "md" | "auto";
-    itemSize?: "xs" | "sm" | "md" | "lg";
-    textField?: string;
-    valueField?: string;
-    placeholder?: string;
-    showEmptyDetails?: boolean;
-    error?: boolean;
-    message?: string;
-    autocomplete?: boolean;
-    singleLineMessage?: boolean;
-    multiple?: boolean;
-    clearable?: boolean;
-    testIdDropdown?: string;
-    enableTeleport?: boolean;
-    /** Defer rendering the option list until the dropdown is first opened (forwarded to VcPopover). */
-    lazy?: boolean;
-    /** Teleport target selector for the dropdown; defaults to the global popover host (forwarded to VcPopover). */
-    teleportSelector?: string;
-}
-declare var __VLS_16: {
-    item: any;
-    error: boolean;
+declare const __VLS_export$x: <T, V = T, M extends boolean = false>(__VLS_props: NonNullable<Awaited<typeof __VLS_setup>>["props"], __VLS_ctx?: __VLS_PrettifyLocal$2<Pick<NonNullable<Awaited<typeof __VLS_setup>>, "attrs" | "emit" | "slots">>, __VLS_exposed?: NonNullable<Awaited<typeof __VLS_setup>>["expose"], __VLS_setup?: Promise<{
+    props: vue.PublicProps & __VLS_PrettifyLocal$2<{
+        /** The selected value, or in `multiple` mode the selected items, whatever `value-field` says. */
+        modelValue?: M extends true ? NoInfer<T>[] : V;
+        label?: string;
+        ariaLabel?: string;
+        /** Draws the label's asterisk and exposes `aria-required` on the trigger. No native validation. */
+        required?: boolean;
+        disabled?: boolean;
+        readonly?: boolean;
+        items: T[];
+        size?: "xs" | "sm" | "md" | "auto";
+        itemSize?: "xs" | "sm" | "md" | "lg";
+        /** Property name, or an accessor, producing the option label. */
+        textField?: VcSelectFieldAccessorType<T, string>;
+        /**
+         * Property name, or an accessor, producing the single-mode model value. In `multiple` mode the model
+         * holds items, and this is what an item is matched by. Defaults to the item itself.
+         */
+        valueField?: VcSelectValueKeyType<T, M extends true ? T : NoInfer<V>> | ((item: T) => V);
+        placeholder?: string;
+        showEmptyDetails?: boolean;
+        error?: boolean;
+        message?: string;
+        autocomplete?: boolean;
+        singleLineMessage?: boolean;
+        /**
+         * Allows several selections; the model is then an array of items. An item is matched by its `value-field`
+         * value, or by the item itself without one: primitives are looked up, objects compared deeply — for
+         * thousands of options over thousands of selections, pick a primitive `value-field`.
+         */
+        multiple?: M & boolean;
+        clearable?: boolean;
+        /** Adds a Select all row above the options. Multiple mode only. */
+        withSelectAll?: boolean;
+        /**
+         * With `with-select-all`: the size of the whole set for the row's counter. Defaults to the number of
+         * options currently rendered; pass it explicitly when the list is paged and `items` holds only one page.
+         * With `server-filter`, it is the number of matches for the current query, and the result count
+         * announced for it, with or without the row.
+         */
+        total?: number;
+        /**
+         * Binding it says you complete the set on `@select-all`, for a paged `with-select-all` (`total`
+         * above the loaded options, or `server-filter`): a row whose loaded options are all selected then
+         * stays partial, and a press reports `select-all` for you to add the rest. Without it such a page
+         * shows checked and a press clears, since the row cannot tell it from the whole selection.
+         * Its value counts while a `server-filter` query narrows the list: the selected matches among
+         * `total`, loaded or not. Unfiltered, the counter counts the model, which holds every selected item,
+         * when `total` is bound, and only the selected options loaded when it is not. Capped at `total`,
+         * never below the selected matches that are loaded.
+         */
+        selectedCount?: number;
+        /**
+         * Shows the list's loading indicator: for the first page, a next one, or a `server-filter` answer.
+         * It does not say which query `items` answer — `answered-query` does.
+         */
+        loading?: boolean;
+        /**
+         * More options exist beyond `items`. While it is set, the list asks for the next page with
+         * `load-more` whenever it comes to rest at its bottom — including a page too short to scroll;
+         * with `server-filter`, only once `answered-query` echoes the query last typed.
+         * `loading` must be bound alongside it, or one request becomes many. A page that fails is not
+         * asked for again while the list rests at its end: scrolling away and back retries it, or call
+         * the loader again yourself (a short list cannot scroll).
+         */
+        hasNextPage?: boolean;
+        /**
+         * Turns off client-side filtering: answer each `search` with new `items` (and `total`) and echo the
+         * query they answer in `answered-query`. Needs `autocomplete`.
+         */
+        serverFilter?: boolean;
+        /**
+         * With `server-filter`: the query the current `items` and `total` answer, echoed back; `undefined`
+         * for no answer yet, before the first one and for a query you skip (too short). Until it matches
+         * the last `search`, Select all is disabled, keeps counting the last answered query, no next page
+         * is asked for, and no result count is announced.
+         * On an error show no `items`: Apollo keeps the previous result. With Apollo `useQuery`, bind
+         * `useAnsweredQuery(useQueryReturn, (variables) => variables?.keyword)` from `@vc-frontend/core`
+         * (host code: `core/api/graphql/composables`).
+         * Not `loading.value ? prev : variables.value.keyword`: it names the new query before its result is in.
+         */
+        answeredQuery?: string;
+        testIdDropdown?: string;
+        enableTeleport?: boolean;
+        /** Defer rendering the option list until the dropdown is first opened (forwarded to VcPopover). */
+        lazy?: boolean;
+        /** Teleport target selector for the dropdown; defaults to the global popover host (forwarded to VcPopover). */
+        teleportSelector?: string;
+    } & {
+        onSearch?: ((value: string) => any) | undefined;
+        onLoadMore?: (() => any) | undefined;
+        onChange?: ((value: VcSelectEmittedType<T, V, M>) => any) | undefined;
+        "onUpdate:modelValue"?: ((value: VcSelectEmittedType<T, V, M>) => any) | undefined;
+        onSelectAll?: ((payload: VcSelectSelectAllPayloadType) => any) | undefined;
+    }> & (typeof globalThis extends {
+        __VLS_PROPS_FALLBACK: infer P;
+    } ? P : {});
+    expose: (exposed: {}) => void;
+    attrs: any;
+    slots: {
+        /**
+         * The chosen item in single mode, the selected items in multiple mode. With this slot or
+         * `#placeholder` the trigger is a button, not a typable field, so `autocomplete` has no input.
+         */
+        selected?: (props: {
+            item: M extends true ? T[] : T;
+            error?: boolean;
+        }) => unknown;
+        /** Shown in the slotted trigger while nothing is selected; like `#selected`, it makes the trigger a button. */
+        placeholder?: (props: {
+            error?: boolean;
+        }) => unknown;
+        /** Replaces the label of one option. */
+        item?: (props: {
+            item: T;
+            index: number;
+        }) => unknown;
+        /** Replaces the loading indicator, for the first page and for every next one. */
+        loader?: () => unknown;
+        /** Replaces the text of the row shown when there are no options or no matches. */
+        empty?: () => unknown;
+    };
+    emit: {
+        (event: "update:modelValue", value: VcSelectEmittedType<T, V, M>): void;
+        (event: "change", value: VcSelectEmittedType<T, V, M>): void;
+        (event: "selectAll", payload: VcSelectSelectAllPayloadType): void;
+        (event: "loadMore"): void;
+        (event: "search", value: string): void;
+    };
+}>) => vue.VNode & {
+    __ctx?: NonNullable<Awaited<typeof __VLS_setup>>;
 };
-declare var __VLS_18$2: {
-    error: boolean;
-};
-declare var __VLS_76: {
-    item: any;
-    index: number;
-};
-type __VLS_Slots$e = {} & {
-    selected?: (props: typeof __VLS_16) => any;
-} & {
-    placeholder?: (props: typeof __VLS_18$2) => any;
-} & {
-    item?: (props: typeof __VLS_76) => any;
-};
-declare const __VLS_base$e: vue.DefineComponent<IProps$v, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
-    change: (value: any) => any;
-    "update:modelValue": (value: any) => any;
-}, string, vue.PublicProps, Readonly<IProps$v> & Readonly<{
-    onChange?: ((value: any) => any) | undefined;
-    "onUpdate:modelValue"?: ((value: any) => any) | undefined;
-}>, {
-    size: "xs" | "sm" | "md" | "auto";
-    itemSize: "xs" | "sm" | "md" | "lg";
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$x: __VLS_WithSlots$e<typeof __VLS_base$e, __VLS_Slots$e>;
 declare const _default$x: typeof __VLS_export$x;
 
-type __VLS_WithSlots$e<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};
+type __VLS_PrettifyLocal$2<T> = (T extends any ? {
+    [K in keyof T]: T[K];
+} : {
+    [K in keyof T as K]: T[K];
+}) & {};
 
 interface IProps$u {
     size?: string;
@@ -1492,10 +1594,12 @@ interface IProps$u {
     /** An icon name used as the mask. Without it the shape takes `--vc-shape-mask-image`, a polygon by default. */
     mask?: string;
 }
-declare var __VLS_1$2: {};
-type __VLS_Slots$d = {} & {
-    default?: (props: typeof __VLS_1$2) => any;
+declare const __VLS_template$c: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$d = ReturnType<typeof __VLS_template$c>['__VLS_Slots'];
 declare const __VLS_base$d: vue.DefineComponent<IProps$u, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$u> & Readonly<{}>, {
     img: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -1586,7 +1690,7 @@ declare const __VLS_export$u: vue.DefineComponent<IProps$t, {}, {}, {}, {}, vue.
     "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 }>, {
     modelModifiers: Record<string, boolean>;
-    rows: number | string;
+    rows: string | number;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$u: typeof __VLS_export$u;
 
@@ -1599,10 +1703,12 @@ interface IProps$s {
     textTransform?: string;
     color?: string;
 }
-declare var __VLS_8$2: {};
-type __VLS_Slots$c = {} & {
-    default?: (props: typeof __VLS_8$2) => any;
+declare const __VLS_template$b: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$c = ReturnType<typeof __VLS_template$b>['__VLS_Slots'];
 declare const __VLS_base$c: vue.DefineComponent<IProps$s, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$s> & Readonly<{}>, {
     tag: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -1726,10 +1832,12 @@ interface IProps$q {
      */
     fullWidth?: boolean;
 }
-declare var __VLS_1$1: {};
-type __VLS_Slots$a = {} & {
-    default?: (props: typeof __VLS_1$1) => any;
+declare const __VLS_template$a: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$a = ReturnType<typeof __VLS_template$a>['__VLS_Slots'];
 declare const __VLS_base$a: vue.DefineComponent<IProps$q, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     change: (value: string | string[]) => any;
     "update:modelValue": (value: string | string[]) => any;
@@ -1775,13 +1883,14 @@ interface IProps$p {
     /** Extra ARIA attributes forwarded to the quantity input. */
     aria?: Record<string, string | number | null>;
 }
-declare var __VLS_26: {};
-declare var __VLS_28: {};
-type __VLS_Slots$9 = {} & {
-    append?: (props: typeof __VLS_26) => any;
-} & {
-    default?: (props: typeof __VLS_28) => any;
+declare const __VLS_template$9: () => {
+    __VLS_Slots: {
+        append?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$9 = ReturnType<typeof __VLS_template$9>['__VLS_Slots'];
 declare const __VLS_base$9: vue.DefineComponent<IProps$p, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     "update:modelValue": (value: number) => any;
     "update:cartItemQuantity": (quantity: number) => any;
@@ -2008,25 +2117,24 @@ interface IProps$m {
     testId?: string;
 }
 declare function close$1(): void;
-declare var __VLS_56: {};
-declare var __VLS_65$1: {
-    close: typeof close$1;
+declare const __VLS_template$8: () => {
+    __VLS_Slots: {
+        title?: (props: {}) => any;
+    } & {
+        container?: (props: {
+            close: typeof close$1;
+        }) => any;
+    } & {
+        default?: (props: {
+            close: typeof close$1;
+        }) => any;
+    } & {
+        actions?: (props: {
+            close: typeof close$1;
+        }) => any;
+    };
 };
-declare var __VLS_67: {
-    close: typeof close$1;
-};
-declare var __VLS_77: {
-    close: typeof close$1;
-};
-type __VLS_Slots$8 = {} & {
-    title?: (props: typeof __VLS_56) => any;
-} & {
-    container?: (props: typeof __VLS_65$1) => any;
-} & {
-    default?: (props: typeof __VLS_67) => any;
-} & {
-    actions?: (props: typeof __VLS_77) => any;
-};
+type __VLS_Slots$8 = ReturnType<typeof __VLS_template$8>['__VLS_Slots'];
 declare const __VLS_base$8: vue.DefineComponent<IProps$m, {
     close: typeof close$1;
 }, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
@@ -2035,7 +2143,7 @@ declare const __VLS_base$8: vue.DefineComponent<IProps$m, {
     onClose?: (() => any) | undefined;
 }>, {
     show: boolean;
-    variant: "primary" | "secondary" | "info" | "success" | "warning" | "danger" | "neutral" | "accent";
+    variant: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     scrollable: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$n: __VLS_WithSlots$8<typeof __VLS_base$8, __VLS_Slots$8>;
@@ -2279,49 +2387,43 @@ interface IProps$j {
      */
     seamless?: boolean;
 }
-declare var __VLS_9$2: {
-    collapsible: boolean;
-    collapsed: boolean;
+declare const __VLS_template$7: () => {
+    __VLS_Slots: {
+        'header-container'?: (props: {
+            collapsible: boolean;
+            collapsed: boolean;
+        }) => any;
+    } & {
+        header?: (props: {
+            collapsible: boolean;
+            collapsed: boolean;
+        }) => any;
+    } & {
+        prepend?: (props: {}) => any;
+    } & {
+        title?: (props: {}) => any;
+    } & {
+        append?: (props: {
+            collapsible: boolean;
+            collapsed: boolean;
+        }) => any;
+    } & {
+        'default-container'?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        'footer-container'?: (props: {}) => any;
+    } & {
+        footer?: (props: {}) => any;
+    };
 };
-declare var __VLS_11: {
-    collapsible: boolean;
-    collapsed: boolean;
-};
-declare var __VLS_13: {};
-declare var __VLS_20: {};
-declare var __VLS_22: {
-    collapsible: boolean;
-    collapsed: boolean;
-};
-declare var __VLS_34: {};
-declare var __VLS_36: {};
-declare var __VLS_38$1: {};
-declare var __VLS_40: {};
-type __VLS_Slots$7 = {} & {
-    'header-container'?: (props: typeof __VLS_9$2) => any;
-} & {
-    header?: (props: typeof __VLS_11) => any;
-} & {
-    prepend?: (props: typeof __VLS_13) => any;
-} & {
-    title?: (props: typeof __VLS_20) => any;
-} & {
-    append?: (props: typeof __VLS_22) => any;
-} & {
-    'default-container'?: (props: typeof __VLS_34) => any;
-} & {
-    default?: (props: typeof __VLS_36) => any;
-} & {
-    'footer-container'?: (props: typeof __VLS_38$1) => any;
-} & {
-    footer?: (props: typeof __VLS_40) => any;
-};
+type __VLS_Slots$7 = ReturnType<typeof __VLS_template$7>['__VLS_Slots'];
 declare const __VLS_base$7: vue.DefineComponent<IProps$j, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     toggleCollapse: (value: boolean) => any;
 }, string, vue.PublicProps, Readonly<IProps$j> & Readonly<{
     onToggleCollapse?: ((value: boolean) => any) | undefined;
 }>, {
-    size: "xs" | "sm" | "md" | "lg";
+    size: "sm" | "md" | "lg" | "xs";
     shadow: boolean;
     border: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -2341,27 +2443,24 @@ interface IProps$i {
     noShadow?: boolean;
     size?: "xs" | "sm" | "md" | "lg";
 }
-declare var __VLS_9$1: {};
-declare var __VLS_12: {};
-declare var __VLS_15: {};
-declare var __VLS_18$1: {};
-declare var __VLS_21: {};
-declare var __VLS_24: {};
-type __VLS_Slots$6 = {} & {
-    'header-container'?: (props: typeof __VLS_9$1) => any;
-} & {
-    header?: (props: typeof __VLS_12) => any;
-} & {
-    'default-container'?: (props: typeof __VLS_15) => any;
-} & {
-    default?: (props: typeof __VLS_18$1) => any;
-} & {
-    'footer-container'?: (props: typeof __VLS_21) => any;
-} & {
-    footer?: (props: typeof __VLS_24) => any;
+declare const __VLS_template$6: () => {
+    __VLS_Slots: {
+        'header-container'?: (props: {}) => any;
+    } & {
+        header?: (props: {}) => any;
+    } & {
+        'default-container'?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        'footer-container'?: (props: {}) => any;
+    } & {
+        footer?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$6 = ReturnType<typeof __VLS_template$6>['__VLS_Slots'];
 declare const __VLS_base$6: vue.DefineComponent<IProps$i, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$i> & Readonly<{}>, {
-    size: "xs" | "sm" | "md" | "lg";
+    size: "sm" | "md" | "lg" | "xs";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$i: __VLS_WithSlots$6<typeof __VLS_base$6, __VLS_Slots$6>;
 declare const _default$i: typeof __VLS_export$i;
@@ -2377,16 +2476,16 @@ interface IProps$h {
     sticky?: boolean;
     sidebarAriaLabel?: string;
 }
-declare var __VLS_1: {};
-declare var __VLS_3: {};
-declare var __VLS_5: {};
-type __VLS_Slots$5 = {} & {
-    sidebar?: (props: typeof __VLS_1) => any;
-} & {
-    default?: (props: typeof __VLS_3) => any;
-} & {
-    sidebar?: (props: typeof __VLS_5) => any;
+declare const __VLS_template$5: () => {
+    __VLS_Slots: {
+        sidebar?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    } & {
+        sidebar?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$5 = ReturnType<typeof __VLS_template$5>['__VLS_Slots'];
 declare const __VLS_base$5: vue.DefineComponent<IProps$h, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$h> & Readonly<{}>, {
     sidebarPosition: "left" | "right";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -6896,6 +6995,17 @@ type ErrorNotificationsContextType = {
 };
 declare const SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: ErrorNotificationsContextType;
 
+type AnsweredQuerySourceType<TResult, TVariables extends OperationVariables> = Pick<UseQueryReturn<TResult, TVariables>, "query" | "loading" | "options">;
+/**
+ * The search query a `useQuery` result answers, for VcSelect's `answered-query` with `server-filter`.
+ * It moves to new variables only once their result is in, and is `undefined` for no answer yet: before
+ * the first result, and from a query skipped with `enabled: false` until a sent query is answered. A
+ * failed query counts as answered, so clear the items on error.
+ * @param queryReturn - What `useQuery` returned.
+ * @param getQuery - Picks the search text out of the variables.
+ */
+declare function useAnsweredQuery<TResult, TVariables extends OperationVariables>(queryReturn: AnsweredQuerySourceType<TResult, TVariables>, getQuery: (variables: TVariables | undefined) => string | undefined): ComputedRef<string | undefined>;
+
 declare const useModuleSettings: _vueuse_core.UseMemoizeReturn<{
     getModuleSettings: <T extends Record<string, string>>(settingsMapping: T) => { [K in T[keyof T]]?: string | number | boolean | null | undefined; };
     getSettingValue: (name: string) => string | number | boolean | null | undefined;
@@ -7913,7 +8023,7 @@ interface IProps$c {
     orderId?: string;
 }
 declare const __VLS_export$c: vue.DefineComponent<IProps$c, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$c> & Readonly<{}>, {
-    items: OrderLineItemType[] | LineItemType[];
+    items: LineItemType[] | OrderLineItemType[];
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$c: typeof __VLS_export$c;
 
@@ -7943,16 +8053,16 @@ interface IProps$9 {
     noShipping?: boolean;
     footnote?: boolean;
 }
-declare var __VLS_8$1: {};
-declare var __VLS_83: {};
-declare var __VLS_85: {};
-type __VLS_Slots$4 = {} & {
-    header?: (props: typeof __VLS_8$1) => any;
-} & {
-    footer?: (props: typeof __VLS_83) => any;
-} & {
-    footnote?: (props: typeof __VLS_85) => any;
+declare const __VLS_template$4: () => {
+    __VLS_Slots: {
+        header?: (props: {}) => any;
+    } & {
+        footer?: (props: {}) => any;
+    } & {
+        footnote?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$4 = ReturnType<typeof __VLS_template$4>['__VLS_Slots'];
 declare const __VLS_base$4: vue.DefineComponent<IProps$9, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$9> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$9: __VLS_WithSlots$4<typeof __VLS_base$4, __VLS_Slots$4>;
 declare const _default$9: typeof __VLS_export$9;
@@ -7966,10 +8076,12 @@ type __VLS_WithSlots$4<T, S> = T & {
 interface IProps$8 {
     address: AnyAddressType;
 }
-declare var __VLS_6: {};
-type __VLS_Slots$3 = {} & {
-    actions?: (props: typeof __VLS_6) => any;
+declare const __VLS_template$3: () => {
+    __VLS_Slots: {
+        actions?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$3 = ReturnType<typeof __VLS_template$3>['__VLS_Slots'];
 declare const __VLS_base$3: vue.DefineComponent<IProps$8, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$8> & Readonly<{}>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$8: __VLS_WithSlots$3<typeof __VLS_base$3, __VLS_Slots$3>;
 declare const _default$8: typeof __VLS_export$8;
@@ -8098,13 +8210,14 @@ type __VLS_ModelProps$1 = {
     "period": ReportingPeriodType;
 };
 type __VLS_PublicProps$1 = __VLS_Props$1 & __VLS_ModelProps$1;
-declare var __VLS_8: {};
-declare var __VLS_65: {};
-type __VLS_Slots$2 = {} & {
-    actions?: (props: typeof __VLS_8) => any;
-} & {
-    'footnote-append'?: (props: typeof __VLS_65) => any;
+declare const __VLS_template$2: () => {
+    __VLS_Slots: {
+        actions?: (props: {}) => any;
+    } & {
+        'footnote-append'?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$2 = ReturnType<typeof __VLS_template$2>['__VLS_Slots'];
 declare const __VLS_base$2: vue.DefineComponent<__VLS_PublicProps$1, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
     "update:period": (value: "year" | "6m" | "12m" | "q1" | "q2" | "q3" | "q4") => any;
 }, string, vue.PublicProps, Readonly<__VLS_PublicProps$1> & Readonly<{
@@ -8158,10 +8271,12 @@ interface IProps$5 {
      */
     compact?: boolean;
 }
-declare var __VLS_9: {};
-type __VLS_Slots$1 = {} & {
-    'after-description'?: (props: typeof __VLS_9) => any;
+declare const __VLS_template$1: () => {
+    __VLS_Slots: {
+        'after-description'?: (props: {}) => any;
+    };
 };
+type __VLS_Slots$1 = ReturnType<typeof __VLS_template$1>['__VLS_Slots'];
 declare const __VLS_base$1: vue.DefineComponent<IProps$5, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$5> & Readonly<{}>, {
     compact: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -8321,7 +8436,7 @@ declare const __VLS_export$3: vue.DefineComponent<IProps$3, {}, {}, {}, {}, vue.
     "onUpdate:modelValue"?: ((bankCardData: Partial<BankCardType>) => any) | undefined;
     "onUpdate:valid"?: ((value: boolean) => any) | undefined;
 }>, {
-    errors: BankCardErrorsType;
+    errors: Partial<BankCardType>;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$3: typeof __VLS_export$3;
 
@@ -8542,18 +8657,18 @@ interface IProps {
     /** Mirrors VcWidget's own union — its props are not exported. */
     size?: "xs" | "sm" | "md" | "lg";
 }
-declare var __VLS_18: {};
-declare var __VLS_35: {};
-declare var __VLS_38: {};
-type __VLS_Slots = {} & {
-    append?: (props: typeof __VLS_18) => any;
-} & {
-    'default-container'?: (props: typeof __VLS_35) => any;
-} & {
-    default?: (props: typeof __VLS_38) => any;
+declare const __VLS_template: () => {
+    __VLS_Slots: {
+        append?: (props: {}) => any;
+    } & {
+        'default-container'?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
+    };
 };
+type __VLS_Slots = ReturnType<typeof __VLS_template>['__VLS_Slots'];
 declare const __VLS_base: vue.DefineComponent<IProps, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps> & Readonly<{}>, {
-    size: "xs" | "sm" | "md" | "lg";
+    size: "sm" | "md" | "lg" | "xs";
     title: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export: __VLS_WithSlots<typeof __VLS_base, __VLS_Slots>;
@@ -8761,7 +8876,7 @@ declare const MIN_ROWS = 1;
 /** Contract version, single-sourced from core-api/package.json (managed by build:core-types / bump:core). */
 declare const CORE_VERSION: string;
 
-export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$3 as BankCardForm, CORE_VERSION, _default$e as ConfigurationItems, ContentType, _default$5 as CouponItem, _default$4 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$d as IdentityProvider, _default$f as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$g as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$2 as SavedCardPicker, _default$q as VcAddToCart, _default$T as VcAlert, _default$16 as VcBadge, _default$15 as VcBreadcrumbs, _default$S as VcButton, _default$R as VcCalendar, _default$14 as VcCheckbox, _default$13 as VcCheckboxGroup, _default$Q as VcChip, _default$12 as VcContainer, _default$p as VcDatePicker, _default$o as VcDateRangePicker, _default$P as VcDialog, _default$O as VcDialogContent, _default$N as VcDialogFooter, _default$M as VcDialogHeader, _default$L as VcDropdownMenu, _default$K as VcEmptyView, _default$11 as VcIcon, _default$10 as VcImage, _default$J as VcInput, _default$$ as VcInputDetails, _default$_ as VcLabel, _default$h as VcLayout, _default$I as VcLineItems, _default$Z as VcLink, _default$H as VcList, _default$G as VcListItem, _default$Y as VcLoader, _default$F as VcLoaderOverlay, _default$X as VcMarkdownRender, _default$E as VcMenuItem, _default$n as VcModal, _default$m as VcPagination, _default$D as VcPopover, _default$W as VcPriceDisplay, _default$C as VcProductActions, _default$B as VcProductActionsButton, _default$A as VcProductPrice, _default$z as VcProductTitle, _default$V as VcRadioButton, _default$y as VcRating, _default$x as VcSelect, _default$w as VcShape, _default$v as VcTabSwitch, _default$l as VcTable, _default$k as VcTableColumn, _default$u as VcTextarea, _default$U as VcTooltip, _default$t as VcTypography, _default$s as VcVariantPicker, _default$r as VcVariantPickerGroup, _default$j as VcWidget, _default$i as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
+export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$3 as BankCardForm, CORE_VERSION, _default$e as ConfigurationItems, ContentType, _default$5 as CouponItem, _default$4 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$d as IdentityProvider, _default$f as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$g as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$2 as SavedCardPicker, _default$q as VcAddToCart, _default$T as VcAlert, _default$16 as VcBadge, _default$15 as VcBreadcrumbs, _default$S as VcButton, _default$R as VcCalendar, _default$14 as VcCheckbox, _default$13 as VcCheckboxGroup, _default$Q as VcChip, _default$12 as VcContainer, _default$p as VcDatePicker, _default$o as VcDateRangePicker, _default$P as VcDialog, _default$O as VcDialogContent, _default$N as VcDialogFooter, _default$M as VcDialogHeader, _default$L as VcDropdownMenu, _default$K as VcEmptyView, _default$11 as VcIcon, _default$10 as VcImage, _default$J as VcInput, _default$$ as VcInputDetails, _default$_ as VcLabel, _default$h as VcLayout, _default$I as VcLineItems, _default$Z as VcLink, _default$H as VcList, _default$G as VcListItem, _default$Y as VcLoader, _default$F as VcLoaderOverlay, _default$X as VcMarkdownRender, _default$E as VcMenuItem, _default$n as VcModal, _default$m as VcPagination, _default$D as VcPopover, _default$W as VcPriceDisplay, _default$C as VcProductActions, _default$B as VcProductActionsButton, _default$A as VcProductPrice, _default$z as VcProductTitle, _default$V as VcRadioButton, _default$y as VcRating, _default$x as VcSelect, _default$w as VcShape, _default$v as VcTabSwitch, _default$l as VcTable, _default$k as VcTableColumn, _default$u as VcTextarea, _default$U as VcTooltip, _default$t as VcTypography, _default$s as VcVariantPicker, _default$r as VcVariantPickerGroup, _default$j as VcWidget, _default$i as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
 export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
 
 // ── host ui-kit ambient types, inlined so this contract stands alone ──
@@ -8831,18 +8946,30 @@ type VcChipVariantType =
     | "outline-dark";
 type VcChipSizeType = "sm" | "md" | "lg";
 type VcDialogSizeType = "xs" | "sm" | "md";
-type VcDropdownMenuPlacementType = Placement;
-type VcDropdownMenuOffsetOptionsType = OffsetOptions;
+type VcDropdownMenuPlacementType = VcPopoverPlacementType;
+type VcDropdownMenuOffsetOptionsType = VcPopoverOffsetOptionsType;
 type VcEmptyViewVariantType = "empty" | "search" | "error";
 type VcInputSizeType = "xs" | "sm" | "md" | "auto";
 type VcMenuItemColorType = VcMainColorType;
-type VcPopoverPlacementType = Placement;
+type VcPopoverPlacementType = Side | AlignedPlacement;
 type VcPopoverStrategyType = Strategy;
 type VcPopoverFlipOptionsType = FlipOptions;
-type VcPopoverOffsetOptionsType = OffsetOptions;
+type VcPopoverOffsetOptionsType = number | Exclude<OffsetOptions, number>;
 type VcPopoverShiftOptionsType = ShiftOptions;
 type VcPopoverRoleType = "dialog" | "menu" | "listbox" | "tree" | "grid" | "tooltip";
 type VcProductActionsButtonColorType = VcMainColorType;
+type VcSelectEmittedType<T, V, M extends boolean> = M extends true ? T[] : V | undefined;
+type VcSelectSelectAllPayloadType = {
+    action: "select-all" | "deselect-all";
+    query: string;
+  };
+type VcSelectFieldAccessorType<T, R> = Extract<keyof T, string> | ((item: T) => R);
+type VcSelectValueKeyType<T, V> = [V] extends [T]
+    ? Extract<keyof T, string>
+    : Extract<
+        { [K in keyof T]-?: unknown extends T[K] ? K : NonNullable<T[K]> extends V ? K : never }[keyof T],
+        string
+      >;
 type VcTypographyVariantType = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "base";
 type VcVariantPickerType = "color" | "image" | "text" | "card";
 type VcVariantPickerSizeType = "xxs" | "xs" | "sm" | "md" | "lg";

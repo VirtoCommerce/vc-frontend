@@ -1922,7 +1922,7 @@
     "AlreadyMemberOfOrganization": "この人はすでにこの組織のメンバーです",
     "DuplicateEmail": "メールアドレス {0} は既に使用されています",
     "DuplicateUserName": "ユーザー名 {0} は既に使用されています",
-    "InvalidEmail": "有効なメールアドレスを入力してください（例：johndoe@gmail.com）",
+    "InvalidEmail": "有効なメールアドレスを入力してください（例：johndoe{'@'}gmail.com）",
     "InvalidPasswordHasherCompatibilityMode": "指定されたPasswordHasherCompatibilityModeが無効です",
     "InvalidPasswordHasherIterationCount": "反復回数は正の整数である必要があります",
     "InvalidToken": "トークンが無効または期限切れです",

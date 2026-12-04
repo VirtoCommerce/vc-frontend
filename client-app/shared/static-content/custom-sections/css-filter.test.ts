@@ -96,7 +96,7 @@ describe("filterSectionCss", () => {
   it("keeps :dir() selectors and the logical properties", () => {
     const rule =
       ".a:dir(rtl) { margin-inline-start: 1rem; padding-inline: 1rem; inset-inline-start: 0px; text-align: start; " +
-      "float: inline-start; border-inline-start: 1px solid currentcolor; }";
+      "float: inline-start; border-inline-start: 1px solid red; }";
 
     expect(rulesOf(rule)).toBe(rule);
   });
@@ -114,10 +114,12 @@ describe("filterSectionCss", () => {
   });
 
   it("keeps outline text: a transparent fill and a stroke in the text's color", () => {
-    const outline =
-      "color: var(--color-primary-500); -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px currentColor;";
+    const fill = "color: var(--color-primary-500); -webkit-text-fill-color: transparent;";
 
-    expect(rulesOf(`.title { ${outline} }`)).toBe(`.title { ${outline} }`);
+    // currentcolor is the stroke's initial color, so the serialized shorthand leaves it out.
+    expect(rulesOf(`.title { ${fill} -webkit-text-stroke: 1px currentColor; }`)).toBe(
+      `.title { ${fill} -webkit-text-stroke: 1px; }`,
+    );
   });
 
   it.each([":root", "html", "body .card", ".card, html .x", ":is(body) .y", "*|body .z", "*|html"])(
