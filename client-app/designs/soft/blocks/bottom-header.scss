@@ -1,0 +1,81 @@
+.bottom-header {
+  $stuck: "";
+
+  // The header plate paints; the row is transparent on it.
+  @apply bg-transparent;
+
+  // Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their
+  // icons, or the bare icons would sit almost touching.
+  &--stuck {
+    $stuck: &;
+  }
+
+  &__row {
+    @apply px-6;
+
+    transition:
+      min-height var(--app-header-transition),
+      padding-block var(--app-header-transition);
+
+    #{$stuck} & {
+      @apply min-h-16 py-2;
+    }
+  }
+
+  &__logo-link {
+    &:hover {
+      @apply opacity-[0.72];
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-opacity duration-200 ease-[ease];
+    }
+  }
+
+  &__logo {
+    @apply h-11;
+
+    transition: height var(--app-header-transition);
+
+    // A theme's logo width still wins over the height above.
+    &--sized {
+      @apply h-auto;
+    }
+
+    #{$stuck} & {
+      @apply h-[2.125rem];
+    }
+  }
+
+  &__catalog {
+    --vc-icon-color: currentColor;
+
+    @apply gap-2 rounded-full border-0 px-3.5 py-2;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--header-bottom-text-color) 5%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-colors duration-200 ease-[ease];
+    }
+  }
+
+  // The negative margin cancels the icon links' own inset; the row here ends with the account controls, which have none,
+  // so the end keeps the row's full inset.
+  &__links {
+    @apply me-0;
+
+    transition: gap var(--app-header-transition);
+
+    #{$stuck} & {
+      --bottom-header-link-label-scale: 0;
+
+      @apply gap-1;
+    }
+  }
+
+  &__dropdown {
+    @apply rounded-[--vc-radius];
+  }
+}

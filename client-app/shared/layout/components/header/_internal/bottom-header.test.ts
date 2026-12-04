@@ -87,7 +87,7 @@ enableAutoUnmount(afterEach);
 
 const VcBadgeStub = { name: "VcBadge", template: "<span><slot /></span>" };
 
-function mountHeader() {
+function mountHeader(props: { stuck?: boolean } = {}) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -101,6 +101,7 @@ function mountHeader() {
   });
 
   return mount(BottomHeader, {
+    props,
     global: {
       plugins: [router],
       components: { ExtensionPoint },
@@ -181,6 +182,12 @@ describe("BottomHeader", () => {
 
     expect(wrapper.findAll('[data-test-id="test-account-item"]')).toHaveLength(1);
     expect(wrapper.findAll("li")).toHaveLength(2);
+  });
+
+  it.each([true, false])("takes the stuck modifier from the header (stuck: %s)", (stuck) => {
+    h.entries = {};
+
+    expect(mountHeader({ stuck }).classes().includes("bottom-header--stuck")).toBe(stuck);
   });
 });
 

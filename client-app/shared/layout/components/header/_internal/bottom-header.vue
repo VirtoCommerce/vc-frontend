@@ -1,33 +1,19 @@
 <template>
-  <div
-    class="relative bg-[--header-bottom-bg-color] text-[--header-bottom-text-color]"
-    v-bind="getPreviewSectionAttrs(siteHeader?.id)"
-  >
-    <nav
-      ref="bottomHeader"
-      class="relative z-[2] flex min-h-[5.5rem] items-center gap-x-5 bg-inherit px-5 py-3 xl:px-12"
-      :aria-label="$t('shared.layout.header.bottom_header.main_menu')"
-    >
-      <router-link :to="$context.settings.default_return_url ?? '/'" :style="logoStyle">
+  <div class="bottom-header" :class="{ 'bottom-header--stuck': stuck }" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
+    <nav ref="bottomHeader" class="bottom-header__row" :aria-label="$t('shared.layout.header.bottom_header.main_menu')">
+      <router-link
+        :to="$context.settings.default_return_url ?? '/'"
+        :style="logoStyle"
+        class="bottom-header__logo-link"
+      >
         <VcImage
           :src="headerLogoUrl"
           :alt="$context.storeName"
-          :class="
-            logoWidth
-              ? 'h-auto max-h-16 w-[--header-logo-width] [--vc-image-object-fit:contain] [--vc-image-object-position:left_center] rtl:[--vc-image-object-position:right_center]'
-              : 'h-8 xl:h-[2.8rem]'
-          "
+          class="bottom-header__logo"
+          :class="{ 'bottom-header__logo--sized': !!logoWidth }"
           lazy
         />
       </router-link>
-
-      <template v-if="organization">
-        <div class="hidden h-6 w-0.5 bg-primary xl:block"></div>
-
-        <div class="hidden max-w-36 text-base italic leading-[18px] text-neutral-800 xl:line-clamp-2">
-          {{ organization?.name }}
-        </div>
-      </template>
 
       <!-- Catalog button -->
       <a
@@ -35,7 +21,7 @@
         ref="showCatalogMenuButton"
         :href="catalogLink"
         type="button"
-        class="flex select-none items-center rounded border-2 border-primary px-[0.8rem] py-[0.55rem] text-sm text-[--header-bottom-link-color] hover:text-[--header-bottom-link-hover-color]"
+        class="bottom-header__catalog"
         :aria-label="$t('shared.layout.header.bottom_header.catalog_menu_button')"
         aria-haspopup="menu"
         @click="toggleCatalogDropdown"
@@ -43,16 +29,14 @@
         @keydown.space="toggleCatalogDropdown"
         @keydown.esc="closeCatalogDropdown"
       >
-        <span class="font-bold uppercase tracking-wide">
-          {{ $t("shared.layout.header.bottom_header.catalog_menu_button") }}
-        </span>
+        {{ $t("shared.layout.header.bottom_header.catalog_menu_button") }}
 
-        <VcIcon v-if="catalogMenuItems.length" :name="catalogButtonIcon" size="xs" class="ml-3 text-primary" />
+        <VcIcon v-if="catalogMenuItems.length" :name="catalogButtonIcon" size="xs" />
       </a>
 
-      <SearchBar class="flex-[1_0_11rem]" />
+      <SearchBar class="bottom-header__search" />
 
-      <ul class="-mx-2 flex items-center">
+      <ul class="bottom-header__links">
         <li v-for="item in mainMenuItems" :key="item.id" :data-test-id="item.dataTestId">
           <ExtensionPoint category="headerMenu" :name="item.id" :item="item">
             <template #default="{ extensionProps }">
@@ -71,12 +55,7 @@
       enter-active-class="will-change-transform"
       leave-active-class="will-change-transform"
     >
-      <div
-        v-if="catalogMenuVisible"
-        ref="catalogMenuElement"
-        class="absolute w-full overflow-y-auto bg-inherit shadow-md transition-transform duration-200"
-        :style="catalogMenuStyle"
-      >
+      <div v-if="catalogMenuVisible" ref="catalogMenuElement" class="bottom-header__dropdown" :style="catalogMenuStyle">
         <CatalogMenu
           :items="catalogMenuItems"
           @focusout="focusoutDropdown"
@@ -106,12 +85,14 @@ import LinkDefault from "@/shared/layout/components/header/_internal/link-compon
 
 interface IProps {
   isMenuShown?: boolean;
+  /** The header is pinned to the window's top edge; a design may fold the row then. */
+  stuck?: boolean;
 }
 
 defineProps<IProps>();
 
 const router = useRouter();
-const { organization, isMultiOrganization } = useUser();
+const { isMultiOrganization } = useUser();
 const { hasPreferences } = usePreferencesMenu();
 const { headerLogoUrl } = useHeaderLogo();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
@@ -207,3 +188,60 @@ onDeactivated(() => {
   catalogMenuVisible.value = false;
 });
 </script>
+
+<style lang="scss">
+.bottom-header {
+  @apply relative bg-[--header-bottom-bg-color] text-[--header-bottom-text-color];
+
+  &__row {
+    @apply relative z-[2] flex min-h-[5.5rem] items-center gap-x-5 bg-inherit px-5 py-3;
+
+    @media (width >= theme("screens.xl")) {
+      @apply px-12;
+    }
+  }
+
+  &__logo {
+    @apply h-8;
+
+    @media (width >= theme("screens.xl")) {
+      @apply h-[2.8rem];
+    }
+
+    // Comes after the heights above, so a theme's logo width wins over them at every width.
+    &--sized {
+      --vc-image-object-fit: contain;
+      --vc-image-object-position: left center;
+
+      @apply h-auto max-h-16 w-[--header-logo-width];
+
+      &:where([dir="rtl"], [dir="rtl"] *) {
+        --vc-image-object-position: right center;
+      }
+    }
+  }
+
+  &__catalog {
+    --vc-icon-color: theme("colors.primary.500");
+
+    @apply flex select-none items-center gap-3 rounded border-2 border-primary px-[0.8rem] py-[0.55rem] text-sm font-bold uppercase tracking-wide text-[--header-bottom-link-color];
+
+    &:hover {
+      @apply text-[--header-bottom-link-hover-color];
+    }
+  }
+
+  &__search {
+    @apply flex-[1_0_11rem];
+  }
+
+  &__links {
+    @apply -mx-2 flex items-center;
+  }
+
+  // Its own fill, not inherited from the block: a design that clears the header's fill must not clear the menu's.
+  &__dropdown {
+    @apply absolute w-full overflow-y-auto bg-[--header-bottom-bg-color] shadow-md transition-transform duration-200;
+  }
+}
+</style>
