@@ -301,12 +301,6 @@ function identifierPattern(name) {
   return new RegExp(String.raw`(?<![\w$])${escaped}(?![\w$])`);
 }
 
-/** `name` as a binding of its own, not a member read through a namespace. */
-function boundNamePattern(name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  return new RegExp(String.raw`(?<![\w$.])${escaped}(?![\w$])`);
-}
-
 function resolveAliasToLiteral(name, declaration) {
   if (!ts.isTypeAliasDeclaration(declaration.node)) {
     return undefined;
@@ -386,9 +380,8 @@ for (let pass = 0; pass < 10; pass++) {
       if (!moduleName) {
         continue;
       }
-      // Only names the rolled contract does not already bind: a second binding would collide. A
-      // namespace member (`_floating_ui_utils.Placement`) binds nothing.
-      for (const imported of importedNamesOf(statement).filter((n) => !boundNamePattern(n).test(code))) {
+      // Only names the rolled contract does not already have: a second binding would collide.
+      for (const imported of importedNamesOf(statement).filter((n) => !identifierPattern(n).test(code))) {
         inlinedImports.set(`${moduleName}:${imported}`, { moduleName, imported });
       }
     }
