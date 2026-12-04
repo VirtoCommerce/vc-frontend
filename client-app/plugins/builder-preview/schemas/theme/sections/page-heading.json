@@ -4,7 +4,7 @@
   "displayField": "text",
   "targetTemplates": ["page", "blogs"],
   "limit": 1,
-  "info": "The page's H1. Replaces the H1 of the page settings.",
+  "info": "The page's H1.",
   "excludeShared": ["background"],
   "settings": [
     {

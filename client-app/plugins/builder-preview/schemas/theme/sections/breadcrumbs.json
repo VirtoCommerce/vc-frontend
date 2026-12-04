@@ -3,7 +3,7 @@
   "icon": "lucide-chevrons-right",
   "targetTemplates": ["page", "blogs"],
   "limit": 1,
-  "info": "The way from the home page to this page. Replaces the breadcrumbs of the page settings.",
+  "info": "The way from the home page to this page.",
   "excludeShared": ["anchor", "background"],
   "settings": []
 }

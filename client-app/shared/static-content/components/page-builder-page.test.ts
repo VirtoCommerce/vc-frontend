@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, toValue } from "vue";
 import { registerPageBuilderSections } from "../sections";
 import PageBuilderPage from "./page-builder-page.vue";
@@ -9,6 +9,13 @@ import type { PropType } from "vue";
 vi.mock("@/core/composables", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/composables")>()),
   useBreadcrumbs: (source: () => IBreadcrumb[]) => computed(() => [{ title: "Home", route: "/" }, ...toValue(source)]),
+}));
+
+const siteBuilder = vi.hoisted(() => ({ enabled: false }));
+
+vi.mock("@/core/theme-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/theme-snapshot")>()),
+  isSiteBuilderEnabled: () => siteBuilder.enabled,
 }));
 
 vi.mock("./page-template.vue", async () => {
@@ -56,6 +63,19 @@ function mountPage(settings: Record<string, unknown>, content: Array<Record<stri
 }
 
 describe("PageBuilderPage", () => {
+  afterEach(() => {
+    siteBuilder.enabled = false;
+  });
+
+  it("shows the breadcrumbs and the heading only as sections under Site Builder", () => {
+    siteBuilder.enabled = true;
+    const settingsOnly = mountPage({ header: "Settings heading" });
+    const sections = mountPage({ header: "Settings heading", hideBreadcrumbs: true }, [BREADCRUMBS, HEADING]);
+
+    expect([settingsOnly.breadcrumbs(), settingsOnly.headings()]).toEqual([[], []]);
+    expect([sections.breadcrumbs(), sections.headings()]).toEqual([["Home / About us"], ["Section heading"]]);
+  });
+
   it("shows the breadcrumbs and the heading of the page settings", () => {
     const page = mountPage({ header: "Settings heading" });
 

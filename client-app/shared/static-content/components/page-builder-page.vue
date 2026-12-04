@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useBreadcrumbs } from "@/core/composables";
+import { isSiteBuilderEnabled } from "@/core/theme-snapshot";
 import PageBuilderSections from "./page-builder-sections.vue";
 import PageTemplate from "./page-template.vue";
 
@@ -37,8 +38,10 @@ const props = defineProps<IProps>();
 
 const breadcrumbs = useBreadcrumbs(() => [{ title: props.title }] as IBreadcrumb[]);
 
-const hasBreadcrumbs = computed(() => !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"));
-const hasHeading = computed(() => !!props.settings?.header && !hasSection("page-heading"));
+// Site Builder draws them only as sections, which the move from Page Builder makes of these settings.
+const fromSettings = !isSiteBuilderEnabled();
+const hasBreadcrumbs = computed(() => fromSettings && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"));
+const hasHeading = computed(() => fromSettings && !!props.settings?.header && !hasSection("page-heading"));
 
 const sectionContext = computed(() => ({ settings: props.settings, pageTitle: props.title }));
 
