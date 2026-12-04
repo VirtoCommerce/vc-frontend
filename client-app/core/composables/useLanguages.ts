@@ -6,7 +6,7 @@ import { LOCALE_ID_REGEX } from "@/core/constants/locale";
 import { QueryParamName } from "@/core/enums";
 import { runLocaleLoaders } from "@/core/locale-loaders";
 import { PINNED_LOCALE_KEY, URL_LOCALE_PATTERN } from "@/core/theme-snapshot/query";
-import { getDefaultNumberFormats } from "@/i18n";
+import { DEFAULT_DATETIME_FORMATS, getDefaultNumberFormats } from "@/i18n";
 import { useUser } from "@/shared/account/composables/useUser";
 import { getCatalogBasePath } from "@/shared/catalog/composables/useCatalogBasePath";
 import { useCurrency } from "./useCurrency";
@@ -138,7 +138,7 @@ async function initLocale(i18n: I18n, cultureName: string, options?: { rewriteUr
 }
 
 /**
- * Fully applies a locale at runtime: base app messages (`initLocale`), per-culture number formats,
+ * Fully applies a locale at runtime: base app messages (`initLocale`), per-culture number and date formats,
  * and every registered locale loader (UI kit, module bundles, …). This is the single shared
  * "switch the app language" entry point used by both storefront boot and the builder preview,
  * so the two can't silently diverge (VCST-5219).
@@ -154,6 +154,7 @@ async function applyLocale(i18n: I18n, cultureName: string, options?: { rewriteU
     cultureName,
     getDefaultNumberFormats(currentCurrency.value.code),
   );
+  (i18n.global as unknown as Composer).mergeDateTimeFormat(cultureName, DEFAULT_DATETIME_FORMATS);
 
   await runLocaleLoaders(i18n, currentLanguage.value ?? defaultStoreLanguage.value);
 }
