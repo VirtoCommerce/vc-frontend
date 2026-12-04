@@ -157,7 +157,7 @@
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.2",
     "postcss": "^8.5.33",
-    "postcss-import": "^16.2.0",
+    "postcss-import": "^17.0.1",
     "postcss-scss": "^4.0.9",
     "postcss-selector-parser": "^7.2.1",
     "prettier": "^3.10.1",
