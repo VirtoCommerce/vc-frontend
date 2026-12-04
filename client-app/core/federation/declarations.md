@@ -11,7 +11,7 @@
 >   the exception: a declared one stays once the plugin loads, so `init()` adds one only to change it.
 
 _Source-checked against `dev` @ `4b7a22d23` plus the plugin tooling (VCST-6320), facade 0.2.3,
-on 2026-10-14. Section 5 was walked on 2026-10-13: each build and `type-check` error named there was
+on 2026-10-14. Section 6 was walked on 2026-10-13: each build and `type-check` error named there was
 reproduced, and so were the console lines of a plugin skipped at runtime._
 
 ## 1. Example
@@ -52,13 +52,14 @@ Every field is optional. `definePluginManifest({})` declares nothing.
 
 ## 2. Entries
 
-| Entry        | What the storefront does with it                                     | Notes                                                                                                                      |
-| ------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `when`       | false ⇒ the plugin is skipped: nothing of it is fetched              | Global conditions only                                                                                                     |
-| `blocksBoot` | the first render waits for this plugin's `init()`                    | Off by default. Every page pays the wait                                                                                   |
-| `routes[]`   | a placeholder route under `parent`, until `init()` adds the real one | `parent` is a host route name; none = a root route, and its `path` starts with `/`                                         |
-| `menu[]`     | a menu entry, shown before the code loads                            | `surface: "header"` takes a `group` (`main`, `purchasing`, `marketing`, `user`, `corporate`); `"account"` takes `children` |
-| `slots[]`    | holds the place in a host page while the plugin loads                | `at` is `"<category>/<name>"`; `policy` below                                                                              |
+| Entry                   | What the storefront does with it                                     | Notes                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `when`                  | false ⇒ the plugin is skipped: nothing of it is fetched              | Global conditions only                                                                                                     |
+| `blocksBoot`            | the first render waits for this plugin's `init()`                    | Off by default. Every page pays the wait                                                                                   |
+| `routes[]`              | a placeholder route under `parent`, until `init()` adds the real one | `parent` is a host route name; none = a root route, and its `path` starts with `/`                                         |
+| `menu[]`                | a menu entry, shown before the code loads                            | `surface: "header"` takes a `group` (`main`, `purchasing`, `marketing`, `user`, `corporate`); `"account"` takes `children` |
+| `slots[]`               | holds the place in a host page while the plugin loads                | `at` is `"<category>/<name>"`; `policy` below                                                                              |
+| `siteBuilderSections[]` | offers a section or block type in the Site Builder designer          | `type` is `"<remote name>-<name>"`; [section 3](#3-site-builder-sections)                                                  |
 
 **Slot policies:**
 
@@ -74,7 +75,89 @@ button's height, `productActions/<name>` one icon button.
 Not declarable, because nothing about them shows before the code runs: locales, Apollo cache policies, wishlist
 sharing scopes, product configuration sources, anything the plugin keeps to itself.
 
-## 3. Conditions
+## 3. Site Builder sections
+
+A plugin adds a section type to Site Builder in two parts: the schema in `plugin.config.ts`, which the designer reads,
+and the component, which `init()` registers.
+
+```ts
+// plugin.config.ts
+import { definePluginManifest } from "@vc-frontend/core/manifest";
+
+export default definePluginManifest({
+  siteBuilderSections: [
+    {
+      type: "sample-plugin-promo",
+      schema: {
+        name: "Promo banner",
+        icon: "megaphone",
+        blocks: ["sample-plugin-promo-item"],
+        settings: [
+          { id: "title", type: "string", label: "Title", default: "Hello" },
+          { id: "text", type: "text", label: "Text" },
+        ],
+      },
+    },
+    {
+      type: "sample-plugin-promo-item",
+      kind: "block",
+      schema: { name: "Promo item", settings: [{ id: "label", type: "string", label: "Label" }] },
+    },
+  ],
+});
+```
+
+```ts
+// src/index.ts
+import { EXTENSION_CATEGORIES, useExtensionRegistry } from "@vc-frontend/core";
+import { defineAsyncComponent } from "vue";
+
+export function init(): void {
+  useExtensionRegistry().register(EXTENSION_CATEGORIES.pageBuilderSection, "sample-plugin-promo", {
+    component: defineAsyncComponent(() => import("./sections/promo-section.vue")),
+  });
+}
+```
+
+The build writes the entries into `plugin.json` with `kind` filled in:
+
+```json
+"siteBuilderSections": [
+  { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "megaphone", "blocks": ["sample-plugin-promo-item"], "settings": [ … ] } },
+  { "type": "sample-plugin-promo-item", "kind": "block", "schema": { "name": "Promo item", "settings": [ … ] } }
+]
+```
+
+| Field                                                  | Meaning                                                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `type`                                                 | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections    |
+| `kind`                                                 | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it     |
+| `schema.name`                                          | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                        |
+| `schema.settings`                                      | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …) |
+| `schema.targetTemplates`                               | the templates the section may go on; any when left out                                                   |
+| `schema.limit`                                         | how many times one page may hold it                                                                      |
+| `schema.blocks`                                        | the block types the section takes; the section's component renders them                                  |
+| `schema.icon`, `info`, `displayField`, `excludeShared` | as in the host's schemas (`client-app/plugins/builder-preview/schemas/`)                                 |
+
+What the storefront does with them:
+
+1. **In the designer**, the preview adds the types of every plugin whose `when` holds to the catalog it sends to Site
+   Builder, so they show in "Add section" with the host's own. A template that lists its section types (the product
+   page) takes a plugin section only when the section's `targetTemplates` names that template.
+2. **On a page**, the section renders the component `init()` registered under the same `type`. The component gets
+   the section's settings as props, like a host section.
+3. **A plugin that is off, missing or failed** declares nothing, so its types leave the catalog and its sections on
+   pages render nothing. The page keeps them: they come back when the plugin does.
+
+Rules:
+
+1. **The type starts with the plugin's remote name and a `-`.** `yarn build` refuses any other name, and so does the
+   storefront at runtime, entry by entry. A type starting with `custom-` is refused: it belongs to the theme's own
+   section types.
+2. **A host type of the same name wins.** The catalog keeps the host's schema.
+3. **The settings are not checked against a list.** Use the field types of the host's own schemas.
+
+## 4. Conditions
 
 | Builder                           | True when                                           | Where                    |
 | --------------------------------- | --------------------------------------------------- | ------------------------ |
@@ -109,7 +192,7 @@ sharing scopes, product configuration sources, anything the plugin keeps to itse
 
 Paths go four levels deep and do not enter arrays. The exact types: `SlotContextMapType` in the contract.
 
-## 4. Rules
+## 5. Rules
 
 1. **Add a declared route in `init()` before the first `await`.** Only then can the storefront tell the call is
    yours; a later one is refused.
@@ -122,7 +205,7 @@ Paths go four levels deep and do not enter arrays. The exact types: `SlotContext
 5. **A permission check in a route's `beforeEnter` belongs in its `when` too**, so no placeholder exists for a user
    who cannot pass it.
 
-## 5. When a declaration is wrong
+## 6. When a declaration is wrong
 
 1. **Your build catches most of it.** `yarn type-check`: an unknown parent route, slot, menu group or field path.
    `yarn build`: a name declared twice, a root route whose `path` lacks a leading `/`.
@@ -141,7 +224,7 @@ const { plugins } = usePluginsStatus();
    `[MF] "<plugin>" declares … - skipped`, and the plugin still loads, so `usePluginsStatus()` shows it `loaded`
    ([S7](./scenarios/s7-missing-or-broken.md)).
 
-## 6. Locally
+## 7. Locally
 
 A plugin loaded through `APP_MODULES_FEDERATION_REMOTES` is read the same way, from the `plugin.json` beside its
 `mf-manifest.json`. `yarn build` writes that file; `yarn dev` does not, so with `yarn dev` the storefront sees no

@@ -74,6 +74,45 @@ export interface ISlotContributionType {
   when?: ConditionNodeType;
 }
 
+/**
+ * - `section` — offered in the designer's "Add section" list.
+ * - `block` — offered only inside a section whose schema lists it in `blocks`.
+ */
+export type SiteBuilderSectionKindType = "section" | "block";
+
+/** A setting the designer edits, as a section schema of the theme writes it (`id`, `type`, `label`, `default`, …). */
+export interface ISiteBuilderSectionFieldType {
+  id?: string;
+  type: string;
+  [key: string]: unknown;
+}
+
+/** What the designer shows for a Site Builder section or block type. */
+export interface ISiteBuilderSectionSchemaType {
+  /** The name in the designer: a text, or one per culture name such as `en-US`. */
+  name: string | Record<string, string>;
+  settings: ISiteBuilderSectionFieldType[];
+  icon?: string;
+  info?: string;
+  /** The templates the section may go on; any when left out. */
+  targetTemplates?: string[];
+  /** How many times one page may hold it. */
+  limit?: number;
+  /** The block types the section takes. */
+  blocks?: string[];
+  /** The setting whose value names a block in the designer's tree. */
+  displayField?: string;
+  /** `true` for none of the shared settings (anchor, background), or the ids of those left out. */
+  excludeShared?: boolean | string[];
+}
+
+export interface ISiteBuilderSectionContributionType {
+  /** `<remote name>-<name>`: the type pages store and `pageBuilderSection` registrations use. */
+  type: string;
+  kind: SiteBuilderSectionKindType;
+  schema: ISiteBuilderSectionSchemaType;
+}
+
 export interface IPluginContributionsType {
   /** The host refuses a format it does not know. */
   format: 1;
@@ -84,6 +123,7 @@ export interface IPluginContributionsType {
   routes?: IRouteContributionType[];
   menu?: MenuContributionType[];
   slots?: ISlotContributionType[];
+  siteBuilderSections?: ISiteBuilderSectionContributionType[];
 }
 
 // ── Written in `plugin.config.ts` ──
@@ -155,6 +195,11 @@ export type SlotDeclarationType = {
   };
 }[SlotIdType];
 
+/** A section or block type for the Site Builder designer; `kind` defaults to `section`. */
+export type SiteBuilderSectionDeclarationType = Omit<ISiteBuilderSectionContributionType, "kind"> & {
+  kind?: SiteBuilderSectionKindType;
+};
+
 export interface IPluginManifestConfigType {
   when?: GlobalConditionType;
   /** Make boot wait for `init()`, e.g. for something that must be in place before the first render. */
@@ -162,4 +207,5 @@ export interface IPluginManifestConfigType {
   routes?: RouteDeclarationType[];
   menu?: MenuDeclarationType[];
   slots?: SlotDeclarationType[];
+  siteBuilderSections?: SiteBuilderSectionDeclarationType[];
 }
