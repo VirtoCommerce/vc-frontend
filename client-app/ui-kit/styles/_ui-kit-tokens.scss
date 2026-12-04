@@ -469,42 +469,42 @@
   // ============================================================
   // VcBadge — tonal (was "outline-dark")
   // ============================================================
-  --vc-badge-tonal-primary-bg:       var(--color-vc-background-tonal-primary,   var(--color-primary-100));
+  --vc-badge-tonal-primary-bg:       var(--color-vc-background-tonal-primary,   var(--color-primary-50));
   --vc-badge-tonal-primary-border:   var(--color-vc-border-tonal-primary,       var(--color-primary-500));
   --vc-badge-tonal-primary-text:     var(--color-vc-text-tonal-primary,         var(--color-primary-800));
   --vc-badge-tonal-primary-icon:     var(--color-vc-icon-tonal-primary,         var(--color-primary-700));
 
-  --vc-badge-tonal-secondary-bg:     var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
+  --vc-badge-tonal-secondary-bg:     var(--color-vc-background-tonal-secondary, var(--color-secondary-50));
   --vc-badge-tonal-secondary-border: var(--color-vc-border-tonal-secondary,     var(--color-secondary-500));
   --vc-badge-tonal-secondary-text:   var(--color-vc-text-tonal-secondary,       var(--color-secondary-800));
   --vc-badge-tonal-secondary-icon:   var(--color-vc-icon-tonal-secondary,       var(--color-secondary-700));
 
-  --vc-badge-tonal-neutral-bg:       var(--color-vc-background-tonal-neutral,   var(--color-neutral-100));
+  --vc-badge-tonal-neutral-bg:       var(--color-vc-background-tonal-neutral,   var(--color-neutral-50));
   --vc-badge-tonal-neutral-border:   var(--color-vc-border-tonal-neutral,       var(--color-neutral-500));
   --vc-badge-tonal-neutral-text:     var(--color-vc-text-tonal-neutral,         var(--color-neutral-800));
   --vc-badge-tonal-neutral-icon:     var(--color-vc-icon-tonal-neutral,         var(--color-neutral-700));
 
-  --vc-badge-tonal-info-bg:          var(--color-vc-background-tonal-info,      var(--color-info-100));
+  --vc-badge-tonal-info-bg:          var(--color-vc-background-tonal-info,      var(--color-info-50));
   --vc-badge-tonal-info-border:      var(--color-vc-border-tonal-info,          var(--color-info-500));
   --vc-badge-tonal-info-text:        var(--color-vc-text-tonal-info,            var(--color-info-800));
   --vc-badge-tonal-info-icon:        var(--color-vc-icon-tonal-info,            var(--color-info-700));
 
-  --vc-badge-tonal-success-bg:       var(--color-vc-background-tonal-success,   var(--color-success-100));
+  --vc-badge-tonal-success-bg:       var(--color-vc-background-tonal-success,   var(--color-success-50));
   --vc-badge-tonal-success-border:   var(--color-vc-border-tonal-success,       var(--color-success-500));
   --vc-badge-tonal-success-text:     var(--color-vc-text-tonal-success,         var(--color-success-800));
   --vc-badge-tonal-success-icon:     var(--color-vc-icon-tonal-success,         var(--color-success-700));
 
-  --vc-badge-tonal-warning-bg:       var(--color-vc-background-tonal-warning,   var(--color-warning-100));
+  --vc-badge-tonal-warning-bg:       var(--color-vc-background-tonal-warning,   var(--color-warning-50));
   --vc-badge-tonal-warning-border:   var(--color-vc-border-tonal-warning,       var(--color-warning-500));
   --vc-badge-tonal-warning-text:     var(--color-vc-text-tonal-warning,         var(--color-warning-800));
   --vc-badge-tonal-warning-icon:     var(--color-vc-icon-tonal-warning,         var(--color-warning-700));
 
-  --vc-badge-tonal-danger-bg:        var(--color-vc-background-tonal-danger,    var(--color-danger-100));
+  --vc-badge-tonal-danger-bg:        var(--color-vc-background-tonal-danger,    var(--color-danger-50));
   --vc-badge-tonal-danger-border:    var(--color-vc-border-tonal-danger,        var(--color-danger-500));
   --vc-badge-tonal-danger-text:      var(--color-vc-text-tonal-danger,          var(--color-danger-800));
   --vc-badge-tonal-danger-icon:      var(--color-vc-icon-tonal-danger,          var(--color-danger-700));
 
-  --vc-badge-tonal-accent-bg:        var(--color-vc-background-tonal-accent,    var(--color-accent-100));
+  --vc-badge-tonal-accent-bg:        var(--color-vc-background-tonal-accent,    var(--color-accent-50));
   --vc-badge-tonal-accent-border:    var(--color-vc-border-tonal-accent,        var(--color-accent-500));
   --vc-badge-tonal-accent-text:      var(--color-vc-text-tonal-accent,          var(--color-accent-800));
   --vc-badge-tonal-accent-icon:      var(--color-vc-icon-tonal-accent,          var(--color-accent-700));
@@ -730,42 +730,42 @@
   // ============================================================
   // VcChip — tonal (was "outline-dark")
   // ============================================================
-  --vc-chip-tonal-primary-bg:       var(--color-vc-background-tonal-primary,   var(--color-primary-100));
+  --vc-chip-tonal-primary-bg:       var(--color-vc-background-tonal-primary,   var(--color-primary-50));
   --vc-chip-tonal-primary-border:   var(--color-vc-border-tonal-primary,       var(--color-primary-500));
   --vc-chip-tonal-primary-text:     var(--color-vc-text-tonal-primary,         var(--color-primary-800));
   --vc-chip-tonal-primary-icon:     var(--color-vc-icon-tonal-primary,         var(--color-primary-700));
 
-  --vc-chip-tonal-secondary-bg:     var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
+  --vc-chip-tonal-secondary-bg:     var(--color-vc-background-tonal-secondary, var(--color-secondary-50));
   --vc-chip-tonal-secondary-border: var(--color-vc-border-tonal-secondary,     var(--color-secondary-500));
   --vc-chip-tonal-secondary-text:   var(--color-vc-text-tonal-secondary,       var(--color-secondary-800));
   --vc-chip-tonal-secondary-icon:   var(--color-vc-icon-tonal-secondary,       var(--color-secondary-700));
 
-  --vc-chip-tonal-neutral-bg:       var(--color-vc-background-tonal-neutral,   var(--color-neutral-100));
+  --vc-chip-tonal-neutral-bg:       var(--color-vc-background-tonal-neutral,   var(--color-neutral-50));
   --vc-chip-tonal-neutral-border:   var(--color-vc-border-tonal-neutral,       var(--color-neutral-500));
   --vc-chip-tonal-neutral-text:     var(--color-vc-text-tonal-neutral,         var(--color-neutral-800));
   --vc-chip-tonal-neutral-icon:     var(--color-vc-icon-tonal-neutral,         var(--color-neutral-700));
 
-  --vc-chip-tonal-info-bg:          var(--color-vc-background-tonal-info,      var(--color-info-100));
+  --vc-chip-tonal-info-bg:          var(--color-vc-background-tonal-info,      var(--color-info-50));
   --vc-chip-tonal-info-border:      var(--color-vc-border-tonal-info,          var(--color-info-500));
   --vc-chip-tonal-info-text:        var(--color-vc-text-tonal-info,            var(--color-info-800));
   --vc-chip-tonal-info-icon:        var(--color-vc-icon-tonal-info,            var(--color-info-700));
 
-  --vc-chip-tonal-success-bg:       var(--color-vc-background-tonal-success,   var(--color-success-100));
+  --vc-chip-tonal-success-bg:       var(--color-vc-background-tonal-success,   var(--color-success-50));
   --vc-chip-tonal-success-border:   var(--color-vc-border-tonal-success,       var(--color-success-500));
   --vc-chip-tonal-success-text:     var(--color-vc-text-tonal-success,         var(--color-success-800));
   --vc-chip-tonal-success-icon:     var(--color-vc-icon-tonal-success,         var(--color-success-700));
 
-  --vc-chip-tonal-warning-bg:       var(--color-vc-background-tonal-warning,   var(--color-warning-100));
+  --vc-chip-tonal-warning-bg:       var(--color-vc-background-tonal-warning,   var(--color-warning-50));
   --vc-chip-tonal-warning-border:   var(--color-vc-border-tonal-warning,       var(--color-warning-500));
   --vc-chip-tonal-warning-text:     var(--color-vc-text-tonal-warning,         var(--color-warning-800));
   --vc-chip-tonal-warning-icon:     var(--color-vc-icon-tonal-warning,         var(--color-warning-700));
 
-  --vc-chip-tonal-danger-bg:        var(--color-vc-background-tonal-danger,    var(--color-danger-100));
+  --vc-chip-tonal-danger-bg:        var(--color-vc-background-tonal-danger,    var(--color-danger-50));
   --vc-chip-tonal-danger-border:    var(--color-vc-border-tonal-danger,        var(--color-danger-500));
   --vc-chip-tonal-danger-text:      var(--color-vc-text-tonal-danger,          var(--color-danger-800));
   --vc-chip-tonal-danger-icon:      var(--color-vc-icon-tonal-danger,          var(--color-danger-700));
 
-  --vc-chip-tonal-accent-bg:        var(--color-vc-background-tonal-accent,    var(--color-accent-100));
+  --vc-chip-tonal-accent-bg:        var(--color-vc-background-tonal-accent,    var(--color-accent-50));
   --vc-chip-tonal-accent-border:    var(--color-vc-border-tonal-accent,        var(--color-accent-500));
   --vc-chip-tonal-accent-text:      var(--color-vc-text-tonal-accent,          var(--color-accent-800));
   --vc-chip-tonal-accent-icon:      var(--color-vc-icon-tonal-accent,          var(--color-accent-700));
@@ -989,4 +989,18 @@
   --vc-tile-button-outline-info-border:      var(--color-neutral-200);
   --vc-tile-button-outline-info-text:        var(--color-neutral-700);
   --vc-tile-button-outline-info-icon:        var(--color-info-500);
+}
+
+// Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
+// a design's or a fork's token in dark, and `_dark-kit.scss` (`vc.kit`) would beat a design's `html.dark[data-design]`.
+html.dark {
+  // Dark -50 sits too close to the panel, so tonal badges keep -100.
+  --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
+  --vc-badge-tonal-secondary-bg: var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
+  --vc-badge-tonal-neutral-bg:   var(--color-vc-background-tonal-neutral,   var(--color-neutral-100));
+  --vc-badge-tonal-info-bg:      var(--color-vc-background-tonal-info,      var(--color-info-100));
+  --vc-badge-tonal-success-bg:   var(--color-vc-background-tonal-success,   var(--color-success-100));
+  --vc-badge-tonal-warning-bg:   var(--color-vc-background-tonal-warning,   var(--color-warning-100));
+  --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
+  --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
 }
