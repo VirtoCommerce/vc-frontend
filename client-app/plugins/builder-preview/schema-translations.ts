@@ -9,15 +9,15 @@ type LocaleModulesType = Record<string, () => Promise<Record<string, string>>>;
 /** The culture the built-in schemas are written in. */
 export const SCHEMA_SOURCE_CULTURE = "en-US";
 
-/** The keys whose text the designer shows: a schema's name, a field's label, hint, placeholder, title and tab, an option's label. */
+/** The keys whose texts the designer shows. */
 const TEXT_KEYS = new Set(["name", "label", "info", "placeholder", "title", "tab"]);
 
-/** Values, not texts to show: a field's default, a block's preview content, a search's request. */
-const DATA_KEYS = new Set(["default", "preview", "request", "value"]);
+/** A default may already be a text per language, and a request's label is a path. */
+const DATA_KEYS = new Set(["default", "preview", "request", "requests", "value"]);
 
 const locales = import.meta.glob("./schemas/locales/*.json", { import: "default" }) as LocaleModulesType;
 
-/** The translations of the built-in schemas' texts, one file per culture, loaded only for the Site Builder designer. */
+/** The files load on demand, so that only the Site Builder preview fetches them. */
 export async function loadSchemaTranslations(modules: LocaleModulesType = locales): Promise<SchemaTranslationsType> {
   const entries = await Promise.all(
     Object.entries(modules).map(async ([path, load]) => [path.replace(/^.*\/|\.json$/g, ""), await load()]),
@@ -27,8 +27,8 @@ export async function loadSchemaTranslations(modules: LocaleModulesType = locale
 }
 
 /**
- * The schemas with each text the designer shows as a text per culture, `{ "en-US": "Title", "de-DE": "Titel" }`, the
- * form a custom or plugin section's name takes. A text no culture translates stays as it is.
+ * Each text the designer shows becomes a text per culture, `{ "en-US": "Title", "de-DE": "Titel" }`; one that no culture
+ * translates stays as it is.
  */
 export function translateSchemaTexts(
   schemas: PageBuilderSchemaType,
@@ -64,5 +64,8 @@ export function translateSchemaTexts(
     );
   };
 
-  return walk(schemas) as PageBuilderSchemaType;
+  // The designer does not show the theme settings' schema.
+  const { settingsSchema, ...shown } = schemas;
+
+  return { ...(walk(shown) as Omit<PageBuilderSchemaType, "settingsSchema">), settingsSchema };
 }

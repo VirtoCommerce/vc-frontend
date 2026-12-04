@@ -7,7 +7,7 @@ import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 const DESIGNER_LANGUAGES = ["ar", "de", "es", "fi", "fr", "he", "it", "ja", "no", "pl", "pt", "ru", "sv", "zh"];
 
 const TEXT_KEYS = new Set(["name", "label", "info", "placeholder", "title", "tab"]);
-const DATA_KEYS = new Set(["default", "preview", "request", "value"]);
+const DATA_KEYS = new Set(["default", "preview", "request", "requests", "value"]);
 
 const schemaFiles: Record<string, unknown> = import.meta.glob("./schemas/**/*.json", {
   eager: true,
@@ -84,7 +84,6 @@ describe("translateSchemaTexts", () => {
 
   it("leaves a block's preview content, a field's default and a text already per culture as they are", () => {
     const name = { "en-US": "Banner", "de-DE": "Mein Banner" };
-    // a block's preview is not a key of the type: it comes from the block's file
     const banner = { type: "banner", name, preview: { name: "Title" }, settings: [] };
     const schemas = schemasOf({ banner });
 
@@ -94,6 +93,14 @@ describe("translateSchemaTexts", () => {
       preview: { name: "Title" },
       settings: [],
     });
+  });
+
+  it("leaves the theme settings' schema as it is", () => {
+    const settingsSchema = { settings_schema: { type: "settings_schema", name: "Title" } };
+
+    expect(translateSchemaTexts({ ...schemasOf({}), settingsSchema }, translations).settingsSchema).toBe(
+      settingsSchema,
+    );
   });
 
   it("names its texts in the form the designer and the storefront read as one text per culture", () => {
@@ -106,7 +113,11 @@ describe("translateSchemaTexts", () => {
 describe("the built-in schemas' translations", () => {
   it("cover the designer's languages, each file a culture with only texts the schemas show", async () => {
     const translations = await loadSchemaTranslations();
-    const texts = textsOf(Object.entries(schemaFiles).filter(([path]) => !path.includes("/locales/")));
+    const texts = textsOf(
+      Object.entries(schemaFiles).filter(
+        ([path]) => !path.includes("/locales/") && !path.endsWith("/settings_schema.json"),
+      ),
+    );
 
     expect(
       Object.keys(translations)
