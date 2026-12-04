@@ -1898,7 +1898,7 @@
     "AlreadyMemberOfOrganization": "此人已经是该组织的成员",
     "DuplicateEmail": "电子邮件 {0} 已被占用",
     "DuplicateUserName": "用户名 {0} 已被占用",
-    "InvalidEmail": "请输入有效的电子邮件地址，例如 johndoe@gmail.com",
+    "InvalidEmail": "请输入有效的电子邮件地址，例如 johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "提供的 PasswordHasherCompatibilityMode 无效",
     "InvalidPasswordHasherIterationCount": "迭代次数必须为正整数",
     "InvalidToken": "令牌无效或已过期",
