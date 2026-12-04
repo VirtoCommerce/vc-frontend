@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "お問い合わせ",
           "call_us_label": "お電話: ",
           "logged_in_as": "ログインユーザー:",
-          "account_menu_label": "アカウントメニュー",
           "back_to_operator": "{name} に戻る",
           "switching_back": "戻っています…",
           "no_results": "結果が見つかりません",
@@ -428,6 +426,11 @@
             "dark": "ダーク",
             "system": "システム"
           }
+        },
+        "account_menu": {
+          "title": "アカウントメニュー",
+          "trigger_label": "{title}: {name}",
+          "sections": "アカウントのセクション"
         },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "商品なし | {n} 点 | {n} 点"

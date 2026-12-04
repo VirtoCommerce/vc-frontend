@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Yhteystiedot",
           "call_us_label": "Soita meille: ",
           "logged_in_as": "kirjautuneena nimellä",
-          "account_menu_label": "Tilivalikko",
           "back_to_operator": "Takaisin: {name}",
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",
@@ -428,6 +426,11 @@
             "dark": "Tumma",
             "system": "Järjestelmä"
           }
+        },
+        "account_menu": {
+          "title": "Tilivalikko",
+          "trigger_label": "{title}: {name}",
+          "sections": "Tilin osiot"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ei tuotteita | {n} tuote | {n} tuotetta"

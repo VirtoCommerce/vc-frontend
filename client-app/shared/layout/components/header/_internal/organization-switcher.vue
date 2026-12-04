@@ -10,21 +10,17 @@
     shadow
     @toggle="onToggle"
   >
-    <template #trigger="{ triggerProps }">
-      <BottomHeaderLink
+    <template #trigger="{ opened, triggerProps }">
+      <HeaderPod
         ref="trigger"
-        :link="item"
-        type="button"
+        :opened="opened"
+        :aria-label="triggerLabel"
         :title="organization?.name"
-        :aria-labelledby="triggerLabelId"
         data-test-id="organizations-button"
         v-bind="triggerProps"
       >
-        {{ item.title }}
-      </BottomHeaderLink>
-
-      <!-- BottomHeaderLink names itself by its caption; the name also says whose organization is current. -->
-      <span :id="triggerLabelId" hidden>{{ triggerLabel }}</span>
+        <VcIcon :name="item.icon || 'briefcase-business'" size="sm" />
+      </HeaderPod>
     </template>
 
     <template #content="{ close }">
@@ -40,8 +36,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useUser } from "@/shared/account/composables/useUser";
 import { usePopoverEscape } from "@/shared/layout/composables/usePopoverEscape";
-import { useComponentId } from "@/ui-kit/composables";
-import BottomHeaderLink from "./bottom-header-link.vue";
+import HeaderPod from "./header-pod.vue";
 import OrganizationList from "./organization-list.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 
@@ -54,15 +49,14 @@ const props = defineProps<IProps>();
 const { t } = useI18n();
 const { organization, isMultiOrganization } = useUser();
 
-const triggerLabelId = useComponentId("organization-switcher-label");
-
 // VcPopover keeps closed content mounted: a new key per open refetches the list and drops the last switch error.
 const openCount = ref(0);
 const isOpen = ref(false);
-const trigger = useTemplateRef<InstanceType<typeof BottomHeaderLink>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof HeaderPod>>("trigger");
 
 usePopoverEscape(() => trigger.value?.$el as HTMLElement | undefined, isOpen);
 
+// The pod shows only an icon: its name says what it opens and whose organization is current.
 const triggerLabel = computed(() =>
   organization.value?.name
     ? t("shared.layout.header.organization_switcher.trigger_label", {
@@ -83,6 +77,9 @@ function onToggle(opened: boolean): void {
 
 <style lang="scss">
 .organization-switcher {
+  // Next to the account avatar before it: the two pods are a pair.
+  @apply ms-2.5;
+
   --vc-popover-bg-color: var(--color-neutral-50);
 
   &__panel {

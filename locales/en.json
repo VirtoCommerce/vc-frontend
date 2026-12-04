@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contacts",
           "call_us_label": "Call us: ",
           "logged_in_as": "logged in as",
-          "account_menu_label": "Account menu",
           "back_to_operator": "Back to {name}",
           "switching_back": "Switching back…",
           "no_results": "No results found",
@@ -428,6 +426,11 @@
             "dark": "Dark",
             "system": "System"
           }
+        },
+        "account_menu": {
+          "title": "Account menu",
+          "trigger_label": "{title}: {name}",
+          "sections": "Account sections"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "No items | {n} item | {n} items"
