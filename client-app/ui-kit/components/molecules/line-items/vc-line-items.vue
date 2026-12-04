@@ -247,33 +247,47 @@ watchEffect(() => {
   slotWidth.value = slotElements.value[0] ? `${slotElements.value[0].clientWidth}px` : "";
 });
 
-/** Width of the text in a cell, line by line, independent of the width the cell has now (clipped text included). */
+let textMeasureContext: CanvasRenderingContext2D | null | undefined;
+
+function measureText(text: string, style: CSSStyleDeclaration): number {
+  textMeasureContext ??= document.createElement("canvas").getContext("2d");
+
+  if (!textMeasureContext) {
+    return 0;
+  }
+
+  textMeasureContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  textMeasureContext.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+
+  return textMeasureContext.measureText(text).width;
+}
+
+/**
+ * Width the text of a cell needs on one line, from its font: the price column has no `truncate`, so text that no
+ * longer fits wraps inside the column, and its laid-out lines would never measure wider than the column.
+ * Text in one block (with its inline children) is one line; blocks (actual and list price) are separate lines.
+ */
 function getTextWidth(cell: HTMLElement): number {
-  const lines = new Map<number, { left: number; right: number }>();
+  const lines = new Map<Element, number>();
   const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
 
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!node.textContent?.trim()) {
+    const text = node.textContent?.replace(/\s+/g, " ").trim();
+    const parent = node.parentElement;
+
+    if (!text || !parent) {
       continue;
     }
 
-    range.selectNodeContents(node);
+    let line: Element = parent;
+    while (line !== cell && getComputedStyle(line).display === "inline" && line.parentElement) {
+      line = line.parentElement;
+    }
 
-    Array.from(range.getClientRects()).forEach(({ top, left, right, width }) => {
-      if (!width) {
-        return;
-      }
-
-      const line = lines.get(Math.round(top));
-      lines.set(Math.round(top), {
-        left: Math.min(line?.left ?? left, left),
-        right: Math.max(line?.right ?? right, right),
-      });
-    });
+    lines.set(line, (lines.get(line) ?? 0) + measureText(text, getComputedStyle(parent)));
   }
 
-  return Math.max(0, ...Array.from(lines.values(), ({ left, right }) => right - left));
+  return Math.max(0, ...lines.values());
 }
 
 function getColumnWidth(root: HTMLElement, selector: string): number {
