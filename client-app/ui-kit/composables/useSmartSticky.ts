@@ -18,7 +18,7 @@ const DEFAULT_TOP_OFFSET_VAR = "--sticky-offset-top";
 const DEFAULT_BOTTOM_OFFSET_VAR = "--sticky-offset-bottom";
 const DEFAULT_THROTTLE_DELAY = 50;
 const POSITION_TOLERANCE = 2;
-const PX_LENGTH = /^(?:-?(?:\d+\.?\d*|\.\d+)px|0)$/;
+const PX_LENGTH = /^(?:-?(?:\d+(?:\.\d*)?|\.\d+)px|0)$/;
 
 interface ISmartStickyOptions {
   container: MaybeRefOrGetter<HTMLElement | null>;
