@@ -26,7 +26,8 @@ preset, `ui-kit/tailwind-preset.ts`; the root `tailwind.config.ts` only extends 
 | Colour, whole palette | one preset, light and dark | a stock preset: `ui-kit/presets/<preset>.json`, `<preset>.dark.json`; the theme's own: the same in `assets/presets/`, listed in its `index.ts` | unlayered | palette (`color_primary_500`), app (`color_link`) and kit (`color_vc_*`) keys | Storybook Theme preset + dark |
 | Colour, one block | one preset | a kit block in a stock preset: `ui-kit/presets/<preset>.scss`; an app block, or the theme's own preset: `assets/presets/<preset>.scss` | `vc.preset` | the public colour token on `html[data-preset="<preset>"]`, dark: `html.dark[data-preset="<preset>"]`, same file; a block or BEM part below it only for a part with no token | `check:designs` |
 | Colour, one block | one design | the design's `_tokens.scss` or `blocks/` | `theme` / `vc.design.*` | the public colour token first; preset variables only | `check:designs` |
-| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit), `assets/styles/dark/shared/**` (app) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
+| Colour, one kit block with a `--vc-<component>-*` colour token | every preset and design | `ui-kit/styles/_ui-kit-tokens.scss`: the token's default on `:root`, its dark default on `html.dark` | `theme` | the token, preset key first: `var(--color-vc-<key>, var(--color-<colour>-<step>))`; never the variable it feeds, set on the block in `ui-kit/styles/dark/**` | two presets, light and dark |
+| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit, a part with no token), `assets/styles/dark/shared/**` (app) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
 | An in-tree module or app block | one design / one preset | `blocks/` / `assets/presets/<preset>.scss` | `vc.design.app` / `vc.preset` | as above; the file leaves with the module | `check:designs` |
 | A Module Federation remote | anything | the remote's own repository (the pilot, sales-rep: `VirtoCommerce/vc-module-sales-rep`) | — | host kit components, `--vc-*` tokens and preset variables (`--color-*`) only | the remote's docs |
 | Anything | a fork | `assets/styles/_custom.scss` | unlayered | `:root`, `html[data-design]`, `html[data-preset]`, `html.dark` | — |
@@ -34,6 +35,10 @@ preset, `ui-kit/tailwind-preset.ts`; the root `tailwind.config.ts` only extends 
 A colour that belongs to one preset goes in that preset, not in a design: `vc.preset` beats `vc.design`.
 A preset sets a component's colour token on its `html`, where it is inherited, so a block that sets the same token on
 its own element keeps its choice.
+A kit block's dark colour default goes on its token, never on the block: a `ui-kit/styles/dark/` rule that sets the
+variable the token feeds (`--bg-color`, `--vc-icon-color`) hides the token in dark, so a preset stylesheet's, a design's
+or a fork's token never reaches the block. The `html.dark` block stays in `theme`, where a design's
+`html.dark[data-design]` token beats it; from `_dark-kit.scss` (`vc.kit`) it would beat the design's.
 Sections: [Designs](#designs), [Recolour with a preset stylesheet](#recolour-with-a-preset-stylesheet),
 [Modules and remote plugins](#modules-and-remote-plugins), [Shape and typography tokens](#shape-and-typography-tokens),
 [Page frame](#page-frame).
