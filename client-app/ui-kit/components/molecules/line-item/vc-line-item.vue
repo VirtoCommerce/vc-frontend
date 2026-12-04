@@ -421,7 +421,7 @@ watchEffect(() => {
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply shrink-0 w-[8.25rem];
+      @apply shrink-0 w-[var(--vc-line-item-price-width,8.25rem)];
     }
 
     #{$deleted} & {
@@ -489,13 +489,13 @@ watchEffect(() => {
     @container (width > theme("containers.2xl")) {
       --vc-product-price-font-size: theme(fontSize.sm);
 
-      @apply shrink-0 w-[6.5rem];
+      @apply shrink-0 w-[var(--vc-line-item-total-width,6.5rem)];
     }
 
     @container (width > theme("containers.4xl")) {
       --vc-product-price-font-size: theme(fontSize.base);
 
-      @apply w-[8.625rem];
+      @apply w-[var(--vc-line-item-total-width,8.625rem)];
     }
   }
 

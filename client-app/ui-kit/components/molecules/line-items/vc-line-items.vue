@@ -1,5 +1,5 @@
 <template>
-  <div class="vc-line-items">
+  <div ref="rootElement" class="vc-line-items" :style="fittedColumnWidths">
     <div class="vc-line-items__container">
       <!-- table header -->
       <div v-if="withHeader" class="vc-line-items__head">
@@ -144,8 +144,9 @@
 </template>
 
 <script setup lang="ts" generic="T extends VcLineItemType">
+import { useMutationObserver, useResizeObserver } from "@vueuse/core";
 import { intersection, map, sumBy } from "lodash-es";
-import { computed, ref, watchEffect } from "vue";
+import { computed, onMounted, ref, watchEffect } from "vue";
 
 export interface IEmits<T extends VcLineItemType> {
   (event: "remove:items", value: string[]): void;
@@ -181,6 +182,19 @@ const props = withDefaults(defineProps<IProps<T>>(), {
 
 const slotElements = ref<HTMLElement[]>([]);
 const slotWidth = ref<string>("");
+
+/** Room between a fitted price column and the column before it. */
+const FITTED_COLUMN_GAP = 16;
+const FITTED_COLUMN_TOKENS = ["--vc-line-item-price-width", "--vc-line-item-total-width"] as const;
+
+const rootElement = ref<HTMLElement | null>(null);
+const priceColumnWidth = ref<number>(0);
+const totalColumnWidth = ref<number>(0);
+
+const fittedColumnWidths = computed(() => ({
+  "--vc-line-item-price-width": priceColumnWidth.value ? `${priceColumnWidth.value}px` : undefined,
+  "--vc-line-item-total-width": totalColumnWidth.value ? `${totalColumnWidth.value}px` : undefined,
+}));
 
 const showImage = computed(() => props.withImage && props.items.some((item) => item.imageUrl));
 const showProperties = computed(() => props.withProperties && props.items.some((item) => item.properties?.length));
@@ -230,6 +244,65 @@ function removeAllItems() {
 watchEffect(() => {
   slotWidth.value = slotElements.value[0] ? `${slotElements.value[0].clientWidth}px` : "";
 });
+
+function getWidestCell(root: HTMLElement, selector: string): number {
+  let widest = 0;
+
+  root.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
+    // a cell of a nested list belongs to that list
+    if (cell.closest(".vc-line-items") === root && cell.offsetParent !== null) {
+      widest = Math.max(widest, cell.getBoundingClientRect().width);
+    }
+  });
+
+  return widest ? Math.ceil(widest) + FITTED_COLUMN_GAP : 0;
+}
+
+/**
+ * The kit widths of Price per item and Total are sized for the biggest prices. Each list sets them to its own
+ * widest value instead, the head label included, and the title column gets the room left over.
+ * Only the table layout (head visible) has these columns.
+ */
+function fitPriceColumns() {
+  const root = rootElement.value;
+  const head = root?.querySelector<HTMLElement>(".vc-line-items__head");
+
+  if (!root || !head || getComputedStyle(head).display === "none") {
+    priceColumnWidth.value = 0;
+    totalColumnWidth.value = 0;
+    return;
+  }
+
+  // measure every cell at its natural width (not at the width fitted last time); synchronous, so never painted
+  const fittedStyle = root.style.cssText;
+  FITTED_COLUMN_TOKENS.forEach((token) => root.style.setProperty(token, "max-content"));
+  priceColumnWidth.value = getWidestCell(root, ".vc-line-items__price, .vc-line-item__price");
+  totalColumnWidth.value = getWidestCell(root, ".vc-line-items__total, .vc-line-item__total");
+  root.style.cssText = fittedStyle;
+}
+
+let isFitScheduled = false;
+
+function scheduleFit() {
+  if (isFitScheduled) {
+    return;
+  }
+
+  isFitScheduled = true;
+  requestAnimationFrame(() => {
+    isFitScheduled = false;
+    fitPriceColumns();
+  });
+}
+
+// container width switches between the table and the card layout; prices change with quantity and currency
+useResizeObserver(rootElement, scheduleFit);
+useMutationObserver(rootElement, scheduleFit, { childList: true, subtree: true, characterData: true });
+
+onMounted(() => {
+  scheduleFit();
+  void document.fonts?.ready.then(scheduleFit);
+});
 </script>
 
 <style lang="scss">
@@ -278,7 +351,7 @@ watchEffect(() => {
     @apply hidden;
 
     @container (width > theme("containers.4xl")) {
-      @apply flex-none block w-[8.25rem] text-end;
+      @apply flex-none block w-[var(--vc-line-item-price-width,8.25rem)] text-end;
     }
   }
 
@@ -286,11 +359,11 @@ watchEffect(() => {
     @apply text-end;
 
     @container (width > theme("containers.2xl")) {
-      @apply shrink-0 w-[6.5rem];
+      @apply shrink-0 w-[var(--vc-line-item-total-width,6.5rem)];
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply w-[8.625rem];
+      @apply w-[var(--vc-line-item-total-width,8.625rem)];
     }
   }
 
