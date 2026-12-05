@@ -1,14 +1,14 @@
 <template>
   <div class="page-builder-page">
     <PageTemplate :page-settings="settings" :permalink="permalink" :object-type="objectType">
-      <div v-if="!settings?.hideBreadcrumbs || settings?.header" class="page-builder-page__header">
+      <div v-if="hasBreadcrumbs || hasHeading" class="page-builder-page__header">
         <VcBreadcrumbs
-          v-if="!settings?.hideBreadcrumbs"
+          v-if="hasBreadcrumbs"
           class="page-builder-page__breadcrumbs"
           :items="breadcrumbs"
         ></VcBreadcrumbs>
 
-        <VcTypography v-if="settings?.header" tag="h1">
+        <VcTypography v-if="hasHeading" tag="h1">
           {{ settings.header }}
         </VcTypography>
       </div>
@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useBreadcrumbs } from "@/core/composables";
+import { isSiteBuilderEnabled } from "@/core/theme-snapshot";
 import PageBuilderSections from "./page-builder-sections.vue";
 import PageTemplate from "./page-template.vue";
 
@@ -37,7 +38,17 @@ const props = defineProps<IProps>();
 
 const breadcrumbs = useBreadcrumbs(() => [{ title: props.title }] as IBreadcrumb[]);
 
-const sectionContext = computed(() => ({ settings: props.settings }));
+// Site Builder draws them only as sections, which the move from Page Builder makes of these settings.
+const fromSettings = !isSiteBuilderEnabled();
+const hasBreadcrumbs = computed(() => fromSettings && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"));
+const hasHeading = computed(() => fromSettings && !!props.settings?.header && !hasSection("page-heading"));
+
+const sectionContext = computed(() => ({ settings: props.settings, pageTitle: props.title }));
+
+/** A hidden section counts too: hiding it must not bring back what the page settings have. */
+function hasSection(type: string): boolean {
+  return props.content.some((item) => item.type === type);
+}
 </script>
 
 <style lang="scss">

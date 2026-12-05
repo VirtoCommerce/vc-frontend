@@ -1,0 +1,19 @@
+{
+  "name": "Page heading",
+  "icon": "lucide-heading-1",
+  "displayField": "text",
+  "targetTemplates": ["page", "blogs"],
+  "limit": 1,
+  "info": "The page's H1.",
+  "excludeShared": ["background"],
+  "settings": [
+    {
+      "id": "text",
+      "label": "Heading",
+      "type": "string",
+      "translatable": true,
+      "default": "Page heading",
+      "info": "Empty: nothing is shown."
+    }
+  ]
+}
