@@ -14,16 +14,16 @@ const TEXT_KEYS = new Set(["name", "label", "info", "placeholder", "title", "tab
 /** A default may already be a text per language, and a request's label is a path. */
 const DATA_KEYS = new Set(["default", "preview", "request", "requests", "value"]);
 
+/** The files load on demand, so that only the Site Builder preview fetches them. */
 const locales = import.meta.glob("./schemas/locales/*.json", { import: "default" }) as LocaleModulesType;
 
-/** The files load on demand, so that only the Site Builder preview fetches them. */
 export async function loadSchemaTranslations(modules: LocaleModulesType = locales): Promise<SchemaTranslationsType> {
   const entries = await Promise.all(
     Object.entries(modules).map(async ([path, load]) => {
       const culture = path.replace(/^.*\/|\.json$/g, "");
       const texts = await load().catch((error: unknown) => {
         ignoreChunkLoadFailure(error);
-        Logger.error(`Schema translations for ${culture} failed to load`, error);
+        Logger.error(`[builder-preview] Loading the schema translations for ${culture} failed:`, error);
 
         return {};
       });

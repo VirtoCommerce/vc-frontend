@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isTranslatableDictionary } from "@/core/theme-snapshot/translatable";
 import { Logger } from "@/core/utilities";
+import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { loadSchemaTranslations, SCHEMA_SOURCE_CULTURE, translateSchemaTexts } from "./schema-translations";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 
-/** The languages of the Site Builder designer's own interface. */
-const DESIGNER_LANGUAGES = ["ar", "de", "es", "fi", "fr", "he", "it", "ja", "no", "pl", "pt", "ru", "sv", "zh"];
+vi.mock("@/core/utilities/optional-chunk", () => ({ ignoreChunkLoadFailure: vi.fn() }));
 
-const TEXT_KEYS = new Set(["name", "label", "info", "placeholder", "title", "tab"]);
-const DATA_KEYS = new Set(["default", "preview", "request", "requests", "value"]);
+/** The languages vc-module-site-builder's designer is translated into, English aside. */
+const DESIGNER_LANGUAGES = ["ar", "de", "es", "fi", "fr", "he", "it", "ja", "no", "pl", "pt", "ru", "sv", "zh"];
 
 const schemaFiles: Record<string, unknown> = import.meta.glob("./schemas/**/*.json", {
   eager: true,
@@ -19,17 +19,13 @@ function schemasOf(sections: PageBuilderSchemaType["sections"]): PageBuilderSche
   return { blocks: {}, sections, shared: {}, objects: {}, templates: {}, settingsSchema: {} };
 }
 
-function textsOf(value: unknown, texts = new Set<string>()): Set<string> {
-  if (Array.isArray(value)) {
-    value.forEach((item) => textsOf(item, texts));
+function translatedTexts(value: unknown, texts = new Set<string>()): Set<string> {
+  if (isTranslatableDictionary(value)) {
+    texts.add(value[SCHEMA_SOURCE_CULTURE]);
+  } else if (Array.isArray(value)) {
+    value.forEach((item) => translatedTexts(item, texts));
   } else if (value && typeof value === "object") {
-    for (const [key, item] of Object.entries(value)) {
-      if (TEXT_KEYS.has(key) && typeof item === "string") {
-        texts.add(item);
-      } else if (!DATA_KEYS.has(key)) {
-        textsOf(item, texts);
-      }
-    }
+    Object.values(value).forEach((item) => translatedTexts(item, texts));
   }
 
   return texts;
@@ -37,8 +33,8 @@ function textsOf(value: unknown, texts = new Set<string>()): Set<string> {
 
 describe("translateSchemaTexts", () => {
   const translations = {
-    "de-DE": { Banner: "Banner-Bereich", Title: "Titel", Left: "Links", Content: "Inhalt", Hint: "" },
-    "fr-FR": { Title: "Titre" },
+    "de-DE": { Banner: "Banner-Bereich", Title: "Titel", Left: "Links", Content: "Inhalt", Hint: "Hinweis" },
+    "fr-FR": { Title: "Titre", Content: "" },
   };
 
   it("gives each text the designer shows a text per culture, English first", () => {
@@ -49,12 +45,19 @@ describe("translateSchemaTexts", () => {
         settings: [
           { id: "title", type: "string", label: "Title", tab: "Content" },
           { id: "align", type: "select", label: "Unknown", options: [{ label: "Left", value: "Left" }] },
-          { id: "seo", type: "object", title: "Title", element: [{ id: "text", type: "text", info: "Hint" }] },
+          {
+            id: "seo",
+            type: "object",
+            title: "Title",
+            element: [{ id: "text", type: "text", info: "Hint", placeholder: "Banner" }],
+          },
         ],
       },
     });
 
-    expect(translateSchemaTexts(schemas, translations).sections).toEqual({
+    const { sections } = translateSchemaTexts(schemas, translations);
+
+    expect(sections).toEqual({
       banner: {
         type: "banner",
         name: { "en-US": "Banner", "de-DE": "Banner-Bereich" },
@@ -75,11 +78,19 @@ describe("translateSchemaTexts", () => {
             id: "seo",
             type: "object",
             title: { "en-US": "Title", "de-DE": "Titel", "fr-FR": "Titre" },
-            element: [{ id: "text", type: "text", info: "Hint" }],
+            element: [
+              {
+                id: "text",
+                type: "text",
+                info: { "en-US": "Hint", "de-DE": "Hinweis" },
+                placeholder: { "en-US": "Banner", "de-DE": "Banner-Bereich" },
+              },
+            ],
           },
         ],
       },
     });
+    expect(Object.keys(sections.banner.settings?.[0].label ?? {})).toEqual(["en-US", "de-DE", "fr-FR"]);
   });
 
   it("leaves a block's preview content, a field's default and request and a text already per culture as they are", () => {
@@ -118,26 +129,30 @@ describe("loadSchemaTranslations", () => {
     vi.restoreAllMocks();
   });
 
-  it("leaves out the texts of a culture whose file fails to load", async () => {
-    vi.spyOn(Logger, "error").mockImplementation(() => undefined);
+  it("leaves out the texts of a culture whose file fails to load, and claims the failure", async () => {
+    const error = new Error("chunk");
+    const logError = vi.spyOn(Logger, "error").mockImplementation(() => undefined);
 
     await expect(
       loadSchemaTranslations({
         "./schemas/locales/de-DE.json": () => Promise.resolve({ Title: "Titel" }),
-        "./schemas/locales/fr-FR.json": () => Promise.reject(new Error("chunk")),
+        "./schemas/locales/fr-FR.json": () => Promise.reject(error),
       }),
     ).resolves.toEqual({ "de-DE": { Title: "Titel" }, "fr-FR": {} });
+    expect(ignoreChunkLoadFailure).toHaveBeenCalledExactlyOnceWith(error);
+    expect(logError).toHaveBeenCalledExactlyOnceWith(expect.any(String), error);
   });
 });
 
 describe("the built-in schemas' translations", () => {
   it("cover the designer's languages, each file a culture with only texts the schemas show", async () => {
     const translations = await loadSchemaTranslations();
-    const texts = textsOf(
+    const schemas = Object.fromEntries(
       Object.entries(schemaFiles).filter(
         ([path]) => !path.includes("/locales/") && !path.endsWith("/settings_schema.json"),
       ),
-    );
+    ) as PageBuilderSchemaType["sections"];
+    const texts = translatedTexts(translateSchemaTexts(schemasOf(schemas), translations));
 
     expect(
       Object.keys(translations)
