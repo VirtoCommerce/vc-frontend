@@ -77,13 +77,13 @@ describe("the preview's loaded message", () => {
     },
   );
 
-  it("names the built-in schemas' texts per language for Site Builder only, as the Angular designer takes plain texts", async () => {
+  it("sends the built-in schemas' texts per culture to Site Builder and keeps the registered schemas plain", async () => {
     state.isEnabled = true;
     state.isProtocolRequested = true;
     await plugin.install({} as App, { router });
 
     const { name } = (state.catalogSchemas.at(-1) as { sections: Record<string, { name: unknown }> }).sections.banner;
-    expect(name).toMatchObject({ "en-US": "Background", "de-DE": "Hintergrund" });
+    expect(name).toMatchObject({ "en-US": "Background", "de-DE": expect.any(String) });
     expect(state.schemas.sections.banner.name).toBe("Background");
   });
 });

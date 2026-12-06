@@ -1,15 +1,14 @@
-import { isRecord } from "@/core/utilities";
+import { isRecord, Logger } from "@/core/utilities";
+import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 
 /** English text -> its translation, per culture name. */
-export type SchemaTranslationsType = Record<string, Record<string, string>>;
+type SchemaTranslationsType = Record<string, Record<string, string>>;
 
 type LocaleModulesType = Record<string, () => Promise<Record<string, string>>>;
 
-/** The culture the built-in schemas are written in. */
 export const SCHEMA_SOURCE_CULTURE = "en-US";
 
-/** The keys whose texts the designer shows. */
 const TEXT_KEYS = new Set(["name", "label", "info", "placeholder", "title", "tab"]);
 
 /** A default may already be a text per language, and a request's label is a path. */
@@ -20,7 +19,17 @@ const locales = import.meta.glob("./schemas/locales/*.json", { import: "default"
 /** The files load on demand, so that only the Site Builder preview fetches them. */
 export async function loadSchemaTranslations(modules: LocaleModulesType = locales): Promise<SchemaTranslationsType> {
   const entries = await Promise.all(
-    Object.entries(modules).map(async ([path, load]) => [path.replace(/^.*\/|\.json$/g, ""), await load()]),
+    Object.entries(modules).map(async ([path, load]) => {
+      const culture = path.replace(/^.*\/|\.json$/g, "");
+      const texts = await load().catch((error: unknown) => {
+        ignoreChunkLoadFailure(error);
+        Logger.error(`Schema translations for ${culture} failed to load`, error);
+
+        return {};
+      });
+
+      return [culture, texts];
+    }),
   );
 
   return Object.fromEntries(entries) as SchemaTranslationsType;

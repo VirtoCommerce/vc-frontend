@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isTranslatableDictionary } from "@/core/theme-snapshot/translatable";
+import { Logger } from "@/core/utilities";
 import { loadSchemaTranslations, SCHEMA_SOURCE_CULTURE, translateSchemaTexts } from "./schema-translations";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 
@@ -46,7 +47,7 @@ describe("translateSchemaTexts", () => {
         type: "banner",
         name: "Banner",
         settings: [
-          { id: "title", type: "string", label: "Title", tab: "Content", default: "Title" },
+          { id: "title", type: "string", label: "Title", tab: "Content" },
           { id: "align", type: "select", label: "Unknown", options: [{ label: "Left", value: "Left" }] },
           { id: "seo", type: "object", title: "Title", element: [{ id: "text", type: "text", info: "Hint" }] },
         ],
@@ -63,7 +64,6 @@ describe("translateSchemaTexts", () => {
             type: "string",
             label: { "en-US": "Title", "de-DE": "Titel", "fr-FR": "Titre" },
             tab: { "en-US": "Content", "de-DE": "Inhalt" },
-            default: "Title",
           },
           {
             id: "align",
@@ -82,16 +82,19 @@ describe("translateSchemaTexts", () => {
     });
   });
 
-  it("leaves a block's preview content, a field's default and a text already per culture as they are", () => {
+  it("leaves a block's preview content, a field's default and request and a text already per culture as they are", () => {
     const name = { "en-US": "Banner", "de-DE": "Mein Banner" };
-    const banner = { type: "banner", name, preview: { name: "Title" }, settings: [] };
+    const settings = [
+      { id: "title", type: "select", label: "Unknown", default: { title: "Title" }, request: { label: "Title" } },
+    ];
+    const banner = { type: "banner", name, preview: { name: "Title" }, settings };
     const schemas = schemasOf({ banner });
 
     expect(translateSchemaTexts(schemas, translations).sections.banner).toEqual({
       type: "banner",
       name,
       preview: { name: "Title" },
-      settings: [],
+      settings,
     });
   });
 
@@ -107,6 +110,23 @@ describe("translateSchemaTexts", () => {
     const { sections } = translateSchemaTexts(schemasOf({ banner: { type: "banner", name: "Banner" } }), translations);
 
     expect(isTranslatableDictionary(sections.banner.name)).toBe(true);
+  });
+});
+
+describe("loadSchemaTranslations", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("leaves out the texts of a culture whose file fails to load", async () => {
+    vi.spyOn(Logger, "error").mockImplementation(() => undefined);
+
+    await expect(
+      loadSchemaTranslations({
+        "./schemas/locales/de-DE.json": () => Promise.resolve({ Title: "Titel" }),
+        "./schemas/locales/fr-FR.json": () => Promise.reject(new Error("chunk")),
+      }),
+    ).resolves.toEqual({ "de-DE": { Title: "Titel" }, "fr-FR": {} });
   });
 });
 

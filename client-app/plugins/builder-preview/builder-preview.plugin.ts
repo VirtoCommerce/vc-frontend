@@ -609,7 +609,7 @@ export default {
       const registeredSchemas = await getRegisteredComponents();
 
       if (isPreviewV2Frame()) {
-        // Site Builder shows each text in its own language; the Angular designer of protocol 1 takes plain texts.
+        // The Angular designer of protocol 1 takes plain texts.
         const translatedSchemas = translateSchemaTexts(registeredSchemas, await loadSchemaTranslations());
         watchCustomSectionCatalog(translatedSchemas, (schemas, kit) => {
           context.schemas.value = schemas;
