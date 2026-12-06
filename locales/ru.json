@@ -1132,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "Поделиться «{listName}»",
-        "who_can_access_label": "Кто имеет доступ",
-        "scope_selected": "{label}, выбрано"
+        "who_can_access_label": "Кто имеет доступ"
       },
       "stop_sharing_modal": {
         "title": "Прекратить доступ к этому списку?",
@@ -1886,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Этот пользователь уже состоит в этой организации",
     "DuplicateEmail": "Эл.почта {0} уже используется",
     "DuplicateUserName": "Имя пользователя {0} уже используется",
-    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe@gmail.com",
+    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Указанный режим совместимости PasswordHasher недействителен",
     "InvalidPasswordHasherIterationCount": "Количество итераций должно быть положительным целым числом",
     "InvalidToken": "Токен недействителен или просрочен",

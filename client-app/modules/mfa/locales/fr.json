@@ -4,7 +4,7 @@
       "title": "Authentification à deux facteurs",
       "not_required": "La connexion ne nécessite que votre mot de passe.",
       "required_by": {
-        "User": "Vous l'avez activée : nous envoyons un code à {destination} à chaque connexion.",
+        "User": "Elle est activée : nous envoyons un code à {destination} à chaque connexion.",
         "Administrator": "L'administrateur l'a activée pour votre compte : nous envoyons un code à {destination} à chaque connexion.",
         "Organization": "Votre entreprise l'exige : nous envoyons un code à {destination} à chaque connexion.",
         "Store": "La boutique l'exige : nous envoyons un code à {destination} à chaque connexion.",
