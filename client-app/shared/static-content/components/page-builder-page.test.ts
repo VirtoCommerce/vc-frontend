@@ -75,12 +75,12 @@ describe("PageBuilderPage", () => {
     theme.applied = false;
   });
 
-  it("shows the breadcrumbs and the heading only as sections under a Site Builder theme", () => {
+  it("shows the breadcrumbs only as a section under a Site Builder theme, and the heading of the page settings too", () => {
     theme.applied = true;
     const settingsOnly = mountPage({ header: "Settings heading" });
     const sections = mountPage({ header: "Settings heading", hideBreadcrumbs: true }, [BREADCRUMBS, HEADING]);
 
-    expect([settingsOnly.breadcrumbs(), settingsOnly.headings()]).toEqual([[], []]);
+    expect([settingsOnly.breadcrumbs(), settingsOnly.headings()]).toEqual([[], ["settings: Settings heading"]]);
     expect([sections.breadcrumbs(), sections.headings()]).toEqual([
       ["section: Home / About us"],
       ["section: Section heading"],

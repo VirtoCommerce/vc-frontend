@@ -40,11 +40,11 @@ const breadcrumbs = useBreadcrumbs(() => [{ title: props.title }] as IBreadcrumb
 
 const { isThemeApplied } = useThemeSnapshot();
 
-// Under a Site Builder theme only the sections draw these: the migration from Page Builder turns the settings into sections.
+// Under a Site Builder theme only a section draws the breadcrumbs: they show by default, and the designer has no field to hide them.
 const hasBreadcrumbs = computed(
   () => !isThemeApplied() && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"),
 );
-const hasHeading = computed(() => !isThemeApplied() && !!props.settings?.header && !hasSection("page-heading"));
+const hasHeading = computed(() => !!props.settings?.header && !hasSection("page-heading"));
 
 const sectionContext = computed(() => ({ settings: props.settings, pageName: props.title }));
 
