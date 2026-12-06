@@ -9,12 +9,12 @@ import { useBreadcrumbs } from "@/core/composables";
 
 interface IProps {
   /** The breadcrumb's leaf, from the page that renders the section. */
-  pageTitle?: string;
+  pageName?: string;
 }
 
 const props = defineProps<IProps>();
 
-const breadcrumbs = useBreadcrumbs(() => (props.pageTitle ? [{ title: props.pageTitle }] : []));
+const breadcrumbs = useBreadcrumbs(() => (props.pageName ? [{ title: props.pageName }] : []));
 </script>
 
 <style lang="scss">

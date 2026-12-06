@@ -2,9 +2,9 @@
   "name": "Page heading",
   "icon": "lucide-heading-1",
   "displayField": "text",
-  "targetTemplates": ["page", "blogs"],
+  "targetTemplates": ["page"],
   "limit": 1,
-  "info": "The page's H1.",
+  "info": "The page's main heading, its H1.",
   "excludeShared": ["background"],
   "settings": [
     {

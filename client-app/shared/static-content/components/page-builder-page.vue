@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useBreadcrumbs } from "@/core/composables";
-import { isSiteBuilderEnabled } from "@/core/theme-snapshot";
+import { useThemeSnapshot } from "@/core/theme-snapshot";
 import PageBuilderSections from "./page-builder-sections.vue";
 import PageTemplate from "./page-template.vue";
 
@@ -38,12 +38,15 @@ const props = defineProps<IProps>();
 
 const breadcrumbs = useBreadcrumbs(() => [{ title: props.title }] as IBreadcrumb[]);
 
-// Site Builder draws them only as sections, which the move from Page Builder makes of these settings.
-const fromSettings = !isSiteBuilderEnabled();
-const hasBreadcrumbs = computed(() => fromSettings && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"));
-const hasHeading = computed(() => fromSettings && !!props.settings?.header && !hasSection("page-heading"));
+const { isThemeApplied } = useThemeSnapshot();
 
-const sectionContext = computed(() => ({ settings: props.settings, pageTitle: props.title }));
+// Under a Site Builder theme only the sections draw these: the migration from Page Builder turns the settings into sections.
+const hasBreadcrumbs = computed(
+  () => !isThemeApplied() && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"),
+);
+const hasHeading = computed(() => !isThemeApplied() && !!props.settings?.header && !hasSection("page-heading"));
+
+const sectionContext = computed(() => ({ settings: props.settings, pageName: props.title }));
 
 /** A hidden section counts too: hiding it must not bring back what the page settings have. */
 function hasSection(type: string): boolean {
