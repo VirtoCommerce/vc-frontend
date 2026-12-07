@@ -4,7 +4,7 @@
       "title": "Tvåfaktorsautentisering",
       "not_required": "Du behöver bara ditt lösenord för att logga in.",
       "required_by": {
-        "User": "Du har aktiverat den: vi skickar en kod till {destination} varje gång du loggar in.",
+        "User": "Den är aktiverad: vi skickar en kod till {destination} varje gång du loggar in.",
         "Administrator": "Administratören har aktiverat den för ditt konto: vi skickar en kod till {destination} varje gång du loggar in.",
         "Organization": "Ditt företag kräver den: vi skickar en kod till {destination} varje gång du loggar in.",
         "Store": "Butiken kräver den: vi skickar en kod till {destination} varje gång du loggar in.",

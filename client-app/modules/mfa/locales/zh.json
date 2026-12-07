@@ -4,7 +4,7 @@
       "title": "双重身份验证",
       "not_required": "登录只需要密码。",
       "required_by": {
-        "User": "您已开启：每次登录时，我们都会向 {destination} 发送验证码。",
+        "User": "已开启：每次登录时，我们都会向 {destination} 发送验证码。",
         "Administrator": "管理员已为您的账户开启：每次登录时，我们都会向 {destination} 发送验证码。",
         "Organization": "您的公司要求开启：每次登录时，我们都会向 {destination} 发送验证码。",
         "Store": "商店要求开启：每次登录时，我们都会向 {destination} 发送验证码。",

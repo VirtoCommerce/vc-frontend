@@ -623,6 +623,7 @@
 
 **VcTabSwitchGroup** (`client-app/ui-kit/components/molecules/tab-switch-group/vc-tab-switch-group.vue`)
 - v-model: the checked VcTabSwitch value
+- Props: direction (horizontal/vertical; vertical stacks the items and sets aria-orientation; a vertical group is block-level, with each item as wide as the group: it fills its container in normal flow, a flex-row parent keeps it as wide as its widest item, and `width: fit-content` (`@apply w-fit`) in the consumer's own element class keeps it so anywhere)
 - Emits: change
 - Slots: default (VcTabSwitch items); name the group with aria-label or aria-labelledby
 - Tokens: --vc-tab-switch-group-gap, -padding, -radius, -bg-color
