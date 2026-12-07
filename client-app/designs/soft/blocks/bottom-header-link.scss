@@ -1,0 +1,29 @@
+.bottom-header-link {
+  // 1 shows the caption, 0 folds it away and closes the item up around its icon; the pinned header sets 0.
+  $scale: "var(--bottom-header-link-label-scale,1)";
+
+  @apply px-[calc(0.625rem+0.125rem*#{$scale})];
+
+  transition:
+    padding-left var(--app-header-transition),
+    padding-right var(--app-header-transition);
+
+  // Without an icon the caption is all the link shows, so it never folds.
+  &--text-only {
+    --bottom-header-link-label-scale: 1;
+  }
+
+  &__icon-box {
+    --vc-icon-color: var(--color-secondary-600);
+  }
+
+  &__label {
+    @apply block overflow-hidden leading-[1.16667] max-h-[calc(1rem*#{$scale})] max-w-[calc(8rem*#{$scale})] text-[length:calc(0.75rem*#{$scale})] opacity-[#{$scale}];
+
+    transition:
+      max-height var(--app-header-transition),
+      max-width var(--app-header-transition),
+      font-size var(--app-header-transition),
+      opacity var(--app-header-transition);
+  }
+}

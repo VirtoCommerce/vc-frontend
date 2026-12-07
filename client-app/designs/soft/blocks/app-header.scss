@@ -1,0 +1,56 @@
+.app-header {
+  // The plate: one glass surface under the logo row and the category row, both transparent on it. The strip above
+  // stays outside it, as air.
+  &__sticky {
+    $glass: var(--header-bottom-bg-color);
+    // A sheen along the top and a line underneath.
+    $edges:
+      inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
+    $with-mega-menu: "";
+
+    // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari.
+    @apply isolate rounded-[--vc-widget-radius] text-[--header-bottom-text-color];
+
+    // Three stops, not a flat wash: it reads as thickness rather than as a scrim.
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, #{$glass} 94%, transparent),
+      color-mix(in srgb, #{$glass} 82%, transparent) 58%,
+      color-mix(in srgb, #{$glass} 86%, transparent)
+    );
+    backdrop-filter: saturate(190%) blur(22px);
+    // The edges, and the shadow that lifts it off the canvas.
+    box-shadow:
+      $edges,
+      0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+    transition:
+      border-radius var(--app-header-transition),
+      margin-block-end var(--app-header-transition);
+
+    // Translucent with nothing blurred behind it reads washed out, so the plate takes the solid colour.
+    @supports not (backdrop-filter: blur(1px)) {
+      @apply bg-none bg-[--header-bottom-bg-color];
+    }
+
+    &--with-mega-menu {
+      $with-mega-menu: &;
+    }
+
+    // Pinned: square top corners and a deeper shadow.
+    // The margin keeps the folded height in the flow, or scroll anchoring pulls the plate back and the header flickers.
+    &--stuck {
+      @apply mb-6 rounded-t-none;
+
+      box-shadow:
+        $edges,
+        0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent),
+        0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+    }
+
+    // Plus the category row's height, which folds away too.
+    &--stuck#{$with-mega-menu} {
+      @apply mb-16;
+    }
+  }
+}

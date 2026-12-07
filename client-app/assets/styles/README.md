@@ -179,7 +179,7 @@ A design is a folder in `client-app/designs/`:
 client-app/designs/
   <name>/             # one folder per design; ours is soft
     design.ts         # export const design = { fonts: ["https://…"] }: its font stylesheet URLs
-    _tokens.scss      # html[data-design="<name>"] { token values }; soft's here only map app colours, the rest are in ui-kit (below)
+    _tokens.scss      # html[data-design="<name>"] { token values }; soft's here only map app colours and time the app header, the rest are in ui-kit (below)
     index.scss        # the wiring, the same in every design (below)
     blocks/           # one file per app BEM block, named after it
       footer-links.scss
@@ -433,6 +433,13 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
+- Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
+  `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
+- Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
+  `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
+  `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets
+  `--bottom-header-link-label-scale: 0` on its links, which soft's link block reads: `1` shows the caption, `0` folds it.
+  A link without an icon (`bottom-header-link--text-only`) sets `1` back on itself: its caption is all it shows.
 - Target a block or BEM part only for a part with no token, and set the property itself there: the
   rule sits below the preset's `html` and styles a BEM block, element or modifier, kit (`.vc-*`) or
   app, like `.vc-widget__title` above.
@@ -667,10 +674,10 @@ same way, with `--vc-frame-footer-offset-x`.
 | --- | --- | --- | --- | --- |
 | `--vc-frame-bg-color` | The page canvas: behind the page, in the spaces between header, page and footer, in the overscroll area | VcFrame's root, on screen (print resets it); `body` for the overscroll area outside the frame (`main.scss`, screen). Set it on `:root` or `html` to fill the overscroll area too: a value on a layout class or `.vc-frame` paints the frame but never reaches `body` | Not set: transparent | `var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)))` |
 | `--vc-frame-padding-x` | The page's side space: `--vc-container-px` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 24px, `lg` 32px, `2xl` 48px | 12px · `sm` 24px · `lg` 32px |
-| `--vc-frame-max-width` | The content column: `--vc-container-max-width` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 87.75rem (1404px) | 96.875rem (1550px) |
+| `--vc-frame-max-width` | The content column: `--vc-container-max-width` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 87.75rem (1404px) | 118.75rem (1900px) |
 | `--vc-frame-gap` | The value of the four vertical spaces below (above and below the header, above and below the footer) when they are not set | VcFrame | Not set: 0 | 13px · `sm` 26px |
-| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
-| `--vc-frame-header-offset-x` | The header's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame, into `--vc-frame-header-width`, which the desktop header rows (`app-header.vue`), the mobile header and the secure header read | Not set: `0px` | The side space; from 1614px the header lines up with the 1550px column |
+| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | From lg, 6px (a quarter of the gap, kept on a whole pixel); below lg not set: the gap |
+| `--vc-frame-header-offset-x` | The header's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame, into `--vc-frame-header-width`, which the desktop header rows (`app-header.vue`), the mobile header and the secure header read | Not set: `0px` | The side space; from 1964px the header lines up with the 1900px column |
 | `--vc-frame-header-offset-bottom` | The space between the header and the page | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
 | `--vc-frame-footer-offset-top` | The space between the page and the footer | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
