@@ -273,7 +273,7 @@ function normalizeSection(section, index) {
   if (typeError) {
     throw new ManifestError(where, `\`type\` ${typeError}`);
   }
-  return { type: entry.type, kind: entry.kind, schema: JSON.parse(JSON.stringify(entry.schema)) };
+  return { type: entry.type, kind: entry.kind, schema: structuredClone(entry.schema) };
 }
 
 function rejectUnprefixedSections(sections, remoteName) {
