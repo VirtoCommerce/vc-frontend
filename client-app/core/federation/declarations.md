@@ -87,7 +87,7 @@ export default definePluginManifest({
       type: "sample-plugin-promo",
       schema: {
         name: "Promo banner",
-        icon: "megaphone",
+        icon: "lucide-megaphone",
         blocks: ["sample-plugin-promo-item"],
         excludeShared: ["background"],
         settings: [
@@ -121,21 +121,22 @@ The build writes the entries into `plugin.json` with `kind` filled in:
 
 ```json
 "siteBuilderSections": [
-  { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "megaphone", "blocks": ["sample-plugin-promo-item"], "excludeShared": ["background"], "settings": [ … ] } },
+  { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "lucide-megaphone", "blocks": ["sample-plugin-promo-item"], "excludeShared": ["background"], "settings": [ … ] } },
   { "type": "sample-plugin-promo-item", "kind": "block", "schema": { "name": "Promo item", "settings": [ … ] } }
 ]
 ```
 
-| Field                                                                              | Meaning                                                                                                   |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `type`                                                                             | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections     |
-| `kind`                                                                             | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it      |
-| `schema.name`                                                                      | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                         |
-| `schema.settings`                                                                  | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …)  |
-| `schema.targetTemplates`                                                           | the templates the section may go on; when left out, any template that does not list its own section types |
-| `schema.limit`                                                                     | how many times one page may hold it                                                                       |
-| `schema.blocks`                                                                    | the block types the section takes; the section's component renders them                                   |
-| `schema.icon`, `info`, `displayField`, `excludeShared`, `includeShared`, `default` | as in the host's schemas (`client-app/plugins/builder-preview/schemas/`)                                  |
+| Field                                                             | Meaning                                                                                                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                                                            | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections                                       |
+| `kind`                                                            | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it                                        |
+| `schema.name`                                                     | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                                                           |
+| `schema.settings`                                                 | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …)                                    |
+| `schema.targetTemplates`                                          | the templates the section may go on; when left out, any template that does not list its own section types                                   |
+| `schema.limit`                                                    | how many times one page may hold it                                                                                                         |
+| `schema.blocks`                                                   | the block types the section takes; the section's component renders them                                                                     |
+| `schema.excludeShared`                                            | `true` for none of the shared settings (a section's `anchor` and `background`, a block's `name` and `anchor`), or the ids of those left out |
+| `schema.icon`, `info`, `displayField`, `includeShared`, `default` | as in the host's schemas (`client-app/plugins/builder-preview/schemas/`)                                                                    |
 
 What the storefront does with them:
 
@@ -145,8 +146,10 @@ What the storefront does with them:
 2. **On a page**, the section renders the component `init()` registered under the same `type`; a type nothing
    registers renders nothing. The component gets the section's settings as props, like a host section, the shared
    `background` too: apply it, or leave it out with `excludeShared: ["background"]`.
-3. **A plugin that is off, missing or failed** declares nothing, so its types leave the catalog and its sections on
-   pages render nothing. The page keeps them: they come back when the plugin does.
+3. **A plugin that is off or missing** declares nothing, so its types leave the catalog and its sections on pages
+   render nothing. When a plugin fails, its types leave the catalog too, but a section component its code registered
+   stays registered, so its placed sections still render, also when a timed-out `init()` registers the component
+   only after the failure. The page keeps them: they come back when the plugin does.
 
 Rules:
 

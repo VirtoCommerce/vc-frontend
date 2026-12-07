@@ -9,8 +9,8 @@ const SECTION_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The server keeps it for the theme's own section types. */
 const RESERVED_PREFIX = "custom-";
 /** As the designer reads a text per culture: culture names, at least one with a subtag such as "en-US". */
-const CULTURE_NAME = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
-const CULTURE_NAME_WITH_SUBTAG = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})+$/i;
+export const CULTURE_NAME = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+export const CULTURE_NAME_WITH_SUBTAG = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})+$/i;
 
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);

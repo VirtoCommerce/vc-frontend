@@ -1,3 +1,7 @@
+/** As the designer reads a text per culture: culture names, at least one with a subtag such as "en-US". */
+export declare const CULTURE_NAME: RegExp;
+export declare const CULTURE_NAME_WITH_SUBTAG: RegExp;
+
 /** Why a declared Site Builder section or block is one the designer cannot show or the server refuses; undefined when it is not. */
 export declare function siteBuilderSectionError(entry: unknown): string | undefined;
 

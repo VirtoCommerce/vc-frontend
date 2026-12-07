@@ -58,6 +58,15 @@ describe("withPluginSections", () => {
     expect(result.sections["text-block"]).toEqual({ type: "text-block", name: "Text" });
   });
 
+  it("adds no host type to a template's own list, whatever templates the plugin targets with it", () => {
+    const result = withPluginSections(
+      hostSchemas(),
+      declared({ "text-block": { schema: { name: "Plugin text", settings: [], targetTemplates: ["product"] } } }),
+    );
+
+    expect(result.templates.product).toEqual(hostSchemas().templates.product);
+  });
+
   it("adds a section to a template's own list only when the section targets that template", () => {
     const result = withPluginSections(
       hostSchemas(),

@@ -5795,7 +5795,10 @@ interface ISiteBuilderSectionSchemaType {
     blocks?: string[];
     /** The setting whose value names the section or block in the designer's tree. */
     displayField?: string;
-    /** `true` for none of the shared settings (anchor, background), or the ids of those left out. */
+    /**
+     * `true` for none of the shared settings (a section's anchor and background, a block's name and anchor), or the ids
+     * of those left out.
+     */
     excludeShared?: boolean | string[];
     /** Shared schemas whose settings the type takes too, such as `title`. */
     includeShared?: string[];

@@ -8,10 +8,14 @@ interface ITemplateSchemaType {
   sections?: unknown;
 }
 
-function schemasOf(declared: ReadonlyMap<string, IDeclaredSiteBuilderSectionType>, kind: SiteBuilderSectionKindType) {
+function schemasOf(
+  declared: ReadonlyMap<string, IDeclaredSiteBuilderSectionType>,
+  kind: SiteBuilderSectionKindType,
+  host: PageBuilderSchemaItemType,
+) {
   return Object.fromEntries(
     [...declared]
-      .filter(([, section]) => section.kind === kind)
+      .filter(([type, section]) => section.kind === kind && !(type in host))
       .map(([type, { schema }]): [string, PageBuilderDescriptorType] => [type, { ...schema, type }]),
   );
 }
@@ -40,8 +44,8 @@ export function withPluginSections(
   if (!declared.size) {
     return schemas;
   }
-  const sections = schemasOf(declared, "section");
-  const blocks = schemasOf(declared, "block");
+  const sections = schemasOf(declared, "section", schemas.sections);
+  const blocks = schemasOf(declared, "block", schemas.blocks);
 
   return {
     ...schemas,

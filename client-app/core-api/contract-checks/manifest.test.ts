@@ -350,7 +350,7 @@ describe("pluginContributions", () => {
 
     it("names a type after the plugin id when plugin.json names no remote", () => {
       expect(buildStartWith({ id: "sample" }, ["sample-promo"])).not.toThrow();
-      expect(buildStartWith({ id: "sample" }, ["other-promo"])).toThrow(/must read "sample-</);
+      expect(buildStartWith({ id: "sample" }, ["other-promo"])).toThrow(/must read "sample-<.*, after `id` in plugin.json/);
     });
 
     it.each(["promo", "other-promo", "sample-", "sample-Promo", "sample-promo_2", "sample--promo"])(

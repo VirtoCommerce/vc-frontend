@@ -276,13 +276,13 @@ function normalizeSection(section, index) {
   return { type: entry.type, kind: entry.kind, schema: structuredClone(entry.schema) };
 }
 
-function rejectUnprefixedSections(sections, remoteName) {
+function rejectUnprefixedSections(sections, remoteName, remoteField) {
   for (const { type } of sections ?? []) {
     const error = siteBuilderSectionTypeError(type, remoteName);
     if (error) {
       throw new ManifestError(
         "siteBuilderSections",
-        `section type ${JSON.stringify(type)} ${error}, after the remote name in plugin.json`,
+        `section type ${JSON.stringify(type)} ${error}, after \`${remoteField}\` in plugin.json`,
       );
     }
   }
@@ -375,8 +375,9 @@ export function pluginContributions(contributions) {
         this.error("the platform serves the declaration from public/plugin.json, which is missing");
       }
       // The platform's own fallback when plugin.json names no remote.
+      const remoteField = pluginJson.remote?.name ? "remote.name" : "id";
       const remoteName = pluginJson.remote?.name || pluginJson.id;
-      rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName);
+      rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName, remoteField);
     },
     // Runs after Vite copied public/plugin.json.
     closeBundle() {

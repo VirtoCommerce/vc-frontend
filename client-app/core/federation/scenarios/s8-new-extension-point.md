@@ -9,6 +9,7 @@ host behaviour, or something the host must know before the plugin loads.
 | ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------ |
 | Pages                   | `plugin.config.ts` `routes` + `addRoute()` in `init()`                                          | yes                            |
 | Menus (header, account) | `plugin.config.ts` `menu`                                                                       | yes                            |
+| Site Builder sections   | `plugin.config.ts` `siteBuilderSections` + `pageBuilderSection` registered in `init()`          | yes                            |
 | Places in host pages    | `useExtensionRegistry().register()` / `registerContribution()`                                  | yes, when declared as a slot   |
 | Host-wide registries    | `registerLocaleLoader()`, `registerCacheTypePolicies()`, `registerProductConfigurationSource()` | no                             |
 | Custom section kit      | `registerCustomSectionTag()`, `registerCustomSectionBehavior()` in `init()`                     | no                             |
