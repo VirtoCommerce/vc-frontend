@@ -136,7 +136,7 @@ const bottomHeader = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);
 const showCatalogMenuButton = shallowRef<HTMLElement | null>(null);
 
-const { bottom, height } = useElementBounding(bottomHeader);
+const { bottom, height: rowHeight } = useElementBounding(bottomHeader);
 const route = useRoute();
 
 // The organizations menu is for members of several organizations, the preferences menu for stores that offer a choice;
@@ -155,7 +155,7 @@ const catalogMenuStyle = computed<StyleValue | undefined>(() =>
 );
 // The row's height, for a design that paints the open dropdown over the row as well.
 const catalogDropdownStyle = computed<StyleValue | undefined>(() =>
-  height.value ? { "--bottom-header-height": `${height.value}px` } : undefined,
+  rowHeight.value ? { "--bottom-header-height": `${rowHeight.value}px` } : undefined,
 );
 
 const catalogLink = router.resolve({ name: "Catalog" }).fullPath;

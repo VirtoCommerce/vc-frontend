@@ -391,17 +391,19 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 
 Soft's desktop header plate (`designs/soft/blocks/app-header.scss`, dark in `designs/soft/dark/app-header.scss`)
 publishes its glass on `.app-header__sticky`: `--vc-app-header-plate-bg-color` (also the solid fill without
-`backdrop-filter`), `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`, `--vc-app-header-plate-tint-middle-position`
-(the middle stop, as a fraction of the plate's height), `--vc-app-header-plate-backdrop-filter`,
-`--vc-app-header-plate-sheen` and the default shadow step (`--vc-shadow-default-1` the line under it, `-2` its shadow).
-Set them in `_custom.scss` on `html[data-design="soft"] .app-header__sticky`. That rule is unlayered and beats soft's own
-variants, so restate each value you change where soft changes it: in dark (`html.dark[data-design="soft"]`: the fill,
-the sheen, the shadow step), pinned (`.app-header__sticky--stuck`: the shadow, in dark also the middle stop) and in
+`backdrop-filter`), `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`,
+`--vc-app-header-plate-tint-middle-position` (the middle stop, as a fraction of the plate's height),
+`--vc-app-header-plate-backdrop-filter`, `--vc-app-header-plate-sheen` and the default shadow step
+(`--vc-shadow-default-1` the line under it, `-2` its shadow). Set them in `_custom.scss` on
+`html[data-design="soft"] .app-header__sticky`. That rule is unlayered and beats soft's own variants, so restate each
+value you change where soft changes it: in dark (`html.dark[data-design="soft"]`: the fill, the sheen, the shadow
+step), pinned (`.app-header__sticky--stuck`: the shadow, in dark also the middle stop) and in
 `@supports not (backdrop-filter: blur(1px))` (the three stops, solid).
 The glass is on `.app-header__sticky::before`: a backdrop-filter on the plate would make it the Backdrop Root, and the
 fullscreen catalog inside it could blur nothing but the plate. While the catalog is open the plate has
-`app-header__sticky--catalog-open` and hides its own glass: the catalog's dropdown paints it from the same tokens over
-the row and on below as one surface, since two backdrop-filters would each blur only their own box and leave a seam.
+`app-header__sticky--catalog-menu-visible` and hides its own glass: the catalog's dropdown paints it from the same
+tokens over the row and on below as one surface, since two backdrop-filters would each blur only their own box and
+leave a seam.
 The dropdown carries the row's height as `--bottom-header-height`, and `bottom-header__dropdown--leaving` while it
 closes; soft sets the menu's `--catalog-menu-padding-top` (classic `0.75rem`) to `0`.
 

@@ -54,7 +54,7 @@
 
     // The open fullscreen catalog paints the plate and itself as one glass (bottom-header): two would each blur only
     // their own box and leave a seam where they meet. Opening, the plate's own glass goes at once.
-    &--catalog-open::before {
+    &--catalog-menu-visible::before {
       @apply invisible delay-0;
     }
 
