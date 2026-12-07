@@ -11,7 +11,7 @@ type AssetUrlResolverType = (url: string, assetsBaseUrl: string | undefined) => 
 
 const THEME_STYLES_ID = "vc-theme-styles";
 const GOOGLE_FONTS_URL = "https://fonts.googleapis.com/css2";
-const FAMILY_REGEX = /^[A-Za-z0-9][A-Za-z0-9 ]{0,63}$/;
+const FAMILY_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9 ]{0,62}[A-Za-z0-9])?$/;
 const DEFAULT_FONT_WEIGHT = 400;
 /** `none` is invalid inside a shadow list and voids the whole `box-shadow`. */
 const NO_SHADOW = "0 0 #0000";
@@ -53,15 +53,20 @@ function asList<T>(value: T[] | undefined): T[] {
   return Array.isArray(value) ? value : [];
 }
 
+function isFontWeight(value: unknown): value is number {
+  return typeof value === "number" && value >= 100 && value <= 900 && value % 100 === 0;
+}
+
 function getFonts(styles: IThemeStyles | undefined): ThemeFontType[] {
   return asList(styles?.fonts).filter((font) => typeof font?.family === "string" && FAMILY_REGEX.test(font.family));
 }
 
 /** Built here from a family and weights, so a theme never names a stylesheet. */
 export function getGoogleFontsUrl({ family, weights, italic }: IThemeGoogleFont): string {
-  const sorted = [...new Set(weights?.length ? weights : [DEFAULT_FONT_WEIGHT])].sort((a, b) => a - b);
+  const valid = asList(weights).filter(isFontWeight);
+  const sorted = [...new Set(valid.length ? valid : [DEFAULT_FONT_WEIGHT])].sort((a, b) => a - b);
   const styles = [0, 1].flatMap((style) => sorted.map((weight) => `${style},${weight}`));
-  const axes = italic ? `ital,wght@${styles.join(";")}` : `wght@${sorted.join(";")}`;
+  const axes = italic === true ? `ital,wght@${styles.join(";")}` : `wght@${sorted.join(";")}`;
 
   return `${GOOGLE_FONTS_URL}?family=${encodeURIComponent(family)}:${axes}&display=swap`;
 }
@@ -148,19 +153,24 @@ function writeGoogleFonts(fonts: IThemeGoogleFont[]): void {
 }
 
 function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
-  return asList(files).flatMap(({ url, weight, style }) => {
-    const href = resolveUrl(url);
+  return asList(files)
+    .filter((file) => typeof file?.url === "string")
+    .flatMap(({ url, weight, style }) => {
+      const href = resolveUrl(url);
 
-    return href
-      ? [
-          new FontFace(family, `url("${href}")`, {
-            weight: String(weight ?? DEFAULT_FONT_WEIGHT),
-            style: style ?? "normal",
-            display: "swap",
-          }),
-        ]
-      : [];
-  });
+      if (!href) {
+        return [];
+      }
+
+      const face = new FontFace(family, `url("${href}")`, {
+        weight: String(isFontWeight(weight) ? weight : DEFAULT_FONT_WEIGHT),
+        style: style === "italic" ? style : "normal",
+        display: "swap",
+      });
+      face.loaded.catch(() => Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`, href));
+
+      return [face];
+    });
 }
 
 function applyVariables(styles: IThemeStyles | undefined): void {

@@ -1,18 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
+import { Logger } from "@/core/utilities/logger";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { uiKitPreset } from "@/ui-kit/tailwind-preset";
 import { publishTheme } from "./published-theme.mock";
+import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { getGoogleFontsUrl, setupThemeStyles } from "./styles";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemeStyles } from "./types";
+import type { IThemeGoogleFont, IThemeStyles } from "./types";
 import type { EffectScope } from "vue";
 
 const ASSETS = "https://assets.test/library/";
 const addFace = vi.fn();
 const deleteFace = vi.fn();
+const loadFace = vi.fn(() => Promise.resolve());
 
 class FontFaceStub {
+  readonly loaded = loadFace();
+
   constructor(
     readonly family: string,
     readonly source: string,
@@ -66,6 +71,7 @@ describe("setupThemeStyles", () => {
     document.getElementById("vc-theme-styles")?.remove();
     fontLinks().forEach((link) => link.remove());
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("sets each token as its custom property on the root", () => {
@@ -115,6 +121,7 @@ describe("setupThemeStyles", () => {
     setup({
       fonts: [
         { source: "google", family: 'Robo"to' },
+        { source: "google", family: "Roboto " },
         { source: "file", family: 'Acme"Sans', files: [{ url: `${ASSETS}acme.woff2` }] },
         { source: "google" },
         null,
@@ -158,6 +165,37 @@ describe("setupThemeStyles", () => {
       }),
     ]);
     expect(fontLinks()).toHaveLength(0);
+  });
+
+  it("ignores a file entry without an address and a weight or style outside the contract", () => {
+    setup({
+      fonts: [
+        {
+          source: "file",
+          family: "Acme Sans",
+          files: [null, { url: 5 }, { url: `${ASSETS}acme.woff2`, weight: "bold", style: "bogus" }],
+        },
+      ],
+    } as unknown as IThemeStyles);
+
+    expect(addFace.mock.calls.map(([face]) => face as FontFaceStub)).toEqual([
+      expect.objectContaining({
+        source: `url("${ASSETS}acme.woff2")`,
+        descriptors: { weight: "400", style: "normal", display: "swap" },
+      }),
+    ]);
+  });
+
+  it("warns when a font file fails to load", async () => {
+    vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+    loadFace.mockRejectedValueOnce(new Error("blocked"));
+    setup({ fonts: [{ source: "file", family: "Acme Sans", files: [{ url: `${ASSETS}acme.woff2` }] }] });
+    await nextTick();
+
+    expect(Logger.warn).toHaveBeenCalledWith(
+      `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`,
+      `${ASSETS}acme.woff2`,
+    );
   });
 
   it("drops every part of every shadow with the shadow none", () => {
@@ -278,5 +316,15 @@ describe("getGoogleFontsUrl", () => {
     expect(getGoogleFontsUrl({ source: "google", family: "Open Sans" })).toBe(
       "https://fonts.googleapis.com/css2?family=Open%20Sans:wght@400&display=swap",
     );
+  });
+
+  it.each([
+    [{ weights: "700" }, "wght@400"],
+    [{ weights: ["400&family=X", 0, 450, 700, 1000] }, "wght@700"],
+    [{ italic: "true" }, "wght@400"],
+  ])("keeps only the weights and italic of the contract from %j", (font, axes) => {
+    const url = getGoogleFontsUrl({ source: "google", family: "Roboto", ...font } as unknown as IThemeGoogleFont);
+
+    expect(url).toBe(`https://fonts.googleapis.com/css2?family=Roboto:${axes}&display=swap`);
   });
 });

@@ -609,8 +609,9 @@ this table does not list, or the table lists one the code does not read.
   `basic` tokens are fields of the Site Builder designer, `advanced` ones are for AI agents. The storefront sends the
   list to the designer, the server checks each value by its type, and `core/theme-snapshot/styles.ts` writes the values
   to `<style id="vc-theme-styles">`: unlayered, so they beat a design's tokens, and a token the component sets on its
-  own element stays. They also beat a fork's `:root` values in `_custom.scss`; a fork's design-scoped values still
-  win. See the Site Builder module's `docs/theme-styles.md`.
+  own element stays. They also beat a fork's `:root` values in `_custom.scss`: both are unlayered, and this element
+  comes later in the document. A fork's design-scoped values still win. See the Site Builder module's
+  `docs/theme-styles.md`.
 
 ### Adding a token
 
