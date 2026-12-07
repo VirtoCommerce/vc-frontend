@@ -1,6 +1,8 @@
 .mega-menu {
   // Transparent on the header plate, with the line above it only: the plate's edge closes it below.
-  @apply border-b-0 bg-transparent px-6;
+  // Clipped unpinned too: the unfold drops the pinned rule at once, while the row still grows from 0. Vertically only,
+  // and `clip` rather than `hidden`, which would make a scroll container that focus() could scroll.
+  @apply overflow-y-clip border-b-0 bg-transparent px-6;
 
   // Visibility flips at the end of the fold and at the start of the unfold.
   transition:
@@ -17,6 +19,6 @@
 
   // Pinned: the row folds away into the plate, and out of the tab order and the accessibility tree with it.
   &--stuck {
-    @apply invisible h-0 overflow-hidden border-t-0;
+    @apply invisible h-0 border-t-0;
   }
 }
