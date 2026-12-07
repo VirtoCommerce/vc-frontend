@@ -99,7 +99,7 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-// The header shapes its plate around the open catalog.
+// A design may shape the header's plate around the open catalog.
 const catalogMenuVisible = defineModel<boolean>("catalogMenuVisible", { default: false });
 
 const router = useRouter();

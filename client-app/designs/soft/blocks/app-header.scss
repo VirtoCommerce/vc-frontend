@@ -2,7 +2,6 @@
   // The plate: one glass surface under the logo row and the category row, both transparent on it. The strip above
   // stays outside it, as air.
   &__sticky {
-    // A string per layer, so the custom property keeps its text as written.
     $stuck-drop: (
       "0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)",
       "0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent)"
@@ -18,14 +17,13 @@
     // How far down the plate the middle stop sits, as a fraction of its height.
     --vc-app-header-plate-tint-middle-position: 0.58;
     --vc-app-header-plate-backdrop-filter: saturate(190%) blur(22px);
-    // A sheen along the top.
     --vc-app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
     // The default shadow step, reshaped: the line along the bottom, then the shadow that lifts it off the canvas.
     --vc-shadow-default-1: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
     --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari; the glass
-    // below stays behind its content in it. The plate itself paints nothing.
+    // below stays behind its content in it.
     @apply isolate rounded-[--vc-widget-radius] text-[--header-bottom-text-color] shadow-none;
 
     transition:
