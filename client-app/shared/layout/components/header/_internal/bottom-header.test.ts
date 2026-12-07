@@ -245,6 +245,19 @@ describe("BottomHeader catalog", () => {
 
     expect(onUpdate.mock.calls).toEqual([[true], [false]]);
   });
+
+  it("tells the header that the catalog is closed when its dropdown goes away with the catalog open", async () => {
+    const onUpdate = vi.fn();
+    const wrapper = mountHeader({
+      isMenuShown: true,
+      catalogMenuVisible: true,
+      "onUpdate:catalogMenuVisible": onUpdate,
+    });
+
+    await wrapper.setProps({ isMenuShown: false });
+
+    expect(onUpdate.mock.calls).toEqual([[false]]);
+  });
 });
 
 describe("BottomHeader icons menu", () => {

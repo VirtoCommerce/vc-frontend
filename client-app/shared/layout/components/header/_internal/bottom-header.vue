@@ -49,7 +49,7 @@
 
     <!-- Catalog dropdown -->
     <transition
-      v-if="isMenuShown && catalogMenuItems.length"
+      v-if="hasCatalogDropdown"
       enter-from-class="bottom-header__dropdown--closed"
       leave-to-class="bottom-header__dropdown--closed"
       enter-active-class="will-change-transform"
@@ -97,7 +97,7 @@ interface IProps {
   stuck?: boolean;
 }
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
 
 // The header shapes its plate around the open catalog.
 const catalogMenuVisible = defineModel<boolean>("catalogMenuVisible", { default: false });
@@ -148,6 +148,7 @@ const mainMenuItems = computed(() =>
   ),
 );
 
+const hasCatalogDropdown = computed(() => props.isMenuShown && catalogMenuItems.value.length > 0);
 const catalogButtonIcon = computed<string>(() => (catalogMenuVisible.value ? "chevron-up" : "chevron-down"));
 const catalogMenuStyle = computed<StyleValue | undefined>(() =>
   bottom.value ? { maxHeight: `calc(100vh - ${bottom.value}px)` } : undefined,
@@ -195,6 +196,13 @@ function focusoutDropdown(payload: FocusEvent) {
 
 watch(route, () => {
   catalogMenuVisible.value = false;
+});
+
+// The dropdown can go while open, as when a preview turns the catalog menu off: the open state goes with it.
+watch(hasCatalogDropdown, (hasDropdown) => {
+  if (!hasDropdown) {
+    catalogMenuVisible.value = false;
+  }
 });
 
 // A header kept alive under a page without it must not leave its menu open or the page unable to scroll.
