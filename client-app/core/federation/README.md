@@ -96,10 +96,10 @@ plugin installed on a backend also works against a locally run storefront, with 
 
 A plugin tells the host about itself in **two layers**:
 
-| Layer         | File                      | When the host reads it            | What it is for                                     |
-| ------------- | ------------------------- | --------------------------------- | -------------------------------------------------- |
-| **Declare**   | `plugin.config.ts`        | before any plugin code is fetched | placeholders, menu entries, reserved space, `when` |
-| **Implement** | `src/index.ts` → `init()` | after the plugin code loads       | the real routes, components and logic              |
+| Layer         | File                      | When the host reads it            | What it is for                                                                 |
+| ------------- | ------------------------- | --------------------------------- | ------------------------------------------------------------------------------ |
+| **Declare**   | `plugin.config.ts`        | before any plugin code is fetched | placeholders, menu entries, reserved space, Site Builder section types, `when` |
+| **Implement** | `src/index.ts` → `init()` | after the plugin code loads       | the real routes, components and logic                                          |
 
 The build turns `plugin.config.ts` into a `contributions` field in the built `plugin.json`. The platform serves
 that field in `store.plugins`.
@@ -143,8 +143,8 @@ Full syntax (conditions, slot contexts, examples): [`declarations.md`](./declara
       a. fetch mf-manifest.json ─▶ GATE 1: facade version   (no ⇒ skipped)
       b. load the code ────────── ▶ GATE 2: shared libraries (no ⇒ logged, still loads)
       c. call init()
- 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed; a failed
-                         plugin's section types are withdrawn.
+ 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed; the section
+                         types of a plugin that did not load are withdrawn.
 ```
 
 **What the first render waits for:**

@@ -191,9 +191,21 @@ describe("definePluginManifest", () => {
     expect(() =>
       definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, blocks: "p-a-item" } } as never] }),
     ).toThrow(/`schema.blocks` must be a list/);
+    expect(() =>
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, includeShared: "title" } } as never] }),
+    ).toThrow(/`schema.includeShared` must be a list/);
     expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, limit: 0 } }] })).toThrow(
       /`schema.limit` must be a whole number above 0/,
     );
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, limit: 1.5 } }] })).toThrow(
+      /`schema.limit` must be a whole number above 0/,
+    );
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: `p-${"a".repeat(255)}`, schema: ok }] })).toThrow(
+      /`type` must be at most 256 characters/,
+    );
+    expect(() =>
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: "x".repeat(257), settings: [] } }] }),
+    ).toThrow(/`schema.name` must be at most 256 characters/);
     expect(() =>
       definePluginManifest({
         siteBuilderSections: [
@@ -203,6 +215,9 @@ describe("definePluginManifest", () => {
     ).toThrow(/`schema.settings\[0\].options\[0\].label` must be at most 256 characters/);
     expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, custom: true } } as never] })).toThrow(
       /`schema.custom` marks the theme's own section types/,
+    );
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, static: "top" } } as never] })).toThrow(
+      /`schema.groups` and `schema.static`/,
     );
     expect(() =>
       definePluginManifest({
@@ -335,6 +350,7 @@ describe("pluginContributions", () => {
 
     it("names a type after the plugin id when plugin.json names no remote", () => {
       expect(buildStartWith({ id: "sample" }, ["sample-promo"])).not.toThrow();
+      expect(buildStartWith({ id: "sample" }, ["other-promo"])).toThrow(/must read "sample-</);
     });
 
     it.each(["promo", "other-promo", "sample-", "sample-Promo", "sample-promo_2", "sample--promo"])(

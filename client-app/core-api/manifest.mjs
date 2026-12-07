@@ -280,10 +280,12 @@ function rejectUnprefixedSections(sections, remoteName) {
   for (const { type } of sections ?? []) {
     const error = siteBuilderSectionTypeError(type, remoteName);
     if (error) {
-      return `section type ${JSON.stringify(type)} ${error}, after the remote name in plugin.json`;
+      throw new ManifestError(
+        "siteBuilderSections",
+        `section type ${JSON.stringify(type)} ${error}, after the remote name in plugin.json`,
+      );
     }
   }
-  return undefined;
 }
 
 /** One link id may sit in several groups, as in the host's own menu; not twice in one. */
@@ -374,10 +376,7 @@ export function pluginContributions(contributions) {
       }
       // The platform's own fallback when plugin.json names no remote.
       const remoteName = pluginJson.remote?.name || pluginJson.id;
-      const unprefixed = rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName);
-      if (unprefixed) {
-        this.error(`[plugin manifest] siteBuilderSections: ${unprefixed}`);
-      }
+      rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName);
     },
     // Runs after Vite copied public/plugin.json.
     closeBundle() {

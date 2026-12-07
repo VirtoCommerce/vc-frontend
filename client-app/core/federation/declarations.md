@@ -121,7 +121,7 @@ The build writes the entries into `plugin.json` with `kind` filled in:
 
 ```json
 "siteBuilderSections": [
-  { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "megaphone", "blocks": ["sample-plugin-promo-item"], "settings": [ … ] } },
+  { "type": "sample-plugin-promo", "kind": "section", "schema": { "name": "Promo banner", "icon": "megaphone", "blocks": ["sample-plugin-promo-item"], "excludeShared": ["background"], "settings": [ … ] } },
   { "type": "sample-plugin-promo-item", "kind": "block", "schema": { "name": "Promo item", "settings": [ … ] } }
 ]
 ```
@@ -156,9 +156,9 @@ Rules:
 2. **A host type of the same name wins in the catalog**, which keeps the host's schema. Do not register a host type in
    `init()`.
 3. **The settings are not checked against a list.** Use the field types of the host's own schemas. `yarn build` and
-   the storefront check the same shape: `settings`, `targetTemplates` and `blocks` are lists, `limit` a whole number
-   above 0, the type, the name and every `label` at most 256 characters, as the server takes them, and no
-   `schema.custom`, which marks the theme's own types.
+   the storefront check the same shape: `settings`, `targetTemplates`, `blocks` and `includeShared` are lists, `limit` a
+   whole number above 0, the type, the name and every `label` at most 256 characters, as the server takes them, and no
+   `schema.custom`, `groups` or `static`, which the theme's own and the host's own sections use.
 4. **In the designer, the plugin's `when` and `permission` are evaluated for the preview frame's own session when it
    starts**, not for the user previewed: a plugin gated on the visitor offers its types only when that session passes.
    Gate on settings to always offer them.

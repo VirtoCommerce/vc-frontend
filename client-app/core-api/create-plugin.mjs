@@ -837,7 +837,7 @@ How it plugs in, its files, rules and commands: @README.md
       : ""
   }
 | Run it in a local storefront | [S2](${SCENARIOS_URL}/s2-develop-locally.md) |
-| Add a route, menu entry or slot | [declarations](${DOCS_URL}/declarations.md) |
+| Add a route, menu entry, slot or Site Builder section | [declarations](${DOCS_URL}/declarations.md) |
 | Move to a new facade version | [S4](${SCENARIOS_URL}/s4-upgrade-a-plugin.md) |
 | It does not show up, or fails | [S7](${SCENARIOS_URL}/s7-missing-or-broken.md) |
 | Anything else | [the scenarios](${SCENARIOS_URL}/README.md) |

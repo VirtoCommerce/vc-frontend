@@ -94,6 +94,9 @@ function schemaError(schema) {
   if (schema.custom !== undefined) {
     return "`schema.custom` marks the theme's own section types";
   }
+  if (schema.groups !== undefined || schema.static !== undefined) {
+    return "`schema.groups` and `schema.static` are for the host's own header, footer and page sections, which the storefront renders itself";
+  }
   const name = nameError(schema.name);
   if (name) {
     return name;
@@ -102,7 +105,7 @@ function schemaError(schema) {
   if (settings) {
     return settings;
   }
-  for (const key of ["targetTemplates", "blocks"]) {
+  for (const key of ["targetTemplates", "blocks", "includeShared"]) {
     if (schema[key] !== undefined && !isStringList(schema[key])) {
       return `\`schema.${key}\` must be a list of non-empty strings`;
     }

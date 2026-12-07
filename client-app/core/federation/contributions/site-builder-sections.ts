@@ -70,7 +70,7 @@ export function withdrawSiteBuilderSections(plugin: string): void {
   }
 }
 
-/** Reactive: the types of the plugins that passed their `when`, minus those that failed to load. */
+/** Reactive: the types of the plugins that passed their `when`, minus those that did not load. */
 export function getDeclaredSiteBuilderSections(): ReadonlyMap<string, IDeclaredSiteBuilderSectionType> {
   return declaredSections.value;
 }

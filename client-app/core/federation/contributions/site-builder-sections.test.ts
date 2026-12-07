@@ -96,6 +96,10 @@ describe("declareSiteBuilderSections", () => {
       { type: "sample-p", kind: "section", schema: { name: "P", settings: [], blocks: "x" } },
     ],
     [
+      "shared schemas that are not a list",
+      { type: "sample-p", kind: "section", schema: { name: "P", settings: [], includeShared: "title" } },
+    ],
+    [
       "a label longer than the server takes",
       {
         type: "sample-p",
@@ -104,6 +108,7 @@ describe("declareSiteBuilderSections", () => {
       },
     ],
     ["the theme's own mark", { type: "sample-p", kind: "section", schema: { name: "P", settings: [], custom: true } }],
+    ["a header group", { type: "sample-p", kind: "section", schema: { name: "P", settings: [], groups: ["header"] } }],
   ])("throws on an entry with %s, declaring none of the plugin's types", (_, entry) => {
     expect(() =>
       declareSiteBuilderSections("sample", [section("sample-ok"), entry as ISiteBuilderSectionContributionType]),

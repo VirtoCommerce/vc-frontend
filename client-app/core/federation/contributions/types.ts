@@ -100,7 +100,7 @@ export interface ISiteBuilderSectionSchemaType {
   limit?: number;
   /** The block types the section takes. */
   blocks?: string[];
-  /** The setting whose value names a block in the designer's tree. */
+  /** The setting whose value names the section or block in the designer's tree. */
   displayField?: string;
   /** `true` for none of the shared settings (anchor, background), or the ids of those left out. */
   excludeShared?: boolean | string[];
