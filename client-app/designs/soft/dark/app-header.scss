@@ -8,7 +8,7 @@
 
     // The glass takes the preset's plate colour where it sets one: paprika's dark header colour is its canvas colour,
     // which does not show as glass over that canvas.
-    --vc-app-header-plate-color: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
+    --vc-app-header-plate-bg-color: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
     --vc-app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
     // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black. The ring
     // goes round the outside with the drop, so it goes round the open catalog too.
@@ -20,7 +20,7 @@
 
       // Over page content: 4.5:1 for the pill's 12px text in coffee dark; behind @supports, so the fallback still wins.
       @supports (backdrop-filter: blur(1px)) {
-        --vc-app-header-plate-tint-middle: color-mix(in srgb, var(--vc-app-header-plate-color) 88%, transparent);
+        --vc-app-header-plate-tint-middle: color-mix(in srgb, var(--vc-app-header-plate-bg-color) 88%, transparent);
       }
     }
   }

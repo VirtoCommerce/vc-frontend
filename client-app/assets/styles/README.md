@@ -438,9 +438,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
   The glass is on `.app-header__sticky::before`: a backdrop-filter on the plate would make it the Backdrop Root, and the
   fullscreen catalog inside it could blur nothing but the plate. The plate publishes it on itself for the open catalog:
-  `--vc-app-header-plate-color` (also the solid fill without backdrop-filter), the tint's
+  `--vc-app-header-plate-bg-color` (also the solid fill without backdrop-filter), the tint's
   `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`, `--vc-app-header-plate-tint-middle-position` (the middle
-  stop, as a fraction of the plate's height), `--vc-app-header-plate-filter`, `--vc-app-header-plate-sheen` and the
+  stop, as a fraction of the plate's height), `--vc-app-header-plate-backdrop-filter`, `--vc-app-header-plate-sheen` and the
   default shadow step (`--vc-shadow-default-1` the line under it, `-2` its shadow); set them on
   `html[data-design="soft"] .app-header__sticky`. While the catalog is open the plate has `app-header__sticky--catalog-open`
   and hides its own glass: the catalog's dropdown paints it over the row and on below as one surface, since two
