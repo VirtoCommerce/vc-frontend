@@ -7,12 +7,9 @@
 >
 > - `plugin.config.ts` tells the storefront what a plugin adds **before its code loads**.
 > - The build writes it into `plugin.json` as `contributions`; the platform serves it with the plugin list.
-> - It **announces**, it does not register: `init()` still adds every route and component itself. Menu entries are
->   the exception: a declared one stays once the plugin loads, so `init()` adds one only to change it.
-
-_Source-checked against `dev` @ `4b7a22d23` plus the plugin tooling (VCST-6320), facade 0.2.3,
-on 2026-10-14. Section 6 was walked on 2026-10-13: each build and `type-check` error named there was
-reproduced, and so were the console lines of a plugin skipped at runtime._
+> - It **announces**, it does not register: `init()` still adds every route and component itself. Menu entries and
+>   Site Builder section types are the exception: a declared one stays once the plugin loads, so `init()` adds a menu
+>   entry only to change it, and registers a section type's component, not its schema.
 
 ## 1. Example
 
@@ -92,6 +89,7 @@ export default definePluginManifest({
         name: "Promo banner",
         icon: "megaphone",
         blocks: ["sample-plugin-promo-item"],
+        excludeShared: ["background"],
         settings: [
           { id: "title", type: "string", label: "Title", default: "Hello" },
           { id: "text", type: "text", label: "Text" },
@@ -128,34 +126,42 @@ The build writes the entries into `plugin.json` with `kind` filled in:
 ]
 ```
 
-| Field                                                  | Meaning                                                                                                  |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `type`                                                 | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections    |
-| `kind`                                                 | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it     |
-| `schema.name`                                          | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                        |
-| `schema.settings`                                      | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …) |
-| `schema.targetTemplates`                               | the templates the section may go on; any when left out                                                   |
-| `schema.limit`                                         | how many times one page may hold it                                                                      |
-| `schema.blocks`                                        | the block types the section takes; the section's component renders them                                  |
-| `schema.icon`, `info`, `displayField`, `excludeShared` | as in the host's schemas (`client-app/plugins/builder-preview/schemas/`)                                 |
+| Field                                                                              | Meaning                                                                                                   |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `type`                                                                             | `<remote name>-<lowercase words joined by ->`. Pages store it, so renaming it orphans placed sections     |
+| `kind`                                                                             | `section` (default): in "Add section". `block`: only inside a section whose `schema.blocks` lists it      |
+| `schema.name`                                                                      | the name in the designer: a text, or `{ "en-US": …, "de-DE": … }`                                         |
+| `schema.settings`                                                                  | the fields the designer edits, written like the host's own schemas (`id`, `type`, `label`, `default`, …)  |
+| `schema.targetTemplates`                                                           | the templates the section may go on; when left out, any template that does not list its own section types |
+| `schema.limit`                                                                     | how many times one page may hold it                                                                       |
+| `schema.blocks`                                                                    | the block types the section takes; the section's component renders them                                   |
+| `schema.icon`, `info`, `displayField`, `excludeShared`, `includeShared`, `default` | as in the host's schemas (`client-app/plugins/builder-preview/schemas/`)                                  |
 
 What the storefront does with them:
 
 1. **In the designer**, the preview adds the types of every plugin whose `when` holds to the catalog it sends to Site
    Builder, so they show in "Add section" with the host's own. A template that lists its section types (the product
    page) takes a plugin section only when the section's `targetTemplates` names that template.
-2. **On a page**, the section renders the component `init()` registered under the same `type`. The component gets
-   the section's settings as props, like a host section.
+2. **On a page**, the section renders the component `init()` registered under the same `type`; a type nothing
+   registers renders nothing. The component gets the section's settings as props, like a host section, the shared
+   `background` too: apply it, or leave it out with `excludeShared: ["background"]`.
 3. **A plugin that is off, missing or failed** declares nothing, so its types leave the catalog and its sections on
    pages render nothing. The page keeps them: they come back when the plugin does.
 
 Rules:
 
-1. **The type starts with the plugin's remote name and a `-`.** `yarn build` refuses any other name, and so does the
-   storefront at runtime, entry by entry. A type starting with `custom-` is refused: it belongs to the theme's own
-   section types.
-2. **A host type of the same name wins.** The catalog keeps the host's schema.
-3. **The settings are not checked against a list.** Use the field types of the host's own schemas.
+1. **The type starts with the plugin's remote name and a `-`.** `yarn build` refuses any other name, and the
+   storefront skips it at runtime, entry by entry. A type starting with `custom-` is refused: it belongs to the theme's
+   own section types.
+2. **A host type of the same name wins in the catalog**, which keeps the host's schema. Do not register a host type in
+   `init()`.
+3. **The settings are not checked against a list.** Use the field types of the host's own schemas. `yarn build` and
+   the storefront check the same shape: `settings`, `targetTemplates` and `blocks` are lists, `limit` a whole number
+   above 0, the type, the name and every `label` at most 256 characters, as the server takes them, and no
+   `schema.custom`, which marks the theme's own types.
+4. **In the designer, the plugin's `when` and `permission` are evaluated for the preview frame's own session when it
+   starts**, not for the user previewed: a plugin gated on the visitor offers its types only when that session passes.
+   Gate on settings to always offer them.
 
 ## 4. Conditions
 
@@ -208,7 +214,8 @@ Paths go four levels deep and do not enter arrays. The exact types: `SlotContext
 ## 6. When a declaration is wrong
 
 1. **Your build catches most of it.** `yarn type-check`: an unknown parent route, slot, menu group or field path.
-   `yarn build`: a name declared twice, a root route whose `path` lacks a leading `/`.
+   `yarn build`: a name declared twice, a root route whose `path` lacks a leading `/`, a Site Builder section type not
+   named after the remote or a section schema of the wrong shape.
 2. **What still reaches the storefront broken costs that plugin alone.** It is skipped, everything it declared is
    withdrawn, and the reason is in `usePluginsStatus()`.
 
@@ -220,7 +227,8 @@ const { plugins } = usePluginsStatus();
 ```
 
 3. **An entry this storefront cannot place costs that entry alone**: a route whose `parent` does not exist here or
-   whose name is taken, a menu link to a route that does not exist, a slot another plugin holds. The console warns
+   whose name is taken, a menu link to a route that does not exist, a slot another plugin holds, a Site Builder
+   section type not named after the plugin's remote or declared by another plugin. The console warns
    `[MF] "<plugin>" declares … - skipped`, and the plugin still loads, so `usePluginsStatus()` shows it `loaded`
    ([S7](./scenarios/s7-missing-or-broken.md)).
 

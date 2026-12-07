@@ -1,6 +1,6 @@
 import { shallowRef } from "vue";
-import { isTranslatableDictionary } from "@/core/theme-snapshot/translatable";
-import { isRecord, Logger } from "@/core/utilities";
+import { Logger } from "@/core/utilities";
+import { siteBuilderSectionError, siteBuilderSectionTypeError } from "@/core-api/site-builder-sections.mjs";
 import type {
   ISiteBuilderSectionContributionType,
   ISiteBuilderSectionSchemaType,
@@ -13,59 +13,32 @@ export interface IDeclaredSiteBuilderSectionType {
   schema: ISiteBuilderSectionSchemaType;
 }
 
-const SECTION_KINDS = new Set<unknown>(["section", "block"]);
-
-/** The server keeps it for the theme's own section types. */
-const RESERVED_PREFIX = "custom-";
-
 const declaredSections = shallowRef(new Map<string, IDeclaredSiteBuilderSectionType>());
 
-function malformed(plugin: string, entry: unknown, what: string): never {
-  throw new Error(`"${plugin}" declares a malformed Site Builder section ${JSON.stringify(entry)}: ${what}`);
-}
-
-/** As the designer reads a name: a text, or a text per culture name such as "en-US", none of them blank. */
-function isSectionName(name: unknown): boolean {
-  return typeof name === "string"
-    ? name.trim() !== ""
-    : isTranslatableDictionary(name) && Object.values(name).every((text) => text.trim() !== "");
-}
-
-/** Throws on what the plugin's build would have refused. */
-function checkShape(plugin: string, entry: ISiteBuilderSectionContributionType): void {
-  if (!isRecord(entry) || typeof entry.type !== "string") {
-    malformed(plugin, entry, "`type` must be a string");
-  }
-  if (!SECTION_KINDS.has(entry.kind)) {
-    malformed(plugin, entry.type, '`kind` must be "section" or "block"');
-  }
-  const { schema } = entry;
-  if (!isRecord(schema) || !isSectionName(schema.name)) {
-    malformed(plugin, entry.type, '`schema.name` must be a text or a text per culture name such as "en-US"');
-  }
-  if (!Array.isArray(schema.settings) || !schema.settings.every((field) => isRecord(field))) {
-    malformed(plugin, entry.type, "`schema.settings` must be a list of fields");
+/** Throws on what the plugin's build refuses too. */
+function checkShape(plugin: string, entry: unknown): asserts entry is ISiteBuilderSectionContributionType {
+  const error = siteBuilderSectionError(entry);
+  if (error) {
+    const type = (entry as { type?: unknown } | null)?.type;
+    throw new Error(`"${plugin}" declares a malformed Site Builder section ${JSON.stringify(type ?? null)}: ${error}`);
   }
 }
 
-/** Why this storefront cannot take the type; empty if it can. */
+/** Why this storefront cannot take the type; undefined if it can. */
 function unplaceableReason(
   plugin: string,
   type: string,
   sections: Map<string, IDeclaredSiteBuilderSectionType>,
-): string {
-  const prefix = `${plugin}-`;
-  if (!type.startsWith(prefix) || type.length === prefix.length) {
-    return `which does not start with "${prefix}"`;
-  }
-  if (type.startsWith(RESERVED_PREFIX)) {
-    return `which starts with "${RESERVED_PREFIX}", kept for the theme's own section types`;
+): string | undefined {
+  const typeError = siteBuilderSectionTypeError(type, plugin);
+  if (typeError) {
+    return `whose type ${typeError}`;
   }
   const owner = sections.get(type);
   if (owner && owner.plugin !== plugin) {
     return `already declared by "${owner.plugin}"`;
   }
-  return "";
+  return undefined;
 }
 
 /** Declares a plugin's section and block types. Throws on a malformed entry, before declaring any. */

@@ -15,6 +15,7 @@ import {
   themeSetting,
   userCan,
 } from "../manifest.mjs";
+import type { IPluginContributionsType } from "@vc-frontend/core";
 
 describe("condition builders", () => {
   it("serialise to the plain AST", () => {
@@ -183,10 +184,26 @@ describe("definePluginManifest", () => {
     );
     expect(() =>
       definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { name: "P", settings: [{ id: "x" }] } } as never] }),
-    ).toThrow(/settings\[0\]: `type`/);
+    ).toThrow(/`schema.settings\[0\].type` must be a non-empty string/);
     expect(() =>
       definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, targetTemplates: "product" } } as never] }),
     ).toThrow(/`schema.targetTemplates` must be a list/);
+    expect(() =>
+      definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, blocks: "p-a-item" } } as never] }),
+    ).toThrow(/`schema.blocks` must be a list/);
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, limit: 0 } }] })).toThrow(
+      /`schema.limit` must be a whole number above 0/,
+    );
+    expect(() =>
+      definePluginManifest({
+        siteBuilderSections: [
+          { type: "p-a", schema: { ...ok, settings: [{ type: "select", options: [{ value: "a", label: { "en-US": "x".repeat(257) } }] }] } },
+        ],
+      }),
+    ).toThrow(/`schema.settings\[0\].options\[0\].label` must be at most 256 characters/);
+    expect(() => definePluginManifest({ siteBuilderSections: [{ type: "p-a", schema: { ...ok, custom: true } } as never] })).toThrow(
+      /`schema.custom` marks the theme's own section types/,
+    );
     expect(() =>
       definePluginManifest({
         siteBuilderSections: [
@@ -259,10 +276,10 @@ describe("pluginContributions", () => {
     }
   });
 
-  function withPluginJson(pluginJson: unknown) {
+  function withPluginJson(pluginJson: unknown, contributions: IPluginContributionsType = { format: 1, when: { setting: "X", module: "M" } }) {
     dir = mkdtempSync(join(tmpdir(), "vc-contributions-"));
     writeFileSync(join(dir, "plugin.json"), JSON.stringify(pluginJson));
-    const plugin = pluginContributions({ format: 1, when: { setting: "X", module: "M" } });
+    const plugin = pluginContributions(contributions);
     plugin.configResolved({ publicDir: dir, root: dir, build: { outDir: "dist" } });
     const context = { error: vi.fn((message: string) => { throw new Error(message); }) };
     return { plugin, context };
@@ -305,13 +322,10 @@ describe("pluginContributions", () => {
 
   describe("Site Builder section types", () => {
     function buildStartWith(pluginJson: unknown, types: string[]) {
-      dir = mkdtempSync(join(tmpdir(), "vc-contributions-"));
-      writeFileSync(join(dir, "plugin.json"), JSON.stringify(pluginJson));
-      const plugin = pluginContributions(
+      const { plugin, context } = withPluginJson(
+        pluginJson,
         definePluginManifest({ siteBuilderSections: types.map((type) => ({ type, schema: { name: "P", settings: [] } })) }),
       );
-      plugin.configResolved({ publicDir: dir, root: dir, build: { outDir: "dist" } });
-      const context = { error: vi.fn((message: string) => { throw new Error(message); }) };
       return () => plugin.buildStart.call(context);
     }
 

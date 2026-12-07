@@ -138,12 +138,13 @@ Full syntax (conditions, slot contexts, examples): [`declarations.md`](./declara
  2. Prepare ──────────── no plugin code yet:
                          • permission check   (user lacks it ⇒ skipped, nothing fetched)
                          • plugin-level when  (false ⇒ skipped, nothing fetched)
-                         • placeholders, menu entries, slots from the declarations
+                         • placeholders, menu entries, slots, Site Builder section types from the declarations
  3. Per plugin, in parallel:
       a. fetch mf-manifest.json ─▶ GATE 1: facade version   (no ⇒ skipped)
       b. load the code ────────── ▶ GATE 2: shared libraries (no ⇒ logged, still loads)
       c. call init()
- 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed.
+ 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed; a failed
+                         plugin's section types are withdrawn.
 ```
 
 **What the first render waits for:**

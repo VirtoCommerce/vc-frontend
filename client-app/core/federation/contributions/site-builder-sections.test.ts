@@ -39,26 +39,27 @@ describe("declareSiteBuilderSections", () => {
     ]);
   });
 
-  it("skips a type that does not start with the plugin's remote name, and keeps the rest", () => {
+  it("skips a type that does not read <remote name>-<lowercase words>, and keeps the rest", () => {
     declareSiteBuilderSections("sample", [
       section("promo"),
       section("sample"),
       section("sample-"),
+      section("sample-Promo"),
       section("sample-promo"),
     ]);
 
     expect([...getDeclaredSiteBuilderSections().keys()]).toEqual(["sample-promo"]);
     expect(loggerWarnMock).toHaveBeenCalledWith(
-      '[MF] "sample" declares Site Builder section "promo", which does not start with "sample-" - skipped',
+      '[MF] "sample" declares Site Builder section "promo", whose type must read "sample-<lowercase words joined by ->" - skipped',
     );
-    expect(loggerWarnMock).toHaveBeenCalledTimes(3);
+    expect(loggerWarnMock).toHaveBeenCalledTimes(4);
   });
 
   it("skips a type in the prefix the server keeps for the theme's own section types", () => {
     declareSiteBuilderSections("custom", [section("custom-promo")]);
 
     expect(getDeclaredSiteBuilderSections().size).toBe(0);
-    expect(loggerWarnMock).toHaveBeenCalledWith(expect.stringContaining('starts with "custom-"'));
+    expect(loggerWarnMock).toHaveBeenCalledWith(expect.stringContaining('must not start with "custom-"'));
   });
 
   it("leaves a type to the plugin that declared it first", () => {
@@ -86,6 +87,23 @@ describe("declareSiteBuilderSections", () => {
     ],
     ["settings that are not a list", { type: "sample-p", kind: "section", schema: { name: "P", settings: {} } }],
     ["a setting that is not an object", { type: "sample-p", kind: "section", schema: { name: "P", settings: [1] } }],
+    [
+      "target templates that are not a list",
+      { type: "sample-p", kind: "section", schema: { name: "P", settings: [], targetTemplates: 5 } },
+    ],
+    [
+      "blocks that are not a list",
+      { type: "sample-p", kind: "section", schema: { name: "P", settings: [], blocks: "x" } },
+    ],
+    [
+      "a label longer than the server takes",
+      {
+        type: "sample-p",
+        kind: "section",
+        schema: { name: "P", settings: [{ type: "paragraph", label: "x".repeat(257) }] },
+      },
+    ],
+    ["the theme's own mark", { type: "sample-p", kind: "section", schema: { name: "P", settings: [], custom: true } }],
   ])("throws on an entry with %s, declaring none of the plugin's types", (_, entry) => {
     expect(() =>
       declareSiteBuilderSections("sample", [section("sample-ok"), entry as ISiteBuilderSectionContributionType]),

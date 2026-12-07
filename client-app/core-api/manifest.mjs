@@ -2,22 +2,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CONTRIBUTIONS_FORMAT } from "./manifest-format.mjs";
+import { siteBuilderSectionError, siteBuilderSectionTypeError } from "./site-builder-sections.mjs";
 
 export { CONTRIBUTIONS_FORMAT };
 
 const SLOT_POLICIES = new Set(["reserve", "block", "none"]);
 const MENU_SURFACES = new Set(["header", "account"]);
 const SLOT_ID = /^[A-Za-z]+\/.+$/;
-const SECTION_KINDS = new Set(["section", "block"]);
-/** Lowercase words joined by "-", like the host's own section types. */
-const SECTION_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** The server's limit on a schema key and a name. */
-const MAX_SECTION_TEXT = 256;
-/** The server keeps it for the theme's own section types. */
-const RESERVED_SECTION_PREFIX = "custom-";
-/** As the designer reads a text per culture: culture names, at least one with a region such as "en-US". */
-const CULTURE_NAME = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
-const CULTURE_NAME_WITH_REGION = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})+$/i;
 
 function readJsonFile(path) {
   try {
@@ -269,92 +260,27 @@ function normalizeSlot(slot, index) {
   return withWhen({ at, policy: slot.policy }, when, where, true);
 }
 
-function isPlainObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function textsOf(name) {
-  if (typeof name === "string") {
-    return [name];
-  }
-  return isPlainObject(name) ? Object.values(name) : [];
-}
-
-function sectionName(name, where) {
-  const texts = textsOf(name);
-  if (!texts.length || texts.some((text) => typeof text !== "string" || text.trim() === "")) {
-    throw new ManifestError(where, "`schema.name` must be a non-empty text, or a non-empty text per language");
-  }
-  if (isPlainObject(name)) {
-    const cultures = Object.keys(name);
-    if (
-      !cultures.every((key) => CULTURE_NAME.test(key)) ||
-      !cultures.some((key) => CULTURE_NAME_WITH_REGION.test(key))
-    ) {
-      throw new ManifestError(where, '`schema.name` per language must be keyed by culture names, such as "en-US"');
-    }
-  }
-  if (texts.some((text) => text.length > MAX_SECTION_TEXT)) {
-    throw new ManifestError(where, `\`schema.name\` must be at most ${MAX_SECTION_TEXT} characters`);
-  }
-  return name;
-}
-
-function optionalStringList(value, where, what) {
-  if (value !== undefined && (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item))) {
-    throw new ManifestError(where, `${what} must be a list of non-empty strings`);
-  }
-}
-
 // The schema is passed through as written: the designer reads keys this file does not know of.
-function normalizeSectionSchema(schema, where) {
-  if (!isPlainObject(schema)) {
-    throw new ManifestError(where, "`schema` must be an object");
-  }
-  sectionName(schema.name, where);
-  if (!Array.isArray(schema.settings)) {
-    throw new ManifestError(where, "`schema.settings` must be a list; an empty one for none");
-  }
-  schema.settings.forEach((setting, index) => {
-    if (!isPlainObject(setting)) {
-      throw new ManifestError(where, `\`schema.settings[${index}]\` must be an object`);
-    }
-    requireString(setting.type, `${where}.schema.settings[${index}]`, "`type`");
-  });
-  optionalStringList(schema.targetTemplates, where, "`schema.targetTemplates`");
-  optionalStringList(schema.blocks, where, "`schema.blocks`");
-  optionalNumber(schema.limit, where, "`schema.limit`");
-  return JSON.parse(JSON.stringify(schema));
-}
-
 function normalizeSection(section, index) {
   const where = `siteBuilderSections[${index}]`;
-  if (!isPlainObject(section)) {
-    throw new ManifestError(where, "must be an object");
+  const entry =
+    section !== null && typeof section === "object" ? { ...section, kind: section.kind ?? "section" } : section;
+  const error = siteBuilderSectionError(entry);
+  if (error) {
+    throw new ManifestError(where, error);
   }
-  const type = requireString(section.type, where, "`type`");
-  if (type.length > MAX_SECTION_TEXT) {
-    throw new ManifestError(where, `\`type\` must be at most ${MAX_SECTION_TEXT} characters`);
+  const typeError = siteBuilderSectionTypeError(entry.type);
+  if (typeError) {
+    throw new ManifestError(where, `\`type\` ${typeError}`);
   }
-  if (type.startsWith(RESERVED_SECTION_PREFIX)) {
-    throw new ManifestError(
-      where,
-      `\`type\` must not start with "${RESERVED_SECTION_PREFIX}", kept for the theme's own section types`,
-    );
-  }
-  const kind = section.kind ?? "section";
-  if (!SECTION_KINDS.has(kind)) {
-    throw new ManifestError(where, `\`kind\` must be "section" or "block", got ${JSON.stringify(kind)}`);
-  }
-  return { type, kind, schema: normalizeSectionSchema(section.schema, where) };
+  return { type: entry.type, kind: entry.kind, schema: JSON.parse(JSON.stringify(entry.schema)) };
 }
 
-/** Pages store the type, so it must name the plugin: `<remote name>-<lowercase words>`. */
 function rejectUnprefixedSections(sections, remoteName) {
-  const prefix = `${remoteName}-`;
   for (const { type } of sections ?? []) {
-    if (!type.startsWith(prefix) || !SECTION_NAME.test(type.slice(prefix.length))) {
-      return `section type ${JSON.stringify(type)} must read "${prefix}<lowercase words joined by ->", after the remote name in plugin.json`;
+    const error = siteBuilderSectionTypeError(type, remoteName);
+    if (error) {
+      return `section type ${JSON.stringify(type)} ${error}, after the remote name in plugin.json`;
     }
   }
   return undefined;

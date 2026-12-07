@@ -678,7 +678,7 @@ More setups (hot reload, a deployed module, an unreleased facade): [S2](${SCENAR
 | File | What it is |
 | --- | --- |
 | \`src/index.ts\` | \`init()\`, called by the storefront once the plugin's code loads |
-| \`plugin.config.ts\` | what the storefront knows before the code loads: routes, menu entries, slots, \`when\` |
+| \`plugin.config.ts\` | what the storefront knows before the code loads: routes, menu entries, slots, Site Builder sections, \`when\` |
 | \`public/plugin.json\` | the plugin's id and expose key, read by the platform |
 | \`vite.config.ts\` | the build, and \`requiredHostVersion\`: the facade versions this plugin claims to work with |
 | \`src/mocks/vc-frontend-core.ts\` | stand-in for the facade in tests |

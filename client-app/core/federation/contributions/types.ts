@@ -94,7 +94,7 @@ export interface ISiteBuilderSectionSchemaType {
   settings: ISiteBuilderSectionFieldType[];
   icon?: string;
   info?: string;
-  /** The templates the section may go on; any when left out. */
+  /** The templates the section may go on; when left out, any template that does not list its own section types. */
   targetTemplates?: string[];
   /** How many times one page may hold it. */
   limit?: number;
@@ -104,6 +104,10 @@ export interface ISiteBuilderSectionSchemaType {
   displayField?: string;
   /** `true` for none of the shared settings (anchor, background), or the ids of those left out. */
   excludeShared?: boolean | string[];
+  /** Shared schemas whose settings the type takes too, such as `title`. */
+  includeShared?: string[];
+  /** The values and blocks a new section or block starts with, over its settings' defaults. */
+  default?: Record<string, unknown>;
 }
 
 export interface ISiteBuilderSectionContributionType {

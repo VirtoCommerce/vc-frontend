@@ -88,7 +88,7 @@ export function watchCustomSectionCatalog(
   const kit = computed(() => getKitCatalog());
 
   watch(
-    () => JSON.stringify([customSchemas.value, withPlugins.value, kit.value]),
+    [() => JSON.stringify([customSchemas.value, kit.value]), withPlugins],
     () =>
       apply({ ...withPlugins.value, sections: { ...customSchemas.value, ...withPlugins.value.sections } }, kit.value),
     { immediate: true },

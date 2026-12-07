@@ -4,7 +4,7 @@ import type { IDeclaredSiteBuilderSectionType } from "@/core/federation/contribu
 import type { SiteBuilderSectionKindType } from "@/core/federation/contributions/types";
 
 interface ITemplateSchemaType {
-  /** The only section types the designer offers on the template, when present. */
+  /** When present, the section types the template takes, beside the plugins' and the theme's that name it in `targetTemplates`. */
   sections?: unknown;
 }
 
