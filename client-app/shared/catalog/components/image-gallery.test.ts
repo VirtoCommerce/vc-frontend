@@ -36,15 +36,29 @@ function thumbs(wrapper: VueWrapper) {
   return wrapper.findAllComponents(Swiper).find((swiper) => swiper.classes("image-gallery__thumbs"))!;
 }
 
+// Desktop, as the mocked useBreakpoints reports.
+const VIEWPORT_WIDTH = 1440;
+
 describe("ImageGallery thumbs", () => {
   beforeEach(() => {
     // jsdom lays nothing out; Swiper sizes the slides from the strip's width.
     vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(400);
+    // jsdom has no matchMedia; Swiper picks its breakpoint with it.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity) <= VIEWPORT_WIDTH,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
   });
 
   afterEach(() => {
     mounted?.unmount();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it.each([
