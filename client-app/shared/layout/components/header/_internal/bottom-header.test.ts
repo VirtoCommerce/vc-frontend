@@ -216,8 +216,16 @@ describe("BottomHeader catalog", () => {
     vi.restoreAllMocks();
   });
 
+  // The row measures apart from every other element, so a test tells which one was measured.
+  function stubBoxes() {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function getBox(this: HTMLElement) {
+      const isRow = this.classList.contains("bottom-header__row");
+      return (isRow ? { height: 88, bottom: 120 } : { height: 500, bottom: 700 }) as DOMRect;
+    });
+  }
+
   it("gives the open catalog the row's height, for a design that paints it over the row", async () => {
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 88, bottom: 120 } as DOMRect);
+    stubBoxes();
 
     const wrapper = mountHeader({ isMenuShown: true, catalogMenuVisible: true });
     // The row is measured once mounted.
@@ -225,6 +233,20 @@ describe("BottomHeader catalog", () => {
 
     const dropdown = wrapper.get<HTMLElement>(".bottom-header__dropdown").element;
     expect(dropdown.style.getPropertyValue("--bottom-header-height")).toBe("88px");
+  });
+
+  it("fits the catalog's scroll box, not its dropdown, into the window below the row", async () => {
+    stubBoxes();
+
+    const wrapper = mountHeader({ isMenuShown: true, catalogMenuVisible: true });
+    await nextTick();
+
+    const scroller = wrapper.get<HTMLElement>(".bottom-header__catalog-scroller").element;
+    const dropdown = wrapper.get<HTMLElement>(".bottom-header__dropdown").element;
+    // jsdom reorders the calc(): the row's bottom is what counts.
+    expect(scroller.style.maxHeight).toContain("100vh");
+    expect(scroller.style.maxHeight).toContain("-120px");
+    expect(dropdown.style.maxHeight).toBe("");
   });
 
   it("tells the header that the catalog is open", async () => {
