@@ -20,7 +20,7 @@ Free CSS is not offered: it cannot be checked before publication. Custom section
 
 |                          | Google Fonts                                                 | A file in the store's assets                              |
 | ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------- |
-| An agent can do it alone | Yes: a name and weights                                      | No: there is no upload tool, so a person uploads the file |
+| An agent can do it alone | Yes: a name and weights                                      | Yes: it uploads the file with the MCP tool `upload_asset` |
 | Brand or paid fonts      | No                                                           | Yes, when the licence allows web use                      |
 | Privacy                  | The visitor's browser asks Google, which sees the IP address | No third party                                            |
 | Other risks              | Blocked in some networks                                     | A CDN must answer with `Access-Control-Allow-Origin`      |
@@ -74,15 +74,15 @@ Left out: tokens the storefront's components set themselves (product price, titl
 - The storefront writes the tokens with `setProperty` to its own unlayered `<style>`, as the palette. A design's tokens are in `@layer theme`, so the theme's value of a token wins over a design's. A component radius that a design such as `soft` sets itself stays; `shadow` also covers the design's own widget shadow. White-labeling does not touch them.
 - `edit_theme_draft` gets the part `styles`: draft, dry run, version token and publication with a second person's approval, as the palette.
 - Reading the part (`dryRun` and nothing else) returns `style_tokens`: every token with its type and level.
-- The designer's Theme tab has a section for the fonts, the `basic` tokens and the shadow, and says that an AI agent can change more. It keeps the `advanced` values an agent set. AC 12 says nothing changes in the designer; this section is an addition to it, made on request.
+- The designer's Theme tab has a section for the fonts, the `basic` tokens and the shadow, and says that an AI agent can change more. It keeps the `advanced` values an agent set. AC 12 says nothing changes in the designer; this section is an addition to it.
 
 ## Limits
 
 - Tested on the stand and left out: `--vc-product-price-font-size` and `--vc-product-title-font-size` (the card and the listing set them themselves). `--vc-frame-bg-color` paints only the canvas around the page; a grey page is the palette's `color_body_bg`. The badge and dialog radii were not on the pages tested.
 - The heading weight, letter case and letter spacing reach bare headings and widget titles. `VcTypography` reads only the spacing, on h4 to h6. The fix is in ui-kit and waits for a decision.
-- No upload of font files by an agent. It waits for the image decision with VCST-6920.
+- A theme's side space and gap apply at every screen width; a design's responsive steps give way to them.
 - Not checked: CORS of an asset library on another domain, and a store with its own file extension white list. `.woff2` is not in the platform's default black list.
-- A production Content-Security-Policy with its own `font-src` or `style-src` must allow Google Fonts. The repository sets only `frame-ancestors`, and only for the dev server.
+- A production Content-Security-Policy with its own `font-src` or `style-src` must allow Google Fonts, and its `font-src` an asset library on another origin. The repository sets only `frame-ancestors`, and only for the dev server.
 
 ## Precedents
 

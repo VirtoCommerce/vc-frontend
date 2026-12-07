@@ -1,6 +1,7 @@
 import { watch } from "vue";
 import { getThemeVariableName, toPaletteVariable } from "@/core/plugins/config.plugin";
 import { Logger } from "@/core/utilities/logger";
+import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { STYLE_TOKENS } from "./style-tokens";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { StyleTokenType } from "./style-tokens";
@@ -50,6 +51,10 @@ const CLASSIC_SHADOWS: Record<string, [geometry: string, color: (alpha: number) 
 /** A theme file edited by hand may hold anything. */
 function asList<T>(value: T[] | undefined): T[] {
   return Array.isArray(value) ? value : [];
+}
+
+function getFonts(styles: IThemeStyles | undefined): ThemeFontType[] {
+  return asList(styles?.fonts).filter((font) => typeof font?.family === "string" && FAMILY_REGEX.test(font.family));
 }
 
 /** Built here from a family and weights, so a theme never names a stylesheet. */
@@ -133,7 +138,11 @@ function writeGoogleFonts(fonts: IThemeGoogleFont[]): void {
     link.rel = "stylesheet";
     link.href = getGoogleFontsUrl(font);
     link.dataset.themeFonts = "";
-    link.addEventListener("error", () => Logger.warn("Failed to load the theme font.", link.href), { once: true });
+    link.addEventListener(
+      "error",
+      () => Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`, link.href),
+      { once: true },
+    );
     document.head.append(link);
   }
 }
@@ -155,17 +164,20 @@ function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: st
 }
 
 /**
- * Shows the theme's fonts, radii and shadow. White-labeling has none of them, so they apply with any preset.
+ * White-labeling has none of the theme's styles, so they apply with any preset.
  * `toAssetUrl` is the custom sections' check: a font file loads from the asset library only.
  */
 export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
   const { theme } = useThemeSnapshot();
   let faces: FontFace[] = [];
 
-  function apply(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
-    const fonts = asList(styles?.fonts).filter(({ family }) => FAMILY_REGEX.test(family));
+  function applyVariables(styles: IThemeStyles | undefined): void {
+    writeVariables(styles ? getVariables(styles, getFonts(styles)) : []);
+  }
 
-    writeVariables(styles ? getVariables(styles, fonts) : []);
+  function applyFonts(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
+    const fonts = getFonts(styles);
+
     writeGoogleFonts(fonts.filter((font) => font.source === "google"));
 
     faces.forEach((face) => document.fonts.delete(face));
@@ -175,10 +187,15 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
     faces.forEach((face) => document.fonts.add(face));
   }
 
-  // By value: each draft is a new copy, and fonts loaded again flash the fallback.
+  // By value: each draft is a new copy. The fonts have a key of their own, as fonts loaded again flash the fallback.
   watch(
-    () => JSON.stringify([theme.value?.styles, theme.value?.assetsBaseUrl]),
-    () => apply(theme.value?.styles, theme.value?.assetsBaseUrl),
+    () => JSON.stringify(theme.value?.styles),
+    () => applyVariables(theme.value?.styles),
+    { immediate: true },
+  );
+  watch(
+    () => JSON.stringify([theme.value?.styles?.fonts, theme.value?.assetsBaseUrl]),
+    () => applyFonts(theme.value?.styles, theme.value?.assetsBaseUrl),
     { immediate: true },
   );
 }

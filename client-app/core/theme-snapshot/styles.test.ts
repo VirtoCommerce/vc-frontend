@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
+import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { uiKitPreset } from "@/ui-kit/tailwind-preset";
 import { publishTheme } from "./published-theme.mock";
 import { getGoogleFontsUrl, setupThemeStyles } from "./styles";
@@ -48,7 +49,7 @@ describe("setupThemeStyles", () => {
   function setup(styles?: IThemeStyles): void {
     publishTheme({ styles, assetsBaseUrl: ASSETS });
     scope = effectScope();
-    scope.run(() => setupThemeStyles((url, base) => (base && url.startsWith(base) ? url : undefined)));
+    scope.run(() => setupThemeStyles(toAssetUrl));
   }
 
   beforeEach(() => {
@@ -110,6 +111,20 @@ describe("setupThemeStyles", () => {
     expect(styleText()).not.toContain("--vc-heading-font-family");
   });
 
+  it("ignores a font whose family is not a plain name, as in a draft edited by hand", () => {
+    setup({
+      fonts: [
+        { source: "google", family: 'Robo"to' },
+        { source: "file", family: 'Acme"Sans', files: [{ url: `${ASSETS}acme.woff2` }] },
+      ],
+      tokens: { vc_base_font_family: 'Robo"to', vc_heading_font_family: 'Acme"Sans' },
+    });
+
+    expect(fontLinks()).toHaveLength(0);
+    expect(addFace).not.toHaveBeenCalled();
+    expect(styleText()).not.toContain("font-family");
+  });
+
   it("loads a Google font from the address built of its family and weights", () => {
     setup({ fonts: [{ source: "google", family: "Roboto", weights: [700, 400], italic: true }] });
 
@@ -127,6 +142,7 @@ describe("setupThemeStyles", () => {
           files: [
             { url: `${ASSETS}acme.woff2`, weight: 700, style: "italic" },
             { url: "https://elsewhere.test/acme.woff2" },
+            { url: `${ASSETS}../acme.woff2` },
           ],
         },
       ],
@@ -185,6 +201,23 @@ describe("setupThemeStyles", () => {
     expect(fontLinks()[0]).toBe(link);
   });
 
+  it("keeps the fonts in place when only the tokens change", async () => {
+    const fonts = (): IThemeStyles["fonts"] => [
+      { source: "google", family: "Roboto" },
+      { source: "file", family: "Acme Sans", files: [{ url: `${ASSETS}acme.woff2` }] },
+    ];
+    setup({ fonts: fonts(), tokens: { vc_radius: "4px" } });
+    const [link] = fontLinks();
+
+    publishTheme({ styles: { fonts: fonts(), tokens: { vc_radius: "8px" } }, assetsBaseUrl: ASSETS });
+    await nextTick();
+
+    expect(styleText()).toContain("--vc-radius: 8px");
+    expect(fontLinks()).toHaveLength(1);
+    expect(fontLinks()[0]).toBe(link);
+    expect(deleteFace).not.toHaveBeenCalled();
+  });
+
   it("ignores fonts and files that are not lists, as in a theme file edited by hand", () => {
     setup({ fonts: {}, tokens: { vc_radius: "4px" } } as unknown as IThemeStyles);
     expect(styleText()).toContain("--vc-radius: 4px");
@@ -212,7 +245,7 @@ describe("setupThemeStyles", () => {
     expect(deleteFace).toHaveBeenCalledTimes(1);
   });
 
-  it("adds nothing for a theme without styles, as an older backend sends it", () => {
+  it("adds nothing for a theme without styles", () => {
     setup();
 
     expect(document.getElementById("vc-theme-styles")).toBeNull();

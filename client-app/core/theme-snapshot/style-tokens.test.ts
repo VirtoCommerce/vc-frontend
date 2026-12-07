@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getThemeVariableName } from "@/core/plugins/config.plugin";
 import { STYLE_TOKENS } from "./style-tokens";
 
-const README = readFileSync("client-app/assets/styles/README.md", "utf8");
+const README = readFileSync(new URL("../../assets/styles/README.md", import.meta.url), "utf8");
 
 /** A row of the README's token table; `<key>` stands for a step of a scale. */
 const DOCUMENTED = [...README.slice(README.indexOf("### Token table")).matchAll(/^\| `(--[\w<>-]+)` \|/gm)].map(
