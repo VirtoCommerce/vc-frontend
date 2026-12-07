@@ -297,6 +297,14 @@ those blocks, not on `html`. The account menu's panel sets the ring token on `.a
 `--vc-menu-item-radius` (on `.account-menu-panel__sections` and `.account-menu-footer`) are set in both designs, the
 rest in soft: override them on those blocks and elements (under `html[data-design="soft"]` for soft's values,
 `html.dark[data-design="soft"]` for dark).
+Soft's tab switch group block sets the `--vc-tab-switch-*` tokens of its switches, all but
+`--vc-tab-switch-checked-text-color`, on `.vc-tab-switch-group`, and on a vertical group
+(`.vc-tab-switch-group--direction--vertical`) it also sets `--vc-tab-switch-group-radius`, to the theme radius
+instead of the pill one, and derives the rows' `--vc-tab-switch-radius` from it. So a value on `html`, or on the
+group from a component's own class, doesn't reach them. Override the switch tokens on
+`html[data-design="soft"] .vc-tab-switch-group` in `_custom.scss`; that rule reaches vertical groups too. For a
+vertical group's own radii, set both `--vc-tab-switch-group-radius` and `--vc-tab-switch-radius` on
+`html[data-design="soft"] .vc-tab-switch-group--direction--vertical`, after that rule.
 Soft's typography block sets every `--vc-typography-*` size, weight, case, line height and letter
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
 them on `html[data-design="soft"] .vc-typography--variant--h1` (and so on) in `_custom.scss`: your value
