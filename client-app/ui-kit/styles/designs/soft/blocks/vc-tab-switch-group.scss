@@ -1,4 +1,4 @@
-// The switches of the segmented track: borderless pills, regular text that turns semibold when checked.
+// The switches of the segmented track: borderless pills in a row, regular text that turns semibold when checked.
 // The checked look is the group's pill, which slides between them, so the checked switch itself stays clear.
 .vc-tab-switch-group {
   --vc-tab-switch-radius: 9999px;
@@ -12,6 +12,12 @@
   --vc-tab-switch-color: currentColor;
   --vc-tab-switch-font-weight: 400;
   --vc-tab-switch-checked-font-weight: 600;
+
+  // Stacked rows cannot be pills: the track takes the theme radius, and the rows and the pill follow its curve.
+  &--direction--vertical {
+    --vc-tab-switch-group-radius: var(--vc-radius);
+    --vc-tab-switch-radius: calc(var(--vc-tab-switch-group-radius) - var(--vc-tab-switch-group-padding, 0px));
+  }
 
   &__pill {
     display: block;

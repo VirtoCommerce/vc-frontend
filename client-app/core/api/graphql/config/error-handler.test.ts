@@ -10,7 +10,7 @@ import {
   unhandledErrorEvent,
   userLockedEvent,
 } from "@/shared/broadcast";
-import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "../consts";
+import { IGNORE_FORBIDDEN_CONTEXT, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "../consts";
 import { errorHandlerLink } from "./error-handler";
 import type { GraphQLFormattedError } from "graphql";
 
@@ -32,7 +32,7 @@ const QUERY = gql`
 type FailureType = { networkError?: Error; graphQLErrors?: GraphQLFormattedError[] };
 
 /** Runs one failing operation through the link, optionally opted out of the error notifications. */
-async function run(failure: FailureType, suppress = false): Promise<void> {
+async function run(failure: FailureType, suppress = false, ignoreForbidden = false): Promise<void> {
   const terminatingLink = new ApolloLink(
     () =>
       new Observable((observer) => {
@@ -54,7 +54,10 @@ async function run(failure: FailureType, suppress = false): Promise<void> {
   await new Promise<void>((resolve) => {
     execute(ApolloLink.from([errorHandlerLink, terminatingLink]), {
       query: QUERY,
-      context: suppress ? SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT : undefined,
+      context: {
+        ...(suppress && SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT),
+        ...(ignoreForbidden && IGNORE_FORBIDDEN_CONTEXT),
+      },
     }).subscribe({ complete: () => resolve(), error: () => resolve() });
   });
 }
@@ -144,5 +147,18 @@ describe("errorHandlerLink", () => {
     );
 
     expect(emittedEvents()).toEqual([unauthorizedErrorEvent]);
+  });
+
+  it("stays silent about a Forbidden answer the operation ignores", async () => {
+    await run({ graphQLErrors: [graphQLError(GraphQLErrorCode.Forbidden)] }, false, true);
+
+    expect(emittedEvents()).toEqual([]);
+  });
+
+  it("handles the other errors of an operation that ignores Forbidden", async () => {
+    await run({ graphQLErrors: [graphQLError(GraphQLErrorCode.Forbidden), { message: "boom" }] }, false, true);
+    await run({ graphQLErrors: [graphQLError(GraphQLErrorCode.Unauthorized)] }, false, true);
+
+    expect(emittedEvents()).toEqual([graphqlErrorEvent, unauthorizedErrorEvent]);
   });
 });
