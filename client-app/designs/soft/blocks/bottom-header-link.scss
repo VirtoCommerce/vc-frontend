@@ -8,6 +8,11 @@
     padding-left var(--app-header-transition),
     padding-right var(--app-header-transition);
 
+  // Without an icon the caption is all the link shows, so it never folds.
+  &--text-only {
+    --bottom-header-link-label-scale: 1;
+  }
+
   &__icon-box {
     --vc-icon-color: var(--color-secondary-600);
   }

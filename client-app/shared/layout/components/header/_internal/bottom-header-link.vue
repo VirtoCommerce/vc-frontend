@@ -13,7 +13,10 @@
       :rel="externalUrl ? 'noopener noreferrer' : undefined"
       :aria-label="getCountAriaLabel(link.title, count)"
       class="bottom-header-link"
-      :class="{ 'bottom-header-link--active': isActive && !!link.route }"
+      :class="{
+        'bottom-header-link--active': isActive && !!link.route,
+        'bottom-header-link--text-only': !link.icon && !$slots.icon,
+      }"
       @click="(e: MouseEvent) => (link.route && !externalUrl ? navigate(e) : undefined)"
     >
       <span class="bottom-header-link__icon-box">

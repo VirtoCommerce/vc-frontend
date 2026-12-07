@@ -431,6 +431,7 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
   `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets
   `--bottom-header-link-label-scale: 0` on its links, which soft's link block reads: `1` shows the caption, `0` folds it.
+  A link without an icon (`bottom-header-link--text-only`) sets `1` back on itself: its caption is all it shows.
 - Target a block or BEM part only for a part with no token, and set the property itself there: the
   rule sits below the preset's `html` and styles a BEM block, element or modifier, kit (`.vc-*`) or
   app, like `.vc-widget__title` above.
