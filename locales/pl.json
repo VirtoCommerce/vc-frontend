@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontakt",
           "call_us_label": "Zadzwoń do nas: ",
           "logged_in_as": "zalogowany jako",
-          "account_menu_label": "Menu konta",
           "back_to_operator": "Wróć do {name}",
           "switching_back": "Powrót…",
           "no_results": "Nie znaleziono wyników",
@@ -428,6 +426,11 @@
             "dark": "Ciemny",
             "system": "Systemowy"
           }
+        },
+        "account_menu": {
+          "title": "Menu konta",
+          "trigger_label": "{title}: {name}",
+          "sections": "Sekcje konta"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"

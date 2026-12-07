@@ -50,7 +50,7 @@
         <VcIcon v-if="catalogMenuItems.length" :name="catalogButtonIcon" size="xs" class="ml-3 text-primary" />
       </a>
 
-      <SearchBar />
+      <SearchBar class="flex-[1_0_11rem]" />
 
       <ul class="-mx-2 flex items-center">
         <li v-for="item in mainMenuItems" :key="item.id" :data-test-id="item.dataTestId">

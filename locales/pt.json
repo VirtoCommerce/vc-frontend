@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contatos",
           "call_us_label": "Ligue para nós: ",
           "logged_in_as": "logado como",
-          "account_menu_label": "Menu da conta",
           "back_to_operator": "Voltar para {name}",
           "switching_back": "Voltando…",
           "no_results": "Nenhum resultado encontrado",
@@ -428,6 +426,11 @@
             "dark": "Escuro",
             "system": "Sistema"
           }
+        },
+        "account_menu": {
+          "title": "Menu da conta",
+          "trigger_label": "{title}: {name}",
+          "sections": "Secções da conta"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Nenhum item | {n} item | {n} itens"
