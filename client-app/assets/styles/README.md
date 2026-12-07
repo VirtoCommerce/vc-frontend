@@ -604,6 +604,14 @@ this table does not list, or the table lists one the code does not read.
 - **Fork:** set token values in `_custom.scss` ([Customise a design](#customise-a-design)); it is
   unlayered, so it beats our `theme` layer in every design. To load other fonts for a design, list
   them in `client-app/designs/custom-fonts.ts`. Presets stay colour-only.
+- **Theme (Site Builder):** a merchant's theme sets fonts, tokens and the shadow without a release.
+  `core/theme-snapshot/style-tokens.ts` lists the tokens it may set, each with the type of its value and a level:
+  `basic` tokens are fields of the Site Builder designer, `advanced` ones are for AI agents. The storefront sends the
+  list to the designer, the server checks each value by its type, and `core/theme-snapshot/styles.ts` writes the values
+  to `<style id="vc-theme-styles">`: unlayered, so they beat a design's tokens, and a token the component sets on its
+  own element stays. They also beat a fork's `:root` values in `_custom.scss`: both are unlayered, and this element
+  comes later in the document. A fork's design-scoped values still win. See the Site Builder module's
+  `docs/theme-styles.md`.
 
 ### Adding a token
 
@@ -619,6 +627,9 @@ this table does not list, or the table lists one the code does not read.
 - Arbitrary values (`rounded-[3px]`, `text-[--x]`) bypass the scale and stay literal.
 - Every new shape or typography token gets its row in the [token table](#token-table):
   `scripts/design-token-table.test.ts` fails until it has one.
+- A token a theme may set goes into `core/theme-snapshot/style-tokens.ts` too, as `basic` when a person would set it by
+  hand. Leave out a token our own components set: the theme's value would not reach it. A `basic` token also needs its
+  label in the Site Builder module's locales, else the designer shows the token's name as words.
 
 ---
 
