@@ -49,14 +49,13 @@
 
     <!-- Catalog dropdown -->
     <transition
-      v-if="hasCatalogDropdown"
       enter-from-class="bottom-header__dropdown--closed"
       leave-to-class="bottom-header__dropdown--closed"
       enter-active-class="will-change-transform"
       leave-active-class="will-change-transform bottom-header__dropdown--leaving"
     >
       <div
-        v-if="catalogMenuVisible"
+        v-if="hasCatalogDropdown && catalogMenuVisible"
         ref="catalogMenuElement"
         class="bottom-header__dropdown"
         :style="catalogDropdownStyle"

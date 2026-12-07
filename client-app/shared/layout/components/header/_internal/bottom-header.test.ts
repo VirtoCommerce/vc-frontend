@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import menu from "@/config/menu.json";
 import BottomHeader from "./bottom-header.vue";
@@ -58,13 +58,16 @@ vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", ()
   }),
 }));
 
-vi.mock("@/core/composables", () => ({
-  // A ref for the catalog items: the template reads them unwrapped.
-  useNavigations: () => ({
-    catalogMenuItems: computed(() => h.catalogMenuItems.value),
-    desktopMainMenuItems: h.menuItems,
-  }),
-}));
+vi.mock("@/core/composables", () => {
+  // Reactive, so a test can take the items from a mounted header; a ref, as the template reads them unwrapped.
+  h.catalogMenuItems = reactive(h.catalogMenuItems);
+  return {
+    useNavigations: () => ({
+      catalogMenuItems: computed(() => h.catalogMenuItems.value),
+      desktopMainMenuItems: h.menuItems,
+    }),
+  };
+});
 vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isAuthenticated: h.isAuthenticated, organization: ref(), isMultiOrganization: ref(true) }),
 }));
@@ -268,7 +271,16 @@ describe("BottomHeader catalog", () => {
     expect(onUpdate.mock.calls).toEqual([[true], [false]]);
   });
 
-  it("tells the header that the catalog is closed when its dropdown goes away with the catalog open", async () => {
+  it.each<[string, (wrapper: ReturnType<typeof mountHeader>) => Promise<void>]>([
+    ["the catalog menu is turned off", (wrapper) => wrapper.setProps({ isMenuShown: false })],
+    [
+      "the catalog has no items left",
+      async () => {
+        h.catalogMenuItems.value = [];
+        await nextTick();
+      },
+    ],
+  ])("tells the header that the catalog is closed when %s with the catalog open", async (_, removeDropdown) => {
     const onUpdate = vi.fn();
     const wrapper = mountHeader({
       isMenuShown: true,
@@ -276,7 +288,7 @@ describe("BottomHeader catalog", () => {
       "onUpdate:catalogMenuVisible": onUpdate,
     });
 
-    await wrapper.setProps({ isMenuShown: false });
+    await removeDropdown(wrapper);
 
     expect(onUpdate.mock.calls).toEqual([[false]]);
   });
