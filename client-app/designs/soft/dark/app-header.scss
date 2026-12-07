@@ -1,46 +1,26 @@
 // In dark the sheen is a light tint off the other end of the scale, and the shadow is deeper with a hairline rim.
 .app-header {
   &__sticky {
+    // A 1px ring around the plate, and the hairline rim under the drop; strings, so the custom properties keep their
+    // text as written.
+    $ring: "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)";
+    $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
+
     // The glass takes the preset's plate colour where it sets one: paprika's dark header colour is its canvas colour,
     // which does not show as glass over that canvas.
-    $glass: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
-    // The hairline rim under the drop; a string, so the custom properties keep its text as written.
-    $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
-    // The edges, a string per layer for the same reason, and on one line: Sass re-indents a value written over several
-    // lines to the depth index.scss nests it at, so the design check would not find it as this file writes it.
-    $edges: (
-      "inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent)",
-      "inset 0 -1px 0 rgb(0 0 0 / 0.35)",
-      "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)"
-    );
-
-    @mixin glass($thinnest) {
-      background: linear-gradient(
-        180deg,
-        color-mix(in srgb, #{$glass} 94%, transparent),
-        color-mix(in srgb, #{$glass} $thinnest, transparent) 58%,
-        color-mix(in srgb, #{$glass} 86%, transparent)
-      );
-    }
-
-    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black.
-    --vc-shadow-default-1: #{$edges};
-    --vc-shadow-default-2: 0 16px 48px -8px rgb(0 0 0 / 0.55), #{$rim};
-
-    @apply shadow;
-
-    @include glass(82%);
-
-    @supports not (backdrop-filter: blur(1px)) {
-      @apply bg-none bg-[var(--vc-plate-bg-color,var(--header-bottom-bg-color))];
-    }
+    --vc-app-header-plate-color: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
+    --vc-app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black. The ring
+    // goes round the outside with the drop, so it goes round the open catalog too.
+    --vc-shadow-default-1: inset 0 -1px 0 rgb(0 0 0 / 0.35);
+    --vc-shadow-default-2: #{$ring}, 0 16px 48px -8px rgb(0 0 0 / 0.55), #{$rim};
 
     &--stuck {
-      --vc-shadow-default-2: 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
+      --vc-shadow-default-2: #{$ring}, 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
 
       // Over page content: 4.5:1 for the pill's 12px text in coffee dark; behind @supports, so the fallback still wins.
       @supports (backdrop-filter: blur(1px)) {
-        @include glass(88%);
+        --vc-app-header-plate-tint-middle: color-mix(in srgb, var(--vc-app-header-plate-color) 88%, transparent);
       }
     }
   }

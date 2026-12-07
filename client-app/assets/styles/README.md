@@ -332,7 +332,8 @@ The rules for block files:
   the template always wins.
 - Colour only from preset variables (the [value rule](#recolour-with-a-preset-stylesheet)); a
   recolour that belongs to one preset goes in that preset's stylesheet.
-- Don't set `opacity`, `transform` or `transition` on elements that carry a Vue `<Transition>` class.
+- Don't set `opacity`, `transform` or `transition` where a Vue `<Transition>` utility class in the template sets it: the
+  utility wins. A transition class that is a BEM modifier (`bottom-header__dropdown--closed`) is restyled like any modifier.
 
 Print rules sit in `vc.print` and win in print, so a block file needs no screen-only `@media` and
 never restates print. Token values apply in print too, except the frame's side space, column, gap and header and footer
@@ -435,6 +436,17 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
 - Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
   `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
+  The glass is on `.app-header__sticky::before`: a backdrop-filter on the plate would make it the Backdrop Root, and the
+  fullscreen catalog inside it could blur nothing but the plate. The plate publishes it on itself for the open catalog:
+  `--vc-app-header-plate-color` (also the solid fill without backdrop-filter), the tint's
+  `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`, `--vc-app-header-plate-tint-middle-position` (the middle
+  stop, as a fraction of the plate's height), `--vc-app-header-plate-filter`, `--vc-app-header-plate-sheen` and the
+  default shadow step (`--vc-shadow-default-1` the line under it, `-2` its shadow); set them on
+  `html[data-design="soft"] .app-header__sticky`. While the catalog is open the plate has `app-header__sticky--catalog-open`
+  and hides its own glass: the catalog's dropdown paints it over the row and on below as one surface, since two
+  backdrop-filters would each blur only their own box and leave a seam. The dropdown carries the row's height as
+  `--bottom-header-height`, and `bottom-header__dropdown--leaving` while it closes; soft sets the menu's
+  `--catalog-menu-padding-top` (classic `0.75rem`) to `0`.
 - Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
   `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
   `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets

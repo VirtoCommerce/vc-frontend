@@ -25,13 +25,19 @@ vi.mock("../print/created.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/mobile-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/top-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/bottom-header.vue", () => ({
-  default: { name: "BottomHeader", props: ["isMenuShown", "stuck"], render: () => null },
+  default: {
+    name: "BottomHeader",
+    props: ["isMenuShown", "stuck", "catalogMenuVisible"],
+    emits: ["update:catalogMenuVisible"],
+    render: () => null,
+  },
 }));
 vi.mock("./_internal/mega-menu.vue", () => ({ default: { name: "MegaMenu", props: ["stuck"], render: () => null } }));
 
 enableAutoUnmount(afterEach);
 
 const STUCK = "app-header__sticky--stuck";
+const CATALOG_OPEN = "app-header__sticky--catalog-open";
 
 /** A node out of the document has no box, as in a browser. */
 const stickyRect = { top: 0, height: 88 };
@@ -99,5 +105,23 @@ describe("AppHeader stuck state", () => {
     await nextTick();
 
     expect(wrapper.get(".app-header__sticky").classes()).not.toContain(STUCK);
+  });
+});
+
+describe("AppHeader catalog", () => {
+  it("shapes the plate around the catalog while the bottom header has it open", async () => {
+    const wrapper = mount(AppHeader, mountOptions);
+    const bottomHeader = wrapper.getComponent({ name: "BottomHeader" });
+
+    bottomHeader.vm.$emit("update:catalogMenuVisible", true);
+    await nextTick();
+
+    expect(wrapper.get(".app-header__sticky").classes()).toContain(CATALOG_OPEN);
+    expect(bottomHeader.props("catalogMenuVisible")).toBe(true);
+
+    bottomHeader.vm.$emit("update:catalogMenuVisible", false);
+    await nextTick();
+
+    expect(wrapper.get(".app-header__sticky").classes()).not.toContain(CATALOG_OPEN);
   });
 });

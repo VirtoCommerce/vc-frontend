@@ -13,6 +13,7 @@ type EntryType = { use?: () => Record<string, unknown> };
 type HoistedType = {
   entries: Record<string, Record<string, EntryType>>;
   menuItems: { value: ExtendedMenuLinkType[] };
+  catalogMenuItems: { value: ExtendedMenuLinkType[] };
   iconsMenuLinks: { value: ExtendedMenuLinkType[] | undefined };
   hasPreferences: { value: boolean };
   isAuthenticated: { value: boolean };
@@ -21,6 +22,7 @@ type HoistedType = {
 const h = vi.hoisted((): HoistedType => ({
   entries: {},
   menuItems: { value: [] },
+  catalogMenuItems: { value: [] },
   iconsMenuLinks: { value: undefined },
   hasPreferences: { value: true },
   isAuthenticated: { value: true },
@@ -57,7 +59,11 @@ vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", ()
 }));
 
 vi.mock("@/core/composables", () => ({
-  useNavigations: () => ({ catalogMenuItems: ref([]), desktopMainMenuItems: h.menuItems }),
+  // A ref for the catalog items: the template reads them unwrapped.
+  useNavigations: () => ({
+    catalogMenuItems: computed(() => h.catalogMenuItems.value),
+    desktopMainMenuItems: h.menuItems,
+  }),
 }));
 vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isAuthenticated: h.isAuthenticated, organization: ref(), isMultiOrganization: ref(true) }),
@@ -87,7 +93,14 @@ enableAutoUnmount(afterEach);
 
 const VcBadgeStub = { name: "VcBadge", template: "<span><slot /></span>" };
 
-function mountHeader(props: { stuck?: boolean } = {}) {
+type MountPropsType = {
+  stuck?: boolean;
+  isMenuShown?: boolean;
+  catalogMenuVisible?: boolean;
+  "onUpdate:catalogMenuVisible"?: (value: boolean) => void;
+};
+
+function mountHeader(props: MountPropsType = {}) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -188,6 +201,49 @@ describe("BottomHeader", () => {
     h.entries = {};
 
     expect(mountHeader({ stuck }).classes().includes("bottom-header--stuck")).toBe(stuck);
+  });
+});
+
+describe("BottomHeader catalog", () => {
+  beforeEach(() => {
+    h.entries = {};
+    h.menuItems.value = [];
+    h.catalogMenuItems.value = [{ id: "tools", title: "Tools", route: "/tools" }];
+  });
+
+  afterEach(() => {
+    h.catalogMenuItems.value = [];
+    vi.restoreAllMocks();
+  });
+
+  it("gives the open catalog the row's height, for a design that paints it over the row", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 88, bottom: 120 } as DOMRect);
+
+    const wrapper = mountHeader({ isMenuShown: true, catalogMenuVisible: true });
+    // The row is measured once mounted.
+    await nextTick();
+
+    const dropdown = wrapper.get<HTMLElement>(".bottom-header__dropdown").element;
+    expect(dropdown.style.getPropertyValue("--bottom-header-height")).toBe("88px");
+  });
+
+  it("tells the header that the catalog is open", async () => {
+    const wrapper = mountHeader({ isMenuShown: true });
+
+    await wrapper.get(".bottom-header__catalog").trigger("click");
+
+    expect(wrapper.emitted("update:catalogMenuVisible")).toEqual([[true]]);
+  });
+
+  it("tells the header that the catalog is closed when it goes away with the catalog open", async () => {
+    // The header's listener, not wrapper.emitted(): the wrapper no longer reports events once unmounted.
+    const onUpdate = vi.fn();
+    const wrapper = mountHeader({ isMenuShown: true, "onUpdate:catalogMenuVisible": onUpdate });
+    await wrapper.get(".bottom-header__catalog").trigger("click");
+
+    wrapper.unmount();
+
+    expect(onUpdate.mock.calls).toEqual([[true], [false]]);
   });
 });
 

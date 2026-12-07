@@ -50,18 +50,26 @@
     <!-- Catalog dropdown -->
     <transition
       v-if="isMenuShown && catalogMenuItems.length"
-      enter-from-class="-translate-y-full"
-      leave-to-class="-translate-y-full"
+      enter-from-class="bottom-header__dropdown--closed"
+      leave-to-class="bottom-header__dropdown--closed"
       enter-active-class="will-change-transform"
-      leave-active-class="will-change-transform"
+      leave-active-class="will-change-transform bottom-header__dropdown--leaving"
     >
-      <div v-if="catalogMenuVisible" ref="catalogMenuElement" class="bottom-header__dropdown" :style="catalogMenuStyle">
-        <CatalogMenu
-          :items="catalogMenuItems"
-          @focusout="focusoutDropdown"
-          @close="closeCatalogDropdown"
-          @select="closeCatalogDropdown"
-        />
+      <div
+        v-if="catalogMenuVisible"
+        ref="catalogMenuElement"
+        class="bottom-header__dropdown"
+        :style="catalogDropdownStyle"
+      >
+        <div class="bottom-header__catalog-scroller" :style="catalogMenuStyle">
+          <CatalogMenu
+            class="bottom-header__catalog-menu"
+            :items="catalogMenuItems"
+            @focusout="focusoutDropdown"
+            @close="closeCatalogDropdown"
+            @select="closeCatalogDropdown"
+          />
+        </div>
       </div>
     </transition>
   </div>
@@ -69,7 +77,7 @@
 
 <script setup lang="ts">
 import { onClickOutside, syncRefs, useElementBounding, useScrollLock } from "@vueuse/core";
-import { computed, nextTick, onDeactivated, ref, shallowRef, toValue, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, toValue, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useNavigations } from "@/core/composables";
 import { useUser } from "@/shared/account/composables/useUser";
@@ -90,6 +98,9 @@ interface IProps {
 }
 
 defineProps<IProps>();
+
+// The header shapes its plate around the open catalog.
+const catalogMenuVisible = defineModel<boolean>("catalogMenuVisible", { default: false });
 
 const router = useRouter();
 const { isMultiOrganization } = useUser();
@@ -124,9 +135,8 @@ const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() => {
 const bottomHeader = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);
 const showCatalogMenuButton = shallowRef<HTMLElement | null>(null);
-const catalogMenuVisible = ref(false);
 
-const { bottom } = useElementBounding(bottomHeader);
+const { bottom, height } = useElementBounding(bottomHeader);
 const route = useRoute();
 
 // The organizations menu is for members of several organizations, the preferences menu for stores that offer a choice;
@@ -141,6 +151,10 @@ const mainMenuItems = computed(() =>
 const catalogButtonIcon = computed<string>(() => (catalogMenuVisible.value ? "chevron-up" : "chevron-down"));
 const catalogMenuStyle = computed<StyleValue | undefined>(() =>
   bottom.value ? { maxHeight: `calc(100vh - ${bottom.value}px)` } : undefined,
+);
+// The row's height, for a design that paints the open dropdown over the row as well.
+const catalogDropdownStyle = computed<StyleValue | undefined>(() =>
+  height.value ? { "--bottom-header-height": `${height.value}px` } : undefined,
 );
 
 const catalogLink = router.resolve({ name: "Catalog" }).fullPath;
@@ -185,6 +199,11 @@ watch(route, () => {
 
 // A header kept alive under a page without it must not leave its menu open or the page unable to scroll.
 onDeactivated(() => {
+  catalogMenuVisible.value = false;
+});
+
+// The open state outlives this header in the parent's model: one swapped for the mobile header must come back closed.
+onBeforeUnmount(() => {
   catalogMenuVisible.value = false;
 });
 </script>
@@ -241,7 +260,17 @@ onDeactivated(() => {
 
   // Its own fill, not inherited from the block: a design that clears the header's fill must not clear the menu's.
   &__dropdown {
-    @apply absolute w-full overflow-y-auto bg-[--header-bottom-bg-color] shadow-md transition-transform duration-200;
+    @apply absolute w-full bg-[--header-bottom-bg-color] shadow-md transition-transform duration-200;
+
+    // Where it slides in from and back to, under the row.
+    &--closed {
+      @apply -translate-y-full;
+    }
+  }
+
+  // The menu scrolls in its own box, which holds the height limit: a design can animate the panel's height around it.
+  &__catalog-scroller {
+    @apply overflow-y-auto;
   }
 }
 </style>

@@ -15,9 +15,11 @@
         :class="{
           'app-header__sticky--stuck': isStuck,
           'app-header__sticky--with-mega-menu': isMegamenuShown,
+          'app-header__sticky--catalog-open': isCatalogMenuOpen,
         }"
       >
         <BottomHeader
+          v-model:catalog-menu-visible="isCatalogMenuOpen"
           :is-menu-shown="isCatalogMenuShown && desktopMenuMode === DESKTOP_MENU_MODES.fullscreen"
           :stuck="isStuck"
         />
@@ -70,6 +72,9 @@ const { top: headerTop, height: headerHeight } = useElementBounding(stickyHeader
 const isStuck = computed(() => headerHeight.value > 0 && headerTop.value <= 0.5);
 
 const desktopMenuMode = computed(() => themeContext.value?.settings?.desktop_menu_mode);
+
+// The fullscreen catalog hangs from the plate; a design may shape the plate around it.
+const isCatalogMenuOpen = ref(false);
 
 const isShown = ref(true);
 
