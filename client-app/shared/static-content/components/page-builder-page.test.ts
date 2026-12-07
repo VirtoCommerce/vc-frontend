@@ -16,7 +16,7 @@ const theme = vi.hoisted(() => ({ applied: false }));
 
 vi.mock("@/core/theme-snapshot", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/theme-snapshot")>()),
-  useThemeSnapshot: () => ({ isThemeApplied: () => theme.applied }),
+  useThemeSnapshot: () => ({ theme: computed(() => (theme.applied ? {} : undefined)) }),
 }));
 
 vi.mock("./page-template.vue", async () => {
@@ -92,6 +92,13 @@ describe("PageBuilderPage", () => {
 
     expect(page.breadcrumbs()).toEqual(["settings: Home / About us"]);
     expect(page.headings()).toEqual(["settings: Settings heading"]);
+  });
+
+  it("shows nothing from page settings that hide the breadcrumbs and have no heading", () => {
+    const page = mountPage({ hideBreadcrumbs: true });
+
+    expect(page.breadcrumbs()).toEqual([]);
+    expect(page.headings()).toEqual([]);
   });
 
   it("shows the sections when the page settings hide both", () => {

@@ -4,7 +4,7 @@
   "displayField": "text",
   "targetTemplates": ["page"],
   "limit": 1,
-  "info": "The page's main heading, its H1.",
+  "info": "The page's main heading, its H1. It replaces a heading set in the page's settings.",
   "excludeShared": ["background"],
   "settings": [
     {

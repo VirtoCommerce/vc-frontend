@@ -38,12 +38,10 @@ const props = defineProps<IProps>();
 
 const breadcrumbs = useBreadcrumbs(() => [{ title: props.title }] as IBreadcrumb[]);
 
-const { isThemeApplied } = useThemeSnapshot();
+const { theme } = useThemeSnapshot();
 
-// Under a Site Builder theme only a section draws the breadcrumbs: they show by default, and the designer has no field to hide them.
-const hasBreadcrumbs = computed(
-  () => !isThemeApplied() && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"),
-);
+// Under a Site Builder theme only a section draws the breadcrumbs: they show by default, and the Site Builder designer has no field to hide them.
+const hasBreadcrumbs = computed(() => !theme.value && !props.settings?.hideBreadcrumbs && !hasSection("breadcrumbs"));
 const hasHeading = computed(() => !!props.settings?.header && !hasSection("page-heading"));
 
 const sectionContext = computed(() => ({ settings: props.settings, pageName: props.title }));
@@ -55,17 +53,11 @@ function hasSection(type: string): boolean {
 </script>
 
 <style lang="scss">
+@use "@/assets/styles/page-header-box" as *;
+
 .page-builder-page {
   &__header {
-    @apply mx-auto mt-7 w-full max-w-screen-2xl px-5 pb-5;
-
-    @media (width >= theme("screens.md")) {
-      @apply px-12;
-    }
-
-    @media (width >= theme("screens.lg")) {
-      @apply pb-10;
-    }
+    @include page-header-box;
   }
 
   &__breadcrumbs {

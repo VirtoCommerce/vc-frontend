@@ -18,16 +18,10 @@ const breadcrumbs = useBreadcrumbs(() => (props.pageName ? [{ title: props.pageN
 </script>
 
 <style lang="scss">
+@use "@/assets/styles/page-header-box" as *;
+
 .page-breadcrumbs {
-  @apply mx-auto mt-7 w-full max-w-screen-2xl px-5 pb-5;
-
-  @media (width >= theme("screens.md")) {
-    @apply px-12;
-  }
-
-  @media (width >= theme("screens.lg")) {
-    @apply pb-10;
-  }
+  @include page-header-box;
 
   /* The designer's preview puts an empty scroll anchor before each section. */
   &:where(:has(+ .page-heading, + .empty-block-for-scroll-to + .page-heading)) {
