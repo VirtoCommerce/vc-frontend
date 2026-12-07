@@ -116,9 +116,11 @@ describe("setupThemeStyles", () => {
       fonts: [
         { source: "google", family: 'Robo"to' },
         { source: "file", family: 'Acme"Sans', files: [{ url: `${ASSETS}acme.woff2` }] },
+        { source: "google" },
+        null,
       ],
       tokens: { vc_base_font_family: 'Robo"to', vc_heading_font_family: 'Acme"Sans' },
-    });
+    } as unknown as IThemeStyles);
 
     expect(fontLinks()).toHaveLength(0);
     expect(addFace).not.toHaveBeenCalled();
