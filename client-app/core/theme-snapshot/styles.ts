@@ -163,6 +163,10 @@ function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: st
   });
 }
 
+function applyVariables(styles: IThemeStyles | undefined): void {
+  writeVariables(styles ? getVariables(styles, getFonts(styles)) : []);
+}
+
 /**
  * White-labeling has none of the theme's styles, so they apply with any preset.
  * `toAssetUrl` is the custom sections' check: a font file loads from the asset library only.
@@ -170,10 +174,6 @@ function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: st
 export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
   const { theme } = useThemeSnapshot();
   let faces: FontFace[] = [];
-
-  function applyVariables(styles: IThemeStyles | undefined): void {
-    writeVariables(styles ? getVariables(styles, getFonts(styles)) : []);
-  }
 
   function applyFonts(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
     const fonts = getFonts(styles);
