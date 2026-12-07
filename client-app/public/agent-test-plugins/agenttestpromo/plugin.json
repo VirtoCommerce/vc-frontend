@@ -16,6 +16,7 @@
             "de-DE": "AGENT-TEST Werbebanner"
           },
           "icon": "lucide-megaphone",
+          "targetTemplates": ["product", "page"],
           "blocks": ["agenttestpromo-item"],
           "excludeShared": ["background"],
           "settings": [
