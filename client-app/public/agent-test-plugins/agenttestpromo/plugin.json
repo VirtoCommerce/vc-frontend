@@ -6,6 +6,12 @@
   },
   "contributions": {
     "format": 1,
+    "when": {
+      "not": {
+        "setting": "Return.AttachmentsRequired",
+        "module": "VirtoCommerce.Return"
+      }
+    },
     "siteBuilderSections": [
       {
         "type": "agenttestpromo-banner",
