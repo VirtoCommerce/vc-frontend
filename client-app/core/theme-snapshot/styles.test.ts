@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { Logger } from "@/core/utilities/logger";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
-import { uiKitPreset } from "@/ui-kit/tailwind-preset";
+import { BOX_SHADOWS } from "@/ui-kit/constants";
 import { publishTheme } from "./published-theme.mock";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { getGoogleFontsUrl, setupThemeStyles } from "./styles";
@@ -30,23 +30,6 @@ const styleText = () =>
     .map((rule) => rule.cssText)
     .join("\n");
 const fontLinks = () => [...document.head.querySelectorAll<HTMLLinkElement>("link[data-theme-fonts]")];
-
-/** The preset's shadows, part by part: `--vc-shadow-md-1` → its classic value. */
-function getClassicShadows(): Record<string, string> {
-  const shadows = Object.values(uiKitPreset.theme.extend.boxShadow as Record<string, string>);
-  const parts = shadows
-    .join(", ")
-    .split(/(?:^|, )var\((?=--vc-shadow-)/)
-    .filter(Boolean);
-
-  return Object.fromEntries(
-    parts.map((part) => {
-      const separator = part.indexOf(", ");
-
-      return [part.slice(0, separator), part.slice(separator + 2, -1)];
-    }),
-  );
-}
 
 describe("setupThemeStyles", () => {
   let scope: EffectScope | undefined;
@@ -91,6 +74,7 @@ describe("setupThemeStyles", () => {
   it("ignores a color token whose value is not a palette token", () => {
     setup({ tokens: { vc_frame_bg_color: "#fff;", vc_radius: "4px" } });
 
+    expect(styleText()).toContain("--vc-radius: 4px");
     expect(styleText()).not.toContain("--vc-frame-bg-color");
   });
 
@@ -201,20 +185,19 @@ describe("setupThemeStyles", () => {
   it("drops every part of every shadow with the shadow none", () => {
     setup({ shadow: "none" });
 
-    const names = Object.keys(getClassicShadows());
-
-    expect(names.length).toBeGreaterThan(10);
-    names.forEach((name) => expect(styleText()).toContain(`${name}: 0 0 #0000`));
+    Object.entries(BOX_SHADOWS).forEach(([key, parts]) =>
+      parts.forEach((_, index) =>
+        expect(styleText()).toContain(`--vc-shadow-${key.toLowerCase()}-${index + 1}: 0 0 #0000`),
+      ),
+    );
   });
 
   it("doubles the opacity of the classic shadows with the shadow strong", () => {
     setup({ shadow: "strong" });
 
-    Object.entries(getClassicShadows()).forEach(([name, value]) => {
-      const doubled = value.replace(/\/ ([\d.]+)\)$/, (_, alpha: string) => `/ ${Number(alpha) * 2})`);
-
-      expect(styleText()).toContain(`${name}: ${doubled}`);
-    });
+    expect(styleText()).toContain("--vc-shadow-default-1: 0 1px 3px 0 rgb(0 0 0 / 0.2)");
+    expect(styleText()).toContain("--vc-shadow-md-2: 0 2px 4px -2px rgb(from var(--color-additional-950) r g b / 0.2)");
+    expect(styleText()).toContain("--vc-shadow-2xl-1: 0 10px 50px 0 rgb(from var(--color-additional-950) r g b / 0.5)");
   });
 
   it.each([

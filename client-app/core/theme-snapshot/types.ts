@@ -60,7 +60,7 @@ export interface IThemeGoogleFont {
   italic?: boolean;
 }
 
-export interface IThemeFontFile {
+export interface IThemeFontFace {
   /** In the store's asset library. */
   url: string;
   weight?: number;
@@ -70,7 +70,7 @@ export interface IThemeFontFile {
 export interface IThemeFileFont {
   source: "file";
   family: string;
-  files: IThemeFontFile[];
+  files: IThemeFontFace[];
 }
 
 export type ThemeFontType = IThemeGoogleFont | IThemeFileFont;

@@ -1,6 +1,8 @@
 import { watch } from "vue";
 import { getThemeVariableName, toPaletteVariable } from "@/core/plugins/config.plugin";
+import { replaceStylesheetLinks } from "@/core/utilities/design";
 import { Logger } from "@/core/utilities/logger";
+import { BOX_SHADOWS } from "@/ui-kit/constants";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { STYLE_TOKENS } from "./style-tokens";
 import { useThemeSnapshot } from "./useThemeSnapshot";
@@ -13,40 +15,11 @@ const THEME_STYLES_ID = "vc-theme-styles";
 const GOOGLE_FONTS_URL = "https://fonts.googleapis.com/css2";
 const FAMILY_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9 ]{0,62}[A-Za-z0-9])?$/;
 const DEFAULT_FONT_WEIGHT = 400;
+const FONT_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`;
 /** `none` is invalid inside a shadow list and voids the whole `box-shadow`. */
 const NO_SHADOW = "0 0 #0000";
 
 const STRONG_WIDGET_SHADOW = "var(--vc-shadow-md-1), var(--vc-shadow-md-2)";
-
-const black = (alpha: number) => `rgb(0 0 0 / ${alpha})`;
-const ink = (alpha: number) => `rgb(from var(--color-additional-950) r g b / ${alpha})`;
-
-/** `shadow-<key>` of the UI kit's Tailwind preset, part by part: the geometry, the colour and its opacity. */
-const CLASSIC_SHADOWS: Record<string, [geometry: string, color: (alpha: number) => string, alpha: number][]> = {
-  default: [
-    ["0 1px 3px 0", black, 0.1],
-    ["0 1px 2px -1px", black, 0.1],
-  ],
-  "0": [
-    ["0 1px 3px 0", ink, 0.1],
-    ["0 1px 2px -1px", ink, 0.1],
-  ],
-  sm: [["0 1px 2px 0", ink, 0.05]],
-  md: [
-    ["0 4px 6px 0", ink, 0.1],
-    ["0 2px 4px -2px", ink, 0.1],
-  ],
-  lg: [
-    ["0 6px 15px 0", ink, 0.1],
-    ["0 4px 6px -4px", ink, 0.1],
-  ],
-  xl: [
-    ["0 8px 25px 0", ink, 0.1],
-    ["0 8px 10px -6px", ink, 0.1],
-  ],
-  "2xl": [["0 10px 50px 0", ink, 0.25]],
-  inner: [["inset 0 2px 4px 0", ink, 0.05]],
-};
 
 /** A theme file edited by hand may hold anything. */
 function asList<T>(value: T[] | undefined): T[] {
@@ -76,10 +49,10 @@ function getShadowVariables(shadow: IThemeStyles["shadow"]): [name: string, valu
     return [];
   }
 
-  const scale = Object.entries(CLASSIC_SHADOWS).flatMap(([key, parts]) =>
+  const scale = Object.entries(BOX_SHADOWS).flatMap(([key, parts]) =>
     parts.map(([geometry, color, alpha], index): [string, string] => [
-      `--vc-shadow-${key}-${index + 1}`,
-      shadow === "none" ? NO_SHADOW : `${geometry} ${color(alpha * 2)}`,
+      `--vc-shadow-${key.toLowerCase()}-${index + 1}`,
+      shadow === "none" ? NO_SHADOW : `${geometry} rgb(${color} / ${alpha * 2})`,
     ]),
   );
 
@@ -135,23 +108,6 @@ function writeVariables(variables: [name: string, value: string][]): void {
   }
 }
 
-function writeGoogleFonts(fonts: IThemeGoogleFont[]): void {
-  document.head.querySelectorAll("link[data-theme-fonts]").forEach((link) => link.remove());
-
-  for (const font of fonts) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = getGoogleFontsUrl(font);
-    link.dataset.themeFonts = "";
-    link.addEventListener(
-      "error",
-      () => Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`, link.href),
-      { once: true },
-    );
-    document.head.append(link);
-  }
-}
-
 function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
   return asList(files)
     .filter((file) => typeof file?.url === "string")
@@ -167,7 +123,7 @@ function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: st
         style: style === "italic" ? style : "normal",
         display: "swap",
       });
-      face.loaded.catch(() => Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`, href));
+      face.loaded.catch(() => Logger.warn(FONT_LOAD_WARNING, href));
 
       return [face];
     });
@@ -188,7 +144,11 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
   function applyFonts(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
     const fonts = getFonts(styles);
 
-    writeGoogleFonts(fonts.filter((font) => font.source === "google"));
+    replaceStylesheetLinks(
+      "data-theme-fonts",
+      fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl),
+      FONT_LOAD_WARNING,
+    );
 
     faces.forEach((face) => document.fonts.delete(face));
     faces = fonts

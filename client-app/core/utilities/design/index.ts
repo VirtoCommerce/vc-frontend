@@ -137,18 +137,23 @@ export function getDesignFonts(
   return ownValue(custom, design) ?? ownValue(configs, design)?.fonts ?? [];
 }
 
-/** Fire and forget: the mount never waits for a design's fonts. Replaces the previous design's links. */
-export function loadDesignFonts(design: string, fonts: string[] = getDesignFonts(design)): void {
-  document.head.querySelectorAll("link[data-design-fonts]").forEach((link) => link.remove());
+/** Replaces the stylesheet links tagged with `attribute` and logs a link that fails to load. */
+export function replaceStylesheetLinks(attribute: string, hrefs: string[], warning: string): void {
+  document.head.querySelectorAll(`link[${attribute}]`).forEach((link) => link.remove());
 
-  for (const href of fonts) {
+  for (const href of hrefs) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = href;
-    link.dataset.designFonts = "";
-    link.addEventListener("error", () => Logger.warn("Failed to load the design fonts.", href), { once: true });
+    link.setAttribute(attribute, "");
+    link.addEventListener("error", () => Logger.warn(warning, link.href), { once: true });
     document.head.append(link);
   }
+}
+
+/** Fire and forget: the mount never waits for a design's fonts. Replaces the previous design's links. */
+export function loadDesignFonts(design: string, fonts: string[] = getDesignFonts(design)): void {
+  replaceStylesheetLinks("data-design-fonts", fonts, "Failed to load the design fonts.");
 }
 
 function reportStylesFailure(error: unknown, owner: "design" | "preset"): void {
