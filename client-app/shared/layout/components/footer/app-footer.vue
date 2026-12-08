@@ -139,7 +139,6 @@ onMounted(() => {
   }
 
   &__group {
-    // On a phone an odd last group takes the whole row, its links in two columns.
     @media (width < theme("screens.sm")) {
       &:last-child:nth-child(odd) {
         --footer-links-list-columns: 2;

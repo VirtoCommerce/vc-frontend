@@ -1,5 +1,3 @@
-// Two plates on the canvas, the frame's gap apart: the links and the legal line, each rounded and lifted by the default
-// shadow step. The compact bar (secure layout) keeps its band.
 .app-footer {
   $compact: "";
   $full: "";
@@ -41,7 +39,6 @@
     }
   }
 
-  // From sm three columns until 2xl: beside the logo, five leave a column narrower than a caption.
   &__links {
     @apply gap-x-6 gap-y-5;
 

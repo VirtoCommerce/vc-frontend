@@ -412,11 +412,13 @@ default; the footer sets 2 on an odd last group, which spans the phone row. Set 
 `.app-footer__group` in `_custom.scss`.
 
 Soft's footer plates (`designs/soft/blocks/app-footer.scss`, dark in `designs/soft/dark/app-footer.scss`) are
-`.app-footer__top` and `.app-footer__bottom`: both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which
-soft sets on the full footer, `.app-footer` without `app-footer--compact`; in dark both fill with
-`--vc-plate-bg-color` (else `additional-50`) at 72%, whatever the preset's footer colours. Set the shadow tokens on
-`html[data-design="soft"] .app-footer` in `_custom.scss`, restating dark (`html.dark[data-design="soft"]`). The
-compact footer (secure layout) keeps its flat band in every design.
+`.app-footer__top` and `.app-footer__bottom`. Their corners and side padding read the widget's `--vc-widget-radius` and
+`--vc-widget-padding-x`, which soft sets in `ui-kit/styles/designs/soft/_tokens.scss`: a fork that retunes its widgets
+moves the plates too. Both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which soft sets on the full
+footer, `.app-footer` without `app-footer--compact`; in dark both fill with `--vc-plate-bg-color` (else `additional-50`)
+at 72%, whatever the preset's footer colours. Set the shadow tokens on `html[data-design="soft"] .app-footer` in
+`_custom.scss`, restating dark (`html.dark[data-design="soft"]`). The compact footer (secure layout) keeps its flat band
+in every design.
 
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
