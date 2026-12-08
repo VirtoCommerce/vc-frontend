@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 import FooterLinks from "./footer-links.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
+import VcIcon from "@/ui-kit/components/atoms/icon/vc-icon.vue";
 import VcWidget from "@/ui-kit/components/organisms/widget/vc-widget.vue";
 
 enableAutoUnmount(afterEach);
@@ -15,7 +16,7 @@ const GROUP: ExtendedMenuLinkType = {
   ],
 };
 
-function mountGroup() {
+function mountGroup(attrs: Record<string, string> = {}) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -24,13 +25,14 @@ function mountGroup() {
 
   return mount(FooterLinks, {
     props: { linksBlock: GROUP },
+    attrs,
     attachTo: document.body,
-    global: { plugins: [router], components: { VcWidget }, stubs: { VcIcon: true, VcShape: true } },
+    global: { plugins: [router], components: { VcWidget, VcIcon }, stubs: { VcIcon: true, VcShape: true } },
   });
 }
 
 describe("FooterLinks", () => {
-  // A phone: every max-width query matches.
+  // A phone, where the group used to fold into an accordion.
   beforeEach(() => {
     vi.stubGlobal(
       "matchMedia",
@@ -53,8 +55,15 @@ describe("FooterLinks", () => {
     const wrapper = mountGroup();
 
     expect(wrapper.find("button").exists()).toBe(false);
-    expect(wrapper.find(".footer-links__arrow").exists()).toBe(false);
+    expect(wrapper.findComponent(VcIcon).exists()).toBe(false);
     expect(wrapper.get(".footer-links__list").isVisible()).toBe(true);
     expect(wrapper.findAll(".footer-link").map((link) => link.text())).toEqual(["Delivery", "Returns"]);
+  });
+
+  it("puts the class the footer gives a group on the widget's section", () => {
+    const wrapper = mountGroup({ class: "app-footer__group" });
+
+    expect(wrapper.element.tagName).toBe("SECTION");
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(["footer-links", "app-footer__group"]));
   });
 });
