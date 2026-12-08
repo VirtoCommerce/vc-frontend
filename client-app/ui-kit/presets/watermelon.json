@@ -140,6 +140,5 @@
   "color_footer_bottom_text": "#ffffff",
   "color_footer_bottom_link": "#d4c9c9",
   "color_footer_bottom_link_hover": "#ffffff",
-  "color_footer_bottom_link_active": "#ffffff",
-  "color_vc_focus_ring": "var(--color-info-500)"
+  "color_footer_bottom_link_active": "#ffffff"
 }
