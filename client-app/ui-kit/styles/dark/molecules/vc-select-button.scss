@@ -1,0 +1,9 @@
+// The default border (neutral-300) is a surface step in dark, 1.6-2.4:1 on the card. The field edge
+// is what identifies the control, so it takes VcInput's neutral-400; the error border stays.
+.vc-select-button {
+  @apply border-neutral-400;
+
+  &--error {
+    @apply border-danger;
+  }
+}

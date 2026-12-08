@@ -27,7 +27,7 @@ preset, `ui-kit/tailwind-preset.ts`; the root `tailwind.config.ts` only extends 
 | Colour, one block | one preset | a kit block in a stock preset: `ui-kit/presets/<preset>.scss`; an app block, or the theme's own preset: `assets/presets/<preset>.scss` | `vc.preset` | the public colour token on `html[data-preset="<preset>"]`, dark: `html.dark[data-preset="<preset>"]`, same file; a block or BEM part below it only for a part with no token | `check:designs` |
 | Colour, one block | one design | the design's `_tokens.scss` or `blocks/` | `theme` / `vc.design.*` | the public colour token first; preset variables only | `check:designs` |
 | Colour, one kit block with a `--vc-<component>-*` colour token | every preset and design | `ui-kit/styles/_ui-kit-tokens.scss`: the token's default on `:root`, its dark default on `html.dark` | `theme` | the token, preset key first: `var(--color-vc-<key>, var(--color-<colour>-<step>))`; never the variable it feeds, set on the block in `ui-kit/styles/dark/**` | two presets, light and dark |
-| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit, a part with no token), `assets/styles/dark/shared/**` (app) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
+| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit, a part with no token), `assets/styles/dark/{shared,pages,modules}/**` (app, the component's own path) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
 | An in-tree module or app block | one design / one preset | `blocks/` / `assets/presets/<preset>.scss` | `vc.design.app` / `vc.preset` | as above; the file leaves with the module | `check:designs` |
 | A Module Federation remote | anything | the remote's own repository (the pilot, sales-rep: `VirtoCommerce/vc-module-sales-rep`) | — | host kit components, `--vc-*` tokens and preset variables (`--color-*`) only | the remote's docs |
 | Anything | a fork | `assets/styles/_custom.scss` | unlayered | `:root`, `html[data-design]`, `html[data-preset]`, `html.dark` | — |
@@ -393,7 +393,9 @@ and loads after ui-kit's. A preset fetched at runtime from the platform (`/asset
 cannot have a stylesheet.
 
 The dark JSON already flips the `--color-*` values (neutral included), so the same `var(--color-*)`
-in the light block is right in dark too. Add an `html.dark[data-preset]` rule only for a
+in the light block is right in dark too. One exception: the Default and Mercury dark presets, and dark presets built
+on them, do not swap `additional` (`additional-50` is the raised panel, `additional-950` stays black), so a light
+colour in dark is `neutral-950`, never `additional-950`. Add an `html.dark[data-preset]` rule only for a
 deliberately different choice, like the title colour below; the light rules match in dark too, and
 the dark rule overrides them. Dark rules live in the same `<name>.scss`, never in a `<name>.dark.scss`.
 
@@ -582,7 +584,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-typography-text-transform` | VcTypography letter case | Not set: `uppercase` for `h1`–`h6`, `none` for `base` |
 | `--vc-variant-picker-radius` | VcVariantPicker corners | `var(--vc-radius)` |
 | `--vc-widget-radius` | VcWidget corners | `var(--vc-radius)` |
-| `--vc-widget-shadow` | VcWidget shadow | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)` |
+| `--vc-widget-shadow` | VcWidget shadow | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)`; none in dark mode |
 | `--vc-widget-title-font-weight` | VcWidget title weight | `var(--vc-heading-font-weight, var(--vc-font-weight-bold))`, 700 |
 | `--vc-widget-title-letter-spacing` | VcWidget title letter spacing | `var(--vc-heading-letter-spacing)`, else inherited |
 | `--vc-widget-title-text-transform` | VcWidget title letter case | `var(--vc-heading-text-transform, uppercase)` |
@@ -788,7 +790,7 @@ A fork that edited one of these merges its change into the new place, in the new
 
 | Before | Now |
 | --- | --- |
-| `_dark.scss` | `ui-kit/styles/_dark-kit.scss` (`html.dark` rules, kit dark files; `vc.kit`) and `_dark-app.scss` (`dark/shared/**`; `vc.app`) |
+| `_dark.scss` | `ui-kit/styles/_dark-kit.scss` (`html.dark` rules, kit dark files; `vc.kit`) and `_dark-app.scss` (`dark/{shared,pages,modules}/**`; `vc.app`) |
 | `@import … layer(nouislider)` in `nouislider.layer.css` | `layer(vc.vendor)` |
 | `@use "swiper/css…"` in `vendors/_swiper.scss` | `@import "swiper/css…" layer(vc.vendor);` |
 | `assets/styles/vendors/_swiper-base.scss`, `vendors/_swiper.scss` (`--swiper-theme-color`), `storybook-styles/swiper.scss` | `ui-kit/styles/_swiper.scss` (`vc.vendor`), loaded by `ui-kit/styles/index.scss`; `vendors.scss` keeps Builder.io only |
