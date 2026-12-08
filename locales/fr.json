@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Ajouter par commande groupée",
       "all_orders": "Toutes les commandes",
       "my_orders": "Mes commandes",
-      "scroll_to_top": "Haut de page",
       "show_less": "Afficher moins",
       "expand_all": "Tout développer",
       "all_products": "Tous les produits",
@@ -352,6 +351,7 @@
           "switching_back": "Retour en cours…",
           "no_results": "Aucun résultat trouvé",
           "organization_locked_tooltip": "Cette organisation est verrouillée. Contactez votre administrateur pour obtenir l'accès.",
+          "search_organizations": "Rechercher des organisations",
           "dark_mode": {
             "system": "Thème : auto",
             "dark": "Thème : sombre",
@@ -413,6 +413,9 @@
             "navigation": "Navigation",
             "main_navigation": "Navigation principale"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title} : {name}"
         },
         "link_with_count": "{title} : {count}",
         "cart_items_tooltip": "Aucun article | {n} article | {n} articles"
@@ -1129,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "Partager « {listName} »",
-        "who_can_access_label": "Qui a accès",
-        "scope_selected": "{label}, sélectionné"
+        "who_can_access_label": "Qui a accès"
       },
       "stop_sharing_modal": {
         "title": "Arrêter de partager cette liste ?",
@@ -1883,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Cette personne est déjà membre de cette organisation",
     "DuplicateEmail": "L'email {0} est déjà pris",
     "DuplicateUserName": "Le nom d'utilisateur {0} est déjà pris",
-    "InvalidEmail": "Veuillez entrer une adresse email valide, par ex. johndoe@gmail.com",
+    "InvalidEmail": "Veuillez entrer une adresse email valide, par ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Le mode de compatibilité PasswordHasher fourni est invalide",
     "InvalidPasswordHasherIterationCount": "Le nombre d'itérations doit être un entier positif",
     "InvalidToken": "Le token est invalide ou a expiré",

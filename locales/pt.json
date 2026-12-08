@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Adicionar com pedido em lote",
       "all_orders": "Todas as encomendas.",
       "my_orders": "Minhas encomendas",
-      "scroll_to_top": "Voltar ao topo",
       "show_less": "Mostrar menos",
       "expand_all": "Expandir tudo",
       "all_products": "Todos os produtos",
@@ -352,6 +351,7 @@
           "switching_back": "Voltando…",
           "no_results": "Nenhum resultado encontrado",
           "organization_locked_tooltip": "Esta organização está bloqueada. Entre em contato com o administrador para obter acesso.",
+          "search_organizations": "Pesquisar organizações",
           "dark_mode": {
             "system": "Tema: automático",
             "dark": "Tema: escuro",
@@ -413,6 +413,9 @@
             "navigation": "Navegação",
             "main_navigation": "Navegação principal"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Nenhum item | {n} item | {n} itens"
@@ -1129,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "Compartilhar “{listName}”",
-        "who_can_access_label": "Quem tem acesso",
-        "scope_selected": "{label}, selecionado"
+        "who_can_access_label": "Quem tem acesso"
       },
       "stop_sharing_modal": {
         "title": "Parar de partilhar esta lista?",
@@ -1883,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Esta pessoa já é membro desta organização",
     "DuplicateEmail": "E-mail {0} já está em uso",
     "DuplicateUserName": "Nome de usuário {0} já está em uso",
-    "InvalidEmail": "Por favor, insira um endereço de e-mail válido, ex. johndoe@gmail.com",
+    "InvalidEmail": "Por favor, insira um endereço de e-mail válido, ex. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "O PasswordHasherCompatibilityMode fornecido é inválido",
     "InvalidPasswordHasherIterationCount": "O número de iterações deve ser um número inteiro positivo",
     "InvalidToken": "O token é inválido ou expirou",

@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Mit Sammelbestellung hinzufügen",
       "all_orders": "Alle Bestellungen",
       "my_orders": "Meine Bestellungen",
-      "scroll_to_top": "Nach oben scrollen",
       "show_less": "Weniger anzeigen",
       "expand_all": "Alle ausklappen",
       "all_products": "Alle Produkte",
@@ -352,6 +351,7 @@
           "switching_back": "Wechsle zurück…",
           "no_results": "Keine Ergebnisse gefunden",
           "organization_locked_tooltip": "Diese Organisation ist gesperrt. Wenden Sie sich für Zugriff an Ihren Administrator.",
+          "search_organizations": "Organisationen suchen",
           "dark_mode": {
             "system": "Design: automatisch",
             "dark": "Design: dunkel",
@@ -413,6 +413,9 @@
             "navigation": "Navigationsleiste",
             "main_navigation": "Hauptnavigation"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
         },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Keine Artikel | {n} Artikel | {n} Artikel"
@@ -1129,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "„{listName}“ teilen",
-        "who_can_access_label": "Wer hat Zugriff",
-        "scope_selected": "{label}, ausgewählt"
+        "who_can_access_label": "Wer hat Zugriff"
       },
       "stop_sharing_modal": {
         "title": "Freigabe dieser Liste beenden?",
@@ -1883,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Diese Person ist bereits Mitglied dieser Organisation",
     "DuplicateEmail": "E-Mail {0} ist bereits vergeben",
     "DuplicateUserName": "Benutzername {0} ist bereits vergeben",
-    "InvalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein, z.B. johndoe@gmail.com",
+    "InvalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein, z.B. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Der angegebene PasswordHasherCompatibilityMode ist ungültig",
     "InvalidPasswordHasherIterationCount": "Die Anzahl der Iterationen muss eine positive ganze Zahl sein",
     "InvalidToken": "Das Token ist ungültig oder abgelaufen",

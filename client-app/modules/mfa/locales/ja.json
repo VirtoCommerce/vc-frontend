@@ -4,7 +4,7 @@
       "title": "2 段階認証",
       "not_required": "ログインにはパスワードのみが必要です。",
       "required_by": {
-        "User": "ご自身でオンにしています。ログインするたびに {destination} にコードを送信します。",
+        "User": "オンになっています。ログインするたびに {destination} にコードを送信します。",
         "Administrator": "管理者がお客様のアカウントでオンにしています。ログインするたびに {destination} にコードを送信します。",
         "Organization": "会社で必須になっています。ログインするたびに {destination} にコードを送信します。",
         "Store": "ストアで必須になっています。ログインするたびに {destination} にコードを送信します。",

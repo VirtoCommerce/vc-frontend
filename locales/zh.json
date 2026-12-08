@@ -82,7 +82,6 @@
       "add_with_bulk_order": "批量订单添加",
       "all_orders": "所有订单",
       "my_orders": "我的订单",
-      "scroll_to_top": "回到顶部",
       "show_less": "收起",
       "expand_all": "全部展开",
       "all_products": "所有产品",
@@ -352,6 +351,7 @@
           "switching_back": "正在返回…",
           "no_results": "未找到结果",
           "organization_locked_tooltip": "该组织已被锁定。请联系管理员以获取访问权限。",
+          "search_organizations": "搜索组织",
           "dark_mode": {
             "system": "主题：自动",
             "dark": "主题：深色",
@@ -413,6 +413,9 @@
             "navigation": "导航",
             "main_navigation": "主导航"
           }
+        },
+        "organization_switcher": {
+          "trigger_label": "{title}：{name}"
         },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "无商品 | {n} 件商品 | {n} 件商品"
@@ -1129,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "分享“{listName}”",
-        "who_can_access_label": "谁可以访问",
-        "scope_selected": "{label}，已选择"
+        "who_can_access_label": "谁可以访问"
       },
       "stop_sharing_modal": {
         "title": "停止共享此清单？",
@@ -1883,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "此人已经是该组织的成员",
     "DuplicateEmail": "电子邮件 {0} 已被占用",
     "DuplicateUserName": "用户名 {0} 已被占用",
-    "InvalidEmail": "请输入有效的电子邮件地址，例如 johndoe@gmail.com",
+    "InvalidEmail": "请输入有效的电子邮件地址，例如 johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "提供的 PasswordHasherCompatibilityMode 无效",
     "InvalidPasswordHasherIterationCount": "迭代次数必须为正整数",
     "InvalidToken": "令牌无效或已过期",

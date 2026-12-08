@@ -53,7 +53,7 @@
       <SearchBar />
 
       <ul class="-mx-2 flex items-center">
-        <li v-for="item in iconsMenuItems" :key="item.id" :data-test-id="item.dataTestId">
+        <li v-for="item in mainMenuItems" :key="item.id" :data-test-id="item.dataTestId">
           <ExtensionPoint category="headerMenu" :name="item.id" :item="item">
             <template #default="{ extensionProps }">
               <LinkDefault :item="item" :count="toValue(extensionProps?.count)" />
@@ -110,24 +110,33 @@ interface IProps {
 defineProps<IProps>();
 
 const router = useRouter();
-const { organization } = useUser();
+const { organization, isMultiOrganization } = useUser();
 const { headerLogoUrl } = useHeaderLogo();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
 const { catalogMenuItems, desktopMainMenuItems } = useNavigations();
 
-const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() =>
-  iconsMenuLinks.value
-    ? iconsMenuLinks.value.map((link) => {
-        const routeName = typeof link.route === "string" ? router.resolve(link.route).name : undefined;
-        const builtIn = desktopMainMenuItems.value.find(
-          (item) => typeof item.route === "object" && "name" in item.route && item.route.name === routeName,
-        );
-        return builtIn
-          ? { ...builtIn, title: link.title }
-          : { ...link, id: typeof link.route === "string" ? link.route : link.title };
-      })
-    : desktopMainMenuItems.value,
-);
+const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() => {
+  if (!iconsMenuLinks.value) {
+    return desktopMainMenuItems.value;
+  }
+
+  const themeItems = iconsMenuLinks.value.map((link) => {
+    const routeName = typeof link.route === "string" ? router.resolve(link.route).name : undefined;
+    const builtIn = desktopMainMenuItems.value.find(
+      (item) => typeof item.route === "object" && "name" in item.route && item.route.name === routeName,
+    );
+    return builtIn
+      ? { ...builtIn, title: link.title }
+      : { ...link, id: typeof link.route === "string" ? link.route : link.title };
+  });
+
+  // A built-in item without a route is a control, such as the organization switcher, that no link can stand for.
+  const controls = desktopMainMenuItems.value.filter((item) => !item.route);
+  const firstLinkIndex = desktopMainMenuItems.value.findIndex((item) => item.route);
+  const themeItemsIndex = firstLinkIndex === -1 ? controls.length : firstLinkIndex;
+
+  return [...controls.slice(0, themeItemsIndex), ...themeItems, ...controls.slice(themeItemsIndex)];
+});
 
 const bottomHeader = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);
@@ -136,6 +145,11 @@ const catalogMenuVisible = ref(false);
 
 const { bottom } = useElementBounding(bottomHeader);
 const route = useRoute();
+
+// The organizations menu is for members of several organizations; for the others it would leave an empty list item.
+const mainMenuItems = computed(() =>
+  iconsMenuItems.value.filter((item) => item.id !== "organizations" || isMultiOrganization.value),
+);
 
 const catalogButtonIcon = computed<string>(() => (catalogMenuVisible.value ? "chevron-up" : "chevron-down"));
 const catalogMenuStyle = computed<StyleValue | undefined>(() =>
