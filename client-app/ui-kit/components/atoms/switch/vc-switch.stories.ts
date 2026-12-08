@@ -58,7 +58,6 @@ export const Basic: StoryType = {
 export const WithLabel: StoryType = {
   args: {
     label: "Label",
-    ariaLabel: "Label",
   },
 };
 
@@ -68,16 +67,12 @@ export const WithSlot: StoryType = {
     setup: () => ({ args }),
     template: '<VcSwitch v-bind="args" v-model="args.modelValue">Label from slot</VcSwitch>',
   }),
-  args: {
-    ariaLabel: "Label from slot",
-  },
 };
 
 export const LabelPositionRight: StoryType = {
   args: {
     label: "Label",
     labelPosition: "right",
-    ariaLabel: "Label",
   },
 };
 

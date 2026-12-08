@@ -96,10 +96,10 @@ plugin installed on a backend also works against a locally run storefront, with 
 
 A plugin tells the host about itself in **two layers**:
 
-| Layer         | File                      | When the host reads it            | What it is for                                     |
-| ------------- | ------------------------- | --------------------------------- | -------------------------------------------------- |
-| **Declare**   | `plugin.config.ts`        | before any plugin code is fetched | placeholders, menu entries, reserved space, `when` |
-| **Implement** | `src/index.ts` → `init()` | after the plugin code loads       | the real routes, components and logic              |
+| Layer         | File                      | When the host reads it            | What it is for                                                                 |
+| ------------- | ------------------------- | --------------------------------- | ------------------------------------------------------------------------------ |
+| **Declare**   | `plugin.config.ts`        | before any plugin code is fetched | placeholders, menu entries, reserved space, Site Builder section types, `when` |
+| **Implement** | `src/index.ts` → `init()` | after the plugin code loads       | the real routes, components and logic                                          |
 
 The build turns `plugin.config.ts` into a `contributions` field in the built `plugin.json`. The platform serves
 that field in `store.plugins`.
@@ -127,6 +127,7 @@ What a declaration buys:
 4. **Slots** (`reserve` / `block`) hold their space, so the page does not jump when the plugin lands.
 5. **`blocksBoot: true`:** the first render waits for this plugin. Use it only when something must exist before the
    first paint.
+6. **Site Builder sections:** the designer offers the plugin's section types with the host's own.
 
 Full syntax (conditions, slot contexts, examples): [`declarations.md`](./declarations.md).
 
@@ -137,12 +138,13 @@ Full syntax (conditions, slot contexts, examples): [`declarations.md`](./declara
  2. Prepare ──────────── no plugin code yet:
                          • permission check   (user lacks it ⇒ skipped, nothing fetched)
                          • plugin-level when  (false ⇒ skipped, nothing fetched)
-                         • placeholders, menu entries, slots from the declarations
+                         • placeholders, menu entries, slots, Site Builder section types from the declarations
  3. Per plugin, in parallel:
       a. fetch mf-manifest.json ─▶ GATE 1: facade version   (no ⇒ skipped)
       b. load the code ────────── ▶ GATE 2: shared libraries (no ⇒ logged, still loads)
       c. call init()
- 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed.
+ 4. Settle ───────────── each plugin: loaded / failed / skipped. Unused placeholders are removed; the section
+                         types of a plugin that did not load are withdrawn.
 ```
 
 **What the first render waits for:**
