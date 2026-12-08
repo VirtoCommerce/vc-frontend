@@ -77,6 +77,10 @@ describe("AppFooter", () => {
     expect(fetchFooterLinks).toHaveBeenCalledTimes(1);
   });
 
+  it("names the footer landmark in the visitor's language", () => {
+    expect(mountFooter().get("footer").attributes("aria-label")).toBe("shared.layout.footer.aria_label");
+  });
+
   it("renders the compact footer: the modifier, no top band, no link request, and still the legal line", () => {
     const wrapper = mountFooter({ compact: true });
     const root = wrapper.get("footer");

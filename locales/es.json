@@ -464,7 +464,8 @@
         "builder_io_page_link": "Página de Builder.io",
         "all_rights_reserved": "Todos los derechos reservados.",
         "asp_net_e_commerce_platform": "Plataforma de comercio electrónico ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Pie de página"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Buscar",

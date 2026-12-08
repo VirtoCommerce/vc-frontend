@@ -464,7 +464,8 @@
         "builder_io_page_link": "Builder.io 页面",
         "all_rights_reserved": "版权所有。",
         "asp_net_e_commerce_platform": "ASP.NET 电子商务平台 {0}",
-        "by_virto": "由 Virto Commerce 提供"
+        "by_virto": "由 Virto Commerce 提供",
+        "aria_label": "页脚"
       },
       "search_bar": {
         "enter_keyword_placeholder": "搜索",

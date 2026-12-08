@@ -3,7 +3,7 @@
     id="footer"
     class="app-footer"
     :class="{ 'app-footer--compact': compact }"
-    aria-label="Footer"
+    :aria-label="$t('shared.layout.footer.aria_label')"
     v-bind="getPreviewSectionAttrs(siteFooter?.id)"
   >
     <div v-if="!compact" class="app-footer__top">
