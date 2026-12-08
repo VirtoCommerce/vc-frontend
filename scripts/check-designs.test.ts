@@ -982,7 +982,7 @@ ${loads("dark")}  }
       expect(await check({ "soft/_tokens.scss": `${SOFT_DARK} { --vc-plate-shadow: ${PLATE_SHADOW}; }` })).toEqual([]);
     });
 
-    it.each(["--vc-widget-shadow", "--vc-plate-shadow-1", "--vc-app-header-plate-shadow"])(
+    it.each(["--vc-widget-shadow", "--vc-plate-shadow-1", "--vc-x-plate-shadow"])(
       "reports the plate shadow's black in any other shadow token: %s",
       async (token) => {
         expect(await check({ "soft/_tokens.scss": `${SOFT_DARK} { ${token}: ${PLATE_SHADOW}; }` })).toEqual([
