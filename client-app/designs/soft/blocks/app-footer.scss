@@ -1,0 +1,71 @@
+// Two plates on the canvas, the frame's gap apart: the links and the legal line, each rounded and lifted by the default
+// shadow step. The compact bar (secure layout) keeps its band.
+.app-footer {
+  $compact: "";
+  $full: "";
+
+  &--compact {
+    $compact: &;
+  }
+
+  &:where(:not(#{$compact})) {
+    $full: &;
+
+    --vc-shadow-default-1: 0 1px 2px color-mix(in srgb, var(--color-neutral-950) 5%, transparent);
+    --vc-shadow-default-2: 0 6px 20px color-mix(in srgb, var(--color-neutral-950) 6%, transparent);
+
+    @apply flex flex-col gap-[--vc-frame-gap];
+  }
+
+  &__top {
+    @apply flex flex-col gap-5 rounded-[--vc-widget-radius] px-[--vc-widget-padding-x] py-6 shadow;
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row py-7;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply gap-16 py-9;
+    }
+  }
+
+  &__brand {
+    @media (width < theme("screens.lg")) {
+      @apply mb-0;
+    }
+  }
+
+  &__logo {
+    @media (width < theme("screens.lg")) {
+      @apply h-9;
+    }
+  }
+
+  // From sm three columns until 2xl: beside the logo, five leave a column narrower than a caption.
+  &__links {
+    @apply gap-x-6 gap-y-5;
+
+    @media (width >= theme("screens.sm")) {
+      @apply grid-cols-3;
+    }
+
+    @media (width >= theme("screens.2xl")) {
+      @apply grid-cols-5 gap-x-19 gap-y-[--vc-frame-gap];
+    }
+  }
+
+  &__bottom {
+    #{$full} & {
+      @apply rounded-[--vc-widget-radius] px-[--vc-widget-padding-x] py-5 shadow;
+
+      // A wrapped centred line reads as two ragged blocks: below lg it starts at the plate's edge.
+      @media (width < theme("screens.lg")) {
+        @apply items-start gap-2.5 text-start text-[0.8125rem]/[1.5];
+      }
+
+      @media (width >= theme("screens.lg")) {
+        @apply py-[1.375rem];
+      }
+    }
+  }
+}

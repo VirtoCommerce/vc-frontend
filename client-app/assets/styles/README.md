@@ -411,6 +411,13 @@ Below `sm` a footer link group (`footer-links`) splits its links into `--footer-
 default; the footer sets 2 on an odd last group, which spans the phone row. Set it on `.footer-links` or on
 `.app-footer__group` in `_custom.scss`.
 
+Soft's footer plates (`designs/soft/blocks/app-footer.scss`, dark in `designs/soft/dark/app-footer.scss`) are
+`.app-footer__top` and `.app-footer__bottom`: both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which
+soft sets on the full footer, `.app-footer` without `app-footer--compact`; in dark both fill with
+`--vc-plate-bg-color` (else `additional-50`) at 72%, whatever the preset's footer colours. Set the shadow tokens on
+`html[data-design="soft"] .app-footer` in `_custom.scss`, restating dark (`html.dark[data-design="soft"]`). The
+compact footer (secure layout) keeps its flat band in every design.
+
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
 
@@ -454,8 +461,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   block) wins: the footer keeps its transparent `VcWidget` plate. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
-  `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
-  paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
+  `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
+  `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
+  `additional-50`.
 - Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
   `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
   Of the plate's own tokens ([Customise a design](#customise-a-design)) a preset sets only the colours,
@@ -709,7 +717,7 @@ same way, with `--vc-frame-footer-offset-x`.
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
 | `--vc-frame-footer-offset-top` | The space between the page and the footer | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-footer-offset-x` | The footer's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame's footer wrapper (`inline-size`) | Not set: `0px` | As the header |
-| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
+| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | The side space: 12px · `sm` 24px · `lg` 32px |
 
 - VcFrame sets the container's own tokens on its `main`, so a design or a fork that sets the side space or the column
   moves every VcContainer in the page, nested ones included; a container's `no-padding` or `max-width` prop still

@@ -1,0 +1,29 @@
+// In dark both plates fill with the plate colour at 72%, whatever the preset's footer colours; the shadow is deeper,
+// with a 1px ring and a hairline rim.
+.app-footer {
+  $compact: "";
+  $full: "";
+  $plate-bg-color: color-mix(in srgb, var(--vc-plate-bg-color, var(--color-additional-50)) 72%, transparent);
+
+  &--compact {
+    $compact: &;
+  }
+
+  &:where(:not(#{$compact})) {
+    $full: &;
+
+    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black.
+    --vc-shadow-default-1: 0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent);
+    --vc-shadow-default-2: 0 16px 48px -8px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(0 0 0 / 0.5);
+  }
+
+  &__top {
+    background-color: $plate-bg-color;
+  }
+
+  &__bottom {
+    #{$full} & {
+      background-color: $plate-bg-color;
+    }
+  }
+}

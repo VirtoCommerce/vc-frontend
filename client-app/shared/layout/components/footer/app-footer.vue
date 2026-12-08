@@ -156,8 +156,9 @@ onMounted(() => {
       @apply flex-row px-6 py-5;
     }
 
+    // Flat on paper, a design's plate too: a design file holds no print rule.
     @media print {
-      @apply flex-row bg-additional-50 px-0 text-additional-950;
+      @apply flex-row rounded-none bg-additional-50 px-0 text-additional-950 shadow-none;
     }
   }
 
