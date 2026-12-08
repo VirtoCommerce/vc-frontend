@@ -24,7 +24,7 @@
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari; the glass
     // below stays behind its content in it.
-    @apply isolate rounded-[--vc-widget-radius] text-[--header-bottom-text-color] shadow-none;
+    @apply isolate rounded-[--vc-plate-radius] text-[--header-bottom-text-color] shadow-none;
 
     transition:
       border-radius var(--app-header-transition),

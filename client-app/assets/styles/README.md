@@ -452,6 +452,12 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
   paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
+- Soft's plates take their shape from two more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
+  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate and its open catalog
+    read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
+  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: soft's `--vc-widget-padding-x` is
+    `var(--vc-plate-padding-x)`.
+  - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
 - Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
   `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
   Of the plate's own tokens ([Customise a design](#customise-a-design)) a preset sets only the colours,
@@ -596,6 +602,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
+| `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header plate | Not set: classic reads it nowhere |
 | `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
