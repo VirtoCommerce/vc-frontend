@@ -458,12 +458,10 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: soft's `--vc-widget-padding-x` is
     `var(--vc-plate-padding-x)`.
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
-- Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
-  `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
-  Of the plate's own tokens ([Customise a design](#customise-a-design)) a preset sets only the colours,
-  `--app-header-plate-bg-color` and `--app-header-plate-tint-top`, `-middle` and `-bottom`, on
-  `html[data-preset="<name>"] .app-header__sticky`. `vc.preset` beats soft's own dark, pinned and
-  no-`backdrop-filter` values there, so the preset restates each one it changes.
+- Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
+  (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
+  paprika does: its dark header colour is its canvas colour. The glass's own tokens are internal: a preset does not
+  set them.
 - Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
   `bottom-header--stuck` and `mega-menu--stuck`; classic styles none of them). Everything that moves rides
   `--app-header-transition` (soft `_tokens.scss`; `0s` under reduced motion). The pinned bottom header sets
