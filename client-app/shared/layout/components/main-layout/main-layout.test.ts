@@ -163,6 +163,20 @@ describe("MainLayout page layouts", () => {
     expect(pageMounted).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["full", true],
+    ["minimal", false],
+    ["blank", false],
+  ] as const)("marks the frame as full only while it draws the full layout: %s", async (layout, isFull) => {
+    const { setPageLayout, mountLayout } = await loadLayout();
+    setPageLayout(layout);
+
+    const wrapper = mountLayout();
+    await nextTick();
+
+    expect(wrapper.classes("main-layout--full")).toBe(isFull);
+  });
+
   it("does not mount the header again when the visitor comes back from a page on another layout", async () => {
     const { setPageLayout, mountLayout } = await loadLayout();
     setPageLayout("full");

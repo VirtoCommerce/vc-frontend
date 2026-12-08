@@ -1,5 +1,5 @@
 <template>
-  <VcFrame class="main-layout">
+  <VcFrame class="main-layout" :class="{ 'main-layout--full': chrome === 'full' }">
     <template #header>
       <SkipToLinks :with-footer="chrome === 'full'" />
 

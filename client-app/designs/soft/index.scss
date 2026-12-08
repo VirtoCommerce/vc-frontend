@@ -11,6 +11,7 @@
     @include meta.load-css("blocks/app-footer");
     @include meta.load-css("blocks/footer-links");
     @include meta.load-css("blocks/footer-link");
+    @include meta.load-css("blocks/main-layout");
     @include meta.load-css("blocks/organization-switcher");
     @include meta.load-css("blocks/organization-list");
     @include meta.load-css("blocks/preferences-menu");

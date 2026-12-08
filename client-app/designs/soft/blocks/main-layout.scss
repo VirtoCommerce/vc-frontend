@@ -1,0 +1,6 @@
+// The full footer closes the page on the side space; the compact footer and a page without a footer keep the gap.
+.main-layout {
+  &--full {
+    --vc-frame-footer-offset-bottom: var(--vc-frame-padding-x);
+  }
+}

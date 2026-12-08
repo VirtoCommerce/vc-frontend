@@ -717,7 +717,7 @@ same way, with `--vc-frame-footer-offset-x`.
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
 | `--vc-frame-footer-offset-top` | The space between the page and the footer | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-footer-offset-x` | The footer's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame's footer wrapper (`inline-size`) | Not set: `0px` | As the header |
-| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | The side space: 12px · `sm` 24px · `lg` 32px |
+| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | Not set: the gap; under the full footer the side space, 12px · `sm` 24px · `lg` 32px (`.main-layout--full`) |
 
 - VcFrame sets the container's own tokens on its `main`, so a design or a fork that sets the side space or the column
   moves every VcContainer in the page, nested ones included; a container's `no-padding` or `max-width` prop still
@@ -734,6 +734,10 @@ same way, with `--vc-frame-footer-offset-x`.
   value: the width falls back to `auto` and the header or footer shrinks to its content.
 - `--vc-frame-main-min-height` is set on the layout's class, not on `:root`: the secure layout has no minimum. A fork
   changes it on `.main-layout`.
+- Soft closes the page on the side space only below the full footer: `designs/soft/blocks/main-layout.scss` sets
+  `--vc-frame-footer-offset-bottom` on `.main-layout--full`, the main layout while it draws its header and footer. The
+  secure layout's compact footer and a page without a footer keep the gap. A fork changes the space below the full
+  footer on `.main-layout--full`.
 - Print gets the classic frame in every design: VcFrame resets the `--vc-frame-*` canvas, side space, column, gap
   and header and footer offsets in `@media print`, a fork's values included; a container token set above the
   frame still applies (on paper `ui-kit/styles/print/atoms/vc-container.scss` sets the container's own padding to 0; a page's
