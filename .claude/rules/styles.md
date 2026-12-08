@@ -58,7 +58,8 @@ catches anything, so everything else below is review-only. Severity guide: break
      `--vc-radius`.
    - Dark-mode fixes for a component: a kit one in `ui-kit/styles/dark/<atoms|molecules|organisms>/<name>.scss`,
      registered in `ui-kit/styles/_dark-kit.scss` (layer `vc.kit`); an app one in
-     `assets/styles/dark/shared/.../<name>.scss`, registered in `_dark-app.scss` (layer `vc.app`). Print fixes for
+     `assets/styles/dark/` under the component's own path (`shared/...`, `pages/...`, `modules/<module>/...`),
+     registered in `_dark-app.scss` (layer `vc.app`); deleting a module deletes its `dark/modules/<module>/` folder and lines. Print fixes for
      the kit: files in `ui-kit/styles/print/...`, registered in `ui-kit/styles/_print-kit.scss` (layer `vc.print`); a component's top-level print-only `@media` lands in
      `vc.print` automatically. A new file that is not registered is dead; one registered in the wrong file lands
      in the wrong cascade layer.

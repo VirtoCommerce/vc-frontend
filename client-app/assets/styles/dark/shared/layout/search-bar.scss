@@ -1,7 +1,6 @@
 // The dark soft-secondary button sets --bg-color straight from the preset keys,
 // so the neutral scope chip of the header search needs its own dark rule.
-.search-bar__button.vc-button--soft--secondary,
-.mobile-search-bar__button.vc-button--soft--secondary {
+.search-bar__button {
   --bg-color: var(--search-chip-bg);
   --border-color: var(--search-chip-bg);
   --text-color: var(--color-neutral-900);

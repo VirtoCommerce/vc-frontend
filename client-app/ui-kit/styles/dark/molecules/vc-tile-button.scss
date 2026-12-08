@@ -24,13 +24,13 @@
   // itself: solid tiles mix toward the preset's hover colour like solid buttons, the others get a
   // faint white wash (as menu rows do) and a stronger edge.
   &:hover:not(&--disabled) {
-    @apply border-neutral-400 bg-[color-mix(in_srgb,var(--bg-color),white_8%)] shadow-none;
+    @apply border-neutral-400 bg-[color-mix(in_srgb,var(--bg-color),white_10%)] shadow-none;
   }
 
   @each $color, $shade in $solid-bg {
     &--solid--#{$color}:hover:not(&--disabled) {
-      background-color: color-mix(in srgb, var(--bg-color), var(--color-vc-solid-hover-mix, white) 12%);
-      border-color: color-mix(in srgb, var(--border-color), var(--color-vc-solid-hover-mix, white) 12%);
+      background-color: color-mix(in srgb, var(--bg-color), var(--color-vc-solid-hover-mix, black) 14%);
+      border-color: color-mix(in srgb, var(--border-color), var(--color-vc-solid-hover-mix, black) 14%);
     }
   }
 }

@@ -10,8 +10,7 @@
     @include typography-roles;
 
     body {
-      // Pages without a VcContainer (the home page blocks) sit on the page color, not on the browser default.
-      @apply bg-[--body-bg-color] text-[--body-text-color];
+      @apply text-[--body-text-color];
 
       // Keyboard only, by design decision. Browsers keep `:focus-visible` on
       // editable text fields even when clicked, so typing targets still ring.

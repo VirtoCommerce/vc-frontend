@@ -1,6 +1,11 @@
-// The tile is black in every theme, so the play icon stays light.
+// additional-950 is a light colour in most dark presets: the tile takes the panel colour, dark in
+// every one, and the play icon stays light on it.
 .product-videos {
+  &__button {
+    @apply bg-additional-50;
+  }
+
   &__play:not(:hover) {
-    color: var(--color-neutral-950);
+    @apply text-neutral-950;
   }
 }

@@ -1,8 +1,14 @@
 // A floating surface must not be the colour of what is under it. A preset may name its raised fill
 // and edge; without them the panel colour is lifted, so every dark preset gets a visible layer.
+// The raised fill is the last fallback of the light chain, so --vc-popover-bg-color (VcTooltip,
+// VcDropdownMenu) still wins, and the arrow takes the same colour as the body.
 .vc-popover {
+  &__body {
+    --bg-color: var(--props-bg-color, var(--vc-popover-bg-color, var(--vc-raised-bg)));
+    --arrow-color: var(--bg-color);
+  }
+
   &__content {
     border: 1px solid var(--vc-raised-border);
-    background-color: var(--props-bg-color, var(--vc-raised-bg));
   }
 }
