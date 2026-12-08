@@ -456,6 +456,22 @@ ${loads("dark")}  }
           `${path.join(options.designsDir, "mybrand/index.scss")}:5  "html[data-design=mybrand] .vc-card" ships outside @layer vc.design.kit > html[data-design="mybrand"], where index.scss loads blocks/vc-card`,
         ]);
       });
+
+      it("reports a block's own colour token in a ui-kit block's file; a size variable still passes", async () => {
+        const options = designs(
+          {
+            "mybrand/blocks/footer-links.scss":
+              ".footer-links { --footer-links-bg-color: var(--color-primary-500); --gap: 1rem; }",
+            "mybrand/index.scss": `@use "sass:meta";\n@layer vc.design.kit {\n  ${MYBRAND} {\n    @include meta.load-css("blocks/footer-links");\n  }\n}\n`,
+          },
+          {},
+          ["footer-links"],
+        );
+
+        expect((await checkDesigns(options)).errors).toEqual([
+          expect.stringContaining("--footer-links-bg-color: a private variable"),
+        ]);
+      });
     });
 
     it("reports an app block's design file in the ui-kit folder", async () => {
@@ -819,6 +835,119 @@ ${loads("dark")}  }
     ])("reports a private variable that carries a colour, whatever its name: %s", async (declaration, prop) => {
       expect(await check({ "soft/blocks/vc-button.scss": `.vc-button { ${declaration}; }` })).toEqual([
         expect.stringContaining(`${prop}: a private variable; set the component's public --vc-* token`),
+      ]);
+    });
+
+    it("passes a block's own colour token in its block and dark files, read by the design's app files", async () => {
+      expect(
+        await check({
+          "soft/blocks/footer-links.scss": `.footer-links {
+            --footer-links-bg-color: var(--color-primary-500);
+            --footer-links-tint: color-mix(in srgb, var(--footer-links-bg-color) 80%, transparent);
+            color: var(--footer-links-tint);
+          }`,
+          "soft/dark/footer-links.scss": `.footer-links {
+            --footer-links-bg-color: var(--color-primary-900);
+            --footer-links-tint: color-mix(in srgb, var(--color-primary-900) 80%, transparent);
+          }`,
+          "soft/blocks/cart-page.scss": ".cart-page { fill: var(--footer-links-tint); }",
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      [
+        "another block's file",
+        "soft/blocks/cart-page.scss",
+        ".cart-page { --footer-links-bg-color: var(--color-primary-500); }",
+        "--footer-links-bg-color",
+      ],
+      [
+        "the design's tokens",
+        "soft/_tokens.scss",
+        `${SOFT} { --footer-links-tint: color-mix(in srgb, var(--color-primary-500) 80%, transparent); }`,
+        "--footer-links-tint",
+      ],
+      [
+        "a block's file, another block's prefix",
+        "soft/dark/footer-links.scss",
+        ".footer-links { --cart-page-tint: color-mix(in srgb, var(--color-primary-500) 80%, transparent); }",
+        "--cart-page-tint",
+      ],
+    ])("reports a block's own colour token set outside its block's files: %s", async (_place, file, text, prop) => {
+      expect(await check({ [file]: text })).toEqual([
+        expect.stringContaining(`${prop}: a private variable; set the component's public --vc-* token`),
+      ]);
+    });
+
+    it("checks a block's own colour token by the value rules where it is set", async () => {
+      const errors = await check({
+        "soft/blocks/footer-links.scss": `.footer-links {
+          --footer-links-bg-color: var(--my-color);
+          --footer-links-tint: color-mix(in srgb, red 80%, transparent);
+        }`,
+      });
+
+      expect(errors).toEqual([
+        expect.stringContaining(`--footer-links-bg-color: var(--my-color) is no preset variable; ${COLOR}`),
+        expect.stringContaining(`--footer-links-tint: red is a named colour; ${COLOR}`),
+      ]);
+    });
+
+    it("reports a colour read from a block's token that no file of that block sets, or from a ui-kit file", async () => {
+      const options = designs(
+        {
+          "soft/blocks/footer-links.scss": ".footer-links { --footer-links-bg-color: var(--color-primary-500); }",
+          "soft/blocks/cart-page.scss": `.cart-page {
+            --footer-links-tint: 1px;
+            fill: var(--footer-links-tint);
+            color: var(--cart-page-bg-color);
+          }`,
+        },
+        { "soft/blocks/vc-card.scss": ".vc-card { color: var(--footer-links-bg-color); }" },
+        ["vc-card"],
+      );
+
+      expect((await checkDesigns(options)).errors).toEqual([
+        expect.stringContaining(`fill: var(--footer-links-tint) is no preset variable; ${COLOR}`),
+        expect.stringContaining(`color: var(--cart-page-bg-color) is no preset variable; ${COLOR}`),
+        expect.stringContaining(`color: var(--footer-links-bg-color) is no preset variable; ${COLOR}`),
+      ]);
+    });
+
+    it("reports a block's own colour token in a ui-kit block's files, and an app file's read of it", async () => {
+      const options = designs(
+        { "soft/blocks/cart-page.scss": ".cart-page { fill: var(--footer-links-bg-color); }" },
+        {
+          "soft/blocks/footer-links.scss": ".footer-links { --footer-links-bg-color: var(--color-primary-500); }",
+          "soft/dark/footer-links.scss":
+            ".footer-links { --footer-links-tint: color-mix(in srgb, var(--color-primary-900) 80%, transparent); }",
+        },
+        ["footer-links"],
+      );
+
+      expect((await checkDesigns(options)).errors).toEqual([
+        expect.stringContaining(`fill: var(--footer-links-bg-color) is no preset variable; ${COLOR}`),
+        expect.stringContaining("--footer-links-bg-color: a private variable"),
+        expect.stringContaining("--footer-links-tint: a private variable"),
+      ]);
+    });
+
+    it("reports a size variable in ui-kit's _tokens.scss, not in its block files or the design's", async () => {
+      const options = designs(
+        {
+          "soft/_tokens.scss": `${SOFT} { --x-size: 1rem; }`,
+          "soft/blocks/footer-links.scss": ".footer-links { --gap: 1rem; }",
+        },
+        {
+          "soft/_tokens.scss": `${SOFT} { --x-size: 1rem; }`,
+          "soft/blocks/vc-card.scss": ".vc-card { --gap: 1rem; }",
+        },
+        ["vc-card"],
+      );
+
+      expect((await checkDesigns(options)).errors).toEqual([
+        expect.stringMatching(/kit-designs\/soft\/_tokens\.scss:1 {2}--x-size: a private variable/),
       ]);
     });
 

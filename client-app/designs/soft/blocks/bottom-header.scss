@@ -79,10 +79,10 @@
   // stays above it, and on below. One gradient: a second piece below the row would leave a hairline at fractional
   // pixels.
   &__dropdown {
-    @apply top-0 grid grid-rows-[1fr] overflow-clip rounded-[--vc-widget-radius] bg-transparent bg-[linear-gradient(180deg,var(--vc-app-header-plate-tint-top),var(--vc-app-header-plate-tint-middle)_calc(var(--vc-app-header-plate-tint-middle-position)*var(--bottom-header-height)),var(--vc-app-header-plate-tint-bottom)_var(--bottom-header-height))] pt-[--bottom-header-height];
+    @apply top-0 grid grid-rows-[1fr] overflow-clip rounded-[--vc-plate-radius] bg-transparent bg-[linear-gradient(180deg,var(--app-header-plate-tint-top),var(--app-header-plate-tint-middle)_calc(var(--app-header-plate-tint-middle-position)*var(--bottom-header-height)),var(--app-header-plate-tint-bottom)_var(--bottom-header-height))] pt-[--bottom-header-height];
 
-    backdrop-filter: var(--vc-app-header-plate-backdrop-filter);
-    box-shadow: var(--vc-app-header-plate-sheen), theme("boxShadow.DEFAULT");
+    backdrop-filter: var(--app-header-plate-backdrop-filter);
+    box-shadow: var(--app-header-plate-sheen), theme("boxShadow.DEFAULT");
     transition: grid-template-rows var(--app-header-transition);
 
     #{$stuck} & {

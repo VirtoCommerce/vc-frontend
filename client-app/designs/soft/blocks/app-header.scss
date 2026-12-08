@@ -9,22 +9,22 @@
     $with-mega-menu: "";
 
     // The glass, published for the open catalog (bottom-header), which paints it in the plate's place.
-    --vc-app-header-plate-bg-color: var(--header-bottom-bg-color);
+    --app-header-plate-bg-color: var(--header-bottom-bg-color);
     // Three stops, not a flat wash: it reads as thickness rather than as a scrim.
-    --vc-app-header-plate-tint-top: color-mix(in srgb, var(--vc-app-header-plate-bg-color) 94%, transparent);
-    --vc-app-header-plate-tint-middle: color-mix(in srgb, var(--vc-app-header-plate-bg-color) 82%, transparent);
-    --vc-app-header-plate-tint-bottom: color-mix(in srgb, var(--vc-app-header-plate-bg-color) 86%, transparent);
+    --app-header-plate-tint-top: color-mix(in srgb, var(--app-header-plate-bg-color) 94%, transparent);
+    --app-header-plate-tint-middle: color-mix(in srgb, var(--app-header-plate-bg-color) 82%, transparent);
+    --app-header-plate-tint-bottom: color-mix(in srgb, var(--app-header-plate-bg-color) 86%, transparent);
     // How far down the plate the middle stop sits, as a fraction of its height.
-    --vc-app-header-plate-tint-middle-position: 0.58;
-    --vc-app-header-plate-backdrop-filter: saturate(190%) blur(22px);
-    --vc-app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
+    --app-header-plate-tint-middle-position: 0.58;
+    --app-header-plate-backdrop-filter: saturate(190%) blur(22px);
+    --app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
     // The default shadow step, reshaped: the line along the bottom, then the shadow that lifts it off the canvas.
     --vc-shadow-default-1: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
     --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
 
     // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari; the glass
     // below stays behind its content in it.
-    @apply isolate rounded-[--vc-widget-radius] text-[--header-bottom-text-color] shadow-none;
+    @apply isolate rounded-[--vc-plate-radius] text-[--header-bottom-text-color] shadow-none;
 
     transition:
       border-radius var(--app-header-transition),
@@ -32,18 +32,18 @@
 
     // Translucent with nothing blurred behind it reads washed out, so the glass takes the solid colour.
     @supports not (backdrop-filter: blur(1px)) {
-      --vc-app-header-plate-tint-top: var(--vc-app-header-plate-bg-color);
-      --vc-app-header-plate-tint-middle: var(--vc-app-header-plate-bg-color);
-      --vc-app-header-plate-tint-bottom: var(--vc-app-header-plate-bg-color);
+      --app-header-plate-tint-top: var(--app-header-plate-bg-color);
+      --app-header-plate-tint-middle: var(--app-header-plate-bg-color);
+      --app-header-plate-tint-bottom: var(--app-header-plate-bg-color);
     }
 
     // The glass, behind the content: a backdrop-filter on the plate itself would make it the Backdrop Root, and the
     // catalog panel inside it would blur nothing but the plate.
     &::before {
-      @apply absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,var(--vc-app-header-plate-tint-top),var(--vc-app-header-plate-tint-middle)_calc(var(--vc-app-header-plate-tint-middle-position)*100%),var(--vc-app-header-plate-tint-bottom))] content-[''];
+      @apply absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,var(--app-header-plate-tint-top),var(--app-header-plate-tint-middle)_calc(var(--app-header-plate-tint-middle-position)*100%),var(--app-header-plate-tint-bottom))] content-[''];
 
-      backdrop-filter: var(--vc-app-header-plate-backdrop-filter);
-      box-shadow: var(--vc-app-header-plate-sheen), theme("boxShadow.DEFAULT");
+      backdrop-filter: var(--app-header-plate-backdrop-filter);
+      box-shadow: var(--app-header-plate-sheen), theme("boxShadow.DEFAULT");
       // When the catalog closes, it comes back once the catalog has folded away, in the frame the catalog hands over.
       transition: visibility 0s var(--app-header-transition);
     }
