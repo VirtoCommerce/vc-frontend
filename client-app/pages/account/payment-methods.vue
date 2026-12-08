@@ -14,15 +14,12 @@
           <VcAlert color="danger" size="sm" variant="soft" icon data-test-id="payment-methods-load-error">
             {{ $t("shared.payment.saved_cards.load_failed") }}
 
-            <VcButton
-              size="xs"
-              variant="outline"
-              class="payment-methods__retry"
-              data-test-id="payment-methods-retry"
-              @click="loadCards"
-            >
-              {{ $t("shared.payment.saved_cards.retry") }}
-            </VcButton>
+            <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+            <template #actions>
+              <VcButton data-test-id="payment-methods-retry" @click="loadCards">
+                {{ $t("shared.payment.saved_cards.retry") }}
+              </VcButton>
+            </template>
           </VcAlert>
         </div>
 
@@ -62,15 +59,12 @@
       >
         {{ $t("shared.payment.saved_cards.forms_load_failed") }}
 
-        <VcButton
-          size="xs"
-          variant="outline"
-          class="payment-methods__retry"
-          data-test-id="payment-methods-forms-retry"
-          @click="loadCardMethods()"
-        >
-          {{ $t("shared.payment.saved_cards.retry") }}
-        </VcButton>
+        <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+        <template #actions>
+          <VcButton data-test-id="payment-methods-forms-retry" @click="loadCardMethods()">
+            {{ $t("shared.payment.saved_cards.retry") }}
+          </VcButton>
+        </template>
       </VcAlert>
 
       <div v-else-if="formMethods.length > 1" class="payment-methods__providers" role="radiogroup">
@@ -266,10 +260,6 @@ onMounted(() => Promise.all([loadCards(), loadCardMethods()]));
 
   &__error {
     @apply p-5;
-  }
-
-  &__retry {
-    @apply mt-2;
   }
 
   &__providers {
