@@ -10,8 +10,8 @@
   &:where(:not(#{$compact})) {
     $full: &;
 
-    // The shadow the dark header plate draws too, all in the second part.
-    --vc-shadow-default-1: 0 0 #0000;
+    // Emptied, or light's first part would still draw under the plate shadow.
+    --vc-shadow-default-1: 0 0 transparent;
     --vc-shadow-default-2: var(--vc-plate-shadow);
   }
 

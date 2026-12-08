@@ -14,9 +14,8 @@ html[data-design="soft"] {
 }
 
 html.dark[data-design="soft"] {
-  // The desktop header plate and the footer plates: a 1px ring, the drop and a hairline rim under it. The black is
-  // Tailwind's, which check:designs lets this token keep: no preset key is black in every dark preset. One line: Sass
-  // keeps a wrapped value's line breaks, and check:designs then cannot match this rule.
+  // Literal black: no preset key is black in every dark preset; check:designs lets this token keep it.
+  // One line: Sass indents a wrapped value by nesting depth, and check:designs then cannot match it in index.scss.
   // prettier-ignore
   --vc-plate-shadow: 0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent), 0 16px 48px -8px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(0 0 0 / 0.5);
 }
