@@ -16,7 +16,7 @@
   }
 
   &__top {
-    @apply flex flex-col gap-5 rounded-[--vc-widget-radius] px-[--vc-widget-padding-x] py-6 shadow;
+    @apply flex flex-col gap-5 rounded-[--vc-plate-radius] px-[--vc-plate-padding-x] py-6 shadow;
 
     @media (width >= theme("screens.sm")) {
       @apply flex-row py-7;
@@ -53,7 +53,7 @@
 
   &__bottom {
     #{$full} & {
-      @apply rounded-[--vc-widget-radius] px-[--vc-widget-padding-x] py-5 shadow;
+      @apply rounded-[--vc-plate-radius] px-[--vc-plate-padding-x] py-5 shadow;
 
       // A wrapped centred line reads as two ragged blocks: below lg it starts at the plate's edge.
       @media (width < theme("screens.lg")) {

@@ -408,9 +408,9 @@ default; the footer sets 2 on an odd last group, which spans the phone row. Set 
 `.app-footer__group` in `_custom.scss`.
 
 Soft's footer plates (`designs/soft/blocks/app-footer.scss`, dark in `designs/soft/dark/app-footer.scss`) are
-`.app-footer__top` and `.app-footer__bottom`. Their corners and side padding read the widget's `--vc-widget-radius` and
-`--vc-widget-padding-x`, which soft sets in `ui-kit/styles/designs/soft/_tokens.scss`: a fork that retunes its widgets
-moves the plates too. Both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which soft sets on the full
+`.app-footer__top` and `.app-footer__bottom`. Their corners and side padding read the plate tokens `--vc-plate-radius`
+and `--vc-plate-padding-x`, which soft sets in `ui-kit/styles/designs/soft/_tokens.scss`; soft's widgets follow them.
+Both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which soft sets on the full
 footer, `.app-footer` without `app-footer--compact`; in dark both fill with `--vc-plate-bg-color` (else `additional-50`)
 at 72%, whatever the preset's footer colours. Set the shadow tokens on `html[data-design="soft"] .app-footer` in
 `_custom.scss`, restating dark (`html.dark[data-design="soft"]`). The compact footer (secure layout) keeps its flat band
@@ -469,10 +469,10 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
 - Soft's plates take their shape from two more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
-  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate and its open catalog
-    read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
-  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: soft's `--vc-widget-padding-x` is
-    `var(--vc-plate-padding-x)`.
+  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog and
+    the footer plates read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
+  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates read it, and soft's
+    `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
   (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
@@ -616,7 +616,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
-| `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header plate | Not set: classic reads it nowhere |
+| `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header and footer plates | Not set: classic reads it nowhere |
 | `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
