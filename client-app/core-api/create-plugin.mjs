@@ -125,6 +125,7 @@ const ANY_SCAFFOLD_FILE = [
   ...HOST_LOCALES.map((locale) => `src/locales/${locale}.json`),
   "src/pages/my-page.vue",
   "src/pages/my-page.test.ts",
+  "src/locales.test.ts",
   "src/styles.css",
   "src/shims-vue.d.ts",
   "src/mocks/vc-frontend-core.ts",
@@ -471,12 +472,16 @@ module.exports = {
 `;
 
 const stylesCss = `/*
- * Plugin utility layer: only components + utilities - NOT base, so the host's
- * Tailwind preflight/reset is not re-injected (it is already applied globally).
- * The CSS custom properties these utilities reference are defined by the host.
+ * The plugin's Tailwind output, in the storefront's \`plugins\` cascade layer: below the storefront's own
+ * utilities, so the plugin's copy of .flex-col cannot override the storefront's lg:flex-row on its pages.
+ * \`variants\` must stay inside the layer, or Tailwind 3 appends md:, lg: and hover: rules after it, unlayered.
+ * No \`@tailwind base\`: the storefront already applies its reset.
  */
-@tailwind components;
-@tailwind utilities;
+@layer plugins {
+  @tailwind components;
+  @tailwind utilities;
+  @tailwind variants;
+}
 `;
 
 const tsconfig = {
@@ -735,7 +740,8 @@ translate them. Languages: ${HOST_LOCALES.join(", ")}.
 
 \`src/i18n.ts\` merges them into the storefront's i18n at startup and again on every language switch. A language
 without a file (one the storefront adds later, say) falls back to \`en\`. Use them as \`$t("${messagesNamespace}.…")\`;
-a declared menu title in \`plugin.config.ts\` is such a key too.`,
+a declared menu title in \`plugin.config.ts\` is such a key too. \`src/locales.test.ts\` checks that every message
+compiles: a literal \`@\` is written \`{'@'}\`, otherwise \`$t()\` throws.`,
   selected.apollo &&
     `
 ## GraphQL
@@ -752,7 +758,12 @@ a declared menu title in \`plugin.config.ts\` is such a key too.`,
 Plugin CSS applies to the whole storefront page: nothing fences it yet. Prefer \`<style scoped>\`, and colour with
 the storefront's CSS variables (\`var(--color-…)\`), not fixed values, so dark mode and the theme presets work.`,
   selected.tailwind &&
-    "\nTailwind here uses the storefront's preset and emits only components and utilities, never its base reset.",
+    `
+Tailwind here uses the storefront's preset. \`src/styles.css\` puts the plugin's utilities into the storefront's
+\`plugins\` cascade layer, below the storefront's own utilities: unlayered, the plugin's copy of \`.flex-col\` would
+override the storefront's \`lg:flex-row\` on every page. Keep every \`@tailwind\` directive inside that layer. A
+responsive class the storefront never uses loses there to a base class it does use (\`hidden 2xl:block\` stays
+hidden): give such an element a class of its own and \`@apply\` the utilities in its style block.`,
   webDir
     ? `
 ## Shipping
@@ -810,7 +821,11 @@ How it plugs in, its files, rules and commands: @README.md
 1. Import from a storefront path (\`@/…\`). A symbol the facade lacks is either added to it in vc-frontend
    ([S3](${SCENARIOS_URL}/s3-extend-the-facade.md)) or copied here, small.
 2. Edit \`@vc-frontend/core\` types, or commit its pin as \`portal:\`, \`link:\` or a yalc path.`,
-  selected.apollo && "3. Edit `src/api/graphql/types.ts` by hand: run `yarn generate:graphql-types`.",
+  selected.tailwind &&
+    `3. Move a \`@tailwind\` directive out of \`@layer plugins\` in \`src/styles.css\`: unlayered, the plugin's
+   utilities override the storefront's responsive ones on every page.`,
+  selected.apollo &&
+    `${selected.tailwind ? 4 : 3}. Edit \`src/api/graphql/types.ts\` by hand: run \`yarn generate:graphql-types\`.`,
   `
 ## Where each task is described
 
@@ -1011,6 +1026,43 @@ describe("${pluginName} page", () => {
 });
 `;
 
+// A literal "@" in a message starts a linked message, so an unescaped one makes $t() throw at runtime.
+const localesSpec = `import { describe, expect, it } from "vitest";
+import { createI18n } from "vue-i18n";
+import type { LocaleMessageValue } from "vue-i18n";
+
+const LOCALE_MESSAGES: Record<string, Record<string, LocaleMessageValue>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: Record<string, LocaleMessageValue> }>("./locales/*.json", { eager: true }),
+  ).map(([filePath, module]) => [filePath.slice(filePath.lastIndexOf("/") + 1, -".json".length), module.default]),
+);
+
+function getLeafKeys(messages: object, prefix = ""): string[] {
+  return Object.entries(messages).flatMap(([key, value]) => {
+    const path = prefix ? \`\${prefix}.\${key}\` : key;
+    return typeof value === "object" && value !== null ? getLeafKeys(value as object, path) : [path];
+  });
+}
+
+describe("${pluginName} locale messages", () => {
+  // A literal "@" starts a linked message: write it as {'@'}, or $t() throws.
+  it.each(Object.keys(LOCALE_MESSAGES))("%s compiles every message", (locale) => {
+    const i18n = createI18n({ legacy: false, locale, messages: { [locale]: LOCALE_MESSAGES[locale] } });
+
+    const failing = getLeafKeys(LOCALE_MESSAGES[locale]).filter((key) => {
+      try {
+        i18n.global.t(key);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+
+    expect(failing).toEqual([]);
+  });
+});
+`;
+
 // ── write ─────────────────────────────────────────────────────────────────────
 // The host's supply-chain age gate, so a plugin does not install a package the host would refuse.
 const hostAgeGate = /^npmMinimalAgeGate:.*$/m.exec(readFileSync(resolve(REPO_ROOT, ".yarnrc.yml"), "utf8"))?.[0];
@@ -1042,6 +1094,7 @@ const outputs = [
   ["vitest.config.ts", vitestConfig],
   [FACADE_MOCK_PATH, facadeMock],
   selected.router && [`src/pages/${samplePage}.test.ts`, sampleSpec],
+  selected.i18n && ["src/locales.test.ts", localesSpec],
   selected.apollo && ["codegen.ts", codegenConfig],
   selected.apollo && [".env.example", envExample],
   selected.apollo && ["src/api/graphql/queries/ping/pingQuery.graphql", sampleDocument],
