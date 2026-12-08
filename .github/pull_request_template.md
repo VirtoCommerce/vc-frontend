@@ -1,4 +1,4 @@
-<!-- Not ready for review? Open the PR as Draft: an open PR notifies the reviewers in Teams. -->
+<!-- Not ready for review? Open the PR as Draft. -->
 <!-- How to fill this in: docs/prompts/pr-description-guide.md. Write None in a section that does not apply; do not delete it. -->
 
 ## Description
