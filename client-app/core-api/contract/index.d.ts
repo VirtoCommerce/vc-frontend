@@ -6885,6 +6885,48 @@ interface ISlotContributionType {
     policy: SlotPolicyType;
     when?: ConditionNodeType;
 }
+/**
+ * - `section` — offered in the designer's "Add section" list.
+ * - `block` — offered only inside a section whose schema lists it in `blocks`.
+ */
+type SiteBuilderSectionKindType = "section" | "block";
+/** A setting the designer edits, as a section schema of the theme writes it (`id`, `type`, `label`, `default`, …). */
+interface ISiteBuilderSectionFieldType {
+    id?: string;
+    type: string;
+    [key: string]: unknown;
+}
+/** What the designer shows for a Site Builder section or block type. */
+interface ISiteBuilderSectionSchemaType {
+    /** The name in the designer: a text, or one per culture name such as `en-US`. */
+    name: string | Record<string, string>;
+    settings: ISiteBuilderSectionFieldType[];
+    icon?: string;
+    info?: string;
+    /** The templates the section may go on; when left out, any template that does not list its own section types. */
+    targetTemplates?: string[];
+    /** How many times one page may hold it. */
+    limit?: number;
+    /** The block types the section takes. */
+    blocks?: string[];
+    /** The setting whose value names the section or block in the designer's tree. */
+    displayField?: string;
+    /**
+     * `true` for none of the shared settings (a section's anchor and background, a block's name and anchor), or the ids
+     * of those left out.
+     */
+    excludeShared?: boolean | string[];
+    /** Shared schemas whose settings the type takes too, such as `title`. */
+    includeShared?: string[];
+    /** The values and blocks a new section or block starts with, over its settings' defaults. */
+    default?: Record<string, unknown>;
+}
+interface ISiteBuilderSectionContributionType {
+    /** `<remote name>-<name>`: the type pages store and `pageBuilderSection` registrations use. */
+    type: string;
+    kind: SiteBuilderSectionKindType;
+    schema: ISiteBuilderSectionSchemaType;
+}
 interface IPluginContributionsType {
     /** The host refuses a format it does not know. */
     format: 1;
@@ -6895,6 +6937,7 @@ interface IPluginContributionsType {
     routes?: IRouteContributionType[];
     menu?: MenuContributionType[];
     slots?: ISlotContributionType[];
+    siteBuilderSections?: ISiteBuilderSectionContributionType[];
 }
 type MenuGroupType = MenuSecionType | "main";
 declare const conditionScope: unique symbol;
@@ -6932,6 +6975,10 @@ type SlotDeclarationType = {
         when?: GlobalConditionType | ((field: FieldBuilderType<SlotContextOfType<Id>>) => SlotConditionType);
     };
 }[SlotIdType];
+/** A section or block type for the Site Builder designer; `kind` defaults to `section`. */
+type SiteBuilderSectionDeclarationType = Omit<ISiteBuilderSectionContributionType, "kind"> & {
+    kind?: SiteBuilderSectionKindType;
+};
 interface IPluginManifestConfigType {
     when?: GlobalConditionType;
     /** Make boot wait for `init()`, e.g. for something that must be in place before the first render. */
@@ -6939,6 +6986,7 @@ interface IPluginManifestConfigType {
     routes?: RouteDeclarationType[];
     menu?: MenuDeclarationType[];
     slots?: SlotDeclarationType[];
+    siteBuilderSections?: SiteBuilderSectionDeclarationType[];
 }
 
 /**
@@ -8877,7 +8925,7 @@ declare const MIN_ROWS = 1;
 declare const CORE_VERSION: string;
 
 export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$3 as BankCardForm, CORE_VERSION, _default$e as ConfigurationItems, ContentType, _default$5 as CouponItem, _default$4 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$d as IdentityProvider, _default$f as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$g as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$2 as SavedCardPicker, _default$q as VcAddToCart, _default$T as VcAlert, _default$16 as VcBadge, _default$15 as VcBreadcrumbs, _default$S as VcButton, _default$R as VcCalendar, _default$14 as VcCheckbox, _default$13 as VcCheckboxGroup, _default$Q as VcChip, _default$12 as VcContainer, _default$p as VcDatePicker, _default$o as VcDateRangePicker, _default$P as VcDialog, _default$O as VcDialogContent, _default$N as VcDialogFooter, _default$M as VcDialogHeader, _default$L as VcDropdownMenu, _default$K as VcEmptyView, _default$11 as VcIcon, _default$10 as VcImage, _default$J as VcInput, _default$$ as VcInputDetails, _default$_ as VcLabel, _default$h as VcLayout, _default$I as VcLineItems, _default$Z as VcLink, _default$H as VcList, _default$G as VcListItem, _default$Y as VcLoader, _default$F as VcLoaderOverlay, _default$X as VcMarkdownRender, _default$E as VcMenuItem, _default$n as VcModal, _default$m as VcPagination, _default$D as VcPopover, _default$W as VcPriceDisplay, _default$C as VcProductActions, _default$B as VcProductActionsButton, _default$A as VcProductPrice, _default$z as VcProductTitle, _default$V as VcRadioButton, _default$y as VcRating, _default$x as VcSelect, _default$w as VcShape, _default$v as VcTabSwitch, _default$l as VcTable, _default$k as VcTableColumn, _default$u as VcTextarea, _default$U as VcTooltip, _default$t as VcTypography, _default$s as VcVariantPicker, _default$r as VcVariantPickerGroup, _default$j as VcWidget, _default$i as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
-export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
+export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISiteBuilderSectionContributionType, ISiteBuilderSectionFieldType, ISiteBuilderSectionSchemaType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SiteBuilderSectionDeclarationType, SiteBuilderSectionKindType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
 
 // ── host ui-kit ambient types, inlined so this contract stands alone ──
 type VcBadgeColorType = VcMainColorType;
