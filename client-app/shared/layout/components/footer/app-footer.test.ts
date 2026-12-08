@@ -4,25 +4,35 @@ import { defineComponent, h, ref } from "vue";
 import AppFooter from "./app-footer.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 
-const m = vi.hoisted(() => ({ fetchFooterLinks: vi.fn() }));
+const fetchFooterLinks = vi.fn();
+const themeColumns = ref<ExtendedMenuLinkType[]>();
+const whiteLabelingLinks = ref<ExtendedMenuLinkType[]>();
+const navigationLinks = ref<ExtendedMenuLinkType[]>([]);
 
-vi.mock("@/core/composables", async () => {
-  const vue = await import("vue");
-  return {
-    useNavigations: () => ({ footerLinks: vue.ref<ExtendedMenuLinkType[]>([]), fetchFooterLinks: m.fetchFooterLinks }),
-    useWhiteLabeling: () => ({ footerLinks: vue.ref() }),
-  };
-});
+vi.mock("@/core/composables", () => ({
+  useNavigations: () => ({ footerLinks: navigationLinks, fetchFooterLinks }),
+  useWhiteLabeling: () => ({ footerLinks: whiteLabelingLinks }),
+}));
 vi.mock("@/shared/layout/composables/useFooterLogo", () => ({ useFooterLogo: () => ({ footerLogoUrl: ref("") }) }));
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({
-    footerColumns: ref(),
+    footerColumns: themeColumns,
     copyright: ref("© Store"),
     isCreditShown: ref(false),
     siteFooter: ref(),
   }),
 }));
 vi.mock("@/shared/static-content/sections", () => ({ getPreviewSectionAttrs: () => ({}) }));
+vi.mock("./_internal/footer-links.vue", async () => {
+  const vue = await import("vue");
+  return {
+    default: vue.defineComponent({
+      name: "FooterLinks",
+      props: { linksBlock: { type: Object, required: true } },
+      setup: (props) => () => vue.h("section", (props.linksBlock as ExtendedMenuLinkType).title),
+    }),
+  };
+});
 
 enableAutoUnmount(afterEach);
 
@@ -31,6 +41,12 @@ const I18nTStub = defineComponent({
     return () => h("span", slots.default?.());
   },
 });
+
+const GROUPS: ExtendedMenuLinkType[] = [
+  { id: "help", title: "Help" },
+  { id: "company", title: "Company" },
+  { id: "legal", title: "Legal" },
+];
 
 function mountFooter(props: { compact?: boolean } = {}) {
   return mount(AppFooter, {
@@ -45,7 +61,10 @@ function mountFooter(props: { compact?: boolean } = {}) {
 
 describe("AppFooter", () => {
   beforeEach(() => {
-    m.fetchFooterLinks.mockClear();
+    fetchFooterLinks.mockClear();
+    themeColumns.value = undefined;
+    whiteLabelingLinks.value = undefined;
+    navigationLinks.value = [];
   });
 
   it("renders the full footer: the block without the compact modifier, the top band, and loads the links once", () => {
@@ -55,7 +74,7 @@ describe("AppFooter", () => {
     expect(root.classes()).toContain("app-footer");
     expect(root.classes()).not.toContain("app-footer--compact");
     expect(wrapper.find(".app-footer__top").exists()).toBe(true);
-    expect(m.fetchFooterLinks).toHaveBeenCalledTimes(1);
+    expect(fetchFooterLinks).toHaveBeenCalledTimes(1);
   });
 
   it("renders the compact footer: the modifier, no top band, no link request, and still the legal line", () => {
@@ -64,7 +83,20 @@ describe("AppFooter", () => {
 
     expect(root.classes()).toEqual(expect.arrayContaining(["app-footer", "app-footer--compact"]));
     expect(wrapper.find(".app-footer__top").exists()).toBe(false);
-    expect(m.fetchFooterLinks).not.toHaveBeenCalled();
+    expect(fetchFooterLinks).not.toHaveBeenCalled();
     expect(wrapper.get(".app-footer__bottom").text()).toContain("© Store");
+  });
+
+  it.each([
+    ["the theme's columns", themeColumns],
+    ["the white-labeling links", whiteLabelingLinks],
+    ["the footer-links menu", navigationLinks],
+  ])("places every group from %s as a footer group", (_source, source) => {
+    source.value = GROUPS;
+
+    const groups = mountFooter().findAll(".app-footer__links > section");
+
+    expect(groups.map((group) => group.text())).toEqual(["Help", "Company", "Legal"]);
+    groups.forEach((group) => expect(group.classes()).toContain("app-footer__group"));
   });
 });

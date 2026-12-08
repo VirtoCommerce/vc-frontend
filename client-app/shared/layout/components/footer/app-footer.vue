@@ -16,17 +16,28 @@
           <FooterLinks
             v-for="(column, index) in themeFooterColumns"
             :key="column.id ?? index"
+            class="app-footer__group"
             :links-block="column"
             v-bind="getPreviewSectionAttrs(column.id)"
           />
         </template>
 
         <template v-else-if="whiteLabelingFooterLinks?.length">
-          <FooterLinks v-for="(footerLink, index) in whiteLabelingFooterLinks" :key="index" :links-block="footerLink" />
+          <FooterLinks
+            v-for="(footerLink, index) in whiteLabelingFooterLinks"
+            :key="index"
+            class="app-footer__group"
+            :links-block="footerLink"
+          />
         </template>
 
         <template v-else>
-          <FooterLinks v-for="footerLink in footerLinks" :key="footerLink.id" :links-block="footerLink" />
+          <FooterLinks
+            v-for="footerLink in footerLinks"
+            :key="footerLink.id"
+            class="app-footer__group"
+            :links-block="footerLink"
+          />
         </template>
       </nav>
     </div>
@@ -104,10 +115,10 @@ onMounted(() => {
   }
 
   &__links {
-    @apply grid;
+    @apply grid grid-cols-2 gap-x-6;
 
     @media (width >= theme("screens.sm")) {
-      @apply grow grid-cols-2 gap-12;
+      @apply grow gap-12;
     }
 
     @media (width >= theme("screens.md")) {
@@ -124,6 +135,17 @@ onMounted(() => {
 
     @media (width >= theme("screens.2xl")) {
       @apply grid-cols-5;
+    }
+  }
+
+  &__group {
+    // On a phone an odd last group takes the whole row, its links in two columns.
+    @media (width < theme("screens.sm")) {
+      &:last-child:nth-child(odd) {
+        --footer-links-list-columns: 2;
+
+        @apply col-span-full;
+      }
     }
   }
 

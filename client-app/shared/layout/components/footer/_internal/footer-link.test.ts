@@ -25,4 +25,11 @@ describe("FooterLink", () => {
     expect(wrapper.element.tagName).toBe("A");
     expect(wrapper.classes()).toContain("footer-link");
   });
+
+  it.each([
+    ["an external link", "https://example.com/delivery"],
+    ["a route link", "/delivery"],
+  ])("repeats the caption in the title of %s", (_kind, to) => {
+    expect(mountLink(to).attributes("title")).toBe("Delivery and returns");
+  });
 });

@@ -407,6 +407,10 @@ leave a seam.
 The dropdown carries the row's height as `--bottom-header-height`, and `bottom-header__dropdown--leaving` while it
 closes; soft sets the menu's `--catalog-menu-padding-top` (classic `0.75rem`) to `0`.
 
+Below `sm` a footer link group (`footer-links`) splits its links into `--footer-links-list-columns` columns, 1 by
+default; the footer sets 2 on an odd last group, which spans the phone row. Set it on `.footer-links` or on
+`.app-footer__group` in `_custom.scss`.
+
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
 
