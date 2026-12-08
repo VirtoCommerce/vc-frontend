@@ -5,7 +5,7 @@
       "not_required": "Per accedere basta la tua password.",
       "lockout_disabled": "Per accedere serve un codice, ma questo account non può usarlo.",
       "required_by": {
-        "User": "L'hai attivata tu: a ogni accesso ti inviamo un codice a {destination}.",
+        "User": "È attiva: a ogni accesso ti inviamo un codice a {destination}.",
         "Administrator": "L'amministratore l'ha attivata per il tuo account: a ogni accesso ti inviamo un codice a {destination}.",
         "Organization": "La tua azienda la richiede: a ogni accesso ti inviamo un codice a {destination}.",
         "Store": "Il negozio la richiede: a ogni accesso ti inviamo un codice a {destination}.",

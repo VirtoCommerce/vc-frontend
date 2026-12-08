@@ -5,7 +5,7 @@
       "not_required": "Signing in needs only your password.",
       "lockout_disabled": "Signing in needs a code, but this account can't use one.",
       "required_by": {
-        "User": "You turned it on: we send a code to {destination} every time you sign in.",
+        "User": "It's on: we send a code to {destination} every time you sign in.",
         "Administrator": "The administrator turned it on for your account: we send a code to {destination} every time you sign in.",
         "Organization": "Your company requires it: we send a code to {destination} every time you sign in.",
         "Store": "The store requires it: we send a code to {destination} every time you sign in.",

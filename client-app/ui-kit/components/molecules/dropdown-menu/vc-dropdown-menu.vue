@@ -78,7 +78,7 @@ const props = withDefaults(defineProps<IProps>(), {
   zIndex: 10,
 });
 
-const trigger = useTemplateRef("trigger");
+const trigger = useTemplateRef<HTMLDivElement>("trigger");
 const { width: triggerWidth } = useElementBounding(trigger);
 
 const computedWidth = computed(() => {

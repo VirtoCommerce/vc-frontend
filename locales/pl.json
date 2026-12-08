@@ -1132,8 +1132,7 @@
       },
       "share_wishlist_modal": {
         "title": "Udostępnij „{listName}”",
-        "who_can_access_label": "Kto ma dostęp",
-        "scope_selected": "{label}, wybrano"
+        "who_can_access_label": "Kto ma dostęp"
       },
       "stop_sharing_modal": {
         "title": "Zatrzymać udostępnianie tej listy?",
@@ -1886,7 +1885,7 @@
     "AlreadyMemberOfOrganization": "Ta osoba jest już członkiem tej organizacji",
     "DuplicateEmail": "E-mail {0} jest już zajęty",
     "DuplicateUserName": "Nazwa użytkownika {0} jest już zajęta",
-    "InvalidEmail": "Proszę wprowadzić prawidłowy adres e-mail, np. johndoe@gmail.com",
+    "InvalidEmail": "Proszę wprowadzić prawidłowy adres e-mail, np. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Podany PasswordHasherCompatibilityMode jest nieprawidłowy",
     "InvalidPasswordHasherIterationCount": "Liczba iteracji musi być dodatnią liczbą całkowitą",
     "InvalidToken": "Token jest nieprawidłowy lub wygasł",

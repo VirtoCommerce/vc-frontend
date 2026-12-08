@@ -5,7 +5,7 @@
       "not_required": "Do zalogowania wystarczy samo hasło.",
       "lockout_disabled": "Do zalogowania potrzebny jest kod, ale to konto nie może go użyć.",
       "required_by": {
-        "User": "Włączone przez Ciebie: przy każdym logowaniu wysyłamy kod na adres {destination}.",
+        "User": "Jest włączone: przy każdym logowaniu wysyłamy kod na adres {destination}.",
         "Administrator": "Administrator włączył je dla Twojego konta: przy każdym logowaniu wysyłamy kod na adres {destination}.",
         "Organization": "Wymaga go Twoja firma: przy każdym logowaniu wysyłamy kod na adres {destination}.",
         "Store": "Wymaga go sklep: przy każdym logowaniu wysyłamy kod na adres {destination}.",
