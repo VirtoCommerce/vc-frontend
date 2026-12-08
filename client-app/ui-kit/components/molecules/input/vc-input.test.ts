@@ -228,11 +228,13 @@ describe("VcInput focus modality", () => {
 
 // The ring is CSS alone, so these run VcInput's own stylesheet through jsdom's cascade.
 describe("VcInput focus ring", () => {
-  const RING = "var(--vc-focus-ring-color)";
+  // getComputedStyle resolves var(), so the ring tokens get values and the ring is found by a colour nothing else uses.
+  const RING = "rgb(1, 2, 3)";
   const style = document.createElement("style");
 
   beforeAll(async () => {
-    style.textContent = await compileInputStyles();
+    const tokens = `:root { --vc-focus-ring-width: 2px; --vc-focus-ring-color: ${RING}; }`;
+    style.textContent = `${tokens}\n${await compileInputStyles()}`;
     document.head.append(style);
   });
 

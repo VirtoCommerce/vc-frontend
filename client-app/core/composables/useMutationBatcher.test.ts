@@ -53,12 +53,12 @@ describe("useMutationBatcher", () => {
     expect(mutation).toHaveBeenCalledWith(DUMMY_TEXT_ARGUMENTS, MUTATION_OVERRIDE_OPTIONS);
   });
 
-  it("should return value from mutation", () => {
+  it("should return value from mutation", async () => {
     const mutation = vi.fn().mockImplementation(mutationMock);
     const { add } = useMutationBatcher(mutation);
     const promise = add(DUMMY_TEXT_ARGUMENTS);
-    vi.advanceTimersByTime(TOTAL_PROCESSING_DELAY_MS);
-    void expect(promise).resolves.toEqual(DUMMY_TEXT_ARGUMENTS);
+    await vi.advanceTimersByTimeAsync(TOTAL_PROCESSING_DELAY_MS);
+    await expect(promise).resolves.toEqual(DUMMY_TEXT_ARGUMENTS);
   });
 
   it("should apply debounce option correctly", () => {
