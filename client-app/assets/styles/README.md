@@ -390,10 +390,10 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
    update.
 
 Soft's desktop header plate (`designs/soft/blocks/app-header.scss`, dark in `designs/soft/dark/app-header.scss`)
-publishes its glass on `.app-header__sticky`: `--vc-app-header-plate-bg-color` (also the solid fill without
-`backdrop-filter`), `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`,
-`--vc-app-header-plate-tint-middle-position` (the middle stop, as a fraction of the plate's height),
-`--vc-app-header-plate-backdrop-filter`, `--vc-app-header-plate-sheen` and the default shadow step
+publishes its glass on `.app-header__sticky`: `--app-header-plate-bg-color` (also the solid fill without
+`backdrop-filter`), `--app-header-plate-tint-top`, `-middle` and `-bottom`,
+`--app-header-plate-tint-middle-position` (the middle stop, as a fraction of the plate's height),
+`--app-header-plate-backdrop-filter`, `--app-header-plate-sheen` and the default shadow step
 (`--vc-shadow-default-1` the line under it, `-2` its shadow). Set them in `_custom.scss` on
 `html[data-design="soft"] .app-header__sticky`. That rule is unlayered and beats soft's own variants, so restate each
 value you change where soft changes it: in dark (`html.dark[data-design="soft"]`: the fill, the sheen, the shadow
@@ -455,7 +455,7 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - Soft's desktop header plate is glass over the canvas, tinted with `--header-bottom-bg-color`; in dark with
   `--vc-plate-bg-color` where the preset sets it, as paprika does: its dark header colour is its canvas colour.
   Of the plate's own tokens ([Customise a design](#customise-a-design)) a preset sets only the colours,
-  `--vc-app-header-plate-bg-color` and `--vc-app-header-plate-tint-top`, `-middle` and `-bottom`, on
+  `--app-header-plate-bg-color` and `--app-header-plate-tint-top`, `-middle` and `-bottom`, on
   `html[data-preset="<name>"] .app-header__sticky`. `vc.preset` beats soft's own dark, pinned and
   no-`backdrop-filter` values there, so the preset restates each one it changes.
 - Soft folds its desktop header while it is pinned to the window's top (`app-header__sticky--stuck`, also
