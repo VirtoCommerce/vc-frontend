@@ -296,7 +296,7 @@ const preset = {
         "800": "rgb(from var(--color-info-800) r g b / <alpha-value>)",
         "900": "rgb(from var(--color-info-900) r g b / <alpha-value>)",
         "950": "rgb(from var(--color-info-950) r g b / <alpha-value>)",
-        "DEFAULT": "rgb(from var(--color-info-500) r g b / <alpha-value>)"
+        "DEFAULT": "rgb(from var(--vc-fg-info, var(--color-info-500)) r g b / <alpha-value>)"
       },
       "success": {
         "50": "rgb(from var(--color-success-50) r g b / <alpha-value>)",
@@ -310,7 +310,7 @@ const preset = {
         "800": "rgb(from var(--color-success-800) r g b / <alpha-value>)",
         "900": "rgb(from var(--color-success-900) r g b / <alpha-value>)",
         "950": "rgb(from var(--color-success-950) r g b / <alpha-value>)",
-        "DEFAULT": "rgb(from var(--color-success-500) r g b / <alpha-value>)"
+        "DEFAULT": "rgb(from var(--vc-fg-success, var(--color-success-500)) r g b / <alpha-value>)"
       },
       "warning": {
         "50": "rgb(from var(--color-warning-50) r g b / <alpha-value>)",
@@ -324,7 +324,7 @@ const preset = {
         "800": "rgb(from var(--color-warning-800) r g b / <alpha-value>)",
         "900": "rgb(from var(--color-warning-900) r g b / <alpha-value>)",
         "950": "rgb(from var(--color-warning-950) r g b / <alpha-value>)",
-        "DEFAULT": "rgb(from var(--color-warning-500) r g b / <alpha-value>)"
+        "DEFAULT": "rgb(from var(--vc-fg-warning, var(--color-warning-500)) r g b / <alpha-value>)"
       },
       "danger": {
         "50": "rgb(from var(--color-danger-50) r g b / <alpha-value>)",
@@ -338,7 +338,7 @@ const preset = {
         "800": "rgb(from var(--color-danger-800) r g b / <alpha-value>)",
         "900": "rgb(from var(--color-danger-900) r g b / <alpha-value>)",
         "950": "rgb(from var(--color-danger-950) r g b / <alpha-value>)",
-        "DEFAULT": "rgb(from var(--color-danger-500) r g b / <alpha-value>)"
+        "DEFAULT": "rgb(from var(--vc-fg-danger, var(--color-danger-500)) r g b / <alpha-value>)"
       },
       "neutral": {
         "50": "rgb(from var(--color-neutral-50) r g b / <alpha-value>)",
@@ -1486,7 +1486,7 @@ const preset = {
           "800": "rgb(from var(--color-info-800) r g b / <alpha-value>)",
           "900": "rgb(from var(--color-info-900) r g b / <alpha-value>)",
           "950": "rgb(from var(--color-info-950) r g b / <alpha-value>)",
-          "DEFAULT": "rgb(from var(--color-info-500) r g b / <alpha-value>)"
+          "DEFAULT": "rgb(from var(--vc-fg-info, var(--color-info-500)) r g b / <alpha-value>)"
         },
         "success": {
           "50": "rgb(from var(--color-success-50) r g b / <alpha-value>)",
@@ -1500,7 +1500,7 @@ const preset = {
           "800": "rgb(from var(--color-success-800) r g b / <alpha-value>)",
           "900": "rgb(from var(--color-success-900) r g b / <alpha-value>)",
           "950": "rgb(from var(--color-success-950) r g b / <alpha-value>)",
-          "DEFAULT": "rgb(from var(--color-success-500) r g b / <alpha-value>)"
+          "DEFAULT": "rgb(from var(--vc-fg-success, var(--color-success-500)) r g b / <alpha-value>)"
         },
         "warning": {
           "50": "rgb(from var(--color-warning-50) r g b / <alpha-value>)",
@@ -1514,7 +1514,7 @@ const preset = {
           "800": "rgb(from var(--color-warning-800) r g b / <alpha-value>)",
           "900": "rgb(from var(--color-warning-900) r g b / <alpha-value>)",
           "950": "rgb(from var(--color-warning-950) r g b / <alpha-value>)",
-          "DEFAULT": "rgb(from var(--color-warning-500) r g b / <alpha-value>)"
+          "DEFAULT": "rgb(from var(--vc-fg-warning, var(--color-warning-500)) r g b / <alpha-value>)"
         },
         "danger": {
           "50": "rgb(from var(--color-danger-50) r g b / <alpha-value>)",
@@ -1528,7 +1528,7 @@ const preset = {
           "800": "rgb(from var(--color-danger-800) r g b / <alpha-value>)",
           "900": "rgb(from var(--color-danger-900) r g b / <alpha-value>)",
           "950": "rgb(from var(--color-danger-950) r g b / <alpha-value>)",
-          "DEFAULT": "rgb(from var(--color-danger-500) r g b / <alpha-value>)"
+          "DEFAULT": "rgb(from var(--vc-fg-danger, var(--color-danger-500)) r g b / <alpha-value>)"
         },
         "neutral": {
           "50": "rgb(from var(--color-neutral-50) r g b / <alpha-value>)",

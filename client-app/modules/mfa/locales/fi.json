@@ -4,7 +4,7 @@
       "title": "Kaksivaiheinen tunnistautuminen",
       "not_required": "Kirjautumiseen tarvitaan vain salasanasi.",
       "required_by": {
-        "User": "Otit sen käyttöön: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
+        "User": "Se on käytössä: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
         "Administrator": "Järjestelmänvalvoja otti sen käyttöön tilillesi: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
         "Organization": "Yrityksesi vaatii sitä: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
         "Store": "Kauppa vaatii sitä: lähetämme koodin osoitteeseen {destination} aina, kun kirjaudut sisään.",
