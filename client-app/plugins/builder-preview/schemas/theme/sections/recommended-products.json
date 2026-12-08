@@ -1,0 +1,19 @@
+{
+  "name": "Recommended products",
+  "icon": "smartphone",
+  "targetTemplates": ["product"],
+  "blocks": ["recommendation"],
+  "settings": [],
+  "default": {
+    "blocks": [
+      {
+        "type": "recommendation",
+        "model": "related-products"
+      },
+      {
+        "type": "recommendation",
+        "model": "bought-together"
+      }
+    ]
+  }
+}

@@ -18,7 +18,8 @@
       "see_less": "Näytä vähemmän",
       "show_hide_password": "Näytä/piilota salasana",
       "toggle_dropdown": "Avaa/sulje pudotusvalikko",
-      "update_cart": "Päivitä ostoskori"
+      "update_cart": "Päivitä ostoskori",
+      "scroll_to_top": "Vieritä ylös"
     },
     "accessibility": {
       "close_alert": "Sulje hälytys",
@@ -37,7 +38,9 @@
       "nav_previous": "Edellinen",
       "nav_next": "Seuraava",
       "nav_up": "Ylös",
-      "nav_down": "Alas"
+      "nav_down": "Alas",
+      "select_item": "Valitse {name}",
+      "select_all_items": "Valitse kaikki tuotteet"
     },
     "calendar": {
       "aria_label": "Kalenteri",
@@ -109,7 +112,10 @@
       "items_selected": "{0} kohdetta valittu",
       "results_available": "{0} tulosta saatavilla",
       "no_results_found": "Tuloksia ei löytynyt",
-      "no_options": "Ei vaihtoehtoja saatavilla"
+      "no_options": "Ei vaihtoehtoja saatavilla",
+      "select_all": "Valitse kaikki",
+      "select_all_label": "Valitse kaikki, {selected} / {total}",
+      "selected_of_total": "{selected} / {total}"
     },
     "file": {
       "progress": "{percent} valmis",
@@ -167,6 +173,17 @@
       "rating_label": "Luokitus {value} / {maxValue}",
       "read_only_button_aria_label": "Luokitus {value} / {maxValue}, ei valittavissa",
       "set_rating_aria_label": "Aseta luokitukseksi {value} / {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Tartuttu, sijainti {position}/{total}. Nuolinäppäimet siirtävät, välilyönti pudottaa, Esc peruuttaa.",
+      "grabbed_lists": "Tartuttu, sijainti {position}/{total}. Nuolinäppäimet siirtävät, myös toiseen luetteloon; välilyönti pudottaa, Esc peruuttaa.",
+      "moved": "Sijainti {position}/{total}",
+      "dropped": "Pudotettu sijaintiin {position}/{total}",
+      "edge": "Pidemmälle ei pääse",
+      "cancelled": "Peruttu, palautettu alkuperäiselle paikalle",
+      "moved_list": "Siirretty luetteloon {position}/{total}",
+      "moved_list_dropped": "Siirretty luetteloon {position}/{total} ja pudotettu",
+      "no_target": "Mikään luettelo siihen suuntaan ei ota sitä vastaan"
     },
     "stat_widget": {
       "loading": "{label}: ladataan",
