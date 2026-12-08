@@ -50,7 +50,6 @@ defineProps<IProps>();
   &__list {
     @apply flex flex-col gap-2 pt-1.5 pb-5;
 
-    // A grid below sm: --footer-links-list-columns (default 1) splits the links into columns.
     @media (width < theme("screens.sm")) {
       @apply grid gap-x-6 grid-cols-[repeat(var(--footer-links-list-columns,1),minmax(0,1fr))];
     }
