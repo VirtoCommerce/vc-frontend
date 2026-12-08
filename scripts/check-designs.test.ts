@@ -845,6 +845,29 @@ ${loads("dark")}  }
       ]);
     });
 
+    const SOFT_DARK = 'html.dark[data-design="soft"]';
+    const PLATE_SHADOW =
+      "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent), 0 16px 48px -8px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(0 0 0 / 0.5)";
+
+    it("passes Tailwind's black in the plate shadow token", async () => {
+      expect(await check({ "soft/_tokens.scss": `${SOFT_DARK} { --vc-plate-shadow: ${PLATE_SHADOW}; }` })).toEqual([]);
+    });
+
+    it.each(["--vc-widget-shadow", "--vc-plate-shadow-1", "--vc-app-header-plate-shadow"])(
+      "reports the plate shadow's black in any other shadow token: %s",
+      async (token) => {
+        expect(await check({ "soft/_tokens.scss": `${SOFT_DARK} { ${token}: ${PLATE_SHADOW}; }` })).toEqual([
+          expect.stringContaining(`${token}: rgb() without "from" is a literal colour; ${COLOR}`),
+        ]);
+      },
+    );
+
+    it("reports a colour other than black in the plate shadow token", async () => {
+      expect(await check({ "soft/_tokens.scss": `${SOFT_DARK} { --vc-plate-shadow: 0 0 0 1px red; }` })).toEqual([
+        expect.stringContaining(`--vc-plate-shadow: red is a named colour; ${COLOR}`),
+      ]);
+    });
+
     it("passes the default step's black in its token's fallback, as theme() writes it, and no other colour there", async () => {
       const errors = await check({
         "soft/_tokens.scss": `${SOFT} {
