@@ -5778,6 +5778,48 @@ interface ISlotContributionType {
     policy: SlotPolicyType;
     when?: ConditionNodeType;
 }
+/**
+ * - `section` — offered in the designer's "Add section" list.
+ * - `block` — offered only inside a section whose schema lists it in `blocks`.
+ */
+type SiteBuilderSectionKindType = "section" | "block";
+/** A setting the designer edits, as a section schema of the theme writes it (`id`, `type`, `label`, `default`, …). */
+interface ISiteBuilderSectionFieldType {
+    id?: string;
+    type: string;
+    [key: string]: unknown;
+}
+/** What the designer shows for a Site Builder section or block type. */
+interface ISiteBuilderSectionSchemaType {
+    /** The name in the designer: a text, or one per culture name such as `en-US`. */
+    name: string | Record<string, string>;
+    settings: ISiteBuilderSectionFieldType[];
+    icon?: string;
+    info?: string;
+    /** The templates the section may go on; when left out, any template that does not list its own section types. */
+    targetTemplates?: string[];
+    /** How many times one page may hold it. */
+    limit?: number;
+    /** The block types the section takes. */
+    blocks?: string[];
+    /** The setting whose value names the section or block in the designer's tree. */
+    displayField?: string;
+    /**
+     * `true` for none of the shared settings (a section's anchor and background, a block's name and anchor), or the ids
+     * of those left out.
+     */
+    excludeShared?: boolean | string[];
+    /** Shared schemas whose settings the type takes too, such as `title`. */
+    includeShared?: string[];
+    /** The values and blocks a new section or block starts with, over its settings' defaults. */
+    default?: Record<string, unknown>;
+}
+interface ISiteBuilderSectionContributionType {
+    /** `<remote name>-<name>`: the type pages store and `pageBuilderSection` registrations use. */
+    type: string;
+    kind: SiteBuilderSectionKindType;
+    schema: ISiteBuilderSectionSchemaType;
+}
 interface IPluginContributionsType {
     /** The host refuses a format it does not know. */
     format: 1;
@@ -5788,6 +5830,7 @@ interface IPluginContributionsType {
     routes?: IRouteContributionType[];
     menu?: MenuContributionType[];
     slots?: ISlotContributionType[];
+    siteBuilderSections?: ISiteBuilderSectionContributionType[];
 }
 type MenuGroupType = MenuSecionType | "main";
 declare const conditionScope: unique symbol;
@@ -5825,6 +5868,10 @@ type SlotDeclarationType = {
         when?: GlobalConditionType | ((field: FieldBuilderType<SlotContextOfType<Id>>) => SlotConditionType);
     };
 }[SlotIdType];
+/** A section or block type for the Site Builder designer; `kind` defaults to `section`. */
+type SiteBuilderSectionDeclarationType = Omit<ISiteBuilderSectionContributionType, "kind"> & {
+    kind?: SiteBuilderSectionKindType;
+};
 interface IPluginManifestConfigType {
     when?: GlobalConditionType;
     /** Make boot wait for `init()`, e.g. for something that must be in place before the first render. */
@@ -5832,6 +5879,7 @@ interface IPluginManifestConfigType {
     routes?: RouteDeclarationType[];
     menu?: MenuDeclarationType[];
     slots?: SlotDeclarationType[];
+    siteBuilderSections?: SiteBuilderSectionDeclarationType[];
 }
 
 /**
@@ -7550,7 +7598,7 @@ declare const MIN_ROWS = 1;
 declare const CORE_VERSION: string;
 
 export { _default$9 as AcceptedGifts, _default$6 as AddressInfo, BREAKPOINTS, CORE_VERSION, ContentType, _default$3 as CouponItem, _default$2 as CouponItemSkeleton, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$b as IdentityProvider, _default$c as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$8 as OrderCommentSection, _default$a as OrderLineItems, _default$d as OrderStatus, _default$7 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$4 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$I as VcAlert, _default$U as VcBadge, _default$T as VcBreadcrumbs, _default$H as VcButton, _default$G as VcCalendar, _default$S as VcCheckbox, _default$R as VcCheckboxGroup, _default$F as VcChip, _default$Q as VcContainer, _default$m as VcDatePicker, _default$l as VcDateRangePicker, _default$E as VcDialog, _default$D as VcDialogContent, _default$C as VcDialogFooter, _default$B as VcDialogHeader, _default$A as VcEmptyView, _default$P as VcIcon, _default$O as VcImage, _default$z as VcInput, _default$N as VcInputDetails, _default$M as VcLabel, _default$e as VcLayout, _default$L as VcLink, _default$y as VcLoaderOverlay, _default$K as VcMarkdownRender, _default$x as VcMenuItem, _default$k as VcModal, _default$j as VcPagination, _default$w as VcPopover, _default$v as VcProductActions, _default$u as VcProductActionsButton, _default$t as VcProductPrice, _default$s as VcProductTitle, _default$r as VcRating, _default$q as VcSelect, _default$p as VcTabSwitch, _default$i as VcTable, _default$h as VcTableColumn, _default$o as VcTextarea, _default$J as VcTooltip, _default$n as VcTypography, _default$g as VcWidget, _default$f as VcWidgetSkeleton, _default$5 as VendorName, XApiPermissions, apolloClient, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
-export type { BlockSettingType, BlockSettingsType, BlockType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, OrdersFilterDataType, PluginStateType, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
+export type { BlockSettingType, BlockSettingsType, BlockType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISiteBuilderSectionContributionType, ISiteBuilderSectionFieldType, ISiteBuilderSectionSchemaType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, OrdersFilterDataType, PluginStateType, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SiteBuilderSectionDeclarationType, SiteBuilderSectionKindType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
 
 // ── host ui-kit ambient types, inlined so this contract stands alone ──
 type VcBadgeColorType = VcMainColorType;

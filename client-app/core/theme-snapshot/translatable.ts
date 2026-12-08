@@ -1,10 +1,7 @@
 import { getLanguageCode, isRecord } from "@/core/utilities";
-
-const CULTURE_KEY_REGEX = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+import { CULTURE_NAME, CULTURE_NAME_WITH_SUBTAG } from "@/core-api/site-builder-sections.mjs";
 
 /** A dictionary has at least one culture name with a subtag, so a row such as `{ "sku": "X1" }` stays a row. */
-const CULTURE_WITH_SUBTAG_REGEX = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})+$/i;
-
 export function isTranslatableDictionary(value: unknown): value is Record<string, string> {
   if (!isRecord(value)) {
     return false;
@@ -13,8 +10,8 @@ export function isTranslatableDictionary(value: unknown): value is Record<string
   const entries = Object.entries(value);
 
   return (
-    entries.some(([key]) => CULTURE_WITH_SUBTAG_REGEX.test(key)) &&
-    entries.every(([key, text]) => CULTURE_KEY_REGEX.test(key) && typeof text === "string")
+    entries.some(([key]) => CULTURE_NAME_WITH_SUBTAG.test(key)) &&
+    entries.every(([key, text]) => CULTURE_NAME.test(key) && typeof text === "string")
   );
 }
 
