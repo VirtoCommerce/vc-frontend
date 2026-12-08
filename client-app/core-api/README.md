@@ -124,17 +124,17 @@ clash with the host's.
 
 ## 7. Files
 
-| File                                                                       | Role                                                                       |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `index.ts`                                                                 | **The facade.** Edit this                                                  |
-| `contract/`                                                                | generated: the type contract and the Tailwind preset. Never edit           |
-| `package.json`                                                             | the facade's version, the published `files`, `peerDependencies`            |
-| `federation.mjs`                                                           | the shared libraries and plugin build options, for host and plugins        |
-| `manifest.mjs`, `manifest-format.mjs`                                      | `definePluginManifest`, condition builders, the declaration format         |
-| `codegen.mjs`                                                              | GraphQL codegen settings shared by host and plugins                        |
-| `testing.mjs`                                                              | mount helpers for plugin specs                                             |
-| `build-types.mjs`, `contract-versioning.mjs`, `bump-version.mjs`           | the contract build, its version rules, the manual bump                     |
-| `create-plugin.mjs`                                                        | `yarn create:plugin`, the plugin scaffold                                  |
-| `plugin-module.mjs`, `check-plugin-module.mjs`, `backend-requirements.mjs` | a plugin inside a backend module: its build, its check, the backend floors |
+| File                                                                       | Role                                                                                                  |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `index.ts`                                                                 | **The facade.** Edit this                                                                             |
+| `contract/`                                                                | generated: the type contract and the Tailwind preset. Never edit                                      |
+| `package.json`                                                             | the facade's version, the published `files`, `peerDependencies`                                       |
+| `federation.mjs`                                                           | the shared libraries and plugin build options, for host and plugins                                   |
+| `manifest.mjs`, `manifest-format.mjs`, `site-builder-sections.mjs`         | `definePluginManifest`, condition builders, the declaration format and its Site Builder section rules |
+| `codegen.mjs`                                                              | GraphQL codegen settings shared by host and plugins                                                   |
+| `testing.mjs`                                                              | mount helpers for plugin specs                                                                        |
+| `build-types.mjs`, `contract-versioning.mjs`, `bump-version.mjs`           | the contract build, its version rules, the manual bump                                                |
+| `create-plugin.mjs`                                                        | `yarn create:plugin`, the plugin scaffold                                                             |
+| `plugin-module.mjs`, `check-plugin-module.mjs`, `backend-requirements.mjs` | a plugin inside a backend module: its build, its check, the backend floors                            |
 
 Published to plugins: what `files` in `package.json` lists. The rest is tooling for this repo.
