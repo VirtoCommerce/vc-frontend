@@ -10,8 +10,9 @@
   &__title {
     @apply tracking-wide;
 
+    // The size alone, not `text-xs`: the title keeps its own line height.
     @media (width < theme("screens.lg")) {
-      @apply text-xs tracking-[0.14em];
+      @apply text-[length:theme(fontSize.xs)] tracking-[0.14em];
     }
   }
 

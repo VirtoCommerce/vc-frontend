@@ -32,7 +32,7 @@ function mountGroup(attrs: Record<string, string> = {}) {
 }
 
 describe("FooterLinks", () => {
-  // A phone, where the group used to fold into an accordion.
+  // A phone: every max-width query matches.
   beforeEach(() => {
     vi.stubGlobal(
       "matchMedia",
