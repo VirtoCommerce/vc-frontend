@@ -1,5 +1,25 @@
+// No rule under a group title, at any width. Below lg the title is a small eyebrow over the links.
 .footer-links {
+  --vc-widget-divide-color: transparent;
+
+  &__header {
+    @media (width < theme("screens.lg")) {
+      @apply min-h-0 pb-2.5 pe-0 pt-0;
+    }
+  }
+
   &__title {
-    text-transform: none;
+    @apply tracking-wide;
+
+    @media (width < theme("screens.lg")) {
+      @apply text-[0.71875rem] tracking-[0.14em];
+    }
+  }
+
+  &__list {
+    // The row gap only: below sm the list's grid keeps its column gap.
+    @media (width < theme("screens.lg")) {
+      @apply gap-y-0.5 pb-0 pt-0;
+    }
   }
 }
