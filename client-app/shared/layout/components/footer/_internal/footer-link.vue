@@ -37,7 +37,7 @@ const isExternalLink = computed(() => {
   @apply block text-sm text-[--footer-top-link-color] truncate;
 
   @media (width < theme("screens.sm")) {
-    @apply overflow-visible whitespace-normal;
+    @apply overflow-visible whitespace-normal break-words;
   }
 
   &:hover {
