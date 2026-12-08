@@ -32,11 +32,11 @@ vi.mock("@/shared/layout/components/header/app-header.vue", async () => {
   };
 });
 
-vi.mock("@/shared/layout/components/footer/vc-footer.vue", async () => {
+vi.mock("@/shared/layout/components/footer/app-footer.vue", async () => {
   const vue = await import("vue");
   return {
     default: vue.defineComponent({
-      name: "VcFooter",
+      name: "AppFooter",
       setup: () => () => vue.h("footer", { id: "footer", "data-test-id": "full-footer" }),
     }),
   };

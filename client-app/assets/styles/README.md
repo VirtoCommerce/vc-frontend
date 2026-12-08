@@ -676,7 +676,7 @@ end padding.
 
 `VcFrame` (`ui-kit/components/templates/frame/`) is the page frame of both app layouts, `main-layout` and
 `secure-layout`: the header slot, `<main id="main-content">` with the page, and the footer. The header slot has no
-wrapper, so a sticky header piece sticks for the whole page. The skip links target `#main-content` and VcFooter's
+wrapper, so a sticky header piece sticks for the whole page. The skip links target `#main-content` and AppFooter's
 `#footer`. In each layout the sticky header's height is published as `--vc-app-header-height` (by AppHeader and
 MobileHeader in the main layout, by the secure header in the secure layout) and read by `html { scroll-padding-top }`
 (`main.scss`), so a jump stops below the header; `main`'s `scroll-margin-block-start` keeps the frame's space above

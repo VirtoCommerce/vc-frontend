@@ -15,7 +15,7 @@
 
     <template #footer>
       <KeepAlive>
-        <VcFooter v-if="chrome === 'full'" />
+        <AppFooter v-if="chrome === 'full'" />
       </KeepAlive>
     </template>
   </VcFrame>
@@ -25,7 +25,7 @@
 import { computed } from "vue";
 import { useThemeSnapshot } from "@/core/theme-snapshot";
 import { usePageLayout } from "@/shared/layout/composables/usePageLayout";
-import VcFooter from "@/shared/layout/components/footer/vc-footer.vue";
+import AppFooter from "@/shared/layout/components/footer/app-footer.vue";
 import AppHeader from "@/shared/layout/components/header/app-header.vue";
 import MinimalHeader from "@/shared/layout/components/minimal-header/minimal-header.vue";
 import SkipToLinks from "@/shared/layout/components/skip-to-links/skip-to-links.vue";
