@@ -67,11 +67,12 @@
 
 ### Declarations
 
-| Console line                                    | Means                                                                                | Do                                                    |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `"…" declares route "…", … - skipped`           | a declared route cannot be placed: its `parent` does not exist, or the name is taken | fix `plugin.config.ts`; the plugin itself still loads |
-| `… tried to take the route "…" declared by "…"` | a declared route was added after an `await` in `init()`, or by another plugin        | register it before the first `await`                  |
-| `… tried to replace the existing route "…"`     | the plugin's route name is already a host route                                      | give the route a plugin-specific name                 |
+| Console line                                         | Means                                                                                               | Do                                                    |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `"…" declares route "…", … - skipped`                | a declared route cannot be placed: its `parent` does not exist, or the name is taken                | fix `plugin.config.ts`; the plugin itself still loads |
+| `… tried to take the route "…" declared by "…"`      | a declared route was added after an `await` in `init()`, or by another plugin                       | register it before the first `await`                  |
+| `… tried to replace the existing route "…"`          | the plugin's route name is already a host route                                                     | give the route a plugin-specific name                 |
+| `"…" declares Site Builder section "…", … - skipped` | the type is not named `<remote name>-…`, starts with `custom-`, or another plugin declared it first | fix `plugin.config.ts`; the plugin itself still loads |
 
 ## When the plugin loads but something is wrong
 
