@@ -14,3 +14,11 @@ export type ErrorNotificationsContextType = { suppressErrorNotifications?: boole
 export const SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: ErrorNotificationsContextType = {
   suppressErrorNotifications: true,
 };
+
+export type IgnoreForbiddenContextType = { ignoreForbidden?: boolean };
+
+// Apollo operation context for a background operation the page works without: a Forbidden answer to it neither
+// opens the no-access page nor notifies. Its other errors are handled as usual.
+export const IGNORE_FORBIDDEN_CONTEXT: IgnoreForbiddenContextType = {
+  ignoreForbidden: true,
+};

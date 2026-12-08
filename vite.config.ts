@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "path";
 import graphqlImport from "@rollup/plugin-graphql";
 import vue from "@vitejs/plugin-vue";
@@ -8,7 +9,13 @@ import { checker } from "vite-plugin-checker";
 import mkcert from "vite-plugin-mkcert";
 // Module Federation host config lives in vite.federation.ts.
 import { federatedHostPlugin, federatedAlias, federatedDefine, isFederatedHost } from "./vite.federation.js";
+import { designFactsDefine } from "./vite.site-builder-design.js";
+import { themeSnapshotPlugin } from "./vite.site-builder.js";
 import type { ProxyOptions, UserConfig, PluginOption } from "vite";
+
+const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf-8")) as {
+  version: string;
+};
 
 const graphql = graphqlImport.default ?? graphqlImport;
 
@@ -16,7 +23,7 @@ const graphql = graphqlImport.default ?? graphqlImport;
 // `vendor` chunk so they stay in their own lazy chunks. `@module-federation/*` is reached
 // only through the switch-gated dynamic import in app-runner, so deferring it keeps the MF
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.
-const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "@module-federation"];
+const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "sortablejs", "@module-federation"];
 
 // Everything else from node_modules goes to a single shared eager `vendor` chunk.
 function getVendorChunk(id = ""): string | undefined {
@@ -71,21 +78,33 @@ function getBackendProxy(): Record<string, ProxyOptions> {
   };
 }
 
+function getBackendHostname(): string | undefined {
+  try {
+    return process.env.APP_BACKEND_URL ? new URL(process.env.APP_BACKEND_URL).hostname : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }): UserConfig => {
   const isServe = command == "serve" && mode !== "test";
+  // CI runs vite-node scripts (check-locales, check:designs) that load this config but need no HTTPS. mkcert
+  // would fetch its binary through the unauthenticated GitHub API there and fail the job on its rate limit.
+  const shouldUseMkcert = isServe && !process.env.CI;
 
   // https://stackoverflow.com/a/66389044
   process.env = {
     ...process.env,
     ...loadEnv(mode, process.cwd(), "APP_"),
+    APP_VERSION: appVersion,
   };
 
   return {
     envPrefix: "APP_",
     publicDir: "./client-app/public",
     plugins: [
-      isServe
+      shouldUseMkcert
         ? mkcert({
             force: true,
             savePath: path.resolve(__dirname, ".certificates"),
@@ -96,6 +115,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
       vue(),
       // Module Federation host — empty when the theme's module_federation_enabled is false (see vite.federation.ts).
       ...federatedHostPlugin(),
+      ...themeSnapshotPlugin({ devDomain: mode === "development" ? getBackendHostname() : undefined }),
       graphql() as PluginOption,
       isServe
         ? checker({
@@ -128,6 +148,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
       __VUE_I18N_FULL_INSTALL__: true,
       __VUE_I18N_LEGACY_API__: false,
       ...federatedDefine(),
+      ...designFactsDefine(),
     },
     build: {
       target: browserslistToEsbuild(),

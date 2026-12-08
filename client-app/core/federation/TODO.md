@@ -32,7 +32,7 @@ _Checked against `dev` on 2026-10-27._
       the next facade change, since any edit to that file bumps the facade.
 - [ ] **A guard for routes a plugin registers itself** (declared routes have `when`; the rest have nothing).
 - [ ] **A declared route cannot carry layout meta**: the parent's layout shows until the plugin settles.
-- [ ] **Reserved-box sizes** for slots other than `productCard/card-button` and `block`.
+- [ ] **Reserved-box sizes** for slots other than `productCard/card-button`, `productActions/*` and `block`.
 - [ ] **Production telemetry** for failed and skipped plugins and backstop overruns (Application Insights).
       Production logs nothing today.
 
@@ -40,6 +40,12 @@ _Checked against `dev` on 2026-10-27._
 
 - [ ] **Export the whole ui-kit barrel.** Blocked by: swiper's subpath types, the file-uploader `status` type
       clash, and the generator not resolving `export *`.
+- [ ] **Export `VcSortable`, `useSortableList`, `useSortableItem` and the `Sortable*` types from the facade**, from one
+      copy, before a plugin uses them: `useSortableItem` injects what `VcSortable` provides under
+      a module-private symbol, so a plugin bundling its own copy of either gets no drag handles. The lists of a group
+      find each other in a module-level registry in `useSortableList`, and SortableJS keeps one drag per copy, so a
+      bundled copy's lists also cannot exchange items with the host's. `sortablejs` itself then needs no entry in
+      `MF_SHARED_RANGES`.
 - [ ] **Detect breaking changes beyond export names** (signatures, props), or require a human classification.
 - [ ] **Watch the subpaths' exports too**: a removal from `/federation`, `/manifest`, `/codegen` or `/testing`
       gets an automatic patch bump today.

@@ -1,0 +1,35 @@
+{
+  "name": "Announcement bar",
+  "icon": "lucide-megaphone",
+  "groups": ["header"],
+  "limit": 1,
+  "blocks": ["announcement"],
+  "settings": [
+    {
+      "id": "home_only",
+      "label": "Home page only",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "id": "background",
+      "label": "Background color",
+      "type": "color-token",
+      "default": "color_neutral_900"
+    },
+    {
+      "id": "color",
+      "label": "Text color",
+      "type": "color-token",
+      "default": "color_additional_50"
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "announcement",
+        "text": "Announce something here"
+      }
+    ]
+  }
+}
