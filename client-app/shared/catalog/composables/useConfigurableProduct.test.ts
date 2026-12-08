@@ -51,6 +51,15 @@ vi.mock("@/shared/cart/composables", async () => {
   return { ...actual, useShortCart: mocks.useShortCartMock };
 });
 
+vi.mock("vue-i18n", () => {
+  return {
+    useI18n: vi.fn().mockReturnValue({
+      t: (key: string) => key,
+      te: () => true,
+    }),
+  };
+});
+
 describe("useConfigurableProduct", () => {
   type UseConfigurableProductType =
     typeof import("@/shared/catalog/composables/useConfigurableProduct").useConfigurableProduct;
@@ -60,7 +69,6 @@ describe("useConfigurableProduct", () => {
   let createConfiguredLineItemMutationMock: Mock;
 
   beforeAll(() => {
-    mockI18n();
     createConfiguredLineItemMutationMock = vi.fn();
     mocks.useMutationMock.mockReturnValue({
       mutate: createConfiguredLineItemMutationMock,
@@ -220,7 +228,7 @@ describe("useConfigurableProduct", () => {
       await flushPromises();
       vi.advanceTimersByTime(TIMER_DELAY);
 
-      expect(createConfiguredLineItemMutationMock).toBeCalledTimes(2);
+      expect(createConfiguredLineItemMutationMock).toHaveBeenCalledTimes(2);
       const [firstCall] = createConfiguredLineItemMutationMock.mock.calls[0] as [
         CreateConfiguredLineItemMutationVariables,
       ];
@@ -287,7 +295,7 @@ describe("useConfigurableProduct", () => {
       });
       await flushPromises();
 
-      expect(createConfiguredLineItemMutationMock).toBeCalledTimes(1);
+      expect(createConfiguredLineItemMutationMock).toHaveBeenCalledTimes(1);
     });
 
     it("handles product type configuration with predefined values", async () => {
@@ -558,7 +566,7 @@ describe("useConfigurableProduct", () => {
       await flushPromises();
       vi.advanceTimersByTime(TIMER_DELAY);
 
-      expect(createConfiguredLineItemMutationMock).toBeCalledTimes(2);
+      expect(createConfiguredLineItemMutationMock).toHaveBeenCalledTimes(2);
       const [secondCall] = createConfiguredLineItemMutationMock.mock.calls[1] as [
         CreateConfiguredLineItemMutationVariables,
       ];
@@ -628,7 +636,7 @@ describe("useConfigurableProduct", () => {
       await flushPromises();
       vi.advanceTimersByTime(TIMER_DELAY);
 
-      expect(createConfiguredLineItemMutationMock).toBeCalledTimes(2);
+      expect(createConfiguredLineItemMutationMock).toHaveBeenCalledTimes(2);
       const [secondCall] = createConfiguredLineItemMutationMock.mock.calls[1] as [
         CreateConfiguredLineItemMutationVariables,
       ];
@@ -844,7 +852,7 @@ describe("useConfigurableProduct", () => {
       });
       await flushPromises();
 
-      expect(createConfiguredLineItemMutationMock).toBeCalledTimes(1);
+      expect(createConfiguredLineItemMutationMock).toHaveBeenCalledTimes(1);
     });
 
     describe("isConfigurationChanged", () => {
@@ -1323,15 +1331,4 @@ function createFileConfigurationSection(id: number, { isRequired = false }: { is
     isRequired,
     options: [],
   };
-}
-
-function mockI18n(): void {
-  vi.mock("vue-i18n", () => {
-    return {
-      useI18n: vi.fn().mockReturnValue({
-        t: (key: string) => key,
-        te: () => true,
-      }),
-    };
-  });
 }

@@ -8,7 +8,7 @@
         size="auto"
         item-size="lg"
         class="mb-4 lg:w-2/5"
-        @change="(value) => selectSkyflowCard(value)"
+        @change="selectSkyflowCard"
       >
         <template #placeholder>
           <div class="flex items-center gap-3 p-3 text-sm">
@@ -107,9 +107,7 @@ import type {
   KeyValueType,
 } from "@/core/api/graphql/types";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "@/shared/payment/components/types";
-import type ComposableContainer from "skyflow-js/types/core/external/collect/compose-collect-container";
-import type ComposableElement from "skyflow-js/types/core/external/collect/compose-collect-element";
-import type { IInsertRecordInput, IInsertResponse } from "skyflow-js/types/utils/common";
+import type { ComposableContainer, ComposableElement, InsertRequest as IInsertRecordInput } from "skyflow-js";
 import PaymentPolicies from "@/shared/payment/components/payment-policies.vue";
 
 const emit = defineEmits<IPaymentMethodEmits>();
@@ -192,13 +190,17 @@ const skyflowFormLoading = computed(() => {
   return false;
 });
 
-function selectSkyflowCard(skyflowCard: {
+function selectSkyflowCard(skyflowCard?: {
   cardNumber: string;
   cardExpiration?: string;
   skyflowId: string;
   cardScheme?: string | null;
   cardType?: string | null;
 }): void {
+  if (!skyflowCard) {
+    return;
+  }
+
   selectedSkyflowCard.value = skyflowCard;
   if (isNewCard(skyflowCard)) {
     void initNewCardForm();
@@ -576,9 +578,9 @@ async function payWithNewCreditCard(
   loading.value = true;
 
   try {
-    const res = (await fullCardCollector.collect({
+    const res = await fullCardCollector.collect({
       additionalFields: getAdditionalRecords(),
-    })) as IInsertResponse;
+    });
 
     if (!res?.records) {
       emit("fail");

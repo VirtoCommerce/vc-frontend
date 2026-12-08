@@ -18,7 +18,8 @@
       "see_less": "Показать меньше",
       "show_hide_password": "Показать/скрыть пароль",
       "toggle_dropdown": "Переключить выпадающее меню",
-      "update_cart": "Обновить корзину"
+      "update_cart": "Обновить корзину",
+      "scroll_to_top": "Прокрутить вверх"
     },
     "accessibility": {
       "close_alert": "Закрыть уведомление",
@@ -37,7 +38,9 @@
       "nav_previous": "Назад",
       "nav_next": "Вперёд",
       "nav_up": "Вверх",
-      "nav_down": "Вниз"
+      "nav_down": "Вниз",
+      "select_item": "Выбрать {name}",
+      "select_all_items": "Выбрать все товары"
     },
     "calendar": {
       "aria_label": "Календарь",
@@ -109,7 +112,10 @@
       "items_selected": "{0} выбранных элементов",
       "results_available": "{0} результатов доступно",
       "no_results_found": "Результатов не найдено",
-      "no_options": "Нет доступных вариантов"
+      "no_options": "Нет доступных вариантов",
+      "select_all": "Выбрать все",
+      "select_all_label": "Выбрать все, {selected} из {total}",
+      "selected_of_total": "{selected} из {total}"
     },
     "file": {
       "progress": "{percent} выполнено",
@@ -167,6 +173,17 @@
       "rating_label": "Рейтинг: {value} из {maxValue}",
       "read_only_button_aria_label": "Рейтинг: {value} из {maxValue}, недоступно для выбора",
       "set_rating_aria_label": "Установить рейтинг {value} из {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Взято, позиция {position} из {total}. Стрелки перемещают, пробел — положить, Escape — отменить.",
+      "grabbed_lists": "Взято, позиция {position} из {total}. Стрелки перемещают, в том числе в другой список; пробел — положить, Escape — отменить.",
+      "moved": "Позиция {position} из {total}",
+      "dropped": "Положено на позицию {position} из {total}",
+      "edge": "Дальше некуда",
+      "cancelled": "Отменено, элемент на прежнем месте",
+      "moved_list": "Перемещено в список {position} из {total}",
+      "moved_list_dropped": "Перемещено в список {position} из {total} и положено",
+      "no_target": "В этом направлении нет списка, который его примет"
     },
     "stat_widget": {
       "loading": "{label}: загрузка",
