@@ -12,7 +12,7 @@
     @apply tracking-wide;
 
     @media (width < theme("screens.lg")) {
-      @apply text-[0.71875rem] tracking-[0.14em];
+      @apply text-xs tracking-[0.14em];
     }
   }
 

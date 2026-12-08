@@ -60,7 +60,7 @@
 
       // A wrapped centred line reads as two ragged blocks: below lg it starts at the plate's edge.
       @media (width < theme("screens.lg")) {
-        @apply items-start gap-2.5 text-start text-[0.8125rem]/[1.5];
+        @apply items-start gap-2.5 text-start leading-normal;
       }
 
       @media (width >= theme("screens.lg")) {
