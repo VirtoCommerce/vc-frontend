@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import FooterLinks from "./footer-links.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import VcIcon from "@/ui-kit/components/atoms/icon/vc-icon.vue";
-import VcWidget from "@/ui-kit/components/organisms/widget/vc-widget.vue";
 
 enableAutoUnmount(afterEach);
 
@@ -16,7 +15,7 @@ const GROUP: ExtendedMenuLinkType = {
   ],
 };
 
-function mountGroup(attrs: Record<string, string> = {}) {
+function mountGroup(attrs: Record<string, string> = {}, linksBlock: ExtendedMenuLinkType = GROUP) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -24,10 +23,10 @@ function mountGroup(attrs: Record<string, string> = {}) {
   });
 
   return mount(FooterLinks, {
-    props: { linksBlock: GROUP },
+    props: { linksBlock },
     attrs,
     attachTo: document.body,
-    global: { plugins: [router], components: { VcWidget, VcIcon }, stubs: { VcIcon: true, VcShape: true } },
+    global: { plugins: [router], components: { VcIcon }, stubs: { VcIcon: true } },
   });
 }
 
@@ -60,10 +59,17 @@ describe("FooterLinks", () => {
     expect(wrapper.findAll(".footer-link").map((link) => link.text())).toEqual(["Delivery", "Returns"]);
   });
 
-  it("puts the class the footer gives a group on the widget's section", () => {
+  it("puts the class the footer gives a group on the group's section", () => {
     const wrapper = mountGroup({ class: "app-footer__group" });
 
     expect(wrapper.element.tagName).toBe("SECTION");
     expect(wrapper.classes()).toEqual(expect.arrayContaining(["footer-links", "app-footer__group"]));
+  });
+
+  it("keeps the title of a group with no links and renders no list", () => {
+    const wrapper = mountGroup({}, { title: "Help", children: [] });
+
+    expect(wrapper.get(".footer-links__header").text()).toBe("Help");
+    expect(wrapper.find(".footer-links__list").exists()).toBe(false);
   });
 });

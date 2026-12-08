@@ -1,7 +1,8 @@
 .footer-links {
-  --vc-widget-divide-color: transparent;
-
   &__header {
+    // No rule under the title, nor its pixel in the min height.
+    @apply min-h-10 border-b-0;
+
     @media (width < theme("screens.lg")) {
       @apply min-h-0 pb-2.5 pe-0 pt-0;
     }

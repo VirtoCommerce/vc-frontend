@@ -98,7 +98,7 @@ How to verify:
 | `vc.kit` | ui-kit SFC styles (automatic, see below), `ui-kit/styles/_popover-host.scss` (`#popover-host`, which the `uiKit` plugin adds to `body`), `ui-kit/styles/_dark-kit.scss`, both from `ui-kit/styles/index.scss` |
 | `vc.app` | app SFC styles (automatic), `_helpers.scss`, `_deprecated.scss`, `vendors/_builder-io.scss`, `html { scroll-padding-top }`, `_dark-app.scss` |
 | `vc.design.kit` | a design's kit block files: soft's in `client-app/ui-kit/styles/designs/soft/blocks/` and `dark/`, wired by that folder's own `index.scss`; a fork's own design's in `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss` |
-| `vc.design.app` | a design's app block files: `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss`; beats `vc.design.kit`, so an app block on a kit component's root (`footer-links` on a VcWidget) beats that component's block in any load order |
+| `vc.design.app` | a design's app block files: `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss`; beats `vc.design.kit`, so an app block on a kit component's root beats that component's block in any load order |
 | `vc.preset` | a preset's stylesheet, `client-app/ui-kit/presets/<name>.scss`, then the theme's `client-app/assets/presets/<name>.scss` ([Recolour with a preset stylesheet](#recolour-with-a-preset-stylesheet)) |
 | `vc.print` | `ui-kit/styles/_print-kit.scss` (`ui-kit/styles/print/**`, from `ui-kit/styles/index.scss`), then `_print.scss` (`html`, `body`, `#app`); every component's top-level print-only `@media`, moved there automatically |
 | `components.tw` | `@tailwind components` |
@@ -260,7 +260,7 @@ from its own folder inside `@layer vc.design.kit`; a design with a `_tokens.scss
 the values taken from an app colour, or a fork's) loads it as `"tokens"` inside `@layer theme`.
 
 Kit blocks (components in `client-app/ui-kit/`) go in `vc.design.kit`, app blocks in `vc.design.app`, the same order as `vc.kit`
-before `vc.app`: an app block on a kit component's root (`footer-links` on a VcWidget) beats that
+before `vc.app`: an app block on a kit component's root beats that
 component's block, whichever file loads first.
 
 The design name appears in `_tokens.scss` and the two `index.scss` only. A design that loads no file
@@ -462,7 +462,7 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - **Token first, on the preset's `html`:** set the component's public `--vc-*` colour token on
   `html[data-preset="<name>"]` (dark: `html.dark[data-preset="<name>"]`). It is inherited as the
   preset's default, so a block that sets the same token on its own element (an app block, a design's
-  block) wins: the footer keeps its transparent `VcWidget` plate. Never set a component's private variable
+  block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only

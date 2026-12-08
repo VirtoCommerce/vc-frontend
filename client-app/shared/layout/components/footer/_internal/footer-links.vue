@@ -1,22 +1,18 @@
 <template>
-  <VcWidget class="footer-links" size="xs" :border="false" :shadow="false">
-    <template #header-container>
-      <span class="footer-links__header">
-        <span class="footer-links__title">{{ linksBlock.title }}</span>
-      </span>
-    </template>
+  <section class="footer-links">
+    <div class="footer-links__header">
+      <span class="footer-links__title">{{ linksBlock.title }}</span>
+    </div>
 
-    <template #default-container>
-      <div v-if="linksBlock.children?.length" class="footer-links__list">
-        <FooterLink
-          v-for="(footerLinkChild, i) in linksBlock.children"
-          :key="i"
-          :title="footerLinkChild.title"
-          :to="footerLinkChild.route"
-        />
-      </div>
-    </template>
-  </VcWidget>
+    <div v-if="linksBlock.children?.length" class="footer-links__list">
+      <FooterLink
+        v-for="(footerLinkChild, i) in linksBlock.children"
+        :key="i"
+        :title="footerLinkChild.title"
+        :to="footerLinkChild.route"
+      />
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -32,11 +28,9 @@ defineProps<IProps>();
 
 <style lang="scss">
 .footer-links {
-  --vc-widget-bg-color: transparent;
-  --vc-widget-divide-color: var(--footer-top-link-color);
-
   &__header {
-    @apply flex items-center py-1 pe-3 min-h-10;
+    // The min height counts the border: the 2.5rem row, then the 1px rule.
+    @apply flex items-center py-1 pe-3 min-h-[calc(theme(spacing.10)+1px)] border-b border-[--footer-top-link-color];
   }
 
   &__title {
