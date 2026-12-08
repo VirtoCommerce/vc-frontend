@@ -13,6 +13,8 @@
     "manifest.d.mts",
     "manifest-format.mjs",
     "manifest-format.d.mts",
+    "site-builder-sections.mjs",
+    "site-builder-sections.d.mts",
     "codegen.mjs",
     "codegen.d.mts",
     "testing.mjs",
