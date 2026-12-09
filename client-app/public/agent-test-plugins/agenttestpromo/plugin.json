@@ -18,8 +18,8 @@
         "kind": "section",
         "schema": {
           "name": {
-            "en-US": "AGENT-TEST Promo banner",
-            "de-DE": "AGENT-TEST Werbebanner"
+            "en-US": "Promo banner",
+            "de-DE": "Werbebanner"
           },
           "icon": "lucide-megaphone",
           "targetTemplates": ["product", "page"],
@@ -33,7 +33,7 @@
                 "en-US": "Title",
                 "de-DE": "Titel"
               },
-              "default": "AGENT-TEST promo"
+              "default": "Spring promo"
             },
             {
               "id": "text",
@@ -51,8 +51,8 @@
         "kind": "block",
         "schema": {
           "name": {
-            "en-US": "AGENT-TEST Promo item",
-            "de-DE": "AGENT-TEST Werbeeintrag"
+            "en-US": "Promo item",
+            "de-DE": "Werbeeintrag"
           },
           "settings": [
             {
