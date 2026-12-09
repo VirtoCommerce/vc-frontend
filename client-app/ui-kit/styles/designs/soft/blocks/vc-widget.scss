@@ -23,22 +23,6 @@
 
   // The design's card has one inset all round, `--pad`: 20px on a small widget, the plate's on md and lg.
   &--size {
-    &--xs {
-      $xs: &;
-    }
-
-    &--sm {
-      $sm: &;
-    }
-
-    &--md {
-      $md: &;
-    }
-
-    &--lg {
-      $lg: &;
-    }
-
     &--xs,
     &--sm {
       --pad: 1.25rem;
@@ -55,20 +39,28 @@
 
     // Each title takes its font size's own line height; xs takes the design's 18px title.
     &--xs {
+      $xs: &;
+
       --title-text: theme("fontSize.lg");
       --title-leading: theme("fontSize.lg[1].lineHeight");
     }
 
     &--sm {
+      $sm: &;
+
       --title-leading: theme("fontSize.base[1].lineHeight");
     }
 
     &--md {
+      $md: &;
+
       --title-leading: theme("fontSize.lg[1].lineHeight");
     }
 
     // The lg widget's own title: a widget nested in its body sets its own size.
     &--lg {
+      $lg: &;
+
       --title-text: theme("fontSize.base");
       --title-leading: theme("fontSize.base[1].lineHeight");
     }
