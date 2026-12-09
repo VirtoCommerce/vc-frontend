@@ -102,9 +102,11 @@ const COLOR_TOKEN = /(?:color|bg)|(?:-(?:text|border|icon)$)/i;
 const SHADOW_TOKEN = /^--vc-(?:[a-z\d]+-)*shadow(?:-[a-z\d]+)*$/i;
 /**
  * The default `shadow` step keeps Tailwind's black when a design reshapes it, and so do the theme's `drop-shadow-*`
- * steps (`DROP_SHADOW_STEPS`); the other `shadow-*` steps read the preset.
+ * steps (`DROP_SHADOW_STEPS`) and the plate shadow (`PLATE_SHADOW`); the other `shadow-*` steps read the preset.
  */
 const BLACK_SHADOW = /^--vc-shadow-default-\d+$/;
+/** The shadow soft's dark header and footer plates share, which they draw as the default step's second part. */
+const PLATE_SHADOW = "--vc-plate-shadow";
 const DROP_SHADOW = "--tw-drop-shadow";
 const DEFAULT_SHADOW_BLACK = /(?<![\w-])rgb\(\s*0\s+0\s+0\s*\/\s*[\d.]+%?\s*\)/gi;
 /** The default step's black in its token's fallback, as `@apply shadow` writes it. */
@@ -905,7 +907,8 @@ function colorProblem(
   const isPublic = PUBLIC_VARIABLE.test(name) || isOwnToken(name, ownBlock);
   const isPrivate = isCustomProperty(prop) && !isPublic;
   const isColor = isPreset ? isPresetColor(prop) : isDesignColor(prop, value, text, isPublic);
-  const keepsBlack = BLACK_SHADOW.test(name) || (name === DROP_SHADOW && DROP_SHADOW_STEPS.has(value));
+  const keepsBlack =
+    BLACK_SHADOW.test(name) || name === PLATE_SHADOW || (name === DROP_SHADOW && DROP_SHADOW_STEPS.has(value));
   const colors = (keepsBlack ? value.replaceAll(DEFAULT_SHADOW_BLACK, " ") : value).replaceAll(
     DEFAULT_SHADOW_FALLBACK_BLACK,
     "$1 ",

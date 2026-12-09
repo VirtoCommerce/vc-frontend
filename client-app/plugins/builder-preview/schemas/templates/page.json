@@ -21,7 +21,7 @@
     },
     {
       "id": "hideBreadcrumbs",
-      "label": "Hide Breadcrumbs",
+      "label": "Hide breadcrumbs",
       "type": "checkbox"
     }
   ],

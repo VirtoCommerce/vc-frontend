@@ -8,7 +8,10 @@
 
 @layer vc.design.app {
   html[data-design="soft"] {
+    @include meta.load-css("blocks/app-footer");
     @include meta.load-css("blocks/footer-links");
+    @include meta.load-css("blocks/footer-link");
+    @include meta.load-css("blocks/main-layout");
     @include meta.load-css("blocks/organization-switcher");
     @include meta.load-css("blocks/organization-list");
     @include meta.load-css("blocks/preferences-menu");
@@ -36,5 +39,6 @@
     @include meta.load-css("dark/account-menu-panel");
     @include meta.load-css("dark/account-menu-footer");
     @include meta.load-css("dark/color-mode-switch");
+    @include meta.load-css("dark/app-footer");
   }
 }

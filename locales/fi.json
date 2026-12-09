@@ -464,7 +464,8 @@
         "builder_io_page_link": "Builder.io-sivu",
         "all_rights_reserved": "Kaikki oikeudet pidätetään",
         "asp_net_e_commerce_platform": "ASP.NET-verkkokauppa-alusta {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Alatunniste"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Hae",

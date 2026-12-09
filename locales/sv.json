@@ -464,7 +464,8 @@
         "builder_io_page_link": "Builder.io-sida",
         "all_rights_reserved": "Alla rättigheter förbehållna",
         "asp_net_e_commerce_platform": "ASP.NET e-handelsplattform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Sidfot"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Sök",
