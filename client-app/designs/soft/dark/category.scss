@@ -1,0 +1,7 @@
+// The dark pill draws its own rim and shadow, so the toolbar's checked tab adds none.
+.category {
+  &__view-mode,
+  &__sort-tabs {
+    --vc-tab-switch-checked-shadow: 0 0 #0000;
+  }
+}

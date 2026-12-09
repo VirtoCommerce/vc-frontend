@@ -40,5 +40,6 @@
     @include meta.load-css("dark/account-menu-footer");
     @include meta.load-css("dark/color-mode-switch");
     @include meta.load-css("dark/app-footer");
+    @include meta.load-css("dark/category");
   }
 }

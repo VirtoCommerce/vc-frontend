@@ -69,9 +69,9 @@
     }
   }
 
-  // The filters bar is the card's first row: the card's inset is its top.
+  // The filters bar is the card's first row: the card's inset is its top. Its items stand 12px apart at every width.
   &__filters {
-    @apply mb-5 mt-0;
+    @apply mb-5 mt-0 gap-3;
 
     @media (min-width: theme("screens.lg")) {
       @apply mb-6;
@@ -81,6 +81,14 @@
     &--sticky {
       @apply -mx-6 px-6;
     }
+  }
+
+  // The view mode and the sort tabs: 13px tab sides, and in light the checked tab repeats the pill's shadow, so the
+  // selection lifts a step more (dark/category.scss takes it off).
+  &__view-mode,
+  &__sort-tabs {
+    --vc-tab-switch-padding-x: 0.8125rem;
+    --vc-tab-switch-checked-shadow: var(--vc-widget-shadow);
   }
 
   &__active-filters {
