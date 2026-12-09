@@ -118,7 +118,7 @@ interface IProps {
 
 <style lang="scss">
 .category-controls {
-  @apply flex flex-wrap items-center justify-end gap-x-4 gap-y-2;
+  @apply flex flex-wrap items-center gap-x-4 gap-y-2;
 
   @media (min-width: theme("screens.xl")) {
     @apply gap-x-6;
