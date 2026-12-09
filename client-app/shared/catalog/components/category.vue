@@ -36,57 +36,67 @@
           />
         </template>
 
-        <VcTypography tag="h1" class="category__title">
-          <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
-          <i18n-t
-            v-if="!categoryId && !isRoot && barcodeQueryParam"
-            :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
-            tag="span"
-          >
-            <template #barcode>
-              <strong>{{ barcodeQueryParam }}</strong>
-            </template>
-          </i18n-t>
+        <VcWidget class="category__heading">
+          <div class="category__heading-content">
+            <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
+              <slot name="breadcrumbs" />
+            </div>
 
-          <i18n-t
-            v-else-if="!categoryId && !isRoot && searchParams.keyword"
-            :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
-            tag="span"
-          >
-            <template #keyword>
-              <strong>{{ searchParams.keyword }}</strong>
-            </template>
-          </i18n-t>
+            <VcTypography tag="h1" class="category__title">
+              <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
+              <i18n-t
+                v-if="!categoryId && !isRoot && barcodeQueryParam"
+                :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
+                tag="span"
+              >
+                <template #barcode>
+                  <strong>{{ barcodeQueryParam }}</strong>
+                </template>
+              </i18n-t>
 
-          <!-- Skeleton -->
-          <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
+              <i18n-t
+                v-else-if="!categoryId && !isRoot && searchParams.keyword"
+                :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
+                tag="span"
+              >
+                <template #keyword>
+                  <strong>{{ searchParams.keyword }}</strong>
+                </template>
+              </i18n-t>
 
-          <span v-else-if="title">
-            {{ title }}
-          </span>
+              <!-- Skeleton -->
+              <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
 
-          <span v-else-if="currentCategory && searchQueryParam">
-            {{ $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name }) }}
-          </span>
+              <span v-else-if="title">
+                {{ title }}
+              </span>
 
-          <span v-else>
-            {{ currentCategory?.name }}
-          </span>
+              <span v-else-if="currentCategory && searchQueryParam">
+                {{
+                  $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name })
+                }}
+              </span>
 
-          <sup v-if="showProductsCount" class="category__products-count">
-            <b class="me-1" data-test-id="products-count-label">
-              {{ $n(totalProductsCount, "decimal") }}
-            </b>
+              <span v-else>
+                {{ currentCategory?.name }}
+              </span>
 
-            <template v-if="currentCategory && searchQueryParam">
-              {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
-            </template>
+              <sup v-if="showProductsCount" class="category__products-count">
+                <b class="me-1" data-test-id="products-count-label">
+                  {{ $n(totalProductsCount, "decimal") }}
+                </b>
 
-            <template v-else>
-              {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
-            </template>
-          </sup>
-        </VcTypography>
+                <template v-if="currentCategory && searchQueryParam">
+                  {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
+                </template>
+
+                <template v-else>
+                  {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
+                </template>
+              </sup>
+            </VcTypography>
+          </div>
+        </VcWidget>
 
         <div ref="stickyMobileHeaderAnchor" class="category__header-anchor"></div>
 
@@ -916,6 +926,8 @@ onMounted(() => {
 
   &__title {
     --vc-typography-text-transform: none;
+    // The page's line height, not the widget's body text one.
+    --vc-typography-line-height: theme("lineHeight.normal");
   }
 
   &__title-skeleton {

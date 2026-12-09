@@ -5,4 +5,38 @@
   &__product-filters {
     --vc-widget-radius: theme("borderRadius.2xl");
   }
+
+  // The heading card keeps the plate's radius and stands a page gap above the listing.
+  &__heading {
+    margin-bottom: var(--vc-frame-gap);
+  }
+
+  // From md the design's heading card is 140px tall with its content centred. The soft widget's body inset is its
+  // padding on every side, so that comes off the height.
+  &__heading-content {
+    @media (min-width: theme("screens.md")) {
+      @apply flex flex-col justify-center;
+
+      min-height: calc(8.75rem - 2 * var(--vc-widget-padding-x));
+    }
+  }
+
+  &__breadcrumbs {
+    @apply mb-3.5;
+  }
+
+  // The design's title: a step under the soft h1 and tighter; a step larger on the widest screens.
+  &__title {
+    --vc-typography-font-size: 1.875rem;
+    --vc-typography-line-height: 1.12;
+
+    @media (min-width: theme("screens.2xl")) {
+      --vc-typography-font-size: 2.0625rem;
+    }
+  }
+
+  // The count rides at the top of the title's line, at one size on every screen.
+  &__products-count {
+    @apply static align-super text-sm leading-[1.12] tracking-normal;
+  }
 }

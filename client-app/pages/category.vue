@@ -2,18 +2,16 @@
   <VcContainer v-if="!isWaitingForFirstCategory">
     <PageBuilderSections :items="templateParts.before" :context="sectionContext" spaced class="mb-5 xl:mb-6" />
 
-    <VcBreadcrumbs
-      v-if="currentCategory?.breadcrumbs && !listing?.hideBreadcrumbs"
-      class="mb-2.5 md:mb-4"
-      :items="breadcrumbs"
-    />
-
     <Category
       v-bind="{ ...listingSettings, ...getPreviewSectionAttrs(listing?.id) }"
       :category-id="categoryId"
       :currency-code-override="loyaltyCurrencyOverride"
       allow-set-meta
-    />
+    >
+      <template v-if="currentCategory?.breadcrumbs && !listing?.hideBreadcrumbs" #breadcrumbs>
+        <VcBreadcrumbs :items="breadcrumbs" />
+      </template>
+    </Category>
 
     <PageBuilderSections
       :items="templateParts.after"

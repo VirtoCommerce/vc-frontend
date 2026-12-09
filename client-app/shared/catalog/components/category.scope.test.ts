@@ -103,6 +103,7 @@ function mountCategory(props: { categoryId?: string; isRoot?: boolean }) {
         VcLayout: true,
         VcSelect: true,
         VcTypography: true,
+        VcWidget: true,
         "i18n-t": true,
       },
     },
