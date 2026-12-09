@@ -21,4 +21,16 @@
       font-size: theme("fontSize.base");
     }
   }
+
+  // The divider under the header stops `--p-x` short of each side, in line with the title and the body. A one-colour
+  // border image replaces the kit's divider border: a top width of 1 border width keeps its place and thickness and
+  // draws nothing where the kit draws no divider; side slices of 0 draw only the top edge, between `--p-x` wide
+  // corners. The colour is the kit's divide colour, through the public tokens the kit's `--divide-color` reads.
+  &__slot-container {
+    border-image-source: linear-gradient(
+      var(--vc-widget-divide-color, var(--vc-widget-border-color, theme("colors.neutral.200"))) 0 0
+    );
+    border-image-slice: 1 0 0;
+    border-image-width: 1 var(--p-x) 0;
+  }
 }
