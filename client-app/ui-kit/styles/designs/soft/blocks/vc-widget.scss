@@ -4,6 +4,10 @@
   $collapsed: "";
   $header-container: "";
   $slot-container: "";
+  $xs: "";
+  $sm: "";
+  $md: "";
+  $lg: "";
 
   &--seamless {
     $seamless: &;
@@ -19,6 +23,22 @@
 
   // The design's card has one inset all round, `--pad`: 20px on a small widget, the plate's on md and lg.
   &--size {
+    &--xs {
+      $xs: &;
+    }
+
+    &--sm {
+      $sm: &;
+    }
+
+    &--md {
+      $md: &;
+    }
+
+    &--lg {
+      $lg: &;
+    }
+
     &--xs,
     &--sm {
       --pad: 1.25rem;
@@ -80,10 +100,18 @@
     line-height: var(--title-leading);
   }
 
-  // The collapse chevron is a third taller than the title beside it (24px by an 18px title in the design), so it
-  // follows each size's title; VcIcon's own stroke ladder then draws the design's stroke.
+  // Each size's chevron is 4/3 of that size's title: 24px by the 18px xs title (VcIcon's own stroke ladder then draws
+  // the design's stroke). Set on the icon only, so the icons inside the widget keep their own size.
   &__append-icon {
-    --vc-icon-size: calc(var(--title-text) * 4 / 3);
+    #{$xs} &,
+    #{$md} & {
+      --vc-icon-size: calc(theme("fontSize.lg") * 4 / 3);
+    }
+
+    #{$sm} &,
+    #{$lg} & {
+      --vc-icon-size: calc(theme("fontSize.base") * 4 / 3);
+    }
   }
 
   &__slot-container {
