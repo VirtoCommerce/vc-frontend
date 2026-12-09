@@ -26,7 +26,7 @@ defineProps<IProps>();
   &--opened {
     $opened: &;
 
-    --bg-color: theme("colors.neutral.950");
+    --bg-color: theme("colors.secondary.800");
     --text-color: theme("colors.additional.50");
   }
 
