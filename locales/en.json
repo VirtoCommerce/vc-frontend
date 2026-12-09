@@ -464,7 +464,8 @@
         "builder_io_page_link": "Builder.io page",
         "all_rights_reserved": "All rights reserved",
         "asp_net_e_commerce_platform": "ASP.NET ecommerce platform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Footer"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Search",
