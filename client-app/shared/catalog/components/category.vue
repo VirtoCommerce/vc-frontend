@@ -36,7 +36,18 @@
           />
         </template>
 
-        <VcWidget class="category__heading">
+        <!-- Shown only with crumbs or a title from one of the H1's sources below. -->
+        <VcWidget
+          v-if="
+            $slots.breadcrumbs ||
+            title ||
+            currentCategory ||
+            loadingCategory ||
+            barcodeQueryParam ||
+            searchParams.keyword
+          "
+          class="category__heading"
+        >
           <div class="category__heading-content">
             <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
               <slot name="breadcrumbs" />
