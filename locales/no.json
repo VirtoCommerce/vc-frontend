@@ -1185,7 +1185,12 @@
       "price_low_to_high": "Pris, lav til høy",
       "price_high_to_low": "Pris, høy til lav",
       "date_new_to_old": "Dato, ny til gammel",
-      "date_old_to_new": "Dato, gammel til ny"
+      "date_old_to_new": "Dato, gammel til ny",
+      "short": {
+        "price_low_to_high": "Pris ↑",
+        "price_high_to_low": "Pris ↓",
+        "date_new_to_old": "Nyeste"
+      }
     },
     "dashboard": {
       "edit": "Rediger oppsett",

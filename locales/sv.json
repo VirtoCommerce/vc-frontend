@@ -1185,7 +1185,12 @@
       "price_low_to_high": "Pris, lågt till högt",
       "price_high_to_low": "Pris, högt till lågt",
       "date_new_to_old": "Datum, nytt till gammalt",
-      "date_old_to_new": "Datum, gammalt till nytt"
+      "date_old_to_new": "Datum, gammalt till nytt",
+      "short": {
+        "price_low_to_high": "Pris ↑",
+        "price_high_to_low": "Pris ↓",
+        "date_new_to_old": "Nyaste"
+      }
     },
     "dashboard": {
       "edit": "Redigera layout",

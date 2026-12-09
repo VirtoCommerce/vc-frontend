@@ -1185,7 +1185,12 @@
       "price_low_to_high": "価格の低い順",
       "price_high_to_low": "価格（高い順）",
       "date_new_to_old": "日付、新しい順",
-      "date_old_to_new": "日付、古い順"
+      "date_old_to_new": "日付、古い順",
+      "short": {
+        "price_low_to_high": "価格 ↑",
+        "price_high_to_low": "価格 ↓",
+        "date_new_to_old": "新着順"
+      }
     },
     "dashboard": {
       "edit": "レイアウトを編集",

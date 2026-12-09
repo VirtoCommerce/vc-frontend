@@ -130,20 +130,26 @@
                 @click="showFiltersSidebar"
               />
 
-              <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them) -->
+              <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
+                   a dropdown on mobile, tabs from md -->
               <div v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)" class="category__sort">
-                <VcLabel class="category__sort-label">
-                  {{ $t("pages.catalog.sort_by_label") }}
-                </VcLabel>
-
                 <VcSelect
                   v-model="selectedSort"
                   text-field="name"
                   value-field="id"
                   :disabled="fetchingProducts"
                   :items="translatedProductSortingList"
+                  :aria-label="$t('common.buttons.sort_by')"
                   class="category__sort-dropdown"
                   size="sm"
+                  @change="resetCurrentPage"
+                />
+
+                <CategorySort
+                  v-model="selectedSort"
+                  :options="translatedProductSortingList"
+                  :loading="fetchingProducts"
+                  class="category__sort-tabs"
                   @change="resetCurrentPage"
                 />
               </div>
@@ -295,6 +301,7 @@ import ActiveFilterChips from "@/shared/catalog/components/active-filter-chips.v
 import CategoryControls from "@/shared/catalog/components/category/category-controls.vue";
 import CategoryHorizontalFilters from "@/shared/catalog/components/category/category-horizontal-filters.vue";
 import CategoryProducts from "@/shared/catalog/components/category/category-products.vue";
+import CategorySort from "@/shared/catalog/components/category/category-sort.vue";
 import FiltersPopupSidebar from "@/shared/catalog/components/category/filters-popup-sidebar.vue";
 const props = defineProps<IProps>();
 
@@ -980,7 +987,7 @@ onMounted(() => {
   }
 
   &__sort {
-    @apply flex gap-2 items-center;
+    @apply flex items-center;
 
     @media (width < theme("screens.md")) {
       @apply grow;
@@ -991,16 +998,18 @@ onMounted(() => {
     }
   }
 
-  &__sort-label {
-    @apply me-2 shrink-0;
+  &__sort-dropdown {
+    @apply w-full;
 
-    @media (width < theme("screens.md")) {
+    @media (min-width: theme("screens.md")) {
       @apply hidden;
     }
   }
 
-  &__sort-dropdown {
-    @apply w-full;
+  &__sort-tabs {
+    @media (width < theme("screens.md")) {
+      @apply hidden;
+    }
   }
 
   &__view-mode {

@@ -1185,7 +1185,12 @@
       "price_low_to_high": "Prix, du moins cher au plus cher",
       "price_high_to_low": "Prix, du plus cher au moins cher",
       "date_new_to_old": "Date, du plus récent au plus ancien",
-      "date_old_to_new": "Date, du plus ancien au plus récent"
+      "date_old_to_new": "Date, du plus ancien au plus récent",
+      "short": {
+        "price_low_to_high": "Prix ↑",
+        "price_high_to_low": "Prix ↓",
+        "date_new_to_old": "Nouveautés"
+      }
     },
     "dashboard": {
       "edit": "Modifier la disposition",

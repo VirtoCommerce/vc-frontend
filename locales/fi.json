@@ -1185,7 +1185,12 @@
       "price_low_to_high": "Hinta, alhaisesta korkeaan",
       "price_high_to_low": "Hinta, korkeasta alhaiseen",
       "date_new_to_old": "Päivämäärä, uusi vanhaan",
-      "date_old_to_new": "Päivämäärä, vanha uuteen"
+      "date_old_to_new": "Päivämäärä, vanha uuteen",
+      "short": {
+        "price_low_to_high": "Hinta ↑",
+        "price_high_to_low": "Hinta ↓",
+        "date_new_to_old": "Uusimmat"
+      }
     },
     "dashboard": {
       "edit": "Muokkaa asettelua",
