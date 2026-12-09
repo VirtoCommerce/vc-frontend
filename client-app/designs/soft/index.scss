@@ -24,6 +24,7 @@
     @include meta.load-css("blocks/bottom-header");
     @include meta.load-css("blocks/bottom-header-link");
     @include meta.load-css("blocks/mega-menu");
+    @include meta.load-css("blocks/category");
   }
 
   html.dark[data-design="soft"] {

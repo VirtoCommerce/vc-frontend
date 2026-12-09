@@ -1,25 +1,88 @@
 .vc-widget {
-  $lg: "";
+  $seamless: "";
+  $collapsible: "";
+  $collapsed: "";
   $header-container: "";
-  $header: "";
 
-  &--size--lg {
-    $lg: &;
+  &--seamless {
+    $seamless: &;
+  }
+
+  &--collapsible {
+    $collapsible: &;
+  }
+
+  &--collapsed {
+    $collapsed: &;
+  }
+
+  // The design's card has one inset all round, `--pad`: 20px on a small widget, the plate's on md and lg.
+  &--size {
+    &--xs,
+    &--sm {
+      --pad: 1.25rem;
+
+      &:not(#{$seamless}) {
+        --p-x: var(--pad);
+      }
+    }
+
+    &--md,
+    &--lg {
+      --pad: var(--vc-widget-padding-x, theme("padding.6"));
+    }
+
+    // Each title takes its font size's own line height; xs takes the design's 18px title.
+    &--xs {
+      --title-text: theme("fontSize.lg");
+      --title-leading: theme("fontSize.lg[1].lineHeight");
+    }
+
+    &--sm {
+      --title-leading: theme("fontSize.base[1].lineHeight");
+    }
+
+    &--md {
+      --title-leading: theme("fontSize.lg[1].lineHeight");
+    }
+
+    // The lg widget's own title: a widget nested in its body sets its own size.
+    &--lg {
+      --title-text: theme("fontSize.base");
+      --title-leading: theme("fontSize.base[1].lineHeight");
+    }
   }
 
   &__header-container {
     $header-container: &;
   }
 
+  // On xs the design puts the rule under a header 48px below the card's top: a plain title 20px down with 6px under
+  // it, a filter's 24px chevron row 16px down with 8px under it. A folded filter is 54px: 14px under the chevron.
+  // Each is a ratio of `--pad`, so every size keeps it.
   &__header {
-    $header: &;
+    min-height: 0;
+    padding-block: var(--pad) calc(var(--pad) * 0.3);
+
+    #{$collapsible} > #{$header-container} > & {
+      padding-block: calc(var(--pad) * 0.8) calc(var(--pad) * 0.4);
+    }
+
+    // With nothing under it, folded or without a body.
+    #{$collapsed} > #{$header-container} > &,
+    #{$header-container}:last-child > & {
+      padding-block-end: calc(var(--pad) * 0.7);
+    }
   }
 
   &__title {
-    // The lg widget's own title only: a widget nested in its body keeps its title size.
-    #{$lg} > #{$header-container} > #{$header} > & {
-      font-size: theme("fontSize.base");
-    }
+    line-height: var(--title-leading);
+  }
+
+  // The collapse chevron is a third taller than the title beside it (24px by an 18px title in the design), so it
+  // follows each size's title; VcIcon's own stroke ladder then draws the design's stroke.
+  &__append-icon {
+    --vc-icon-size: calc(var(--title-text) * 4 / 3);
   }
 
   // The dividers above the body and the footer stop `--p-x` short of each side, in line with the title and the body.

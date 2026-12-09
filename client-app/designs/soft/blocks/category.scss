@@ -1,0 +1,8 @@
+.category {
+  // The design draws the catalog sidebar's cards at 16px, below the plates' radius: a card this narrow looks inflated
+  // at 28px. Only the sidebar's widgets take it; every other widget keeps the plate's.
+  &__selector,
+  &__product-filters {
+    --vc-widget-radius: theme("borderRadius.2xl");
+  }
+}
