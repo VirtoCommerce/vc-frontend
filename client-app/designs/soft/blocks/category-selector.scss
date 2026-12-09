@@ -9,11 +9,16 @@
     @apply block;
   }
 
-  // The current category's row is filled, and a link row takes a lighter fill under the pointer.
+  // The current category's row is filled, and a link row takes a neutral fill under the pointer. The way-up row is
+  // muted; its chevron follows the text colour.
   &__item {
+    &--up {
+      @apply text-neutral-600;
+    }
+
     &--up:hover,
     &--child:hover {
-      @apply bg-secondary-50;
+      @apply bg-neutral-100;
     }
 
     &--active {
