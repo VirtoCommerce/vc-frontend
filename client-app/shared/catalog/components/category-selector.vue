@@ -4,12 +4,15 @@
   </VcWidgetSkeleton>
 
   <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs" class="category-selector">
-    <template v-if="parentRoute" #header>
-      <router-link :to="parentRoute" class="category-selector__parent">
+    <template v-if="!!parentCategory" #header>
+      <router-link
+        :to="getCategoryRoute(parentCategory, locationQuery, catalogBasePath)"
+        class="category-selector__parent"
+      >
         <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
 
         <span class="category-selector__parent-name">
-          {{ parentCategory?.name }}
+          {{ parentCategory.name }}
         </span>
       </router-link>
     </template>
@@ -19,16 +22,22 @@
       <div
         :class="[
           'category-selector__caption',
-          parentRoute ? 'category-selector__caption--current' : 'category-selector__caption--root',
+          parentCategory ? 'category-selector__caption--current' : 'category-selector__caption--root',
         ]"
       >
-        {{ currentName }}
+        <template v-if="objectType === 'Category' && category?.name">
+          {{ category.name }}
+        </template>
+
+        <template v-else-if="objectType === 'Catalog'">
+          {{ seoInfo?.pageTitle }}
+        </template>
       </div>
 
       <div class="category-selector__children">
         <router-link
-          v-for="item in subcategories"
-          :key="item.id"
+          v-for="(item, index) in subcategories"
+          :key="index"
           :to="subcategoriesRoutes[item.id]"
           class="category-selector__child"
         >
@@ -91,18 +100,6 @@ const subcategories = computed<CategoryType[]>(
       .sort((a, b) => a.name.localeCompare(b.name)) || [],
 );
 
-const currentName = computed(() => {
-  if (objectType.value === "Category") {
-    return props.category?.name;
-  }
-
-  if (objectType.value === "Catalog") {
-    return seoInfo.value?.pageTitle;
-  }
-
-  return undefined;
-});
-
 const searchParam = useRouteQueryParam<string>(QueryParamName.SearchPhrase);
 const facetsParam = useRouteQueryParam<string>(QueryParamName.Facets);
 const sortParam = useRouteQueryParam<string>(QueryParamName.Sort);
@@ -126,14 +123,6 @@ const locationQuery = computed(() => {
 
 const catalogBasePath = useCatalogBasePath();
 const subcategoriesRoutes = useCategoriesRoutes(subcategories, locationQuery, catalogBasePath);
-
-const parentRoute = computed(() => {
-  if (!parentCategory.value) {
-    return undefined;
-  }
-
-  return getCategoryRoute(parentCategory.value, locationQuery.value, catalogBasePath.value);
-});
 
 function getFacet(category: CategoryType) {
   return props.categoryFacets?.find((el) => {
