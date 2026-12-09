@@ -1,5 +1,13 @@
 <template>
-  <div ref="root" class="vc-tab-switch-group" role="radiogroup" tabindex="-1" @keydown="onKeydown">
+  <div
+    ref="root"
+    class="vc-tab-switch-group"
+    :class="`vc-tab-switch-group--direction--${orientation}`"
+    role="radiogroup"
+    :aria-orientation="isVertical ? 'vertical' : undefined"
+    tabindex="-1"
+    @keydown="onKeydown"
+  >
     <span
       v-if="pillRect"
       ref="pill"
@@ -24,7 +32,20 @@ interface IEmits {
   (event: "change", value: VcTabSwitchGroupValueType): void;
 }
 
+interface IProps {
+  /**
+   * `vertical` stacks the items, for a group that does not fit in one row. A vertical group is block-level, with each
+   * item as wide as the group: it fills its container in normal flow, a flex-row parent keeps it as
+   * wide as its widest item, and `width: fit-content` (`@apply w-fit`) in your own element class keeps it so anywhere.
+   */
+  direction?: VcTabSwitchGroupDirectionType;
+}
+
 const emit = defineEmits<IEmits>();
+
+const props = withDefaults(defineProps<IProps>(), {
+  direction: "horizontal",
+});
 
 defineSlots<{
   /** `VcTabSwitch` items. Name the group with `aria-label` or `aria-labelledby`. */
@@ -37,6 +58,10 @@ const PILL_DURATION_MS = 520;
 const PILL_EASING = "cubic-bezier(0.34, 0.86, 0.22, 1)";
 // The share of the move at which the pill spans both items before it settles on the new one.
 const PILL_STRETCH_OFFSET = 0.42;
+const PILL_AXES = {
+  horizontal: { start: "left", size: "width", offsetStart: "offsetLeft", offsetSize: "offsetWidth" },
+  vertical: { start: "top", size: "height", offsetStart: "offsetTop", offsetSize: "offsetHeight" },
+} as const;
 
 const reducedMotion = usePreferredReducedMotion();
 
@@ -47,6 +72,9 @@ let pillAnimation: Animation | undefined;
 
 const name = useComponentId("tab-switch-group");
 const registeredItems = shallowReactive(new Set<VcTabSwitchGroupItemType>());
+
+const isVertical = computed(() => props.direction === "vertical");
+const orientation = computed<VcTabSwitchGroupDirectionType>(() => (isVertical.value ? "vertical" : "horizontal"));
 
 function select(value: VcTabSwitchGroupValueType): void {
   model.value = value;
@@ -77,9 +105,10 @@ function placePill(animate: boolean): void {
   const checkedEl = root.value?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
   // A move during a running slide starts where the pill is drawn, not at the previous target.
   const drawnPill = pillAnimation?.playState === "running" ? pill.value : null;
+  const { start, size, offsetStart, offsetSize } = PILL_AXES[orientation.value];
   const from =
     drawnPill && pillRect.value
-      ? { ...pillRect.value, left: drawnPill.offsetLeft, width: drawnPill.offsetWidth }
+      ? { ...pillRect.value, [start]: drawnPill[offsetStart], [size]: drawnPill[offsetSize] }
       : pillRect.value;
   const to = checkedEl
     ? {
@@ -93,21 +122,21 @@ function placePill(animate: boolean): void {
   pillRect.value = to;
   pillAnimation?.cancel();
 
-  const isMoved = !!from && !!to && (from.left !== to.left || from.width !== to.width);
+  const isMoved = !!from && !!to && (from[start] !== to[start] || from[size] !== to[size]);
 
   if (!animate || !isMoved || reducedMotion.value === "reduce" || !pill.value) {
     return;
   }
 
-  // left/width rather than a transform: scaling would squash the rounded ends and the shadow of the stretched pill.
-  const start = Math.min(from.left, to.left);
-  const end = Math.max(from.left + from.width, to.left + to.width);
+  // Not a transform: scaling would squash the rounded ends and the shadow of the stretched pill.
+  const stretchStart = Math.min(from[start], to[start]);
+  const stretchEnd = Math.max(from[start] + from[size], to[start] + to[size]);
 
   pillAnimation = pill.value.animate(
     [
-      { left: `${from.left}px`, width: `${from.width}px` },
-      { left: `${start}px`, width: `${end - start}px`, offset: PILL_STRETCH_OFFSET },
-      { left: `${to.left}px`, width: `${to.width}px` },
+      { [start]: `${from[start]}px`, [size]: `${from[size]}px` },
+      { [start]: `${stretchStart}px`, [size]: `${stretchEnd - stretchStart}px`, offset: PILL_STRETCH_OFFSET },
+      { [start]: `${to[start]}px`, [size]: `${to[size]}px` },
     ],
     { duration: PILL_DURATION_MS, easing: PILL_EASING },
   );
@@ -134,6 +163,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 watch(model, () => placePill(true), { flush: "post" });
+watch(isVertical, () => placePill(false), { flush: "post" });
 
 useResizeObserver(root, () => placePill(false));
 
@@ -156,7 +186,20 @@ provide(vcTabSwitchGroupKey, {
   --bg-color: var(--vc-tab-switch-group-bg-color, transparent);
 
   // isolate: the pill sits under the items but above the track.
-  @apply relative isolate inline-flex max-w-full gap-[--gap] p-[--padding] rounded-[--radius] bg-[--bg-color];
+  @apply relative isolate [display:var(--display)] max-w-full gap-[--gap] p-[--padding] rounded-[--radius] bg-[--bg-color];
+
+  &--direction {
+    &--horizontal {
+      --display: inline-flex;
+    }
+
+    // Block-level: the stack fills its container in normal flow.
+    &--vertical {
+      --display: flex;
+
+      @apply flex-col;
+    }
+  }
 
   &__pill {
     @apply absolute -z-10 hidden pointer-events-none;

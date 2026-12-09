@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contatti",
           "call_us_label": "Chiamaci: ",
           "logged_in_as": "connesso come",
-          "account_menu_label": "Menu account",
           "back_to_operator": "Torna a {name}",
           "switching_back": "Ritorno in corso…",
           "no_results": "Nessun risultato trovato",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Preferenze",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuta",
+          "appearance": "Aspetto",
+          "language": "Lingua",
+          "color_modes": {
+            "light": "Chiaro",
+            "dark": "Scuro",
+            "system": "Sistema"
+          }
+        },
+        "account_menu": {
+          "title": "Menu account",
+          "trigger_label": "{title}: {name}",
+          "sections": "Sezioni dell'account"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Nessun articolo | {n} articolo | {n} articoli"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Pagina Builder.io",
         "all_rights_reserved": "Tutti i diritti riservati.",
         "asp_net_e_commerce_platform": "Piattaforma ecommerce ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Piè di pagina"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Cerca",
@@ -1132,8 +1148,7 @@
       },
       "share_wishlist_modal": {
         "title": "Condividi “{listName}”",
-        "who_can_access_label": "Chi ha accesso",
-        "scope_selected": "{label}, selezionato"
+        "who_can_access_label": "Chi ha accesso"
       },
       "stop_sharing_modal": {
         "title": "Interrompere la condivisione di questa lista?",
@@ -1886,7 +1901,7 @@
     "AlreadyMemberOfOrganization": "Questa persona è già membro di questa organizzazione",
     "DuplicateEmail": "Email {0} è già in uso",
     "DuplicateUserName": "Nome utente {0} è già in uso",
-    "InvalidEmail": "Inserisci un indirizzo email valido, ad es. johndoe@gmail.com",
+    "InvalidEmail": "Inserisci un indirizzo email valido, ad es. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Il PasswordHasherCompatibilityMode fornito non è valido",
     "InvalidPasswordHasherIterationCount": "Il conteggio delle iterazioni deve essere un numero intero positivo",
     "InvalidToken": "Il token non è valido o è scaduto",

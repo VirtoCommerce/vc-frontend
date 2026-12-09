@@ -57,9 +57,15 @@ The facade has its own version, in this folder's `package.json`. It is not the s
 | An export removed or renamed                   | minor        | major      | you: `yarn bump:core <level>`   |
 | A shared library (Vue, Apollo…) to a new major | minor        | major      | you                             |
 
-1. **The automatic check sees the root contract's export names only.** A changed prop or signature on a kept
-   export is breaking, yet it bumps a patch; so does a removal from `/federation`, `/manifest`, `/codegen` or
-   `/testing`. Bump by hand.
+1. **The automatic check sees the root contract's export names only.** These are breaking, yet bump a patch, so
+   bump by hand: a prop, event or slot of a kept export removed or renamed; a removal from `/federation`,
+   `/manifest`, `/codegen` or `/testing`; a changed shape of the data a plugin passes in or gets back at runtime
+   (what a prop accepts narrowed or replaced, the model or an emitted payload, e.g. items vs values). These stay a
+   patch: additions (a prop, event, slot or accepted form added); type-only changes that leave runtime alone, even
+   when some plugin code stops compiling (types tightened to what the export already does, typed emits in place of
+   `any`, `undefined` on clear, a component made generic); and behaviour refinements that keep those shapes (focus,
+   `tabindex`, ARIA, when an event fires, visuals). List the last two under the PR's Breaking changes for forks. The version is a load-time gate: the host loads a plugin only when its own
+   version is in the plugin's `^` `requiredHostVersion`, so a needless minor bump refuses plugins that still work.
 2. **A plugin's `requiredHostVersion` is `^` the facade it pins** (`^0.2.4`), not the start of the line
    (`^0.2.0`): it compiled against everything up to its pin, and `check:plugin-module` fails a lower floor.
    Older storefronts then refuse it.
@@ -118,17 +124,17 @@ clash with the host's.
 
 ## 7. Files
 
-| File                                                                       | Role                                                                       |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `index.ts`                                                                 | **The facade.** Edit this                                                  |
-| `contract/`                                                                | generated: the type contract and the Tailwind preset. Never edit           |
-| `package.json`                                                             | the facade's version, the published `files`, `peerDependencies`            |
-| `federation.mjs`                                                           | the shared libraries and plugin build options, for host and plugins        |
-| `manifest.mjs`, `manifest-format.mjs`                                      | `definePluginManifest`, condition builders, the declaration format         |
-| `codegen.mjs`                                                              | GraphQL codegen settings shared by host and plugins                        |
-| `testing.mjs`                                                              | mount helpers for plugin specs                                             |
-| `build-types.mjs`, `contract-versioning.mjs`, `bump-version.mjs`           | the contract build, its version rules, the manual bump                     |
-| `create-plugin.mjs`                                                        | `yarn create:plugin`, the plugin scaffold                                  |
-| `plugin-module.mjs`, `check-plugin-module.mjs`, `backend-requirements.mjs` | a plugin inside a backend module: its build, its check, the backend floors |
+| File                                                                       | Role                                                                                                  |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `index.ts`                                                                 | **The facade.** Edit this                                                                             |
+| `contract/`                                                                | generated: the type contract and the Tailwind preset. Never edit                                      |
+| `package.json`                                                             | the facade's version, the published `files`, `peerDependencies`                                       |
+| `federation.mjs`                                                           | the shared libraries and plugin build options, for host and plugins                                   |
+| `manifest.mjs`, `manifest-format.mjs`, `site-builder-sections.mjs`         | `definePluginManifest`, condition builders, the declaration format and its Site Builder section rules |
+| `codegen.mjs`                                                              | GraphQL codegen settings shared by host and plugins                                                   |
+| `testing.mjs`                                                              | mount helpers for plugin specs                                                                        |
+| `build-types.mjs`, `contract-versioning.mjs`, `bump-version.mjs`           | the contract build, its version rules, the manual bump                                                |
+| `create-plugin.mjs`                                                        | `yarn create:plugin`, the plugin scaffold                                                             |
+| `plugin-module.mjs`, `check-plugin-module.mjs`, `backend-requirements.mjs` | a plugin inside a backend module: its build, its check, the backend floors                            |
 
 Published to plugins: what `files` in `package.json` lists. The rest is tooling for this repo.

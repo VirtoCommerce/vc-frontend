@@ -1,0 +1,5 @@
+.header-pod {
+  @media (prefers-reduced-motion: no-preference) {
+    @apply duration-200 ease-[ease];
+  }
+}

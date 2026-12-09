@@ -1,0 +1,8 @@
+// The top strip's inks (top-header.scss): links in the brand colour, against the canvas.
+.top-header-link {
+  @apply text-[--color-primary-700] hover:text-[--color-primary-800];
+
+  &--active {
+    @apply text-[--color-primary-800];
+  }
+}

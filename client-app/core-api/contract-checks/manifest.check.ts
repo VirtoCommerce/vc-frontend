@@ -145,5 +145,24 @@ definePluginManifest({
     { at: "accountMenu/x", policy: "hold" },
   ],
 });
+definePluginManifest({
+  siteBuilderSections: [
+    {
+      type: "sample-promo",
+      schema: {
+        name: { "en-US": "Promo" },
+        settings: [{ id: "title", type: "string" }],
+        includeShared: ["title"],
+        excludeShared: ["background"],
+        default: { title: "Sale" },
+      },
+    },
+    { type: "sample-promo-item", kind: "block", schema: { name: "Item", settings: [] } },
+  ],
+});
+definePluginManifest({
+  // @ts-expect-error a kind the designer does not have
+  siteBuilderSections: [{ type: "sample-promo", kind: "widget", schema: { name: "Promo", settings: [] } }],
+});
 // @ts-expect-error userCan needs at least one permission
 userCan();

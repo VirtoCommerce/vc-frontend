@@ -1,0 +1,10 @@
+.account-menu {
+  // The plate surface the organizations and preferences panels beside it take; the rows are transparent on it.
+  --vc-popover-bg-color: var(--vc-plate-bg-color, var(--color-additional-50));
+  --vc-popover-padding: theme("spacing.6");
+  --vc-popover-border-width: 1px;
+
+  &__initials {
+    @apply font-heading tracking-[0.02em];
+  }
+}

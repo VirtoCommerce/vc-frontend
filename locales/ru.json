@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Контакты",
           "call_us_label": "Поддержка: ",
           "logged_in_as": "вход под именем",
-          "account_menu_label": "Меню аккаунта",
           "back_to_operator": "Вернуться к {name}",
           "switching_back": "Возвращаемся…",
           "no_results": "Результаты не найдены",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Настройки",
+          "trigger_label": "{title}: {value}",
+          "currency": "Валюта",
+          "appearance": "Тема",
+          "language": "Язык",
+          "color_modes": {
+            "light": "Светлая",
+            "dark": "Тёмная",
+            "system": "Системная"
+          }
+        },
+        "account_menu": {
+          "title": "Меню аккаунта",
+          "trigger_label": "{title}: {name}",
+          "sections": "Разделы аккаунта"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Нет товаров | {n} товар | {n} товара | {n} товаров"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Страница в Builder.io",
         "all_rights_reserved": "Все права защищены",
         "asp_net_e_commerce_platform": "Платформа ASP.NET ecommerce {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Подвал"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Поиск",
@@ -1132,8 +1148,7 @@
       },
       "share_wishlist_modal": {
         "title": "Поделиться «{listName}»",
-        "who_can_access_label": "Кто имеет доступ",
-        "scope_selected": "{label}, выбрано"
+        "who_can_access_label": "Кто имеет доступ"
       },
       "stop_sharing_modal": {
         "title": "Прекратить доступ к этому списку?",
@@ -1886,7 +1901,7 @@
     "AlreadyMemberOfOrganization": "Этот пользователь уже состоит в этой организации",
     "DuplicateEmail": "Эл.почта {0} уже используется",
     "DuplicateUserName": "Имя пользователя {0} уже используется",
-    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe@gmail.com",
+    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Указанный режим совместимости PasswordHasher недействителен",
     "InvalidPasswordHasherIterationCount": "Количество итераций должно быть положительным целым числом",
     "InvalidToken": "Токен недействителен или просрочен",

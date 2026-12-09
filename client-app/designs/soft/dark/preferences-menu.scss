@@ -1,0 +1,6 @@
+// accent-700, not the kit's dark 600: it keeps 3:1 against the selected fill in every dark preset.
+.preferences-menu {
+  &__list {
+    --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-700));
+  }
+}

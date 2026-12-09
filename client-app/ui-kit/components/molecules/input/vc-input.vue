@@ -486,6 +486,10 @@ provideButtonContext(() => ({ size: getInputButtonSize(props.size) }));
     }
 
     &:autofill {
+      // The autofill fill is an inset shadow on this box, so its corners follow the field's: the radius less the 4px
+      // a bordered field puts around this box (its 1px margin, the container's 2px padding and 1px border).
+      border-radius: max(0px, calc(var(--radius) - 4px));
+
       &:disabled {
         box-shadow: 0 0 0 1000px var(--color-neutral-200) inset;
         opacity: 0.6;

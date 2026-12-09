@@ -3,6 +3,17 @@ html[data-design="soft"] {
   --vc-base-font-family: Inter, sans-serif;
   --vc-heading-font-family: Geologica, sans-serif;
 
+  // Corners: buttons, tab switches, badges, chips and VcInput are pills, and so is everything that renders a VcInput,
+  // a VcSelect without a #selected or #placeholder slot included, and VcDateRangeInput, which renders none but reads
+  // --vc-input-radius itself. --vc-radius stays on a VcSelect with one of those slots, on every select's dropdown
+  // panel, on VcTextarea and on the product page gallery, through --vc-image-gallery-radius. VcProductImage takes 10px.
+  --vc-button-radius: 9999px;
+  --vc-input-radius: 9999px;
+  --vc-tab-switch-radius: 9999px;
+  --vc-badge-radius: 9999px;
+  --vc-chip-radius: 9999px;
+  --vc-product-image-radius: 0.625rem;
+
   // VcPagination
   --vc-pagination-pages-gap: 0.125rem;
   --vc-pagination-page-radius: 9999px;
@@ -28,14 +39,20 @@ html[data-design="soft"] {
   --vc-tab-switch-group-radius: 9999px;
   --vc-tab-switch-group-bg-color: color-mix(in srgb, var(--color-neutral-950) 5%, transparent);
 
-  // VcWidget
-  --vc-widget-radius: 1.375rem;
+  // Plates: their corners and side padding. VcWidget takes both below, and so do the app's footer plates;
+  // the app's header plates take the corners.
+  --vc-plate-radius: 1.375rem;
+  --vc-plate-padding-x: 1.5rem;
+
+  // VcWidget. Its radius and padding alias the plate's here, outside the media queries, so a fork that sets
+  // --vc-widget-* once changes widgets only, at every width.
+  --vc-widget-radius: var(--vc-plate-radius);
   --vc-widget-border-width: 0px;
   --vc-widget-bg-color: var(--vc-plate-bg-color);
   // One line: Sass keeps a wrapped value's line breaks, and check:designs then cannot match this rule.
   // prettier-ignore
   --vc-widget-shadow: 0 1px 2px 0 rgb(from var(--color-additional-950) r g b / 0.05), 0 6px 20px 0 rgb(from var(--color-additional-950) r g b / 0.06);
-  --vc-widget-padding-x: 1.5rem;
+  --vc-widget-padding-x: var(--vc-plate-padding-x);
   --vc-widget-title-font-weight: 600;
   --vc-widget-title-text-transform: none;
   --vc-widget-title-letter-spacing: -0.02em;
@@ -46,7 +63,8 @@ html[data-design="soft"] {
   // VcFrame: the preset's page colour, else the palette's; the app maps its own in designs/soft/_tokens.scss.
   --vc-frame-bg-color: var(--color-body-bg, var(--color-neutral-50));
   --vc-frame-padding-x: 0.75rem;
-  --vc-frame-max-width: 96.875rem;
+  // The page column grows with the window up to 1900px, the design's widest.
+  --vc-frame-max-width: 118.75rem;
   --vc-frame-gap: 0.8125rem;
   --vc-frame-header-offset-x: var(--vc-frame-padding-x);
   --vc-frame-footer-offset-x: var(--vc-frame-padding-x);
@@ -57,9 +75,13 @@ html[data-design="soft"] {
   }
 
   @media (width >= theme("screens.lg")) {
-    --vc-widget-radius: 1.75rem;
-    --vc-widget-padding-x: 2rem;
+    --vc-plate-radius: 1.75rem;
+    --vc-plate-padding-x: 2rem;
     --vc-frame-padding-x: 2rem;
+    // About a quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate.
+    // A whole pixel, not the exact 6.5px quarter: on a half pixel the header's text snaps 1px up inside its boxes, and
+    // the counters' digits touch the top of their pills. The mobile header keeps its filled strip and the whole gap.
+    --vc-frame-header-offset-top: 0.375rem;
   }
 
   // Forced colours drop the shadow, so the plate keeps an edge.
