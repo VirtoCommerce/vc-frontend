@@ -1,0 +1,74 @@
+.app-header {
+  // The plate: one glass surface under the logo row and the category row, both transparent on it. The strip above
+  // stays outside it, as air.
+  &__sticky {
+    $stuck-drop: (
+      "0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)",
+      "0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent)"
+    );
+    $with-mega-menu: "";
+
+    // The glass, published for the open catalog (bottom-header), which paints it in the plate's place.
+    --app-header-plate-bg-color: var(--header-bottom-bg-color);
+    // Three stops, not a flat wash: it reads as thickness rather than as a scrim.
+    --app-header-plate-tint-top: color-mix(in srgb, var(--app-header-plate-bg-color) 94%, transparent);
+    --app-header-plate-tint-middle: color-mix(in srgb, var(--app-header-plate-bg-color) 82%, transparent);
+    --app-header-plate-tint-bottom: color-mix(in srgb, var(--app-header-plate-bg-color) 86%, transparent);
+    // How far down the plate the middle stop sits, as a fraction of its height.
+    --app-header-plate-tint-middle-position: 0.58;
+    --app-header-plate-backdrop-filter: saturate(190%) blur(22px);
+    --app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
+    // The default shadow step, reshaped: the line along the bottom, then the shadow that lifts it off the canvas.
+    --vc-shadow-default-1: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
+    --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+
+    // Its own stacking context, or a neighbouring backdrop-filter pulls its content into the blur in Safari; the glass
+    // below stays behind its content in it.
+    @apply isolate rounded-[--vc-plate-radius] text-[--header-bottom-text-color] shadow-none;
+
+    transition:
+      border-radius var(--app-header-transition),
+      margin-block-end var(--app-header-transition);
+
+    // Translucent with nothing blurred behind it reads washed out, so the glass takes the solid colour.
+    @supports not (backdrop-filter: blur(1px)) {
+      --app-header-plate-tint-top: var(--app-header-plate-bg-color);
+      --app-header-plate-tint-middle: var(--app-header-plate-bg-color);
+      --app-header-plate-tint-bottom: var(--app-header-plate-bg-color);
+    }
+
+    // The glass, behind the content: a backdrop-filter on the plate itself would make it the Backdrop Root, and the
+    // catalog panel inside it would blur nothing but the plate.
+    &::before {
+      @apply absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,var(--app-header-plate-tint-top),var(--app-header-plate-tint-middle)_calc(var(--app-header-plate-tint-middle-position)*100%),var(--app-header-plate-tint-bottom))] content-[''];
+
+      backdrop-filter: var(--app-header-plate-backdrop-filter);
+      box-shadow: var(--app-header-plate-sheen), theme("boxShadow.DEFAULT");
+      // When the catalog closes, it comes back once the catalog has folded away, in the frame the catalog hands over.
+      transition: visibility 0s var(--app-header-transition);
+    }
+
+    &--with-mega-menu {
+      $with-mega-menu: &;
+    }
+
+    // The open fullscreen catalog paints the plate and itself as one glass (bottom-header): two would each blur only
+    // their own box and leave a seam where they meet. Opening, the plate's own glass goes at once.
+    &--catalog-menu-visible::before {
+      @apply invisible delay-0;
+    }
+
+    // Pinned: square top corners and a deeper shadow.
+    // The margin keeps the folded height in the flow, or scroll anchoring pulls the plate back and the header flickers.
+    &--stuck {
+      --vc-shadow-default-2: #{$stuck-drop};
+
+      @apply mb-6 rounded-t-none;
+    }
+
+    // Plus the category row's height, which folds away too.
+    &--stuck#{$with-mega-menu} {
+      @apply mb-16;
+    }
+  }
+}

@@ -925,6 +925,7 @@ interface IProps$u {
     externalLink?: string;
     target?: "_self" | "_blank";
     title?: string;
+    /** The current or selected item's look. A `VcMenuList` is entered at it: the tab stop while focus is outside the list, unless it is disabled (hidden by `v-show`, it still is: hide rows with `v-if`). In a `role="listbox"` it is also the selection (`aria-selected`). */
     active?: boolean;
     disabled?: boolean;
     truncate?: boolean;
@@ -932,7 +933,9 @@ interface IProps$u {
     maxLines?: number | string;
     tag?: string;
     clickable?: boolean;
+    /** ARIA role of the inner element. In a `VcMenuList` it defaults to `option` (listbox) or `menuitem` (menu); a role of your own wins. */
     role?: string;
+    /** Unset by default (`undefined`, not `false`). Rendered for roles that support it (`option`, `tab`, …). In a `VcMenuList role="listbox"` it follows `active` unless you set it. */
     ariaSelected?: boolean;
     optionId?: string;
     /**
@@ -944,7 +947,7 @@ interface IProps$u {
      * Draws the focus ring on a highlighted item. Turn it off for a highlight that follows the pointer.
      */
     highlightRing?: boolean;
-    /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. */
+    /** Tab order of the inner element; -1 for options of an `aria-activedescendant` listbox. In a `VcMenuList` it applies to the tab stop only; the other items get -1. */
     tabindex?: number | `${number}`;
     /**
      * Draws a separator above the item unless it is the first in its list. Its colour is
@@ -970,6 +973,7 @@ declare const __VLS_base$d: vue.DefineComponent<IProps$u, {}, {}, {}, {}, vue.Co
     size: "sm" | "md" | "lg" | "xs";
     color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
     tabindex: number | `${number}`;
+    ariaSelected: boolean;
     clickable: boolean;
     highlightRing: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -5305,6 +5309,11 @@ type ExtensionCategoryMapType = {
     mobileMenu: ExtensionEntryType<{
         item: ExtendedMenuLinkType;
     }, MenuCountContributionType>;
+    /**
+     * A row of the account sidebar and of the header's account menu, named by the link's id. Render one link, a
+     * `VcMenuItem` with `to`: the header puts the rows in a `role="menu"` list and closes on a click on a link. The header
+     * shows its plain row for `orders` and `lists`, whatever is registered under them.
+     */
     accountMenu: ExtensionEntryType<{
         item: ExtendedMenuLinkType;
     }>;

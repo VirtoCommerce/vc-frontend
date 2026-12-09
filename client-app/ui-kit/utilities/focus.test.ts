@@ -3,6 +3,7 @@ import {
   classifyShellFocusOut,
   findFirstFocusableElement,
   focusFirstElement,
+  isElementShown,
   shellFocusEntered,
   watchFocusLeavingOwnPopover,
 } from "./focus";
@@ -43,6 +44,32 @@ function onShell<T>(type: "focusin" | "focusout", read: (event: FocusEvent) => T
 
 afterEach(() => {
   document.body.innerHTML = "";
+});
+
+describe("isElementShown", () => {
+  function withCheckVisibility(checkVisibility: Element["checkVisibility"] | undefined): HTMLElement {
+    const element = document.createElement("div");
+    Object.defineProperty(element, "checkVisibility", { value: checkVisibility });
+    return element;
+  }
+
+  it("is true when the browser reports the element as rendered", () => {
+    const checkVisibility = vi.fn().mockReturnValue(true);
+
+    expect(isElementShown(withCheckVisibility(checkVisibility))).toBe(true);
+    expect(checkVisibility).toHaveBeenCalledWith({ visibilityProperty: true });
+  });
+
+  it("is false when the browser reports the element as not rendered", () => {
+    const checkVisibility = vi.fn().mockReturnValue(false);
+
+    expect(isElementShown(withCheckVisibility(checkVisibility))).toBe(false);
+    expect(checkVisibility).toHaveBeenCalledWith({ visibilityProperty: true });
+  });
+
+  it("is true where the browser cannot tell", () => {
+    expect(isElementShown(withCheckVisibility(undefined))).toBe(true);
+  });
 });
 
 describe("findFirstFocusableElement", () => {

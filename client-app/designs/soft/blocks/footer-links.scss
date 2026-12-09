@@ -1,5 +1,26 @@
 .footer-links {
+  &__header {
+    // No rule under the title, nor its pixel in the min height.
+    @apply min-h-10 border-b-0;
+
+    @media (width < theme("screens.lg")) {
+      @apply min-h-0 pb-2.5 pe-0 pt-0;
+    }
+  }
+
   &__title {
-    text-transform: none;
+    @apply tracking-wide;
+
+    // The size alone, not `text-xs`: the title keeps its own line height.
+    @media (width < theme("screens.lg")) {
+      @apply text-[length:theme(fontSize.xs)] tracking-[0.14em];
+    }
+  }
+
+  &__list {
+    // The row gap only: below sm the list's grid keeps its column gap.
+    @media (width < theme("screens.lg")) {
+      @apply gap-y-0.5 pb-0 pt-0;
+    }
   }
 }

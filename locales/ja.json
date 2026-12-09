@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "お問い合わせ",
           "call_us_label": "お電話: ",
           "logged_in_as": "ログインユーザー:",
-          "account_menu_label": "アカウントメニュー",
           "back_to_operator": "{name} に戻る",
           "switching_back": "戻っています…",
           "no_results": "結果が見つかりません",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "設定",
+          "trigger_label": "{title}: {value}",
+          "currency": "通貨",
+          "appearance": "外観",
+          "language": "言語",
+          "color_modes": {
+            "light": "ライト",
+            "dark": "ダーク",
+            "system": "システム"
+          }
+        },
+        "account_menu": {
+          "title": "アカウントメニュー",
+          "trigger_label": "{title}: {name}",
+          "sections": "アカウントのセクション"
+        },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "商品なし | {n} 点 | {n} 点"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Builder.ioページ",
         "all_rights_reserved": "All Rights Reserved.",
         "asp_net_e_commerce_platform": "ASP.NET eコマースプラットフォーム {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "フッター"
       },
       "search_bar": {
         "enter_keyword_placeholder": "検索",

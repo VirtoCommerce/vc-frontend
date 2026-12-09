@@ -1,7 +1,8 @@
-import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, nextTick, ref } from "vue";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { computed, nextTick, reactive, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
+import menu from "@/config/menu.json";
 import BottomHeader from "./bottom-header.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import ExtensionPoint from "@/shared/common/components/extension-point.vue";
@@ -12,13 +13,19 @@ type EntryType = { use?: () => Record<string, unknown> };
 type HoistedType = {
   entries: Record<string, Record<string, EntryType>>;
   menuItems: { value: ExtendedMenuLinkType[] };
+  catalogMenuItems: { value: ExtendedMenuLinkType[] };
   iconsMenuLinks: { value: ExtendedMenuLinkType[] | undefined };
+  hasPreferences: { value: boolean };
+  isAuthenticated: { value: boolean };
 };
 
 const h = vi.hoisted((): HoistedType => ({
   entries: {},
   menuItems: { value: [] },
+  catalogMenuItems: { value: [] },
   iconsMenuLinks: { value: undefined },
+  hasPreferences: { value: true },
+  isAuthenticated: { value: true },
 }));
 
 const BUILT_IN_CART: ExtendedMenuLinkType = {
@@ -33,6 +40,14 @@ const MY_LIST: ExtendedMenuLinkType = { id: "my-list", title: "My list", route: 
 const NOTIFICATIONS: ExtendedMenuLinkType = { id: "push-messages", title: "Notifications", icon: "notification-v2" };
 const ORGANIZATIONS: ExtendedMenuLinkType = { id: "organizations", title: "Organizations", icon: "case" };
 
+const PREFERENCES: ExtendedMenuLinkType = {
+  id: "preferences",
+  title: "Preferences",
+  dataTestId: "test-preferences-item",
+};
+
+const ACCOUNT: ExtendedMenuLinkType = { id: "account", title: "Account menu", dataTestId: "test-account-item" };
+
 vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", () => ({
   useExtensionRegistry: () => ({
     getComponent: () => null,
@@ -43,17 +58,28 @@ vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", ()
   }),
 }));
 
-vi.mock("@/core/composables", () => ({
-  useNavigations: () => ({ catalogMenuItems: ref([]), desktopMainMenuItems: h.menuItems }),
-}));
+vi.mock("@/core/composables", () => {
+  // Reactive, so a test can take the items from a mounted header; a ref, as the template reads them unwrapped.
+  h.catalogMenuItems = reactive(h.catalogMenuItems);
+  return {
+    useNavigations: () => ({
+      catalogMenuItems: computed(() => h.catalogMenuItems.value),
+      desktopMainMenuItems: h.menuItems,
+    }),
+  };
+});
 vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({ organization: ref(), isMultiOrganization: ref(true) }),
+  useUser: () => ({ isAuthenticated: h.isAuthenticated, organization: ref(), isMultiOrganization: ref(true) }),
 }));
 vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({ useHeaderLogo: () => ({ headerLogoUrl: ref("") }) }));
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({ logoWidth: ref(), logoStyle: ref(), iconsMenuLinks: h.iconsMenuLinks, siteHeader: ref() }),
 }));
 vi.mock("@/shared/static-content/sections", () => ({ getPreviewSectionAttrs: () => ({}) }));
+
+vi.mock("@/shared/layout/composables/usePreferencesMenu", () => ({
+  usePreferencesMenu: () => ({ hasPreferences: h.hasPreferences }),
+}));
 
 vi.mock("./search-bar/search-bar.vue", () => ({ default: { name: "SearchBar", render: () => null } }));
 vi.mock("./catalog-menu.vue", () => ({ default: { name: "CatalogMenu", render: () => null } }));
@@ -66,9 +92,18 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
+enableAutoUnmount(afterEach);
+
 const VcBadgeStub = { name: "VcBadge", template: "<span><slot /></span>" };
 
-function mountHeader() {
+type MountPropsType = {
+  stuck?: boolean;
+  isMenuShown?: boolean;
+  catalogMenuVisible?: boolean;
+  "onUpdate:catalogMenuVisible"?: (value: boolean) => void;
+};
+
+function mountHeader(props: MountPropsType = {}) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -82,6 +117,7 @@ function mountHeader() {
   });
 
   return mount(BottomHeader, {
+    props,
     global: {
       plugins: [router],
       components: { ExtensionPoint },
@@ -99,6 +135,8 @@ describe("BottomHeader", () => {
   beforeEach(() => {
     h.menuItems.value = [MY_LIST];
     h.iconsMenuLinks.value = undefined;
+    h.hasPreferences.value = true;
+    h.isAuthenticated.value = true;
   });
 
   it("shows the count a headerMenu entry contributes as a badge on the host's link", () => {
@@ -132,6 +170,128 @@ describe("BottomHeader", () => {
     expect(wrapper.text()).toContain("My list");
     expect(wrapper.findComponent(VcBadgeStub).exists()).toBe(false);
   });
+
+  it.each([
+    ["lists", true],
+    ["leaves out", false],
+  ])("%s the preferences item as the store offers a choice or not", (_, hasPreferences) => {
+    h.entries = {};
+    h.menuItems.value = [MY_LIST, PREFERENCES];
+    h.hasPreferences.value = hasPreferences;
+
+    const wrapper = mountHeader();
+
+    // Once at most: without a theme menu the preferences item is among the built-in links already.
+    expect(wrapper.findAll('[data-test-id="test-preferences-item"]')).toHaveLength(hasPreferences ? 1 : 0);
+    expect(wrapper.text()).toContain("My list");
+  });
+
+  it.each([
+    ["a signed-in user", true],
+    ["a guest", false],
+  ])("lists the account item for %s", (_, isAuthenticated) => {
+    h.entries = {};
+    h.menuItems.value = [MY_LIST, ACCOUNT];
+    h.isAuthenticated.value = isAuthenticated;
+
+    const wrapper = mountHeader();
+
+    expect(wrapper.findAll('[data-test-id="test-account-item"]')).toHaveLength(1);
+    expect(wrapper.findAll("li")).toHaveLength(2);
+  });
+
+  it.each([true, false])("takes the stuck modifier from the header (stuck: %s)", (stuck) => {
+    h.entries = {};
+
+    expect(mountHeader({ stuck }).classes().includes("bottom-header--stuck")).toBe(stuck);
+  });
+});
+
+describe("BottomHeader catalog", () => {
+  beforeEach(() => {
+    h.entries = {};
+    h.menuItems.value = [];
+    h.catalogMenuItems.value = [{ id: "tools", title: "Tools", route: "/tools" }];
+  });
+
+  afterEach(() => {
+    h.catalogMenuItems.value = [];
+    vi.restoreAllMocks();
+  });
+
+  // The row measures apart from every other element, so a test tells which one was measured.
+  function stubBoxes() {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function getBox(this: HTMLElement) {
+      const isRow = this.classList.contains("bottom-header__row");
+      return (isRow ? { height: 88, bottom: 120 } : { height: 500, bottom: 700 }) as DOMRect;
+    });
+  }
+
+  it("gives the open catalog the row's height, for a design that paints it over the row", async () => {
+    stubBoxes();
+
+    const wrapper = mountHeader({ isMenuShown: true, catalogMenuVisible: true });
+    // The row is measured once mounted.
+    await nextTick();
+
+    const dropdown = wrapper.get<HTMLElement>(".bottom-header__dropdown").element;
+    expect(dropdown.style.getPropertyValue("--bottom-header-height")).toBe("88px");
+  });
+
+  it("fits the catalog's scroll box, not its dropdown, into the window below the row", async () => {
+    stubBoxes();
+
+    const wrapper = mountHeader({ isMenuShown: true, catalogMenuVisible: true });
+    await nextTick();
+
+    const scroller = wrapper.get<HTMLElement>(".bottom-header__catalog-scroller").element;
+    const dropdown = wrapper.get<HTMLElement>(".bottom-header__dropdown").element;
+    // jsdom reorders the calc(): the row's bottom is what counts.
+    expect(scroller.style.maxHeight).toContain("100vh");
+    expect(scroller.style.maxHeight).toContain("-120px");
+    expect(dropdown.style.maxHeight).toBe("");
+  });
+
+  it("tells the header that the catalog is open", async () => {
+    const wrapper = mountHeader({ isMenuShown: true });
+
+    await wrapper.get(".bottom-header__catalog").trigger("click");
+
+    expect(wrapper.emitted("update:catalogMenuVisible")).toEqual([[true]]);
+  });
+
+  it("tells the header that the catalog is closed when it goes away with the catalog open", async () => {
+    // The header's listener, not wrapper.emitted(): the wrapper no longer reports events once unmounted.
+    const onUpdate = vi.fn();
+    const wrapper = mountHeader({ isMenuShown: true, "onUpdate:catalogMenuVisible": onUpdate });
+    await wrapper.get(".bottom-header__catalog").trigger("click");
+
+    wrapper.unmount();
+
+    expect(onUpdate.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each<[string, (wrapper: ReturnType<typeof mountHeader>) => Promise<void>]>([
+    ["the catalog menu is turned off", (wrapper) => wrapper.setProps({ isMenuShown: false })],
+    [
+      "the catalog has no items left",
+      async () => {
+        h.catalogMenuItems.value = [];
+        await nextTick();
+      },
+    ],
+  ])("tells the header that the catalog is closed when %s with the catalog open", async (_, removeDropdown) => {
+    const onUpdate = vi.fn();
+    const wrapper = mountHeader({
+      isMenuShown: true,
+      catalogMenuVisible: true,
+      "onUpdate:catalogMenuVisible": onUpdate,
+    });
+
+    await removeDropdown(wrapper);
+
+    expect(onUpdate.mock.calls).toEqual([[false]]);
+  });
 });
 
 describe("BottomHeader icons menu", () => {
@@ -139,6 +299,8 @@ describe("BottomHeader icons menu", () => {
     h.entries = {};
     h.menuItems.value = [BUILT_IN_CART];
     h.iconsMenuLinks.value = undefined;
+    h.hasPreferences.value = true;
+    h.isAuthenticated.value = true;
   });
 
   function shownItems(): ExtendedMenuLinkType[] {
@@ -168,5 +330,35 @@ describe("BottomHeader icons menu", () => {
     h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
 
     expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }]);
+  });
+
+  it("keeps the preferences menu after the theme's links", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES];
+    h.iconsMenuLinks.value = [{ title: "Basket", route: "/cart" }];
+
+    expect(shownItems()).toEqual([{ ...BUILT_IN_CART, title: "Basket" }, PREFERENCES]);
+  });
+
+  it("leaves the preferences menu out of the theme's links when the store offers no choice", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES];
+    h.iconsMenuLinks.value = [{ title: "Basket", route: "/cart" }];
+    h.hasPreferences.value = false;
+
+    expect(shownItems()).toEqual([{ ...BUILT_IN_CART, title: "Basket" }]);
+  });
+
+  it("ends the shipped menu with the preferences, the account and the organizations menus", () => {
+    const ids = [...menu.header.desktop.main]
+      .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+      .map((item) => item.id);
+
+    expect(ids.slice(-3)).toEqual(["preferences", "account", "organizations"]);
+  });
+
+  it("keeps the preferences, the account and the organizations menus after the theme's links", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES, ACCOUNT, ORGANIZATIONS];
+    h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
+
+    expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }, PREFERENCES, ACCOUNT, ORGANIZATIONS]);
   });
 });

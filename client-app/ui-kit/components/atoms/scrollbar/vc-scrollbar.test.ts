@@ -228,6 +228,49 @@ describe("VcScrollbar", () => {
     });
   });
 
+  describe("stable gutter", () => {
+    const STABLE_GUTTER = "vc-scrollbar--stable-gutter";
+
+    function spyOnGutterWarning() {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      onTestFinished(() => warn.mockRestore());
+
+      return () =>
+        warn.mock.calls.filter(([message]) =>
+          String(message).includes("Drop `stable-gutter`, or add `vertical` if the region also scrolls vertically."),
+        ).length;
+    }
+
+    it("has no modifier class without the prop", () => {
+      expect(mountScrollbar(1).classes()).not.toContain(STABLE_GUTTER);
+    });
+
+    it("has the modifier class with `stable-gutter`", () => {
+      expect(mountScrollbar(1, { stableGutter: true }).classes()).toContain(STABLE_GUTTER);
+    });
+
+    it.each<[string, Record<string, unknown>, number]>([
+      ["warns once on a horizontal-only region", { horizontal: true, stableGutter: true }, 1],
+      [
+        "does not warn on a region that also scrolls vertically",
+        { vertical: true, horizontal: true, stableGutter: true },
+        0,
+      ],
+      ["does not warn with no axis set", { stableGutter: true }, 0],
+      ["does not warn on a horizontal-only region without the prop", { horizontal: true }, 0],
+    ])("%s, and not after `horizontal` changes", async (_label, props, expected) => {
+      const warnings = spyOnGutterWarning();
+      const wrapper = mountScrollbar(1, { vertical: false, ...props });
+
+      expect(warnings()).toBe(expected);
+
+      await wrapper.setProps({ horizontal: !props.horizontal });
+      await afterContentSettles();
+
+      expect(warnings()).toBe(expected);
+    });
+  });
+
   describe("auto tab stop", () => {
     async function mountOverflowing(slot: () => unknown, props: Record<string, unknown> = {}) {
       const wrapper = mount(VcScrollbar, {

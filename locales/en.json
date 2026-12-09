@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contacts",
           "call_us_label": "Call us: ",
           "logged_in_as": "logged in as",
-          "account_menu_label": "Account menu",
           "back_to_operator": "Back to {name}",
           "switching_back": "Switching back…",
           "no_results": "No results found",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Preferences",
+          "trigger_label": "{title}: {value}",
+          "currency": "Currency",
+          "appearance": "Appearance",
+          "language": "Language",
+          "color_modes": {
+            "light": "Light",
+            "dark": "Dark",
+            "system": "System"
+          }
+        },
+        "account_menu": {
+          "title": "Account menu",
+          "trigger_label": "{title}: {name}",
+          "sections": "Account sections"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "No items | {n} item | {n} items"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Builder.io page",
         "all_rights_reserved": "All rights reserved",
         "asp_net_e_commerce_platform": "ASP.NET ecommerce platform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Footer"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Search",

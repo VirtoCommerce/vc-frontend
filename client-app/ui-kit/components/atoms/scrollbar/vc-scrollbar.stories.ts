@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { VcLoadMore, VcScrollbar } from "..";
+import { VcButton } from "../../molecules";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
 export default {
@@ -10,6 +11,7 @@ export default {
     horizontal: { control: "boolean" },
     disabled: { control: "boolean" },
     noBar: { control: "boolean" },
+    stableGutter: { control: "boolean" },
     tag: { control: "text" },
     trackColor: { control: "color" },
     thumbColor: { control: "color" },
@@ -124,6 +126,68 @@ export const HiddenScrollbar: StoryType = {
         code: `
 <!-- Scrollable but without visible scrollbar -->
 <VcScrollbar vertical no-bar class="h-64">
+  <div v-for="item in items" :key="item.id">
+    {{ item.name }}
+  </div>
+</VcScrollbar>
+        `,
+      },
+    },
+  },
+};
+
+export const StableGutter: StoryType = {
+  render: (args) => ({
+    components: { VcButton, VcScrollbar },
+    setup: () => {
+      const overflows = ref(false);
+      const items = computed(() => generateItems(overflows.value ? 20 : 3));
+
+      return { args, overflows, items };
+    },
+    template: `
+      <div class="flex flex-col gap-4">
+        <VcButton size="sm" variant="outline" class="self-start" @click="overflows = !overflows">
+          {{ overflows ? "Make the rows fit" : "Make the rows overflow" }}
+        </VcButton>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2">
+            <div class="text-sm text-neutral-600">Default</div>
+
+            <VcScrollbar v-bind="{ ...args, stableGutter: false }" vertical class="h-64 border border-neutral-200 rounded">
+              <div class="p-2 space-y-2">
+                <div v-for="i in items" :key="i" class="p-3 bg-neutral-100 rounded">Item {{ i }}</div>
+              </div>
+            </VcScrollbar>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="text-sm text-neutral-600">stable-gutter</div>
+
+            <VcScrollbar v-bind="{ ...args, stableGutter: true }" vertical class="h-64 border border-neutral-200 rounded">
+              <div class="p-2 space-y-2">
+                <div v-for="i in items" :key="i" class="p-3 bg-neutral-100 rounded">Item {{ i }}</div>
+              </div>
+            </VcScrollbar>
+          </div>
+        </div>
+      </div>
+    `,
+  }),
+  parameters: {
+    // Each region sets `stableGutter` itself, so the control would do nothing here.
+    controls: { exclude: ["stableGutter"] },
+    docs: {
+      description: {
+        story:
+          "`stable-gutter` keeps the vertical bar's space while the rows fit, so they do not move when the bar " +
+          "comes or goes. Vertical only: CSS cannot reserve a horizontal bar's space. In Firefox VcScrollbar keeps " +
+          "the space anyway, so there the two regions look the same.",
+      },
+      source: {
+        code: `
+<VcScrollbar vertical stable-gutter class="h-64">
   <div v-for="item in items" :key="item.id">
     {{ item.name }}
   </div>

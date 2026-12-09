@@ -3,7 +3,7 @@
   "A page template key (page.landing). Empty: as the store's template rules choose.": "页面模板键（page.landing）。留空：由商店的模板规则决定。",
   "A store link list. Empty: as the store settings say. White-labeling's main menu replaces it.": "商店链接列表。留空：按商店设置。白标的主菜单会替换它。",
   "A store link list. Empty: the links below": "商店链接列表。留空：使用下方的链接",
-  "A store link list. Links to Bulk order, Lists, Orders, Cart or another page the header has an icon for keep that icon and count. The organization switcher and notifications stay. Empty: the header's own icons.": "商店链接列表。指向批量订单、清单、订单、购物车或页眉中有图标的其他页面的链接，会保留该图标和数量。组织切换器和通知保持不变。留空：使用页眉自带的图标。",
+  "A store link list. Links to Bulk order, Lists, Orders, Cart or another page the header has an icon for keep that icon and count. The organization switcher and notifications stay; the preferences menu follows the links. Empty: the header's own icons.": "商店链接列表。指向批量订单、清单、订单、购物车或页眉中有图标的其他页面的链接，会保留该图标和数量。组织切换器和通知保持不变；偏好设置菜单位于链接之后。留空：使用页眉自带的图标。",
   "Add Menu blocks for the link columns. Without any, the footer shows the store's footer links. White-labeling's footer links replace them.": "为链接列添加“菜单”内容块。如果没有，页脚将显示商店的页脚链接。白标的页脚链接会替换它们。",
   "Allow set metadata": "允许设置元数据",
   "Allow the component to set SEO meta tags based on fetched category": "允许组件根据获取的分类设置 SEO 元标记",
