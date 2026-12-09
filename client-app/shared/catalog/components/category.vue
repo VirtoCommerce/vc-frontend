@@ -130,30 +130,6 @@
                 @click="showFiltersSidebar"
               />
 
-              <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
-                   a dropdown on mobile, tabs from md -->
-              <div v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)" class="category__sort">
-                <VcSelect
-                  v-model="selectedSort"
-                  text-field="name"
-                  value-field="id"
-                  :disabled="fetchingProducts"
-                  :items="translatedProductSortingList"
-                  :aria-label="$t('common.buttons.sort_by')"
-                  class="category__sort-dropdown"
-                  size="sm"
-                  @change="resetCurrentPage"
-                />
-
-                <CategorySort
-                  v-model="selectedSort"
-                  :options="translatedProductSortingList"
-                  :loading="fetchingProducts"
-                  class="category__sort-tabs"
-                  @change="resetCurrentPage"
-                />
-              </div>
-
               <!-- View options - horizontal view -->
               <ViewMode
                 v-if="!hideViewModeSelector"
@@ -162,18 +138,44 @@
                 data-test-id="view-switcher"
               />
 
-              <!-- In stock and branches -->
-              <CategoryControls
-                v-if="!hideControls && !isBarcodeLookup && !isMobile && !isHorizontalFilters"
-                v-model="localStorageInStock"
-                v-model:purchased-before="localStoragePurchasedBefore"
-                :loading="fetchingProducts"
-                :saved-branches="localStorageBranches"
-                class="category__controls"
-                @open-branches-modal="openBranchesModal"
-                @apply-in-stock="resetCurrentPage"
-                @apply-purchased-before="resetCurrentPage"
-              />
+              <div class="category__filters-right">
+                <!-- In stock and branches -->
+                <CategoryControls
+                  v-if="!hideControls && !isBarcodeLookup && !isMobile && !isHorizontalFilters"
+                  v-model="localStorageInStock"
+                  v-model:purchased-before="localStoragePurchasedBefore"
+                  :loading="fetchingProducts"
+                  :saved-branches="localStorageBranches"
+                  class="category__controls"
+                  @open-branches-modal="openBranchesModal"
+                  @apply-in-stock="resetCurrentPage"
+                  @apply-purchased-before="resetCurrentPage"
+                />
+
+                <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
+                     a dropdown on mobile, tabs from md -->
+                <div v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)" class="category__sort">
+                  <VcSelect
+                    v-model="selectedSort"
+                    text-field="name"
+                    value-field="id"
+                    :disabled="fetchingProducts"
+                    :items="translatedProductSortingList"
+                    :aria-label="$t('common.buttons.sort_by')"
+                    class="category__sort-dropdown"
+                    size="sm"
+                    @change="resetCurrentPage"
+                  />
+
+                  <CategorySort
+                    v-model="selectedSort"
+                    :options="translatedProductSortingList"
+                    :loading="fetchingProducts"
+                    class="category__sort-tabs"
+                    @change="resetCurrentPage"
+                  />
+                </div>
+              </div>
             </div>
 
             <!-- Horizontal filters -->
@@ -968,7 +970,7 @@ onMounted(() => {
     @apply flex items-center gap-3 my-3 empty:h-2;
 
     @media (min-width: theme("screens.md")) {
-      @apply mb-3.5 mt-3 flex-wrap justify-end;
+      @apply mb-3.5 mt-3 flex-wrap;
     }
 
     @media (min-width: theme("screens.xl")) {
@@ -986,15 +988,30 @@ onMounted(() => {
     }
   }
 
+  // The switches and the sorting. From xl they end the view mode's row, or wrap under it as one block at its end;
+  // below xl they take a row of their own, the switches at its start and the sorting at its end. Below md the sorting
+  // joins the bar's row.
+  &__filters-right {
+    @apply flex flex-wrap items-center gap-5 empty:hidden;
+
+    @media (width < theme("screens.md")) {
+      @apply contents;
+    }
+
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply w-full justify-between;
+    }
+
+    @media (min-width: theme("screens.xl")) {
+      @apply ms-auto;
+    }
+  }
+
   &__sort {
     @apply flex items-center;
 
     @media (width < theme("screens.md")) {
       @apply grow;
-    }
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-last;
     }
   }
 
@@ -1017,12 +1034,6 @@ onMounted(() => {
 
     @media (min-width: theme("screens.md")) {
       @apply order-first me-auto;
-    }
-  }
-
-  &__controls {
-    @media (width < theme("screens.lg")) and (min-width: theme("screens.md")) {
-      @apply order-last w-full;
     }
   }
 
