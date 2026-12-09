@@ -1,56 +1,59 @@
 <template>
-  <VcWidgetSkeleton v-if="loading" size="xs">
+  <VcWidgetSkeleton v-if="loading" size="xs" class="category-selector">
     <div v-for="i in 6" :key="i" />
   </VcWidgetSkeleton>
 
-  <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs">
-    <template v-if="!!parentCategory" #header>
-      <router-link
+  <VcWidget
+    v-else-if="!!parentCategory || subcategories.length"
+    :title="$t('shared.layout.search_dropdown.categories_label')"
+    size="xs"
+    class="category-selector"
+  >
+    <!-- The way up, the category the reader is in, then what lies inside it. -->
+    <ul class="category-selector__list">
+      <VcMenuItem
+        v-if="parentCategory"
         :to="getCategoryRoute(parentCategory, locationQuery, catalogBasePath)"
-        class="-mx-2 flex grow items-center gap-1.5 rounded-sm px-2 py-1 text-sm hover:bg-neutral-50"
+        size="sm"
+        color="secondary"
+        :max-lines="2"
       >
-        <VcIcon class="text-primary" name="chevron-left" size="xs" />
-
-        <span class="font-bold">
-          {{ parentCategory.name }}
-        </span>
-      </router-link>
-    </template>
-
-    <template v-if="subcategories.length" #default>
-      <div class="-mt-1 mb-0.5 py-0.5 text-xs font-black uppercase text-neutral-900">
-        <template v-if="objectType === 'Category' && category?.name">
-          {{ category.name }}
+        <template #prepend>
+          <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
         </template>
 
-        <template v-else-if="objectType === 'Catalog'">
-          {{ seoInfo?.pageTitle }}
-        </template>
-      </div>
+        <span class="category-selector__name">{{ parentCategory.name }}</span>
+      </VcMenuItem>
 
-      <div class="flex flex-col pl-4">
-        <router-link
-          v-for="(item, index) in subcategories"
-          :key="index"
-          :to="subcategoriesRoutes[item.id]"
-          class="-mx-2 mt-0.5 flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm transition-colors hover:bg-neutral-50"
-        >
-          <span class="line-clamp-2 [word-break:break-word]">{{ item.name }}</span>
+      <VcMenuItem
+        v-if="currentName"
+        size="sm"
+        color="secondary"
+        :clickable="false"
+        :max-lines="2"
+        active
+        aria-current="page"
+      >
+        <span class="category-selector__name">{{ currentName }}</span>
+      </VcMenuItem>
 
-          <VcBadge
-            v-if="item.facet?.count"
-            class=""
-            :class="['ml-auto', 'items-center', 'h-3.5', { 'px-1': item.facet.count > 9 }]"
-            variant="outline"
-            size="xs"
-            rounded
-            color="secondary"
-          >
+      <VcMenuItem
+        v-for="item in subcategories"
+        :key="item.id"
+        :to="subcategoriesRoutes[item.id]"
+        size="sm"
+        color="secondary"
+        :max-lines="2"
+      >
+        <span class="category-selector__name">{{ item.name }}</span>
+
+        <template v-if="item.facet?.count" #append>
+          <VcBadge variant="outline" size="xs" rounded color="secondary">
             {{ $n(item.facet.count, "decimal") }}
           </VcBadge>
-        </router-link>
-      </div>
-    </template>
+        </template>
+      </VcMenuItem>
+    </ul>
   </VcWidget>
 </template>
 
@@ -83,6 +86,17 @@ const route = useRoute();
 const { objectType, seoInfo } = useSlugInfo(route.path.slice(1));
 
 const parentCategory = computed<CategoryType | undefined>(() => props.category?.parent);
+const currentName = computed<string | undefined>(() => {
+  if (objectType.value === "Category") {
+    return props.category?.name;
+  }
+
+  if (objectType.value === "Catalog") {
+    return seoInfo.value?.pageTitle;
+  }
+
+  return undefined;
+});
 const subcategories = computed<CategoryType[]>(
   () =>
     props.category?.childCategories
@@ -125,3 +139,18 @@ function getFacet(category: CategoryType) {
   });
 }
 </script>
+
+<style lang="scss">
+.category-selector {
+  &__up-icon {
+    --vc-icon-color: theme("colors.primary.500");
+  }
+
+  // VcMenuItem breaks at any character; a name wraps at spaces and splits a word only if it can't fit.
+  &__name {
+    @apply break-normal;
+
+    overflow-wrap: anywhere;
+  }
+}
+</style>

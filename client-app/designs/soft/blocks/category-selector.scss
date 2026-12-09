@@ -1,0 +1,10 @@
+.category-selector {
+  // The design's rows: a 10px inset and 6px corners. The list stands out by that inset, so the names keep the title's
+  // vertical and a row's fill reaches past them.
+  &__list {
+    --vc-menu-item-padding-x: theme("spacing[2.5]");
+    --vc-menu-item-radius: theme("borderRadius.md");
+
+    margin-inline: calc(var(--vc-menu-item-padding-x) * -1);
+  }
+}
