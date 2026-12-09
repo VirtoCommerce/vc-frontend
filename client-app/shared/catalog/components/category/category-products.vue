@@ -235,8 +235,9 @@ function sendGASelectItemEvent(product: Product): void {
       }
     }
 
+    // On a phone the rows' fill reaches into the listing card's padding by the rows' own padding.
     &--list {
-      @apply -mx-5 divide-y space-y-2;
+      @apply -mx-3 divide-y space-y-2;
 
       @media (min-width: theme("screens.md")) {
         @apply divide-y-0 mx-0 space-y-3.5;

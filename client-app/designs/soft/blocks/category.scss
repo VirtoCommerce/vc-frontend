@@ -39,4 +39,28 @@
   &__products-count {
     @apply static align-super text-sm leading-[1.12] tracking-normal;
   }
+
+  // The listing card keeps the plate's radius and sides; from md its top and bottom inset is 4px deeper.
+  &__listing-content {
+    @media (min-width: theme("screens.md")) {
+      @apply py-1;
+    }
+  }
+
+  &__filters {
+    @apply mb-5;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply mb-6;
+    }
+
+    // Pinned, the bar spans the card's width: the soft card's sides are 24px wherever the bar pins.
+    &--sticky {
+      @apply -mx-6 px-6;
+    }
+  }
+
+  &__active-filters {
+    @apply mb-4;
+  }
 }
