@@ -72,8 +72,8 @@
           <VcBadge
             v-if="item.facet?.count"
             class="category-selector__count"
-            variant="outline"
-            size="xs"
+            variant="soft"
+            size="sm"
             rounded
             color="secondary"
           >
