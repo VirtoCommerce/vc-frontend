@@ -3,7 +3,7 @@
   "A page template key (page.landing). Empty: as the store's template rules choose.": "ページテンプレートのキー（page.landing）。空欄の場合は、ストアのテンプレートルールで決まります。",
   "A store link list. Empty: as the store settings say. White-labeling's main menu replaces it.": "ストアのリンクリストです。空欄の場合は、ストア設定に従います。ホワイトラベリングのメインメニューがこれを置き換えます。",
   "A store link list. Empty: the links below": "ストアのリンクリストです。空欄の場合は下のリンクを使用",
-  "A store link list. Links to Bulk order, Lists, Orders, Cart or another page the header has an icon for keep that icon and count. The organization switcher and notifications stay. Empty: the header's own icons.": "ストアのリンクリストです。一括注文、リスト、注文履歴、カートなど、ヘッダーにアイコンがあるページへのリンクは、そのアイコンと件数を保持します。組織の切り替えと通知はそのまま残ります。空欄の場合は、ヘッダー標準のアイコンになります。",
+  "A store link list. Links to Bulk order, Lists, Orders, Cart or another page the header has an icon for keep that icon and count. The organization switcher and notifications stay; the preferences menu follows the links. Empty: the header's own icons.": "ストアのリンクリストです。一括注文、リスト、注文履歴、カートなど、ヘッダーにアイコンがあるページへのリンクは、そのアイコンと件数を保持します。組織の切り替えと通知はそのまま残り、設定メニューはリンクの後に表示されます。空欄の場合は、ヘッダー標準のアイコンになります。",
   "Add Menu blocks for the link columns. Without any, the footer shows the store's footer links. White-labeling's footer links replace them.": "リンク列には「メニュー」ブロックを追加します。ない場合、フッターにはストアのフッターリンクが表示されます。ホワイトラベリングのフッターリンクがそれらを置き換えます。",
   "Allow set metadata": "メタデータの設定を許可",
   "Allow the component to set SEO meta tags based on fetched category": "取得したカテゴリに基づいて、コンポーネントが SEO メタタグを設定できるようにします",
