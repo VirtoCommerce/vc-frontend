@@ -464,7 +464,8 @@
         "builder_io_page_link": "Strona Builder.io",
         "all_rights_reserved": "Wszelkie prawa zastrzeżone.",
         "asp_net_e_commerce_platform": "Platforma e-commerce ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Stopka"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Szukaj",

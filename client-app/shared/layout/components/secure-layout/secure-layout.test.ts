@@ -25,8 +25,8 @@ vi.mock("vue-router", () => ({ useRoute: () => reactive({ path: "/cart" }) }));
 
 vi.mock("@/core/composables", () => ({ useWhiteLabeling: () => ({ logoUrl: ref("/logo.svg") }) }));
 
-vi.mock("../footer/vc-footer.vue", () => ({
-  default: defineComponent({ name: "VcFooter", setup: () => () => h("footer", { id: "footer" }) }),
+vi.mock("../footer/app-footer.vue", () => ({
+  default: defineComponent({ name: "AppFooter", setup: () => () => h("footer", { id: "footer" }) }),
 }));
 
 vi.mock("../print/created.vue", () => ({

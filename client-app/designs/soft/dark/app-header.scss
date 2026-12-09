@@ -1,21 +1,19 @@
 // In dark the sheen is a light tint off the other end of the scale, and the shadow is deeper with a hairline rim.
 .app-header {
   &__sticky {
-    // A 1px ring around the plate, and the hairline rim under the drop; the rim a string, or Sass rewrites its rgb() as
-    // rgba().
-    $ring: "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)";
-    $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
-
     // The glass takes the preset's plate colour where it sets one: paprika's dark header colour is its canvas colour,
     // which does not show as glass over that canvas.
     --app-header-plate-bg-color: var(--vc-plate-bg-color, var(--header-bottom-bg-color));
     --app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
-    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black. The ring
-    // goes round the outside with the drop.
+    // No preset key is black in every dark preset; the default shadow step's tokens may keep Tailwind's black.
     --vc-shadow-default-1: inset 0 -1px 0 rgb(0 0 0 / 0.35);
-    --vc-shadow-default-2: #{$ring}, 0 16px 48px -8px rgb(0 0 0 / 0.55), #{$rim};
+    --vc-shadow-default-2: var(--vc-plate-shadow);
 
     &--stuck {
+      // The plate's ring and rim round a deeper drop; the rim a string, or Sass rewrites its rgb() as rgba().
+      $ring: "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)";
+      $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
+
       --vc-shadow-default-2: #{$ring}, 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
 
       // Over page content: 4.5:1 for the pill's 12px text in coffee dark; behind @supports, so the fallback still wins.

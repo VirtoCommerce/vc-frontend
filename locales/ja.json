@@ -464,7 +464,8 @@
         "builder_io_page_link": "Builder.ioページ",
         "all_rights_reserved": "All Rights Reserved.",
         "asp_net_e_commerce_platform": "ASP.NET eコマースプラットフォーム {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "フッター"
       },
       "search_bar": {
         "enter_keyword_placeholder": "検索",

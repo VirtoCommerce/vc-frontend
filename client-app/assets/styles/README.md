@@ -98,7 +98,7 @@ How to verify:
 | `vc.kit` | ui-kit SFC styles (automatic, see below), `ui-kit/styles/_popover-host.scss` (`#popover-host`, which the `uiKit` plugin adds to `body`), `ui-kit/styles/_dark-kit.scss`, both from `ui-kit/styles/index.scss` |
 | `vc.app` | app SFC styles (automatic), `_helpers.scss`, `_deprecated.scss`, `vendors/_builder-io.scss`, `html { scroll-padding-top }`, `_dark-app.scss` |
 | `vc.design.kit` | a design's kit block files: soft's in `client-app/ui-kit/styles/designs/soft/blocks/` and `dark/`, wired by that folder's own `index.scss`; a fork's own design's in `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss` |
-| `vc.design.app` | a design's app block files: `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss`; beats `vc.design.kit`, so an app block on a kit component's root (`footer-links` on a VcWidget) beats that component's block in any load order |
+| `vc.design.app` | a design's app block files: `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss`; beats `vc.design.kit`, so an app block on a kit component's root beats that component's block in any load order |
 | `vc.preset` | a preset's stylesheet, `client-app/ui-kit/presets/<name>.scss`, then the theme's `client-app/assets/presets/<name>.scss` ([Recolour with a preset stylesheet](#recolour-with-a-preset-stylesheet)) |
 | `vc.print` | `ui-kit/styles/_print-kit.scss` (`ui-kit/styles/print/**`, from `ui-kit/styles/index.scss`), then `_print.scss` (`html`, `body`, `#app`); every component's top-level print-only `@media`, moved there automatically |
 | `components.tw` | `@tailwind components` |
@@ -260,7 +260,7 @@ from its own folder inside `@layer vc.design.kit`; a design with a `_tokens.scss
 the values taken from an app colour, or a fork's) loads it as `"tokens"` inside `@layer theme`.
 
 Kit blocks (components in `client-app/ui-kit/`) go in `vc.design.kit`, app blocks in `vc.design.app`, the same order as `vc.kit`
-before `vc.app`: an app block on a kit component's root (`footer-links` on a VcWidget) beats that
+before `vc.app`: an app block on a kit component's root beats that
 component's block, whichever file loads first.
 
 The design name appears in `_tokens.scss` and the two `index.scss` only. A design that loads no file
@@ -403,6 +403,25 @@ on below as one surface, since two backdrop-filters would each blur only their o
 The dropdown carries the row's height as `--bottom-header-height`, and `bottom-header__dropdown--leaving` while it
 closes; soft sets the menu's `--catalog-menu-padding-top` (classic `0.75rem`) to `0`.
 
+Below `sm` a footer link group (`footer-links`) splits its links into `--footer-links-list-columns` columns, 1 by
+default; the footer sets 2 on an odd last group, which spans the phone row. Set it on `.footer-links` or on
+`.app-footer__group` in `_custom.scss`.
+
+Soft's footer plates (`designs/soft/blocks/app-footer.scss`, dark in `designs/soft/dark/app-footer.scss`) are
+`.app-footer__top` and `.app-footer__bottom`. Their corners and side padding read the plate tokens `--vc-plate-radius`
+and `--vc-plate-padding-x`, which soft sets in `ui-kit/styles/designs/soft/_tokens.scss`; soft's widgets follow them.
+Both draw the default shadow step (`--vc-shadow-default-1`, `-2`), which soft sets on the full
+footer, `.app-footer` without `app-footer--compact`; in dark both fill with `--vc-plate-bg-color` (else `additional-50`)
+at 72%, whatever the preset's footer colours. Set the shadow tokens on `html[data-design="soft"] .app-footer` in
+`_custom.scss`, restating dark (`html.dark[data-design="soft"]`). The compact footer (secure layout) keeps its flat band
+in every design.
+
+In dark the desktop header plate and the footer plates draw one shadow, `--vc-plate-shadow` (a 1px ring, the drop and a
+hairline rim), which soft sets on `html.dark[data-design="soft"]` in `designs/soft/_tokens.scss`. Both read it as the
+default step's second part, `--vc-shadow-default-2`; the footer drops the first part. To retune both, set
+`--vc-plate-shadow` on `html.dark[data-design="soft"]` in `_custom.scss`; the pinned header
+(`.app-header__sticky--stuck`) keeps its own deeper shadow.
+
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
 
@@ -443,16 +462,17 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 - **Token first, on the preset's `html`:** set the component's public `--vc-*` colour token on
   `html[data-preset="<name>"]` (dark: `html.dark[data-preset="<name>"]`). It is inherited as the
   preset's default, so a block that sets the same token on its own element (an app block, a design's
-  block) wins: the footer keeps its transparent `VcWidget` plate. Never set a component's private variable
+  block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
 - Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
-  `--vc-widget-bg-color`: a preset that recolours its plates sets only `--vc-plate-bg-color`, as
-  paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep `additional-50`.
+  `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
+  `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
+  `additional-50`.
 - Soft's plates take their shape from two more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
-  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate and its open catalog
-    read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
-  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: soft's `--vc-widget-padding-x` is
-    `var(--vc-plate-padding-x)`.
+  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog and
+    the footer plates read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
+  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates read it, and soft's
+    `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
   (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
@@ -596,7 +616,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
-| `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header plate | Not set: classic reads it nowhere |
+| `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header and footer plates | Not set: classic reads it nowhere |
 | `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
@@ -647,8 +667,8 @@ end padding.
   same file. Which token changes what: the [token table](#token-table). A value that changes with
   the viewport goes in `@media (width >= theme("screens.<name>"))` inside the same rule.
 - **Shadows** keep their step's colour: black `rgb(0 0 0 / …)` for the default `shadow` step (from
-  Tailwind's defaultTheme), `rgb(from var(--color-additional-950) …)` for the others. A design
-  changes geometry and alpha; a colour it sets comes only from preset variables.
+  Tailwind's defaultTheme) and for the plate shadow `--vc-plate-shadow`, `rgb(from var(--color-additional-950) …)`
+  for the others. A design changes geometry and alpha; a colour it sets comes only from preset variables.
 - **Fonts:** a design lists its font stylesheet URLs in its `client-app/designs/<name>/design.ts`;
   they load only while that design is on. The link is not awaited, so fonts never hold back the
   mount. Classic's Lato is linked in `index.html`.
@@ -688,7 +708,7 @@ end padding.
 
 `VcFrame` (`ui-kit/components/templates/frame/`) is the page frame of both app layouts, `main-layout` and
 `secure-layout`: the header slot, `<main id="main-content">` with the page, and the footer. The header slot has no
-wrapper, so a sticky header piece sticks for the whole page. The skip links target `#main-content` and VcFooter's
+wrapper, so a sticky header piece sticks for the whole page. The skip links target `#main-content` and AppFooter's
 `#footer`. In each layout the sticky header's height is published as `--vc-app-header-height` (by AppHeader and
 MobileHeader in the main layout, by the secure header in the secure layout) and read by `html { scroll-padding-top }`
 (`main.scss`), so a jump stops below the header; `main`'s `scroll-margin-block-start` keeps the frame's space above
@@ -697,7 +717,10 @@ the page.
 The frame owns the space around the page through the `--vc-frame-*` tokens. Classic sets none: each token falls back
 to its Classic value in the table below; soft sets them in `ui-kit/styles/designs/soft/_tokens.scss`, and its canvas, `--vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)))`,
 in `designs/soft/_tokens.scss`, because the page colour is the app's. Set them on `:root` or `html`
-(a design: `html[data-design="<design>"]`); a fork sets them in `_custom.scss`, which beats a design's values. The
+(a design: `html[data-design="<design>"]`); a fork sets them in `_custom.scss`, which beats a design's values. Two are
+set on a layout's class instead, and a fork changes them there (notes below the table): `--vc-frame-main-min-height`
+on `.main-layout`, and soft's `--vc-frame-footer-offset-bottom` under the full footer on `.main-layout--full`: a value
+on `:root` or `html` does not reach them. The
 frame does not style the header or the footer: they keep their own look. VcFrame sets the space above the header and
 below the footer. VcFrame publishes the header width, `--vc-frame-header-width` =
 `min(100% - 2 × --vc-frame-header-offset-x, --vc-frame-max-width)`; `100%` resolves where it is read. The header slot
@@ -717,7 +740,7 @@ same way, with `--vc-frame-footer-offset-x`.
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
 | `--vc-frame-footer-offset-top` | The space between the page and the footer | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-footer-offset-x` | The footer's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame's footer wrapper (`inline-size`) | Not set: `0px` | As the header |
-| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
+| `--vc-frame-footer-offset-bottom` | The space below the footer | VcFrame's root (`padding-block-end`) | Not set: `--vc-frame-gap`, else 0 | Not set: the gap; under the full footer `--vc-frame-footer-offset-x`, the side space: 12px · `sm` 24px · `lg` 32px (`.main-layout--full`) |
 
 - VcFrame sets the container's own tokens on its `main`, so a design or a fork that sets the side space or the column
   moves every VcContainer in the page, nested ones included; a container's `no-padding` or `max-width` prop still
@@ -734,9 +757,15 @@ same way, with `--vc-frame-footer-offset-x`.
   value: the width falls back to `auto` and the header or footer shrinks to its content.
 - `--vc-frame-main-min-height` is set on the layout's class, not on `:root`: the secure layout has no minimum. A fork
   changes it on `.main-layout`.
+- Soft closes the page on the footer's side space only below the full footer: `designs/soft/blocks/main-layout.scss`
+  sets `--vc-frame-footer-offset-bottom: var(--vc-frame-footer-offset-x)` on `.main-layout--full`, the main layout
+  while it draws its header and footer, so a fork that moves the footer's sides moves this space too. The secure
+  layout's compact footer and a page without a footer keep the gap. A fork sets its own space below the full footer on
+  `.main-layout--full` inside `@media screen`: outside it, the rule beats VcFrame's print reset too.
 - Print gets the classic frame in every design: VcFrame resets the `--vc-frame-*` canvas, side space, column, gap
-  and header and footer offsets in `@media print`, a fork's values included; a container token set above the
-  frame still applies (on paper `ui-kit/styles/print/atoms/vc-container.scss` sets the container's own padding to 0; a page's
+  and header and footer offsets in `@media print`, a fork's values on `:root` or `html` included (a fork's rule on the
+  frame itself, `.vc-frame` or a layout's class, beats the reset, so it goes inside `@media screen`); a container token
+  set above the frame still applies (on paper `ui-kit/styles/print/atoms/vc-container.scss` sets the container's own padding to 0; a page's
   padding utility, such as the cart's, still applies). A fork keeps its own print frame with a `.vc-frame` rule inside `@media print` in
   `_custom.scss`: its column and gaps apply on paper; its side space does not, because print sets the containers'
   padding to 0.
@@ -772,7 +801,7 @@ of its place: that is reported once, at the file's `meta.load-css` line in `inde
 | In a design with a ui-kit folder, a ui-kit block's files are in `ui-kit/styles/designs/<name>/blocks/` and `dark/` and every other block's in the design's own; a design without one (a fork's own) keeps them all in its own, a ui-kit block's loaded in `vc.design.kit`; that folder holds only `index.scss`, `_tokens.scss`, `blocks/` and `dark/`, and its design has a folder in `client-app/designs/` | `designs/soft/blocks/vc-widget.scss`, `ui-kit/styles/designs/soft/blocks/footer-links.scss`, `ui-kit/styles/designs/soft/notes.md`, `ui-kit/styles/designs/mybrand/` with no `designs/mybrand/` |
 | `index.scss` and `_tokens.scss` write the folder's name in `data-design` | `data-design="soft"` in `mybrand/` |
 | `_tokens.scss` sets only custom properties, only on `html[data-design="<name>"]` or `html.dark[data-design="<name>"]` | `:root { … }`, `html[data-design="<name>"] .x { … }`, `margin: 0` |
-| A colour comes only from preset variables, in every design file. A colour is `color`, `fill`, `stroke` and every `…-color` property; the shorthands `background`, `border` and its sides, `outline`, `column-rule`, `text-decoration`, `text-emphasis`, `box-shadow`, `text-shadow`, `-webkit-text-stroke`, `filter` and `backdrop-filter`, also with a `-webkit-` or `-moz-` prefix (`-webkit-box-shadow`, `-webkit-border-before`), when they hold one; a gradient with a colour in it; Tailwind's gradient stops and colour opacities; a custom property named as a colour token (its name contains `color` or `bg` or ends in `-text`, `-border` or `-icon`; Tailwind's `--tw-shadow-colored` excepted); a `--vc-*` or `--tw-*` custom property whose value holds a colour, whatever its name (`--vc-brand`, the `--tw-shadow` of `@apply shadow-[…]`), and so an app block's own token in its block's files (next row); and a shadow token (`--vc-widget-shadow`, `--vc-shadow-<key>-<n>`), where the default step's parts may keep Tailwind's black `rgb(0 0 0 / …)`, also in a `var(--vc-shadow-default-<n>, …)` fallback (`@apply shadow`, `theme("boxShadow.DEFAULT")`), and so may the theme's `drop-shadow-*` steps (`--tw-drop-shadow`; an arbitrary `drop-shadow-[…]` may not). Its value reads only `--color-*`, the `_colors.scss` semantics and the app blocks' own tokens the design sets in their block's files (neither in a ui-kit design file, which renders without the app) and `--vc-*` (Tailwind's `--tw-*` too), mixed by `color-mix()` or `rgb(from …)`, besides the keywords and a colour with alpha 0 (`transparent`, `rgb(0 0 0 / 0)`, `#fff0`, `#ffffff00`, Tailwind's `#0000`), except as a relative colour's origin, also through a `var()` fallback, as the relative colour sets its own alpha. A custom property named as a colour token whose value holds no colour (`--title-text: 1rem`) is not one, and a function named like a colour (`tan()`) holds none | `color: red`, `border-top-color: red`, `background: #fff`, `border: 1px solid red`, `box-shadow: 0 0 1px red`, `text-shadow: 0 0 2px rgb(0 0 0)`, `fill: var(--x)`, `color: color-mix(in srgb, var(--color-primary-500), white)`, `--vc-x-bg: red`, `--vc-widget-shadow: 0 6px 20px red`, `--vc-brand: #e30613`, `@apply shadow-[0_2px_10px_rgba(0,0,0,0.1)]`, `filter: drop-shadow(0 0 4px red)`, `-webkit-box-shadow: 0 0 4px red`, `-webkit-border-before: 1px solid red`, `@apply drop-shadow-[0_0_40px_rgb(0_0_0/1)]`, `color: rgb(from rgb(227 6 19 / 0) r g b / 1)`, `color: rgb(from transparent r g b / 1)` |
+| A colour comes only from preset variables, in every design file. A colour is `color`, `fill`, `stroke` and every `…-color` property; the shorthands `background`, `border` and its sides, `outline`, `column-rule`, `text-decoration`, `text-emphasis`, `box-shadow`, `text-shadow`, `-webkit-text-stroke`, `filter` and `backdrop-filter`, also with a `-webkit-` or `-moz-` prefix (`-webkit-box-shadow`, `-webkit-border-before`), when they hold one; a gradient with a colour in it; Tailwind's gradient stops and colour opacities; a custom property named as a colour token (its name contains `color` or `bg` or ends in `-text`, `-border` or `-icon`; Tailwind's `--tw-shadow-colored` excepted); a `--vc-*` or `--tw-*` custom property whose value holds a colour, whatever its name (`--vc-brand`, the `--tw-shadow` of `@apply shadow-[…]`), and so an app block's own token in its block's files (next row); and a shadow token (`--vc-widget-shadow`, `--vc-shadow-<key>-<n>`), where the default step's parts may keep Tailwind's black `rgb(0 0 0 / …)`, also in a `var(--vc-shadow-default-<n>, …)` fallback (`@apply shadow`, `theme("boxShadow.DEFAULT")`), and so may the theme's `drop-shadow-*` steps (`--tw-drop-shadow`; an arbitrary `drop-shadow-[…]` may not) and the plate shadow `--vc-plate-shadow` (no other name, not `--vc-plate-shadow-1`). Its value reads only `--color-*`, the `_colors.scss` semantics and the app blocks' own tokens the design sets in their block's files (neither in a ui-kit design file, which renders without the app) and `--vc-*` (Tailwind's `--tw-*` too), mixed by `color-mix()` or `rgb(from …)`, besides the keywords and a colour with alpha 0 (`transparent`, `rgb(0 0 0 / 0)`, `#fff0`, `#ffffff00`, Tailwind's `#0000`), except as a relative colour's origin, also through a `var()` fallback, as the relative colour sets its own alpha. A custom property named as a colour token whose value holds no colour (`--title-text: 1rem`) is not one, and a function named like a colour (`tan()`) holds none | `color: red`, `border-top-color: red`, `background: #fff`, `border: 1px solid red`, `box-shadow: 0 0 1px red`, `text-shadow: 0 0 2px rgb(0 0 0)`, `fill: var(--x)`, `color: color-mix(in srgb, var(--color-primary-500), white)`, `--vc-x-bg: red`, `--vc-widget-shadow: 0 6px 20px red`, `--vc-x-plate-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5)`, `--vc-brand: #e30613`, `@apply shadow-[0_2px_10px_rgba(0,0,0,0.1)]`, `filter: drop-shadow(0 0 4px red)`, `-webkit-box-shadow: 0 0 4px red`, `-webkit-border-before: 1px solid red`, `@apply drop-shadow-[0_0_40px_rgb(0_0_0/1)]`, `color: rgb(from rgb(227 6 19 / 0) r g b / 1)`, `color: rgb(from transparent r g b / 1)` |
 | No private variable carries a colour, whatever its name: a custom property other than `--vc-*`, `--tw-*` and, in an app block's `blocks/<block>.scss` and `dark/<block>.scss` of the design's own folder, the block's own `--<block>-*`. A ui-kit design's `_tokens.scss` sets no private variable at all, colour or not | `--text-color: var(--color-primary-500)`, `--shadow: 0 0 4px #f00`, `--footer-links-bg-color: var(--color-primary-500)` in `_tokens.scss` or another block's file, `--gap: 1rem` in `ui-kit/styles/designs/soft/_tokens.scss` |
 | A block or dark file names no `html` and no `[data-design]` | `html .footer-links` |
 | A block or dark file names no `.dark`: it is on `<html>`, so below the design's `html` it never matches; dark rules go in `dark/<block>.scss`, where `index.scss` adds `.dark` | `.dark .footer-links`, `.dark &` |
