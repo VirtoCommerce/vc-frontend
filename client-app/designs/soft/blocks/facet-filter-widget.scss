@@ -1,0 +1,11 @@
+.facet-filter-widget {
+  // The design's field has no rule of its own: it stands 14px under the header's rule and 4px above the rows, on the
+  // title's vertical, which is the soft xs widget's 20px inset. The rows' checkboxes stand on it too.
+  &__search {
+    @apply border-b-0 px-5 pb-1 pt-3.5;
+  }
+
+  &__container {
+    --vc-menu-item-padding-x: theme("spacing.5");
+  }
+}
