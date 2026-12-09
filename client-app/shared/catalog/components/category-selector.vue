@@ -3,86 +3,51 @@
     <div v-for="i in 6" :key="i" />
   </VcWidgetSkeleton>
 
-  <div v-else-if="!!parentCategory || subcategories.length" class="category-selector">
-    <!--
-      One list in two shapes, and each design shows one of them. The nested shape puts the way up in the widget's
-      header and the children under the current category; the flat shape titles the widget and lists the way up, the
-      current category and the children as rows of one list.
-    -->
-    <VcWidget size="xs" class="category-selector__nested">
-      <template v-if="parentRoute" #header>
-        <router-link :to="parentRoute" class="category-selector__parent">
-          <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
+  <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs" class="category-selector">
+    <template v-if="parentRoute" #header>
+      <router-link :to="parentRoute" class="category-selector__parent">
+        <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
 
-          <span class="category-selector__parent-name">
-            {{ parentCategory?.name }}
-          </span>
-        </router-link>
-      </template>
-
-      <template v-if="subcategories.length" #default>
-        <div class="category-selector__current">
-          {{ currentName }}
-        </div>
-
-        <div class="category-selector__children">
-          <router-link
-            v-for="item in subcategories"
-            :key="item.id"
-            :to="subcategoriesRoutes[item.id]"
-            class="category-selector__child"
-          >
-            <span class="category-selector__name">{{ item.name }}</span>
-
-            <VcBadge
-              v-if="item.facet?.count"
-              class="category-selector__count"
-              variant="outline"
-              size="xs"
-              rounded
-              color="secondary"
-            >
-              {{ $n(item.facet.count, "decimal") }}
-            </VcBadge>
-          </router-link>
-        </div>
-      </template>
-    </VcWidget>
-
-    <VcWidget :title="$t('shared.layout.search_dropdown.categories_label')" size="xs" class="category-selector__flat">
-      <nav class="category-selector__list">
-        <router-link v-if="parentRoute" :to="parentRoute" class="category-selector__item category-selector__item--up">
-          <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
-
-          <span class="category-selector__name">{{ parentCategory?.name }}</span>
-        </router-link>
-
-        <span class="category-selector__item category-selector__item--active" aria-current="page">
-          <span class="category-selector__name">{{ currentName }}</span>
+        <span class="category-selector__parent-name">
+          {{ parentCategory?.name }}
         </span>
+      </router-link>
+    </template>
 
+    <template v-if="subcategories.length" #default>
+      <!-- Without a parent the caption heads the widget; under one it names the current category. -->
+      <div
+        :class="[
+          'category-selector__caption',
+          parentRoute ? 'category-selector__caption--current' : 'category-selector__caption--root',
+        ]"
+      >
+        {{ currentName }}
+      </div>
+
+      <div class="category-selector__children">
         <router-link
           v-for="item in subcategories"
           :key="item.id"
           :to="subcategoriesRoutes[item.id]"
-          class="category-selector__item category-selector__item--child"
+          class="category-selector__child"
         >
           <span class="category-selector__name">{{ item.name }}</span>
 
           <VcBadge
             v-if="item.facet?.count"
             class="category-selector__count"
-            variant="soft"
-            size="sm"
+            variant="outline"
+            size="xs"
             rounded
             color="secondary"
           >
             {{ $n(item.facet.count, "decimal") }}
           </VcBadge>
         </router-link>
-      </nav>
-    </VcWidget>
-  </div>
+      </div>
+    </template>
+  </VcWidget>
 </template>
 
 <script setup lang="ts">
@@ -178,14 +143,7 @@ function getFacet(category: CategoryType) {
 </script>
 
 <style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
-
 .category-selector {
-  // The nested shape is the default; a design that draws the flat one hides the nested one and shows this.
-  &__flat {
-    @apply hidden;
-  }
-
   &__parent {
     @apply -mx-2 flex grow items-center gap-1.5 rounded-sm px-2 py-1 text-sm;
 
@@ -202,7 +160,8 @@ function getFacet(category: CategoryType) {
     @apply font-bold;
   }
 
-  &__current {
+  // One look at both levels; a design may tell them apart.
+  &__caption {
     @apply -mt-1 mb-0.5 py-0.5 text-xs font-black uppercase text-neutral-900;
   }
 
@@ -215,28 +174,6 @@ function getFacet(category: CategoryType) {
 
     &:hover {
       @apply bg-neutral-50;
-    }
-  }
-
-  &__list {
-    @apply flex flex-col;
-  }
-
-  // A row's fill reaches 10px past the names, so the names keep the title's vertical.
-  &__item {
-    @apply -mx-2.5 flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-2 text-sm/[1.35] transition-colors;
-
-    &:focus-visible {
-      @include focus-ring(true);
-    }
-
-    &--up:hover,
-    &--child:hover {
-      @apply bg-neutral-50;
-    }
-
-    &--active {
-      @apply font-bold;
     }
   }
 

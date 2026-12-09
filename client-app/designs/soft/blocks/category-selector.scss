@@ -1,28 +1,47 @@
 .category-selector {
-  // The design draws the flat shape: the widget's title over one list of the way up, the current category and its
-  // children.
-  &__nested {
-    @apply hidden;
+  // The design's rows: 36px, 14px text, a 10px inset with 6px corners. The fill reaches 10px past the names, so the
+  // names stay on the widget's 20px vertical.
+  &__parent,
+  &__caption--current,
+  &__child {
+    @apply -mx-2.5 my-0 min-h-9 gap-1.5 rounded-md px-2.5 py-2 text-sm/[1.35] transition-colors;
   }
 
-  &__flat {
-    @apply block;
-  }
+  // The way up is a muted row; its chevron keeps the primary colour.
+  &__parent {
+    @apply text-neutral-600;
 
-  // The current category's row is filled, and a link row takes a neutral fill under the pointer. The way-up row is
-  // muted; its chevron follows the text colour.
-  &__item {
-    &--up {
-      @apply text-neutral-600;
-    }
-
-    &--up:hover,
-    &--child:hover {
+    &:hover {
       @apply bg-neutral-100;
     }
+  }
 
-    &--active {
-      @apply bg-secondary-100;
-    }
+  &__parent-name {
+    @apply font-normal;
+  }
+
+  // At the top level the caption is the widget's title: the soft xs title's type from the widget's own title tokens,
+  // 6px over a rule in the widget's divide colour, which stops at the body's inset as the widget's divider does, and
+  // the rows 10px under the rule.
+  &__caption--root {
+    @apply mb-2.5 mt-0 border-b pb-1.5 pt-0 font-heading text-lg text-inherit;
+
+    font-weight: var(--vc-widget-title-font-weight, var(--vc-heading-font-weight, theme("fontWeight.bold")));
+    text-transform: var(--vc-widget-title-text-transform, var(--vc-heading-text-transform, uppercase));
+    letter-spacing: var(--vc-widget-title-letter-spacing, var(--vc-heading-letter-spacing, inherit));
+    border-color: var(--vc-widget-divide-color, var(--vc-widget-border-color, theme("colors.neutral.200")));
+  }
+
+  // Under a parent the caption is the current category's row, filled.
+  &__caption--current {
+    @apply flex items-center bg-secondary-100 font-bold normal-case text-inherit;
+  }
+
+  &__children {
+    @apply ps-0;
+  }
+
+  &__child:hover {
+    @apply bg-neutral-100;
   }
 }
