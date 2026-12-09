@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Rutenett",
-        "list_label": "Liste"
+        "list_label": "Liste",
+        "aria_label": "Visning"
       },
       "page_size": {
         "label": "Resultater per side:"

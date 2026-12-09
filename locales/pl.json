@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Siatka",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Widok"
       },
       "page_size": {
         "label": "Wyników na stronę:"

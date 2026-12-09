@@ -1,9 +1,9 @@
 <template>
-  <div class="view-mode" role="group">
+  <VcTabSwitchGroup :model-value="viewMode" class="view-mode" :aria-label="$t('shared.catalog.view_mode.aria_label')">
     <VcTabSwitch
-      v-model="viewMode"
       value="grid"
       icon="grid"
+      size="sm"
       :label="$t('shared.catalog.view_mode.grid_label')"
       :aria-label="$t('common.accessibility.switch_to_grid_view')"
       data-test-id="grid-view-tab"
@@ -15,9 +15,9 @@
     </VcTabSwitch>
 
     <VcTabSwitch
-      v-model="viewMode"
       value="list"
       icon="list"
+      size="sm"
       :label="$t('shared.catalog.view_mode.list_label')"
       :aria-label="$t('common.accessibility.switch_to_list_view')"
       data-test-id="list-view-tab"
@@ -27,7 +27,7 @@
         {{ $t("shared.catalog.view_mode.list_label") }}
       </span>
     </VcTabSwitch>
-  </div>
+  </VcTabSwitchGroup>
 </template>
 
 <script setup lang="ts">
@@ -52,8 +52,6 @@ const viewMode = computed(() => props.mode);
 
 <style lang="scss">
 .view-mode {
-  @apply flex gap-2;
-
   &__text {
     @apply max-md:hidden;
   }

@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Карточки",
-        "list_label": "Список"
+        "list_label": "Список",
+        "aria_label": "Вид"
       },
       "page_size": {
         "label": "Результатов на странице:"

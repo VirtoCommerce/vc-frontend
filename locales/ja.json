@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "グリッド表示",
-        "list_label": "リスト表示"
+        "list_label": "リスト表示",
+        "aria_label": "表示形式"
       },
       "page_size": {
         "label": "表示件数："

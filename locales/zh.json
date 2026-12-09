@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "网格",
-        "list_label": "列表"
+        "list_label": "列表",
+        "aria_label": "视图"
       },
       "page_size": {
         "label": "每页结果数："
