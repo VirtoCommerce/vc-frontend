@@ -53,7 +53,10 @@
     </template>
 
     <template v-if="isShowMoreVisible" #footer-container>
-      <VcButtonSeeMoreLess v-model="isExpanded" class="facet-filter-widget__more" />
+      <!-- VcWidget rounds this slot's child to the card's corners: the footer takes them, the button keeps its own -->
+      <div class="facet-filter-widget__footer">
+        <VcButtonSeeMoreLess v-model="isExpanded" class="facet-filter-widget__more" />
+      </div>
     </template>
 
     <template #title>
