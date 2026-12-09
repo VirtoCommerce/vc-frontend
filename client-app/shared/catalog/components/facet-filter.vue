@@ -18,13 +18,13 @@
         <VcMenuItem
           v-for="item in searchedValues"
           :key="item.value"
-          size="xs"
+          size="sm"
           color="secondary"
           :data-test-id="`filter-${facet.paramName}-${item.value}`"
           @click="handleFacetItemClick(item)"
         >
           <template #prepend>
-            <VcCheckbox :model-value="isSelected(item)" tabindex="-1" size="xs" :disabled="loading" />
+            <VcCheckbox :model-value="isSelected(item)" tabindex="-1" size="sm" :disabled="loading" />
           </template>
 
           <span>{{ item.label }}</span>
@@ -32,8 +32,8 @@
           <template #append>
             <VcBadge
               :class="{ 'px-1': item.count && item.count > 9 }"
-              variant="outline"
-              size="xs"
+              variant="soft"
+              size="sm"
               rounded
               color="secondary"
             >
@@ -42,7 +42,7 @@
           </template>
         </VcMenuItem>
 
-        <VcMenuItem v-if="isNoResults" size="xs" disabled>
+        <VcMenuItem v-if="isNoResults" size="sm" disabled>
           {{ $t("pages.catalog.no_facet_found_message") }}
         </VcMenuItem>
 

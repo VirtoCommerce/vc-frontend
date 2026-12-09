@@ -1,11 +1,22 @@
 .facet-filter-widget {
-  // The design's field has no rule of its own: it stands 14px under the header's rule and 4px above the rows, on the
-  // title's vertical, which is the soft xs widget's 20px inset. The rows' checkboxes stand on it too.
+  // The design's field has no rule of its own: it stands 14px under the header's rule, on the title's vertical, which
+  // is the soft xs widget's 20px inset. The rows' checkboxes stand on it too.
   &__search {
-    @apply border-b-0 px-5 pb-1 pt-3.5;
+    @apply border-b-0 px-5 pb-0 pt-3.5;
   }
 
+  // The category widget's rows: a 10px inset and 6px corners. The list runs from edge to edge, so it keeps 10px off
+  // each side: a row's fill starts 10px from the card's edge and its checkbox on the title's 20px vertical.
+  // The rows start 4px under the field, or under the rule when there is no field.
   &__container {
-    --vc-menu-item-padding-x: theme("spacing.5");
+    --vc-menu-item-padding-x: theme("spacing[2.5]");
+    --vc-menu-item-radius: theme("borderRadius.md");
+
+    @apply px-2.5 pt-1;
+  }
+
+  // "See more" starts where the rows' fill does.
+  &__more {
+    @apply mx-2.5;
   }
 }
