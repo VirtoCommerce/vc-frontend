@@ -16,18 +16,30 @@
     --vc-widget-radius: theme("borderRadius.2xl");
   }
 
-  // The heading card keeps the plate's radius and stands a page gap above the listing.
-  &__heading {
-    margin-bottom: var(--vc-frame-gap);
+  // The heading and the listing are cards drawn as a soft md VcWidget is, from the widget's tokens: its plate, its
+  // body text and its padding on every side (soft's widget body takes it top and bottom too).
+  &__heading,
+  &__listing {
+    @apply relative block rounded-[--vc-widget-radius] border-[length:--vc-widget-border-width] p-[--vc-widget-padding-x] text-base;
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+
+    // Below md, inside a VcContainer, a widget reaches 6px from the screen's edge. `--vc-container-offset` exists only
+    // inside a VcContainer: elsewhere (a page-builder section) the `* 0` term voids the calc and the margin stays 0.
+    @media (width < theme("screens.md")) {
+      @apply mx-[calc(theme(spacing[1.5])-var(--vc-container-px,theme(padding.6))+var(--vc-container-offset)*0)];
+    }
   }
 
-  // From md the design's heading card is 140px tall with its content centred. The soft widget's body inset is its
-  // padding on every side, so that comes off the height.
-  &__heading-content {
-    @media (min-width: theme("screens.md")) {
-      @apply flex flex-col justify-center;
+  // The heading card stands a page gap above the listing. From md the design's heading card is 140px tall with its
+  // content centred.
+  &__heading {
+    @apply mb-[--vc-frame-gap];
 
-      min-height: calc(8.75rem - 2 * var(--vc-widget-padding-x));
+    @media (min-width: theme("screens.md")) {
+      @apply flex min-h-[8.75rem] flex-col justify-center;
     }
   }
 
@@ -50,15 +62,16 @@
     @apply static align-super text-sm leading-[1.12] tracking-normal;
   }
 
-  // The listing card keeps the plate's radius and sides; from md its top and bottom inset is 4px deeper.
-  &__listing-content {
+  // From md the listing card's top and bottom inset is 4px deeper.
+  &__listing {
     @media (min-width: theme("screens.md")) {
-      @apply py-1;
+      @apply py-[calc(var(--vc-widget-padding-x)+theme(spacing.1))];
     }
   }
 
+  // The filters bar is the card's first row: the card's inset is its top.
   &__filters {
-    @apply mb-5;
+    @apply mb-5 mt-0;
 
     @media (min-width: theme("screens.lg")) {
       @apply mb-6;
@@ -72,5 +85,10 @@
 
   &__active-filters {
     @apply mb-4;
+  }
+
+  // Empty, the "show all results" row would leave its margins inside the card.
+  &__products-bottom {
+    @apply empty:hidden;
   }
 }

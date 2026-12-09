@@ -324,7 +324,6 @@ async function mountAt(url: string, props: Record<string, unknown> = {}) {
       stubs: {
         VcLayout: VcLayoutStub,
         VcTypography: SlotStub,
-        VcWidget: SlotStub,
         VcButton: VcButtonStub,
         VcChip: SlotStub,
         VcSelect: true,
