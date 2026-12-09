@@ -18,7 +18,7 @@
         @apply-filters="applyFilters"
       />
 
-      <VcLayout sticky>
+      <VcLayout sticky class="category__layout">
         <template v-if="isSidebarVisible" #sidebar>
           <CategorySelector
             v-if="categoryId || isRoot"

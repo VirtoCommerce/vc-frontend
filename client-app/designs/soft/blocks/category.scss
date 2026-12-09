@@ -1,4 +1,14 @@
 .category {
+  // The sidebar stands a page gap from the content, as the cards stand from each other; from lg, where the design
+  // shows the sidebar, its column is 280px.
+  &__layout {
+    --vc-layout-gap: var(--vc-frame-gap);
+
+    @media (min-width: theme("screens.lg")) {
+      --vc-layout-sidebar-width: 17.5rem;
+    }
+  }
+
   // The design draws the catalog sidebar's cards at 16px, below the plates' radius: a card this narrow looks inflated
   // at 28px. Only the sidebar's widgets take it; every other widget keeps the plate's.
   &__selector,
