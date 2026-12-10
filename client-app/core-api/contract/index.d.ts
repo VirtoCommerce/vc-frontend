@@ -167,13 +167,13 @@ declare const __VLS_base$B: vue.DefineComponent<IProps$Z, {
     "onUpdate:modelValue"?: ((value: boolean) => any) | undefined;
 }>, {
     size: "sm" | "md" | "xs";
-    modelValue: boolean;
-    labelPosition: "left" | "right";
     tooltip: {
         placement?: VcPopoverPlacementType;
         width?: string;
         disabled?: boolean;
     };
+    modelValue: boolean;
+    labelPosition: "left" | "right";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$14: __VLS_WithSlots$B<typeof __VLS_base$B, __VLS_Slots$B>;
 declare const _default$14: typeof __VLS_export$14;
