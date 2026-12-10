@@ -1,0 +1,9 @@
+// Soft dims the unchecked track's border and its knob's ring to neutral-400, one shade for both in light and dark
+// (the kit draws them at neutral-500, the dark ring at neutral-700). A block file wins in every state, so the rule
+// names the unchecked, enabled switch only: the checked and disabled switches keep the kit's colours.
+.vc-switch {
+  &:not(:has(input:checked, input:disabled)) {
+    --border-color: var(--color-neutral-400);
+    --knob-ring-color: var(--color-neutral-400);
+  }
+}
