@@ -8,8 +8,33 @@
 
 @layer vc.design.app {
   html[data-design="soft"] {
+    @include meta.load-css("blocks/app-footer");
     @include meta.load-css("blocks/footer-links");
+    @include meta.load-css("blocks/footer-link");
+    @include meta.load-css("blocks/main-layout");
     @include meta.load-css("blocks/organization-switcher");
     @include meta.load-css("blocks/organization-list");
+    @include meta.load-css("blocks/preferences-menu");
+    @include meta.load-css("blocks/header-pod");
+    @include meta.load-css("blocks/account-menu");
+    @include meta.load-css("blocks/account-menu-panel");
+    @include meta.load-css("blocks/account-menu-footer");
+    @include meta.load-css("blocks/color-mode-switch");
+    @include meta.load-css("blocks/app-header");
+    @include meta.load-css("blocks/top-header");
+    @include meta.load-css("blocks/top-header-link");
+    @include meta.load-css("blocks/ship-to-selector");
+    @include meta.load-css("blocks/bottom-header");
+    @include meta.load-css("blocks/bottom-header-link");
+    @include meta.load-css("blocks/mega-menu");
+  }
+
+  html.dark[data-design="soft"] {
+    @include meta.load-css("dark/app-header");
+    @include meta.load-css("dark/preferences-menu");
+    @include meta.load-css("dark/account-menu-panel");
+    @include meta.load-css("dark/account-menu-footer");
+    @include meta.load-css("dark/color-mode-switch");
+    @include meta.load-css("dark/app-footer");
   }
 }

@@ -1,6 +1,7 @@
 import containerQueries from "@tailwindcss/container-queries";
 import defaultTheme from "tailwindcss/defaultTheme.js";
-import { BREAKPOINTS } from "./constants/tailwind.js";
+import { BOX_SHADOWS, BREAKPOINTS } from "./constants/tailwind.js";
+import type { BoxShadowPartType } from "./constants/tailwind.js";
 import type { Config } from "tailwindcss";
 
 // The kit's design system: the palette names, screens and the shape and type scales. The theme's
@@ -31,11 +32,15 @@ const tokenizeFontSizes = (scale: Record<string, FontSizeType>) =>
 
 // One token per part: Tailwind derives `--tw-shadow-colored` from each part's fallback, so
 // `shadow-<colour>` keeps classic geometry.
-const tokenizeShadows = (scale: Record<string, string[]>) =>
+const tokenizeShadows = (scale: Record<string, BoxShadowPartType[]>) =>
   Object.fromEntries(
     Object.entries(scale).map(([key, parts]) => [
       key,
-      parts.map((part, index) => vcToken(`shadow-${tokenKey(key)}-${index + 1}`, part)).join(", "),
+      parts
+        .map(([geometry, color, alpha], index) =>
+          vcToken(`shadow-${tokenKey(key)}-${index + 1}`, `${geometry} rgb(${color} / ${alpha})`),
+        )
+        .join(", "),
     ]),
   );
 
@@ -205,28 +210,7 @@ export const uiKitPreset = {
         19: "4.75rem", //76px
       },
 
-      boxShadow: tokenizeShadows({
-        DEFAULT: defaultTheme.boxShadow.DEFAULT.split(", "),
-        0: [
-          "0 1px 3px 0 rgb(from var(--color-additional-950) r g b / 0.1)",
-          "0 1px 2px -1px rgb(from var(--color-additional-950) r g b / 0.1)",
-        ],
-        sm: ["0 1px 2px 0 rgb(from var(--color-additional-950) r g b / 0.05)"],
-        md: [
-          "0 4px 6px 0 rgb(from var(--color-additional-950) r g b / 0.1)",
-          "0 2px 4px -2px rgb(from var(--color-additional-950) r g b / 0.1)",
-        ],
-        lg: [
-          "0 6px 15px 0 rgb(from var(--color-additional-950) r g b / 0.1)",
-          "0 4px 6px -4px rgb(from var(--color-additional-950) r g b / 0.1)",
-        ],
-        xl: [
-          "0 8px 25px 0 rgb(from var(--color-additional-950) r g b / 0.1)",
-          "0 8px 10px -6px rgb(from var(--color-additional-950) r g b / 0.1)",
-        ],
-        "2xl": ["0 10px 50px 0 rgb(from var(--color-additional-950) r g b / 0.25)"],
-        inner: ["inset 0 2px 4px 0 rgb(from var(--color-additional-950) r g b / 0.05)"],
-      }),
+      boxShadow: tokenizeShadows(BOX_SHADOWS),
     },
   },
 

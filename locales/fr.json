@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contacts",
           "call_us_label": "Appelez-nous : ",
           "logged_in_as": "connecté en tant que",
-          "account_menu_label": "Menu du compte",
           "back_to_operator": "Revenir à {name}",
           "switching_back": "Retour en cours…",
           "no_results": "Aucun résultat trouvé",
@@ -418,6 +416,23 @@
         "organization_switcher": {
           "trigger_label": "{title} : {name}"
         },
+        "preferences_menu": {
+          "title": "Préférences",
+          "trigger_label": "{title} : {value}",
+          "currency": "Devise",
+          "appearance": "Apparence",
+          "language": "Langue",
+          "color_modes": {
+            "light": "Clair",
+            "dark": "Sombre",
+            "system": "Système"
+          }
+        },
+        "account_menu": {
+          "title": "Menu du compte",
+          "trigger_label": "{title} : {name}",
+          "sections": "Sections du compte"
+        },
         "link_with_count": "{title} : {count}",
         "cart_items_tooltip": "Aucun article | {n} article | {n} articles"
       },
@@ -450,7 +465,8 @@
         "builder_io_page_link": "Page Builder.io",
         "all_rights_reserved": "Tous droits réservés.",
         "asp_net_e_commerce_platform": "Plateforme de commerce électronique ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Pied de page"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Rechercher",

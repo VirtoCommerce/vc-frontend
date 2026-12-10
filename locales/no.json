@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontaktinformasjon",
           "call_us_label": "Ring oss: ",
           "logged_in_as": "logget inn som",
-          "account_menu_label": "Kontomeny",
           "back_to_operator": "Tilbake til {name}",
           "switching_back": "Bytter tilbake…",
           "no_results": "Ingen resultater funnet",
@@ -418,6 +416,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Innstillinger",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuta",
+          "appearance": "Utseende",
+          "language": "Språk",
+          "color_modes": {
+            "light": "Lyst",
+            "dark": "Mørkt",
+            "system": "System"
+          }
+        },
+        "account_menu": {
+          "title": "Kontomeny",
+          "trigger_label": "{title}: {name}",
+          "sections": "Kontoseksjoner"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ingen varer | {n} vare | {n} varer"
       },
@@ -450,7 +465,8 @@
         "builder_io_page_link": "Builder.io-side",
         "all_rights_reserved": "Alle rettigheter reservert",
         "asp_net_e_commerce_platform": "ASP.NET e-handelsplattform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Bunntekst"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Søk",

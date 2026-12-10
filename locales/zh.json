@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "联系方式",
           "call_us_label": "致电我们：",
           "logged_in_as": "已登录为",
-          "account_menu_label": "帐户菜单",
           "back_to_operator": "返回 {name}",
           "switching_back": "正在返回…",
           "no_results": "未找到结果",
@@ -418,6 +416,23 @@
         "organization_switcher": {
           "trigger_label": "{title}：{name}"
         },
+        "preferences_menu": {
+          "title": "偏好设置",
+          "trigger_label": "{title}：{value}",
+          "currency": "货币",
+          "appearance": "外观",
+          "language": "语言",
+          "color_modes": {
+            "light": "浅色",
+            "dark": "深色",
+            "system": "跟随系统"
+          }
+        },
+        "account_menu": {
+          "title": "帐户菜单",
+          "trigger_label": "{title}：{name}",
+          "sections": "帐户栏目"
+        },
         "link_with_count": "{title}：{count}",
         "cart_items_tooltip": "无商品 | {n} 件商品 | {n} 件商品"
       },
@@ -450,7 +465,8 @@
         "builder_io_page_link": "Builder.io 页面",
         "all_rights_reserved": "版权所有。",
         "asp_net_e_commerce_platform": "ASP.NET 电子商务平台 {0}",
-        "by_virto": "由 Virto Commerce 提供"
+        "by_virto": "由 Virto Commerce 提供",
+        "aria_label": "页脚"
       },
       "search_bar": {
         "enter_keyword_placeholder": "搜索",
