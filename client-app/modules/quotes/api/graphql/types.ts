@@ -1066,6 +1066,7 @@ export type QuoteType = {
   enableNotification: Scalars['Boolean']['output'];
   expirationDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['String']['output'];
+  /** @deprecated The internal comment is for back-office use only and is always null. */
   innerComment?: Maybe<Scalars['String']['output']>;
   isAnonymous: Scalars['Boolean']['output'];
   isCancelled: Scalars['Boolean']['output'];
