@@ -14,7 +14,6 @@ html.dark {
   --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-600));
 
   @include meta.load-css("dark/atoms/vc-badge");
-  @include meta.load-css("dark/atoms/vc-switch");
   @include meta.load-css("dark/molecules/vc-input");
   @include meta.load-css("dark/molecules/vc-button");
   @include meta.load-css("dark/molecules/vc-chip");
