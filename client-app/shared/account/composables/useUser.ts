@@ -128,7 +128,10 @@ export function _useUser() {
     let access = !!user.value?.isAdministrator;
 
     if (!access) {
-      access = permissions.every((permission) => user.value?.permissions?.includes(permission as never));
+      // A scoped permission comes as "name|[scopes]"; the server checks the scope.
+      access = permissions.every((permission) =>
+        user.value?.permissions?.some((granted) => granted === permission || !!granted?.startsWith(`${permission}|`)),
+      );
     }
 
     return access;
