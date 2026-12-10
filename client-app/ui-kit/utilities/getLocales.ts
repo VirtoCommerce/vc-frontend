@@ -6,8 +6,9 @@ import type { LocaleMessageValue } from "vue-i18n";
 // so an app that installs the kit as a package would load no messages.
 const LOCALES = import.meta.glob<LocaleMessageValue>("../locales/*.json", { import: "default" });
 
+/** A culture with its own file ("pt-BR") loads it; any other culture loads its language's file ("pt-PT" → "pt"). */
 function loadLocale(locale: string | undefined): Promise<LocaleMessageValue> {
-  const load = LOCALES[`../locales/${locale}.json`];
+  const load = LOCALES[`../locales/${locale}.json`] ?? LOCALES[`../locales/${locale?.split("-")[0]}.json`];
 
   return load ? load() : Promise.reject(new Error(`No UI Kit locale file for "${locale}"`));
 }

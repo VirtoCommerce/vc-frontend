@@ -2,20 +2,20 @@
   "mfa": {
     "user": {
       "title": "Autenticação de dois fatores",
-      "not_required": "Para entrar, basta a sua senha.",
+      "not_required": "Para iniciar sessão, basta a sua palavra-passe.",
       "required_by": {
-        "User": "Está ativada: enviamos um código para {destination} sempre que você entra.",
-        "Administrator": "O administrador a ativou para sua conta: enviamos um código para {destination} sempre que você entra.",
-        "Organization": "Sua empresa a exige: enviamos um código para {destination} sempre que você entra.",
-        "Store": "A loja a exige: enviamos um código para {destination} sempre que você entra.",
-        "Global": "A loja a exige: enviamos um código para {destination} sempre que você entra."
+        "User": "Está ativada: enviamos um código para {destination} sempre que inicia sessão.",
+        "Administrator": "O administrador ativou-a para a sua conta: enviamos um código para {destination} sempre que inicia sessão.",
+        "Organization": "A sua empresa exige-a: enviamos um código para {destination} sempre que inicia sessão.",
+        "Store": "A loja exige-a: enviamos um código para {destination} sempre que inicia sessão.",
+        "Global": "A loja exige-a: enviamos um código para {destination} sempre que inicia sessão."
       }
     },
     "organization": {
       "title": "Autenticação de dois fatores para a empresa",
       "modes": {
         "Off": "Não obrigatória: cada membro decide por si.",
-        "Enabled": "Obrigatória para todos os membros da empresa: um código é enviado ao e-mail deles sempre que entram.",
+        "Enabled": "Obrigatória para todos os membros da empresa: é enviado um código para o e-mail de cada um sempre que inicia sessão.",
         "Required": "Exigida pelo administrador para todos os membros da empresa."
       }
     },
@@ -30,17 +30,17 @@
       "confirm": "Confirmar"
     },
     "code": {
-      "subtitle_turn_on": "Para ativar a autenticação de dois fatores, digite o código que enviamos para {destination}.",
-      "subtitle_turn_off": "Para desativar a autenticação de dois fatores, digite o código que enviamos para {destination}."
+      "subtitle_turn_on": "Para ativar a autenticação de dois fatores, introduza o código que enviámos para {destination}.",
+      "subtitle_turn_off": "Para desativar a autenticação de dois fatores, introduza o código que enviámos para {destination}."
     },
     "hints": {
-      "admin_managed": "O administrador da loja gerencia a autenticação de dois fatores.",
-      "locked": "Definida pelo administrador: você não pode desativá-la.",
-      "organization": "Sua empresa a ativou para todos os membros, então você não pode alterá-la aqui.",
-      "operator": "Não pode alterar isto enquanto age em nome do cliente."
+      "admin_managed": "O administrador da loja gere a autenticação de dois fatores.",
+      "locked": "Definida pelo administrador: não a pode desativar.",
+      "organization": "A sua empresa ativou-a para todos os membros, por isso não a pode alterar aqui.",
+      "operator": "Não pode alterar isto enquanto atua em nome do cliente."
     },
     "messages": {
-      "confirm_email": "Confirme seu e-mail para ativar a autenticação de dois fatores.",
+      "confirm_email": "Confirme o seu e-mail para ativar a autenticação de dois fatores.",
       "turned_on": "A autenticação de dois fatores está ativada.",
       "turned_off": "A autenticação de dois fatores está desativada."
     },
