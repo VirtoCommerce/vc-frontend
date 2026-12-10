@@ -113,7 +113,7 @@
       />
     </template>
 
-    <AddToCartSimple v-else :product="product" :reserved-space="viewMode === 'grid'">
+    <AddToCartSimple v-else :product="product">
       <InStock
         :is-in-stock="product.availabilityData?.isInStock"
         :is-digital="product.productType === ProductType.Digital"

@@ -133,7 +133,15 @@ withDefaults(defineProps<IProps>(), {
     &--view-mode {
       &--grid {
         #{$wrapperSelector} {
-          @apply order-7 min-h-[3.375rem];
+          @apply order-7;
+
+          &:has(#{$link}) {
+            @apply min-h-[3.375rem];
+          }
+        }
+
+        &:has(#{$self}) .vc-product-card__expander {
+          @apply order-8;
         }
 
         #{$link} {
