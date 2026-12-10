@@ -92,8 +92,6 @@
       <VcProductButton
         class="product-card__variations-button"
         :data-test-id="`variations-${product.code}-button`"
-        :link-text="$t('pages.catalog.show_on_a_separate_page')"
-        :link-to="link"
         :button-text="$t('pages.catalog.variations_button', variationsCount)"
         :append-icon="isExpanded ? 'chevron-up' : 'chevron-down'"
         :loading="fetchingVariations"
@@ -105,8 +103,6 @@
         data-vc-track="product-link"
         :data-test-id="`variations-${product.code}-button`"
         :to="link"
-        :link-text="$t('pages.catalog.show_on_a_separate_page')"
-        :link-to="link"
         :button-text="$t('pages.catalog.variations_button', variationsCount)"
         :target="browserTarget || browserTargetFromSetting"
         @link-click="$emit('linkClick', product, $event)"
