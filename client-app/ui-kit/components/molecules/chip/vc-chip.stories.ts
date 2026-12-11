@@ -440,7 +440,7 @@ export const AllStates: StoryType = {
               Color: {{ color }}
             </VcChip>
 
-            <VcChip :size="size" :variant="variant" icon="circle-solid" disabled closable>
+            <VcChip :size="size" :variant="variant" disabled closable>
               Color: Disabled
             </VcChip>
           </div>

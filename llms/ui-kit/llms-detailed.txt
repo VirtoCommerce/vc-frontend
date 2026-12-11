@@ -536,7 +536,7 @@
   - footer-container
   - footer
 - Features: header with actions, collapsible behavior, custom sizing, shadow/border control
-- CSS vars: --vc-widget-radius, --vc-widget-border-width (default 1px; a length: 0px, not 0), --vc-widget-border-color, --vc-widget-divide-color, --vc-widget-bg-color, --vc-widget-shadow (default the shadow-md parts), --vc-widget-padding-x (default the per-size ladder), --vc-widget-title-font-weight / --vc-widget-title-text-transform / --vc-widget-title-letter-spacing (default the heading role tokens, else 700 / uppercase / inherited)
+- CSS vars: --vc-widget-radius, --vc-widget-border-width (default 1px; a length: 0px, not 0; at least 1px on a widget without its shadow, unless its border is off or it is seamless), --vc-widget-border-color, --vc-widget-divide-color, --vc-widget-bg-color, --vc-widget-shadow (default the shadow-md parts), --vc-widget-padding-x (md and lg only, default their per-size ladder; xs and sm keep 1rem), --vc-widget-title-font-weight / --vc-widget-title-text-transform / --vc-widget-title-letter-spacing (default the heading role tokens, else 700 / uppercase / inherited)
 
 **VcWidgetSkeleton** (`client-app/ui-kit/components/organisms/widget-skeleton/vc-widget-skeleton.vue`)
 - Props: head?: boolean, foot?: boolean, noShadow?: boolean, size?: "xs" | "sm" | "md" | "lg" (default: "md")
@@ -584,8 +584,18 @@
 - Emits: click (MouseEvent)
 - Slots: default (content), prepend (icons/checkboxes), append (badges/icons)
 - Features: router/external links, active state, line clamping, dynamic tag rendering
+- In a VcMenuList: role defaults to option/menuitem, aria-selected follows active (listbox), one tab stop per list; own role/ariaSelected win
 - Types: vc-menu-item.types.d.ts
 - Storybook: ✓ [View Story](client-app/ui-kit/components/molecules/menu-item/vc-menu-item.stories.ts)
+
+**VcMenuList** (`client-app/ui-kit/components/molecules/menu-list/vc-menu-list.vue`)
+- Props: role (required): "listbox" (rows become option, aria-selected follows active) | "menu" (rows become menuitem)
+- Slots: default (VcMenuItem rows, at any depth; a VcScrollbar between is fine); name the list with aria-label or aria-labelledby
+- Exposes: focus() — focuses the tab stop (e.g. ArrowDown in a search field above the list)
+- Features: one tab stop (active, else first enabled; the item focused last while focus stays inside); Up/Down wrap, Home/End; Left/Right and modified keys left to the browser; disabled rows skipped; the keys also skip hidden rows, the tab stop does not (hide rows with v-if); teleported rows do not join; nothing visual
+- In a popover: put it in VcPopover's #content; VcDropdownMenu already renders its content in a list
+- Types: vc-menu-list.types.d.ts
+- Usage: `<VcMenuList role="listbox" aria-label="Currency"><VcMenuItem v-for="c in codes" :key="c" :active="c === current" @click="select(c)">{{ c }}</VcMenuItem></VcMenuList>`
 
 **VcDropdownMenu** (`client-app/ui-kit/components/molecules/dropdown-menu/vc-dropdown-menu.vue`) ⭐ **Real Pattern**
 - Props:
@@ -613,6 +623,7 @@
 
 **VcTabSwitchGroup** (`client-app/ui-kit/components/molecules/tab-switch-group/vc-tab-switch-group.vue`)
 - v-model: the checked VcTabSwitch value
+- Props: direction (horizontal/vertical; vertical stacks the items and sets aria-orientation; a vertical group is block-level, with each item as wide as the group: it fills its container in normal flow, a flex-row parent keeps it as wide as its widest item, and `width: fit-content` (`@apply w-fit`) in the consumer's own element class keeps it so anywhere)
 - Emits: change
 - Slots: default (VcTabSwitch items); name the group with aria-label or aria-labelledby
 - Tokens: --vc-tab-switch-group-gap, -padding, -radius, -bg-color
@@ -749,6 +760,7 @@
 - Slots: title, default (receives {close}), actions (receives {close})
 - Features: full-screen on mobile, HeadlessUI-based, animations, backdrop, focus trap
 - Works with: useModal composable
+- Initial focus: the first focusable element; put `data-autofocus` on another element (e.g. Cancel in a destructive confirmation) to open on it, `data-skip-autofocus` to exclude one
 - Note: No "size" prop - use maxWidth instead
 
 **VcConfirmationModal** (`client-app/ui-kit/components/organisms/confirmation-modal/vc-confirmation-modal.vue`)
@@ -945,7 +957,7 @@ Base container component for displaying product cards with three adaptive layout
   - page-limit-message
 - Features: sortable columns, auto pagination, responsive mobile/desktop views, loading skeleton, empty states
 - VcTableColumn `rowHeader?: boolean` - marks the column that identifies the row (an order number, a name): its cells are bold and take --vc-table-row-header-color. Applies only to the cells VcTable renders from VcTableColumn slots; `#desktop-item` / `#desktop-body` render their own cells, and VcTable warns in DEV when a marked column's cells are not its own
-- CSS vars: --vc-table-radius, --vc-table-max-height, --vc-table-sticky-offset, --vc-table-selected-bg-color, --vc-table-row-hover-bg-color, --vc-table-title-font-size (default text-sm), --vc-table-title-color (header text; default the inherited text colour), --vc-table-body-color (desktop body text, `#desktop-item` / `#desktop-body` rows included; default inherited), --vc-table-row-header-color (cells of a `rowHeader` column; default the row's colour)
+- CSS vars: --vc-table-radius, --vc-table-border-width (frame width with bordered / mobile-bordered; default 1px), --vc-table-max-height, --vc-table-sticky-offset, --vc-table-selected-bg-color, --vc-table-row-hover-bg-color, --vc-table-title-font-size (default text-sm), --vc-table-title-color (header text; default the inherited text colour), --vc-table-body-color (desktop body text, `#desktop-item` / `#desktop-body` rows included; default inherited), --vc-table-row-header-color (cells of a `rowHeader` column; default the row's colour)
 - **Real Usage Pattern:**
 
 ---

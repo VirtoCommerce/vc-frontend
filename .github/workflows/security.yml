@@ -86,7 +86,7 @@ jobs:
         # Guard on the file existing: if Semgrep crashes before writing SARIF, skip the
         # upload instead of failing the (non-blocking, baseline-phase) Security workflow.
         if: ${{ always() && hashFiles('semgrep.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
@@ -113,7 +113,7 @@ jobs:
     # fail-on-vuln: false keeps it non-blocking during the baseline phase.
     # Skip an advisory: add [[IgnoredVulns]] (id + reason, optional ignoreUntil) to
     # an osv-scanner.toml at the repo root, or dismiss the alert in the Security tab.
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
       scan-args: |-
         --lockfile=yarn.lock

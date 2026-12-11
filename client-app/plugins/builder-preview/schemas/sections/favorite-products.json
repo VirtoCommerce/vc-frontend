@@ -1,5 +1,5 @@
 {
-  "name": "FavoriteProducts",
+  "name": "Favorite products",
   "icon": "favorite",
   "settings": [
     {
@@ -36,7 +36,8 @@
         {
           "id": "text",
           "label": "Text",
-          "type": "string"
+          "type": "string",
+          "translatable": true
         },
         {
           "id": "color",
@@ -57,7 +58,8 @@
         {
           "id": "text",
           "label": "Text",
-          "type": "string"
+          "type": "string",
+          "translatable": true
         },
         {
           "id": "color",

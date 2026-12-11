@@ -18,7 +18,8 @@
       "see_less": "Visa mindre",
       "show_hide_password": "Visa/dölj lösenord",
       "toggle_dropdown": "Växla rullgardinsmeny",
-      "update_cart": "Uppdater kundvagn"
+      "update_cart": "Uppdater kundvagn",
+      "scroll_to_top": "Rulla till toppen"
     },
     "accessibility": {
       "close_alert": "Stäng varning",
@@ -111,7 +112,10 @@
       "items_selected": "{0} objekt valda",
       "results_available": "{0} resultat tillgängliga",
       "no_results_found": "Inga resultat hittades",
-      "no_options": "Inga alternativ tillgängliga"
+      "no_options": "Inga alternativ tillgängliga",
+      "select_all": "Välj alla",
+      "select_all_label": "Välj alla, {selected} av {total}",
+      "selected_of_total": "{selected} av {total}"
     },
     "file": {
       "progress": "{percent} klart",
@@ -175,6 +179,17 @@
       "rating_label": "Betyg {value} av {maxValue}",
       "read_only_button_aria_label": "Betyg {value} av {maxValue}, inte tillgängligt för val",
       "set_rating_aria_label": "Ställ in betyg till {value} av {maxValue}"
+    },
+    "sortable": {
+      "grabbed": "Upplockad, position {position} av {total}. Piltangenterna flyttar, mellanslag släpper, Escape avbryter.",
+      "grabbed_lists": "Upplockad, position {position} av {total}. Piltangenterna flyttar, även till en annan lista; mellanslag släpper, Escape avbryter.",
+      "moved": "Position {position} av {total}",
+      "dropped": "Släppt på position {position} av {total}",
+      "edge": "Det går inte längre",
+      "cancelled": "Avbrutet, tillbaka på ursprunglig plats",
+      "moved_list": "Flyttad till lista {position} av {total}",
+      "moved_list_dropped": "Flyttad till lista {position} av {total} och släppt",
+      "no_target": "Ingen lista åt det hållet tar emot den"
     },
     "stat_widget": {
       "loading": "{label}: laddar",

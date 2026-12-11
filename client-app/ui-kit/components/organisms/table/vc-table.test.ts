@@ -590,6 +590,47 @@ describe("getAriaSort", () => {
   });
 });
 
+describe("headerClick sort direction", () => {
+  const sortableColumns: VcTableColumnType[] = [
+    { id: "name", title: "Name", sortable: true },
+    { id: "price", title: "Price", sortable: true },
+  ];
+
+  async function clickHeader(sort: VcTableSortInfoType, columnIndex: number) {
+    const wrapper = createWrapper({
+      props: { columns: sortableColumns, items, sort },
+    });
+
+    await wrapper.findAll("th")[columnIndex].find("button").trigger("click");
+
+    return wrapper.emitted("headerClick");
+  }
+
+  it("starts a newly clicked column ascending when another column is sorted ascending", async () => {
+    const emitted = await clickHeader({ column: "name", direction: "asc" }, 1);
+
+    expect(emitted).toEqual([[{ column: "price", direction: "asc" }]]);
+  });
+
+  it("starts a newly clicked column ascending when another column is sorted descending", async () => {
+    const emitted = await clickHeader({ column: "name", direction: "desc" }, 1);
+
+    expect(emitted).toEqual([[{ column: "price", direction: "asc" }]]);
+  });
+
+  it("toggles the sorted column from ascending to descending", async () => {
+    const emitted = await clickHeader({ column: "name", direction: "asc" }, 0);
+
+    expect(emitted).toEqual([[{ column: "name", direction: "desc" }]]);
+  });
+
+  it("toggles the sorted column from descending to ascending", async () => {
+    const emitted = await clickHeader({ column: "name", direction: "desc" }, 0);
+
+    expect(emitted).toEqual([[{ column: "name", direction: "asc" }]]);
+  });
+});
+
 // ─── 8. Empty / Error states ────────────────────────────────
 
 // A real <button> for VcButton so retry clicks propagate to VcTable's `@retry` emit.

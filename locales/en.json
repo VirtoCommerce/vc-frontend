@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Add with bulk order",
       "all_orders": "All orders",
       "my_orders": "My orders",
-      "scroll_to_top": "Scroll to top",
       "show_less": "Show less",
       "expand_all": "Expand all",
       "all_products": "All products",
@@ -350,15 +349,14 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contacts",
           "call_us_label": "Call us: ",
           "logged_in_as": "logged in as",
-          "account_menu_label": "Account menu",
           "back_to_operator": "Back to {name}",
           "switching_back": "Switching back…",
           "no_results": "No results found",
           "organization_locked_tooltip": "This organization is locked. Contact your administrator for access.",
+          "search_organizations": "Search organizations",
           "dark_mode": {
             "system": "Theme: auto",
             "dark": "Theme: dark",
@@ -421,6 +419,26 @@
             "main_navigation": "Main navigation"
           }
         },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
+        },
+        "preferences_menu": {
+          "title": "Preferences",
+          "trigger_label": "{title}: {value}",
+          "currency": "Currency",
+          "appearance": "Appearance",
+          "language": "Language",
+          "color_modes": {
+            "light": "Light",
+            "dark": "Dark",
+            "system": "System"
+          }
+        },
+        "account_menu": {
+          "title": "Account menu",
+          "trigger_label": "{title}: {name}",
+          "sections": "Account sections"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "No items | {n} item | {n} items"
       },
@@ -453,7 +471,8 @@
         "builder_io_page_link": "Builder.io page",
         "all_rights_reserved": "All rights reserved",
         "asp_net_e_commerce_platform": "ASP.NET ecommerce platform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Footer"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Search",
@@ -1160,8 +1179,7 @@
       },
       "share_wishlist_modal": {
         "title": "Share “{listName}”",
-        "who_can_access_label": "Who can access",
-        "scope_selected": "{label}, selected"
+        "who_can_access_label": "Who can access"
       },
       "stop_sharing_modal": {
         "title": "Stop sharing this list?",
@@ -2006,7 +2024,7 @@
     "AlreadyMemberOfOrganization": "This person is already a member of this organization",
     "DuplicateEmail": "Email {0} is already taken",
     "DuplicateUserName": "Username {0} is already taken",
-    "InvalidEmail": "Please enter a valid email address, e.g. johndoe@gmail.com",
+    "InvalidEmail": "Please enter a valid email address, e.g. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "The provided PasswordHasherCompatibilityMode is invalid",
     "InvalidPasswordHasherIterationCount": "The iteration count must be a positive integer",
     "InvalidToken": "The token is invalid or expired",

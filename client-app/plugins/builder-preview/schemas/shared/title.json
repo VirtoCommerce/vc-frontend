@@ -4,11 +4,12 @@
       "id": "title",
       "label": "Title",
       "type": "string",
+      "translatable": true,
       "sort": 10
     },
     {
       "id": "heading",
-      "label": "Heading",
+      "label": "Heading level",
       "type": "select",
       "default": "h2",
       "required": true,

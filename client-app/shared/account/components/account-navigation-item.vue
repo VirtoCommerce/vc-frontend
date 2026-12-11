@@ -41,7 +41,7 @@ interface IProps {
 .account-navigation-item {
   @apply rounded-md;
 
-  // VcMenuItem breaks its content at any character; sidebar labels wrap at spaces and split a word only if it can't fit.
+  // VcMenuItem breaks at any character; labels wrap at spaces and split a word only if it can't fit.
   &__title {
     @apply break-normal;
 

@@ -94,6 +94,22 @@ export { useExtensionRegistry } from "@/shared/common/composables/extensionRegis
 export { EXTENSION_CATEGORIES, EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 // What the host passes to a `productActions` entry, and the count a `headerMenu` or `mobileMenu` entry contributes.
 export type { MenuCountContributionType, ProductActionPropsType } from "@/shared/common/types/extensionRegistryMap";
+// The custom section kit: tags and behaviors a Site Builder section template may use.
+export {
+  registerCustomSectionBehavior,
+  registerCustomSectionTag,
+  unregisterCustomSectionBehavior,
+  unregisterCustomSectionTag,
+} from "@/shared/static-content/custom-sections/kit/registry";
+export { defineBehavior } from "@/shared/static-content/custom-sections/behaviors/define-behavior";
+export type { IBehaviorContext } from "@/shared/static-content/custom-sections/behaviors/define-behavior";
+export type {
+  CustomSectionDirectiveType,
+  CustomSectionValueType,
+  ICustomSectionBehavior,
+  ICustomSectionField,
+  ICustomSectionTag,
+} from "@/shared/static-content/custom-sections/types";
 // Declared contributions (`@vc-frontend/core/manifest`).
 export type { SlotContextMapType, SlotIdType } from "@/shared/common/types/slotContext";
 export { usePluginsStatus } from "@/core/federation/contributions/status";
@@ -112,11 +128,16 @@ export type {
   IPluginContributionsType,
   IPluginManifestConfigType,
   IRouteContributionType,
+  ISiteBuilderSectionContributionType,
+  ISiteBuilderSectionFieldType,
+  ISiteBuilderSectionSchemaType,
   ISlotContributionType,
   MenuContributionType,
   MenuDeclarationType,
   MenuLinkDeclarationType,
   RouteDeclarationType,
+  SiteBuilderSectionDeclarationType,
+  SiteBuilderSectionKindType,
   SlotConditionType,
   SlotDeclarationType,
   SlotPolicyType,
@@ -127,6 +148,8 @@ export { apolloClient, graphqlClient } from "@/core/api/graphql/client";
 export { registerCacheTypePolicies } from "@/core/api/graphql/config/registerCacheTypePolicies";
 // Opts one operation out of the host's global error toast, for a read that names its own failure inline.
 export { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
+// The query a `useQuery` result answers, for a `server-filter` VcSelect's `answered-query`.
+export { useAnsweredQuery } from "@/core/api/graphql/composables/useAnsweredQuery";
 
 // Composables. Subpath imports, not barrels — a barrel re-exports the whole module
 // graph and turns the contract's type graph (and Rollup's chunk graph) circular.

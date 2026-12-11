@@ -1,0 +1,22 @@
+// The head, the rows and the footer (dark/account-menu-footer.scss) hover alike, with the preferences menu's row hover:
+// under the selected fill in every dark preset. The subtitle takes the design's dark ink.
+.account-menu-panel {
+  $hover-bg-color: color-mix(in srgb, var(--color-neutral-900) 8%, transparent);
+
+  // accent-700, not the kit's dark 600: 3:1 on the selected and hover fills in every dark preset.
+  --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-700));
+
+  &__head {
+    &:hover {
+      background-color: $hover-bg-color;
+    }
+  }
+
+  &__subtitle {
+    @apply text-neutral-800;
+  }
+
+  &__sections {
+    --vc-menu-item-hover-bg-color: #{$hover-bg-color};
+  }
+}

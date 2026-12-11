@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Añadir con pedido masivo",
       "all_orders": "Todos los pedidos",
       "my_orders": "Mis pedidos",
-      "scroll_to_top": "Ir arriba",
       "show_less": "Mostrar menos",
       "expand_all": "Expandir todo",
       "all_products": "Todos los productos",
@@ -350,15 +349,14 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contactos",
           "call_us_label": "Llámanos: ",
           "logged_in_as": "conectado como",
-          "account_menu_label": "Menú de cuenta",
           "back_to_operator": "Volver a {name}",
           "switching_back": "Volviendo…",
           "no_results": "No se encontraron resultados",
           "organization_locked_tooltip": "Esta organización está bloqueada. Contacta a tu administrador para obtener acceso.",
+          "search_organizations": "Buscar organizaciones",
           "dark_mode": {
             "system": "Tema: automático",
             "dark": "Tema: oscuro",
@@ -421,6 +419,26 @@
             "main_navigation": "Navegación principal"
           }
         },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
+        },
+        "preferences_menu": {
+          "title": "Preferencias",
+          "trigger_label": "{title}: {value}",
+          "currency": "Moneda",
+          "appearance": "Apariencia",
+          "language": "Idioma",
+          "color_modes": {
+            "light": "Claro",
+            "dark": "Oscuro",
+            "system": "Sistema"
+          }
+        },
+        "account_menu": {
+          "title": "Menú de cuenta",
+          "trigger_label": "{title}: {name}",
+          "sections": "Secciones de la cuenta"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Sin artículos | {n} artículo | {n} artículos"
       },
@@ -453,7 +471,8 @@
         "builder_io_page_link": "Página de Builder.io",
         "all_rights_reserved": "Todos los derechos reservados.",
         "asp_net_e_commerce_platform": "Plataforma de comercio electrónico ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Pie de página"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Buscar",
@@ -1160,8 +1179,7 @@
       },
       "share_wishlist_modal": {
         "title": "Compartir “{listName}”",
-        "who_can_access_label": "Quién tiene acceso",
-        "scope_selected": "{label}, seleccionado"
+        "who_can_access_label": "Quién tiene acceso"
       },
       "stop_sharing_modal": {
         "title": "¿Dejar de compartir esta lista?",
@@ -2006,7 +2024,7 @@
     "AlreadyMemberOfOrganization": "This person is already a member of this organization",
     "DuplicateEmail": "Email {0} is already taken",
     "DuplicateUserName": "Username {0} is already taken",
-    "InvalidEmail": "Please enter a valid email address, e.g. johndoe@gmail.com",
+    "InvalidEmail": "Introduce una dirección de correo electrónico válida, por ejemplo, johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "The provided PasswordHasherCompatibilityMode is invalid",
     "InvalidPasswordHasherIterationCount": "The iteration count must be a positive integer",
     "InvalidToken": "The token is invalid or expired",

@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Legg til med massebestilling",
       "all_orders": "Alle bestillinger",
       "my_orders": "Mine bestillinger",
-      "scroll_to_top": "Rull til toppen",
       "show_less": "Vis mindre",
       "expand_all": "Utvid alle",
       "all_products": "Alle produkter",
@@ -350,15 +349,14 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontaktinformasjon",
           "call_us_label": "Ring oss: ",
           "logged_in_as": "logget inn som",
-          "account_menu_label": "Kontomeny",
           "back_to_operator": "Tilbake til {name}",
           "switching_back": "Bytter tilbake…",
           "no_results": "Ingen resultater funnet",
           "organization_locked_tooltip": "Denne organisasjonen er låst. Kontakt administratoren din for tilgang.",
+          "search_organizations": "Søk i organisasjoner",
           "dark_mode": {
             "system": "Tema: automatisk",
             "dark": "Tema: mørkt",
@@ -421,6 +419,26 @@
             "main_navigation": "Hovednavigasjon"
           }
         },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
+        },
+        "preferences_menu": {
+          "title": "Innstillinger",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuta",
+          "appearance": "Utseende",
+          "language": "Språk",
+          "color_modes": {
+            "light": "Lyst",
+            "dark": "Mørkt",
+            "system": "System"
+          }
+        },
+        "account_menu": {
+          "title": "Kontomeny",
+          "trigger_label": "{title}: {name}",
+          "sections": "Kontoseksjoner"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ingen varer | {n} vare | {n} varer"
       },
@@ -453,7 +471,8 @@
         "builder_io_page_link": "Builder.io-side",
         "all_rights_reserved": "Alle rettigheter reservert",
         "asp_net_e_commerce_platform": "ASP.NET e-handelsplattform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Bunntekst"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Søk",
@@ -1160,8 +1179,7 @@
       },
       "share_wishlist_modal": {
         "title": "Del «{listName}»",
-        "who_can_access_label": "Hvem har tilgang",
-        "scope_selected": "{label}, valgt"
+        "who_can_access_label": "Hvem har tilgang"
       },
       "stop_sharing_modal": {
         "title": "Slutte å dele denne listen?",

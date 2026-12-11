@@ -3,6 +3,7 @@
     <VcPopover
       v-if="hasAnyAddresses"
       class="ship-to-selector__popover"
+      placement="bottom-start"
       arrow-enabled
       max-height="none"
       :offset-options="4"

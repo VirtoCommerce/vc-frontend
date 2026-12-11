@@ -1,6 +1,48 @@
 export const FOCUSABLE_SELECTOR =
   'a[href]:not([data-skip-autofocus]), button:not(:disabled):not([data-skip-autofocus]), input:not(:disabled):not([data-skip-autofocus]), textarea:not(:disabled):not([data-skip-autofocus]), select:not(:disabled):not([data-skip-autofocus]), [tabindex]:not([tabindex="-1"]):not([data-skip-autofocus]), [contenteditable="true"]:not([data-skip-autofocus])';
 
+const AUTOFOCUS_SELECTOR = "[data-autofocus]";
+
+const FOCUSABLE_ELEMENTS = [
+  "a[href]",
+  "area[href]",
+  "button:not([disabled])",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable="true"]',
+  "audio[controls]",
+  "video[controls]",
+  "summary",
+  "iframe",
+];
+
+/**
+ * Content that can take focus, roughly: the natively focusable elements, `tabindex="-1"` ones included,
+ * and any other element with a `tabindex` other than -1. It reads attributes only, so a control in a
+ * disabled `<fieldset>` or a `hidden` element still matches. Unlike `FOCUSABLE_SELECTOR` (autofocus
+ * candidates), it ignores `data-skip-autofocus`, skips hidden inputs, and adds `area`, `summary`, `iframe`
+ * and media controls. `hasNegativeTabindex` drops the matches a negative `tabindex` keeps out of the Tab order.
+ */
+export const FOCUSABLE_CONTENT_SELECTOR = FOCUSABLE_ELEMENTS.join(", ");
+
+/**
+ * Whether the `tabindex` attribute keeps the element out of the Tab order, parsed as HTML parses integers:
+ * "-0" reads as 0, and a value with no digits after the sign is ignored. The attribute, not `tabIndex`:
+ * that reads -1 for a media control or a contenteditable without one.
+ */
+export function hasNegativeTabindex(element: Element): boolean {
+  const match = /^[\t\n\f\r ]*([+-]?\d+)/.exec(element.getAttribute("tabindex") ?? "");
+  return !!match && Number(match[1]) < 0;
+}
+
+/** False when the browser reports the element as not rendered (display: none, visibility: hidden,
+ *  content-visibility). True where the browser cannot tell (no checkVisibility: jsdom, Safari < 17.4). */
+export function isElementShown(el: HTMLElement): boolean {
+  return el.checkVisibility?.({ visibilityProperty: true }) ?? true;
+}
+
 function crossedFocusBoundary(event: FocusEvent): boolean {
   const other = event.relatedTarget;
   const shell = event.currentTarget as HTMLElement | null;
@@ -105,11 +147,26 @@ export function findFirstFocusableElement(
   return focusableElement || null;
 }
 
+function findAutofocusElement(container: HTMLElement | string, extendSelector?: string): HTMLElement | null {
+  const element = typeof container === "string" ? document.querySelector(container) : container;
+  const marked = element?.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR);
+  const selectors = [FOCUSABLE_SELECTOR, extendSelector].filter(Boolean).join(", ");
+
+  return (marked?.matches(selectors) ? marked : marked?.querySelector<HTMLElement>(selectors)) ?? null;
+}
+
+/**
+ * Moves the focus into a container, as a dialog does when it opens. `data-autofocus` on an element inside the
+ * container picks that element, or the first focusable one inside it when the marker sits on a wrapper; without the
+ * marker it is the first focusable element in DOM order. An element marked `data-skip-autofocus` is never picked.
+ */
 export function focusFirstElement(
   container: HTMLElement | string,
   { ignoreSelector, extendSelector }: { ignoreSelector?: string; extendSelector?: string },
 ): boolean {
-  const element = findFirstFocusableElement(container, { ignoreSelector, extendSelector });
+  const element =
+    findAutofocusElement(container, extendSelector) ??
+    findFirstFocusableElement(container, { ignoreSelector, extendSelector });
 
   if (element) {
     element.focus();

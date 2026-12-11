@@ -41,6 +41,7 @@ declare module "vue" {
     VcLoaderOverlay: typeof Components.VcLoaderOverlay;
     VcLoaderWithText: typeof Components.VcLoaderWithText;
     VcMenuItem: typeof Components.VcMenuItem;
+    VcMenuList: typeof Components.VcMenuList;
     VcNavButton: typeof Components.VcNavButton;
     VcPopover: typeof Components.VcPopover;
     /** @deprecated Use VcPriceDisplay or VcProductPrice instead */
@@ -57,6 +58,7 @@ declare module "vue" {
     VcSelect: typeof Components.VcSelect;
     VcShape: typeof Components.VcShape;
     VcSlider: typeof Components.VcSlider;
+    VcSortable: typeof Components.VcSortable;
     VcSteps: typeof Components.VcSteps;
     VcTabSwitch: typeof Components.VcTabSwitch;
     VcTabSwitchGroup: typeof Components.VcTabSwitchGroup;

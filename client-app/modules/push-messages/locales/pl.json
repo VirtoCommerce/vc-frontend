@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "Powiadomienia",
     "menu_item_name": "Powiadomienia",
+    "alerts": "Alerty",
     "empty_list": "Nie masz nowych powiadomień w tej chwili",
     "options": {
       "make_all_as_read": "Oznacz wszystko jako przeczytane",
