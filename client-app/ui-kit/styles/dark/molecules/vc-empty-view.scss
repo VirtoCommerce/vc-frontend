@@ -1,23 +1,5 @@
-// VcEmptyView in dark mode. Both mixins are included under html.dark by _dark-kit.scss.
-
-// The public tokens, on the root, so a preset stylesheet can still set its own on html[data-preset].
-@mixin root-tokens {
-  // The medallion: on the dark panel the -100 steps sit almost on the background. A lifted plate tinted with the
-  // colour's 500 step and a pastel icon keep the colours apart in every preset.
-  @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
-    --vc-empty-view-#{$color}-plate-color: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
-    --vc-empty-view-#{$color}-icon-color: color-mix(
-      in srgb,
-      var(--color-#{$color}-500) #{$icon-mix},
-      var(--color-additional-950)
-    );
-  }
-
-  // The drawings: the ground shadow would come out lighter than the object on the inverted scale; the paper stays
-  // light.
-  --vc-empty-view-picture-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
-  --vc-empty-view-picture-paper-color: var(--color-additional-950);
-}
+// VcEmptyView in dark mode, included under html.dark by _dark-kit.scss. The public tokens' dark defaults are in
+// _ui-kit-tokens.scss.
 
 // The drawings' own colours that must not follow the inverted dark scales: tinted plates and shadows, and the light
 // parts (lens glass, highlights). Kit-private: the drawing files read them with their light value as the fallback.

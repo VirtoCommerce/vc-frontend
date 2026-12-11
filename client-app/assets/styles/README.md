@@ -502,8 +502,8 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 
 ### VcEmptyView colour tokens
 
-Light values on `:root` in `_ui-kit-tokens.scss`, dark values on `html.dark` (`dark/molecules/vc-empty-view.scss`),
-so a preset sets them on its `html` and a fork in `_custom.scss`. `<color>` is each of the eight `color` values:
+In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): light values on `:root`, dark values on `html.dark`, so a preset
+sets them on its `html`, a design on its `html[data-design]` and a fork in `_custom.scss`. `<color>` is each of the eight `color` values:
 primary, secondary, accent, neutral, info, success, warning, danger.
 
 | Token | What it changes | Read by | Light | Dark |
