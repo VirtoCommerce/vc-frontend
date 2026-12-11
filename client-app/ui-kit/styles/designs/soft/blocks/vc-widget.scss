@@ -1,24 +1,125 @@
 .vc-widget {
-  $lg: "";
+  $seamless: "";
+  $collapsible: "";
+  $collapsed: "";
   $header-container: "";
-  $header: "";
+  $slot-container: "";
 
-  &--size--lg {
-    $lg: &;
+  &--seamless {
+    $seamless: &;
+  }
+
+  &--collapsible {
+    $collapsible: &;
+  }
+
+  &--collapsed {
+    $collapsed: &;
+  }
+
+  // The design's card has one inset all round, `--pad`: 20px on a small widget, the plate's on md and lg.
+  &--size {
+    &--xs,
+    &--sm {
+      --pad: 1.25rem;
+
+      &:where(:not(#{$seamless})) {
+        --p-x: var(--pad);
+      }
+    }
+
+    &--md,
+    &--lg {
+      --pad: var(--vc-widget-padding-x, theme("padding.6"));
+    }
+
+    // Each title takes its font size's own line height; xs takes the design's 18px title.
+    &--xs {
+      --title-text: theme("fontSize.lg");
+      --title-leading: theme("fontSize.lg[1].lineHeight");
+    }
+
+    &--sm {
+      --title-leading: theme("fontSize.base[1].lineHeight");
+    }
+
+    &--md {
+      --title-leading: theme("fontSize.lg[1].lineHeight");
+    }
+
+    // The lg widget's own title: a widget nested in its body sets its own size.
+    &--lg {
+      --title-text: theme("fontSize.base");
+      --title-leading: theme("fontSize.base[1].lineHeight");
+    }
+
+    // Each size's chevron is 4/3 of that size's title: 24px by the 18px xs title (VcIcon's own stroke ladder then
+    // draws the design's stroke). Set on each widget, so a nested widget keeps its own.
+    &--xs,
+    &--md {
+      --chevron-size: calc(theme("fontSize.lg") * 4 / 3);
+    }
+
+    &--sm,
+    &--lg {
+      --chevron-size: calc(theme("fontSize.base") * 4 / 3);
+    }
   }
 
   &__header-container {
     $header-container: &;
   }
 
+  // On xs the design puts the rule under a header 48px below the card's top: a plain title 20px down with 6px under
+  // it, a filter's 24px chevron row 16px down with 8px under it. A folded filter is 54px: 14px under the chevron.
+  // Each is a ratio of `--pad`, so every size keeps it.
   &__header {
-    $header: &;
+    min-height: 0;
+    padding-block: var(--pad) calc(var(--pad) * 0.3);
+
+    #{$collapsible} > #{$header-container} > & {
+      padding-block: calc(var(--pad) * 0.8) calc(var(--pad) * 0.4);
+    }
+
+    // With nothing under it, folded or without a body.
+    #{$collapsed} > #{$header-container} > &,
+    #{$header-container}:last-child > & {
+      padding-block-end: calc(var(--pad) * 0.7);
+    }
   }
 
   &__title {
-    // The lg widget's own title only: a widget nested in its body keeps its title size.
-    #{$lg} > #{$header-container} > #{$header} > & {
-      font-size: theme("fontSize.base");
+    line-height: var(--title-leading);
+  }
+
+  // The chevron takes its widget's size on the icon only, so the icons inside the widget keep their own size.
+  &__append-icon {
+    --vc-icon-size: var(--chevron-size);
+  }
+
+  &__slot-container {
+    $slot-container: &;
+  }
+
+  // The body starts half of `--pad` under the rule.
+  &__slot {
+    padding-block: calc(var(--pad) / 2) var(--pad);
+
+    // A body with no header above it keeps the whole inset on top.
+    #{$slot-container}:first-child > & {
+      padding-block-start: var(--pad);
     }
+  }
+
+  // Dividers stop `--p-x` short of each side: a top-only border image (side slices 0) replaces the kit's divider
+  // border and draws only where it does. The colour comes from the public tokens behind `--divide-color` (README:
+  // design colours read no private variable).
+  &__slot-container,
+  &__footer-container {
+    border-image-source: linear-gradient(
+      var(--vc-widget-divide-color, var(--vc-widget-border-color, theme("colors.neutral.200"))) 0 0
+    );
+    border-image-slice: 1 0 0;
+    border-image-width: 1 var(--p-x) 0;
   }
 }

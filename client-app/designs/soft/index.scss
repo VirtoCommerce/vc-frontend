@@ -27,6 +27,11 @@
     @include meta.load-css("blocks/bottom-header");
     @include meta.load-css("blocks/bottom-header-link");
     @include meta.load-css("blocks/mega-menu");
+    @include meta.load-css("blocks/category");
+    @include meta.load-css("blocks/category-controls");
+    @include meta.load-css("blocks/category-products");
+    @include meta.load-css("blocks/category-selector");
+    @include meta.load-css("blocks/facet-filter-widget");
   }
 
   html.dark[data-design="soft"] {
@@ -36,5 +41,6 @@
     @include meta.load-css("dark/account-menu-footer");
     @include meta.load-css("dark/color-mode-switch");
     @include meta.load-css("dark/app-footer");
+    @include meta.load-css("dark/category");
   }
 }

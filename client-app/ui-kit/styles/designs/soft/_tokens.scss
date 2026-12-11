@@ -95,4 +95,7 @@ html.dark[data-design="soft"] {
   // instead; primary-200 is a dark step in most dark presets, so the hover ring is primary-500.
   --vc-pagination-page-border-color: rgb(from var(--color-additional-950) r g b / 0.16);
   --vc-pagination-page-hover-border-color: var(--color-primary-500);
+
+  // VcTabSwitchGroup: the darkest neutral at 60%; the light value's neutral-950 is near-white in dark.
+  --vc-tab-switch-group-bg-color: color-mix(in srgb, var(--color-neutral-50) 60%, transparent);
 }

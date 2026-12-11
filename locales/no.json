@@ -849,7 +849,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Rutenett",
-        "list_label": "Liste"
+        "list_label": "Liste",
+        "aria_label": "Oppsett"
       },
       "page_size": {
         "label": "Resultater per side:"
@@ -1215,7 +1216,12 @@
       "price_low_to_high": "Pris, lav til høy",
       "price_high_to_low": "Pris, høy til lav",
       "date_new_to_old": "Dato, ny til gammel",
-      "date_old_to_new": "Dato, gammel til ny"
+      "date_old_to_new": "Dato, gammel til ny",
+      "short": {
+        "price_low_to_high": "Pris ↑",
+        "price_high_to_low": "Pris ↓",
+        "date_new_to_old": "Nyeste"
+      }
     },
     "dashboard": {
       "edit": "Rediger oppsett",
@@ -1833,7 +1839,6 @@
       "products_found_message_search": "resultat funnet | resultater funnet",
       "search_in_category": "Søk etter \"{keyword}\" i kategorien {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Legg til i liste",
       "in_the_list_tooltip": "På listen",

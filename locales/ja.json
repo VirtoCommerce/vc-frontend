@@ -849,7 +849,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "グリッド表示",
-        "list_label": "リスト表示"
+        "list_label": "リスト表示",
+        "aria_label": "レイアウト"
       },
       "page_size": {
         "label": "表示件数："
@@ -1215,7 +1216,12 @@
       "price_low_to_high": "価格の低い順",
       "price_high_to_low": "価格（高い順）",
       "date_new_to_old": "日付、新しい順",
-      "date_old_to_new": "日付、古い順"
+      "date_old_to_new": "日付、古い順",
+      "short": {
+        "price_low_to_high": "価格 ↑",
+        "price_high_to_low": "価格 ↓",
+        "date_new_to_old": "新着順"
+      }
     },
     "dashboard": {
       "edit": "レイアウトを編集",
@@ -1833,7 +1839,6 @@
       "products_found_message_search": "件見つかりました | 件見つかりました",
       "search_in_category": "「{category}」で「{keyword}」を検索",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "リストに追加",
       "in_the_list_tooltip": "リスト追加済み",

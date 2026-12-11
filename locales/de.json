@@ -849,7 +849,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Raster",
-        "list_label": "Liste"
+        "list_label": "Liste",
+        "aria_label": "Layout"
       },
       "page_size": {
         "label": "Ergebnisse pro Seite:"
@@ -1215,7 +1216,12 @@
       "price_low_to_high": "Preis, niedrig bis hoch",
       "price_high_to_low": "Preis absteigend",
       "date_new_to_old": "Datum, neu nach alt",
-      "date_old_to_new": "Datum, alt bis neu"
+      "date_old_to_new": "Datum, alt bis neu",
+      "short": {
+        "price_low_to_high": "Preis ↑",
+        "price_high_to_low": "Preis ↓",
+        "date_new_to_old": "Neueste"
+      }
     },
     "dashboard": {
       "edit": "Layout bearbeiten",
@@ -1833,7 +1839,6 @@
       "products_found_message_search": "Ergebnis gefunden | Ergebnisse gefunden",
       "search_in_category": "Suche nach \"{keyword}\" in {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Zur Liste hinzufügen",
       "in_the_list_tooltip": "In der Liste",

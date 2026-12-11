@@ -16,7 +16,6 @@ html.dark {
 
   @include vc-empty-view.picture-parts;
   @include meta.load-css("dark/atoms/vc-badge");
-  @include meta.load-css("dark/atoms/vc-switch");
   @include meta.load-css("dark/molecules/vc-input");
   @include meta.load-css("dark/molecules/vc-button");
   @include meta.load-css("dark/molecules/vc-chip");
