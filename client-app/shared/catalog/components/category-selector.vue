@@ -20,18 +20,14 @@
     <template v-if="subcategories.length" #default>
       <!-- Without a parent the caption heads the widget; under one it names the current category. -->
       <div
-        :class="[
-          'category-selector__caption',
-          parentCategory ? 'category-selector__caption--current' : 'category-selector__caption--root',
-        ]"
+        v-if="caption"
+        class="category-selector__caption"
+        :class="{
+          'category-selector__caption--current': !!parentCategory,
+          'category-selector__caption--root': !parentCategory,
+        }"
       >
-        <template v-if="objectType === 'Category' && category?.name">
-          {{ category.name }}
-        </template>
-
-        <template v-else-if="objectType === 'Catalog'">
-          {{ seoInfo?.pageTitle }}
-        </template>
+        {{ caption }}
       </div>
 
       <div class="category-selector__children">
@@ -86,6 +82,18 @@ const props = defineProps<IProps>();
 
 const route = useRoute();
 const { objectType, seoInfo } = useSlugInfo(route.path.slice(1));
+
+const caption = computed<string | undefined>(() => {
+  if (objectType.value === "Category") {
+    return props.category?.name;
+  }
+
+  if (objectType.value === "Catalog") {
+    return seoInfo.value?.pageTitle;
+  }
+
+  return undefined;
+});
 
 const parentCategory = computed<CategoryType | undefined>(() => props.category?.parent);
 const subcategories = computed<CategoryType[]>(

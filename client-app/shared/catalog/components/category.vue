@@ -92,7 +92,7 @@
             </span>
 
             <sup v-if="showProductsCount" class="category__products-count">
-              <b class="me-1" data-test-id="products-count-label">
+              <b class="category__products-total" data-test-id="products-count-label">
                 {{ $n(totalProductsCount, "decimal") }}
               </b>
 
@@ -112,14 +112,7 @@
 
           <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
           <template v-if="!hideAllControls">
-            <div
-              :class="[
-                'category__filters',
-                {
-                  'category__filters--sticky': stickyMobileHeaderIsVisible,
-                },
-              ]"
-            >
+            <div class="category__filters" :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }">
               <!-- Popup sidebar filters toggler -->
               <VcButton
                 v-if="!hideSidebar && !isBarcodeLookup"
@@ -138,10 +131,10 @@
                 data-test-id="view-switcher"
               />
 
-              <div class="category__filters-right">
+              <div v-if="shouldShowControls || shouldShowSorting" class="category__filters-right">
                 <!-- In stock and branches -->
                 <CategoryControls
-                  v-if="!hideControls && !isBarcodeLookup && !isMobile && !isHorizontalFilters"
+                  v-if="shouldShowControls"
                   v-model="localStorageInStock"
                   v-model:purchased-before="localStoragePurchasedBefore"
                   :loading="fetchingProducts"
@@ -154,7 +147,7 @@
 
                 <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
                      a dropdown on mobile, tabs from md -->
-                <div v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)" class="category__sort">
+                <div v-if="shouldShowSorting" class="category__sort">
                   <VcSelect
                     v-model="selectedSort"
                     text-field="name"
@@ -487,6 +480,12 @@ const emptyViewSearchOnly = computed(() => {
 });
 const hideAllControls = computed(() => {
   return emptyViewSearchOnly.value;
+});
+const shouldShowControls = computed(() => {
+  return !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !isHorizontalFilters.value;
+});
+const shouldShowSorting = computed(() => {
+  return !props.hideSorting && (!isHorizontalFilters.value || isBarcodeLookup.value);
 });
 
 const isSidebarVisible = computed(() => {
@@ -966,6 +965,10 @@ onMounted(() => {
     @apply -top-1 ml-2 whitespace-nowrap text-sm font-normal normal-case text-neutral lg:top-[-0.5em] lg:text-base;
   }
 
+  &__products-total {
+    @apply me-1;
+  }
+
   &__filters {
     @apply flex items-center gap-3 my-3 empty:h-2;
 
@@ -988,18 +991,17 @@ onMounted(() => {
     }
   }
 
-  // The switches and the sorting. From xl they end the view mode's row, or wrap under it as one block at its end;
-  // below xl they take a row of their own, the switches at its start and the sorting at its end. Below md the sorting
-  // joins the bar's row.
+  // Switches and sorting: from xl they end the view mode's row; md–xl their own row (switches at the start, sorting
+  // at the end); below md the bar's row.
   &__filters-right {
-    @apply flex flex-wrap items-center gap-5 empty:hidden;
+    @apply flex flex-wrap items-center gap-5;
 
     @media (width < theme("screens.md")) {
       @apply contents;
     }
 
     @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
-      @apply w-full justify-between;
+      @apply w-full;
     }
 
     @media (min-width: theme("screens.xl")) {
@@ -1012,6 +1014,11 @@ onMounted(() => {
 
     @media (width < theme("screens.md")) {
       @apply grow;
+    }
+
+    // At the row's end with or without the switches.
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply ms-auto;
     }
   }
 

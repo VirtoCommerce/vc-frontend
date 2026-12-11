@@ -3,24 +3,25 @@
     <!-- Purchased before -->
     <VcTooltip v-if="isPurchasedBeforeEnabled">
       <template #trigger>
-        <VcSwitch
-          v-model="savedPurchasedBefore"
-          :disabled="loading"
-          size="sm"
-          label-position="right"
-          class="category-controls__switch"
-          data-test-id="purchased-before-checkbox-filter"
-          @change="$emit('applyPurchasedBefore')"
-        >
-          <span
-            class="category-controls__label"
-            :class="{
-              'category-controls__label--muted': !savedPurchasedBefore,
-            }"
+        <div class="category-controls__switch">
+          <VcSwitch
+            v-model="savedPurchasedBefore"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            data-test-id="purchased-before-checkbox-filter"
+            @change="$emit('applyPurchasedBefore')"
           >
-            {{ $t("pages.catalog.purchased_before_filter_card.checkbox_label") }}
-          </span>
-        </VcSwitch>
+            <span
+              class="category-controls__label"
+              :class="{
+                'category-controls__label--muted': !savedPurchasedBefore,
+              }"
+            >
+              {{ $t("pages.catalog.purchased_before_filter_card.checkbox_label") }}
+            </span>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -31,23 +32,24 @@
     <!-- In Stock -->
     <VcTooltip>
       <template #trigger>
-        <VcSwitch
-          v-model="savedInStock"
-          :disabled="loading"
-          size="sm"
-          label-position="right"
-          class="category-controls__switch"
-          @change="$emit('applyInStock')"
-        >
-          <span
-            class="category-controls__label"
-            :class="{
-              'category-controls__label--muted': !savedInStock,
-            }"
+        <div class="category-controls__switch">
+          <VcSwitch
+            v-model="savedInStock"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            @change="$emit('applyInStock')"
           >
-            {{ $t("pages.catalog.instock_filter_card.title") }}
-          </span>
-        </VcSwitch>
+            <span
+              class="category-controls__label"
+              :class="{
+                'category-controls__label--muted': !savedInStock,
+              }"
+            >
+              {{ $t("pages.catalog.instock_filter_card.title") }}
+            </span>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -58,31 +60,32 @@
     <!-- Branch availability: opens the branches modal; on while branches are saved, never toggled by itself -->
     <VcTooltip width="13rem">
       <template #trigger>
-        <VcSwitch
-          :model-value="!!savedBranches.length"
-          :disabled="loading"
-          size="sm"
-          label-position="right"
-          class="category-controls__switch"
-          @change="$emit('openBranchesModal', false)"
-        >
-          <i18n-t
-            keypath="pages.catalog.branch_availability_filter_card.available_in"
-            tag="span"
-            class="category-controls__availability"
-            :class="{
-              'category-controls__availability--muted': !savedBranches.length,
-            }"
-            scope="global"
+        <div class="category-controls__switch">
+          <VcSwitch
+            :model-value="!!savedBranches.length"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            @change="$emit('openBranchesModal', false)"
           >
-            <span
-              class="category-controls__branches"
-              :class="{ 'category-controls__branches--active': savedBranches.length }"
+            <i18n-t
+              keypath="pages.catalog.branch_availability_filter_card.available_in"
+              tag="span"
+              class="category-controls__availability"
+              :class="{
+                'category-controls__availability--muted': !savedBranches.length,
+              }"
+              scope="global"
             >
-              {{ $t("pages.catalog.branch_availability_filter_card.branches", { n: savedBranches.length }) }}
-            </span>
-          </i18n-t>
-        </VcSwitch>
+              <span
+                class="category-controls__branches"
+                :class="{ 'category-controls__branches--active': savedBranches.length }"
+              >
+                {{ $t("pages.catalog.branch_availability_filter_card.branches", { n: savedBranches.length }) }}
+              </span>
+            </i18n-t>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -124,7 +127,7 @@ interface IProps {
     @apply gap-x-6;
   }
 
-  // Block-level, so the tooltip's trigger around it is exactly as tall as the switch.
+  // A block-level box around the switch, so the tooltip's trigger is exactly as tall as the switch.
   &__switch {
     @apply flex;
   }

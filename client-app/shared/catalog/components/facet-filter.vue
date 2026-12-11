@@ -30,13 +30,7 @@
           <span>{{ item.label }}</span>
 
           <template #append>
-            <VcBadge
-              :class="{ 'px-1': item.count && item.count > 9 }"
-              variant="soft"
-              size="sm"
-              rounded
-              color="secondary"
-            >
+            <VcBadge variant="soft" size="sm" rounded color="secondary">
               {{ $n(Number(item.count), "decimal") }}
             </VcBadge>
           </template>
