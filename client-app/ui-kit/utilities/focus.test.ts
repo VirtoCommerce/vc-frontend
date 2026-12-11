@@ -101,11 +101,19 @@ describe("findFirstFocusableElement", () => {
 
     expect(firstFocusableId()).toBe("delete");
   });
+
+  it("keeps a control the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="label" tabindex="-1"></button><button id="switch"></button></div>
+    `;
+
+    expect(firstFocusableId()).toBe("label");
+  });
 });
 
 describe("focusFirstElement", () => {
-  function focusedId(): string | undefined {
-    focusFirstElement(el("dialog"), {});
+  function focusedId(options: Parameters<typeof focusFirstElement>[1] = {}): string | undefined {
+    focusFirstElement(el("dialog"), options);
     return document.activeElement?.id;
   }
 
@@ -136,7 +144,7 @@ describe("focusFirstElement", () => {
     expect(focusedId()).toBe("name");
   });
 
-  it("falls back to DOM order when the marked element cannot take the focus", () => {
+  it("falls back to DOM order when the marked element is disabled", () => {
     document.body.innerHTML = `
       <div id="dialog"><button id="delete"></button><button id="cancel" data-autofocus disabled></button></div>
     `;
@@ -144,10 +152,133 @@ describe("focusFirstElement", () => {
     expect(focusedId()).toBe("delete");
   });
 
+  // jsdom has no layout: a hidden input stands in for a `display: none` control.
+  it("falls back to DOM order when the marked element does not take the focus", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="delete"></button><input id="token" type="hidden" data-autofocus /></div>
+    `;
+
+    expect(focusFirstElement(el("dialog"), {})).toBe(true);
+    expect(document.activeElement?.id).toBe("delete");
+  });
+
+  it("moves on inside a marked wrapper when its first control does not take the focus", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <label data-autofocus><input id="radio" type="hidden" /><button id="tab"></button></label>
+      </div>
+    `;
+
+    expect(focusedId()).toBe("tab");
+  });
+
+  it("passes over a first focusable element that does not take the focus", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><input id="radio" type="hidden" /><button id="delete"></button></div>
+    `;
+
+    expect(focusedId()).toBe("delete");
+  });
+
+  it("passes over a control the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="label" tabindex="-1"></button><button id="switch"></button></div>
+    `;
+
+    expect(focusedId()).toBe("switch");
+  });
+
+  it("opens a marked roving group on its tab stop", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <div role="radiogroup" data-autofocus>
+          <button id="private" role="radio" tabindex="-1"></button>
+          <button id="organization" role="radio" tabindex="0"></button>
+        </div>
+      </div>
+    `;
+
+    expect(focusedId()).toBe("organization");
+  });
+
+  it("keeps an extendSelector match the Tab order skips", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><div id="select" class="select" tabindex="-1"><input id="search" /></div></div>
+    `;
+
+    expect(focusedId({ extendSelector: ".select" })).toBe("select");
+  });
+
+  it("skips the control inside a marked wrapper when it matches ignoreSelector", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <div class="select" data-autofocus><input id="search" /></div>
+      </div>
+    `;
+
+    expect(focusedId({ ignoreSelector: ".select input" })).toBe("delete");
+  });
+
+  it("passes over a candidate matching ignoreSelector", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><div class="select"><input id="search" /></div><button id="delete"></button></div>
+    `;
+
+    expect(focusedId({ extendSelector: ".select", ignoreSelector: ".select input" })).toBe("delete");
+  });
+
+  it("counts an extendSelector match inside a marked wrapper", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <div data-autofocus><div id="menu" class="menu" tabindex="-1"></div></div>
+      </div>
+    `;
+
+    expect(focusedId({ extendSelector: ".menu" })).toBe("menu");
+  });
+
+  it("takes a later marker when an earlier one is bound to false", () => {
+    document.body.innerHTML = `
+      <div id="dialog">
+        <button id="delete"></button>
+        <button id="close" data-autofocus="false"></button>
+        <button id="cancel" data-autofocus></button>
+      </div>
+    `;
+
+    expect(focusedId()).toBe("cancel");
+  });
+
   it("reports whether anything took the focus", () => {
     document.body.innerHTML = `<div id="dialog"><p id="text"></p></div>`;
 
     expect(focusFirstElement(el("dialog"), {})).toBe(false);
+  });
+
+  it("reports false when the only candidate does not take the focus", () => {
+    document.body.innerHTML = `<div id="dialog"><input id="token" type="hidden" /></div>`;
+
+    expect(focusFirstElement(el("dialog"), {})).toBe(false);
+  });
+
+  it("never focuses a control it passes over", () => {
+    document.body.innerHTML = `
+      <div id="dialog"><button id="close" data-skip-autofocus></button><div class="select"><input id="search" /></div></div>
+    `;
+
+    expect(focusFirstElement(el("dialog"), { ignoreSelector: ".select input" })).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("does nothing when the container selector resolves to a non-HTML element", () => {
+    document.body.innerHTML = `<svg id="icon"><g id="part" tabindex="0" data-autofocus></g></svg>`;
+
+    expect(focusFirstElement("#icon", {})).toBe(false);
+    expect(document.activeElement).toBe(document.body);
   });
 });
 
