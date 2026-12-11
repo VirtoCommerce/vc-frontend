@@ -3,6 +3,7 @@
     "user": {
       "title": "Authentification à deux facteurs",
       "not_required": "La connexion ne nécessite que votre mot de passe.",
+      "lockout_disabled": "La connexion nécessite un code, mais ce compte ne peut pas en utiliser.",
       "required_by": {
         "User": "Elle est activée : nous envoyons un code à {destination} à chaque connexion.",
         "Administrator": "L'administrateur l'a activée pour votre compte : nous envoyons un code à {destination} à chaque connexion.",
@@ -37,10 +38,11 @@
       "admin_managed": "L'administrateur de la boutique gère l'authentification à deux facteurs.",
       "locked": "Définie par l'administrateur : vous ne pouvez pas la désactiver.",
       "organization": "Votre entreprise l'a activée pour tous ses membres, vous ne pouvez donc pas la modifier ici.",
+      "lockout_disabled": "L'authentification à deux facteurs n'est pas disponible pour votre compte, vous ne pouvez donc pas la modifier ici. Contactez votre administrateur.",
       "operator": "Vous ne pouvez pas le modifier lorsque vous agissez au nom du client."
     },
     "messages": {
-      "confirm_email": "Confirmez votre e-mail pour activer l'authentification à deux facteurs.",
+      "provider_not_available": "Nous ne pouvons pas envoyer de code à ce compte. Contactez votre administrateur.",
       "turned_on": "L'authentification à deux facteurs est activée.",
       "turned_off": "L'authentification à deux facteurs est désactivée."
     },
