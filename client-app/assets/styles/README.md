@@ -776,6 +776,17 @@ same way, with `--vc-frame-footer-offset-x`.
   sets `--vc-frame-bg-color` alone sees it only around the containers: for one colour everywhere, set
   `--vc-container-bg-color` to the same value.
 
+### Sidebar and content (VcLayout)
+
+`VcLayout` (`ui-kit/components/templates/layout/`) puts a sidebar beside the content from `md`; below `md` they stack
+with no gap. Two tokens set its column and gap. A page sets them on its own VcLayout through a class of its block; a
+design sets them in that block's file (soft's catalog listing: `.category__layout` in `designs/soft/blocks/category.scss`).
+
+| Token | What it changes | Classic |
+| --- | --- | --- |
+| `--vc-layout-sidebar-width` | The sidebar's width, from `md` | Not set: left 13rem · `xl` 15rem; right 16rem · `xl` 18rem |
+| `--vc-layout-gap` | The space between the sidebar and the content, from `md` | Not set: 0.75rem · `xl` 1.25rem |
+
 ---
 
 ## Checks

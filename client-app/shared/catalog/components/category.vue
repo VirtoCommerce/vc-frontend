@@ -18,7 +18,7 @@
         @apply-filters="applyFilters"
       />
 
-      <VcLayout sticky>
+      <VcLayout sticky class="category__layout">
         <template v-if="isSidebarVisible" #sidebar>
           <CategorySelector
             v-if="categoryId || isRoot"
@@ -36,193 +36,216 @@
           />
         </template>
 
-        <VcTypography tag="h1" class="category__title">
-          <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
-          <i18n-t
-            v-if="!categoryId && !isRoot && barcodeQueryParam"
-            :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
-            tag="span"
-          >
-            <template #barcode>
-              <strong>{{ barcodeQueryParam }}</strong>
-            </template>
-          </i18n-t>
-
-          <i18n-t
-            v-else-if="!categoryId && !isRoot && searchParams.keyword"
-            :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
-            tag="span"
-          >
-            <template #keyword>
-              <strong>{{ searchParams.keyword }}</strong>
-            </template>
-          </i18n-t>
-
-          <!-- Skeleton -->
-          <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
-
-          <span v-else-if="title">
-            {{ title }}
-          </span>
-
-          <span v-else-if="currentCategory && searchQueryParam">
-            {{ $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name }) }}
-          </span>
-
-          <span v-else>
-            {{ currentCategory?.name }}
-          </span>
-
-          <sup v-if="showProductsCount" class="category__products-count">
-            <b class="me-1" data-test-id="products-count-label">
-              {{ $n(totalProductsCount, "decimal") }}
-            </b>
-
-            <template v-if="currentCategory && searchQueryParam">
-              {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
-            </template>
-
-            <template v-else>
-              {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
-            </template>
-          </sup>
-        </VcTypography>
-
-        <div ref="stickyMobileHeaderAnchor" class="category__header-anchor"></div>
-
-        <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
-        <template v-if="!hideAllControls">
-          <div
-            :class="[
-              'category__filters',
-              {
-                'category__filters--sticky': stickyMobileHeaderIsVisible,
-              },
-            ]"
-          >
-            <!-- Popup sidebar filters toggler -->
-            <VcButton
-              v-if="!hideSidebar && !isBarcodeLookup"
-              class="category__facets-button"
-              icon="filter"
-              size="sm"
-              :aria-label="$t('common.accessibility.open_filters')"
-              @click="showFiltersSidebar"
-            />
-
-            <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them) -->
-            <div v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)" class="category__sort">
-              <VcLabel class="category__sort-label">
-                {{ $t("pages.catalog.sort_by_label") }}
-              </VcLabel>
-
-              <VcSelect
-                v-model="selectedSort"
-                text-field="name"
-                value-field="id"
-                :disabled="fetchingProducts"
-                :items="translatedProductSortingList"
-                class="category__sort-dropdown"
-                size="sm"
-                @change="resetCurrentPage"
-              />
-            </div>
-
-            <!-- View options - horizontal view -->
-            <ViewMode
-              v-if="!hideViewModeSelector"
-              v-model:mode="savedViewMode"
-              class="category__view-mode"
-              data-test-id="view-switcher"
-            />
-
-            <!-- In stock and branches -->
-            <CategoryControls
-              v-if="!hideControls && !isBarcodeLookup && !isMobile && !isHorizontalFilters"
-              v-model="localStorageInStock"
-              v-model:purchased-before="localStoragePurchasedBefore"
-              :loading="fetchingProducts"
-              :saved-branches="localStorageBranches"
-              class="category__controls"
-              @open-branches-modal="openBranchesModal"
-              @apply-in-stock="resetCurrentPage"
-              @apply-purchased-before="resetCurrentPage"
-            />
+        <!-- Shown only with crumbs or a title from one of the H1's sources below. -->
+        <div
+          v-if="
+            $slots.breadcrumbs ||
+            title ||
+            currentCategory ||
+            loadingCategory ||
+            barcodeQueryParam ||
+            searchParams.keyword
+          "
+          class="category__heading"
+        >
+          <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
+            <slot name="breadcrumbs" />
           </div>
 
-          <!-- Horizontal filters -->
-          <CategoryHorizontalFilters
-            v-if="isHorizontalFilters && !isMobile && !isBarcodeLookup"
-            :facets-loading="fetchingFacets"
-            :sortings="sortings"
-            :loading="fetchingProducts || fetchingFacets"
-            :filters="filtersToShow"
-            :hide-sorting="hideSorting"
-            :hide-all-filters="hideSidebar"
-            @reset-facet-filters="resetFacetFilters"
-            @change:filters="applyFiltersOnly($event)"
-            @show-popup-sidebar="showFiltersSidebar"
-            @apply-sort="resetCurrentPage"
+          <VcTypography tag="h1" class="category__title">
+            <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
+            <i18n-t
+              v-if="!categoryId && !isRoot && barcodeQueryParam"
+              :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
+              tag="span"
+            >
+              <template #barcode>
+                <strong>{{ barcodeQueryParam }}</strong>
+              </template>
+            </i18n-t>
+
+            <i18n-t
+              v-else-if="!categoryId && !isRoot && searchParams.keyword"
+              :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
+              tag="span"
+            >
+              <template #keyword>
+                <strong>{{ searchParams.keyword }}</strong>
+              </template>
+            </i18n-t>
+
+            <!-- Skeleton -->
+            <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
+
+            <span v-else-if="title">
+              {{ title }}
+            </span>
+
+            <span v-else-if="currentCategory && searchQueryParam">
+              {{
+                $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name })
+              }}
+            </span>
+
+            <span v-else>
+              {{ currentCategory?.name }}
+            </span>
+
+            <sup v-if="showProductsCount" class="category__products-count">
+              <b class="category__products-total" data-test-id="products-count-label">
+                {{ $n(totalProductsCount, "decimal") }}
+              </b>
+
+              <template v-if="currentCategory && searchQueryParam">
+                {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
+              </template>
+
+              <template v-else>
+                {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
+              </template>
+            </sup>
+          </VcTypography>
+        </div>
+
+        <div class="category__listing">
+          <div ref="stickyMobileHeaderAnchor" class="category__header-anchor"></div>
+
+          <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
+          <template v-if="!hideAllControls">
+            <div class="category__filters" :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }">
+              <!-- Popup sidebar filters toggler -->
+              <VcButton
+                v-if="!hideSidebar && !isBarcodeLookup"
+                class="category__facets-button"
+                icon="filter"
+                size="sm"
+                :aria-label="$t('common.accessibility.open_filters')"
+                @click="showFiltersSidebar"
+              />
+
+              <!-- View options - horizontal view -->
+              <ViewMode
+                v-if="!hideViewModeSelector"
+                v-model:mode="savedViewMode"
+                class="category__view-mode"
+                data-test-id="view-switcher"
+              />
+
+              <div v-if="shouldShowControls || shouldShowSorting" class="category__filters-right">
+                <!-- In stock and branches -->
+                <CategoryControls
+                  v-if="shouldShowControls"
+                  v-model="localStorageInStock"
+                  v-model:purchased-before="localStoragePurchasedBefore"
+                  :loading="fetchingProducts"
+                  :saved-branches="localStorageBranches"
+                  class="category__controls"
+                  @open-branches-modal="openBranchesModal"
+                  @apply-in-stock="resetCurrentPage"
+                  @apply-purchased-before="resetCurrentPage"
+                />
+
+                <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
+                     a dropdown on mobile, tabs from md -->
+                <div v-if="shouldShowSorting" class="category__sort">
+                  <VcSelect
+                    v-model="selectedSort"
+                    text-field="name"
+                    value-field="id"
+                    :disabled="fetchingProducts"
+                    :items="translatedProductSortingList"
+                    :aria-label="$t('common.buttons.sort_by')"
+                    class="category__sort-dropdown"
+                    size="sm"
+                    @change="resetCurrentPage"
+                  />
+
+                  <CategorySort
+                    v-model="selectedSort"
+                    :options="translatedProductSortingList"
+                    :loading="fetchingProducts"
+                    class="category__sort-tabs"
+                    @change="resetCurrentPage"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal filters -->
+            <CategoryHorizontalFilters
+              v-if="isHorizontalFilters && !isMobile && !isBarcodeLookup"
+              :facets-loading="fetchingFacets"
+              :sortings="sortings"
+              :loading="fetchingProducts || fetchingFacets"
+              :filters="filtersToShow"
+              :hide-sorting="hideSorting"
+              :hide-all-filters="hideSidebar"
+              @reset-facet-filters="resetFacetFilters"
+              @change:filters="applyFiltersOnly($event)"
+              @show-popup-sidebar="showFiltersSidebar"
+              @apply-sort="resetCurrentPage"
+            />
+
+            <ActiveFilterChips
+              v-if="hasSelectedFilters || isResetPageButtonShown || activeControls.length"
+              class="category__active-filters"
+              :filters="productsFilters.filters"
+              :facets-to-hide="normalizedFacetsToHide"
+              :controls="activeControls"
+              @apply-filters="applyFiltersOnly"
+              @cancel-control="cancelControl"
+            >
+              <template #actions>
+                <VcChip
+                  v-if="hasSelectedFilters || activeControls.length"
+                  color="secondary"
+                  variant="outline"
+                  clickable
+                  @click="resetFacetAndControlsFilters"
+                >
+                  <span>{{ $t("common.buttons.reset_filters") }}</span>
+
+                  <VcIcon name="reset" />
+                </VcChip>
+
+                <VcChip v-if="isResetPageButtonShown" color="secondary" variant="outline" clickable @click="resetPage">
+                  <span>{{ $t("common.buttons.reset_page") }}</span>
+
+                  <VcIcon name="reset" />
+                </VcChip>
+              </template>
+            </ActiveFilterChips>
+          </template>
+
+          <div ref="categoryProductsAnchor" class="category__products-anchor"></div>
+
+          <CategoryProducts
+            :card-type="cardType"
+            :columns-amount-desktop="columnsAmountDesktop"
+            :columns-amount-tablet="columnsAmountTablet"
+            :fetching-more-products="fetchingMoreProducts"
+            :fetching-products="fetchingProducts"
+            :fixed-products-count="fixedProductsCount"
+            :has-active-filters="hasActiveFilters"
+            :items-per-page="itemsPerPage"
+            :pages-count="pagesCount"
+            :page-number="currentPage"
+            :page-history="pageHistory"
+            :products="products"
+            :saved-view-mode="shownViewMode"
+            :mode="catalogPaginationMode"
+            :keyword="searchParams.keyword || barcodeQueryParam"
+            class="category__products"
+            @change-page="changeProductsPage"
+            @reset-filter-keyword="handleResetFilterKeyword"
+            @select-product="selectProduct"
           />
 
-          <ActiveFilterChips
-            v-if="hasSelectedFilters || isResetPageButtonShown || activeControls.length"
-            :filters="productsFilters.filters"
-            :facets-to-hide="normalizedFacetsToHide"
-            :controls="activeControls"
-            @apply-filters="applyFiltersOnly"
-            @cancel-control="cancelControl"
-          >
-            <template #actions>
-              <VcChip
-                v-if="hasSelectedFilters || activeControls.length"
-                color="secondary"
-                variant="outline"
-                clickable
-                @click="resetFacetAndControlsFilters"
-              >
-                <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-                <VcIcon name="reset" />
-              </VcChip>
-
-              <VcChip v-if="isResetPageButtonShown" color="secondary" variant="outline" clickable @click="resetPage">
-                <span>{{ $t("common.buttons.reset_page") }}</span>
-
-                <VcIcon name="reset" />
-              </VcChip>
-            </template>
-          </ActiveFilterChips>
-        </template>
-
-        <div ref="categoryProductsAnchor" class="category__products-anchor"></div>
-
-        <CategoryProducts
-          :card-type="cardType"
-          :columns-amount-desktop="columnsAmountDesktop"
-          :columns-amount-tablet="columnsAmountTablet"
-          :fetching-more-products="fetchingMoreProducts"
-          :fetching-products="fetchingProducts"
-          :fixed-products-count="fixedProductsCount"
-          :has-active-filters="hasActiveFilters"
-          :items-per-page="itemsPerPage"
-          :pages-count="pagesCount"
-          :page-number="currentPage"
-          :page-history="pageHistory"
-          :products="products"
-          :saved-view-mode="shownViewMode"
-          :mode="catalogPaginationMode"
-          :keyword="searchParams.keyword || barcodeQueryParam"
-          class="category__products"
-          @change-page="changeProductsPage"
-          @reset-filter-keyword="handleResetFilterKeyword"
-          @select-product="selectProduct"
-        />
-
-        <div class="category__products-bottom">
-          <VcButton v-if="showButtonToDefaultView" color="primary" :to="{ query: { view: 'default' } }">
-            {{ $t("pages.catalog.show_all_results") }}
-          </VcButton>
+          <div class="category__products-bottom">
+            <VcButton v-if="showButtonToDefaultView" color="primary" :to="{ query: { view: 'default' } }">
+              {{ $t("pages.catalog.show_all_results") }}
+            </VcButton>
+          </div>
         </div>
       </VcLayout>
     </template>
@@ -273,6 +296,7 @@ import ActiveFilterChips from "@/shared/catalog/components/active-filter-chips.v
 import CategoryControls from "@/shared/catalog/components/category/category-controls.vue";
 import CategoryHorizontalFilters from "@/shared/catalog/components/category/category-horizontal-filters.vue";
 import CategoryProducts from "@/shared/catalog/components/category/category-products.vue";
+import CategorySort from "@/shared/catalog/components/category/category-sort.vue";
 import FiltersPopupSidebar from "@/shared/catalog/components/category/filters-popup-sidebar.vue";
 const props = defineProps<IProps>();
 
@@ -456,6 +480,12 @@ const emptyViewSearchOnly = computed(() => {
 });
 const hideAllControls = computed(() => {
   return emptyViewSearchOnly.value;
+});
+const shouldShowControls = computed(() => {
+  return !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !isHorizontalFilters.value;
+});
+const shouldShowSorting = computed(() => {
+  return !props.hideSorting && (!isHorizontalFilters.value || isBarcodeLookup.value);
 });
 
 const isSidebarVisible = computed(() => {
@@ -898,6 +928,15 @@ onMounted(() => {
 
 <style lang="scss">
 .category {
+  // Plain containers that draw nothing. Below md the layout's column has no box and its items are the layout's flex
+  // items, whose margins do not collapse; these have no box there either, so their items keep that spacing.
+  &__heading,
+  &__listing {
+    @media (width < theme("screens.md")) {
+      @apply contents;
+    }
+  }
+
   &__breadcrumbs {
     @apply mb-2.5;
 
@@ -926,11 +965,15 @@ onMounted(() => {
     @apply -top-1 ml-2 whitespace-nowrap text-sm font-normal normal-case text-neutral lg:top-[-0.5em] lg:text-base;
   }
 
+  &__products-total {
+    @apply me-1;
+  }
+
   &__filters {
     @apply flex items-center gap-3 my-3 empty:h-2;
 
     @media (min-width: theme("screens.md")) {
-      @apply mb-3.5 mt-3 flex-wrap justify-end;
+      @apply mb-3.5 mt-3 flex-wrap;
     }
 
     @media (min-width: theme("screens.xl")) {
@@ -948,28 +991,49 @@ onMounted(() => {
     }
   }
 
+  // Switches and sorting: from xl they end the view mode's row; md–xl their own row (switches at the start, sorting
+  // at the end); below md the bar's row.
+  &__filters-right {
+    @apply flex flex-wrap items-center gap-5;
+
+    @media (width < theme("screens.md")) {
+      @apply contents;
+    }
+
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply w-full;
+    }
+
+    @media (min-width: theme("screens.xl")) {
+      @apply ms-auto;
+    }
+  }
+
   &__sort {
-    @apply flex gap-2 items-center;
+    @apply flex items-center;
 
     @media (width < theme("screens.md")) {
       @apply grow;
     }
 
-    @media (min-width: theme("screens.lg")) {
-      @apply order-last;
-    }
-  }
-
-  &__sort-label {
-    @apply me-2 shrink-0;
-
-    @media (width < theme("screens.md")) {
-      @apply hidden;
+    // At the row's end with or without the switches.
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply ms-auto;
     }
   }
 
   &__sort-dropdown {
     @apply w-full;
+
+    @media (min-width: theme("screens.md")) {
+      @apply hidden;
+    }
+  }
+
+  &__sort-tabs {
+    @media (width < theme("screens.md")) {
+      @apply hidden;
+    }
   }
 
   &__view-mode {
@@ -977,12 +1041,6 @@ onMounted(() => {
 
     @media (min-width: theme("screens.md")) {
       @apply order-first me-auto;
-    }
-  }
-
-  &__controls {
-    @media (width < theme("screens.lg")) and (min-width: theme("screens.md")) {
-      @apply order-last w-full;
     }
   }
 

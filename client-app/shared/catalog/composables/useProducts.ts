@@ -149,7 +149,7 @@ export function useProducts(
   const products = ref<Product[]>([]);
   const facets = ref<FacetItemType[]>([]);
   // Per-instance "sort by" options from the search response (only fetched when withFacets). Owned by this
-  // useProducts instance — passed to the sort dropdown by the consumer rather than shared via module state.
+  // useProducts instance — passed to the sort dropdown and tabs by the consumer rather than shared via module state.
   const productSortings = ref<ProductSortingType[]>([]);
 
   const prevProductsFilters = ref<ProductsFiltersType>();

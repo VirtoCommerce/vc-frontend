@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "网格",
-        "list_label": "列表"
+        "list_label": "列表",
+        "aria_label": "布局"
       },
       "page_size": {
         "label": "每页结果数："
@@ -1184,7 +1185,12 @@
       "price_low_to_high": "价格，从低到高",
       "price_high_to_low": "价格从高到低",
       "date_new_to_old": "日期，由新到旧",
-      "date_old_to_new": "日期，从旧到新"
+      "date_old_to_new": "日期，从旧到新",
+      "short": {
+        "price_low_to_high": "价格 ↑",
+        "price_high_to_low": "价格 ↓",
+        "date_new_to_old": "最新"
+      }
     },
     "dashboard": {
       "edit": "编辑布局",
@@ -1734,7 +1740,6 @@
       "products_found_message_search": "找到结果 | 找到结果",
       "search_in_category": "在 {category} 中搜索“{keyword}”",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "添加到清单",
       "in_the_list_tooltip": "在清单中",

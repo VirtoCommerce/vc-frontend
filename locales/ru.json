@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Карточки",
-        "list_label": "Список"
+        "list_label": "Список",
+        "aria_label": "Расположение"
       },
       "page_size": {
         "label": "Результатов на странице:"
@@ -1184,7 +1185,12 @@
       "price_low_to_high": "Цена, от низкой к высокой",
       "price_high_to_low": "Цена: от высокой к низкой",
       "date_new_to_old": "Дата, от новых к старым",
-      "date_old_to_new": "Дата: сначала старые"
+      "date_old_to_new": "Дата: сначала старые",
+      "short": {
+        "price_low_to_high": "Цена ↑",
+        "price_high_to_low": "Цена ↓",
+        "date_new_to_old": "Новинки"
+      }
     },
     "dashboard": {
       "edit": "Настроить расположение",
@@ -1734,7 +1740,6 @@
       "products_found_message_search": "результат найден | результата найдено",
       "search_in_category": "Поиск \"{keyword}\" в {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Добавить в список",
       "in_the_list_tooltip": "В списке",

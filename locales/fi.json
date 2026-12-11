@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Ruudukko",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Asettelu"
       },
       "page_size": {
         "label": "Tuloksia per sivu:"
@@ -1184,7 +1185,12 @@
       "price_low_to_high": "Hinta, alhaisesta korkeaan",
       "price_high_to_low": "Hinta, korkeasta alhaiseen",
       "date_new_to_old": "Päivämäärä, uusi vanhaan",
-      "date_old_to_new": "Päivämäärä, vanha uuteen"
+      "date_old_to_new": "Päivämäärä, vanha uuteen",
+      "short": {
+        "price_low_to_high": "Hinta ↑",
+        "price_high_to_low": "Hinta ↓",
+        "date_new_to_old": "Uusimmat"
+      }
     },
     "dashboard": {
       "edit": "Muokkaa asettelua",
@@ -1734,7 +1740,6 @@
       "products_found_message_search": "tulosta löydetty | tulosta löydetty",
       "search_in_category": "Hae \"{keyword}\" kategoriasta {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Lisää listaan",
       "in_the_list_tooltip": "Listalla",

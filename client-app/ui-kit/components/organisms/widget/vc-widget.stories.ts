@@ -476,6 +476,46 @@ export const HeaderFooterOnly: StoryType = {
   },
 };
 
+export const Sizes: StoryType = {
+  render: () => ({
+    setup: () => ({ sizes: SIZES }),
+    template: `<div class="space-y-6">
+      <div v-for="size in sizes" :key="size" class="grid gap-6 sm:grid-cols-2">
+        <VcWidget :title="'Size: ' + size" :size="size">
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+
+        <VcWidget :title="'Size: ' + size + ', collapsible'" :size="size" collapsible>
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+      </div>
+    </div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+          <VcWidget title="Widget title" size="xs">
+            Widget text
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+
+          <VcWidget title="Widget title" size="xs" collapsible>
+            Widget text
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+        `,
+      },
+    },
+  },
+};
+
 export const Seamless: StoryType = {
   render: renderWidget(`<VcWidget title="Account" size="lg">
     <div class="space-y-6">

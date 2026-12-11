@@ -830,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Rutnät",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Layout"
       },
       "page_size": {
         "label": "Resultat per sida:"
@@ -1184,7 +1185,12 @@
       "price_low_to_high": "Pris, lågt till högt",
       "price_high_to_low": "Pris, högt till lågt",
       "date_new_to_old": "Datum, nytt till gammalt",
-      "date_old_to_new": "Datum, gammalt till nytt"
+      "date_old_to_new": "Datum, gammalt till nytt",
+      "short": {
+        "price_low_to_high": "Pris ↑",
+        "price_high_to_low": "Pris ↓",
+        "date_new_to_old": "Nyaste"
+      }
     },
     "dashboard": {
       "edit": "Redigera layout",
@@ -1734,7 +1740,6 @@
       "products_found_message_search": "resultat hittades | resultat hittades",
       "search_in_category": "Sök efter \"{keyword}\" i {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Lägg till i lista",
       "in_the_list_tooltip": "I listan",
