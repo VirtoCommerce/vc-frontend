@@ -138,6 +138,35 @@ describe("product card variations button label", () => {
   });
 });
 
+describe("product card variations buttons", () => {
+  it.each(["list", "grid"] as const)("renders no extra link under the buttons in %s view", async (viewMode) => {
+    const wrapper = mountCard({ siblings: 2 });
+    await wrapper.setProps({ viewMode });
+
+    const buttons = wrapper.findAllComponents({ name: "VcProductButton" });
+
+    expect(buttons).toHaveLength(2);
+
+    for (const button of buttons) {
+      expect(button.props("linkText")).toBeUndefined();
+      expect(button.props("linkTo")).toBeFalsy();
+    }
+  });
+
+  it("forwards a click on the link-only button as a linkClick event", async () => {
+    const wrapper = mountCard({ siblings: 2 });
+    const linkButtons = wrapper
+      .findAllComponents({ name: "VcProductButton" })
+      .filter((button) => button.classes("product-card__variations-link-button"));
+
+    expect(linkButtons).toHaveLength(1);
+
+    await linkButtons[0].vm.$emit("linkClick", new MouseEvent("click"));
+
+    expect(wrapper.emitted("linkClick")).toHaveLength(1);
+  });
+});
+
 describe("product card variations button label with the in-stock filter on", () => {
   beforeEach(() => {
     catalogFilters.inStock = true;
