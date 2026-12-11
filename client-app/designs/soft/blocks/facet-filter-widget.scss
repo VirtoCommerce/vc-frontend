@@ -5,9 +5,7 @@
     @apply border-b-0 px-5 pb-0 pt-3.5;
   }
 
-  // The category widget's rows: a 10px inset and 6px corners. The list runs from edge to edge, so it keeps 10px off
-  // each side: a row's fill starts 10px from the card's edge and its checkbox on the title's 20px vertical.
-  // The rows start 4px under the field, or under the rule when there is no field.
+  // The facet rows' 10px inset and 6px corners; the checkboxes land on the title's 20px line.
   &__container {
     --vc-menu-item-padding-x: theme("spacing[2.5]");
     --vc-menu-item-radius: theme("borderRadius.md");

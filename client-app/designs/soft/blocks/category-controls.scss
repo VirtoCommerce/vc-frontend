@@ -1,10 +1,14 @@
-// The toolbar's switches stand 18px apart at every width; their labels sit on a taller line and fade between muted
-// and on.
+// The toolbar's switches stand 18px apart at every width; their labels sit on a taller line
+// and, with motion allowed, fade between muted and on.
 .category-controls {
-  @apply gap-x-[1.125rem];
+  @apply gap-x-4.5;
 
   &__label,
   &__availability {
-    @apply leading-[1.55] transition-colors duration-200;
+    @apply leading-[1.55];
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-colors duration-200;
+    }
   }
 }

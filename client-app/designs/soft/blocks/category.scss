@@ -9,8 +9,7 @@
     }
   }
 
-  // The design draws the catalog sidebar's cards at 16px, below the plates' radius: a card this narrow looks inflated
-  // at 28px. Only the sidebar's widgets take it; every other widget keeps the plate's.
+  // The design's sidebar cards are 16px, under the plate radius.
   &__selector,
   &__product-filters {
     --vc-widget-radius: theme("borderRadius.2xl");
@@ -47,13 +46,13 @@
     @apply mb-3.5;
   }
 
-  // The design's title: a step under the soft h1 and tighter; a step larger on the widest screens.
+  // The design's title, with tighter leading: the scale step under the soft h1's size (h1 is 30px, 32px from lg).
   &__title {
-    --vc-typography-font-size: 1.875rem;
+    --vc-typography-font-size: theme("fontSize.2xl");
     --vc-typography-line-height: 1.12;
 
-    @media (min-width: theme("screens.2xl")) {
-      --vc-typography-font-size: 2.0625rem;
+    @media (min-width: theme("screens.lg")) {
+      --vc-typography-font-size: theme("fontSize.3xl");
     }
   }
 
@@ -77,9 +76,9 @@
       @apply mb-6;
     }
 
-    // Pinned, the bar spans the card's width: the soft card's sides are 24px wherever the bar pins.
+    // Pinned, the bar spans the card on the card's fill: it reaches the card's sides by the inset the card pads with.
     &--sticky {
-      @apply -mx-6 px-6;
+      @apply -mx-[--vc-widget-padding-x] bg-[var(--vc-widget-bg-color,theme(colors.additional.50))] px-[--vc-widget-padding-x];
     }
   }
 

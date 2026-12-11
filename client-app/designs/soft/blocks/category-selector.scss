@@ -4,7 +4,7 @@
   &__parent,
   &__caption--current,
   &__child {
-    @apply -mx-2.5 my-0 min-h-9 gap-1.5 rounded-md px-2.5 py-2 text-sm/[1.35] transition-colors;
+    @apply -mx-2.5 my-0 min-h-9 gap-1.5 rounded-md px-2.5 py-2 text-sm/[1.35];
   }
 
   // The way up is a muted row; its chevron keeps the primary colour.
@@ -14,15 +14,17 @@
     &:hover {
       @apply bg-neutral-100;
     }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-colors;
+    }
   }
 
   &__parent-name {
     @apply font-normal;
   }
 
-  // At the top level the caption is the widget's title: the soft xs title's type from the widget's own title tokens,
-  // 6px over a rule in the widget's divide colour, which stops at the body's inset as the widget's divider does, and
-  // the rows 10px under the rule.
+  // Top level: the caption is the widget's xs title, over a rule in its divide colour.
   &__caption--root {
     @apply mb-2.5 mt-0 border-b pb-1.5 pt-0 font-heading text-lg text-inherit;
 
