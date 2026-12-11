@@ -831,7 +831,7 @@
       "view_mode": {
         "grid_label": "Siatka",
         "list_label": "Lista",
-        "aria_label": "Widok"
+        "aria_label": "Układ"
       },
       "page_size": {
         "label": "Wyników na stronę:"
@@ -1740,7 +1740,6 @@
       "products_found_message_search": "znaleziono wynik | znaleziono wyników",
       "search_in_category": "Szukaj \"{keyword}\" w {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Dodaj do listy",
       "in_the_list_tooltip": "Na liście",

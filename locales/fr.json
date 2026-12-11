@@ -831,7 +831,7 @@
       "view_mode": {
         "grid_label": "Grille",
         "list_label": "Liste",
-        "aria_label": "Affichage"
+        "aria_label": "Disposition"
       },
       "page_size": {
         "label": "Résultats par page :"
@@ -1740,7 +1740,6 @@
       "products_found_message_search": "résultat trouvé | résultats trouvés",
       "search_in_category": "Rechercher « {keyword} » dans {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Ajouter à la liste",
       "in_the_list_tooltip": "Dans la liste",
