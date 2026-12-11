@@ -130,8 +130,7 @@ function change() {
   $left: "";
   $right: "";
 
-  // The light unchecked fill is under 3:1 against the page and the knob (WCAG 1.4.11), so the unchecked
-  // track takes a border and its knob a ring, both neutral-400 in light and dark.
+  // The unchecked track takes a border and its knob a ring, both neutral-400 in light and dark, to outline them.
   --color: var(--color-neutral-300);
   --border-color: var(--color-neutral-400);
   --knob-ring-color: var(--color-neutral-400);
