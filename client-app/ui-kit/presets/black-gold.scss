@@ -1,0 +1,7 @@
+// Black & Gold dark: the grey plates of the empty-view drawings take the preset's primary tint, so the drawings stay
+// in the preset's own colours.
+@layer vc.preset {
+  html.dark[data-preset="black-gold"] {
+    --vc-empty-view-picture-plate-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
+  }
+}

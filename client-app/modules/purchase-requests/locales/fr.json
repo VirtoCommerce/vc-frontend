@@ -13,6 +13,12 @@
       "link": {
         "title": "Demandes d'Achat"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aucune demande d’achat pour le moment",
+        "description": "Les demandes d’achat que vous créez à partir d’un fichier ou du formulaire de commande en gros apparaîtront ici."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Passer au devis"
+    "go_to_quote": "Passer au devis",
+    "empty_states": {
+      "failed": {
+        "title": "Impossible de créer la demande d’achat",
+        "description": "Elle a peut-être déjà été utilisée pour une commande. Réessayez depuis le formulaire de commande en gros."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

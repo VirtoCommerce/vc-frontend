@@ -95,6 +95,16 @@
           "count_requirement": "{target}件の個別の注文を出す",
           "close": "閉じる",
           "redeem_products": "商品と交換する"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "ミッションを読み込めませんでした",
+            "description": "接続を確認して、もう一度お試しください。"
+          },
+          "no_data": {
+            "title": "ミッションはまだありません",
+            "description": "ポイントを獲得する新しい方法がここに表示されます。後ほどもう一度ご確認ください。"
+          }
         }
       }
     }

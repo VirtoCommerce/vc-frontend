@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Velg alle",
       "deselect_all": "Fjern alle valg",
-      "selection_column": "Radvalg"
+      "selection_column": "Radvalg",
+      "empty_states": {
+        "no_data": {
+          "title": "Ingen oppføringer ennå",
+          "description": "Nye oppføringer vises her."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} elementer",

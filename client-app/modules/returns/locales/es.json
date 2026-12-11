@@ -60,7 +60,12 @@
         "quantity": "Cantidad"
       },
       "quantity_for": "Cantidad a devolver de {name}",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Es posible que los artículos estén fuera del plazo de devolución o que no admitan devolución."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Las devoluciones están desactivadas en esta tienda",
@@ -97,6 +102,16 @@
         "status": "Estado",
         "quantity": "Cant."
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aún no hay devoluciones",
+        "description": "Las devoluciones que inicie desde un pedido aparecerán aquí con su estado."
+      },
+      "no_results": {
+        "title": "Ninguna devolución coincide con su búsqueda",
+        "description": "Pruebe con otra palabra clave o quite el filtro de estado o de fecha."
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "Solicitado",
       "approved": "Aprobado"
     },
-    "table_description": "artículos devueltos"
+    "table_description": "artículos devueltos",
+    "empty_states": {
+      "not_found": {
+        "title": "Devolución no encontrada",
+        "description": "Es posible que se haya cancelado o que pertenezca a otra cuenta."
+      }
+    }
   },
   "return_cancel": {
     "title": "Cancelar devolución",

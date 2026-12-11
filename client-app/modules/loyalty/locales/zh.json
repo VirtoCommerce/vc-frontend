@@ -95,6 +95,16 @@
           "count_requirement": "下 {target} 个独立订单",
           "close": "关闭",
           "redeem_products": "兑换商品"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "无法加载任务",
+            "description": "请检查网络连接后重试。"
+          },
+          "no_data": {
+            "title": "暂无任务",
+            "description": "新的积分赚取方式将显示在这里。请稍后再来查看。"
+          }
         }
       }
     }

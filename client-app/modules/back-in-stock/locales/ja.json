@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "リストが空です",
       "no_results_message": "結果が見つかりません",
-      "empty_list_button": "閲覧を続ける"
+      "empty_list_button": "閲覧を続ける",
+      "empty_states": {
+        "no_data": {
+          "title": "再入荷通知はまだありません",
+          "description": "在庫切れの商品で「在庫通知」を使うと、ここに表示されます。"
+        },
+        "no_results": {
+          "title": "検索条件に一致する商品はありません",
+          "description": "スペルを確認するか、別のキーワードをお試しください。"
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "クリックして通知を受け取る",

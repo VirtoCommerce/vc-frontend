@@ -73,15 +73,20 @@
     <VcEmptyView
       v-else
       :text="
-        hasActiveFilters || keyword
-          ? $t('pages.catalog.no_products_filtered_message')
-          : $t('pages.catalog.no_products_message')
+        hasSearchOrFilters
+          ? $t('pages.catalog.empty_states.no_results.title')
+          : $t('pages.catalog.empty_states.no_data.title')
       "
-      icon="outline-stock"
-      :variant="hasActiveFilters || keyword ? 'search' : 'empty'"
+      :description="
+        hasSearchOrFilters
+          ? $t('pages.catalog.empty_states.no_results.description')
+          : $t('pages.catalog.empty_states.no_data.description')
+      "
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
+      icon="catalog"
     >
-      <template v-if="hasActiveFilters || keyword" #button>
-        <VcButton prepend-icon="reset" @click="$emit('resetFilterKeyword')">
+      <template v-if="hasSearchOrFilters" #button>
+        <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="$emit('resetFilterKeyword')">
           {{ $t("pages.catalog.no_products_button") }}
         </VcButton>
       </template>
@@ -151,6 +156,8 @@ const minVisitedPage = computed(() => Math.min(...pageHistory.value));
 const maxVisitedPage = computed(() => Math.max(...pageHistory.value));
 
 const breakpoints = useBreakpoints(BREAKPOINTS);
+
+const hasSearchOrFilters = computed<boolean>(() => props.hasActiveFilters || !!props.keyword);
 
 const skeletonComponent = computed(() => (props.savedViewMode === "list" ? ProductSkeletonList : ProductSkeletonGrid));
 

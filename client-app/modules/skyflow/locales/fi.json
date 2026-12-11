@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "Vahvista poisto",
         "message": "Haluatko varmasti poistaa luottokortin?"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "Ei vielä tallennettuja kortteja",
+          "description": "Kassalla tallentamasi kortit näkyvät täällä."
+        }
       }
     }
   }

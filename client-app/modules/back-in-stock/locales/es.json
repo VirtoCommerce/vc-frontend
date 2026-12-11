@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Tu lista está vacía",
       "no_results_message": "No se encontraron resultados",
-      "empty_list_button": "Continuar navegando"
+      "empty_list_button": "Continuar navegando",
+      "empty_states": {
+        "no_data": {
+          "title": "Aún no hay alertas de reposición",
+          "description": "Usa “Aviso stock” en un producto agotado y aparecerá aquí."
+        },
+        "no_results": {
+          "title": "Ningún producto coincide con tu búsqueda",
+          "description": "Revisa la ortografía o prueba con otra palabra clave."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Haz clic para recibir una alerta",

@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Fel vid skapande av offert"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Inga offertförfrågningar ännu",
+        "description": "Begär en offert från kundvagnen eller en produktsida för att få anpassade priser."
+      },
+      "no_results": {
+        "title": "Inga offertförfrågningar matchar din sökning",
+        "description": "Kontrollera offertnumret eller prova ett annat sökord."
+      }
     }
   },
   "quote_details": {

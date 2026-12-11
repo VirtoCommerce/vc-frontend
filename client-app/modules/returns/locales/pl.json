@@ -60,7 +60,12 @@
         "quantity": "Ilość"
       },
       "quantity_for": "Ilość do zwrotu dla {name}",
-      "continue": "Kontynuuj"
+      "continue": "Kontynuuj",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Produkty mogą być poza okresem zwrotu lub nie kwalifikować się do zwrotu."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Zwroty są wyłączone dla tego sklepu",
@@ -97,6 +102,16 @@
         "status": "Status",
         "quantity": "Ilość"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nie ma jeszcze zwrotów",
+        "description": "Tutaj pojawią się zwroty zgłoszone z zamówień wraz z ich statusem."
+      },
+      "no_results": {
+        "title": "Żadne zwroty nie pasują do wyszukiwania",
+        "description": "Spróbuj innego słowa kluczowego lub usuń filtr statusu albo daty."
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "Zgłoszono",
       "approved": "Zatwierdzono"
     },
-    "table_description": "zwracane produkty"
+    "table_description": "zwracane produkty",
+    "empty_states": {
+      "not_found": {
+        "title": "Nie znaleziono zwrotu",
+        "description": "Mógł zostać anulowany lub należeć do innego konta."
+      }
+    }
   },
   "return_cancel": {
     "title": "Anuluj zwrot",

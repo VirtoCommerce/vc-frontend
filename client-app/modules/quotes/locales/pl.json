@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Błąd podczas tworzenia oferty"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nie ma jeszcze żądań ofert",
+        "description": "Poproś o ofertę z koszyka lub strony produktu, aby otrzymać indywidualne ceny."
+      },
+      "no_results": {
+        "title": "Żadne żądania ofert nie pasują do wyszukiwania",
+        "description": "Sprawdź numer oferty lub spróbuj innego słowa kluczowego."
+      }
     }
   },
   "quote_details": {

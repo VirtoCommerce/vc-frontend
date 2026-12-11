@@ -633,15 +633,15 @@ describe("headerClick sort direction", () => {
 
 // ─── 8. Empty / Error states ────────────────────────────────
 
-// Expose VcEmptyView's text/icon + forward its `#button` slot, with a real <button>
-// for VcButton so retry clicks propagate to VcTable's `@retry` emit.
+// A real <button> for VcButton so retry clicks propagate to VcTable's `@retry` emit.
 const stateStubs = {
   ...sharedStubs,
   VcEmptyView: {
-    props: ["variant", "icon", "text"],
+    props: ["variant", "icon", "size", "text", "description"],
     template: `
-      <div class="empty-view-stub" :data-variant="variant" :data-icon="icon">
+      <div class="empty-view-stub" :data-variant="variant" :data-icon="icon" :data-size="size">
         <span class="empty-view-stub__text">{{ text }}</span>
+        <span class="empty-view-stub__description">{{ description }}</span>
         <slot name="button" />
       </div>
     `,
@@ -704,6 +704,7 @@ describe("error state (desktop)", () => {
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
     expect(emptyView.attributes("data-variant")).toBe("error");
+    expect(emptyView.attributes("data-size")).toBe("md");
     expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.error");
     expect(wrapper.find(".vc-table__row").exists()).toBe(false);
   });
@@ -765,8 +766,13 @@ describe("empty state (desktop)", () => {
 
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
-    expect(emptyView.attributes("data-variant")).toBe("search");
-    expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty");
+    expect(emptyView.attributes("data-variant")).toBeUndefined();
+    expect(emptyView.attributes("data-icon")).toBe("documents");
+    expect(emptyView.attributes("data-size")).toBe("md");
+    expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty_states.no_data.title");
+    expect(emptyView.find(".empty-view-stub__description").text()).toBe(
+      "ui_kit.table.empty_states.no_data.description",
+    );
     expect(wrapper.find("td.vc-table__state-cell").exists()).toBe(true);
   });
 
@@ -823,8 +829,13 @@ describe("error / empty states (mobile)", () => {
 
     const emptyView = wrapper.find(".empty-view-stub");
     expect(emptyView.exists()).toBe(true);
-    expect(emptyView.attributes("data-variant")).toBe("search");
-    expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty");
+    expect(emptyView.attributes("data-variant")).toBeUndefined();
+    expect(emptyView.attributes("data-icon")).toBe("documents");
+    expect(emptyView.attributes("data-size")).toBe("md");
+    expect(emptyView.find(".empty-view-stub__text").text()).toBe("ui_kit.table.empty_states.no_data.title");
+    expect(emptyView.find(".empty-view-stub__description").text()).toBe(
+      "ui_kit.table.empty_states.no_data.description",
+    );
   });
 });
 

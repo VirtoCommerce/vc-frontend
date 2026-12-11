@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Ihre Liste ist leer",
       "no_results_message": "Keine Ergebnisse gefunden",
-      "empty_list_button": "Weiter stöbern"
+      "empty_list_button": "Weiter stöbern",
+      "empty_states": {
+        "no_data": {
+          "title": "Noch keine Verfügbarkeitsbenachrichtigungen",
+          "description": "Klicken Sie bei einem nicht verfügbaren Produkt auf „Lager-Alarm“, dann erscheint es hier."
+        },
+        "no_results": {
+          "title": "Keine Produkte entsprechen Ihrer Suche",
+          "description": "Überprüfen Sie die Schreibweise oder versuchen Sie es mit einem anderen Suchbegriff."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Klicken Sie hier für eine Benachrichtigung",

@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "确认删除",
         "message": "您确定要移除信用卡吗？"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "暂无已保存的卡",
+          "description": "您在结账时保存的卡将显示在这里。"
+        }
       }
     }
   }

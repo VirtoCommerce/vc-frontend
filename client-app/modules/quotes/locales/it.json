@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Errore nella creazione di un preventivo"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nessuna richiesta di preventivo per ora",
+        "description": "Richiedi un preventivo dal carrello o da una pagina prodotto per ottenere prezzi personalizzati."
+      },
+      "no_results": {
+        "title": "Nessuna richiesta di preventivo corrisponde alla ricerca",
+        "description": "Controlla il numero di preventivo o prova un’altra parola chiave."
+      }
     }
   },
   "quote_details": {

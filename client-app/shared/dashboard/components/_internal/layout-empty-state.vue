@@ -1,25 +1,22 @@
 <template>
-  <VcEmptyView class="layout-empty-state">
-    <template #icon>
-      <!-- eslint-disable-next-line vue/no-v-html -- a static asset from this repo, never user content -->
-      <div class="layout-empty-state__art" aria-hidden="true" v-html="artRaw" />
+  <VcEmptyView class="layout-empty-state" size="lg" icon="dashboard-hidden">
+    <template #text>
+      <h2>{{ t("shared.dashboard.empty.title") }}</h2>
     </template>
 
-    <VcTypography tag="h2" class="layout-empty-state__title">
-      {{ t("shared.dashboard.empty.title") }}
-    </VcTypography>
+    <template #description>
+      <i18n-t keypath="shared.dashboard.empty.text" scope="global">
+        <template #hidden>
+          <b class="layout-empty-state__em">{{ t("shared.dashboard.empty.hidden") }}</b>
+        </template>
 
-    <i18n-t keypath="shared.dashboard.empty.text" scope="global" tag="p" class="layout-empty-state__text">
-      <template #hidden>
-        <b class="layout-empty-state__em">{{ t("shared.dashboard.empty.hidden") }}</b>
-      </template>
+        <template #edit>
+          <b class="layout-empty-state__em">{{ t("shared.dashboard.edit") }}</b>
+        </template>
+      </i18n-t>
+    </template>
 
-      <template #edit>
-        <b class="layout-empty-state__em">{{ t("shared.dashboard.edit") }}</b>
-      </template>
-    </i18n-t>
-
-    <div class="layout-empty-state__actions">
+    <template #button>
       <VcButton
         prepend-icon="rotate-ccw"
         data-layout-restore
@@ -40,13 +37,12 @@
       >
         {{ t("shared.dashboard.edit") }}
       </VcButton>
-    </div>
+    </template>
   </VcEmptyView>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import artRaw from "../../assets/layout-empty-state.svg?raw";
 
 interface IProps {
   /** The restore write is in flight. */
@@ -68,30 +64,8 @@ const { t } = useI18n();
 .layout-empty-state {
   @apply mx-auto w-full max-w-xl;
 
-  &__art {
-    @apply w-[14.75rem] max-w-full;
-  }
-
-  &__title {
-    @apply pt-3 [word-break:break-word];
-  }
-
-  &__text {
-    @apply m-0 text-neutral-600;
-  }
-
   &__em {
     @apply font-bold text-neutral-900;
-  }
-
-  // In the default slot rather than `#button`: the kit's button wrapper shrinks to its content, so a phone's
-  // full-width stack would need a fixed width there, and a fixed width overflows inside the kit's padding.
-  &__actions {
-    @apply mt-1 flex w-full max-w-80 flex-col gap-3;
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto max-w-none flex-row flex-wrap justify-center;
-    }
   }
 }
 </style>

@@ -16,6 +16,12 @@
     "view_all": "Visualizza tutte le notifiche",
     "show_unread_only": "Mostra solo non letti",
     "mark_as_read": "Segna come letto",
-    "mark_as_unread": "Segna come non letto"
+    "mark_as_unread": "Segna come non letto",
+    "empty_states": {
+      "caught_up": {
+        "title": "Sei in pari",
+        "description": "Qui compariranno gli aggiornamenti su ordini, preventivi e account."
+      }
+    }
   }
 }

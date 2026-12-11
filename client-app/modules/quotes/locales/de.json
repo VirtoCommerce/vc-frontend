@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Fehler beim Erstellen eines Angebots"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Noch keine Angebotsanfragen",
+        "description": "Fordern Sie über den Warenkorb oder eine Produktseite ein Angebot an, um individuelle Preise zu erhalten."
+      },
+      "no_results": {
+        "title": "Keine Angebotsanfragen entsprechen Ihrer Suche",
+        "description": "Überprüfen Sie die Angebotsnummer oder versuchen Sie es mit einem anderen Suchbegriff."
+      }
     }
   },
   "quote_details": {

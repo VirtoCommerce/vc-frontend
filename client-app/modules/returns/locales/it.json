@@ -60,7 +60,12 @@
         "quantity": "Quantità"
       },
       "quantity_for": "Quantità da restituire per {name}",
-      "continue": "Continua"
+      "continue": "Continua",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Gli articoli potrebbero aver superato il periodo di reso o non essere idonei al reso."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "I resi sono disattivati per questo negozio",
@@ -97,6 +102,16 @@
         "status": "Stato",
         "quantity": "Qtà"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nessun reso per ora",
+        "description": "Qui compariranno i resi avviati da un ordine, con il relativo stato."
+      },
+      "no_results": {
+        "title": "Nessun reso corrisponde alla ricerca",
+        "description": "Prova un’altra parola chiave o rimuovi il filtro per stato o data."
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "Richiesto",
       "approved": "Approvato"
     },
-    "table_description": "articoli resi"
+    "table_description": "articoli resi",
+    "empty_states": {
+      "not_found": {
+        "title": "Reso non trovato",
+        "description": "Potrebbe essere stato annullato o appartenere a un altro account."
+      }
+    }
   },
   "return_cancel": {
     "title": "Annulla reso",

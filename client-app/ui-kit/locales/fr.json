@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Tout sélectionner",
       "deselect_all": "Tout désélectionner",
-      "selection_column": "Sélection de ligne"
+      "selection_column": "Sélection de ligne",
+      "empty_states": {
+        "no_data": {
+          "title": "Aucun enregistrement pour le moment",
+          "description": "Les nouveaux enregistrements apparaîtront ici."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} articles",

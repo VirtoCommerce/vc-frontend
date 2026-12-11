@@ -60,7 +60,12 @@
         "quantity": "Quantité"
       },
       "quantity_for": "Quantité à retourner pour {name}",
-      "continue": "Continuer"
+      "continue": "Continuer",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Les articles ont peut-être dépassé le délai de retour ou ne sont pas éligibles au retour."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Les retours sont désactivés pour cette boutique",
@@ -97,6 +102,16 @@
         "status": "Statut",
         "quantity": "Qté"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aucun retour pour le moment",
+        "description": "Les retours que vous lancez depuis une commande apparaîtront ici avec leur statut."
+      },
+      "no_results": {
+        "title": "Aucun retour ne correspond à votre recherche",
+        "description": "Essayez un autre mot-clé ou supprimez le filtre de statut ou de date."
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "Demandé",
       "approved": "Approuvé"
     },
-    "table_description": "articles retournés"
+    "table_description": "articles retournés",
+    "empty_states": {
+      "not_found": {
+        "title": "Retour introuvable",
+        "description": "Il a peut-être été annulé ou appartient à un autre compte."
+      }
+    }
   },
   "return_cancel": {
     "title": "Annuler le retour",

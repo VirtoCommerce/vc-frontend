@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Din lista är tom",
       "no_results_message": "Inga resultat hittades",
-      "empty_list_button": "Fortsätt bläddra"
+      "empty_list_button": "Fortsätt bläddra",
+      "empty_states": {
+        "no_data": {
+          "title": "Inga lageraviseringar ännu",
+          "description": "Använd ”Lageravisering” på en produkt som är slut i lager så visas den här."
+        },
+        "no_results": {
+          "title": "Inga produkter matchar din sökning",
+          "description": "Kontrollera stavningen eller prova ett annat sökord."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Klicka för att få en avisering",

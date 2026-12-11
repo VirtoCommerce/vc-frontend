@@ -60,7 +60,12 @@
         "quantity": "Menge"
       },
       "quantity_for": "Rücksendemenge für {name}",
-      "continue": "Weiter"
+      "continue": "Weiter",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Die Artikel liegen möglicherweise außerhalb des Rücksendezeitraums oder können nicht zurückgesendet werden."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Rücksendungen sind für diesen Shop deaktiviert",
@@ -97,6 +102,16 @@
         "status": "Status",
         "quantity": "Menge"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Noch keine Rücksendungen",
+        "description": "Rücksendungen, die Sie zu einer Bestellung anfordern, erscheinen hier mit ihrem Status."
+      },
+      "no_results": {
+        "title": "Keine Rücksendungen entsprechen Ihrer Suche",
+        "description": "Versuchen Sie es mit einem anderen Suchbegriff oder entfernen Sie den Status- oder Datumsfilter."
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "Angefragt",
       "approved": "Genehmigt"
     },
-    "table_description": "zurückgesendete Artikel"
+    "table_description": "zurückgesendete Artikel",
+    "empty_states": {
+      "not_found": {
+        "title": "Rücksendung nicht gefunden",
+        "description": "Sie wurde möglicherweise storniert oder gehört zu einem anderen Konto."
+      }
+    }
   },
   "return_cancel": {
     "title": "Rücksendung stornieren",

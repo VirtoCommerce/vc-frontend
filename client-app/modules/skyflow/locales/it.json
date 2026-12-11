@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "Conferma eliminazione",
         "message": "Sei sicuro di voler rimuovere la carta di credito?"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "Nessuna carta salvata per ora",
+          "description": "Qui compariranno le carte che salvi al checkout."
+        }
       }
     }
   }

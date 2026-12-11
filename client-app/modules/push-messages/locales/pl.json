@@ -16,6 +16,12 @@
     "view_all": "Zobacz wszystkie powiadomienia",
     "show_unread_only": "Pokaż tylko nieprzeczytane",
     "mark_as_read": "Oznacz jako przeczytane",
-    "mark_as_unread": "Oznacz jako nieprzeczytane"
+    "mark_as_unread": "Oznacz jako nieprzeczytane",
+    "empty_states": {
+      "caught_up": {
+        "title": "Jesteś na bieżąco",
+        "description": "Tutaj pojawią się nowe informacje o zamówieniach, ofertach i koncie."
+      }
+    }
   }
 }

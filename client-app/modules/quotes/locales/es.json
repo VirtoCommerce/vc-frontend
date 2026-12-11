@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Error al crear una cotización"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aún no hay solicitudes de cotización",
+        "description": "Solicite una cotización desde el carrito o la página de un producto para obtener precios personalizados."
+      },
+      "no_results": {
+        "title": "Ninguna solicitud de cotización coincide con su búsqueda",
+        "description": "Compruebe el número de cotización o pruebe con otra palabra clave."
+      }
     }
   },
   "quote_details": {

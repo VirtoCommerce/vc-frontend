@@ -16,6 +16,12 @@
     "view_all": "Vis alle varsler",
     "show_unread_only": "Vis kun uleste",
     "mark_as_read": "Merk som lest",
-    "mark_as_unread": "Merk som ulest"
+    "mark_as_unread": "Merk som ulest",
+    "empty_states": {
+      "caught_up": {
+        "title": "Du er oppdatert",
+        "description": "Nye oppdateringer om bestillinger, tilbud og kontoen din vises her."
+      }
+    }
   }
 }

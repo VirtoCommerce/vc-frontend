@@ -13,6 +13,12 @@
       "link": {
         "title": "Ostopyynnöt"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ei vielä ostopyyntöjä",
+        "description": "Tiedostosta tai joukkotilauslomakkeella luomasi ostopyynnöt näkyvät täällä."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Jatka tarjoukseen"
+    "go_to_quote": "Jatka tarjoukseen",
+    "empty_states": {
+      "failed": {
+        "title": "Ostopyyntöä ei voitu luoda",
+        "description": "Sitä on ehkä jo käytetty tilaukseen. Yritä uudelleen joukkotilauslomakkeella."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

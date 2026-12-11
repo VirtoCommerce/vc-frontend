@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Listasi on tyhjä",
       "no_results_message": "Tuloksia ei löytynyt",
-      "empty_list_button": "Jatka selaamista"
+      "empty_list_button": "Jatka selaamista",
+      "empty_states": {
+        "no_data": {
+          "title": "Ei vielä saatavuusilmoituksia",
+          "description": "Valitse loppuunmyydyn tuotteen kohdalla “Varastohälytys”, niin tuote näkyy täällä."
+        },
+        "no_results": {
+          "title": "Hakuasi vastaavia tuotteita ei löytynyt",
+          "description": "Tarkista kirjoitusasu tai kokeile toista hakusanaa."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Napsauta saadaksesi hälytyksen",

@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Erro ao criar uma cotação"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ainda não há solicitações de cotação",
+        "description": "Solicite uma cotação pelo carrinho ou por uma página de produto para obter preços personalizados."
+      },
+      "no_results": {
+        "title": "Nenhuma solicitação de cotação corresponde à sua pesquisa",
+        "description": "Verifique o número da cotação ou tente outra palavra-chave."
+      }
     }
   },
   "quote_details": {

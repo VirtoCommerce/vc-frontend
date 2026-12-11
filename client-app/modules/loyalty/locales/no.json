@@ -95,6 +95,16 @@
           "count_requirement": "Plasser {target} separate ordre",
           "close": "Lukk",
           "redeem_products": "Løs inn produkter"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Kunne ikke laste oppdrag",
+            "description": "Sjekk tilkoblingen og prøv igjen."
+          },
+          "no_data": {
+            "title": "Ingen oppdrag ennå",
+            "description": "Nye måter å tjene poeng på vises her. Kom tilbake snart."
+          }
         }
       }
     }

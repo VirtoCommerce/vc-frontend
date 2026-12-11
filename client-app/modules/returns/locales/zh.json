@@ -60,7 +60,12 @@
         "quantity": "退货数量"
       },
       "quantity_for": "{name} 的退货数量",
-      "continue": "继续"
+      "continue": "继续",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "这些商品可能已超出退货期限或不符合退货条件。"
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "此店铺已关闭退货功能",
@@ -97,6 +102,16 @@
         "status": "状态",
         "quantity": "数量"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "暂无退货",
+        "description": "您从订单发起的退货将连同其状态显示在这里。"
+      },
+      "no_results": {
+        "title": "没有符合搜索条件的退货",
+        "description": "请尝试其他关键词，或移除状态或日期过滤条件。"
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "申请数量",
       "approved": "批准数量"
     },
-    "table_description": "退货商品"
+    "table_description": "退货商品",
+    "empty_states": {
+      "not_found": {
+        "title": "未找到退货",
+        "description": "该退货可能已被取消或属于其他账户。"
+      }
+    }
   },
   "return_cancel": {
     "title": "取消退货",

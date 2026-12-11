@@ -500,6 +500,25 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 
 `yarn check:designs` checks every preset stylesheet ([Checks](#checks)).
 
+### VcEmptyView colour tokens
+
+In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): light values on `:root`, dark values on `html.dark`, so a preset
+sets them on its `html`, a design on its `html[data-design]` and a fork in `_custom.scss`. `<color>` is each of the eight `color` values:
+primary, secondary, accent, neutral, info, success, warning, danger.
+
+| Token | What it changes | Read by | Light | Dark |
+| --- | --- | --- | --- | --- |
+| `--vc-empty-view-<color>-plate-color` | The medallion circle of a view in that colour (the variant's, the drawing's own, or `color`) | `.vc-empty-view--color--<color>` | `--color-<color>-100` | 22% of `--color-<color>-500` on `--color-additional-50` |
+| `--vc-empty-view-<color>-icon-color` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-additional-950` |
+| `--vc-empty-view-picture-plate-color` | The neutral disc behind a drawing (lg, xl) | the drawing files (`ui-kit/images/empty-states`) | `--color-secondary-200` | Not set: the light value |
+| `--vc-empty-view-picture-shadow-color` | The ground shadow under a drawing's object | the drawing files | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |
+| `--vc-empty-view-picture-paper-color` | The white parts of a drawing (paper, labels, screens) | the drawing files | `--color-additional-50` | `--color-additional-950` |
+
+A drawing's tinted parts (the danger and primary discs, the light parts of its object) keep the drawing's own colours
+and have no token. The block's elements, for a rule a token does not cover: `__inner` (the padding and the size
+steps; the root is only the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the
+drawing), `__content`, `__text`, `__description`, `__buttons`, `__hint`.
+
 ---
 
 ## Modules and remote plugins

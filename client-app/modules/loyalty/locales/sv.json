@@ -95,6 +95,16 @@
           "count_requirement": "Lägg {target} separata ordrar",
           "close": "Stäng",
           "redeem_products": "Lös in produkter"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Kunde inte läsa in uppdrag",
+            "description": "Kontrollera anslutningen och försök igen."
+          },
+          "no_data": {
+            "title": "Inga uppdrag ännu",
+            "description": "Nya sätt att tjäna poäng visas här. Kom tillbaka snart."
+          }
         }
       }
     }

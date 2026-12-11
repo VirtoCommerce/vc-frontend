@@ -13,6 +13,12 @@
       "link": {
         "title": "Innkjøpsforespørsler"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ingen innkjøpsforespørsler ennå",
+        "description": "Innkjøpsforespørsler du oppretter fra en fil eller massebestillingsskjemaet, vises her."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Fortsett til tilbud"
+    "go_to_quote": "Fortsett til tilbud",
+    "empty_states": {
+      "failed": {
+        "title": "Kunne ikke opprette innkjøpsforespørselen",
+        "description": "Den kan allerede være brukt til en bestilling. Prøv igjen fra massebestillingsskjemaet."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Listen din er tom",
       "no_results_message": "Ingen resultater funnet",
-      "empty_list_button": "Fortsett å bla"
+      "empty_list_button": "Fortsett å bla",
+      "empty_states": {
+        "no_data": {
+          "title": "Ingen lagervarsler ennå",
+          "description": "Bruk «Lagervarsel» på et utsolgt produkt, så vises det her."
+        },
+        "no_results": {
+          "title": "Ingen produkter samsvarer med søket",
+          "description": "Sjekk stavemåten eller prøv et annet søkeord."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Klikk for å motta et varsel",

@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "全选",
       "deselect_all": "取消全选",
-      "selection_column": "行选择"
+      "selection_column": "行选择",
+      "empty_states": {
+        "no_data": {
+          "title": "暂无记录",
+          "description": "新记录将显示在这里。"
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} 件商品",

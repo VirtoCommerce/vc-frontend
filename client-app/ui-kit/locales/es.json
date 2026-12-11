@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Seleccionar todo",
       "deselect_all": "Deseleccionar todo",
-      "selection_column": "Selección de fila"
+      "selection_column": "Selección de fila",
+      "empty_states": {
+        "no_data": {
+          "title": "Aún no hay registros",
+          "description": "Aquí aparecerán los nuevos registros."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} artículos",

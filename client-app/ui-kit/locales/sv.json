@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Välj alla",
       "deselect_all": "Avmarkera alla",
-      "selection_column": "Radval"
+      "selection_column": "Radval",
+      "empty_states": {
+        "no_data": {
+          "title": "Inga poster ännu",
+          "description": "Nya poster visas här."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} objekt",

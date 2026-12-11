@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "Confirmer la suppression",
         "message": "Êtes-vous sûr de vouloir supprimer la carte de crédit ?"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "Aucune carte enregistrée pour le moment",
+          "description": "Les cartes que vous enregistrez lors du paiement apparaîtront ici."
+        }
       }
     }
   }

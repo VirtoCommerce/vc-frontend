@@ -95,6 +95,16 @@
           "count_requirement": "Passez {target} commandes distinctes",
           "close": "Fermer",
           "redeem_products": "Échanger des produits"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Impossible de charger les missions",
+            "description": "Vérifiez votre connexion et réessayez."
+          },
+          "no_data": {
+            "title": "Aucune mission pour le moment",
+            "description": "De nouvelles façons de gagner des points apparaîtront ici. Revenez bientôt."
+          }
         }
       }
     }

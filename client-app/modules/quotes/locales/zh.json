@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "创建报价时出错"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "暂无报价请求",
+        "description": "在购物车或商品页面请求报价，即可获得专属价格。"
+      },
+      "no_results": {
+        "title": "没有符合搜索条件的报价请求",
+        "description": "请检查报价编号或尝试其他关键词。"
+      }
     }
   },
   "quote_details": {

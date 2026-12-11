@@ -13,6 +13,12 @@
       "link": {
         "title": "Żądania Zakupu"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nie ma jeszcze żądań zakupu",
+        "description": "Tutaj pojawią się żądania zakupu utworzone z pliku lub w panelu dużych zamówień."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Przejdź do wyceny"
+    "go_to_quote": "Przejdź do wyceny",
+    "empty_states": {
+      "failed": {
+        "title": "Nie udało się utworzyć żądania zakupu",
+        "description": "Mogło już zostać użyte do zamówienia. Spróbuj ponownie w panelu dużych zamówień."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

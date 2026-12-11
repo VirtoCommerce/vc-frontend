@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Valitse kaikki",
       "deselect_all": "Poista kaikki valinnat",
-      "selection_column": "Rivin valinta"
+      "selection_column": "Rivin valinta",
+      "empty_states": {
+        "no_data": {
+          "title": "Ei vielä tietueita",
+          "description": "Uudet tietueet näkyvät täällä."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} kohdetta",

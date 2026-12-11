@@ -60,7 +60,12 @@
         "quantity": "返品数"
       },
       "quantity_for": "{name} の返品数",
-      "continue": "次へ"
+      "continue": "次へ",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "返品期間を過ぎているか、返品の対象外である可能性があります。"
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "このストアでは返品が無効です",
@@ -97,6 +102,16 @@
         "status": "ステータス",
         "quantity": "数量"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "返品はまだありません",
+        "description": "注文から開始した返品が、ステータスとともにここに表示されます。"
+      },
+      "no_results": {
+        "title": "検索条件に一致する返品はありません",
+        "description": "別のキーワードをお試しいただくか、ステータスまたは日付のフィルターを解除してください。"
+      }
     }
   },
   "return_details": {
@@ -115,7 +130,13 @@
       "requested": "申請数",
       "approved": "承認数"
     },
-    "table_description": "返品する商品"
+    "table_description": "返品する商品",
+    "empty_states": {
+      "not_found": {
+        "title": "返品が見つかりません",
+        "description": "キャンセルされたか、別のアカウントに属している可能性があります。"
+      }
+    }
   },
   "return_cancel": {
     "title": "返品をキャンセル",

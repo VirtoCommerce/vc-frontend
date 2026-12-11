@@ -1,0 +1,26 @@
+// VcEmptyView in dark mode, included under html.dark by _dark-kit.scss. The public tokens' dark defaults are in
+// _ui-kit-tokens.scss.
+
+// The drawings' own colours that must not follow the inverted dark scales: tinted plates and shadows, and the light
+// parts (lens glass, highlights). Kit-private: the drawing files read them with their light value as the fallback.
+@mixin picture-parts {
+  .vc-empty-view__picture {
+    // Plates: a lifted disc tinted with the scale's 500 step.
+    --picture-plate-primary-200: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
+    --picture-plate-danger-100: color-mix(in srgb, var(--color-danger-500) 26%, var(--color-additional-50));
+
+    // Shadows: secondary and primary take more of the 500 step than their plate, so on the dark page they come out
+    // lighter than it; danger darkens its plate toward the page.
+    --picture-shadow-secondary-300: color-mix(in srgb, var(--color-secondary-500) 60%, var(--color-secondary-200));
+    --picture-shadow-primary-400: color-mix(in srgb, var(--color-primary-500) 32%, var(--color-additional-50));
+    --picture-shadow-danger-200: color-mix(in srgb, var(--picture-plate-danger-100), var(--color-additional-50) 30%);
+
+    // Light parts stay light: a light tint of the same hue.
+    --picture-light-secondary-100: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-additional-950));
+    --picture-light-secondary-200: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-additional-950));
+    --picture-light-primary-50: color-mix(in srgb, var(--color-primary-500) 12%, var(--color-additional-950));
+    --picture-light-primary-100: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-additional-950));
+
+    --picture-badge-success: var(--color-success-400);
+  }
+}

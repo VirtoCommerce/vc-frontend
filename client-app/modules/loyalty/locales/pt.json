@@ -95,6 +95,16 @@
           "count_requirement": "Faça {target} pedidos separados",
           "close": "Fechar",
           "redeem_products": "Resgatar produtos"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Não foi possível carregar as missões",
+            "description": "Verifique sua conexão e tente novamente."
+          },
+          "no_data": {
+            "title": "Ainda não há missões",
+            "description": "Novas formas de ganhar pontos aparecerão aqui. Volte em breve."
+          }
         }
       }
     }

@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Seleziona tutto",
       "deselect_all": "Deseleziona tutto",
-      "selection_column": "Selezione riga"
+      "selection_column": "Selezione riga",
+      "empty_states": {
+        "no_data": {
+          "title": "Nessun record per ora",
+          "description": "Qui compariranno i nuovi record."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} articoli",

@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Il tuo elenco è vuoto",
       "no_results_message": "Nessun risultato trovato",
-      "empty_list_button": "Continua a sfogliare"
+      "empty_list_button": "Continua a sfogliare",
+      "empty_states": {
+        "no_data": {
+          "title": "Nessun avviso di disponibilità per ora",
+          "description": "Usa “Avviso scorte” su un prodotto esaurito e comparirà qui."
+        },
+        "no_results": {
+          "title": "Nessun prodotto corrisponde alla ricerca",
+          "description": "Controlla l’ortografia o prova un’altra parola chiave."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Clicca per ricevere un avviso",

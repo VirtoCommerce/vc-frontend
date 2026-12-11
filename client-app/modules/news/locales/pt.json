@@ -4,7 +4,13 @@
       "title": "Últimas notícias",
       "not-found": "Nenhuma notícia encontrada",
       "search-placeholder": "Pesquisar",
-      "written-by": "Escrito por"
+      "written-by": "Escrito por",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há notícias",
+          "description": "Novos artigos aparecerão aqui."
+        }
+      }
     },
     "details": {
       "written-by": "Escrito por",

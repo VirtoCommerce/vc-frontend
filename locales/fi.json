@@ -177,7 +177,8 @@
       "other": "Muu",
       "vendor_name": "Toimittaja: {name}",
       "not_available": "Ei saatavilla",
-      "product_reviews": "Tuotearvostelut"
+      "product_reviews": "Tuotearvostelut",
+      "error_code": "Virhekoodi: {code}"
     },
     "prefixes": {
       "please": "Ole hyvä",
@@ -249,7 +250,13 @@
       "pending_operations_leaving_page_confirmation": "Osa toimintoja on vielä käynnissä. Haluatko varmasti poistua tältä sivulta? Tallentamattomat muutokset saattavat kadota.",
       "content_failed_to_load": "Osaa sivustosta ei voitu ladata. Lataa sivu uudelleen jatkaaksesi.",
       "page_loading": "Sivua ladataan…",
-      "page_loading_slow": "Sivun lataaminen kestää tavallista kauemmin. Voit odottaa tai ladata sivun uudelleen."
+      "page_loading_slow": "Sivun lataaminen kestää tavallista kauemmin. Voit odottaa tai ladata sivun uudelleen.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Ei vielä tallennettuja osoitteita",
+          "description": "Tällä sivulla tai kassalla lisäämäsi osoitteet näkyvät täällä."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Syötä arvo",
@@ -682,7 +689,19 @@
           "empty": "Tilauksia ei ole vielä",
           "no_results": "Ei tilauksia tällä tilalla",
           "load_failed": "Tilauksia ei voitu ladata",
-          "statuses_label": "Näytettävät tilat"
+          "statuses_label": "Näytettävät tilat",
+          "empty_states": {
+            "load_failed": {
+              "description": "Tarkista yhteys ja yritä uudelleen."
+            },
+            "no_results": {
+              "description": "Valitse toinen tila nähdäksesi lisää tilauksia."
+            },
+            "no_data": {
+              "title": "Ei vielä tilauksia",
+              "description": "Tekemäsi tilaukset näkyvät täällä."
+            }
+          }
         }
       }
     },
@@ -866,7 +885,13 @@
           },
           "list": "Lista",
           "table": "Taulukko",
-          "no_results": "Tuloksia ei löytynyt"
+          "no_results": "Tuloksia ei löytynyt",
+          "empty_states": {
+            "no_results": {
+              "title": "Näitä suodattimia vastaavia vaihtoehtoja ei löytynyt",
+              "description": "Poista suodatin nähdäksesi kaikki tämän tuotteen vaihtoehdot."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -1109,7 +1134,13 @@
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
         "empty_list": "Listasi on tyhjä",
         "empty_list_button": "Jatka selaamista",
-        "list_icon": "Listakuvake"
+        "list_icon": "Listakuvake",
+        "empty_states": {
+          "no_data": {
+            "title": "Tämä lista on tyhjä",
+            "description": "Tähän listaan lisäämäsi tuotteet näkyvät täällä."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Valitse lista",
@@ -1306,7 +1337,13 @@
         "revenue_to_date": "Tuotto tähän mennessä",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Tulossa"
+      "upcoming": "Tulossa",
+      "empty_states": {
+        "load_failed": {
+          "title": "Raporttia ei voitu ladata",
+          "description": "Tarkista yhteys ja yritä uudelleen."
+        }
+      }
     }
   },
   "pages": {
@@ -1315,28 +1352,43 @@
       "error_text": "Virheellinen pyyntö",
       "message": "Käyttäjä ei voi enää kirjautua sisään. Ota yhteyttä järjestelmänvalvojaan.",
       "img_alt": "Virheellinen pyyntö",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Et voi kirjautua sisään juuri nyt",
+        "description": "Käyttöoikeutesi on poistettu käytöstä. Pyydä yrityksesi ylläpitäjää tai tukea palauttamaan se."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Pääsy evätty",
       "message": "Sinulla ei ole oikeutta käyttää pyydettyä sivua",
       "img_alt": "Pääsy evätty",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Sinulla ei ole pääsyä tälle sivulle",
+        "description": "Pyydä yrityksesi ylläpitäjää myöntämään pääsy tai kirjaudu sisään toisella tilillä."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Sivua ei löydy",
       "message": "Tapahtui virhe. Haluatko, että siirrymme takaisin kotisivulle?",
       "img_alt": "Sivua ei löydy",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Sivu on ehkä siirretty tai linkki on vanhentunut. Hae luettelosta tai palaa kotisivulle."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Sisäinen palvelinvirhe",
       "message": "Tapahtui virhe. Haluatko, että siirrymme takaisin kotisivulle?",
       "img_alt": "Sisäinen palvelinvirhe",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Sivua ei voitu ladata",
+        "description": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen."
+      }
     },
     "home": {
       "meta": {
@@ -1489,6 +1541,16 @@
         "buttons": {
           "no_orders": "Jatka selaamista",
           "reset_search": "Nollaa haku"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ei vielä tilauksia",
+            "description": "Tekemäsi tilaukset ja myyntiedustajasi puolestasi tekemät tilaukset näkyvät täällä."
+          },
+          "no_results": {
+            "title": "Hakuasi vastaavia tilauksia ei löytynyt",
+            "description": "Tarkista tilausnumero tai hae tuotteen nimellä tai ostotilauksen numerolla."
+          }
         }
       },
       "order_details": {
@@ -1563,7 +1625,13 @@
         "no_lists": "Et ole vielä luonut listoja",
         "create_list_button": "Luo lista",
         "create_list_button_mobile": "Luo",
-        "lists_icon": "Listakuvake"
+        "lists_icon": "Listakuvake",
+        "empty_states": {
+          "no_data": {
+            "title": "Ei vielä listoja",
+            "description": "Luo lista, niin voit tallentaa usein ostamasi tuotteet ja tilata ne uudelleen yhdellä napsautuksella."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1591,7 +1659,13 @@
       },
       "promotion_coupons": {
         "title": "Kaikki kupongit ja tarjoukset",
-        "no_lists": "Sinulla ei ole kuponkeja tai tarjouksia"
+        "no_lists": "Sinulla ei ole kuponkeja tai tarjouksia",
+        "empty_states": {
+          "no_data": {
+            "title": "Ei vielä kuponkeja tai tarjouksia",
+            "description": "Tilillesi saatavilla olevat kupongit ja tarjoukset näkyvät täällä."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1638,6 +1712,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Lisää uusi"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Ei vielä yrityksen osoitteita",
+            "description": "Lisää toimitus- ja laskutusosoitteita, joita jäsenesi voivat käyttää kassalla."
+          }
         }
       },
       "members": {
@@ -1684,6 +1764,16 @@
         "notifications": {
           "invite_revoked": "Kutsu peruutettu",
           "invite_resent": "Kutsu lähetetty uudelleen"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ei vielä jäseniä",
+            "description": "Kutsu kollegoita tilaamaan, hyväksymään ja hallinnoimaan yrityksesi tiliä."
+          },
+          "no_results": {
+            "title": "Hakuasi vastaavia jäseniä ei löytynyt",
+            "description": "Tarkista nimi tai sähköposti tai poista rooli- tai tilasuodatin."
+          }
         }
       }
     },
@@ -1698,7 +1788,16 @@
       "save_for_later": "Tallenna myöhempää käyttöä varten",
       "saved_for_later": "Tallennettu myöhempää käyttöä varten",
       "saved_for_later_not_found": "Et ole tallentanut tuotteita myöhempää varten",
-      "move_to_cart": "Siirrä ostoskoriin"
+      "move_to_cart": "Siirrä ostoskoriin",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Mitään ei ole tallennettu myöhempää varten",
+          "description": "Valitse ostoskorissa “Tallenna myöhempää käyttöä varten”, niin tuotteet säilyvät täällä ostamatta niitä nyt."
+        },
+        "empty_cart": {
+          "description": "Selaa luetteloa tai tilaa uudelleen tallennetulta listalta – lisäämäsi tuotteet näkyvät täällä."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1754,7 +1853,17 @@
       "show_all_results": "Näytä kaikki tulokset",
       "load_previous_page": "Lataa edellinen sivu",
       "load_next_page": "Lataa seuraava sivu",
-      "available_variations": "Ei saatavilla olevia versioita | 1 saatavilla oleva versio | {count} saatavilla olevaa versiota"
+      "available_variations": "Ei saatavilla olevia versioita | 1 saatavilla oleva versio | {count} saatavilla olevaa versiota",
+      "empty_states": {
+        "no_data": {
+          "title": "Tässä kategoriassa ei ole vielä tuotteita",
+          "description": "Uusia tuotteita lisätään säännöllisesti. Kokeile samankaltaista kategoriaa tai hae koko luettelosta."
+        },
+        "no_results": {
+          "title": "Hakuasi tai suodattimiasi vastaavia tuotteita ei löytynyt",
+          "description": "Tarkista kirjoitusasu, käytä vähemmän suodattimia tai poista “Näytä varastossa olevat” käytöstä."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1889,14 +1998,28 @@
         "title": "Estetty"
       },
       "title": "Tilisi on estetty",
-      "message": "@:common.messages.blocked"
+      "message": "@:common.messages.blocked",
+      "empty_states": {
+        "description": "Ota yhteyttä yrityksesi ylläpitäjään tai tukitiimiimme pääsyn palauttamiseksi.",
+        "contact_button": "Ota yhteyttä tukeen"
+      }
     },
     "brands": {
       "top_brands_title": "Huippumerkit",
       "title": "Merkit",
       "search": "Hae",
       "button_all": "Kaikki",
-      "no_results": "Tuloksia ei löytynyt"
+      "no_results": "Tuloksia ei löytynyt",
+      "empty_states": {
+        "no_results": {
+          "title": "Hakuasi vastaavia merkkejä ei löytynyt",
+          "description": "Tarkista kirjoitusasu tai kokeile toista hakusanaa."
+        },
+        "not_found": {
+          "title": "Merkkiä ei löytynyt",
+          "description": "Merkki on ehkä poistettu tai linkki on vanhentunut."
+        }
+      }
     },
     "brand": {
       "products_title": "Tuotteet"

@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "Confirmar eliminación",
         "message": "¿Estás seguro de que deseas eliminar la tarjeta de crédito?"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "Aún no hay tarjetas guardadas",
+          "description": "Las tarjetas que guardes al finalizar la compra aparecerán aquí."
+        }
       }
     }
   }

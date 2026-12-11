@@ -16,6 +16,12 @@
     "view_all": "Visa alla meddelanden",
     "show_unread_only": "Visa endast olästa",
     "mark_as_read": "Markera som läst",
-    "mark_as_unread": "Markera som oläst"
+    "mark_as_unread": "Markera som oläst",
+    "empty_states": {
+      "caught_up": {
+        "title": "Du är helt uppdaterad",
+        "description": "Nya uppdateringar om beställningar, offerter och ditt konto visas här."
+      }
+    }
   }
 }

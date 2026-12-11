@@ -147,7 +147,13 @@
       "select_row_number": "Select row {number}",
       "select_all": "Zaznacz wszystko",
       "deselect_all": "Odznacz wszystko",
-      "selection_column": "Wybór wiersza"
+      "selection_column": "Wybór wiersza",
+      "empty_states": {
+        "no_data": {
+          "title": "Nie ma jeszcze rekordów",
+          "description": "Tutaj pojawią się nowe rekordy."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} przedmiotów",

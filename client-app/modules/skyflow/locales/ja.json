@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "削除の確認",
         "message": "このクレジットカードを削除してもよろしいですか？"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "保存されたカードはまだありません",
+          "description": "ご注文手続きの際に保存したカードがここに表示されます。"
+        }
       }
     }
   }

@@ -95,6 +95,16 @@
           "count_requirement": "Złóż {target} oddzielnych zamówień",
           "close": "Zamknij",
           "redeem_products": "Odbierz produkty"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Nie udało się wczytać misji",
+            "description": "Sprawdź połączenie i spróbuj ponownie."
+          },
+          "no_data": {
+            "title": "Nie ma jeszcze misji",
+            "description": "Tutaj pojawią się nowe sposoby zdobywania punktów. Zajrzyj tu wkrótce."
+          }
         }
       }
     }

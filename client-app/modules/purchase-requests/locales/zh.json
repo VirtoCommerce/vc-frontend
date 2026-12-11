@@ -13,6 +13,12 @@
       "link": {
         "title": "采购请求"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "暂无采购请求",
+        "description": "您通过文件或批量订单表创建的采购请求将显示在这里。"
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "前往报价"
+    "go_to_quote": "前往报价",
+    "empty_states": {
+      "failed": {
+        "title": "无法创建采购请求",
+        "description": "该采购请求可能已用于订单。请从批量订单表重试。"
+      }
+    }
   },
   "pages": {
     "bulk_order": {

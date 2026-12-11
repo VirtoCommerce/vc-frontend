@@ -13,6 +13,12 @@
       "link": {
         "title": "購入リクエスト"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "購入リクエストはまだありません",
+        "description": "ファイルまたは一括注文フォームから作成した購入リクエストがここに表示されます。"
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "見積もりに進む"
+    "go_to_quote": "見積もりに進む",
+    "empty_states": {
+      "failed": {
+        "title": "購入リクエストを作成できませんでした",
+        "description": "すでに注文に使用されている可能性があります。一括注文フォームからもう一度お試しください。"
+      }
+    }
   },
   "pages": {
     "bulk_order": {

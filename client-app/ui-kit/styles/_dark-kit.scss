@@ -1,4 +1,5 @@
 @use "sass:meta";
+@use "dark/molecules/vc-empty-view";
 
 // Dark mode overrides
 // Applied when html.dark class is present (set by useDarkMode composable).
@@ -13,6 +14,7 @@ html.dark {
   // 3:1 on every dark surface a ring lands on, in all 7 presets.
   --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-600));
 
+  @include vc-empty-view.picture-parts;
   @include meta.load-css("dark/atoms/vc-badge");
   @include meta.load-css("dark/molecules/vc-input");
   @include meta.load-css("dark/molecules/vc-button");

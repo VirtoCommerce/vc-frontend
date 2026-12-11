@@ -177,7 +177,8 @@
       "other": "その他",
       "vendor_name": "ベンダー: {name}",
       "not_available": "N/A",
-      "product_reviews": "商品レビュー"
+      "product_reviews": "商品レビュー",
+      "error_code": "エラーコード: {code}"
     },
     "prefixes": {
       "please": "お願いします",
@@ -249,7 +250,13 @@
       "pending_operations_leaving_page_confirmation": "いくつかの操作がまだ進行中です。このページから移動してもよろしいですか？保存されていない変更は失われる可能性があります。",
       "content_failed_to_load": "サイトの一部を読み込めませんでした。続行するにはページを再読み込みしてください。",
       "page_loading": "ページを読み込んでいます…",
-      "page_loading_slow": "このページの読み込みにいつもより時間がかかっています。このままお待ちいただくか、ページを再読み込みしてください。"
+      "page_loading_slow": "このページの読み込みにいつもより時間がかかっています。このままお待ちいただくか、ページを再読み込みしてください。",
+      "empty_states": {
+        "no_addresses": {
+          "title": "保存された住所はまだありません",
+          "description": "このページまたはご注文手続きの際に追加した住所がここに表示されます。"
+        }
+      }
     },
     "placeholders": {
       "enter_value": "入力してください",
@@ -682,7 +689,19 @@
           "empty": "注文履歴がありません",
           "no_results": "このステータスの注文はありません",
           "load_failed": "注文を読み込めませんでした",
-          "statuses_label": "表示するステータス"
+          "statuses_label": "表示するステータス",
+          "empty_states": {
+            "load_failed": {
+              "description": "接続を確認して、もう一度お試しください。"
+            },
+            "no_results": {
+              "description": "別のステータスを選択すると、ほかの注文が表示されます。"
+            },
+            "no_data": {
+              "title": "注文はまだありません",
+              "description": "ご注文いただくと、ここに表示されます。"
+            }
+          }
         }
       }
     },
@@ -866,7 +885,13 @@
           },
           "list": "リスト",
           "table": "テーブル",
-          "no_results": "該当する商品がありません"
+          "no_results": "該当する商品がありません",
+          "empty_states": {
+            "no_results": {
+              "title": "これらのフィルターに一致するバリエーションはありません",
+              "description": "フィルターを解除すると、この商品のすべてのオプションが表示されます。"
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -1109,7 +1134,13 @@
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
         "empty_list": "Your list is empty",
         "empty_list_button": "Continue browsing",
-        "list_icon": "List icon"
+        "list_icon": "List icon",
+        "empty_states": {
+          "no_data": {
+            "title": "このリストは空です",
+            "description": "このリストに追加した商品がここに表示されます。"
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "リストを選択してください",
@@ -1306,7 +1337,13 @@
         "revenue_to_date": "本日までの収益",
         "vs_month": "{month}比"
       },
-      "upcoming": "今後"
+      "upcoming": "今後",
+      "empty_states": {
+        "load_failed": {
+          "title": "レポートを読み込めませんでした",
+          "description": "接続を確認して、もう一度お試しください。"
+        }
+      }
     }
   },
   "pages": {
@@ -1315,28 +1352,43 @@
       "error_text": "不正なリクエスト",
       "message": "ユーザーはサインインできなくなりました。管理者に連絡してください。",
       "img_alt": "不正なリクエスト",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "現在サインインできません",
+        "description": "アクセスが無効になっています。復元するには、会社の管理者またはサポートにお問い合わせください。"
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "アクセス拒否",
       "message": "要求されたページへのアクセス権限がありません。",
       "img_alt": "アクセス拒否",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "このページへのアクセス権がありません",
+        "description": "会社の管理者にアクセス権の付与を依頼するか、別のアカウントでサインインしてください。"
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "ページが見つかりません",
       "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "ページが見つかりません",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "ページが移動したか、リンクが古くなっている可能性があります。カタログを検索するか、ホームページに戻ってください。"
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "内部サーバーエラー",
       "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "内部サーバーエラー",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "このページを読み込めませんでした",
+        "description": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。"
+      }
     },
     "home": {
       "meta": {
@@ -1489,6 +1541,16 @@
         "buttons": {
           "no_orders": "買い物を続ける",
           "reset_search": "検索をリセット"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "注文はまだありません",
+            "description": "お客様ご自身または営業担当者が代理で行った注文がここに表示されます。"
+          },
+          "no_results": {
+            "title": "検索条件に一致する注文はありません",
+            "description": "注文番号を確認するか、商品名または発注番号で検索してください。"
+          }
         }
       },
       "order_details": {
@@ -1563,7 +1625,13 @@
         "no_lists": "リストがまだ作成されていません",
         "create_list_button": "リストを作成",
         "create_list_button_mobile": "作成",
-        "lists_icon": "リストアイコン"
+        "lists_icon": "リストアイコン",
+        "empty_states": {
+          "no_data": {
+            "title": "リストはまだありません",
+            "description": "リストを作成すると、よく購入する商品を保存してワンクリックで再注文できます。"
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1591,7 +1659,13 @@
       },
       "promotion_coupons": {
         "title": "すべてのクーポンとプロモーション",
-        "no_lists": "クーポンやプロモーションはありません"
+        "no_lists": "クーポンやプロモーションはありません",
+        "empty_states": {
+          "no_data": {
+            "title": "クーポンやプロモーションはまだありません",
+            "description": "アカウントで利用できるクーポンとプロモーションがここに表示されます。"
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1638,6 +1712,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "新規追加"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "会社の住所はまだありません",
+            "description": "メンバーがご注文手続きの際に使用できる配送先住所と請求先住所を追加してください。"
+          }
         }
       },
       "members": {
@@ -1684,6 +1764,16 @@
         "notifications": {
           "invite_revoked": "招待を取り消しました",
           "invite_resent": "招待を再送信しました"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "メンバーはまだいません",
+            "description": "同僚を招待して、注文、承認、会社アカウントの管理を任せましょう。"
+          },
+          "no_results": {
+            "title": "検索条件に一致するメンバーはいません",
+            "description": "名前またはメールアドレスを確認するか、役割またはステータスのフィルターを解除してください。"
+          }
         }
       }
     },
@@ -1698,7 +1788,16 @@
       "save_for_later": "後で保存",
       "saved_for_later": "後で保存",
       "saved_for_later_not_found": "後で保存した商品はありません",
-      "move_to_cart": "カートに入れる"
+      "move_to_cart": "カートに入れる",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "「後で保存」の商品はありません",
+          "description": "カートの「後で保存」を使うと、今は購入せずに商品をここに保管できます。"
+        },
+        "empty_cart": {
+          "description": "カタログを閲覧するか、保存したリストから再注文してください。追加した商品はここに表示されます。"
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1754,7 +1853,17 @@
       "show_all_results": "すべての結果を表示",
       "load_previous_page": "前のページを読み込む",
       "load_next_page": "次のページを読み込む",
-      "available_variations": "利用可能なバリエーションはありません | 1つの利用可能なバリエーション | {count}個の利用可能なバリエーション"
+      "available_variations": "利用可能なバリエーションはありません | 1つの利用可能なバリエーション | {count}個の利用可能なバリエーション",
+      "empty_states": {
+        "no_data": {
+          "title": "このカテゴリーにはまだ商品がありません",
+          "description": "新しい商品は定期的に追加されます。関連するカテゴリーを見るか、カタログ全体を検索してください。"
+        },
+        "no_results": {
+          "title": "検索条件またはフィルターに一致する商品はありません",
+          "description": "スペルを確認するか、フィルターを減らすか、「在庫ありのみ表示」をオフにしてください。"
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1889,14 +1998,28 @@
         "title": "ブロック"
       },
       "title": "アカウントがブロックされています",
-      "message": "@:common.messages.blocked"
+      "message": "@:common.messages.blocked",
+      "empty_states": {
+        "description": "アクセスを復元するには、会社の管理者または当社のサポートチームにお問い合わせください。",
+        "contact_button": "サポートに問い合わせる"
+      }
     },
     "brands": {
       "top_brands_title": "人気ブランド",
       "title": "ブランド",
       "search": "検索",
       "button_all": "すべて",
-      "no_results": "該当する情報は見つかりませんでした"
+      "no_results": "該当する情報は見つかりませんでした",
+      "empty_states": {
+        "no_results": {
+          "title": "検索条件に一致するブランドはありません",
+          "description": "スペルを確認するか、別のキーワードをお試しください。"
+        },
+        "not_found": {
+          "title": "ブランドが見つかりません",
+          "description": "ブランドが削除されたか、リンクが古くなっている可能性があります。"
+        }
+      }
     },
     "brand": {
       "products_title": "製品"

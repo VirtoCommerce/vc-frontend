@@ -95,6 +95,16 @@
           "count_requirement": "Effettua {target} ordini separati",
           "close": "Chiudi",
           "redeem_products": "Riscatta prodotti"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Impossibile caricare le missioni",
+            "description": "Controlla la connessione e riprova."
+          },
+          "no_data": {
+            "title": "Nessuna missione per ora",
+            "description": "Qui compariranno nuovi modi per guadagnare punti. Torna presto."
+          }
         }
       }
     }

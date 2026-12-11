@@ -177,7 +177,8 @@
       "other": "Inne",
       "vendor_name": "Dostawca: {name}",
       "not_available": "N/D",
-      "product_reviews": "Opinie o produkcie"
+      "product_reviews": "Opinie o produkcie",
+      "error_code": "Kod błędu: {code}"
     },
     "prefixes": {
       "please": "Proszę",
@@ -249,7 +250,13 @@
       "pending_operations_leaving_page_confirmation": "Niektóre operacje są w toku. Czy na pewno chcesz opuścić tę stronę? Niezapisane zmiany mogą zostać utracone.",
       "content_failed_to_load": "Nie udało się załadować części witryny. Odśwież stronę, aby kontynuować.",
       "page_loading": "Ładowanie strony…",
-      "page_loading_slow": "Ładowanie tej strony trwa dłużej niż zwykle. Możesz poczekać lub odświeżyć stronę."
+      "page_loading_slow": "Ładowanie tej strony trwa dłużej niż zwykle. Możesz poczekać lub odświeżyć stronę.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Nie ma jeszcze zapisanych adresów",
+          "description": "Tutaj pojawią się adresy dodane na tej stronie lub podczas realizacji zamówienia."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Proszę wprowadzić wartość",
@@ -682,7 +689,19 @@
           "empty": "Nie ma jeszcze zamówień",
           "no_results": "Brak zamówień o tym statusie",
           "load_failed": "Nie udało się wczytać zamówień",
-          "statuses_label": "Statusy do wyświetlenia"
+          "statuses_label": "Statusy do wyświetlenia",
+          "empty_states": {
+            "load_failed": {
+              "description": "Sprawdź połączenie i spróbuj ponownie."
+            },
+            "no_results": {
+              "description": "Wybierz inny status, aby zobaczyć więcej zamówień."
+            },
+            "no_data": {
+              "title": "Nie ma jeszcze zamówień",
+              "description": "Tutaj pojawią się złożone przez Ciebie zamówienia."
+            }
+          }
         }
       }
     },
@@ -866,7 +885,13 @@
           },
           "list": "Lista",
           "table": "Tabela",
-          "no_results": "Nie znaleziono wyników"
+          "no_results": "Nie znaleziono wyników",
+          "empty_states": {
+            "no_results": {
+              "title": "Żadne warianty nie pasują do tych filtrów",
+              "description": "Usuń filtr, aby zobaczyć wszystkie opcje tego produktu."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -1109,7 +1134,13 @@
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
         "empty_list": "Twoja lista jest pusta",
         "empty_list_button": "Kontynuuj przeglądanie",
-        "list_icon": "Ikona listy"
+        "list_icon": "Ikona listy",
+        "empty_states": {
+          "no_data": {
+            "title": "Ta lista jest pusta",
+            "description": "Tutaj pojawią się produkty dodane do tej listy."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Proszę wybrać listę",
@@ -1306,7 +1337,13 @@
         "revenue_to_date": "Przychody do dziś",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Nadchodzący"
+      "upcoming": "Nadchodzący",
+      "empty_states": {
+        "load_failed": {
+          "title": "Nie udało się wczytać raportu",
+          "description": "Sprawdź połączenie i spróbuj ponownie."
+        }
+      }
     }
   },
   "pages": {
@@ -1315,28 +1352,43 @@
       "error_text": "Złe żądanie",
       "message": "Użytkownik nie może się już zalogować. Skontaktuj się z administratorem.",
       "img_alt": "Złe żądanie",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie możesz się teraz zalogować",
+        "description": "Twój dostęp został wyłączony. Poproś administratora firmy lub skontaktuj się ze wsparciem, aby go przywrócić."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Dostęp zabroniony",
       "message": "Nie masz uprawnień do dostępu do żądanej strony.",
       "img_alt": "Dostęp zabroniony",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie masz dostępu do tej strony",
+        "description": "Poproś administratora firmy o przyznanie dostępu lub zaloguj się na inne konto."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Strona nie znaleziona",
       "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Strona nie znaleziona",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Strona mogła zostać przeniesiona lub link jest nieaktualny. Przeszukaj katalog lub wróć na stronę główną."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Błąd wewnętrzny serwera",
       "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Błąd wewnętrzny serwera",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie udało się wczytać tej strony",
+        "description": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę."
+      }
     },
     "home": {
       "meta": {
@@ -1489,6 +1541,16 @@
         "buttons": {
           "no_orders": "Kontynuuj przeglądanie",
           "reset_search": "Resetuj wyszukiwanie"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze zamówień",
+            "description": "Tutaj pojawią się zamówienia złożone przez Ciebie lub w Twoim imieniu przez przedstawiciela handlowego."
+          },
+          "no_results": {
+            "title": "Żadne zamówienia nie pasują do wyszukiwania",
+            "description": "Sprawdź numer zamówienia lub wyszukaj według nazwy produktu albo numeru zamówienia zakupowego."
+          }
         }
       },
       "order_details": {
@@ -1563,7 +1625,13 @@
         "no_lists": "Nie utworzyłeś jeszcze żadnych list",
         "create_list_button": "Utwórz listę",
         "create_list_button_mobile": "Utwórz",
-        "lists_icon": "Ikona listy"
+        "lists_icon": "Ikona listy",
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze list",
+            "description": "Utwórz listę, aby zapisywać często kupowane produkty i zamawiać je ponownie jednym kliknięciem."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1591,7 +1659,13 @@
       },
       "promotion_coupons": {
         "title": "Wszystkie kupony i promocje",
-        "no_lists": "Nie masz żadnych kuponów ani promocji"
+        "no_lists": "Nie masz żadnych kuponów ani promocji",
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze kuponów ani promocji",
+            "description": "Tutaj pojawią się kupony i promocje dostępne dla Twojego konta."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1638,6 +1712,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Dodaj nowy"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Nie ma jeszcze adresów firmy",
+            "description": "Dodaj adresy wysyłki i adresy rozliczeniowe, z których członkowie będą mogli korzystać przy realizacji zamówienia."
+          }
         }
       },
       "members": {
@@ -1684,6 +1764,16 @@
         "notifications": {
           "invite_revoked": "Zaproszenie cofnięte",
           "invite_resent": "Zaproszenie wysłane ponownie"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze członków",
+            "description": "Zaproś współpracowników, aby mogli składać i zatwierdzać zamówienia oraz zarządzać kontem firmy."
+          },
+          "no_results": {
+            "title": "Brak członków pasujących do wyszukiwania",
+            "description": "Sprawdź imię i nazwisko lub e-mail albo usuń filtr roli lub statusu."
+          }
         }
       }
     },
@@ -1698,7 +1788,16 @@
       "save_for_later": "Zapisz na później",
       "saved_for_later": "Zapisano na później",
       "saved_for_later_not_found": "Nie masz żadnych produktów zapisanych na później",
-      "move_to_cart": "Przenieś do koszyka"
+      "move_to_cart": "Przenieś do koszyka",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Nic nie zapisano na później",
+          "description": "Użyj opcji „Zapisz na później” w koszyku, aby zachować tu produkty bez kupowania ich teraz."
+        },
+        "empty_cart": {
+          "description": "Przeglądaj katalog lub zamów ponownie z zapisanej listy — dodane produkty pojawią się tutaj."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1754,7 +1853,17 @@
       "show_all_results": "Pokaż wszystkie wyniki",
       "load_previous_page": "Załaduj poprzednią stronę",
       "load_next_page": "Załaduj następną stronę",
-      "available_variations": "Brak dostępnych wariantów | Dostępny 1 wariant | Dostępnych wariantów: {count}"
+      "available_variations": "Brak dostępnych wariantów | Dostępny 1 wariant | Dostępnych wariantów: {count}",
+      "empty_states": {
+        "no_data": {
+          "title": "W tej kategorii nie ma jeszcze produktów",
+          "description": "Nowe produkty są dodawane regularnie. Sprawdź podobną kategorię lub przeszukaj cały katalog."
+        },
+        "no_results": {
+          "title": "Żadne produkty nie pasują do wyszukiwania lub filtrów",
+          "description": "Sprawdź pisownię, użyj mniejszej liczby filtrów lub wyłącz „Pokaż dostępne”."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1889,14 +1998,28 @@
         "title": "Zablokowany"
       },
       "title": "Twoje konto jest zablokowane",
-      "message": "@:common.messages.blocked"
+      "message": "@:common.messages.blocked",
+      "empty_states": {
+        "description": "Skontaktuj się z administratorem firmy lub naszym zespołem wsparcia, aby przywrócić dostęp.",
+        "contact_button": "Skontaktuj się ze wsparciem"
+      }
     },
     "brands": {
       "top_brands_title": "Najlepsze marki",
       "title": "Marki",
       "search": "Szukaj",
       "button_all": "Wszystkie",
-      "no_results": "Brak wyników"
+      "no_results": "Brak wyników",
+      "empty_states": {
+        "no_results": {
+          "title": "Żadne marki nie pasują do wyszukiwania",
+          "description": "Sprawdź pisownię lub spróbuj innego słowa kluczowego."
+        },
+        "not_found": {
+          "title": "Nie znaleziono marki",
+          "description": "Marka mogła zostać usunięta lub link jest nieaktualny."
+        }
+      }
     },
     "brand": {
       "products_title": "Produkty"

@@ -13,6 +13,12 @@
       "link": {
         "title": "Richieste di Acquisto"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nessuna richiesta di acquisto per ora",
+        "description": "Qui compariranno le richieste di acquisto che crei da un file o dal modulo di ordine all’ingrosso."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Procedi al preventivo"
+    "go_to_quote": "Procedi al preventivo",
+    "empty_states": {
+      "failed": {
+        "title": "Impossibile creare la richiesta di acquisto",
+        "description": "Potrebbe essere già stata usata per un ordine. Riprova dal modulo di ordine all’ingrosso."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

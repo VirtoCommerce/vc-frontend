@@ -95,6 +95,16 @@
           "count_requirement": "Tee {target} erillistä tilausta",
           "close": "Sulje",
           "redeem_products": "Lunasta tuotteita"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "Tehtäviä ei voitu ladata",
+            "description": "Tarkista yhteys ja yritä uudelleen."
+          },
+          "no_data": {
+            "title": "Ei vielä tehtäviä",
+            "description": "Uudet tavat ansaita pisteitä näkyvät täällä. Palaa pian uudelleen."
+          }
         }
       }
     }

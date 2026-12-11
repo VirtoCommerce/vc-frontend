@@ -13,6 +13,12 @@
       "link": {
         "title": "Solicitudes de Compra"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aún no hay solicitudes de compra",
+        "description": "Aquí aparecerán las solicitudes de compra que crees desde un archivo o el formulario de pedido en masa."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Proceder a la cotización"
+    "go_to_quote": "Proceder a la cotización",
+    "empty_states": {
+      "failed": {
+        "title": "No se pudo crear la solicitud de compra",
+        "description": "Es posible que ya se haya usado para un pedido. Inténtalo de nuevo desde el formulario de pedido en masa."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

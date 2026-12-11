@@ -9,7 +9,17 @@
     "list_details": {
       "empty_list": "Votre liste est vide",
       "no_results_message": "Aucun résultat trouvé",
-      "empty_list_button": "Continuer à naviguer"
+      "empty_list_button": "Continuer à naviguer",
+      "empty_states": {
+        "no_data": {
+          "title": "Aucune alerte de retour en stock pour le moment",
+          "description": "Utilisez « Alerte stock » sur un produit en rupture de stock pour le voir apparaître ici."
+        },
+        "no_results": {
+          "title": "Aucun produit ne correspond à votre recherche",
+          "description": "Vérifiez l’orthographe ou essayez un autre mot-clé."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Cliquez pour recevoir une alerte",

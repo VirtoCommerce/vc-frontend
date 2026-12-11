@@ -6,6 +6,12 @@
       "delete_credit_card_modal": {
         "title": "Potwierdź usunięcie",
         "message": "Czy na pewno chcesz usunąć kartę kredytową?"
+      },
+      "empty_states": {
+        "no_data": {
+          "title": "Nie ma jeszcze zapisanych kart",
+          "description": "Tutaj pojawią się karty zapisane podczas realizacji zamówienia."
+        }
       }
     }
   }

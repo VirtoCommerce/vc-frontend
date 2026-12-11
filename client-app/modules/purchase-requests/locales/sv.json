@@ -13,6 +13,12 @@
       "link": {
         "title": "Inköpsförfrågningar"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Inga inköpsförfrågningar ännu",
+        "description": "Inköpsförfrågningar som du skapar från en fil eller via massbeställningsformuläret visas här."
+      }
     }
   },
   "purchase_request": {
@@ -37,7 +43,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Fortsätt till offert"
+    "go_to_quote": "Fortsätt till offert",
+    "empty_states": {
+      "failed": {
+        "title": "Kunde inte skapa inköpsförfrågningen",
+        "description": "Den kan redan ha använts för en beställning. Försök igen från massbeställningsformuläret."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

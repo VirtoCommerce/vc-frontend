@@ -177,7 +177,8 @@
       "other": "Annet",
       "vendor_name": "Leverandør: {name}",
       "not_available": "Ikke tilgjengelig",
-      "product_reviews": "Produktomtaler"
+      "product_reviews": "Produktomtaler",
+      "error_code": "Feilkode: {code}"
     },
     "prefixes": {
       "please": "Vennligst",
@@ -249,7 +250,13 @@
       "pending_operations_leaving_page_confirmation": "Noen operasjoner er fortsatt i gang. Er du sikker på at du vil forlate denne siden? Endringer som ikke er lagret kan gå tapt.",
       "content_failed_to_load": "En del av nettstedet kunne ikke lastes inn. Last inn siden på nytt for å fortsette.",
       "page_loading": "Laster inn siden…",
-      "page_loading_slow": "Det tar lengre tid enn vanlig å laste inn denne siden. Du kan vente eller laste inn siden på nytt."
+      "page_loading_slow": "Det tar lengre tid enn vanlig å laste inn denne siden. Du kan vente eller laste inn siden på nytt.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Ingen lagrede adresser ennå",
+          "description": "Adresser du legger til her eller i kassen, vises her."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Skriv inn verdi",
@@ -682,7 +689,19 @@
           "empty": "Ingen bestillinger ennå",
           "no_results": "Ingen bestillinger med denne statusen",
           "load_failed": "Kunne ikke laste inn bestillingene",
-          "statuses_label": "Statuser som vises"
+          "statuses_label": "Statuser som vises",
+          "empty_states": {
+            "load_failed": {
+              "description": "Sjekk tilkoblingen og prøv igjen."
+            },
+            "no_results": {
+              "description": "Velg en annen status for å se flere bestillinger."
+            },
+            "no_data": {
+              "title": "Ingen bestillinger ennå",
+              "description": "Bestillinger du legger inn, vises her."
+            }
+          }
         }
       }
     },
@@ -866,7 +885,13 @@
           },
           "list": "Liste",
           "table": "Tabell",
-          "no_results": "Ingen resultater funnet"
+          "no_results": "Ingen resultater funnet",
+          "empty_states": {
+            "no_results": {
+              "title": "Ingen varianter samsvarer med disse filtrene",
+              "description": "Fjern et filter for å se alle alternativene for dette produktet."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -1109,7 +1134,13 @@
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
         "empty_list": "Listen din er tom",
         "empty_list_button": "Fortsett å bla",
-        "list_icon": "Listeikon"
+        "list_icon": "Listeikon",
+        "empty_states": {
+          "no_data": {
+            "title": "Denne listen er tom",
+            "description": "Produkter du legger til i denne listen, vises her."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Velg liste",
@@ -1306,7 +1337,13 @@
         "revenue_to_date": "Inntekter hittil",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Kommende"
+      "upcoming": "Kommende",
+      "empty_states": {
+        "load_failed": {
+          "title": "Kunne ikke laste rapporten",
+          "description": "Sjekk tilkoblingen og prøv igjen."
+        }
+      }
     }
   },
   "pages": {
@@ -1315,28 +1352,43 @@
       "error_text": "Ugyldig forespørsel",
       "message": "Brukeren har ikke lenger tillatelse til å logge på. Kontakt administratoren.",
       "img_alt": "Ugyldig forespørsel",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Du kan ikke logge inn akkurat nå",
+        "description": "Tilgangen din er slått av. Be bedriftens administrator eller kundestøtte om å gjenopprette den."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Tilgang nektet",
       "message": "Du har ikke tillatelse til å få tilgang til den forespurte siden",
       "img_alt": "Tilgang nektet",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Du har ikke tilgang til denne siden",
+        "description": "Be bedriftens administrator om tilgang, eller logg inn med en annen konto."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Side ikke funnet",
       "message": "Det oppsto en feil. Vil du at vi tar deg tilbake til hjemmesiden?",
       "img_alt": "Side ikke funnet",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Siden kan være flyttet, eller lenken er utdatert. Søk i katalogen eller gå tilbake til hjemmesiden."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Intern serverfeil",
       "message": "Det oppsto en feil. Vil du at vi tar deg tilbake til hjemmesiden?",
       "img_alt": "Intern serverfeil",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Kunne ikke laste denne siden",
+        "description": "Noe gikk galt hos oss. Prøv igjen om litt."
+      }
     },
     "home": {
       "meta": {
@@ -1489,6 +1541,16 @@
         "buttons": {
           "no_orders": "Fortsett å bla",
           "reset_search": "Tilbakestill søk"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ingen bestillinger ennå",
+            "description": "Bestillinger du legger inn, eller som salgsrepresentanten din legger inn for deg, vises her."
+          },
+          "no_results": {
+            "title": "Ingen bestillinger samsvarer med søket",
+            "description": "Sjekk bestillingsnummeret eller søk etter produktnavn eller innkjøpsordrenummer."
+          }
         }
       },
       "order_details": {
@@ -1563,7 +1625,13 @@
         "no_lists": "Du har ikke opprettet noen lister ennå",
         "create_list_button": "Opprett liste",
         "create_list_button_mobile": "Opprett",
-        "lists_icon": "Listeikon"
+        "lists_icon": "Listeikon",
+        "empty_states": {
+          "no_data": {
+            "title": "Ingen lister ennå",
+            "description": "Opprett en liste for å lagre produkter du ofte kjøper, og bestill dem på nytt med ett klikk."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1591,7 +1659,13 @@
       },
       "promotion_coupons": {
         "title": "Alle kuponger og kampanjer",
-        "no_lists": "Du har ingen kuponger eller kampanjer"
+        "no_lists": "Du har ingen kuponger eller kampanjer",
+        "empty_states": {
+          "no_data": {
+            "title": "Ingen kuponger eller kampanjer ennå",
+            "description": "Kuponger og kampanjer som er tilgjengelige for kontoen din, vises her."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1638,6 +1712,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Legg til ny"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Ingen bedriftsadresser ennå",
+            "description": "Legg til leverings- og fakturaadresser som medlemmene dine kan bruke i kassen."
+          }
         }
       },
       "members": {
@@ -1684,6 +1764,16 @@
         "notifications": {
           "invite_revoked": "Invitasjonen er trukket tilbake",
           "invite_resent": "Invitasjonen er sendt på nytt"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ingen medlemmer ennå",
+            "description": "Inviter kolleger til å bestille, godkjenne og administrere bedriftskontoen din."
+          },
+          "no_results": {
+            "title": "Ingen medlemmer samsvarer med søket",
+            "description": "Sjekk navnet eller e-postadressen, eller fjern et rolle- eller statusfilter."
+          }
         }
       }
     },
@@ -1698,7 +1788,16 @@
       "save_for_later": "Lagre til senere",
       "saved_for_later": "Lagret til senere",
       "saved_for_later_not_found": "Du har ikke lagret noen produkter for senere",
-      "move_to_cart": "Flytt til handlekurv"
+      "move_to_cart": "Flytt til handlekurv",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Ingenting lagret til senere",
+          "description": "Bruk «Lagre til senere» i handlekurven for å beholde produkter her uten å kjøpe dem nå."
+        },
+        "empty_cart": {
+          "description": "Bla gjennom katalogen eller bestill på nytt fra en lagret liste – varer du legger til, vises her."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1754,7 +1853,17 @@
       "show_all_results": "Vis alle resultater",
       "load_previous_page": "Last inn forrige side",
       "load_next_page": "Last inn neste side",
-      "available_variations": "Ingen tilgjengelige varianter | 1 tilgjengelig variant | {count} tilgjengelige varianter"
+      "available_variations": "Ingen tilgjengelige varianter | 1 tilgjengelig variant | {count} tilgjengelige varianter",
+      "empty_states": {
+        "no_data": {
+          "title": "Ingen produkter i denne kategorien ennå",
+          "description": "Nye varer legges til jevnlig. Prøv en relatert kategori eller søk i hele katalogen."
+        },
+        "no_results": {
+          "title": "Ingen produkter samsvarer med søket eller filtrene",
+          "description": "Sjekk stavemåten, bruk færre filtre eller slå av «Vis kun på lager»."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1889,14 +1998,28 @@
         "title": "Blokkert"
       },
       "title": "Kontoen din er blokkert",
-      "message": "@:common.messages.blocked"
+      "message": "@:common.messages.blocked",
+      "empty_states": {
+        "description": "Kontakt bedriftens administrator eller kundestøtteteamet vårt for å gjenopprette tilgangen.",
+        "contact_button": "Kontakt kundestøtte"
+      }
     },
     "brands": {
       "top_brands_title": "Toppmerker",
       "title": "Merker",
       "search": "Søk",
       "button_all": "Alle",
-      "no_results": "Ingen resultater funnet"
+      "no_results": "Ingen resultater funnet",
+      "empty_states": {
+        "no_results": {
+          "title": "Ingen merker samsvarer med søket",
+          "description": "Sjekk stavemåten eller prøv et annet søkeord."
+        },
+        "not_found": {
+          "title": "Merke ikke funnet",
+          "description": "Merket kan være fjernet, eller lenken er utdatert."
+        }
+      }
     },
     "brand": {
       "products_title": "Produkter"

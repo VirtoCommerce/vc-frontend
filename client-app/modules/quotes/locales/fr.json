@@ -29,6 +29,16 @@
     },
     "errors": {
       "creating_quote_error": "Erreur lors de la création d'un devis"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aucune demande de devis pour le moment",
+        "description": "Demandez un devis depuis le panier ou une page produit pour obtenir un tarif personnalisé."
+      },
+      "no_results": {
+        "title": "Aucune demande de devis ne correspond à votre recherche",
+        "description": "Vérifiez le numéro de devis ou essayez un autre mot-clé."
+      }
     }
   },
   "quote_details": {
