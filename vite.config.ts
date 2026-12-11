@@ -154,7 +154,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
       target: browserslistToEsbuild(),
       emptyOutDir: true,
       sourcemap: true,
-      // Icon SVGs (ui-kit/icons, VcIcon) and drawn empty-state SVGs (ui-kit/images/empty-states, VcEmptyIcon) must
+      // Icon SVGs (ui-kit/icons, VcIcon) and drawn empty-state SVGs (ui-kit/images/empty-states, VcEmptyView) must
       // stay real assets fetched on demand, never inlined as data: URIs into the eager registries.
       assetsInlineLimit: (filePath) => (/\/ui-kit\/(icons|images\/empty-states)\//.test(filePath) ? false : undefined),
       rollupOptions: {
