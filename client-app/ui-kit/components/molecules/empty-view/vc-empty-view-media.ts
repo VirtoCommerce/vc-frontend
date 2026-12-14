@@ -94,7 +94,7 @@ const drawingUrls = import.meta.glob<string>("../../../images/empty-states/*.svg
   eager: true,
 });
 
-const loaders = createSvgLoaders(drawingUrls);
+const loaders = createSvgLoaders(drawingUrls, "empty-view drawing");
 
 /** The sanitized SVG of a drawing, or "" (logged) when there is no such file or it fails to load. */
 export function loadEmptyViewDrawing(name?: string): Promise<string> {

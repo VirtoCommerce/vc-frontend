@@ -3,8 +3,11 @@ import { Logger } from "./logger";
 
 export type SvgLoaderType = () => Promise<string>;
 
-/** One loader per file of an `import.meta.glob(…, { query: "?url" })` map, keyed by the file name without `.svg`. */
-export function createSvgLoaders(urls: Record<string, string>): Map<string, SvgLoaderType> {
+/**
+ * One loader per file of an `import.meta.glob(…, { query: "?url" })` map, keyed by the file name without `.svg`.
+ * A failed fetch is logged once, as `Failed to load <label>: <name>`, however many loads wait on it.
+ */
+export function createSvgLoaders(urls: Record<string, string>, label: string): Map<string, SvgLoaderType> {
   const map = new Map<string, SvgLoaderType>();
 
   for (const [path, url] of Object.entries(urls)) {
@@ -26,6 +29,7 @@ export function createSvgLoaders(urls: Record<string, string>): Map<string, SvgL
           .catch((error: unknown) => {
             // Don't cache failures — allow a retry on the next render.
             cached = undefined;
+            Logger.error(`Failed to load ${label}: ${fileName}`, error);
             throw error;
           });
         return cached;
@@ -36,7 +40,7 @@ export function createSvgLoaders(urls: Record<string, string>): Map<string, SvgL
   return map;
 }
 
-/** The sanitized SVG, or "" (logged as `Failed to load <label>: <name>`) when there is no loader or the load fails. */
+/** The sanitized SVG, or "" when there is no loader or the load fails. A named file with no loader is logged here. */
 export async function loadSanitizedSvg(
   loader: SvgLoaderType | undefined,
   name: string | undefined,
@@ -52,9 +56,8 @@ export async function loadSanitizedSvg(
 
   try {
     return DOMPurify.sanitize(await loader());
-  } catch (error) {
-    Logger.error(`Failed to load ${label}: ${name}`, error);
-
+  } catch {
+    // The loader has logged the failure.
     return "";
   }
 }

@@ -19,8 +19,8 @@ const outlineUrls = import.meta.glob<string>("../icons/outline/*.svg", {
   eager: true,
 });
 
-const solidMap = createSvgLoaders(solidUrls);
-const outlineMap = createSvgLoaders(outlineUrls);
+const solidMap = createSvgLoaders(solidUrls, "icon");
+const outlineMap = createSvgLoaders(outlineUrls, "icon");
 
 // Transitional: the `icon_variant` setting lets clients keep the legacy solid look while migrating to
 // outline; it is slated for removal, after which outline is the forced default (drop the setting
