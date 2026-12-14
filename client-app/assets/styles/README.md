@@ -510,14 +510,34 @@ primary, secondary, accent, neutral, info, success, warning, danger.
 | --- | --- | --- | --- | --- |
 | `--vc-empty-view-<color>-plate-color` | The medallion circle of a view in that colour (the variant's, the drawing's own, or `color`) | `.vc-empty-view--color--<color>` | `--color-<color>-100` | 22% of `--color-<color>-500` on `--color-additional-50` |
 | `--vc-empty-view-<color>-icon-color` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-additional-950` |
-| `--vc-empty-view-picture-plate-color` | The neutral disc behind a drawing (lg, xl) | the drawing files (`ui-kit/images/empty-states`) | `--color-secondary-200` | Not set: the light value |
-| `--vc-empty-view-picture-shadow-color` | The ground shadow under a drawing's object | the drawing files | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |
-| `--vc-empty-view-picture-paper-color` | The white parts of a drawing (paper, labels, screens) | the drawing files | `--color-additional-50` | `--color-additional-950` |
 
-A drawing's tinted parts (the danger and primary discs, the light parts of its object) keep the drawing's own colours
-and have no token. The block's elements, for a rule a token does not cover: `__inner` (the padding and the size
-steps; the root is only the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the
-drawing), `__content`, `__text`, `__description`, `__buttons`, `__hint`.
+The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
+the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
+`__text`, `__description`, `__buttons`, `__hint`.
+
+### Drawing colour tokens
+
+The drawings (`ui-kit/images/empty-states`) paint their objects straight from the palette (`--color-*`); only the
+parts below read a token. The light value is each drawing's own fallback, so `:root` sets none; the dark values are on
+`html.dark` in `ui-kit/styles/_ui-kit-tokens.scss` (`theme`). A preset sets them on its `html`, a design on its
+`html[data-design]` and a fork in `_custom.scss`. Inline SVG only, as VcEmptyView shows them: through `<img>` neither
+the tokens nor the palette reach the file, so flat parts drop out and gradient parts render black.
+
+| Token | Part painted | Light (the drawing's fallback) | Dark |
+| --- | --- | --- | --- |
+| `--vc-drawing-backdrop-color` | The disc behind a drawing | `--color-secondary-200` | Not set: the light value |
+| `--vc-drawing-shadow-color` | The ground shadow under a drawing's object | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |
+| `--vc-drawing-surface-color` | The white parts (paper, labels, screens) | `--color-additional-50` | `--color-additional-950` |
+| `--vc-drawing-highlight-color` | The parts that stay light (card faces, receipt lines, calendar cells, lens glare) | `--color-secondary-200` | 42% of `--color-secondary-500` on `--color-additional-950` |
+| `--vc-drawing-highlight-soft-color` | The lighter ones next to them (catalog slots, lens glass) | `--color-secondary-100` | 22% of `--color-secondary-500` on `--color-additional-950` |
+| `--vc-drawing-tinted-highlight-color` | A light part in the primary hue (box tape) | `--color-primary-100` | 30% of `--color-primary-500` on `--color-additional-950` |
+| `--vc-drawing-tinted-highlight-soft-color` | A lighter one (the missions star) | `--color-primary-50` | 12% of `--color-primary-500` on `--color-additional-950` |
+| `--vc-drawing-tinted-backdrop-color` | The primary disc (dashboard-hidden, quotes) | `--color-primary-200` | 22% of `--color-primary-500` on `--color-additional-50` |
+| `--vc-drawing-tinted-shadow-color` | Its ground shadow | `--color-primary-400` | 32% of `--color-primary-500` on `--color-additional-50` |
+| `--vc-drawing-error-backdrop-color` | The danger disc (access-denied, account-blocked, error) | `--color-danger-100` | 26% of `--color-danger-500` on `--color-additional-50` |
+| `--vc-drawing-error-shadow-color` | Its ground shadow | `--color-danger-200` | The error backdrop with 30% of `--color-additional-50` |
+| `--vc-drawing-shadow-soft-color` | A lighter ground shadow (nothing-found, sales-reps, tasks) | `--color-secondary-300` | 60% of `--color-secondary-500` on `--color-secondary-200` |
+| `--vc-drawing-badge-color` | The plus badge (members) | `--color-success-500` | `--color-success-400` |
 
 ---
 
