@@ -545,9 +545,10 @@ too and replaces the dark value: restate the dark value in the same file on that
 | `--vc-drawing-pale-shadow-color` | A lighter ground shadow (nothing-found, sales-reps, tasks) | `--color-secondary-300` | 60% of `--color-secondary-500` on `--color-secondary-200` |
 | `--vc-drawing-badge-color` | The plus badge (members) | `--color-success-500` | `--color-success-400` |
 
-Stock presets that set them, in `client-app/ui-kit/presets/<name>.scss`: `black-gold` and `purple-pink` in dark give the
-backdrop `--vc-drawing-tinted-backdrop-color` and both ground shadows `--vc-drawing-tinted-shadow-color`; `watermelon`
-gives the light backdrop `--color-secondary-100` and restates `--color-secondary-200` in dark.
+Stock presets that set them, in `client-app/ui-kit/presets/<name>.scss`: `black-gold` and `purple-pink` in dark set the
+backdrop to `--vc-drawing-tinted-backdrop-color`, and `--vc-drawing-shadow-color` and `--vc-drawing-pale-shadow-color`
+to `--vc-drawing-tinted-shadow-color`; `watermelon` gives the light backdrop `--color-secondary-100` and restates
+`--color-secondary-200` in dark.
 
 ---
 
