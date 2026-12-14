@@ -215,9 +215,10 @@ describe("VcEmptyView media per size", () => {
     expect((await mountView({ text: "Nothing" })).find(".vc-empty-view__media").exists()).toBe(false);
   });
 
-  it("puts the size on the root", async () => {
+  it("puts the size on the root, except the base sm", async () => {
     expect((await mountView()).classes()).toContain("vc-empty-view--size--auto");
     expect((await mountView({ size: "xl" })).classes()).toContain("vc-empty-view--size--xl");
+    expect((await mountView({ size: "sm" })).classes()).toEqual(["vc-empty-view", "vc-empty-view--color--primary"]);
   });
 
   it("keeps the latest drawing when an earlier load answers last", async () => {

@@ -1,5 +1,9 @@
 <template>
-  <div ref="rootEl" :class="['vc-empty-view', `vc-empty-view--size--${size}`, `vc-empty-view--color--${media.color}`]">
+  <div
+    ref="rootEl"
+    class="vc-empty-view"
+    :class="[`vc-empty-view--color--${media.color}`, { [`vc-empty-view--size--${size}`]: size !== 'sm' }]"
+  >
     <div class="vc-empty-view__inner">
       <div v-if="$slots.icon || media.glyph" class="vc-empty-view__media">
         <slot name="icon">
