@@ -8,8 +8,6 @@
     "scope": {
       "own": "Minhas devoluções"
     },
-    "no_returns_message": "Ainda não há devoluções",
-    "no_results_message": "Nenhuma devolução corresponde à sua pesquisa",
     "search_placeholder": "Pesquisar por RMA, encomenda, referência ou produto",
     "search_placeholder_organization": "Pesquisar por RMA, encomenda, referência, produto ou comprador",
     "search_aria": "Pesquisar devoluções",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Devolução {0}",
-    "not_found_message": "Esta devolução não foi encontrada",
     "summary_section": "Resumo",
     "items_section": "Itens",
     "order_number": "Número do pedido",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Adicionar detalhes da devolução",
     "title_with_number": "Adicionar detalhes da devolução {number}",
-    "not_editable_message": "Esta devolução já não pode ser alterada",
-    "not_editable_message_with_status": "Esta devolução já não pode ser alterada — o seu estado é {status}",
     "details_section": "Detalhes",
     "bulk_section": "Aplicar a todas as linhas",
     "apply_to_all": "Aplicar um motivo às {count} linhas",

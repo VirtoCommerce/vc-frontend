@@ -8,8 +8,6 @@
     "scope": {
       "own": "I miei resi"
     },
-    "no_returns_message": "Non ci sono ancora resi",
-    "no_results_message": "Nessun reso corrisponde alla ricerca",
     "search_placeholder": "Cerca per RMA, ordine, riferimento o prodotto",
     "search_placeholder_organization": "Cerca per RMA, ordine, riferimento, prodotto o acquirente",
     "search_aria": "Cerca resi",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Reso {0}",
-    "not_found_message": "Questo reso non è stato trovato",
     "summary_section": "Riepilogo",
     "items_section": "Articoli",
     "order_number": "Numero d'ordine",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Aggiungi i dettagli del reso",
     "title_with_number": "Aggiungi i dettagli del reso {number}",
-    "not_editable_message": "Questo reso non può più essere modificato",
-    "not_editable_message_with_status": "Questo reso non può più essere modificato: il suo stato è {status}",
     "details_section": "Dettagli",
     "bulk_section": "Applica a tutte le righe",
     "apply_to_all": "Applica un motivo a tutte le {count} righe",

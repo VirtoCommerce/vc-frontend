@@ -141,7 +141,6 @@
       "page_limit": "Es konnten keine weiteren Ergebnisse angezeigt werden."
     },
     "table": {
-      "empty": "Keine Einträge gefunden",
       "error": "Daten konnten nicht geladen werden",
       "retry": "Erneut versuchen",
       "select_row_number": "Select row {number}",

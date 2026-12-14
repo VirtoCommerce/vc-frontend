@@ -223,7 +223,6 @@
       "something_went_wrong": "Что-то пошло не так. Пожалуйста, попробуйте позже.",
       "checkout_pricing_warning": "Наличие товаров, доставка, налоги и акции не являются окончательными до завершения оформления заказа.",
       "wishlists_available_for_authorized": "Списки желаний доступны только для авторизованных пользователей",
-      "no_addresses": "У вас пока нет адресов",
       "confirm_delete_address": "Вы уверены, что хотите удалить этот адрес?",
       "save_changes": "Хотите сохранить изменения",
       "address_deletion_successful": "Адрес успешно удален",
@@ -686,7 +685,6 @@
           "title": "Мои последние заказы",
           "view_all": "Все заказы",
           "filter_all": "Все",
-          "empty": "Еще нет заказов",
           "no_results": "Нет заказов с этим статусом",
           "load_failed": "Не удалось загрузить заказы",
           "retry_button": "Повторить",
@@ -886,7 +884,6 @@
           },
           "list": "Список",
           "table": "Таблица",
-          "no_results": "Результаты не найдены",
           "empty_states": {
             "no_results": {
               "title": "Нет вариаций, соответствующих этим фильтрам",
@@ -950,8 +947,6 @@
         "clear_selection": "Очистить выбор",
         "cancel_button": "Отмена",
         "ok_button": "ОК",
-        "no_results": "Результатов не найдено",
-        "no_branches": "Филиалы не найдены",
         "reset_search_button": "Очистить поиск",
         "empty_states": {
           "no_data": {
@@ -1143,7 +1138,6 @@
       "list_details": {
         "add_all_to_cart_button": "Добавить все в корзину",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Ваш список пуст",
         "empty_list_button": "Перейти в каталог",
         "list_icon": "Иконка списка",
         "empty_states": {
@@ -1314,7 +1308,6 @@
         "up": "рост",
         "vs_last_year": "к тому же месяцу прошлого года"
       },
-      "load_failed": "Не удалось загрузить отчёт. Попробуйте позже.",
       "period_label": "Период",
       "periods": {
         "q1": "I кв.",
@@ -1361,7 +1354,6 @@
     "400": {
       "error_code": "400",
       "error_text": "Неверный запрос",
-      "message": "Пользователю больше не разрешено входить в систему. Свяжитесь с администратором.",
       "img_alt": "Неверный запрос",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1372,7 +1364,6 @@
     "403": {
       "error_code": "403",
       "error_text": "Доступ запрещен",
-      "message": "У вас нет прав доступа к запрошенной странице.",
       "img_alt": "Доступ запрещен",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1383,7 +1374,6 @@
     "404": {
       "error_code": "404",
       "error_text": "Страница не найдена",
-      "message": "Произошла ошибка. Перенаправить вас на домашнюю страницу?",
       "img_alt": "Страница не найдена",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1393,7 +1383,6 @@
     "500": {
       "error_code": "500",
       "error_text": "Внутренняя ошибка сервера",
-      "message": "Произошла ошибка. Перенаправить вас на домашнюю страницу?",
       "img_alt": "Внутренняя ошибка сервера",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1547,8 +1536,6 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Нет заказов",
-        "no_orders_message": "Еще нет заказов",
-        "no_results_message": "Результаты не найдены",
         "buttons": {
           "no_orders": "Перейти в каталог",
           "reset_search": "Очистить поиск"
@@ -1633,7 +1620,6 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Вы еще не создали списков",
         "create_list_button": "Создать список",
         "create_list_button_mobile": "Создать",
         "lists_icon": "Иконка списка",
@@ -1670,7 +1656,6 @@
       },
       "promotion_coupons": {
         "title": "Все купоны и акции",
-        "no_lists": "У вас нет купонов или акций",
         "empty_states": {
           "no_data": {
             "title": "Пока нет купонов и акций",
@@ -1704,7 +1689,6 @@
         },
         "title": "Информация о компании",
         "content_header": "Адреса",
-        "no_addresses_message": "Пока нет адресов",
         "address_not_delete_message": "Адрес по умолчанию удалить нельзя",
         "address_saved_successful_message": "Адрес успешно сохранен",
         "add_to_favorites": "Добавить в избранное",
@@ -1739,8 +1723,6 @@
         "title": "Сотрудники компании",
         "search_placeholder": "По имени, роли или email",
         "no_members_img_alt": "Нет сотрудников",
-        "no_members_message": "Сотрудников пока нет",
-        "no_results_message": "Результаты не найдены",
         "invite_sent": "Приглашение отправлено",
         "filters": "Фильтры участников",
         "labels": {
@@ -1794,11 +1776,9 @@
       },
       "title": "Корзина",
       "empty_cart_description": "Ваша корзина пуста",
-      "empty_cart_search_text": "Используйте поиск, чтобы найти всё необходимое",
       "recently_browsed_products": "Недавно просмотренные",
       "save_for_later": "Сохранить на потом",
       "saved_for_later": "Сохранено на потом",
-      "saved_for_later_not_found": "Вы не сохранили ни одного товара на потом",
       "move_to_cart": "В корзину",
       "empty_states": {
         "saved_for_later": {
@@ -1856,8 +1836,6 @@
       "variations_button": "Нет вариаций | {count} вариация | {count} вариации | {count} вариаций",
       "customize_button": "Настроить",
       "show_on_a_separate_page": "Открыть в новом окне",
-      "no_products_message": "В этой категории нет товаров",
-      "no_products_filtered_message": "Результаты не найдены",
       "no_facet_found_message": "Результатов нет",
       "no_products_button": "Очистить поиск",
       "products_icon": "Иконка товара",
@@ -2009,7 +1987,6 @@
         "title": "Заблокировано"
       },
       "title": "Ваш аккаунт заблокирован",
-      "message": "@:common.messages.blocked",
       "empty_states": {
         "description": "Чтобы восстановить доступ, обратитесь к администратору компании или в нашу службу поддержки.",
         "contact_button": "Связаться с поддержкой"

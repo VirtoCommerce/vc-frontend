@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "Cerca per numero o stato",
-    "no_quote_message": "Non ci sono ancora richieste di preventivo",
-    "no_results_message": "Nessun risultato trovato",
     "buttons": {
       "reset_search": "Reimposta ricerca"
     },

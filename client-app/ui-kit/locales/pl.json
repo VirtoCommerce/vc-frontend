@@ -141,7 +141,6 @@
       "page_limit": "Nie można wyświetlić więcej wyników."
     },
     "table": {
-      "empty": "Nie znaleziono rekordów",
       "error": "Nie udało się załadować danych",
       "retry": "Spróbuj ponownie",
       "select_row_number": "Select row {number}",

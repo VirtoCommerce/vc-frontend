@@ -8,8 +8,6 @@
     "scope": {
       "own": "Moje zwroty"
     },
-    "no_returns_message": "Nie ma jeszcze żadnych zwrotów",
-    "no_results_message": "Żadne zwroty nie pasują do wyszukiwania",
     "search_placeholder": "Szukaj według RMA, zamówienia, referencji lub produktu",
     "search_placeholder_organization": "Szukaj według RMA, zamówienia, referencji, produktu lub kupującego",
     "search_aria": "Szukaj zwrotów",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Zwrot {0}",
-    "not_found_message": "Nie znaleziono tego zwrotu",
     "summary_section": "Podsumowanie",
     "items_section": "Produkty",
     "order_number": "Numer zamówienia",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Dodaj szczegóły zwrotu",
     "title_with_number": "Dodaj szczegóły zwrotu {number}",
-    "not_editable_message": "Tego zwrotu nie można już zmienić",
-    "not_editable_message_with_status": "Tego zwrotu nie można już zmienić — jego status to {status}",
     "details_section": "Szczegóły",
     "bulk_section": "Zastosuj do wszystkich pozycji",
     "apply_to_all": "Zastosuj jeden powód do wszystkich {count} pozycji",

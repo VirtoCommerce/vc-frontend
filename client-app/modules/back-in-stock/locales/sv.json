@@ -7,8 +7,6 @@
       "title": "Bekräfta borttagning"
     },
     "list_details": {
-      "empty_list": "Din lista är tom",
-      "no_results_message": "Inga resultat hittades",
       "empty_list_button": "Fortsätt bläddra",
       "empty_states": {
         "no_data": {

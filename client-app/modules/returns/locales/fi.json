@@ -8,8 +8,6 @@
     "scope": {
       "own": "Omat palautukset"
     },
-    "no_returns_message": "Palautuksia ei ole vielä",
-    "no_results_message": "Hakuasi vastaavia palautuksia ei löytynyt",
     "search_placeholder": "Hae RMA:n, tilauksen, viitteen tai tuotteen mukaan",
     "search_placeholder_organization": "Hae RMA:n, tilauksen, viitteen, tuotteen tai ostajan mukaan",
     "search_aria": "Hae palautuksia",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Palautus {0}",
-    "not_found_message": "Tätä palautusta ei löytynyt",
     "summary_section": "Yhteenveto",
     "items_section": "Tuotteet",
     "order_number": "Tilausnumero",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Lisää palautuksen tiedot",
     "title_with_number": "Lisää palautuksen {number} tiedot",
-    "not_editable_message": "Tätä palautusta ei voi enää muuttaa",
-    "not_editable_message_with_status": "Tätä palautusta ei voi enää muuttaa — sen tila on {status}",
     "details_section": "Tiedot",
     "bulk_section": "Käytä kaikkiin riveihin",
     "apply_to_all": "Käytä yhtä syytä kaikkiin {count} riviin",

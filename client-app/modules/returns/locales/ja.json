@@ -8,8 +8,6 @@
     "scope": {
       "own": "自分の返品"
     },
-    "no_returns_message": "返品はまだありません",
-    "no_results_message": "検索条件に一致する返品はありません",
     "search_placeholder": "RMA・注文・参照番号・商品で検索",
     "search_placeholder_organization": "RMA・注文・参照番号・商品・購入者で検索",
     "search_aria": "返品を検索",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "返品 {0}",
-    "not_found_message": "この返品は見つかりませんでした",
     "summary_section": "概要",
     "items_section": "商品",
     "order_number": "注文番号",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "返品内容の入力",
     "title_with_number": "返品 {number} の内容の入力",
-    "not_editable_message": "この返品は変更できなくなりました",
-    "not_editable_message_with_status": "この返品は変更できなくなりました（ステータス: {status}）",
     "details_section": "詳細",
     "bulk_section": "すべての明細に適用",
     "apply_to_all": "{count} 件すべてに同じ理由を適用",

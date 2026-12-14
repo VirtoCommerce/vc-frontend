@@ -2,7 +2,6 @@
   "news": {
     "list": {
       "title": "Últimas noticias",
-      "not-found": "No se encontraron noticias",
       "search-placeholder": "Buscar",
       "written-by": "Escrito por",
       "empty_states": {

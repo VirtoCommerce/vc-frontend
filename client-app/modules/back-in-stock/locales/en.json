@@ -7,8 +7,6 @@
       "title": "Confirm Delete"
     },
     "list_details": {
-      "empty_list": "Your list is empty",
-      "no_results_message": "There are no results found",
       "empty_list_button": "Continue browsing",
       "empty_states": {
         "no_data": {

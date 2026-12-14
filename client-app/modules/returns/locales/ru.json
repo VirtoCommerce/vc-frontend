@@ -8,8 +8,6 @@
     "scope": {
       "own": "Мои возвраты"
     },
-    "no_returns_message": "Возвратов пока нет",
-    "no_results_message": "По запросу ничего не найдено",
     "search_placeholder": "Поиск по RMA, заказу, ссылке или товару",
     "search_placeholder_organization": "Поиск по RMA, заказу, ссылке, товару или покупателю",
     "search_aria": "Поиск возвратов",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Возврат {0}",
-    "not_found_message": "Этот возврат не найден",
     "summary_section": "Сводка",
     "items_section": "Позиции",
     "order_number": "Номер заказа",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Детали возврата",
     "title_with_number": "Детали возврата {number}",
-    "not_editable_message": "Этот возврат больше нельзя изменить",
-    "not_editable_message_with_status": "Этот возврат больше нельзя изменить — его статус: {status}",
     "details_section": "Детали",
     "bulk_section": "Применить ко всем позициям",
     "apply_to_all": "Применить одну причину ко всем позициям ({count})",

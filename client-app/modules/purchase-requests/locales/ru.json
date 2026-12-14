@@ -5,7 +5,6 @@
       "table_description": "список запросов на покупку"
     },
     "title": "Запросы на Покупку",
-    "no_purchase_requests_message": "Запросов на покупку пока нет",
     "no_purchase_requests_img_alt": "Нет заказов",
     "purchase_request_number_label": "Номер запроса на покупку",
     "date_label": "@:common.labels.date",
@@ -23,7 +22,6 @@
   },
   "purchase_request": {
     "title": "Запрос на покупку #{0}",
-    "failed_or_used_description": "Извините, но мы не смогли создать запрос на покупку или вы уже использовали его для создания заказа",
     "try_again": "Пожалуйста, попробуйте снова",
     "files_section": {
       "title": "Файлы"

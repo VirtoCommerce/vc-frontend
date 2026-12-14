@@ -223,7 +223,6 @@
       "something_went_wrong": "Algo deu errado. Por favor, tente novamente mais tarde.",
       "checkout_pricing_warning": "Disponibilidade, envio, impostos e promoções não são finais até que você conclua seu pedido.",
       "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para usuários autenticados",
-      "no_addresses": "Você ainda não tem nenhum endereço",
       "confirm_delete_address": "Tem certeza de que deseja excluir este endereço?",
       "save_changes": "Você gostaria de salvar as alterações",
       "address_deletion_successful": "Endereço foi excluído com sucesso",
@@ -686,7 +685,6 @@
           "title": "Meus pedidos recentes",
           "view_all": "Todos os pedidos",
           "filter_all": "Todos",
-          "empty": "Ainda não há pedidos",
           "no_results": "Nenhum pedido com este status",
           "load_failed": "Falha ao carregar os pedidos",
           "retry_button": "Tentar novamente",
@@ -886,7 +884,6 @@
           },
           "list": "Listar",
           "table": "Tabela",
-          "no_results": "Nenhum resultado encontrado",
           "empty_states": {
             "no_results": {
               "title": "Nenhuma variação corresponde a estes filtros",
@@ -950,8 +947,6 @@
         "clear_selection": "Limpar seleção",
         "cancel_button": "Cancelar",
         "ok_button": "OK",
-        "no_results": "Nenhum resultado encontrado",
-        "no_branches": "Nenhuma filial encontrada",
         "reset_search_button": "Resetar pesquisa",
         "empty_states": {
           "no_data": {
@@ -1143,7 +1138,6 @@
       "list_details": {
         "add_all_to_cart_button": "Adicionar tudo ao carrinho",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Sua lista está vazia",
         "empty_list_button": "Continuar navegando",
         "list_icon": "Ícone da lista",
         "empty_states": {
@@ -1314,7 +1308,6 @@
         "up": "alta",
         "vs_last_year": "vs mesmo mês do ano passado"
       },
-      "load_failed": "Não foi possível carregar o relatório. Tente novamente mais tarde.",
       "period_label": "Período",
       "periods": {
         "q1": "T1",
@@ -1361,7 +1354,6 @@
     "400": {
       "error_code": "400",
       "error_text": "Pedido Incorrecto",
-      "message": "O utilizador já não tem permissão para iniciar sessão. Por favor, contacte o administrador.",
       "img_alt": "Pedido Incorrecto",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1372,7 +1364,6 @@
     "403": {
       "error_code": "403",
       "error_text": "Acesso negado",
-      "message": "Você não tem permissões para acessar a página solicitada.",
       "img_alt": "Acesso negado",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1383,7 +1374,6 @@
     "404": {
       "error_code": "404",
       "error_text": "Página Não Encontrada",
-      "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
       "img_alt": "Página Não Encontrada",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1393,7 +1383,6 @@
     "500": {
       "error_code": "500",
       "error_text": "Erro Interno do Servidor",
-      "message": "Ocorreu um erro. Deveríamos levá-lo de volta para a página inicial?",
       "img_alt": "Erro Interno do Servidor",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1547,8 +1536,6 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Sem pedidos",
-        "no_orders_message": "Ainda não há pedidos",
-        "no_results_message": "Nenhum resultado encontrado",
         "buttons": {
           "no_orders": "Continuar navegando",
           "reset_search": "Resetar pesquisa"
@@ -1633,7 +1620,6 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Você ainda não criou nenhuma lista",
         "create_list_button": "Criar lista",
         "create_list_button_mobile": "Criar",
         "lists_icon": "Ícone da lista",
@@ -1670,7 +1656,6 @@
       },
       "promotion_coupons": {
         "title": "Todos os cupons e promoções",
-        "no_lists": "Você não tem cupons ou promoções",
         "empty_states": {
           "no_data": {
             "title": "Ainda não há cupons ou promoções",
@@ -1704,7 +1689,6 @@
         },
         "title": "Informações da Empresa",
         "content_header": "Endereços",
-        "no_addresses_message": "Ainda não há endereços",
         "address_not_delete_message": "O endereço padrão não pode ser excluído",
         "address_saved_successful_message": "O endereço foi salvo com sucesso",
         "add_to_favorites": "Marcar como favorito",
@@ -1739,8 +1723,6 @@
         "title": "Membros da Empresa",
         "search_placeholder": "Pesquisar por nome, função ou e-mail",
         "no_members_img_alt": "Sem membros",
-        "no_members_message": "Ainda não há membros",
-        "no_results_message": "Nenhum resultado encontrado",
         "invite_sent": "Convite enviado",
         "filters": "Filtros de membros",
         "labels": {
@@ -1794,11 +1776,9 @@
       },
       "title": "Carrinho",
       "empty_cart_description": "Seu carrinho está vazio",
-      "empty_cart_search_text": "Use a pesquisa para encontrar tudo o que precisa",
       "recently_browsed_products": "Recentemente visualizados",
       "save_for_later": "Salvar para mais tarde",
       "saved_for_later": "Salvo para mais tarde",
-      "saved_for_later_not_found": "Você não salvou nenhum produto para mais tarde",
       "move_to_cart": "Mover para o carrinho",
       "empty_states": {
         "saved_for_later": {
@@ -1856,8 +1836,6 @@
       "variations_button": "Sem variações | {count} variação | {count} variações",
       "customize_button": "Personalizar",
       "show_on_a_separate_page": "Mostrar em uma página separada",
-      "no_products_message": "Não há produtos nesta categoria",
-      "no_products_filtered_message": "Nenhum resultado encontrado",
       "no_facet_found_message": "Nenhum resultado",
       "no_products_button": "Resetar pesquisa",
       "products_icon": "Ícone de produto",
@@ -2009,7 +1987,6 @@
         "title": "Bloqueado"
       },
       "title": "Sua conta está bloqueada",
-      "message": "@:common.messages.blocked",
       "empty_states": {
         "description": "Entre em contato com o administrador da sua empresa ou com nossa equipe de suporte para restaurar o acesso.",
         "contact_button": "Falar com o suporte"

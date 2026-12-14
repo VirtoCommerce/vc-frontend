@@ -2,7 +2,6 @@
   "news": {
     "list": {
       "title": "Senaste nyheterna",
-      "not-found": "Inga nyheter hittades",
       "search-placeholder": "Sök",
       "written-by": "Skrivet av",
       "empty_states": {

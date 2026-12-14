@@ -8,8 +8,6 @@
     "scope": {
       "own": "Mis devoluciones"
     },
-    "no_returns_message": "Aún no hay devoluciones",
-    "no_results_message": "Ninguna devolución coincide con su búsqueda",
     "search_placeholder": "Buscar por RMA, pedido, referencia o producto",
     "search_placeholder_organization": "Buscar por RMA, pedido, referencia, producto o comprador",
     "search_aria": "Buscar devoluciones",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Devolución {0}",
-    "not_found_message": "No se encontró esta devolución",
     "summary_section": "Resumen",
     "items_section": "Artículos",
     "order_number": "Número de pedido",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Añadir detalles de la devolución",
     "title_with_number": "Añadir detalles a la devolución {number}",
-    "not_editable_message": "Esta devolución ya no se puede modificar",
-    "not_editable_message_with_status": "Esta devolución ya no se puede modificar: su estado es {status}",
     "details_section": "Detalles",
     "bulk_section": "Aplicar a todas las líneas",
     "apply_to_all": "Aplicar un motivo a las {count} líneas",

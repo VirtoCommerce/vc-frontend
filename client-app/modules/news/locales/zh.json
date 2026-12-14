@@ -2,7 +2,6 @@
   "news": {
     "list": {
       "title": "最新消息",
-      "not-found": "未找到任何消息",
       "search-placeholder": "搜索",
       "written-by": "撰写人",
       "empty_states": {

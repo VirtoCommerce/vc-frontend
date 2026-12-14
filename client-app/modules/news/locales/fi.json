@@ -2,7 +2,6 @@
   "news": {
     "list": {
       "title": "Viimeisimmät uutiset",
-      "not-found": "Uutisia ei löytynyt",
       "search-placeholder": "Hae",
       "written-by": "Kirjoittanut",
       "empty_states": {

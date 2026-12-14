@@ -3,7 +3,6 @@
     "title": "Notificações",
     "menu_item_name": "Notificações",
     "alerts": "Alertas",
-    "empty_list": "Você não tem novas notificações no momento",
     "options": {
       "make_all_as_read": "Marcar tudo como lido",
       "make_all_as_unread": "Marcar tudo como não lido"

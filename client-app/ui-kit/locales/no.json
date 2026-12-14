@@ -141,7 +141,6 @@
       "page_limit": "Ingen flere resultater kan vises."
     },
     "table": {
-      "empty": "Ingen oppføringer funnet",
       "error": "Kunne ikke laste inn data",
       "retry": "Prøv igjen",
       "select_row_number": "Select row {number}",

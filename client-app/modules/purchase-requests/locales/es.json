@@ -5,7 +5,6 @@
       "table_description": "lista de solicitudes de compra"
     },
     "title": "Solicitudes de Compra",
-    "no_purchase_requests_message": "Aún no hay solicitudes de compra",
     "no_purchase_requests_img_alt": "Sin pedidos",
     "purchase_request_number_label": "Número de solicitud de compra",
     "date_label": "@:common.labels.date",
@@ -23,7 +22,6 @@
   },
   "purchase_request": {
     "title": "Solicitud de compra #{0}",
-    "failed_or_used_description": "Lo sentimos, no pudimos crear la solicitud de compra o ya la usaste para crear un pedido",
     "try_again": "Por favor, inténtalo de nuevo",
     "files_section": {
       "title": "Archivos"

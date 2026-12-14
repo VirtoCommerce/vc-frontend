@@ -141,7 +141,6 @@
       "page_limit": "无法显示更多结果。"
     },
     "table": {
-      "empty": "未找到记录",
       "error": "加载数据失败",
       "retry": "重试",
       "select_row_number": "Select row {number}",

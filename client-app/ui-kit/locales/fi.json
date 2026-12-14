@@ -141,7 +141,6 @@
       "page_limit": "Ei enempää tuloksia näytettävissä."
     },
     "table": {
-      "empty": "Tietueita ei löytynyt",
       "error": "Tietojen lataaminen epäonnistui",
       "retry": "Yritä uudelleen",
       "select_row_number": "Select row {number}",

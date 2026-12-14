@@ -8,8 +8,6 @@
     "scope": {
       "own": "Mes retours"
     },
-    "no_returns_message": "Il n'y a pas encore de retours",
-    "no_results_message": "Aucun retour ne correspond à votre recherche",
     "search_placeholder": "Rechercher par RMA, commande, référence ou produit",
     "search_placeholder_organization": "Rechercher par RMA, commande, référence, produit ou acheteur",
     "search_aria": "Rechercher des retours",
@@ -116,7 +114,6 @@
   },
   "return_details": {
     "title": "Retour {0}",
-    "not_found_message": "Ce retour n'a pas été trouvé",
     "summary_section": "Résumé",
     "items_section": "Articles",
     "order_number": "Numéro de commande",
@@ -148,8 +145,6 @@
   "return_edit": {
     "title": "Ajouter les détails du retour",
     "title_with_number": "Ajouter les détails du retour {number}",
-    "not_editable_message": "Ce retour ne peut plus être modifié",
-    "not_editable_message_with_status": "Ce retour ne peut plus être modifié — son statut est {status}",
     "details_section": "Détails",
     "bulk_section": "Appliquer à toutes les lignes",
     "apply_to_all": "Appliquer un motif aux {count} lignes",

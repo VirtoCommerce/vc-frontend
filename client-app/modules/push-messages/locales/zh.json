@@ -3,7 +3,6 @@
     "title": "通知",
     "menu_item_name": "通知",
     "alerts": "提醒",
-    "empty_list": "您目前没有新通知",
     "options": {
       "make_all_as_read": "全部标记为已读",
       "make_all_as_unread": "全部标记为未读"

@@ -223,7 +223,6 @@
       "something_went_wrong": "出了点问题。请稍后再试。",
       "checkout_pricing_warning": "在您完成订单之前，库存、运输、税费和促销信息尚未最终确定。",
       "wishlists_available_for_authorized": "愿望清单仅对已认证用户可用",
-      "no_addresses": "您尚未有任何地址",
       "confirm_delete_address": "您确定要删除此地址吗？",
       "save_changes": "您想保存更改吗",
       "address_deletion_successful": "地址已成功删除",
@@ -686,7 +685,6 @@
           "title": "我的最近订单",
           "view_all": "所有订单",
           "filter_all": "全部",
-          "empty": "尚无订单",
           "no_results": "没有此状态的订单",
           "load_failed": "无法加载订单",
           "retry_button": "重试",
@@ -886,7 +884,6 @@
           },
           "list": "列表",
           "table": "表格",
-          "no_results": "未找到结果",
           "empty_states": {
             "no_results": {
               "title": "没有符合这些过滤条件的变体",
@@ -950,8 +947,6 @@
         "clear_selection": "清除选择",
         "cancel_button": "取消",
         "ok_button": "确定",
-        "no_results": "未找到结果",
-        "no_branches": "未找到分支",
         "reset_search_button": "重置搜索",
         "empty_states": {
           "no_data": {
@@ -1143,7 +1138,6 @@
       "list_details": {
         "add_all_to_cart_button": "全部加入购物车",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "您的清单是空的",
         "empty_list_button": "继续浏览",
         "list_icon": "清单图标",
         "empty_states": {
@@ -1314,7 +1308,6 @@
         "up": "上升",
         "vs_last_year": "较去年同月"
       },
-      "load_failed": "无法加载报表。请稍后重试。",
       "period_label": "期间",
       "periods": {
         "q1": "Q1",
@@ -1361,7 +1354,6 @@
     "400": {
       "error_code": "400",
       "error_text": "错误的请求",
-      "message": "用户已不再允许登录。请联系管理员。",
       "img_alt": "错误的请求",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1372,7 +1364,6 @@
     "403": {
       "error_code": "403",
       "error_text": "拒绝访问",
-      "message": "您没有权限访问所请求的页面。",
       "img_alt": "拒绝访问",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1383,7 +1374,6 @@
     "404": {
       "error_code": "404",
       "error_text": "页面未找到",
-      "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "页面未找到",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1393,7 +1383,6 @@
     "500": {
       "error_code": "500",
       "error_text": "内部服务器错误",
-      "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "内部服务器错误",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1547,8 +1536,6 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "无订单",
-        "no_orders_message": "尚无订单",
-        "no_results_message": "未找到结果",
         "buttons": {
           "no_orders": "继续浏览",
           "reset_search": "重置搜索"
@@ -1633,7 +1620,6 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "您尚未创建任何清单",
         "create_list_button": "创建清单",
         "create_list_button_mobile": "创建",
         "lists_icon": "清单图标",
@@ -1670,7 +1656,6 @@
       },
       "promotion_coupons": {
         "title": "所有优惠券与促销",
-        "no_lists": "您目前没有任何优惠券或促销活动",
         "empty_states": {
           "no_data": {
             "title": "暂无优惠券或促销",
@@ -1704,7 +1689,6 @@
         },
         "title": "公司信息",
         "content_header": "地址",
-        "no_addresses_message": "尚无地址",
         "address_not_delete_message": "默认地址无法删除",
         "address_saved_successful_message": "地址已成功保存",
         "add_to_favorites": "标记为收藏",
@@ -1739,8 +1723,6 @@
         "title": "公司成员",
         "search_placeholder": "按姓名、角色或电子邮件搜索",
         "no_members_img_alt": "无成员",
-        "no_members_message": "尚无成员",
-        "no_results_message": "未找到结果",
         "invite_sent": "邀请已发送",
         "filters": "成员筛选",
         "labels": {
@@ -1794,11 +1776,9 @@
       },
       "title": "购物车",
       "empty_cart_description": "您的购物车为空",
-      "empty_cart_search_text": "使用搜索，找到您需要的一切",
       "recently_browsed_products": "最近浏览的产品",
       "save_for_later": "稍后保存",
       "saved_for_later": "稍后购买",
-      "saved_for_later_not_found": "您还没有保存任何商品以供稍后购买",
       "move_to_cart": "加入购物车",
       "empty_states": {
         "saved_for_later": {
@@ -1856,8 +1836,6 @@
       "variations_button": "没有变体 | {count} 个变体 | {count} 个变体",
       "customize_button": "自定义",
       "show_on_a_separate_page": "在单独页面显示",
-      "no_products_message": "此类别中没有产品",
-      "no_products_filtered_message": "未找到结果",
       "no_facet_found_message": "无结果",
       "no_products_button": "重置搜索",
       "products_icon": "产品图标",
@@ -2009,7 +1987,6 @@
         "title": "已封锁"
       },
       "title": "您的账户已被封锁",
-      "message": "@:common.messages.blocked",
       "empty_states": {
         "description": "请联系公司管理员或我们的支持团队以恢复访问权限。",
         "contact_button": "联系客服"

@@ -5,7 +5,6 @@
       "table_description": "liste over innkjøpsforespørsler"
     },
     "title": "Innkjøpsforespørsler",
-    "no_purchase_requests_message": "Det er ingen innkjøpsforespørsler ennå",
     "no_purchase_requests_img_alt": "Ingen bestillinger",
     "purchase_request_number_label": "Innkjøpsforespørselens nummer",
     "date_label": "@:common.labels.date",
@@ -23,7 +22,6 @@
   },
   "purchase_request": {
     "title": "Innkjøpsforespørsel #{0}",
-    "failed_or_used_description": "Vi beklager, men vi kunne ikke opprette innkjøpsforespørselen, eller du har allerede brukt den til å opprette en bestilling",
     "try_again": "Prøv igjen",
     "files_section": {
       "title": "Filer"

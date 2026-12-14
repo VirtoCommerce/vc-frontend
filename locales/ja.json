@@ -223,7 +223,6 @@
       "something_went_wrong": "エラーが発生しました。後でもう一度お試しください。",
       "checkout_pricing_warning": "在庫、配送、税金、プロモーションは注文を完了するまで確定されません。",
       "wishlists_available_for_authorized": "ログインが必要です",
-      "no_addresses": "住所が未登録です",
       "confirm_delete_address": "この住所を削除しますか？",
       "save_changes": "変更を保存しますか",
       "address_deletion_successful": "住所を削除しました",
@@ -686,7 +685,6 @@
           "title": "自分の最近の注文",
           "view_all": "すべての注文",
           "filter_all": "すべて",
-          "empty": "注文履歴がありません",
           "no_results": "このステータスの注文はありません",
           "load_failed": "注文を読み込めませんでした",
           "retry_button": "もう一度試す",
@@ -886,7 +884,6 @@
           },
           "list": "リスト",
           "table": "テーブル",
-          "no_results": "該当する商品がありません",
           "empty_states": {
             "no_results": {
               "title": "これらのフィルターに一致するバリエーションはありません",
@@ -950,8 +947,6 @@
         "clear_selection": "選択をクリア",
         "cancel_button": "キャンセル",
         "ok_button": "OK",
-        "no_results": "該当する店舗がありません",
-        "no_branches": "該当する店舗が見つかりませんでした",
         "reset_search_button": "検索をリセット",
         "empty_states": {
           "no_data": {
@@ -1143,7 +1138,6 @@
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Your list is empty",
         "empty_list_button": "Continue browsing",
         "list_icon": "List icon",
         "empty_states": {
@@ -1314,7 +1308,6 @@
         "up": "増加",
         "vs_last_year": "前年同月比"
       },
-      "load_failed": "レポートを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "period_label": "期間",
       "periods": {
         "q1": "Q1",
@@ -1361,7 +1354,6 @@
     "400": {
       "error_code": "400",
       "error_text": "不正なリクエスト",
-      "message": "ユーザーはサインインできなくなりました。管理者に連絡してください。",
       "img_alt": "不正なリクエスト",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1372,7 +1364,6 @@
     "403": {
       "error_code": "403",
       "error_text": "アクセス拒否",
-      "message": "要求されたページへのアクセス権限がありません。",
       "img_alt": "アクセス拒否",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1383,7 +1374,6 @@
     "404": {
       "error_code": "404",
       "error_text": "ページが見つかりません",
-      "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "ページが見つかりません",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1393,7 +1383,6 @@
     "500": {
       "error_code": "500",
       "error_text": "内部サーバーエラー",
-      "message": "エラーが発生しました。ホームページに戻りますか？",
       "img_alt": "内部サーバーエラー",
       "home_button": "@:common.buttons.home",
       "empty_states": {
@@ -1547,8 +1536,6 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "注文なし",
-        "no_orders_message": "注文履歴がありません",
-        "no_results_message": "該当する結果が見つかりません",
         "buttons": {
           "no_orders": "買い物を続ける",
           "reset_search": "検索をリセット"
@@ -1633,7 +1620,6 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "リストがまだ作成されていません",
         "create_list_button": "リストを作成",
         "create_list_button_mobile": "作成",
         "lists_icon": "リストアイコン",
@@ -1670,7 +1656,6 @@
       },
       "promotion_coupons": {
         "title": "すべてのクーポンとプロモーション",
-        "no_lists": "クーポンやプロモーションはありません",
         "empty_states": {
           "no_data": {
             "title": "クーポンやプロモーションはまだありません",
@@ -1704,7 +1689,6 @@
         },
         "title": "会社情報",
         "content_header": "住所",
-        "no_addresses_message": "住所が登録されていません",
         "address_not_delete_message": "既定の住所は削除できません",
         "address_saved_successful_message": "住所を保存しました",
         "add_to_favorites": "お気に入りに追加",
@@ -1739,8 +1723,6 @@
         "title": "会社メンバー",
         "search_placeholder": "名前、役割、メールで検索",
         "no_members_img_alt": "メンバーなし",
-        "no_members_message": "メンバーが登録されていません",
-        "no_results_message": "該当する結果が見つかりません",
         "invite_sent": "招待を送信しました",
         "filters": "メンバーフィルター",
         "labels": {
@@ -1794,11 +1776,9 @@
       },
       "title": "カート",
       "empty_cart_description": "カートが空です",
-      "empty_cart_search_text": "検索して必要なものを見つけましょう",
       "recently_browsed_products": "最近見た商品",
       "save_for_later": "後で保存",
       "saved_for_later": "後で保存",
-      "saved_for_later_not_found": "後で保存した商品はありません",
       "move_to_cart": "カートに入れる",
       "empty_states": {
         "saved_for_later": {
@@ -1856,8 +1836,6 @@
       "variations_button": "バリエーションはありません | バリエーション：{count} | バリエーション：{count}",
       "customize_button": "カスタマイズ",
       "show_on_a_separate_page": "別ページで表示",
-      "no_products_message": "このカテゴリーに商品がありません",
-      "no_products_filtered_message": "該当する商品が見つかりません",
       "no_facet_found_message": "該当なし",
       "no_products_button": "検索をリセット",
       "products_icon": "商品アイコン",
@@ -2009,7 +1987,6 @@
         "title": "ブロック"
       },
       "title": "アカウントがブロックされています",
-      "message": "@:common.messages.blocked",
       "empty_states": {
         "description": "アクセスを復元するには、会社の管理者または当社のサポートチームにお問い合わせください。",
         "contact_button": "サポートに問い合わせる"

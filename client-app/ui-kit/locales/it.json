@@ -141,7 +141,6 @@
       "page_limit": "Non è possibile mostrare altri risultati."
     },
     "table": {
-      "empty": "Nessun record trovato",
       "error": "Impossibile caricare i dati",
       "retry": "Riprova",
       "select_row_number": "Select row {number}",

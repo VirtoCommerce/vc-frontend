@@ -3,7 +3,6 @@
     "title": "Benachrichtigungen",
     "menu_item_name": "Benachrichtigungen",
     "alerts": "Meldungen",
-    "empty_list": "Sie haben derzeit keine neuen Benachrichtigungen",
     "options": {
       "make_all_as_read": "Alle als gelesen markieren",
       "make_all_as_unread": "Alle als ungelesen markieren"

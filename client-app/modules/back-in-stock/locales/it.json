@@ -7,8 +7,6 @@
       "title": "Conferma Eliminazione"
     },
     "list_details": {
-      "empty_list": "Il tuo elenco è vuoto",
-      "no_results_message": "Nessun risultato trovato",
       "empty_list_button": "Continua a sfogliare",
       "empty_states": {
         "no_data": {
