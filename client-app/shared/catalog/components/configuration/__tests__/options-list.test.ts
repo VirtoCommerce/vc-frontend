@@ -381,6 +381,15 @@ describe("OptionsList", () => {
       expect(wrapper.find('[data-test-id="options-list-reset-filters-chip"]').exists()).toBe(false);
     });
 
+    it("says nothing else matches while the selected option stays in the list", async () => {
+      const wrapper = await mountList({ modelValue: "p1" });
+
+      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zzzz");
+
+      expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
+      expect(getRadioValues(wrapper)).toEqual(["p1"]);
+    });
+
     it("discards unapplied choices when the popover is closed with Escape", async () => {
       const wrapper = await mountList();
 

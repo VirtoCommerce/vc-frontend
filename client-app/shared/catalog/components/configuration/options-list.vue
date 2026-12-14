@@ -113,7 +113,7 @@
       </VcChip>
     </div>
 
-    <div v-if="!visibleOptions.length" class="options-list__empty" role="status" data-test-id="options-list-empty">
+    <div v-if="!hasMatches" class="options-list__empty" role="status" data-test-id="options-list-empty">
       <span>{{ $t("shared.catalog.product_details.product_configuration.options_list.no_results") }}</span>
 
       <VcButton
@@ -186,7 +186,7 @@
           </td>
 
           <template v-if="item.option">
-            <td class="options-list__cell">
+            <td class="options-list__cell options-list__cell--image">
               <VcImage
                 class="options-list__image"
                 size-suffix="sm"
@@ -363,6 +363,11 @@ const visibleOptions = computed(() => {
     ? sortOptions(filtered, { columnId: sort.value.column, direction: sort.value.direction })
     : filtered;
 });
+
+// The selected option stays in the list whatever the criteria, so it must not hide that nothing else matches.
+const hasMatches = computed(
+  () => filterOptions(options.value, { search: search.value, filters: appliedFilters.value }).length > 0,
+);
 
 const rows = computed<OptionRowType[]>(() => {
   const optionRows = visibleOptions.value.map((option) => {
@@ -571,8 +576,12 @@ watch(isMobile, closeSidebar);
       }
     }
 
+    &--image {
+      @apply w-[4.5rem];
+    }
+
     &--price {
-      @apply text-end;
+      @apply text-end whitespace-nowrap;
     }
   }
 
