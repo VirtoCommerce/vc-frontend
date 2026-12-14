@@ -13,6 +13,5 @@ html.dark {
   @include meta.load-css("dark/shared/layout/header-badge");
   @include meta.load-css("dark/shared/layout/organization-switcher");
   @include meta.load-css("dark/shared/layout/preferences-menu");
-  @include meta.load-css("dark/shared/layout/search-bar");
   @include meta.load-css("dark/shared/reporting/reporting-svg-chart");
 }

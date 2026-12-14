@@ -1007,4 +1007,14 @@ html.dark {
   --vc-badge-tonal-warning-bg:   var(--color-vc-background-tonal-warning,   var(--color-warning-100));
   --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
   --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
+
+  // The -800 ink is too dim on the dark soft fill.
+  --vc-button-soft-primary-text:   var(--color-vc-text-soft-primary,   var(--color-primary-900));
+  --vc-button-soft-secondary-text: var(--color-vc-text-soft-secondary, var(--color-secondary-900));
+  --vc-button-soft-accent-text:    var(--color-vc-text-soft-accent,    var(--color-accent-900));
+  --vc-button-soft-neutral-text:   var(--color-vc-text-soft-neutral,   var(--color-neutral-900));
+  --vc-button-soft-success-text:   var(--color-vc-text-soft-success,   var(--color-success-900));
+  --vc-button-soft-danger-text:    var(--color-vc-text-soft-danger,    var(--color-danger-900));
+  --vc-button-soft-info-text:      var(--color-vc-text-soft-info,      var(--color-info-900));
+  --vc-button-soft-warning-text:   var(--color-vc-text-soft-warning,   var(--color-warning-900));
 }

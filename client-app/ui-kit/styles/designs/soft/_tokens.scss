@@ -98,4 +98,7 @@ html.dark[data-design="soft"] {
 
   // VcTabSwitchGroup: the darkest neutral at 60%; the light value's neutral-950 is near-white in dark.
   --vc-tab-switch-group-bg-color: color-mix(in srgb, var(--color-neutral-50) 60%, transparent);
+
+  // The light hover step is the dark row stripe: unset, the kit's dark hover lifts above it.
+  --vc-table-row-hover-bg-color: initial;
 }

@@ -1,12 +1,10 @@
 @use "sass:meta";
 
-// Dark mode overrides
-// Applied when html.dark class is present (set by useDarkMode composable).
-// The dark preset JSON swaps palette shades (50↔950, 100↔900, etc.),
-// but semantic variables in _colors.scss still reference the light-mode shade numbers.
-// Exception: Default and Mercury dark, and dark presets built on them, keep additional-950 black and make
-// additional-50 the raised panel, so dark rules use neutral-950 for light text.
-// Per-component files remap them so UI stays visually correct in dark mode.
+// Dark mode overrides, applied under html.dark (set by useDarkMode).
+// A dark preset JSON inverts the palette ramps (50↔950, 100↔900…), while semantic variables in _colors.scss keep
+// the light shade numbers; per-component files remap what that breaks.
+// Every stock dark preset but Paprika keeps additional-950 black and makes additional-50 the raised panel: light
+// text takes neutral-950, and additional-950 is only the fallback label on a light solid fill.
 
 html.dark {
   color-scheme: dark;
