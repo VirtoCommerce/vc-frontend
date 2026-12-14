@@ -5,7 +5,7 @@ export type SvgLoaderType = () => Promise<string>;
 
 /**
  * One loader per file of an `import.meta.glob(…, { query: "?url" })` map, keyed by the file name without `.svg`.
- * A failed fetch is logged once, as `Failed to load <label>: <name>`, however many loads wait on it.
+ * A failed fetch is logged once, as `Failed to load <label>: <file name>`, however many loads wait on it.
  */
 export function createSvgLoaders(urls: Record<string, string>, label: string): Map<string, SvgLoaderType> {
   const map = new Map<string, SvgLoaderType>();
