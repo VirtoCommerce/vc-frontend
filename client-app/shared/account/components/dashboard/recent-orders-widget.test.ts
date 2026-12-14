@@ -373,7 +373,6 @@ describe("RecentOrdersWidget", () => {
     expect(wrapper.findComponent(OrdersTable).exists()).toBe(false);
   });
 
-  // Before a first successful load there are no status chips, so the error view carries the only retry.
   it("retries a failed load from the error view", async () => {
     getOrders.mockRejectedValueOnce(new Error("network"));
 
