@@ -6,7 +6,10 @@ declare global {
 
   type VcEmptyViewColorType = VcMainColorType;
 
-  /** The bundled drawings an `icon` can name; `variant` owns the search and error ones. */
+  /**
+   * The bundled drawings an `icon` can name; `variant` owns the search and error ones. A search with no results is
+   * `variant="search"`, not `icon="nothing-found"`.
+   */
   type VcEmptyViewDrawingType =
     | "access-denied"
     | "account-blocked"

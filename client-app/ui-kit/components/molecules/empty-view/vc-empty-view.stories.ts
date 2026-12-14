@@ -172,7 +172,9 @@ export const Drawings: StoryType = {
   parameters: {
     docs: {
       description: {
-        story: "Every drawing an `icon` can name. At sm and md each shows its own glyph in the medallion.",
+        story:
+          "Every drawing an `icon` can name. At sm and md each shows its own glyph in the medallion. A search with " +
+          'no results is `variant="search"`, not `icon="nothing-found"`.',
       },
       source: {
         code: `
