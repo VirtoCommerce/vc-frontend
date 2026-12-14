@@ -171,6 +171,13 @@
     "uploads_pending": "Odotetaan tiedostojen latauksen valmistumista",
     "uploads_failed": "Joidenkin tiedostojen lataus epäonnistui. Poista ne tai yritä uudelleen ennen lähettämistä.",
     "quantity_for": "Palautettava määrä tuotteelle {name}",
-    "available": "/ {quantity} saatavilla"
+    "available": "/ {quantity} saatavilla",
+    "empty_states": {
+      "not_editable": {
+        "title": "Tätä palautusta ei voi enää muuttaa",
+        "description": "Voit edelleen tarkastella sitä palautuslistallasi.",
+        "description_with_status": "Sen tila on {status}. Voit edelleen tarkastella sitä palautuslistallasi."
+      }
+    }
   }
 }

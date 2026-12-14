@@ -171,6 +171,13 @@
     "uploads_pending": "Warten auf den Abschluss des Datei-Uploads",
     "uploads_failed": "Einige Dateien konnten nicht hochgeladen werden. Entfernen oder wiederholen Sie sie vor dem Absenden.",
     "quantity_for": "Zurückzusendende Menge für {name}",
-    "available": "von {quantity} verfügbar"
+    "available": "von {quantity} verfügbar",
+    "empty_states": {
+      "not_editable": {
+        "title": "Diese Rücksendung kann nicht mehr geändert werden",
+        "description": "Sie können sie weiterhin in Ihrer Rücksendungsliste ansehen.",
+        "description_with_status": "Ihr Status ist {status}. Sie können sie weiterhin in Ihrer Rücksendungsliste ansehen."
+      }
+    }
   }
 }

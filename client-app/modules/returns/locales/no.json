@@ -171,6 +171,13 @@
     "uploads_pending": "Venter på at filene skal lastes opp",
     "uploads_failed": "Noen filer kunne ikke lastes opp. Fjern dem eller prøv igjen før du sender.",
     "quantity_for": "Antall som returneres for {name}",
-    "available": "av {quantity} tilgjengelig"
+    "available": "av {quantity} tilgjengelig",
+    "empty_states": {
+      "not_editable": {
+        "title": "Denne returen kan ikke lenger endres",
+        "description": "Du kan fortsatt se den i returlisten din.",
+        "description_with_status": "Statusen er {status}. Du kan fortsatt se den i returlisten din."
+      }
+    }
   }
 }

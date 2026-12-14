@@ -171,6 +171,13 @@
     "uploads_pending": "A aguardar a conclusão do carregamento dos ficheiros",
     "uploads_failed": "Alguns ficheiros não foram carregados. Remova-os ou tente novamente antes de enviar.",
     "quantity_for": "Quantidade a devolver de {name}",
-    "available": "de {quantity} disponíveis"
+    "available": "de {quantity} disponíveis",
+    "empty_states": {
+      "not_editable": {
+        "title": "Esta devolução já não pode ser alterada",
+        "description": "Ainda pode consultá-la na sua lista de devoluções.",
+        "description_with_status": "O seu estado é {status}. Ainda pode consultá-la na sua lista de devoluções."
+      }
+    }
   }
 }

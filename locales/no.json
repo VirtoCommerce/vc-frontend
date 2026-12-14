@@ -951,7 +951,17 @@
         "ok_button": "OK",
         "no_results": "Ingen resultater funnet",
         "no_branches": "Ingen filialer funnet",
-        "reset_search_button": "Tilbakestill søk"
+        "reset_search_button": "Tilbakestill søk",
+        "empty_states": {
+          "no_data": {
+            "title": "Ingen filialer tilgjengelig",
+            "description": "Hentefilialer der du kan sjekke lagerstatus, vises her."
+          },
+          "no_results": {
+            "title": "Ingen filialer samsvarer med søket",
+            "description": "Sjekk stavemåten eller søk etter et annet navn eller en annen adresse."
+          }
+        }
       },
       "shipment_options": {
         "title": "Forsendelsesalternativer",

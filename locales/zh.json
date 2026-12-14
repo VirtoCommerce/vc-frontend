@@ -951,7 +951,17 @@
         "ok_button": "确定",
         "no_results": "未找到结果",
         "no_branches": "未找到分支",
-        "reset_search_button": "重置搜索"
+        "reset_search_button": "重置搜索",
+        "empty_states": {
+          "no_data": {
+            "title": "暂无可用分支",
+            "description": "可查看库存的自提分支将显示在这里。"
+          },
+          "no_results": {
+            "title": "没有符合搜索条件的分支",
+            "description": "请检查拼写，或按其他名称或地址搜索。"
+          }
+        }
       },
       "shipment_options": {
         "title": "配送选项",

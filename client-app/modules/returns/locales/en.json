@@ -171,6 +171,13 @@
     "uploads_pending": "Waiting for the files to finish uploading",
     "uploads_failed": "Some files failed to upload. Remove or retry them before submitting.",
     "quantity_for": "Quantity to return for {name}",
-    "available": "of {quantity} available"
+    "available": "of {quantity} available",
+    "empty_states": {
+      "not_editable": {
+        "title": "This return can no longer be changed",
+        "description": "You can still view it in your returns list.",
+        "description_with_status": "Its status is {status}. You can still view it in your returns list."
+      }
+    }
   }
 }

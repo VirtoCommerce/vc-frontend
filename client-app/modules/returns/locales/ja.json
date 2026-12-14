@@ -171,6 +171,13 @@
     "uploads_pending": "ファイルのアップロード完了を待っています",
     "uploads_failed": "一部のファイルをアップロードできませんでした。送信前に削除または再試行してください。",
     "quantity_for": "{name} の返品数量",
-    "available": "（利用可能 {quantity}）"
+    "available": "（利用可能 {quantity}）",
+    "empty_states": {
+      "not_editable": {
+        "title": "この返品は変更できなくなりました",
+        "description": "返品一覧から引き続き確認できます。",
+        "description_with_status": "現在のステータスは {status} です。返品一覧から引き続き確認できます。"
+      }
+    }
   }
 }

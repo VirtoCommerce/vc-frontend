@@ -951,7 +951,17 @@
         "ok_button": "Ok",
         "no_results": "There are no results found",
         "no_branches": "There are no branches found",
-        "reset_search_button": "Reset search"
+        "reset_search_button": "Reset search",
+        "empty_states": {
+          "no_data": {
+            "title": "No branches available",
+            "description": "Pickup branches you can check stock at will appear here."
+          },
+          "no_results": {
+            "title": "No branches match your search",
+            "description": "Check the spelling or search by another name or address."
+          }
+        }
       },
       "shipment_options": {
         "title": "Shipment options",

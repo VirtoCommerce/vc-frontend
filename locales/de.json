@@ -951,7 +951,17 @@
         "ok_button": "Ok",
         "no_results": "Keine Ergebnisse gefunden",
         "no_branches": "Keine Filialen gefunden",
-        "reset_search_button": "Suche zurücksetzen"
+        "reset_search_button": "Suche zurücksetzen",
+        "empty_states": {
+          "no_data": {
+            "title": "Keine Filialen verfügbar",
+            "description": "Abholfilialen, in denen Sie den Bestand prüfen können, erscheinen hier."
+          },
+          "no_results": {
+            "title": "Keine Filialen entsprechen Ihrer Suche",
+            "description": "Überprüfen Sie die Schreibweise oder suchen Sie nach einem anderen Namen oder einer anderen Adresse."
+          }
+        }
       },
       "shipment_options": {
         "title": "Versandoptionen",

@@ -951,7 +951,17 @@
         "ok_button": "OK",
         "no_results": "Inga resultat hittades",
         "no_branches": "Inga filialer hittades",
-        "reset_search_button": "Återställ sökning"
+        "reset_search_button": "Återställ sökning",
+        "empty_states": {
+          "no_data": {
+            "title": "Inga filialer tillgängliga",
+            "description": "Utlämningsfilialer där du kan kontrollera lagersaldot visas här."
+          },
+          "no_results": {
+            "title": "Inga filialer matchar din sökning",
+            "description": "Kontrollera stavningen eller sök på ett annat namn eller en annan adress."
+          }
+        }
       },
       "shipment_options": {
         "title": "Leveransalternativ",

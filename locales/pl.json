@@ -951,7 +951,17 @@
         "ok_button": "OK",
         "no_results": "Nie znaleziono wyników",
         "no_branches": "Nie znaleziono oddziałów",
-        "reset_search_button": "Resetuj wyszukiwanie"
+        "reset_search_button": "Resetuj wyszukiwanie",
+        "empty_states": {
+          "no_data": {
+            "title": "Brak dostępnych oddziałów",
+            "description": "Tutaj pojawią się oddziały odbioru, w których możesz sprawdzić dostępność."
+          },
+          "no_results": {
+            "title": "Żadne oddziały nie pasują do wyszukiwania",
+            "description": "Sprawdź pisownię lub wyszukaj inną nazwę lub adres."
+          }
+        }
       },
       "shipment_options": {
         "title": "Opcje dostawy",

@@ -951,7 +951,17 @@
         "ok_button": "OK",
         "no_results": "該当する店舗がありません",
         "no_branches": "該当する店舗が見つかりませんでした",
-        "reset_search_button": "検索をリセット"
+        "reset_search_button": "検索をリセット",
+        "empty_states": {
+          "no_data": {
+            "title": "利用できる店舗はありません",
+            "description": "在庫を確認できる受け取り店舗がここに表示されます。"
+          },
+          "no_results": {
+            "title": "検索条件に一致する店舗はありません",
+            "description": "スペルを確認するか、別の名前または住所で検索してください。"
+          }
+        }
       },
       "shipment_options": {
         "title": "配送オプション",

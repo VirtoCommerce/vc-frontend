@@ -171,6 +171,13 @@
     "uploads_pending": "正在等待文件上传完成",
     "uploads_failed": "部分文件上传失败。请在提交前删除或重试。",
     "quantity_for": "{name} 的退货数量",
-    "available": "共 {quantity} 件可退"
+    "available": "共 {quantity} 件可退",
+    "empty_states": {
+      "not_editable": {
+        "title": "此退货已无法更改",
+        "description": "您仍可在退货列表中查看。",
+        "description_with_status": "当前状态为 {status}。您仍可在退货列表中查看。"
+      }
+    }
   }
 }

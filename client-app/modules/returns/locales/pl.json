@@ -171,6 +171,13 @@
     "uploads_pending": "Trwa przesyłanie plików",
     "uploads_failed": "Niektórych plików nie udało się przesłać. Usuń je lub spróbuj ponownie przed wysłaniem.",
     "quantity_for": "Ilość do zwrotu dla {name}",
-    "available": "z {quantity} dostępnych"
+    "available": "z {quantity} dostępnych",
+    "empty_states": {
+      "not_editable": {
+        "title": "Tego zwrotu nie można już zmienić",
+        "description": "Nadal możesz go wyświetlić na liście zwrotów.",
+        "description_with_status": "Jego status to {status}. Nadal możesz go wyświetlić na liście zwrotów."
+      }
+    }
   }
 }

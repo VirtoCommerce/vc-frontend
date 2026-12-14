@@ -171,6 +171,13 @@
     "uploads_pending": "Esperando a que terminen de subirse los archivos",
     "uploads_failed": "Algunos archivos no se pudieron subir. Elimínelos o reinéntelo antes de enviar.",
     "quantity_for": "Cantidad a devolver de {name}",
-    "available": "de {quantity} disponibles"
+    "available": "de {quantity} disponibles",
+    "empty_states": {
+      "not_editable": {
+        "title": "Esta devolución ya no se puede modificar",
+        "description": "Puede seguir consultándola en su lista de devoluciones.",
+        "description_with_status": "Su estado es {status}. Puede seguir consultándola en su lista de devoluciones."
+      }
+    }
   }
 }

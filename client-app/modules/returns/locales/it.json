@@ -171,6 +171,13 @@
     "uploads_pending": "In attesa del completamento del caricamento dei file",
     "uploads_failed": "Alcuni file non sono stati caricati. Rimuovili o riprova prima di inviare.",
     "quantity_for": "Quantità da rendere per {name}",
-    "available": "su {quantity} disponibili"
+    "available": "su {quantity} disponibili",
+    "empty_states": {
+      "not_editable": {
+        "title": "Questo reso non può più essere modificato",
+        "description": "Puoi comunque visualizzarlo nell’elenco dei resi.",
+        "description_with_status": "Il suo stato è {status}. Puoi comunque visualizzarlo nell’elenco dei resi."
+      }
+    }
   }
 }

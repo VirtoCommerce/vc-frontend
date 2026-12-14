@@ -951,7 +951,17 @@
         "ok_button": "OK",
         "no_results": "Tuloksia ei löytynyt",
         "no_branches": "Toimipisteitä ei löytynyt",
-        "reset_search_button": "Nollaa haku"
+        "reset_search_button": "Nollaa haku",
+        "empty_states": {
+          "no_data": {
+            "title": "Toimipisteitä ei ole saatavilla",
+            "description": "Noutotoimipisteet, joiden varastotilanteen voit tarkistaa, näkyvät täällä."
+          },
+          "no_results": {
+            "title": "Hakuasi vastaavia toimipisteitä ei löytynyt",
+            "description": "Tarkista kirjoitusasu tai hae toisella nimellä tai osoitteella."
+          }
+        }
       },
       "shipment_options": {
         "title": "Toimitusvaihtoehdot",

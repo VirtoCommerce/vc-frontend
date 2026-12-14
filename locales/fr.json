@@ -951,7 +951,17 @@
         "ok_button": "Ok",
         "no_results": "Aucun résultat trouvé",
         "no_branches": "Aucune branche trouvée",
-        "reset_search_button": "Réinitialiser la recherche"
+        "reset_search_button": "Réinitialiser la recherche",
+        "empty_states": {
+          "no_data": {
+            "title": "Aucune branche disponible",
+            "description": "Les branches de retrait où vous pouvez vérifier le stock apparaîtront ici."
+          },
+          "no_results": {
+            "title": "Aucune branche ne correspond à votre recherche",
+            "description": "Vérifiez l’orthographe ou cherchez un autre nom ou une autre adresse."
+          }
+        }
       },
       "shipment_options": {
         "title": "Options de livraison",

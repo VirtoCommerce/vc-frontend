@@ -951,7 +951,17 @@
         "ok_button": "Ok",
         "no_results": "Nessun risultato trovato",
         "no_branches": "Nessuna filiale trovata",
-        "reset_search_button": "Reimposta ricerca"
+        "reset_search_button": "Reimposta ricerca",
+        "empty_states": {
+          "no_data": {
+            "title": "Nessuna filiale disponibile",
+            "description": "Qui compariranno le filiali di ritiro in cui puoi verificare la disponibilità."
+          },
+          "no_results": {
+            "title": "Nessuna filiale corrisponde alla ricerca",
+            "description": "Controlla l’ortografia o cerca un altro nome o indirizzo."
+          }
+        }
       },
       "shipment_options": {
         "title": "Opzioni di spedizione",

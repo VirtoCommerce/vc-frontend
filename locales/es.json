@@ -951,7 +951,17 @@
         "ok_button": "Aceptar",
         "no_results": "No se encontraron resultados",
         "no_branches": "No se encontraron sucursales",
-        "reset_search_button": "Restablecer búsqueda"
+        "reset_search_button": "Restablecer búsqueda",
+        "empty_states": {
+          "no_data": {
+            "title": "No hay sucursales disponibles",
+            "description": "Aquí aparecerán las sucursales de recogida donde puedes consultar el stock."
+          },
+          "no_results": {
+            "title": "Ninguna sucursal coincide con tu búsqueda",
+            "description": "Revisa la ortografía o busca por otro nombre o dirección."
+          }
+        }
       },
       "shipment_options": {
         "title": "Opciones de envío",

@@ -36,6 +36,7 @@
           <VcEmptyView
             v-else
             :text="emptyViewText"
+            :description="emptyViewDescription"
             icon="store"
             :variant="emptyViewVariant"
             size="sm"
@@ -136,7 +137,14 @@
           </template>
         </div>
 
-        <VcEmptyView v-else :text="emptyViewText" icon="store" :variant="emptyViewVariant" size="sm">
+        <VcEmptyView
+          v-else
+          :text="emptyViewText"
+          :description="emptyViewDescription"
+          icon="store"
+          :variant="emptyViewVariant"
+          size="sm"
+        >
           <template v-if="searchInput.length" #button>
             <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="searchInput = ''">
               {{ $t("shared.catalog.branches_modal.reset_search_button") }}
@@ -199,8 +207,13 @@ const selectedBranchesIds = ref<string[]>([]);
 const emptyViewVariant = computed(() => (searchInput.value.length ? "search" : "empty"));
 const emptyViewText = computed(() =>
   searchInput.value.length
-    ? t("shared.catalog.branches_modal.no_results")
-    : t("shared.catalog.branches_modal.no_branches"),
+    ? t("shared.catalog.branches_modal.empty_states.no_results.title")
+    : t("shared.catalog.branches_modal.empty_states.no_data.title"),
+);
+const emptyViewDescription = computed(() =>
+  searchInput.value.length
+    ? t("shared.catalog.branches_modal.empty_states.no_results.description")
+    : t("shared.catalog.branches_modal.empty_states.no_data.description"),
 );
 
 onMounted(async () => {

@@ -171,6 +171,13 @@
     "uploads_pending": "Väntar på att filerna ska laddas upp",
     "uploads_failed": "Vissa filer kunde inte laddas upp. Ta bort dem eller försök igen innan du skickar.",
     "quantity_for": "Antal att returnera för {name}",
-    "available": "av {quantity} tillgängliga"
+    "available": "av {quantity} tillgängliga",
+    "empty_states": {
+      "not_editable": {
+        "title": "Den här returen kan inte längre ändras",
+        "description": "Du kan fortfarande se den i din returlista.",
+        "description_with_status": "Dess status är {status}. Du kan fortfarande se den i din returlista."
+      }
+    }
   }
 }

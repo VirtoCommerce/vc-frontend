@@ -171,6 +171,13 @@
     "uploads_pending": "En attente de la fin du téléversement des fichiers",
     "uploads_failed": "Certains fichiers n’ont pas pu être téléversés. Supprimez-les ou réessayez avant d’envoyer.",
     "quantity_for": "Quantité à retourner pour {name}",
-    "available": "sur {quantity} disponibles"
+    "available": "sur {quantity} disponibles",
+    "empty_states": {
+      "not_editable": {
+        "title": "Ce retour ne peut plus être modifié",
+        "description": "Vous pouvez toujours le consulter dans votre liste de retours.",
+        "description_with_status": "Son statut est {status}. Vous pouvez toujours le consulter dans votre liste de retours."
+      }
+    }
   }
 }
