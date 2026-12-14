@@ -45,11 +45,7 @@ const props = withDefaults(
     options?: ICarouselOptions;
     navigation?: boolean;
     pagination?: boolean;
-    /**
-     * Lays the slides out as columns of one grid, so a slide can line its parts up with its neighbours via
-     * `grid-template-rows: subgrid`. The row count is `--vc-carousel-rows`, set by the slide content that
-     * supports it (a grid `VcProductCard` with `alignRows`).
-     */
+    /** Lines up rows across slides with CSS subgrid. The slide content sets the row count (`--vc-carousel-rows`). */
     subgrid?: boolean;
   }>(),
   {
