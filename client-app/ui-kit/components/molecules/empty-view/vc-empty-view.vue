@@ -68,7 +68,10 @@ interface IProps {
   icon?: VcEmptyViewDrawingType | (string & {});
   /** `empty` shows `icon`; `search` and `error` show their own artwork and ignore `icon`. */
   variant?: VcEmptyViewVariantType;
-  /** The medallion's colour; the default is the variant's (the drawing's own for `empty`). Drawings keep theirs. */
+  /**
+   * The medallion's colour; the default is the variant's: for `empty` the drawing's own, or primary for a glyph.
+   * Drawings keep theirs.
+   */
   color?: VcEmptyViewColorType;
 }
 
