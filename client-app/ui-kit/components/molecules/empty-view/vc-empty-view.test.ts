@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { Logger } from "@/ui-kit/utilities/logger";
@@ -37,6 +37,8 @@ const colorOf = (wrapper: VueWrapper) =>
     .classes()
     .map((name) => COLOR_MODIFIER.exec(name)?.[1])
     .find(Boolean);
+
+enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   loadMock.mockReset();
@@ -202,6 +204,25 @@ describe("VcEmptyView media per size", () => {
     expect(pictureOf(wrapper)).toBe("orders");
   });
 
+  it("holds the frame for a new drawing after a failed one", async () => {
+    const answers = new Map<string, (svg: string) => void>();
+    loadMock.mockResolvedValueOnce("");
+
+    const wrapper = await mountView({ icon: "orders", size: "xl" });
+
+    expect(wrapper.find(".vc-empty-view__picture").exists()).toBe(false);
+
+    loadMock.mockImplementation((name) => new Promise((resolve) => answers.set(String(name), resolve)));
+    await wrapper.setProps({ icon: "lists" });
+
+    expect(wrapper.find(".vc-empty-view__picture + .vc-empty-view__plate").exists()).toBe(true);
+
+    answers.get("lists")?.('<svg data-name="lists"></svg>');
+    await flushPromises();
+
+    expect(pictureOf(wrapper)).toBe("lists");
+  });
+
   it("keeps the medallion when the drawing fails to load", async () => {
     loadMock.mockResolvedValue("");
 
@@ -244,6 +265,19 @@ describe("VcEmptyView text block and slots", () => {
     expect(wrapper.get(".vc-empty-view__text").text()).toBe("No orders yet");
     expect(wrapper.get(".vc-empty-view__description").text()).toBe("Orders show up here.");
     expect(wrapper.get(".vc-empty-view__hint").text()).toBe("Code 1");
+  });
+
+  it.each([
+    ["the text prop", { text: "Title" }, {}, true],
+    ["the #text slot", {}, { text: "<h1>Title</h1>" }, true],
+    ["the description prop", { description: "Line" }, {}, false],
+    ["the #description slot", {}, { description: "<b>Line</b>" }, false],
+  ] as const)("renders the text block from %s alone", async (_source, props, slots, isTitle) => {
+    const wrapper = await mountView(props, slots);
+
+    expect(wrapper.find(".vc-empty-view__content").exists()).toBe(true);
+    expect(wrapper.find(".vc-empty-view__text").exists()).toBe(isTitle);
+    expect(wrapper.find(".vc-empty-view__description").exists()).toBe(!isTitle);
   });
 
   it("#text fills the title box, e.g. with the page's h1", async () => {
@@ -309,6 +343,14 @@ describe("VcEmptyView DEV warnings", () => {
 
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toContain("`title`");
+  });
+
+  it.each(["empty", "search", "error"] as const)("stays quiet for the %s variant", async (variant) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+
+    await mountView({ variant, size: "md" });
+
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("warns once about an unknown variant and shows no artwork", async () => {
