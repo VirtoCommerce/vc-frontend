@@ -84,162 +84,164 @@
       </template>
     </div>
 
-    <div v-if="chips.length" class="options-list__chips">
-      <VcChip
-        v-for="chip in chips"
-        :key="chip.key"
-        size="sm"
-        color="secondary"
-        closable
-        :close-button-aria-label="
-          $t('shared.catalog.product_details.product_configuration.options_list.remove_filter', { value: chip.label })
-        "
-        :data-test-id="`options-list-chip-${chip.key}`"
-        @close="removeFilter(chip.groupId, chip.value)"
-      >
-        {{ chip.label }}
-      </VcChip>
-
-      <VcChip
-        size="sm"
-        color="secondary"
-        variant="outline"
-        clickable
-        icon="rotate-ccw"
-        data-test-id="options-list-reset-filters-chip"
-        @click="resetFilters()"
-      >
-        {{ $t("common.buttons.reset_filters") }}
-      </VcChip>
-    </div>
-
-    <output v-if="!hasMatches" class="options-list__empty" data-test-id="options-list-empty">
-      <span>{{ $t("shared.catalog.product_details.product_configuration.options_list.no_results") }}</span>
-
-      <VcButton
-        v-if="hasCriteria"
-        variant="ghost"
-        size="xs"
-        data-test-id="options-list-reset-criteria-button"
-        @click="resetAll"
-      >
-        {{ $t("common.buttons.reset_filters") }}
-      </VcButton>
-    </output>
-
-    <VcTable
-      v-if="rows.length"
-      class="options-list__table"
-      :items="rows"
-      :sort="sort ?? NO_SORT"
-      bordered
-      mobile-bordered
-      hide-default-footer
-      @header-click="onHeaderClick"
-    >
-      <VcTableColumn id="select" width="3.5rem">
-        <template #header>
-          <span class="options-list__hidden-title">
-            {{ $t("shared.catalog.product_details.product_configuration.options_list.select_column") }}
-          </span>
-        </template>
-      </VcTableColumn>
-
-      <VcTableColumn id="image" width="4.5rem">
-        <template #header>
-          <span class="options-list__hidden-title">
-            {{ $t("shared.catalog.product_details.product_configuration.options_list.image_column") }}
-          </span>
-        </template>
-      </VcTableColumn>
-
-      <VcTableColumn
-        :id="OPTION_NAME_COLUMN_ID"
-        sortable
-        :title="$t('shared.catalog.product_details.product_configuration.options_list.name_column')"
-      />
-
-      <VcTableColumn v-for="column in columns" :id="column.id" :key="column.id" sortable :title="column.title" />
-
-      <VcTableColumn
-        :id="OPTION_PRICE_COLUMN_ID"
-        sortable
-        align="right"
-        :title="$t('shared.catalog.product_details.product_configuration.options_list.price')"
-      />
-
-      <template #desktop-item="{ item }">
-        <tr
-          class="options-list__row"
-          :class="{ 'options-list__row--selected': isRowSelected(item) }"
-          :data-option-id="item.id"
+    <div ref="body" class="options-list__body" :style="bodyStyle" data-test-id="options-list-body">
+      <div v-if="chips.length" class="options-list__chips">
+        <VcChip
+          v-for="chip in chips"
+          :key="chip.key"
+          size="sm"
+          color="secondary"
+          closable
+          :close-button-aria-label="
+            $t('shared.catalog.product_details.product_configuration.options_list.remove_filter', { value: chip.label })
+          "
+          :data-test-id="`options-list-chip-${chip.key}`"
+          @close="removeFilter(chip.groupId, chip.value)"
         >
-          <td class="options-list__cell options-list__cell--radio">
-            <VcRadioButton
-              :name="sectionName"
-              :value="item.id"
-              :model-value="selectedId"
-              :aria-label="getRowLabel(item)"
-              :test-id-input="`options-list-${item.id}-option`"
-              @change="onRadioChange"
-            />
-          </td>
+          {{ chip.label }}
+        </VcChip>
 
-          <template v-if="item.option">
-            <td class="options-list__cell options-list__cell--image">
-              <VcImage
-                class="options-list__image"
-                size-suffix="sm"
-                lazy
-                alt=""
-                :src="item.option.product?.imgSrc ?? undefined"
+        <VcChip
+          size="sm"
+          color="secondary"
+          variant="outline"
+          clickable
+          icon="rotate-ccw"
+          data-test-id="options-list-reset-filters-chip"
+          @click="resetFilters()"
+        >
+          {{ $t("common.buttons.reset_filters") }}
+        </VcChip>
+      </div>
+
+      <output v-if="!hasMatches" class="options-list__empty" data-test-id="options-list-empty">
+        <span>{{ $t("shared.catalog.product_details.product_configuration.options_list.no_results") }}</span>
+
+        <VcButton
+          v-if="hasCriteria"
+          variant="ghost"
+          size="xs"
+          data-test-id="options-list-reset-criteria-button"
+          @click="resetAll"
+        >
+          {{ $t("common.buttons.reset_filters") }}
+        </VcButton>
+      </output>
+
+      <VcTable
+        v-if="rows.length"
+        class="options-list__table"
+        :items="rows"
+        :sort="sort ?? NO_SORT"
+        bordered
+        mobile-bordered
+        hide-default-footer
+        @header-click="onHeaderClick"
+      >
+        <VcTableColumn id="select" width="3.5rem">
+          <template #header>
+            <span class="options-list__hidden-title">
+              {{ $t("shared.catalog.product_details.product_configuration.options_list.select_column") }}
+            </span>
+          </template>
+        </VcTableColumn>
+
+        <VcTableColumn id="image" width="4.5rem">
+          <template #header>
+            <span class="options-list__hidden-title">
+              {{ $t("shared.catalog.product_details.product_configuration.options_list.image_column") }}
+            </span>
+          </template>
+        </VcTableColumn>
+
+        <VcTableColumn
+          :id="OPTION_NAME_COLUMN_ID"
+          sortable
+          :title="$t('shared.catalog.product_details.product_configuration.options_list.name_column')"
+        />
+
+        <VcTableColumn v-for="column in columns" :id="column.id" :key="column.id" sortable :title="column.title" />
+
+        <VcTableColumn
+          :id="OPTION_PRICE_COLUMN_ID"
+          sortable
+          align="right"
+          :title="$t('shared.catalog.product_details.product_configuration.options_list.price')"
+        />
+
+        <template #desktop-item="{ item }">
+          <tr
+            class="options-list__row"
+            :class="{ 'options-list__row--selected': isRowSelected(item) }"
+            :data-option-id="item.id"
+          >
+            <td class="options-list__cell options-list__cell--radio">
+              <VcRadioButton
+                :name="sectionName"
+                :value="item.id"
+                :model-value="selectedId"
+                :aria-label="getRowLabel(item)"
+                :test-id-input="`options-list-${item.id}-option`"
+                @change="onRadioChange"
               />
             </td>
 
-            <td class="options-list__cell options-list__cell--name">{{ item.name }}</td>
+            <template v-if="item.option">
+              <td class="options-list__cell options-list__cell--image">
+                <VcImage
+                  class="options-list__image"
+                  size-suffix="sm"
+                  lazy
+                  alt=""
+                  :src="item.option.product?.imgSrc ?? undefined"
+                />
+              </td>
 
-            <td v-for="column in columns" :key="column.id" class="options-list__cell">
-              {{ item.values[column.id] }}
-            </td>
+              <td class="options-list__cell options-list__cell--name">{{ item.name }}</td>
 
-            <td class="options-list__cell options-list__cell--price">
-              <OptionsListPrice :option="item.option" />
-            </td>
-          </template>
+              <td v-for="column in columns" :key="column.id" class="options-list__cell">
+                {{ item.values[column.id] }}
+              </td>
 
-          <td v-else class="options-list__cell options-list__cell--name" :colspan="columns.length + 3">
-            {{ $t("shared.catalog.product_details.product_configuration.none") }}
-          </td>
-        </tr>
-      </template>
-
-      <template #mobile-item="{ item }">
-        <div
-          class="options-list__mobile-row"
-          :class="{ 'options-list__mobile-row--selected': isRowSelected(item) }"
-          :data-option-id="item.id"
-        >
-          <VcRadioButton
-            class="options-list__mobile-radio"
-            :name="sectionName"
-            :value="item.id"
-            :model-value="selectedId"
-            :test-id-input="`options-list-${item.id}-option`"
-            @change="onRadioChange"
-          >
-            <span class="options-list__mobile-content">
-              <span class="options-list__mobile-name">{{ getRowLabel(item) }}</span>
-
-              <span v-if="item.option" class="options-list__mobile-details">
-                <span v-if="item.summary">{{ item.summary }}</span>
-
+              <td class="options-list__cell options-list__cell--price">
                 <OptionsListPrice :option="item.option" />
+              </td>
+            </template>
+
+            <td v-else class="options-list__cell options-list__cell--name" :colspan="columns.length + 3">
+              {{ $t("shared.catalog.product_details.product_configuration.none") }}
+            </td>
+          </tr>
+        </template>
+
+        <template #mobile-item="{ item }">
+          <div
+            class="options-list__mobile-row"
+            :class="{ 'options-list__mobile-row--selected': isRowSelected(item) }"
+            :data-option-id="item.id"
+          >
+            <VcRadioButton
+              class="options-list__mobile-radio"
+              :name="sectionName"
+              :value="item.id"
+              :model-value="selectedId"
+              :test-id-input="`options-list-${item.id}-option`"
+              @change="onRadioChange"
+            >
+              <span class="options-list__mobile-content">
+                <span class="options-list__mobile-name">{{ getRowLabel(item) }}</span>
+
+                <span v-if="item.option" class="options-list__mobile-details">
+                  <span v-if="item.summary">{{ item.summary }}</span>
+
+                  <OptionsListPrice :option="item.option" />
+                </span>
               </span>
-            </span>
-          </VcRadioButton>
-        </div>
-      </template>
-    </VcTable>
+            </VcRadioButton>
+          </div>
+        </template>
+      </VcTable>
+    </div>
 
     <VcPopupSidebar v-if="isMobile" :is-visible="isSidebarVisible" @hide="closeSidebar">
       <OptionsListFilters v-model="pendingFilters" :groups="filterGroups" />
@@ -334,12 +336,14 @@ const { t } = useI18n();
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
 const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
+const body = useTemplateRef<HTMLElement>("body");
 
 const search = ref("");
 const appliedFilters = ref<OptionFiltersType>({});
 const pendingFilters = ref<OptionFiltersType>({});
 const sort = ref<VcTableSortInfoType>();
 const isSidebarVisible = ref(false);
+const reservedHeight = ref<number>();
 
 const options = computed<OptionsType>(() =>
   (props.section.options ?? []).filter((option): option is OptionType => !!option?.product),
@@ -401,6 +405,8 @@ const chips = computed<IFilterChip[]>(() =>
 );
 
 const hasCriteria = computed(() => !!search.value.trim() || chips.value.length > 0);
+
+const bodyStyle = computed(() => (reservedHeight.value ? { minHeight: `${reservedHeight.value}px` } : undefined));
 
 function isRowSelected(row: OptionRowType): boolean {
   return row.id === selectedId.value;
@@ -486,7 +492,18 @@ onKeyStroke("Escape", () => {
   }
 });
 
+// Keeps the height of the full list while it is narrowed down, so the page below does not jump.
+// Sync flush reads the height before the narrowed list is rendered.
+watch(
+  hasCriteria,
+  (isActive) => {
+    reservedHeight.value = isActive ? body.value?.offsetHeight : undefined;
+  },
+  { flush: "sync" },
+);
+
 watch(isMobile, () => {
+  reservedHeight.value = undefined;
   void closeSidebar();
 });
 </script>
@@ -529,6 +546,10 @@ watch(isMobile, () => {
 
   &__sidebar-reset {
     @apply me-auto;
+  }
+
+  &__body {
+    @apply flex flex-col gap-y-3;
   }
 
   &__chips {

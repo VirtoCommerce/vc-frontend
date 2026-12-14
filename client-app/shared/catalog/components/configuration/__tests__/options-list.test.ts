@@ -1,5 +1,5 @@
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
 import { setGlobals } from "@/core/globals";
@@ -287,6 +287,27 @@ describe("OptionsList", () => {
       await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zeta");
 
       expect(getRadioValues(wrapper)).toEqual(["p1", "p3", "p4"]);
+    });
+
+    it("holds the height of the full list while it is narrowed down", async () => {
+      const heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+      const wrapper = await mountList();
+      const input = wrapper.get('[data-test-id="options-list-search-input"]');
+      const getBody = () => wrapper.get('[data-test-id="options-list-body"]');
+
+      expect(getBody().attributes("style")).toBeUndefined();
+
+      await input.setValue("zeta 18");
+      expect(getBody().attributes("style")).toContain("min-height: 400px");
+
+      heightSpy.mockReturnValue(120);
+      await input.setValue("zeta");
+      expect(getBody().attributes("style")).toContain("min-height: 400px");
+
+      await input.setValue("");
+      expect(getBody().attributes("style")).toBeUndefined();
+
+      heightSpy.mockRestore();
     });
 
     it("shows an empty state with a reset that restores the list", async () => {
