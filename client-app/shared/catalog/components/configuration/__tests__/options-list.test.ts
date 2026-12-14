@@ -289,25 +289,24 @@ describe("OptionsList", () => {
       expect(getRadioValues(wrapper)).toEqual(["p1", "p3", "p4"]);
     });
 
-    it("holds the height of the full list while it is narrowed down", async () => {
-      const heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+    it("animates the list height between the old and the new one when the search narrows it", async () => {
+      const animate = vi.fn(() => ({ cancel: vi.fn() }));
+      Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value: animate });
+      const heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get");
       const wrapper = await mountList();
-      const input = wrapper.get('[data-test-id="options-list-search-input"]');
-      const getBody = () => wrapper.get('[data-test-id="options-list-body"]');
 
-      expect(getBody().attributes("style")).toBeUndefined();
+      heightSpy.mockReturnValueOnce(400).mockReturnValue(120);
+      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zeta 18");
+      await flushPromises();
 
-      await input.setValue("zeta 18");
-      expect(getBody().attributes("style")).toContain("min-height: 400px");
-
-      heightSpy.mockReturnValue(120);
-      await input.setValue("zeta");
-      expect(getBody().attributes("style")).toContain("min-height: 400px");
-
-      await input.setValue("");
-      expect(getBody().attributes("style")).toBeUndefined();
+      expect(animate).toHaveBeenCalledTimes(1);
+      expect(animate).toHaveBeenCalledWith(
+        expect.objectContaining({ height: ["400px", "120px"] }),
+        expect.objectContaining({ easing: "ease-in-out" }),
+      );
 
       heightSpy.mockRestore();
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
     });
 
     it("shows an empty state with a reset that restores the list", async () => {

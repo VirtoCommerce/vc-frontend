@@ -84,7 +84,7 @@
       </template>
     </div>
 
-    <div ref="body" class="options-list__body" :style="bodyStyle" data-test-id="options-list-body">
+    <div ref="body" class="options-list__body" data-test-id="options-list-body">
       <div v-if="chips.length" class="options-list__chips">
         <VcChip
           v-for="chip in chips"
@@ -272,7 +272,7 @@
 </template>
 
 <script setup lang="ts">
-import { onKeyStroke, useBreakpoints, useEventListener } from "@vueuse/core";
+import { onKeyStroke, useBreakpoints, useEventListener, usePreferredReducedMotion } from "@vueuse/core";
 import { cloneDeep } from "lodash-es";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -330,6 +330,7 @@ const NONE_ROW_ID = "__none__";
 const NO_SORT: VcTableSortInfoType = { column: "", direction: "asc" };
 const SUMMARY_VALUES_COUNT = 2;
 const SUMMARY_SEPARATOR = " · ";
+const HEIGHT_ANIMATION_DURATION = 300;
 
 const { t } = useI18n();
 
@@ -337,13 +338,15 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
 const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
 const body = useTemplateRef<HTMLElement>("body");
+const prefersReducedMotion = usePreferredReducedMotion();
+let heightAnimation: Animation | undefined;
+let heightBefore = 0;
 
 const search = ref("");
 const appliedFilters = ref<OptionFiltersType>({});
 const pendingFilters = ref<OptionFiltersType>({});
 const sort = ref<VcTableSortInfoType>();
 const isSidebarVisible = ref(false);
-const reservedHeight = ref<number>();
 
 const options = computed<OptionsType>(() =>
   (props.section.options ?? []).filter((option): option is OptionType => !!option?.product),
@@ -406,7 +409,7 @@ const chips = computed<IFilterChip[]>(() =>
 
 const hasCriteria = computed(() => !!search.value.trim() || chips.value.length > 0);
 
-const bodyStyle = computed(() => (reservedHeight.value ? { minHeight: `${reservedHeight.value}px` } : undefined));
+const layoutKey = computed(() => `${rows.value.length}|${hasMatches.value}|${chips.value.length}`);
 
 function isRowSelected(row: OptionRowType): boolean {
   return row.id === selectedId.value;
@@ -492,18 +495,38 @@ onKeyStroke("Escape", () => {
   }
 });
 
-// Keeps the height of the full list while it is narrowed down, so the page below does not jump.
-// Sync flush reads the height before the narrowed list is rendered.
+// The height is read before the narrowed list renders (sync) and again after it (post), and the page below follows it smoothly.
 watch(
-  hasCriteria,
-  (isActive) => {
-    reservedHeight.value = isActive ? body.value?.offsetHeight : undefined;
+  layoutKey,
+  () => {
+    heightBefore = body.value?.offsetHeight ?? 0;
   },
   { flush: "sync" },
 );
 
+watch(
+  layoutKey,
+  () => {
+    const element = body.value;
+
+    if (!element || typeof element.animate !== "function" || prefersReducedMotion.value === "reduce") {
+      return;
+    }
+
+    heightAnimation?.cancel();
+    const heightAfter = element.offsetHeight;
+
+    if (heightBefore !== heightAfter) {
+      heightAnimation = element.animate(
+        { height: [`${heightBefore}px`, `${heightAfter}px`], overflow: ["hidden", "hidden"] },
+        { duration: HEIGHT_ANIMATION_DURATION, easing: "ease-in-out" },
+      );
+    }
+  },
+  { flush: "post" },
+);
+
 watch(isMobile, () => {
-  reservedHeight.value = undefined;
   void closeSidebar();
 });
 </script>
