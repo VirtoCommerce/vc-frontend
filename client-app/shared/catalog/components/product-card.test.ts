@@ -84,11 +84,15 @@ function createProduct(options: { siblings: number; purchasable?: boolean; purch
 }
 
 function mountCard(options: Parameters<typeof createProduct>[0]) {
+  return mountProductCard(createProduct(options));
+}
+
+function mountProductCard(product: Product) {
   const i18n = createI18n("en", "USD");
   i18n.global.setLocaleMessage("en", enMessages);
 
   return shallowMount(ProductCard, {
-    props: { product: createProduct(options), viewMode: "list" as const },
+    props: { product, viewMode: "list" as const },
     global: {
       plugins: [i18n, uiKit],
       directives: { trackItem: vTrackItem },
@@ -138,6 +142,35 @@ describe("product card variations button label", () => {
   });
 });
 
+describe("product card variations buttons", () => {
+  it.each(["list", "grid"] as const)("renders no extra link under the buttons in %s view", async (viewMode) => {
+    const wrapper = mountCard({ siblings: 2 });
+    await wrapper.setProps({ viewMode });
+
+    const buttons = wrapper.findAllComponents({ name: "VcProductButton" });
+
+    expect(buttons).toHaveLength(2);
+
+    for (const button of buttons) {
+      expect(button.props("linkText")).toBeUndefined();
+      expect(button.props("linkTo")).toBeFalsy();
+    }
+  });
+
+  it("forwards a click on the link-only button as a linkClick event", async () => {
+    const wrapper = mountCard({ siblings: 2 });
+    const linkButtons = wrapper
+      .findAllComponents({ name: "VcProductButton" })
+      .filter((button) => button.classes("product-card__variations-link-button"));
+
+    expect(linkButtons).toHaveLength(1);
+
+    await linkButtons[0].vm.$emit("linkClick", new MouseEvent("click"));
+
+    expect(wrapper.emitted("linkClick")).toHaveLength(1);
+  });
+});
+
 describe("product card variations button label with the in-stock filter on", () => {
   beforeEach(() => {
     catalogFilters.inStock = true;
@@ -154,6 +187,28 @@ describe("product card variations button label with the in-stock filter on", () 
 
     expect(buttonLabels(wrapper)).toEqual(["No variations", "No variations"]);
     expect(panelHeading(wrapper)).toBe("No available variations");
+  });
+});
+
+describe("product card customize button", () => {
+  function mountConfigurableCard() {
+    return mountProductCard({ ...createProduct({ siblings: 0 }), hasVariations: false, isConfigurable: true });
+  }
+
+  it("renders a single Customize button without a duplicate link below it", () => {
+    const buttons = mountConfigurableCard().findAllComponents({ name: "VcProductButton" });
+
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].props("buttonText")).toBe("Customize");
+    expect(buttons[0].props("linkText")).toBeUndefined();
+  });
+
+  it("forwards the button click as a linkClick event", async () => {
+    const wrapper = mountConfigurableCard();
+
+    await wrapper.getComponent({ name: "VcProductButton" }).vm.$emit("linkClick", new MouseEvent("click"));
+
+    expect(wrapper.emitted("linkClick")).toHaveLength(1);
   });
 });
 
