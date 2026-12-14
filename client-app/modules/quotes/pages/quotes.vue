@@ -37,15 +37,15 @@
     <!-- Empty view -->
     <VcEmptyView
       v-if="!fetching && !quotes.length"
-      :text="$t(keyword ? 'quotes.empty_states.no_results.title' : 'quotes.empty_states.no_data.title')"
+      :text="$t(appliedKeyword ? 'quotes.empty_states.no_results.title' : 'quotes.empty_states.no_data.title')"
       :description="
-        $t(keyword ? 'quotes.empty_states.no_results.description' : 'quotes.empty_states.no_data.description')
+        $t(appliedKeyword ? 'quotes.empty_states.no_results.description' : 'quotes.empty_states.no_data.description')
       "
-      :variant="keyword ? 'search' : 'empty'"
+      :variant="appliedKeyword ? 'search' : 'empty'"
       icon="quotes"
     >
       <template #button>
-        <VcButton v-if="keyword" variant="outline" color="secondary" prepend-icon="reset" @click="resetKeyword">
+        <VcButton v-if="appliedKeyword" variant="outline" color="secondary" prepend-icon="reset" @click="resetKeyword">
           {{ $t("quotes.buttons.reset_search") }}
         </VcButton>
       </template>
@@ -166,7 +166,7 @@ usePageHead({
 
 const { browserTarget } = useBrowserTarget();
 
-const { quotes, fetching, pages, page, keyword, sort, fetchQuotes } = useUserQuotes();
+const { quotes, fetching, pages, page, keyword, appliedKeyword, sort, fetchQuotes } = useUserQuotes();
 const { mutate: createQuote } = useMutation(CreateQuoteDocument);
 
 const sortQueryParam = useRouteQueryParam<string>(QueryParamName.Sort, {
