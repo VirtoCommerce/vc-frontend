@@ -77,7 +77,7 @@ const titleId = useComponentId("configuration-section-title");
   --indent: calc(var(--number-size) + var(--gap));
 
   // scroll-mt keeps the head clear of the sticky header when the section is scrolled into view.
-  @apply flex flex-col gap-3 py-5 scroll-mt-24;
+  @apply flex flex-col gap-3 py-7 scroll-mt-24;
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
@@ -91,10 +91,6 @@ const titleId = useComponentId("configuration-section-title");
 
   &:last-child {
     @apply pb-0;
-  }
-
-  & + & {
-    @apply border-t border-neutral-200;
   }
 
   &--selected {
