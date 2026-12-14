@@ -80,8 +80,6 @@
       data-test-id="product-card-configurations-button"
       data-vc-track="product-link"
       :to="link"
-      :link-text="$t('pages.catalog.customize_button')"
-      :link-to="link"
       :button-text="$t('pages.catalog.customize_button')"
       icon="cube-transparent"
       :target="browserTarget || browserTargetFromSetting"
