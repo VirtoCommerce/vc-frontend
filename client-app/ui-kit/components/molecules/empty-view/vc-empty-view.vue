@@ -297,9 +297,7 @@ if (import.meta.env.DEV) {
   &__picture {
     $picture: &;
 
-    @apply flex-none size-[--media-size];
-
-    display: var(--picture-display);
+    @apply flex-none size-[--media-size] [display:var(--picture-display)];
 
     svg {
       @apply block size-full;
@@ -311,7 +309,7 @@ if (import.meta.env.DEV) {
     @apply flex items-center justify-center flex-none size-[--media-size] rounded-full bg-[--plate-bg];
 
     #{$picture} + & {
-      display: var(--plate-display);
+      @apply [display:var(--plate-display)];
     }
   }
 
