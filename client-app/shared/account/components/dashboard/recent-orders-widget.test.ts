@@ -383,12 +383,20 @@ describe("RecentOrdersWidget", () => {
     const retry = wrapper.get(".empty-view .cta");
     expect(retry.text()).toBe("shared.account.dashboard.recent_orders.retry_button");
 
+    let answer: (value: unknown) => void = () => {};
+    getOrders.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+
     await retry.trigger("click");
-    await flushPromises();
 
     expect(getOrders).toHaveBeenCalledTimes(2);
     expect(wrapper.find(".empty-view").exists()).toBe(false);
-    expect(wrapper.findComponent(OrdersTable).exists()).toBe(true);
+    expect(wrapper.find(".cta").exists()).toBe(false);
+
+    answer(response([order("1")]));
+    await flushPromises();
+
+    expect(wrapper.find(".empty-view").exists()).toBe(false);
+    expect(wrapper.findComponent(OrdersTable).props("orders")).toEqual([order("1")]);
   });
 
   // A chip clicked while the previous list is still loading must not be overwritten when that list lands late.
