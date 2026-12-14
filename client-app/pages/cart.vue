@@ -9,26 +9,7 @@
         {{ title ?? $t("pages.cart.title") }}
       </VcTypography>
 
-      <VcEmptyView
-        size="xl"
-        icon="cart"
-        :text="$t('pages.cart.empty_cart_description')"
-        :description="$t('pages.cart.empty_states.empty_cart.description')"
-      >
-        <template #button>
-          <VcButton v-if="!!continue_shopping_link" :external-link="continue_shopping_link" prepend-icon="shopping-bag">
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton v-else to="/" prepend-icon="shopping-bag">
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton :to="{ name: 'BulkOrder' }" variant="outline" color="secondary" prepend-icon="bulk">
-            {{ $t("common.buttons.add_with_bulk_order") }}
-          </VcButton>
-        </template>
-      </VcEmptyView>
+      <EmptyCart size="xl" />
     </VcContainer>
   </template>
 
@@ -42,26 +23,7 @@
     </VcTypography>
 
     <template v-if="!cart?.items?.length">
-      <VcEmptyView
-        size="lg"
-        icon="cart"
-        :text="$t('pages.cart.empty_cart_description')"
-        :description="$t('pages.cart.empty_states.empty_cart.description')"
-      >
-        <template #button>
-          <VcButton v-if="!!continue_shopping_link" :external-link="continue_shopping_link" prepend-icon="shopping-bag">
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton v-else to="/" prepend-icon="shopping-bag">
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton :to="{ name: 'BulkOrder' }" variant="outline" color="secondary" prepend-icon="bulk">
-            {{ $t("common.buttons.add_with_bulk_order") }}
-          </VcButton>
-        </template>
-      </VcEmptyView>
+      <EmptyCart size="lg" />
 
       <CartForLater
         v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
@@ -240,7 +202,7 @@ import { useI18n } from "vue-i18n";
 import { recentlyBrowsed } from "@/core/api/graphql";
 import { useAnalytics, useBreadcrumbs, usePageHead } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { MODULE_ID_XRECOMMEND, MODULE_XAPI_KEYS, XRECOMMEND_ENABLED_KEY } from "@/core/constants/modules";
+import { MODULE_ID_XRECOMMEND, XRECOMMEND_ENABLED_KEY } from "@/core/constants/modules";
 import { getProductListIndex } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useUser } from "@/shared/account";
@@ -261,6 +223,7 @@ import {
 import type { CartTotalType, LineItemType, Product } from "@/core/api/graphql/types";
 import CartForLater from "@/shared/cart/components/cart-for-later.vue";
 import CouponsSection from "@/shared/cart/components/coupons-section.vue";
+import EmptyCart from "@/shared/cart/components/empty-cart.vue";
 import GiftsSection from "@/shared/cart/components/gifts-section.vue";
 import LoyaltyValidationAlert from "@/shared/cart/components/loyalty-validation-alert.vue";
 import ProductsSection from "@/shared/cart/components/products-section.vue";
@@ -275,7 +238,6 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 const { analytics } = useAnalytics();
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
@@ -331,9 +293,6 @@ const { selectItem: selectSavedForLaterItem } = useSavedForLaterAnalytics(
   () => !!shouldHide("cart-for-later"),
 );
 
-const { continue_shopping_link } = getModuleSettings({
-  [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
-});
 const { isEnabled: isEnabledXRecommend } = useModuleSettings(MODULE_ID_XRECOMMEND);
 
 const { sidebarWidgets } = useCartExtensionPoints();

@@ -1,11 +1,6 @@
 <template>
   <VcContainer :has-bg-image="false">
-    <VcEmptyView
-      size="xl"
-      icon="account-blocked"
-      color="danger"
-      :description="$t('pages.blocked.empty_states.description')"
-    >
+    <VcEmptyView size="xl" icon="account-blocked" :description="$t('pages.blocked.empty_states.description')">
       <template #text>
         <h1>{{ $t("pages.blocked.title") }}</h1>
       </template>

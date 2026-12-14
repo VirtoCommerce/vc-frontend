@@ -114,9 +114,10 @@
 
       <VcEmptyView
         v-if="!loading && !sortedNavItems.length"
-        variant="search"
-        :text="$t('pages.brands.empty_states.no_results.title')"
-        :description="$t('pages.brands.empty_states.no_results.description')"
+        :variant="search ? 'search' : 'empty'"
+        icon="catalog"
+        :text="search ? $t('pages.brands.empty_states.no_results.title') : $t('pages.brands.no_results')"
+        :description="search ? $t('pages.brands.empty_states.no_results.description') : undefined"
         data-test-id="brands-empty_view"
       />
     </VcWidget>

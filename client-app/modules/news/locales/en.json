@@ -9,6 +9,10 @@
         "no_data": {
           "title": "No news yet",
           "description": "New articles will appear here."
+        },
+        "no_results": {
+          "title": "No articles match your search",
+          "description": "Try another keyword or remove the tag or author filter."
         }
       }
     },

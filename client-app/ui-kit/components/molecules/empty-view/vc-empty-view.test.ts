@@ -1,5 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent } from "vue";
 import { Logger } from "@/ui-kit/utilities/logger";
 import { loadEmptyViewDrawing, resetEmptyViewWarnings } from "./vc-empty-view-media";
 import VcEmptyView from "./vc-empty-view.vue";
@@ -47,7 +48,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("VcEmptyView variant picks the artwork and the default colour (rule 1)", () => {
+describe("VcEmptyView variant picks the artwork and the default colour", () => {
   it("empty + a drawing name: that drawing, its own glyph and colour", async () => {
     const wrapper = await mountView({ icon: "orders", size: "lg" });
 
@@ -93,7 +94,7 @@ describe("VcEmptyView variant picks the artwork and the default colour (rule 1)"
   });
 });
 
-describe("VcEmptyView icon counts only for empty (rule 2)", () => {
+describe("VcEmptyView icon counts only for empty", () => {
   it.each(["search", "error"] as const)("%s ignores icon", async (variant) => {
     const wrapper = await mountView({ variant, icon: "orders", size: "lg" });
 
@@ -121,7 +122,7 @@ describe("VcEmptyView icon counts only for empty (rule 2)", () => {
   });
 });
 
-describe("VcEmptyView color overrides the medallion only (rule 3)", () => {
+describe("VcEmptyView color overrides the medallion only", () => {
   it.each([
     [{ icon: "orders" }, "orders"],
     [{ variant: "search" }, "no-results"],
@@ -138,7 +139,7 @@ describe("VcEmptyView color overrides the medallion only (rule 3)", () => {
   });
 });
 
-describe("VcEmptyView #icon replaces the whole media (rule 4)", () => {
+describe("VcEmptyView #icon replaces the whole media", () => {
   it("renders the slot instead of the medallion and the drawing", async () => {
     const wrapper = await mountView({ icon: "orders", size: "xl" }, { icon: '<img data-test-id="own-art" alt="">' });
 
@@ -185,6 +186,20 @@ describe("VcEmptyView media per size", () => {
 
     expect(wrapper.find(".vc-empty-view__plate").exists()).toBe(true);
     expect(wrapper.find(".vc-empty-view__picture").exists()).toBe(false);
+  });
+
+  it("holds the drawing's frame while it loads, so the medallion never shows first", async () => {
+    const answers = new Map<string, (svg: string) => void>();
+    loadMock.mockImplementation((name) => new Promise((resolve) => answers.set(String(name), resolve)));
+
+    const wrapper = mount(VcEmptyView, { props: { icon: "orders", size: "xl" }, global: { stubs } });
+
+    expect(wrapper.find(".vc-empty-view__picture + .vc-empty-view__plate").exists()).toBe(true);
+
+    answers.get("orders")?.('<svg data-name="orders"></svg>');
+    await flushPromises();
+
+    expect(pictureOf(wrapper)).toBe("orders");
   });
 
   it("keeps the medallion when the drawing fails to load", async () => {
@@ -252,6 +267,21 @@ describe("VcEmptyView text block and slots", () => {
     expect(wrapper.find('[data-test-id="own-text"]').exists()).toBe(true);
     expect(wrapper.find(".vc-empty-view__text").exists()).toBe(false);
     expect(wrapper.find(".vc-empty-view__description").exists()).toBe(false);
+  });
+
+  it("shows and drops the text box as a conditional slot comes and goes", async () => {
+    const Host = defineComponent({
+      components: { VcEmptyView },
+      props: { ready: Boolean },
+      template: '<VcEmptyView><template v-if="ready" #default>Loaded</template></VcEmptyView>',
+    });
+    const wrapper = mount(Host, { props: { ready: false }, global: { stubs } });
+
+    await wrapper.setProps({ ready: true });
+    expect(wrapper.get(".vc-empty-view__content").text()).toBe("Loaded");
+
+    await wrapper.setProps({ ready: false });
+    expect(wrapper.find(".vc-empty-view__content").exists()).toBe(false);
   });
 
   it("renders the button slot", async () => {

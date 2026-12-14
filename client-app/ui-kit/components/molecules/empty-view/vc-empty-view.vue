@@ -4,7 +4,7 @@
       <div v-if="$slots.icon || media.glyph" class="vc-empty-view__media">
         <slot name="icon">
           <!-- eslint-disable-next-line vue/no-v-html -- a bundled drawing, sanitized by loadEmptyViewDrawing -->
-          <span v-if="drawingSvg" class="vc-empty-view__picture" aria-hidden="true" v-html="drawingSvg" />
+          <span v-if="showPicture" class="vc-empty-view__picture" aria-hidden="true" v-html="drawingSvg" />
 
           <span class="vc-empty-view__plate" aria-hidden="true">
             <VcIcon class="vc-empty-view__icon" :name="media.glyph" :variant="media.drawing ? 'outline' : undefined" />
@@ -12,7 +12,7 @@
         </slot>
       </div>
 
-      <div v-if="hasContent" class="vc-empty-view__content">
+      <div v-if="hasContent()" class="vc-empty-view__content">
         <slot>
           <div v-if="text || $slots.text" class="vc-empty-view__text">
             <slot name="text">{{ text }}</slot>
@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useAttrs, useSlots, watch } from "vue";
+import { computed, onMounted, ref, useAttrs, useSlots, useTemplateRef, watch } from "vue";
 import {
   isEmptyViewVariant,
   loadEmptyViewDrawing,
@@ -53,7 +53,8 @@ interface IProps {
   hint?: string;
   /**
    * `auto` takes sm below 36rem of the parent's width, md below 64rem, lg above; it needs a parent that gives it a
-   * width. Below the md breakpoint an explicit lg shows as md and xl as lg; sm and md stay as they are.
+   * width. Below the md breakpoint an explicit lg shows as md, and xl as lg with a 2rem vertical padding; sm and md
+   * stay as they are.
    */
   size?: VcEmptyViewSizeType;
   /**
@@ -74,19 +75,22 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const slots = useSlots();
 
-const rootEl = ref<HTMLElement | null>(null);
+const rootEl = useTemplateRef<HTMLElement>("rootEl");
 
 const SIZES_WITH_DRAWING = new Set<VcEmptyViewSizeType>(["auto", "lg", "xl"]);
 
 const media = computed(() => resolveEmptyViewMedia({ variant: props.variant, icon: props.icon, color: props.color }));
 
-const hasContent = computed(
-  () => !!(props.text || props.description || slots.text || slots.description || slots.default),
-);
+const hasContent = () => !!(props.text || props.description || slots.text || slots.description || slots.default);
 
 const drawingName = computed(() => (SIZES_WITH_DRAWING.has(props.size) ? media.value.drawing : undefined));
 
 const drawingSvg = ref("");
+
+const drawingFailed = ref(false);
+
+// The frame stands while the drawing loads, so the medallion never shows first; a failed load removes it.
+const showPicture = computed(() => !!drawingName.value && !drawingFailed.value);
 
 let latestLoadToken = 0;
 
@@ -96,11 +100,13 @@ watch(
     const token = ++latestLoadToken;
 
     drawingSvg.value = "";
+    drawingFailed.value = false;
 
     const svg = name ? await loadEmptyViewDrawing(name) : "";
 
     if (token === latestLoadToken) {
       drawingSvg.value = svg;
+      drawingFailed.value = !svg;
     }
   },
   { immediate: true },
@@ -269,6 +275,7 @@ if (import.meta.env.DEV) {
     #{$xl} & {
       @include vc-empty-view-step(lg);
 
+      // The design's xl on a phone: lg with a 2rem vertical padding, not lg's 3rem.
       --py: 2rem;
 
       @media (width >= theme("screens.md")) {

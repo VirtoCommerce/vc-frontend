@@ -48,10 +48,23 @@
 
     <VcEmptyView
       v-if="!loading && !newsArticles?.length"
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
       icon="documents"
-      :text="$t('news.list.empty_states.no_data.title')"
-      :description="$t('news.list.empty_states.no_data.description')"
-    />
+      :text="
+        hasSearchOrFilters ? $t('news.list.empty_states.no_results.title') : $t('news.list.empty_states.no_data.title')
+      "
+      :description="
+        hasSearchOrFilters
+          ? $t('news.list.empty_states.no_results.description')
+          : $t('news.list.empty_states.no_data.description')
+      "
+    >
+      <template v-if="hasSearchOrFilters" #button>
+        <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="resetFilters">
+          {{ $t("common.buttons.reset_filters") }}
+        </VcButton>
+      </template>
+    </VcEmptyView>
 
     <div v-else>
       <div v-if="loading" class="news-articles__grid">
@@ -112,6 +125,8 @@ const newsArticlesLoading = ref(false);
 const newsArticleOptionsLoading = ref(false);
 
 const searchKeyword = ref("");
+// The keyword of the last search; `searchKeyword` follows the input while the user types.
+const appliedKeyword = ref("");
 const searchAuthorId = ref(authorId.value);
 const searchTag = ref(tag.value);
 const searchPage = ref(1);
@@ -123,6 +138,7 @@ const newsArticleTags = ref<string[]>([]);
 const newsArticleAuthorName = ref<string>("");
 
 const loading = computed(() => newsArticlesLoading.value || newsArticleOptionsLoading.value);
+const hasSearchOrFilters = computed(() => !!(appliedKeyword.value || searchTag.value || searchAuthorId.value));
 
 const router = useRouter();
 
@@ -150,6 +166,15 @@ async function toggleTag(tagToToggle: string) {
   } else {
     searchTag.value = tagToToggle;
   }
+  searchPage.value = 1;
+  applyRoute();
+  await fetchNewsArticles();
+}
+
+async function resetFilters() {
+  searchKeyword.value = "";
+  searchTag.value = "";
+  searchAuthorId.value = "";
   searchPage.value = 1;
   applyRoute();
   await fetchNewsArticles();
@@ -232,6 +257,7 @@ const fetchNewsArticles = async () => {
 
   const response = await getNewsArticles(query);
   newsArticles.value = response.items ?? [];
+  appliedKeyword.value = query.keyword;
 
   searchPages.value = Math.ceil((response?.totalCount ?? 0) / ARTICLES_PER_PAGE);
 

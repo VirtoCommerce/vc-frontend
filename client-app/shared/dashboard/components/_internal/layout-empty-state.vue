@@ -62,7 +62,7 @@ const { t } = useI18n();
 
 <style lang="scss">
 .layout-empty-state {
-  @apply mx-auto w-full max-w-xl;
+  @apply mx-auto max-w-xl;
 
   &__em {
     @apply font-bold text-neutral-900;

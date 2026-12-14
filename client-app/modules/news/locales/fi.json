@@ -9,6 +9,10 @@
         "no_data": {
           "title": "Ei vielä uutisia",
           "description": "Uudet artikkelit näkyvät täällä."
+        },
+        "no_results": {
+          "title": "Hakuasi vastaavia artikkeleita ei löytynyt",
+          "description": "Kokeile toista hakusanaa tai poista tunniste- tai kirjoittajasuodatin."
         }
       }
     },

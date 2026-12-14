@@ -1,5 +1,5 @@
 @layer vc.preset {
   html.dark[data-preset="black-gold"] {
-    --vc-drawing-backdrop-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
+    --vc-drawing-backdrop-color: var(--vc-drawing-tinted-backdrop-color);
   }
 }

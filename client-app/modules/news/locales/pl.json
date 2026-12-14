@@ -9,6 +9,10 @@
         "no_data": {
           "title": "Nie ma jeszcze wiadomości",
           "description": "Tutaj pojawią się nowe artykuły."
+        },
+        "no_results": {
+          "title": "Żadne artykuły nie pasują do wyszukiwania",
+          "description": "Spróbuj innego słowa kluczowego lub usuń filtr tagu albo autora."
         }
       }
     },

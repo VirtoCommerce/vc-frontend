@@ -9,6 +9,10 @@
         "no_data": {
           "title": "Aucune actualité pour le moment",
           "description": "Les nouveaux articles apparaîtront ici."
+        },
+        "no_results": {
+          "title": "Aucun article ne correspond à votre recherche",
+          "description": "Essayez un autre mot-clé ou supprimez le filtre d’étiquette ou d’auteur."
         }
       }
     },

@@ -9,6 +9,10 @@
         "no_data": {
           "title": "暂无新闻",
           "description": "新文章将显示在这里。"
+        },
+        "no_results": {
+          "title": "没有符合搜索条件的文章",
+          "description": "请尝试其他关键词，或移除标签或作者过滤条件。"
         }
       }
     },

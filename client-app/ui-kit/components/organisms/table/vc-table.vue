@@ -30,13 +30,7 @@
       <template v-else-if="!items.length">
         <slot v-if="$slots['mobile-empty']" name="mobile-empty" />
 
-        <VcEmptyView
-          v-else
-          icon="documents"
-          size="md"
-          :text="$t('ui_kit.table.empty_states.no_data.title')"
-          :description="$t('ui_kit.table.empty_states.no_data.description')"
-        />
+        <DefaultEmptyState v-else />
       </template>
 
       <!-- Mobile item view -->
@@ -186,12 +180,7 @@
 
           <tr v-else>
             <td :colspan="stateColspan" class="vc-table__state-cell">
-              <VcEmptyView
-                icon="documents"
-                size="md"
-                :text="$t('ui_kit.table.empty_states.no_data.title')"
-                :description="$t('ui_kit.table.empty_states.no_data.description')"
-              />
+              <DefaultEmptyState />
             </td>
           </tr>
         </tbody>
@@ -827,6 +816,20 @@ const HeaderCellRenderer = defineComponent({
 
   setup(p) {
     return () => p.slotFn?.({ column: p.column });
+  },
+});
+
+// Default empty state, shared between the desktop (table cell) and mobile branches like the error state below.
+// The consumer-provided `#desktop-empty` / `#mobile-empty` slots override it.
+const DefaultEmptyState = defineComponent({
+  setup() {
+    return () =>
+      h(VcEmptyView, {
+        icon: "documents",
+        size: "md",
+        text: t("ui_kit.table.empty_states.no_data.title"),
+        description: t("ui_kit.table.empty_states.no_data.description"),
+      });
   },
 });
 

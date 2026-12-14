@@ -793,7 +793,8 @@ interface IProps$x {
     hint?: string;
     /**
      * `auto` takes sm below 36rem of the parent's width, md below 64rem, lg above; it needs a parent that gives it a
-     * width. Below the md breakpoint an explicit lg shows as md and xl as lg; sm and md stay as they are.
+     * width. Below the md breakpoint an explicit lg shows as md, and xl as lg with a 2rem vertical padding; sm and md
+     * stay as they are.
      */
     size?: VcEmptyViewSizeType;
     /**

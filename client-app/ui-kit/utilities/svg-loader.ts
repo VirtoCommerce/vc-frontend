@@ -12,8 +12,7 @@ export function createSvgLoaders(urls: Record<string, string>): Map<string, SvgL
     const fileName = path.split("/").pop()?.replace(".svg", "");
 
     if (fileName) {
-      // Memoize per icon: import() was deduped by the module cache, fetch() is not,
-      // so without this every icon instance on a page would issue its own request.
+      // fetch() is not deduped, so without this every instance on a page would issue its own request.
       let cached: Promise<string> | undefined;
 
       map.set(fileName, () => {

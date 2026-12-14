@@ -3,7 +3,6 @@
     <VcEmptyView
       size="xl"
       icon="access-denied"
-      color="danger"
       :description="$t('pages.400.empty_states.description')"
       :hint="$t('common.labels.error_code', { code: $t('pages.400.error_code') })"
     >
