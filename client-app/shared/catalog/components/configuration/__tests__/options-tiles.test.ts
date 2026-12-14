@@ -83,6 +83,24 @@ describe("OptionsTiles tiles", () => {
     expect(triggers[2].text()).toBe("None");
   });
 
+  it.each([
+    { title: "one tile", options: [PAID[0]], isRequired: true, modifier: "count-1", columns: "1" },
+    { title: "two tiles", options: PAID, isRequired: true, modifier: "count-2", columns: "2" },
+    { title: "three tiles", options: PAID, isRequired: false, modifier: "count-3", columns: "3" },
+    {
+      title: "more than three tiles",
+      options: [...PAID, { id: "p3", name: "Lemon", price: 2 }, { id: "p4", name: "Mint", price: 3 }],
+      isRequired: true,
+      modifier: "many",
+      columns: "3",
+    },
+  ])("lays out $title in $columns columns at most", ({ options, isRequired, modifier, columns }) => {
+    const classes = mountTiles(createSection(options, isRequired)).get('[data-test-id="options-grid"]').classes();
+
+    expect(classes).toContain(`options-tiles__group--${modifier}`);
+    expect(classes).toContain(`vc-variant-picker-group--columns--${columns}`);
+  });
+
   it("renders no None tile for a required section", () => {
     const wrapper = mountTiles(createSection(PAID, true));
 

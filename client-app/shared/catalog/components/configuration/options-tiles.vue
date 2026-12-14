@@ -24,8 +24,9 @@
     <VcVariantPickerGroup
       v-else
       class="options-tiles__group"
+      :class="`options-tiles__group--${tileCountModifier}`"
       type="card"
-      :columns="3"
+      :columns="maxColumns"
       test-id="options-grid"
       :model-value="selectedValue"
       :name="sectionName"
@@ -109,6 +110,7 @@ const props = defineProps<IProps>();
 
 const NONE_VALUE = "none";
 const MIN_DISCOUNT_FRACTION = 0.05;
+const MAX_COLUMNS = 3;
 
 const { t } = useI18n();
 
@@ -131,6 +133,12 @@ const isShortList = computed(() => {
     productOptions.value.every((option) => !option.product.imgSrc && isIncluded(option))
   );
 });
+
+const tileCount = computed(() => productOptions.value.length + (isOptional.value ? 1 : 0));
+
+const maxColumns = computed<1 | 2 | 3>(() => Math.min(Math.max(tileCount.value, 1), MAX_COLUMNS) as 1 | 2 | 3);
+
+const tileCountModifier = computed(() => (tileCount.value > MAX_COLUMNS ? "many" : `count-${tileCount.value}`));
 
 const selectedValue = computed(() => props.modelValue ?? (isOptional.value ? NONE_VALUE : ""));
 
@@ -198,18 +206,36 @@ function onSelectLabel(value: string | string[]): void {
 </script>
 
 <style lang="scss">
+// A fourth column only pays off on a monitor wider than Full HD.
+$wide-screen: 1920px;
+
 .options-tiles {
   @apply @container;
 
+  // The tiles of a section share the row evenly: one fills it, two take a half each, three a third each,
+  // and more than three wrap into rows of three (four on a wide monitor). A narrow section has fewer columns.
   &__group {
     @apply grid-cols-1;
 
-    @container (width >= theme("containers.md")) {
-      @apply grid-cols-2;
+    &--count-2,
+    &--count-3,
+    &--many {
+      @container (width >= theme("containers.md")) {
+        @apply grid-cols-2;
+      }
     }
 
-    @container (width >= theme("containers.2xl")) {
-      @apply grid-cols-3;
+    &--count-3,
+    &--many {
+      @container (width >= theme("containers.xl")) {
+        @apply grid-cols-3;
+      }
+    }
+
+    &--many {
+      @media (width > #{$wide-screen}) {
+        @apply grid-cols-4;
+      }
     }
   }
 
