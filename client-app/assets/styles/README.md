@@ -505,6 +505,8 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): light values on `:root`, dark values on `html.dark`, so a preset
 sets them on its `html`, a design on its `html[data-design]` and a fork in `_custom.scss`. `<color>` is each of the eight `color` values:
 primary, secondary, accent, neutral, info, success, warning, danger.
+A value set on `html[…]` holds in dark too and replaces the dark value: set a light-only value on
+`html:not(.dark)[…]`, and a dark one on `html.dark[…]`.
 
 | Token | What it changes | Read by | Light | Dark |
 | --- | --- | --- | --- | --- |
@@ -522,6 +524,8 @@ parts below read a token. In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): ligh
 repeating its value as its own fallback, dark values on `html.dark`. A preset sets them on its `html`, a design on its
 `html[data-design]` and a fork in `_custom.scss`. Inline SVG only, as VcEmptyView shows them: through `<img>` neither
 the tokens nor the palette reach the file, so flat parts drop out and gradient parts render black.
+A value set on `html[…]` holds in dark too and replaces the dark value: set a light-only value on
+`html:not(.dark)[…]`, and a dark one on `html.dark[…]`.
 
 | Token | Part painted | Light | Dark |
 | --- | --- | --- | --- |
