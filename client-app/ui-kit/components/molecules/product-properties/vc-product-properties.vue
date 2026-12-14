@@ -24,15 +24,14 @@
         }
       }
 
-      // An aligned card is not a size container, so this block measures itself: 11.375rem is a 14rem card
-      // minus its 1.25rem padding and 1px border on each side.
+      // An aligned card is not a size container, so this block measures itself (~ a 14rem card).
       &--grid.vc-product-card--align-rows #{$self} {
         --vc-property-font-size: theme("fontSize.sm");
 
         @apply @container;
 
         & > * {
-          @container (min-width: 11.375rem) {
+          @container (min-width: 11.5rem) {
             --vc-property-font-size: theme("fontSize.xs");
           }
         }
