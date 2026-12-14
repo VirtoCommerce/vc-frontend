@@ -14,7 +14,6 @@
         :section="section"
         :number="index + 1"
         :selected="hasSelectedOption(section.id)"
-        :value-text="selectedConfiguration?.[section.id]?.selectedOptionTextValue"
         :error="validationErrors.get(section.id)"
         :highlighted="highlightedSectionId === section.id"
         :options-count="isLongList(section) ? section.options?.length : undefined"

@@ -82,15 +82,6 @@ describe("ConfigurationSection", () => {
     expect(wrapper.text()).toContain("Required");
   });
 
-  it("shows the picked value at the end of the head only when there is one", async () => {
-    const wrapper = mountSection();
-    expect(wrapper.find('[data-test-id="section-subtitle"]').exists()).toBe(false);
-
-    await wrapper.setProps({ valueText: "Vanilla" });
-
-    expect(wrapper.get('[data-test-id="section-subtitle"]').text()).toBe("Vanilla");
-  });
-
   it("shows the validation error under the title", async () => {
     const wrapper = mountSection();
     expect(wrapper.find('[data-test-id="section-error"]').exists()).toBe(false);

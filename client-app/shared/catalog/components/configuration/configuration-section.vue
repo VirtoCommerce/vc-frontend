@@ -30,10 +30,6 @@
           )
         }}
       </span>
-
-      <span v-if="valueText" class="configuration-section__value" :title="valueText" data-test-id="section-subtitle">
-        {{ valueText }}
-      </span>
     </div>
 
     <p v-if="section.description" class="configuration-section__description" data-test-id="section-description">
@@ -61,8 +57,6 @@ interface IProps {
   number: number;
   /** A choice exists: the number circle is filled. */
   selected?: boolean;
-  /** The picked value, shown at the end of the head. */
-  valueText?: string;
   error?: string;
   highlighted?: boolean;
   /** When set, the head shows how many options the section has. */
@@ -82,9 +76,8 @@ const titleId = useComponentId("configuration-section-title");
   --gap: theme("spacing[2.5]");
   --indent: calc(var(--number-size) + var(--gap));
 
-  // The head reflows by the width the section is given, not by the viewport.
   // scroll-mt keeps the head clear of the sticky header when the section is scrolled into view.
-  @apply @container flex flex-col gap-3 py-5 scroll-mt-24;
+  @apply flex flex-col gap-3 py-5 scroll-mt-24;
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
@@ -135,14 +128,6 @@ const titleId = useComponentId("configuration-section-title");
 
   &__count {
     @apply text-sm text-neutral-600;
-  }
-
-  &__value {
-    @apply basis-full ps-[--indent] text-sm font-bold text-neutral-800 break-words line-clamp-2;
-
-    @container (width >= theme("containers.sm")) {
-      @apply basis-auto ms-auto ps-0 max-w-[45%] text-end;
-    }
   }
 
   &__description {
