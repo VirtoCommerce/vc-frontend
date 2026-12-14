@@ -7,7 +7,6 @@ import type { VueWrapper } from "@vue/test-utils";
 
 const openedWindow = { focus: vi.fn() };
 
-// What the mocked list shows: its rows, the keyword being typed and the keyword of the list on screen.
 const listState = vi.hoisted(() => ({ empty: false, keyword: "", appliedKeyword: "" }));
 
 vi.mock("vue-i18n", () => ({
