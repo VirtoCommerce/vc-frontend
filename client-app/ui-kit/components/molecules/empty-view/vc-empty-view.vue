@@ -214,8 +214,8 @@ if (import.meta.env.DEV) {
   $picture: "";
 
   // Primary is the base, so an unknown colour still paints the medallion.
-  --plate-color: var(--vc-empty-view-primary-plate-color);
-  --icon-color: var(--vc-empty-view-primary-icon-color);
+  --plate-bg: var(--vc-empty-view-primary-plate-bg);
+  --icon-color: var(--vc-empty-view-primary-icon);
 
   @apply flex grow flex-col w-full min-w-0 text-center;
 
@@ -240,8 +240,8 @@ if (import.meta.env.DEV) {
 
   @each $color in $colors {
     &--color--#{$color} {
-      --plate-color: var(--vc-empty-view-#{$color}-plate-color);
-      --icon-color: var(--vc-empty-view-#{$color}-icon-color);
+      --plate-bg: var(--vc-empty-view-#{$color}-plate-bg);
+      --icon-color: var(--vc-empty-view-#{$color}-icon);
     }
   }
 
@@ -302,7 +302,7 @@ if (import.meta.env.DEV) {
 
   // The medallion. Next to a drawing it gives way to it at lg and xl; a glyph alone keeps it at every size.
   &__plate {
-    @apply flex items-center justify-center flex-none size-[--media-size] rounded-full bg-[--plate-color];
+    @apply flex items-center justify-center flex-none size-[--media-size] rounded-full bg-[--plate-bg];
 
     #{$picture} + & {
       display: var(--plate-display);
