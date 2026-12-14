@@ -1043,8 +1043,8 @@ html.dark {
   --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
   --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
 
-  // VcEmptyView's medallion: on the dark panel the -100 steps sit almost on the background. A lifted plate tinted with
-  // the colour's 500 step and a pastel icon keep the medallion off the panel in every preset.
+  // VcEmptyView's medallion: the plate is 22% of the colour's 500 step on --color-additional-50, the icon 40–45% of it on
+  // --color-additional-950.
   @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
     --vc-empty-view-#{$color}-plate-bg: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
     --vc-empty-view-#{$color}-icon: color-mix(
