@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe("useUserQuotes appliedKeyword", () => {
-  it("is the trimmed keyword of the last fetch, not the one being typed", async () => {
+  it("is the trimmed keyword of the last fetch that landed, not the one being typed", async () => {
     const { keyword, appliedKeyword, fetchQuotes } = useUserQuotes();
 
     keyword.value = " abc ";
