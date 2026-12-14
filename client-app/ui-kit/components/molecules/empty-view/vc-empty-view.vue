@@ -8,7 +8,7 @@
       <div v-if="$slots.icon || media.glyph" class="vc-empty-view__media">
         <slot name="icon">
           <!-- eslint-disable-next-line vue/no-v-html -- a bundled drawing, sanitized by loadEmptyViewDrawing -->
-          <span v-if="showPicture" class="vc-empty-view__picture" aria-hidden="true" v-html="drawingSvg" />
+          <span v-if="shouldShowPicture" class="vc-empty-view__picture" aria-hidden="true" v-html="drawingSvg" />
 
           <span class="vc-empty-view__plate" aria-hidden="true">
             <VcIcon class="vc-empty-view__icon" :name="media.glyph" :variant="media.drawing ? 'outline' : undefined" />
@@ -85,16 +85,18 @@ const SIZES_WITH_DRAWING = new Set<VcEmptyViewSizeType>(["auto", "lg", "xl"]);
 
 const media = computed(() => resolveEmptyViewMedia({ variant: props.variant, icon: props.icon, color: props.color }));
 
-const hasContent = () => !!(props.text || props.description || slots.text || slots.description || slots.default);
+function hasContent(): boolean {
+  return !!(props.text || props.description || slots.text || slots.description || slots.default);
+}
 
 const drawingName = computed(() => (SIZES_WITH_DRAWING.has(props.size) ? media.value.drawing : undefined));
 
 const drawingSvg = ref("");
 
-const drawingFailed = ref(false);
+const hasDrawingFailed = ref(false);
 
 // The frame stands while the drawing loads, so the medallion never shows first; a failed load removes it.
-const showPicture = computed(() => !!drawingName.value && !drawingFailed.value);
+const shouldShowPicture = computed(() => !!drawingName.value && !hasDrawingFailed.value);
 
 let latestLoadToken = 0;
 
@@ -104,13 +106,13 @@ watch(
     const token = ++latestLoadToken;
 
     drawingSvg.value = "";
-    drawingFailed.value = false;
+    hasDrawingFailed.value = false;
 
     const svg = name ? await loadEmptyViewDrawing(name) : "";
 
     if (token === latestLoadToken) {
       drawingSvg.value = svg;
-      drawingFailed.value = !svg;
+      hasDrawingFailed.value = !svg;
     }
   },
   { immediate: true },
