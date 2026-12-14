@@ -714,7 +714,7 @@
 - Types: vc-composite-shape.types.d.ts
 
 **VcEmptyView** (`client-app/ui-kit/components/molecules/empty-view/vc-empty-view.vue`)
-- Props: text?: string (the title), description?: string, hint?: string (a small line under the actions), size?: "auto" | "sm" | "md" | "lg" | "xl" (default "auto": sm, md or lg from the width its parent gives it), icon?: VcEmptyViewDrawingType | string (a drawing name, or any VcIcon glyph), variant?: "empty" | "search" | "error" (default "empty"; search and error show their own artwork and ignore icon), color?: VcMainColorType (the medallion's colour; default the variant's)
+- Props: text?: string (the title), description?: string, hint?: string (a small line under the actions), size?: "auto" | "sm" | "md" | "lg" | "xl" (default "auto": sm, md or lg from the width its parent gives it), icon?: VcEmptyViewDrawingType | string (a drawing name, or any VcIcon glyph), variant?: "empty" | "search" | "error" (default "empty"; search and error show their own artwork and ignore icon), color?: VcMainColorType (the medallion's colour; default: search secondary, error danger, empty with a drawing the drawing's own, empty with a glyph primary)
 - Slots: default (replaces the text block), #text (the title box, e.g. a page's <h1>), #description, #button (actions), #icon (replaces the whole media)
 - CSS vars: --vc-empty-view-<color>-plate-bg, --vc-empty-view-<color>-icon; the drawings read --vc-drawing-* (client-app/assets/styles/README.md)
 - Features: a drawing at lg and xl, its glyph in a medallion at sm and md; DEV warnings for a `title` attribute, an unknown variant and a 0-wide auto view
