@@ -25,7 +25,7 @@
           '2xl': Number(columnsAmountDesktop),
         }"
       >
-        <ProductCard v-for="item in displayProducts" :key="item.id" :card-type="cardType" :product="item" />
+        <ProductCard v-for="item in displayProducts" :key="item.id" :card-type="cardType" :product="item" align-rows />
       </VcProductsGrid>
     </div>
   </div>

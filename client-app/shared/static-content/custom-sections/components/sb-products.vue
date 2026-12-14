@@ -7,16 +7,22 @@
     data-list-id="custom_section_products"
     :data-list-name="query"
   >
-    <VcCarousel v-if="isCarousel" :slides="products" :options="carouselOptions" navigation>
+    <VcCarousel
+      v-if="isCarousel"
+      :slides="products"
+      :options="carouselOptions"
+      :subgrid-rows="PRODUCT_CARD_ROWS"
+      navigation
+    >
       <template #slide="{ slide: product }">
         <div class="sb-products__slide">
-          <ProductCard class="sb-products__card" :product="product" />
+          <ProductCard class="sb-products__card" :product="product" align-rows />
         </div>
       </template>
     </VcCarousel>
 
     <div v-else class="sb-products__grid" :style="{ '--columns': columnCount }">
-      <ProductCard v-for="product in products" :key="product.id" :product="product" />
+      <ProductCard v-for="product in products" :key="product.id" :product="product" align-rows />
     </div>
   </div>
 </template>
@@ -25,7 +31,7 @@
 import { computed, watchEffect } from "vue";
 import { extractNumberFromString } from "@/core/utilities";
 import { ProductCard, useProducts } from "@/shared/catalog";
-import { BREAKPOINTS } from "@/ui-kit/constants";
+import { BREAKPOINTS, PRODUCT_CARD_ROWS } from "@/ui-kit/constants";
 import { DEFAULT_PRODUCT_COLUMNS, DEFAULT_PRODUCT_COUNT, DEFAULT_PRODUCT_VIEW } from "../kit/constants";
 import type { ProductViewType } from "../kit/constants";
 
@@ -101,7 +107,10 @@ watchEffect(async () => {
   }
 
   &__slide {
-    @apply h-full p-3;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+
+    @apply grid grid-cols-[minmax(0,1fr)] p-3;
   }
 
   &__card {

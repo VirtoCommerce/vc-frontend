@@ -6,6 +6,7 @@
       {
         'vc-product-card--background': background,
         'vc-product-card--border': border,
+        'vc-product-card--align-rows': alignRows,
       },
     ]"
   >
@@ -15,7 +16,7 @@
       </div>
 
       <div ref="content" class="vc-product-card__content">
-        <div v-if="viewMode === 'grid'" class="vc-product-card__expander"></div>
+        <div v-if="viewMode === 'grid' && !alignRows" class="vc-product-card__expander"></div>
 
         <slot />
       </div>
@@ -32,6 +33,8 @@ export interface IProps {
   viewMode?: "grid" | "list" | "item";
   background?: boolean;
   border?: boolean;
+  /** Grid view: the card spans 6 rows of its parent CSS grid and lines its parts up with the cards next to it. */
+  alignRows?: boolean;
 }
 
 withDefaults(defineProps<IProps>(), {
@@ -60,6 +63,7 @@ onMounted(() => {
   $self: &;
   $background: "";
   $border: "";
+  $alignRows: "";
   $grid: "";
   $list: "";
   $item: "";
@@ -98,10 +102,23 @@ onMounted(() => {
     }
   }
 
+  &--align-rows {
+    $alignRows: &;
+  }
+
   &--background {
     $background: &;
 
     @apply bg-[--bg];
+  }
+
+  // Subgrid needs a parent grid without layout containment, so this card is not a size container.
+  @at-root #{$grid}#{$alignRows} {
+    container-type: normal;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+
+    @apply grid grid-cols-[minmax(0,1fr)] gap-y-0;
   }
 
   &--border {
@@ -123,6 +140,11 @@ onMounted(() => {
       }
     }
 
+    // Not a size container here: the padding follows the card width (20px up to a ~267px card, 24px from 320px).
+    #{$background}#{$grid}#{$alignRows} & {
+      padding: clamp(theme("spacing.5"), 7.5%, theme("spacing.6"));
+    }
+
     #{$background}#{$list} & {
       @apply p-3;
 
@@ -141,6 +163,14 @@ onMounted(() => {
 
     #{$grid} & {
       @apply flex flex-col items-stretch;
+    }
+
+    #{$grid}#{$alignRows} & {
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+      grid-template-areas: "media" "title" "vendor" "properties" "price" "add-to-cart";
+
+      @apply grid grid-cols-[minmax(0,1fr)] gap-y-0;
     }
 
     #{$list} & {
@@ -298,6 +328,10 @@ onMounted(() => {
 
   &__content {
     @apply contents;
+
+    :where(#{$grid}#{$alignRows}) & > * {
+      grid-area: add-to-cart;
+    }
   }
 
   &__expander {

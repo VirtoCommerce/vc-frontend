@@ -13,6 +13,8 @@
   @at-root .vc-product-card {
     &--view-mode {
       &--grid #{$self} {
+        grid-area: vendor;
+
         @apply order-3 mt-1 min-h-3.5;
       }
 

@@ -1,5 +1,9 @@
 <template>
-  <div :id="componentId" :class="['vc-carousel', { 'vc-carousel--navigation': navigation }]">
+  <div
+    :id="componentId"
+    :class="['vc-carousel', { 'vc-carousel--navigation': navigation, 'vc-carousel--subgrid': !!subgridRows }]"
+    :style="subgridRows ? { '--rows': subgridRows } : undefined"
+  >
     <div class="vc-carousel__wrapper">
       <Swiper
         :modules="modules"
@@ -42,6 +46,8 @@ const props = withDefaults(
     options?: ICarouselOptions;
     navigation?: boolean;
     pagination?: boolean;
+    /** Lays the slides out as columns of one grid with this many rows, so a slide can line its parts up with its neighbours via `grid-template-rows: subgrid`. */
+    subgridRows?: number;
   }>(),
   {
     slides: () => [],
@@ -91,6 +97,26 @@ const paginationParams = computed<PaginationOptions | boolean>(() =>
 
   &__wrapper {
     @apply relative max-w-full;
+  }
+
+  // Child combinators only: slides may hold swipers of their own (a product image gallery).
+  &--subgrid > &__wrapper > .swiper > .swiper-wrapper {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--rows), auto);
+
+    @apply grid justify-start;
+
+    > .swiper-slide {
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+
+      @apply grid grid-cols-[minmax(0,1fr)];
+
+      // Content that does not join the rows (a banner, a "see all" tile) fills the slide instead of the first row.
+      > * {
+        grid-row: 1 / -1;
+      }
+    }
   }
 
   &__btn {

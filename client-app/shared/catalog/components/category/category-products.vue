@@ -31,6 +31,7 @@
             :key="item.id"
             :loading="fetchingProducts"
             :view-mode="savedViewMode"
+            align-rows
             :lazy="index >= lazyCardsCount"
             :product="item"
             :browser-target="browserTarget"

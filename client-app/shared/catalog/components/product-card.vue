@@ -3,6 +3,7 @@
     v-track-item="product"
     data-vc-track="product-card"
     :view-mode="viewMode"
+    :align-rows="alignRows"
     :data-product-sku="product.code"
     border
     ref="productCard"
@@ -187,6 +188,7 @@ interface IProps {
   browserTarget?: BrowserTargetType;
   cardType?: "full" | "short";
   lazy?: boolean;
+  alignRows?: boolean;
 }
 
 defineEmits<IEmits>();

@@ -3,6 +3,7 @@ export * from "./file-size";
 export * from "./images";
 export * from "./line-items";
 export * from "./popover";
+export * from "./product-card";
 export * from "./rating";
 export * from "./sizes";
 export * from "./tailwind";
