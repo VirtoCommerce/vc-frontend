@@ -819,8 +819,6 @@ const HeaderCellRenderer = defineComponent({
   },
 });
 
-// Default empty state, shared between the desktop (table cell) and mobile branches like the error state below.
-// The consumer-provided `#desktop-empty` / `#mobile-empty` slots override it.
 const DefaultEmptyState = defineComponent({
   setup() {
     return () =>
