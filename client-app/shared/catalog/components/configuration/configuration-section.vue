@@ -1,12 +1,11 @@
 <template>
-  <div
+  <section
     :id="getConfigurationSectionElementId(section.id)"
     class="configuration-section"
     :class="{
       'configuration-section--selected': selected,
       'configuration-section--highlighted': highlighted,
     }"
-    role="group"
     tabindex="-1"
     :aria-labelledby="titleId"
     data-test-id="section"
@@ -48,7 +47,7 @@
     <div class="configuration-section__body">
       <slot />
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">

@@ -164,7 +164,7 @@ describe("OptionsList", () => {
     it("names the list after the section", async () => {
       const wrapper = await mountList();
 
-      expect(wrapper.get('[role="group"]').attributes("aria-label")).toBe("Tyres");
+      expect(wrapper.get("fieldset").attributes("aria-label")).toBe("Tyres");
     });
 
     it("checks the selected option's radio", async () => {

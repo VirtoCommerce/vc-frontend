@@ -143,7 +143,7 @@ function compareText(a: string, b: string): number {
 }
 
 function toNumber(value: string): number | undefined {
-  const parsed = value.trim() === "" ? NaN : Number(value);
+  const parsed = value.trim() === "" ? Number.NaN : Number(value);
 
   return Number.isFinite(parsed) ? parsed : undefined;
 }

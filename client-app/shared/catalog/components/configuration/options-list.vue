@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="options-list" role="group" :aria-label="section.name">
+  <fieldset ref="root" class="options-list" :aria-label="section.name">
     <div class="options-list__toolbar">
       <VcInput
         v-model="search"
@@ -113,7 +113,7 @@
       </VcChip>
     </div>
 
-    <div v-if="!hasMatches" class="options-list__empty" role="status" data-test-id="options-list-empty">
+    <output v-if="!hasMatches" class="options-list__empty" data-test-id="options-list-empty">
       <span>{{ $t("shared.catalog.product_details.product_configuration.options_list.no_results") }}</span>
 
       <VcButton
@@ -125,7 +125,7 @@
       >
         {{ $t("common.buttons.reset_filters") }}
       </VcButton>
-    </div>
+    </output>
 
     <VcTable
       v-if="rows.length"
@@ -266,7 +266,7 @@
         </VcButton>
       </template>
     </VcPopupSidebar>
-  </div>
+  </fieldset>
 </template>
 
 <script setup lang="ts">
@@ -482,11 +482,13 @@ useEventListener(root, "click", (event: MouseEvent) => {
 
 onKeyStroke("Escape", () => {
   if (isSidebarVisible.value) {
-    closeSidebar();
+    void closeSidebar();
   }
 });
 
-watch(isMobile, closeSidebar);
+watch(isMobile, () => {
+  void closeSidebar();
+});
 </script>
 
 <style lang="scss">
@@ -497,7 +499,8 @@ watch(isMobile, closeSidebar);
   --selected-bg-color: var(--vc-table-selected-bg-color, theme("colors.accent.50"));
   --vc-radio-button-base-color: theme("colors.accent.500");
 
-  @apply flex flex-col gap-y-3;
+  // A fieldset would otherwise not shrink below its content.
+  @apply flex flex-col gap-y-3 min-w-0;
 
   &__toolbar {
     @apply flex items-center gap-x-3;

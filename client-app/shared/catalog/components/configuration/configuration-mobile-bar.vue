@@ -1,15 +1,14 @@
 <template>
   <div class="configuration-mobile-bar">
     <div v-if="hasSections" class="configuration-mobile-bar__status-row">
-      <div
+      <output
         :class="['configuration-mobile-bar__status', { 'configuration-mobile-bar__status--ready': isReady }]"
-        role="status"
         data-test-id="configuration-status"
       >
         <VcIcon :name="isReady ? 'circle-check' : 'circle-alert'" size="sm" aria-hidden="true" />
 
         <span>{{ statusText }}</span>
-      </div>
+      </output>
 
       <VcButton
         class="configuration-mobile-bar__details"
