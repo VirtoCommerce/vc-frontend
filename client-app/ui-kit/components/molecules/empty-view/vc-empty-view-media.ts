@@ -68,7 +68,7 @@ export function isEmptyViewVariant(variant: string): variant is VcEmptyViewVaria
 /**
  * The drawing, glyph and colour of a view. `variant` picks the artwork and the default colour; `icon` counts only
  * for `empty` (a drawing name, or any VcIcon glyph); `color` overrides the medallion's colour. An unknown variant
- * shows no artwork, as the released component did.
+ * shows no artwork.
  */
 export function resolveEmptyViewMedia(options: {
   variant: string;
