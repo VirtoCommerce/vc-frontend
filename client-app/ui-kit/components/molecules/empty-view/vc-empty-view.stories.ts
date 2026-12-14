@@ -85,7 +85,7 @@ export const Sizes: StoryType = {
       description: {
         story:
           "sm and md show the drawing's glyph in a medallion and never fetch the drawing; lg and xl show the drawing. " +
-          "Below the md breakpoint lg shows as md and xl as lg.",
+          "Below the md breakpoint lg shows as md, and xl as lg with a 2rem vertical padding.",
       },
       source: {
         code: `
@@ -102,7 +102,7 @@ export const Sizes: StoryType = {
 
 export const AutoSize: StoryType = {
   render: () => ({
-    setup: () => ({ widths: ["22rem", "45rem", "64rem"] }),
+    setup: () => ({ widths: ["22rem", "45rem", "70rem"] }),
     template: `
       <div class="flex flex-col gap-6">
         <div v-for="width in widths" :key="width" class="rounded-[--vc-radius] border border-neutral-200" :style="{ width }">
