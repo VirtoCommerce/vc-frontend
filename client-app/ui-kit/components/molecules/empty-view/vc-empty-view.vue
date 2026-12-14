@@ -294,6 +294,8 @@ if (import.meta.env.DEV) {
     @apply flex justify-center;
   }
 
+  // The drawing paints from the palette and the `--vc-drawing-*` tokens; the medallion reads `--vc-empty-view-*`.
+  // Both families: client-app/assets/styles/README.md, "VcEmptyView colour tokens" and "Drawing colour tokens".
   &__picture {
     $picture: &;
 

@@ -33,7 +33,9 @@ export default {
         component:
           "What a place shows when it has nothing to show. `variant` picks the artwork and its colour: `empty` shows " +
           "`icon` (a drawing name, or any VcIcon glyph), `search` and `error` show their own. `color` recolours the " +
-          "medallion only. At sm and md a medallion carries the glyph; at lg and xl the drawing takes its place.",
+          "medallion only. At sm and md a medallion carries the glyph; at lg and xl the drawing takes its place. " +
+          "The medallion reads the `--vc-empty-view-*` tokens and the drawings the `--vc-drawing-*` ones: see " +
+          '"VcEmptyView colour tokens" and "Drawing colour tokens" in `client-app/assets/styles/README.md`.',
       },
     },
   },
