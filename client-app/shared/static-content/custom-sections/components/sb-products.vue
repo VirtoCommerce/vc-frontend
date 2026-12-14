@@ -7,13 +7,7 @@
     data-list-id="custom_section_products"
     :data-list-name="query"
   >
-    <VcCarousel
-      v-if="isCarousel"
-      :slides="products"
-      :options="carouselOptions"
-      :subgrid-rows="PRODUCT_CARD_ROWS"
-      navigation
-    >
+    <VcCarousel v-if="isCarousel" :slides="products" :options="carouselOptions" subgrid navigation>
       <template #slide="{ slide: product }">
         <div class="sb-products__slide">
           <ProductCard class="sb-products__card" :product="product" align-rows />
@@ -31,7 +25,7 @@
 import { computed, watchEffect } from "vue";
 import { extractNumberFromString } from "@/core/utilities";
 import { ProductCard, useProducts } from "@/shared/catalog";
-import { BREAKPOINTS, PRODUCT_CARD_ROWS } from "@/ui-kit/constants";
+import { BREAKPOINTS } from "@/ui-kit/constants";
 import { DEFAULT_PRODUCT_COLUMNS, DEFAULT_PRODUCT_COUNT, DEFAULT_PRODUCT_VIEW } from "../kit/constants";
 import type { ProductViewType } from "../kit/constants";
 

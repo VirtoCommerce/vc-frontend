@@ -64,6 +64,7 @@ onMounted(() => {
   $background: "";
   $border: "";
   $alignRows: "";
+  $rows: 6; // media, title, vendor, properties, price, actions
   $grid: "";
   $list: "";
   $item: "";
@@ -115,10 +116,15 @@ onMounted(() => {
   // Subgrid needs a parent grid without layout containment, so this card is not a size container.
   @at-root #{$grid}#{$alignRows} {
     container-type: normal;
-    grid-row: span 6;
+    grid-row: span $rows;
     grid-template-rows: subgrid;
 
     @apply grid grid-cols-[minmax(0,1fr)] gap-y-0;
+  }
+
+  // A carousel in subgrid mode takes its row count from the aligned cards in its slides.
+  @at-root .vc-carousel--subgrid:has(#{$grid}#{$alignRows}) {
+    --vc-carousel-rows: #{$rows};
   }
 
   &--border {

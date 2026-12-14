@@ -14,13 +14,7 @@
 
       <div v-if="subtitle" class="products-carousel__subtitle">{{ subtitle }}</div>
 
-      <VcCarousel
-        v-if="displayProducts.length"
-        :slides="displayProducts"
-        :options="carouselOptions"
-        :subgrid-rows="PRODUCT_CARD_ROWS"
-        navigation
-      >
+      <VcCarousel v-if="displayProducts.length" :slides="displayProducts" :options="carouselOptions" subgrid navigation>
         <template #slide="{ slide: product }">
           <div class="products-carousel__slide">
             <ProductCard class="products-carousel__card" :card-type="cardType" :product="product" align-rows />
@@ -35,7 +29,7 @@
 import { computed, watchEffect } from "vue";
 import { extractNumberFromString } from "@/core/utilities";
 import { ProductCard, useProducts } from "@/shared/catalog";
-import { BREAKPOINTS, PRODUCT_CARD_ROWS } from "@/ui-kit/constants";
+import { BREAKPOINTS } from "@/ui-kit/constants";
 
 interface IProps {
   background?: string;
