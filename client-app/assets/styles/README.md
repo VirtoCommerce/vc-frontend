@@ -505,9 +505,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
 In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): light values on `:root`, dark values on `html.dark`, so a preset
 sets them on its `html`, a design on its `html[data-design]` and a fork in `_custom.scss`. `<color>` is each of the eight `color` values:
 primary, secondary, accent, neutral, info, success, warning, danger.
-A value set on `html[…]` or `:root` holds in dark too and replaces the dark value: restate the dark value in the same
-file on that selector with `.dark` added (`html.dark[data-preset="<name>"]`, a fork's `html.dark`), as
-`ui-kit/presets/watermelon.scss` does.
+A value set on a preset's or design's `html[…]`, or on a selector without `.dark` in `_custom.scss`, holds in dark
+too and replaces the dark value: restate the dark value in the same file on that selector with `.dark` added
+(`html.dark[data-preset="<name>"]`, a fork's `html.dark`), as `ui-kit/presets/watermelon.scss` does.
 
 | Token | What it changes | Read by | Light | Dark |
 | --- | --- | --- | --- | --- |
@@ -525,9 +525,9 @@ parts below read a token. In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): ligh
 repeating its value as its own fallback, dark values on `html.dark`. A preset sets them on its `html`, a design on its
 `html[data-design]` and a fork in `_custom.scss`. Inline SVG only, as VcEmptyView shows them: through `<img>` neither
 the tokens nor the palette reach the file, so flat parts drop out and gradient parts render black.
-A value set on `html[…]` or `:root` holds in dark too and replaces the dark value: restate the dark value in the same
-file on that selector with `.dark` added (`html.dark[data-preset="<name>"]`, a fork's `html.dark`), as
-`ui-kit/presets/watermelon.scss` does.
+A value set on a preset's or design's `html[…]`, or on a selector without `.dark` in `_custom.scss`, holds in dark
+too and replaces the dark value: restate the dark value in the same file on that selector with `.dark` added
+(`html.dark[data-preset="<name>"]`, a fork's `html.dark`), as `ui-kit/presets/watermelon.scss` does.
 
 | Token | Part painted | Light | Dark |
 | --- | --- | --- | --- |
