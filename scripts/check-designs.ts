@@ -70,6 +70,9 @@ interface ICheckedFileType {
   keys: Set<string>;
 }
 
+/** A design file to check, before its rules are keyed. */
+type SourceType = Omit<ICheckedFileType, "keys">;
+
 interface IDesignFiles {
   tokens?: string;
   index?: string;
@@ -99,9 +102,11 @@ const COLOR_TOKEN = /(?:color|bg)|(?:-(?:text|border|icon)$)/i;
 const SHADOW_TOKEN = /^--vc-(?:[a-z\d]+-)*shadow(?:-[a-z\d]+)*$/i;
 /**
  * The default `shadow` step keeps Tailwind's black when a design reshapes it, and so do the theme's `drop-shadow-*`
- * steps (`DROP_SHADOW_STEPS`); the other `shadow-*` steps read the preset.
+ * steps (`DROP_SHADOW_STEPS`) and the plate shadow (`PLATE_SHADOW`); the other `shadow-*` steps read the preset.
  */
 const BLACK_SHADOW = /^--vc-shadow-default-\d+$/;
+/** The shadow soft's dark header and footer plates share, which they draw as the default step's second part. */
+const PLATE_SHADOW = "--vc-plate-shadow";
 const DROP_SHADOW = "--tw-drop-shadow";
 const DEFAULT_SHADOW_BLACK = /(?<![\w-])rgb\(\s*0\s+0\s+0\s*\/\s*[\d.]+%?\s*\)/gi;
 /** The default step's black in its token's fallback, as `@apply shadow` writes it. */
@@ -644,8 +649,9 @@ export function colorSemantics(file = COLORS_FILE): Set<string> {
 }
 
 /**
- * `null` when every colour in a value comes from preset variables: `var()` of a preset key (`--color-*`),
- * a `_colors.scss` semantic, a public `--vc-*` token or Tailwind's `--tw-*`, `color-mix()` or a relative colour
+ * `null` when every colour in a value comes from preset variables: `var()` of a preset key (`--color-*`), a name in
+ * `semantics` (a `_colors.scss` semantic, in a design also an app block's own token that the design sets in the
+ * block's own file, `ownTokens`), a public `--vc-*` token or Tailwind's `--tw-*`, `color-mix()` or a relative colour
  * of these, the keywords (`transparent` only where it is no origin) and a colour function or hex with alpha 0 that
  * is no origin; otherwise why not: the first foreign variable or literal.
  */
@@ -818,10 +824,24 @@ interface IColorLine {
 }
 
 /**
- * In a design: a colour property, a shorthand or gradient that holds a colour, a colour or shadow token, and a
- * public custom property whose value holds one (`--vc-brand: #e30613`, the `--tw-shadow` of `shadow-[…]`).
+ * The app block whose own tokens a design file sets: a block or dark file's in the `vc.design.app` sublayer, named
+ * after it. `_tokens.scss` and a ui-kit block's files have none.
  */
-function isDesignColor(prop: string, value: string, text: string): boolean {
+function ownBlockOf({ file, kind, layer }: SourceType): string | undefined {
+  return kind === "tokens" || layer !== "app" ? undefined : path.basename(file, ".scss");
+}
+
+/** An app block's own token, `--<block>-…`, in its block's own file (`blocks/<block>.scss`, `dark/<block>.scss`). */
+function isOwnToken(name: string, block: string | undefined): boolean {
+  return block !== undefined && name.startsWith(`--${block}-`);
+}
+
+/**
+ * In a design: a colour property, a shorthand or gradient that holds a colour, a colour or shadow token, and a
+ * public custom property or a block's own token whose value holds one (`--vc-brand: #e30613`, the `--tw-shadow`
+ * of `shadow-[…]`).
+ */
+function isDesignColor(prop: string, value: string, text: string, isPublic: boolean): boolean {
   const name = unescapeIdent(prop);
 
   return (
@@ -829,7 +849,7 @@ function isDesignColor(prop: string, value: string, text: string): boolean {
     COLOR_PROPERTY.test(name) ||
     setsColor(prop, value) ||
     isColorToken(prop) ||
-    (PUBLIC_VARIABLE.test(name) && hasColor(text))
+    (isPublic && hasColor(text))
   );
 }
 
@@ -854,21 +874,41 @@ function presetProblem(prop: string, text: string): string {
     : `a shorthand sets geometry too, and ${problem}: set ${name}-color, not ${name}`;
 }
 
+/** Where a declaration stands, for `colorProblem`. */
+interface IColorPlace {
+  isPreset?: boolean;
+  /** No private variable at all, colour or not: in a preset stylesheet and in a ui-kit design's `_tokens.scss`. */
+  noPrivate?: boolean;
+  /** In an app block's own file, that block (`ownBlockOf`): its own tokens are no private variables. */
+  ownBlock?: string;
+}
+
+/**
+ * Where a design file's declarations stand. ui-kit's `_tokens.scss` writes on `html`, where every component would
+ * inherit a private variable.
+ */
+function colorPlaceOf(source: SourceType): IColorPlace {
+  return { noPrivate: source.owner === "kit" && source.kind === "tokens", ownBlock: ownBlockOf(source) };
+}
+
 /**
  * Why a declaration breaks the colour rules, or `undefined`. A colour (`isDesignColor`) comes only from preset
- * variables, and no private variable carries one, whatever its name. A preset stylesheet sets colour longhands
- * and tokens only (`isPresetColor`), and no private variable at all.
+ * variables, and no private variable carries one, whatever its name; in an app block's own file, the block's own
+ * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`); it and a
+ * ui-kit design's `_tokens.scss` set no private variable at all.
  */
 function colorProblem(
   { prop, value }: Declaration,
   semantics: ReadonlySet<string>,
-  isPreset = false,
+  { isPreset = false, noPrivate = isPreset, ownBlock }: IColorPlace = {},
 ): string | undefined {
   const name = unescapeIdent(prop);
   const text = value.replaceAll(QUOTED_OR_URL, " ");
-  const isPrivate = isCustomProperty(prop) && !PUBLIC_VARIABLE.test(name);
-  const isColor = isPreset ? isPresetColor(prop) : isDesignColor(prop, value, text);
-  const keepsBlack = BLACK_SHADOW.test(name) || (name === DROP_SHADOW && DROP_SHADOW_STEPS.has(value));
+  const isPublic = PUBLIC_VARIABLE.test(name) || isOwnToken(name, ownBlock);
+  const isPrivate = isCustomProperty(prop) && !isPublic;
+  const isColor = isPreset ? isPresetColor(prop) : isDesignColor(prop, value, text, isPublic);
+  const keepsBlack =
+    BLACK_SHADOW.test(name) || name === PLATE_SHADOW || (name === DROP_SHADOW && DROP_SHADOW_STEPS.has(value));
   const colors = (keepsBlack ? value.replaceAll(DEFAULT_SHADOW_BLACK, " ") : value).replaceAll(
     DEFAULT_SHADOW_FALLBACK_BLACK,
     "$1 ",
@@ -876,7 +916,7 @@ function colorProblem(
   const valueProblem = isColor ? checkColorValue(colors, semantics) : null;
   const privateProblem = "a private variable; set the component's public --vc-* token, or the property itself";
 
-  if (isPrivate && isPreset) {
+  if (isPrivate && noPrivate) {
     return privateProblem;
   }
 
@@ -914,12 +954,13 @@ function colorReporter(errors: string[], file: string): (node: Declaration, prob
 
 function checkCompiledFile(
   css: Root,
-  file: string,
-  kind: FileKindType,
+  source: SourceType,
   design: string,
   blocks: Set<string>,
   semantics: ReadonlySet<string>,
 ): { errors: string[]; keys: Set<string> } {
+  const { file, kind } = source;
+  const place = colorPlaceOf(source);
   const errors: string[] = [];
   const keys = new Set<string>();
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
@@ -956,7 +997,7 @@ function checkCompiledFile(
     } else if (node.type === "decl" && kind === "tokens" && !isCustomProperty(node.prop)) {
       report(node, `${node.prop}: _tokens.scss sets custom properties only`);
     } else if (node.type === "decl") {
-      const problem = colorProblem(node, semantics);
+      const problem = colorProblem(node, semantics, place);
 
       if (problem) {
         reportColor(node, problem);
@@ -1190,6 +1231,28 @@ function semanticsFor(owner: OwnerType, semantics: ReadonlySet<string>): Readonl
   return owner === "kit" ? NO_SEMANTICS : semantics;
 }
 
+/**
+ * The app blocks' own tokens the design's app block and dark files set, each in its block's own file, where its value
+ * passes the colour rules: so the design's app files read them as they read a `_colors.scss` semantic.
+ */
+function ownTokens(sources: SourceType[], compiled: { css: Root | undefined }[]): Set<string> {
+  const names = new Set<string>();
+
+  for (const [position, source] of sources.entries()) {
+    const block = ownBlockOf(source);
+
+    compiled[position].css?.walkDecls((node) => {
+      const name = unescapeIdent(node.prop);
+
+      if (isOwnToken(name, block)) {
+        names.add(name);
+      }
+    });
+  }
+
+  return names;
+}
+
 /** The folders a design file may load from: ui-kit's own only, since the package ships without the app. */
 function rootsOf(owner: OwnerType, dir: string, kitDir: string): string[] {
   return owner === "kit" ? [kitDir] : [dir, kitDir];
@@ -1260,6 +1323,7 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
       return { css, compileErrors };
     }),
   );
+  const reads = new Set([...semantics, ...ownTokens(sources, compiled)]);
 
   for (const [position, source] of sources.entries()) {
     const { css, compileErrors } = compiled[position];
@@ -1271,14 +1335,7 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
     errors.push(...compileErrors);
 
     if (css) {
-      const result = checkCompiledFile(
-        css,
-        source.file,
-        source.kind,
-        design,
-        blocks,
-        semanticsFor(source.owner, semantics),
-      );
+      const result = checkCompiledFile(css, source, design, blocks, semanticsFor(source.owner, reads));
 
       errors.push(...result.errors);
       checked.push({ ...source, keys: result.keys });
@@ -1414,7 +1471,7 @@ function checkPresetFile(
       const problem =
         isOnPresetRoot(node, preset) && !unescapeIdent(node.prop).startsWith("--vc-")
           ? "the preset's html takes public --vc-* tokens only"
-          : colorProblem(node, semantics, true);
+          : colorProblem(node, semantics, { isPreset: true });
 
       if (problem) {
         reportColor(node, problem);

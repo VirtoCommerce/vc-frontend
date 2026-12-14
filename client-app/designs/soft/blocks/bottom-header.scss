@@ -1,0 +1,116 @@
+.bottom-header {
+  $stuck: "";
+
+  // The header plate paints; the row is transparent on it.
+  @apply bg-transparent;
+
+  // Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their
+  // icons, or the bare icons would sit almost touching.
+  &--stuck {
+    $stuck: &;
+  }
+
+  &__row {
+    @apply px-6;
+
+    transition:
+      min-height var(--app-header-transition),
+      padding-block var(--app-header-transition);
+
+    #{$stuck} & {
+      @apply min-h-16 py-2;
+    }
+  }
+
+  &__logo-link {
+    &:hover {
+      @apply opacity-[0.72];
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-opacity duration-200 ease-[ease];
+    }
+  }
+
+  &__logo {
+    @apply h-11;
+
+    transition: height var(--app-header-transition);
+
+    // A theme's logo width still wins over the height above.
+    &--sized {
+      @apply h-auto;
+    }
+
+    #{$stuck} & {
+      @apply h-[2.125rem];
+    }
+  }
+
+  &__catalog {
+    --vc-icon-color: currentColor;
+
+    @apply gap-2 rounded-full border-0 px-3.5 py-2;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--header-bottom-text-color) 5%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-colors duration-200 ease-[ease];
+    }
+  }
+
+  // The negative margin cancels the icon links' own inset; the row here ends with the account controls, which have none,
+  // so the end keeps the row's full inset.
+  &__links {
+    @apply me-0;
+
+    transition: gap var(--app-header-transition);
+
+    #{$stuck} & {
+      --bottom-header-link-label-scale: 0;
+
+      @apply gap-1;
+    }
+  }
+
+  // While open, the catalog paints the header plate's glass in the plate's place (app-header): over the row, which
+  // stays above it, and on below. One gradient: a second piece below the row would leave a hairline at fractional
+  // pixels.
+  &__dropdown {
+    @apply top-0 grid grid-rows-[1fr] overflow-clip rounded-[--vc-plate-radius] bg-transparent bg-[linear-gradient(180deg,var(--app-header-plate-tint-top),var(--app-header-plate-tint-middle)_calc(var(--app-header-plate-tint-middle-position)*var(--bottom-header-height)),var(--app-header-plate-tint-bottom)_var(--bottom-header-height))] pt-[--bottom-header-height];
+
+    backdrop-filter: var(--app-header-plate-backdrop-filter);
+    box-shadow: var(--app-header-plate-sheen), theme("boxShadow.DEFAULT");
+    transition: grid-template-rows var(--app-header-transition);
+
+    #{$stuck} & {
+      @apply rounded-t-none;
+    }
+
+    &--closed {
+      @apply grid-rows-[0fr] transform-none;
+    }
+
+    // Closing, it folds at once and gives the plate back once folded, in the frame app-header brings the plate's own
+    // glass back.
+    &--leaving {
+      @apply invisible grid-rows-[0fr];
+
+      transition:
+        grid-template-rows var(--app-header-transition),
+        visibility 0s var(--app-header-transition);
+    }
+  }
+
+  // Its own height while the dropdown's grid track opens, not the track's: squeezed, it would show a scrollbar on the
+  // way.
+  &__catalog-scroller {
+    @apply self-start;
+  }
+
+  &__catalog-menu {
+    --catalog-menu-padding-top: 0;
+  }
+}

@@ -3,6 +3,7 @@
     <VcInput
       v-model="searchPhrase"
       type="search"
+      size="sm"
       :maxlength="maxSearchLength"
       class="search-bar__input"
       :clearable="!!searchPhrase"
@@ -282,7 +283,7 @@ onMounted(() => {
   }
 
   &__dropdown {
-    @apply z-20 absolute left-0 top-[3.45rem] w-full min-w-[860px] max-w-[100vw];
+    @apply z-20 absolute left-0 top-[calc(100%+0.7rem)] w-full min-w-[860px] max-w-[100vw];
   }
 }
 </style>

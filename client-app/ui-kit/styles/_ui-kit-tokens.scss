@@ -25,6 +25,14 @@
   --vc-focus-ring-offset: 2px;
 
   // ============================================================
+  // VcScrollbar
+  // ============================================================
+  // The bars' thickness where the browser draws ::-webkit-scrollbar (Chromium, desktop Safari). Firefox keeps its own
+  // thin bar, and iOS/iPadOS Safari draws overlay bars although it passes @supports selector(::-webkit-scrollbar).
+  // A length: no `--color-vc-*` override key. Read it to line something up with the bar.
+  --vc-scrollbar-size: 0.375rem;
+
+  // ============================================================
   // VcButton — solid
   // ============================================================
   --vc-button-solid-primary-bg:       var(--color-vc-background-solid-primary,   var(--color-primary-500));

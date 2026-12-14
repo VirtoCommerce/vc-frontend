@@ -130,6 +130,7 @@ describe("translatable texts of the theme's sections and blocks", () => {
         "sections/image-carousel.title",
         "sections/image-carousel.subtitle",
         "sections/image.alttext",
+        "sections/page-heading.text",
         "sections/predefined-product-list.title",
         "sections/predefined-product-list.subtitle",
         "sections/products-carousel.title",

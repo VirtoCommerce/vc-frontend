@@ -1,46 +1,47 @@
 <template>
-  <VcWidgetSkeleton v-if="loading" size="xs">
+  <VcWidgetSkeleton v-if="loading" size="xs" class="category-selector">
     <div v-for="i in 6" :key="i" />
   </VcWidgetSkeleton>
 
-  <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs">
+  <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs" class="category-selector">
     <template v-if="!!parentCategory" #header>
       <router-link
         :to="getCategoryRoute(parentCategory, locationQuery, catalogBasePath)"
-        class="-mx-2 flex grow items-center gap-1.5 rounded-sm px-2 py-1 text-sm hover:bg-neutral-50"
+        class="category-selector__parent"
       >
-        <VcIcon class="text-primary" name="chevron-left" size="xs" />
+        <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
 
-        <span class="font-bold">
+        <span class="category-selector__parent-name">
           {{ parentCategory.name }}
         </span>
       </router-link>
     </template>
 
     <template v-if="subcategories.length" #default>
-      <div class="-mt-1 mb-0.5 py-0.5 text-xs font-black uppercase text-neutral-900">
-        <template v-if="objectType === 'Category' && category?.name">
-          {{ category.name }}
-        </template>
-
-        <template v-else-if="objectType === 'Catalog'">
-          {{ seoInfo?.pageTitle }}
-        </template>
+      <!-- Without a parent the caption heads the widget; under one it names the current category. -->
+      <div
+        v-if="caption"
+        class="category-selector__caption"
+        :class="{
+          'category-selector__caption--current': !!parentCategory,
+          'category-selector__caption--root': !parentCategory,
+        }"
+      >
+        {{ caption }}
       </div>
 
-      <div class="flex flex-col pl-4">
+      <div class="category-selector__children">
         <router-link
           v-for="(item, index) in subcategories"
           :key="index"
           :to="subcategoriesRoutes[item.id]"
-          class="-mx-2 mt-0.5 flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm transition-colors hover:bg-neutral-50"
+          class="category-selector__child"
         >
-          <span class="line-clamp-2 [word-break:break-word]">{{ item.name }}</span>
+          <span class="category-selector__name">{{ item.name }}</span>
 
           <VcBadge
             v-if="item.facet?.count"
-            class=""
-            :class="['ml-auto', 'items-center', 'h-3.5', { 'px-1': item.facet.count > 9 }]"
+            class="category-selector__count"
             variant="outline"
             size="xs"
             rounded
@@ -81,6 +82,18 @@ const props = defineProps<IProps>();
 
 const route = useRoute();
 const { objectType, seoInfo } = useSlugInfo(route.path.slice(1));
+
+const caption = computed<string | undefined>(() => {
+  if (objectType.value === "Category") {
+    return props.category?.name;
+  }
+
+  if (objectType.value === "Catalog") {
+    return seoInfo.value?.pageTitle;
+  }
+
+  return undefined;
+});
 
 const parentCategory = computed<CategoryType | undefined>(() => props.category?.parent);
 const subcategories = computed<CategoryType[]>(
@@ -125,3 +138,48 @@ function getFacet(category: CategoryType) {
   });
 }
 </script>
+
+<style lang="scss">
+.category-selector {
+  &__parent {
+    @apply -mx-2 flex grow items-center gap-1.5 rounded-sm px-2 py-1 text-sm;
+
+    &:hover {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__up-icon {
+    --vc-icon-color: theme("colors.primary.500");
+  }
+
+  &__parent-name {
+    @apply font-bold;
+  }
+
+  // One look at both levels; a design may tell them apart.
+  &__caption {
+    @apply -mt-1 mb-0.5 py-0.5 text-xs font-black uppercase text-neutral-900;
+  }
+
+  &__children {
+    @apply flex flex-col ps-4;
+  }
+
+  &__child {
+    @apply -mx-2 mt-0.5 flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm transition-colors;
+
+    &:hover {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__name {
+    @apply line-clamp-2 [word-break:break-word];
+  }
+
+  &__count {
+    @apply ms-auto;
+  }
+}
+</style>

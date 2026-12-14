@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CONTRIBUTIONS_FORMAT } from "./manifest-format.mjs";
+import { siteBuilderSectionError, siteBuilderSectionTypeError } from "./site-builder-sections.mjs";
 
 export { CONTRIBUTIONS_FORMAT };
 
@@ -259,6 +260,34 @@ function normalizeSlot(slot, index) {
   return withWhen({ at, policy: slot.policy }, when, where, true);
 }
 
+// The schema is passed through as written: the designer reads keys this file does not know of.
+function normalizeSection(section, index) {
+  const where = `siteBuilderSections[${index}]`;
+  const entry =
+    section !== null && typeof section === "object" ? { ...section, kind: section.kind ?? "section" } : section;
+  const error = siteBuilderSectionError(entry);
+  if (error) {
+    throw new ManifestError(where, error);
+  }
+  const typeError = siteBuilderSectionTypeError(entry.type);
+  if (typeError) {
+    throw new ManifestError(where, `\`type\` ${typeError}`);
+  }
+  return { type: entry.type, kind: entry.kind, schema: structuredClone(entry.schema) };
+}
+
+function rejectUnprefixedSections(sections, remoteName, remoteField) {
+  for (const { type } of sections ?? []) {
+    const error = siteBuilderSectionTypeError(type, remoteName);
+    if (error) {
+      throw new ManifestError(
+        "siteBuilderSections",
+        `section type ${JSON.stringify(type)} ${error}, after \`${remoteField}\` in plugin.json`,
+      );
+    }
+  }
+}
+
 /** One link id may sit in several groups, as in the host's own menu; not twice in one. */
 function rejectDuplicateMenuEntries(menu) {
   const seen = new Set();
@@ -321,6 +350,11 @@ export function definePluginManifest(config) {
     rejectDuplicates(slots, "at", "slots");
     out.slots = slots;
   }
+  const sections = normalizeList(config.siteBuilderSections, "siteBuilderSections", normalizeSection);
+  if (sections) {
+    rejectDuplicates(sections, "type", "siteBuilderSections");
+    out.siteBuilderSections = sections;
+  }
   return out;
 }
 
@@ -336,9 +370,14 @@ export function pluginContributions(contributions) {
       outDir = resolve(config.root, config.build.outDir);
     },
     buildStart() {
-      if (!publicDir || !readJsonFile(resolve(publicDir, "plugin.json"))) {
+      const pluginJson = publicDir ? readJsonFile(resolve(publicDir, "plugin.json")) : undefined;
+      if (!pluginJson) {
         this.error("the platform serves the declaration from public/plugin.json, which is missing");
       }
+      // The platform's own fallback when plugin.json names no remote.
+      const remoteField = pluginJson.remote?.name ? "remote.name" : "id";
+      const remoteName = pluginJson.remote?.name || pluginJson.id;
+      rejectUnprefixedSections(contributions?.siteBuilderSections, remoteName, remoteField);
     },
     // Runs after Vite copied public/plugin.json.
     closeBundle() {

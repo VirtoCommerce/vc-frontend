@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "Varsler",
     "menu_item_name": "Varsler",
+    "alerts": "Varsler",
     "empty_list": "Du har ingen nye varsler for øyeblikket",
     "options": {
       "make_all_as_read": "Merk alle som lest",

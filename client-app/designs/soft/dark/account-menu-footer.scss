@@ -1,0 +1,17 @@
+// The rows hover as the panel's head and rows do (dark/account-menu-panel.scss). Logout takes the design's dark ink:
+// the light danger-700 falls under 4.5:1 on that hover in coffee.
+.account-menu-footer {
+  --vc-menu-item-hover-bg-color: color-mix(in srgb, var(--color-neutral-900) 8%, transparent);
+
+  &__icon {
+    &--danger {
+      --vc-icon-color: var(--color-danger-900);
+    }
+  }
+
+  &__label {
+    &--danger {
+      @apply text-danger-900;
+    }
+  }
+}

@@ -90,6 +90,24 @@ describe("useThemeSnapshot", () => {
     });
   });
 
+  describe("theme styles", () => {
+    const PUBLISHED_STYLES = { tokens: { vc_radius: "4px" } };
+
+    it("takes the draft's styles, the published ones when the draft leaves them out, and none for null", async () => {
+      const { theme, setPublished, setDraft } = await loadThemeSnapshot();
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, styles: PUBLISHED_STYLES } });
+
+      setDraft({ brand: {} });
+      expect(theme.value?.styles).toEqual(PUBLISHED_STYLES);
+
+      setDraft({ styles: { tokens: { vc_radius: "12px" } } });
+      expect(theme.value?.styles).toEqual({ tokens: { vc_radius: "12px" } });
+
+      setDraft({ styles: null });
+      expect(theme.value?.styles).toBeUndefined();
+    });
+  });
+
   describe("theme customSections", () => {
     const TYPE = {
       format: 1 as const,

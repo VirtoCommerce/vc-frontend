@@ -1,0 +1,10 @@
+.category-products {
+  &__list {
+    // On a phone the list rows' fill reaches into the listing card's padding by the rows' own padding.
+    &--list {
+      @media (width < theme("screens.md")) {
+        @apply -mx-3;
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "Meddelanden",
     "menu_item_name": "Meddelanden",
+    "alerts": "Aviseringar",
     "empty_list": "Du har inga nya meddelanden för närvarande",
     "options": {
       "make_all_as_read": "Markera alla som lästa",

@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "Notifications",
     "menu_item_name": "Notifications",
+    "alerts": "Alertes",
     "empty_list": "Vous n'avez pas de nouvelles notifications pour le moment",
     "options": {
       "make_all_as_read": "Tout marquer comme lu",

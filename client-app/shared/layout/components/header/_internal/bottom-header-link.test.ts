@@ -10,14 +10,15 @@ vi.mock("@/shared/layout/components/header-badge/header-badge.vue", () => ({ def
 
 const EXTERNAL_URL = "https://example.com/docs";
 
-function mountLink(route: string) {
+function mountLink(route: string, { icon, slots }: { icon?: string; slots?: Record<string, string> } = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: "/:pathMatch(.*)*", component: { template: "<div />" } }],
   });
   const push = vi.spyOn(router, "push");
   const wrapper = mount(BottomHeaderLink, {
-    props: { link: { title: "Docs", route } },
+    props: { link: { title: "Docs", route, icon } },
+    slots,
     global: { plugins: [router], stubs: { VcIcon: true } },
   });
 
@@ -67,5 +68,20 @@ describe("BottomHeaderLink", () => {
 
     expect(wrapper.find("a").exists()).toBe(false);
     expect(wrapper.get("button").attributes("target")).toBeUndefined();
+  });
+
+  it("marks a link without an icon as text-only", () => {
+    const { wrapper } = mountLink("/help");
+
+    expect(wrapper.get("a").classes()).toContain("bottom-header-link--text-only");
+  });
+
+  it.each([
+    ["an icon", { icon: "bulk" }],
+    ["an icon in the slot", { slots: { icon: "<svg />" } }],
+  ])("does not mark a link with %s as text-only", (_, options) => {
+    const { wrapper } = mountLink("/help", options);
+
+    expect(wrapper.get("a").classes()).not.toContain("bottom-header-link--text-only");
   });
 });

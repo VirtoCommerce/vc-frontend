@@ -52,7 +52,7 @@ import {
   toRefs,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { getArrowStep, getRovingFocusTarget } from "@/ui-kit/utilities";
+import { getArrowStep, getRovingFocusTarget, isElementShown } from "@/ui-kit/utilities";
 import { Logger } from "@/ui-kit/utilities/logger";
 
 interface IEmits {
@@ -411,18 +411,13 @@ function byDocumentOrder(a: Node, b: Node): number {
   return isFollowedByB ? -1 : 1;
 }
 
-// No checkVisibility (jsdom): every trigger counts as shown.
-function isShown(trigger: HTMLElement): boolean {
-  return trigger.checkVisibility?.({ visibilityProperty: true }) ?? true;
-}
-
 // The registered pickers' triggers in document order, at any depth of the slot: the shown ones (a truncated picker,
 // one in a hidden wrapper or hidden by a class is not), or all of them while none is (the group in a hidden ancestor).
 function getTriggers(): HTMLElement[] {
   const triggers = Array.from(pickers, (picker) => picker.trigger.value)
     .filter((trigger): trigger is HTMLElement => !!trigger)
     .sort(byDocumentOrder);
-  const shown = triggers.filter(isShown);
+  const shown = triggers.filter(isElementShown);
 
   return shown.length ? shown : triggers;
 }

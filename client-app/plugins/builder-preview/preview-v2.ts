@@ -12,6 +12,7 @@ import {
   readThemeSnapshotResponse,
   requestThemeSnapshot,
   resolveTranslatableValues,
+  STYLE_TOKENS,
   useThemeGroups,
   useThemeSnapshot,
 } from "@/core/theme-snapshot";
@@ -61,6 +62,7 @@ export function buildPreviewCatalog(
     ...schemas,
     templates: withBuiltInDocuments(schemas.templates),
     paletteTokens: { light: tokensOf(presets), dark: tokensOf(darkPresets) },
+    styleTokens: STYLE_TOKENS,
     kit,
   };
 

@@ -1,0 +1,27 @@
+.app-footer {
+  $compact: "";
+  $full: "";
+  $plate-bg-color: color-mix(in srgb, var(--vc-plate-bg-color, var(--color-additional-50)) 72%, transparent);
+
+  &--compact {
+    $compact: &;
+  }
+
+  &:where(:not(#{$compact})) {
+    $full: &;
+
+    // Emptied, or light's first part would still draw under the plate shadow.
+    --vc-shadow-default-1: 0 0 transparent;
+    --vc-shadow-default-2: var(--vc-plate-shadow);
+  }
+
+  &__top {
+    background-color: $plate-bg-color;
+  }
+
+  &__bottom {
+    #{$full} & {
+      background-color: $plate-bg-color;
+    }
+  }
+}

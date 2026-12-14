@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Yhteystiedot",
           "call_us_label": "Soita meille: ",
           "logged_in_as": "kirjautuneena nimellä",
-          "account_menu_label": "Tilivalikko",
           "back_to_operator": "Takaisin: {name}",
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Asetukset",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuutta",
+          "appearance": "Ulkoasu",
+          "language": "Kieli",
+          "color_modes": {
+            "light": "Vaalea",
+            "dark": "Tumma",
+            "system": "Järjestelmä"
+          }
+        },
+        "account_menu": {
+          "title": "Tilivalikko",
+          "trigger_label": "{title}: {name}",
+          "sections": "Tilin osiot"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Ei tuotteita | {n} tuote | {n} tuotetta"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Builder.io-sivu",
         "all_rights_reserved": "Kaikki oikeudet pidätetään",
         "asp_net_e_commerce_platform": "ASP.NET-verkkokauppa-alusta {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Alatunniste"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Hae",
@@ -814,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Ruudukko",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Asettelu"
       },
       "page_size": {
         "label": "Tuloksia per sivu:"
@@ -1168,7 +1185,12 @@
       "price_low_to_high": "Hinta, alhaisesta korkeaan",
       "price_high_to_low": "Hinta, korkeasta alhaiseen",
       "date_new_to_old": "Päivämäärä, uusi vanhaan",
-      "date_old_to_new": "Päivämäärä, vanha uuteen"
+      "date_old_to_new": "Päivämäärä, vanha uuteen",
+      "short": {
+        "price_low_to_high": "Hinta ↑",
+        "price_high_to_low": "Hinta ↓",
+        "date_new_to_old": "Uusimmat"
+      }
     },
     "dashboard": {
       "edit": "Muokkaa asettelua",
@@ -1718,7 +1740,6 @@
       "products_found_message_search": "tulosta löydetty | tulosta löydetty",
       "search_in_category": "Hae \"{keyword}\" kategoriasta {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Lisää listaan",
       "in_the_list_tooltip": "Listalla",

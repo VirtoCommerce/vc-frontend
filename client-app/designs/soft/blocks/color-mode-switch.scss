@@ -1,0 +1,9 @@
+.color-mode-switch {
+  // At rest and when checked the mode glyphs keep the brand colour; a hovered one takes the switch's hover colour.
+  --vc-icon-color: theme("colors.primary.500");
+  --vc-tab-switch-color: theme("colors.primary.500");
+
+  &__mode {
+    @apply flex-1;
+  }
+}

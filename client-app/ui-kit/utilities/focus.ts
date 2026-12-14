@@ -37,6 +37,12 @@ export function hasNegativeTabindex(element: Element): boolean {
   return !!match && Number(match[1]) < 0;
 }
 
+/** False when the browser reports the element as not rendered (display: none, visibility: hidden,
+ *  content-visibility). True where the browser cannot tell (no checkVisibility: jsdom, Safari < 17.4). */
+export function isElementShown(el: HTMLElement): boolean {
+  return el.checkVisibility?.({ visibilityProperty: true }) ?? true;
+}
+
 function crossedFocusBoundary(event: FocusEvent): boolean {
   const other = event.relatedTarget;
   const shell = event.currentTarget as HTMLElement | null;

@@ -21,7 +21,8 @@ export interface IModuleManifestFacts {
 }
 
 export declare function parseModuleManifest(xml: string): IModuleManifestFacts;
-export declare function checkModuleFiles(webDir: string): ICheckResult[];
+/** `hostBundler`: the storefront's @module-federation/vite range; read from this checkout when omitted. */
+export declare function checkModuleFiles(webDir: string, options?: { hostBundler?: string }): ICheckResult[];
 export declare function listZipEntries(buffer: Buffer): string[];
 export declare function checkArtifact(zipPath: string): ICheckResult[];
 export declare function checkEnvironment(

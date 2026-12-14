@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
+import {
+  declareSiteBuilderSections,
+  resetDeclaredSiteBuilderSections,
+  withdrawSiteBuilderSections,
+} from "@/core/federation/contributions/site-builder-sections";
 import { useThemeSnapshot } from "@/core/theme-snapshot";
 import {
   registerCustomSectionBehavior,
@@ -114,6 +119,24 @@ describe("watchCustomSectionCatalog", () => {
     unregisterCustomSectionBehavior("confetti");
     languages.currentLanguage.value = { cultureName: "de-DE" };
     useThemeSnapshot().setDraft(undefined);
+    resetDeclaredSiteBuilderSections();
+  });
+
+  it("applies again with a plugin's section types when they are declared, and without them once withdrawn", async () => {
+    const apply = vi.fn<(schemas: PageBuilderSchemaType, kit: ICustomSectionKitCatalog) => void>();
+    watchCatalog(apply);
+
+    declareSiteBuilderSections("sample", [
+      { type: "sample-promo", kind: "section", schema: { name: "Promo", settings: [] } },
+    ]);
+    await nextTick();
+    expect(apply).toHaveBeenCalledTimes(2);
+    expect(Object.keys(apply.mock.lastCall?.[0].sections ?? {})).toEqual(["sample-promo", "text-block"]);
+
+    withdrawSiteBuilderSections("sample");
+    await nextTick();
+    expect(apply).toHaveBeenCalledTimes(3);
+    expect(Object.keys(apply.mock.lastCall?.[0].sections ?? {})).toEqual(["text-block"]);
   });
 
   it("adds the theme's custom types to the schemas, and applies again only when they change", async () => {

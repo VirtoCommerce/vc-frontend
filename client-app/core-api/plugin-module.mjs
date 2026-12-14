@@ -4,7 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { coerce, gte, minVersion, prerelease, subset, validRange } from "semver";
+import { coerce, diff, gte, lt, minVersion, prerelease, subset, validRange } from "semver";
 import { BACKEND_REQUIREMENTS } from "./backend-requirements.mjs";
 import { gitIn } from "./git.mjs";
 
@@ -18,6 +18,7 @@ export const TARGETS_IMPORT = `<Import Project="${STOREFRONT_APP_DIR}\\${TARGETS
 const PLUGIN_EXPOSE = "./plugin";
 const PLUGIN_FILES = ["remoteEntry.js", "mf-manifest.json", "plugin.json"];
 const ENV_REQUEST_TIMEOUT_MS = 15_000;
+const BUNDLER = "@module-federation/vite";
 
 /**
  * MSBuild for the plugin, imported by the module's .csproj. vc-build publishes the web project into
@@ -282,7 +283,39 @@ function checkRequiredHostVersion(range, pinned) {
   ];
 }
 
-function checkStorefrontApp(webDir) {
+/** The storefront's own version of the federation bundler, from this checkout's package.json. */
+function readHostBundler() {
+  const hostPkg = readJson(new URL("../../package.json", import.meta.url));
+  return hostPkg?.devDependencies?.[BUNDLER] ?? hostPkg?.dependencies?.[BUNDLER];
+}
+
+/**
+ * A plugin built with an older bundler than the storefront's: a minor or major behind fails, a patch
+ * behind warns. Older builds differ in what they emit; before 1.23 the plugin's own chunks import
+ * remoteEntry.js without the version the storefront adds to it, so a copy cached before a module
+ * deploy breaks the plugin. Not declared at all is left to the build, which cannot run without it.
+ */
+function checkBundler(pkg, hostRange) {
+  const range = pkg.devDependencies?.[BUNDLER] ?? pkg.dependencies?.[BUNDLER];
+  const plugin = range && validRange(range) ? minVersion(range)?.version : undefined;
+  const host = hostRange && validRange(hostRange) ? minVersion(hostRange)?.version : undefined;
+  if (!range || !host) {
+    return [];
+  }
+  const fix = `"${BUNDLER}": "${hostRange}" in devDependencies, then yarn install and rebuild`;
+  if (!plugin) {
+    return [
+      warn(`${BUNDLER} "${range}" is not a semver range, so it was not compared with the storefront's ${host}`, fix),
+    ];
+  }
+  if (!lt(plugin, host)) {
+    return [pass(`${BUNDLER} ${plugin} is not older than the storefront's ${host}`)];
+  }
+  const result = diff(plugin, host) === "patch" ? warn : fail;
+  return [result(`${BUNDLER} ${plugin} is older than the storefront's ${host}`, fix)];
+}
+
+function checkStorefrontApp(webDir, hostBundler) {
   const appDir = join(webDir, STOREFRONT_APP_DIR);
   const pkg = readJson(join(appDir, "package.json"));
   if (!pkg) {
@@ -344,15 +377,23 @@ function checkStorefrontApp(webDir) {
     results.push(pass(`public/plugin.json exposes ${PLUGIN_EXPOSE} as "${remoteName}"`));
   }
 
-  return [...results, ...checkFacadePin(appDir, pkg)];
+  return [...results, ...checkFacadePin(appDir, pkg), ...checkBundler(pkg, hostBundler)];
 }
 
-/** Everything that can be checked from the module's sources. */
-export function checkModuleFiles(webDir) {
+/**
+ * Everything that can be checked from the module's sources. `hostBundler` is the storefront's
+ * federation bundler range, read from this checkout unless given.
+ */
+export function checkModuleFiles(webDir, { hostBundler = readHostBundler() } = {}) {
   if (!existsSync(webDir)) {
     return [fail(`${webDir} does not exist`)];
   }
-  return [...checkManifest(webDir), ...checkCsproj(webDir), ...checkGitignore(webDir), ...checkStorefrontApp(webDir)];
+  return [
+    ...checkManifest(webDir),
+    ...checkCsproj(webDir),
+    ...checkGitignore(webDir),
+    ...checkStorefrontApp(webDir, hostBundler),
+  ];
 }
 
 /** Entry names from the zip central directory. No zip64: a module package is far below its limits. */

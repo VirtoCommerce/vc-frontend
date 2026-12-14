@@ -1,0 +1,6 @@
+// Below lg the columns are too narrow to truncate a caption: the link wraps, with a taller tap target.
+.footer-link {
+  @media (width < theme("screens.lg")) {
+    @apply overflow-visible whitespace-normal break-words py-[0.3125rem] text-sm/[1.35];
+  }
+}

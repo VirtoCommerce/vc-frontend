@@ -32,11 +32,11 @@ vi.mock("@/shared/layout/components/header/app-header.vue", async () => {
   };
 });
 
-vi.mock("@/shared/layout/components/footer/vc-footer.vue", async () => {
+vi.mock("@/shared/layout/components/footer/app-footer.vue", async () => {
   const vue = await import("vue");
   return {
     default: vue.defineComponent({
-      name: "VcFooter",
+      name: "AppFooter",
       setup: () => () => vue.h("footer", { id: "footer", "data-test-id": "full-footer" }),
     }),
   };
@@ -161,6 +161,20 @@ describe("MainLayout page layouts", () => {
 
     expect(chrome(wrapper)).toEqual(expected);
     expect(pageMounted).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["full", true],
+    ["minimal", false],
+    ["blank", false],
+  ] as const)("marks the frame as full only while it draws the full layout: %s", async (layout, isFull) => {
+    const { setPageLayout, mountLayout } = await loadLayout();
+    setPageLayout(layout);
+
+    const wrapper = mountLayout();
+    await nextTick();
+
+    expect(wrapper.classes("main-layout--full")).toBe(isFull);
   });
 
   it("does not mount the header again when the visitor comes back from a page on another layout", async () => {

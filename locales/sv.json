@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontakter",
           "call_us_label": "Ring oss: ",
           "logged_in_as": "inloggad som",
-          "account_menu_label": "Kontomeny",
           "back_to_operator": "Tillbaka till {name}",
           "switching_back": "Byter tillbaka…",
           "no_results": "Inga resultat hittades",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Inställningar",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuta",
+          "appearance": "Utseende",
+          "language": "Språk",
+          "color_modes": {
+            "light": "Ljust",
+            "dark": "Mörkt",
+            "system": "System"
+          }
+        },
+        "account_menu": {
+          "title": "Kontomeny",
+          "trigger_label": "{title}: {name}",
+          "sections": "Kontoavsnitt"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Inga artiklar | {n} artikel | {n} artiklar"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Builder.io-sida",
         "all_rights_reserved": "Alla rättigheter förbehållna",
         "asp_net_e_commerce_platform": "ASP.NET e-handelsplattform {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Sidfot"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Sök",
@@ -814,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Rutnät",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Layout"
       },
       "page_size": {
         "label": "Resultat per sida:"
@@ -1168,7 +1185,12 @@
       "price_low_to_high": "Pris, lågt till högt",
       "price_high_to_low": "Pris, högt till lågt",
       "date_new_to_old": "Datum, nytt till gammalt",
-      "date_old_to_new": "Datum, gammalt till nytt"
+      "date_old_to_new": "Datum, gammalt till nytt",
+      "short": {
+        "price_low_to_high": "Pris ↑",
+        "price_high_to_low": "Pris ↓",
+        "date_new_to_old": "Nyaste"
+      }
     },
     "dashboard": {
       "edit": "Redigera layout",
@@ -1718,7 +1740,6 @@
       "products_found_message_search": "resultat hittades | resultat hittades",
       "search_in_category": "Sök efter \"{keyword}\" i {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Lägg till i lista",
       "in_the_list_tooltip": "I listan",

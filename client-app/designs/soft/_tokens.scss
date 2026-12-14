@@ -1,5 +1,21 @@
-// Soft's values that come from the app's colours; loaded after ui-kit's soft tokens, so they win.
+// Soft's values that come from the app: its colours, the app header's motion and the dark plates' shadow; loaded after
+// ui-kit's soft tokens, so they win.
 html[data-design="soft"] {
   // VcFrame paints the page colour.
   --vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)));
+  // One curve for everything that moves when the desktop header pins, so the height the rows give up and the space
+  // that takes its place cancel out in every frame, not only at the ends.
+  // It animates layout: an owner-approved exception that follows Next's fold; reduced motion turns it off.
+  --app-header-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    --app-header-transition: 0s;
+  }
+}
+
+html.dark[data-design="soft"] {
+  // Literal black: no preset key is black in every dark preset; check:designs lets this token keep it.
+  // One line: Sass indents a wrapped value by nesting depth, and check:designs then cannot match it in index.scss.
+  // prettier-ignore
+  --vc-plate-shadow: 0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent), 0 16px 48px -8px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(0 0 0 / 0.5);
 }

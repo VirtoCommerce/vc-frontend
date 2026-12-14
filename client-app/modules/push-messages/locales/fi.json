@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "Ilmoitukset",
     "menu_item_name": "Ilmoitukset",
+    "alerts": "Hälytykset",
     "empty_list": "Sinulla ei ole tällä hetkellä uusia ilmoituksia",
     "options": {
       "make_all_as_read": "Merkitse kaikki luetuiksi",

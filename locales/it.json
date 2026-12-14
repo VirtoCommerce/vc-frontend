@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Contatti",
           "call_us_label": "Chiamaci: ",
           "logged_in_as": "connesso come",
-          "account_menu_label": "Menu account",
           "back_to_operator": "Torna a {name}",
           "switching_back": "Ritorno in corso…",
           "no_results": "Nessun risultato trovato",
@@ -417,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Preferenze",
+          "trigger_label": "{title}: {value}",
+          "currency": "Valuta",
+          "appearance": "Aspetto",
+          "language": "Lingua",
+          "color_modes": {
+            "light": "Chiaro",
+            "dark": "Scuro",
+            "system": "Sistema"
+          }
+        },
+        "account_menu": {
+          "title": "Menu account",
+          "trigger_label": "{title}: {name}",
+          "sections": "Sezioni dell'account"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Nessun articolo | {n} articolo | {n} articoli"
       },
@@ -449,7 +464,8 @@
         "builder_io_page_link": "Pagina Builder.io",
         "all_rights_reserved": "Tutti i diritti riservati.",
         "asp_net_e_commerce_platform": "Piattaforma ecommerce ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Piè di pagina"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Cerca",
@@ -814,7 +830,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Griglia",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Layout"
       },
       "page_size": {
         "label": "Risultati per pagina:"
@@ -1168,7 +1185,12 @@
       "price_low_to_high": "Prezzo, dal più basso al più alto",
       "price_high_to_low": "Prezzo, dal più caro al più economico",
       "date_new_to_old": "Data, dal più recente",
-      "date_old_to_new": "Data, dal meno recente al più recente"
+      "date_old_to_new": "Data, dal meno recente al più recente",
+      "short": {
+        "price_low_to_high": "Prezzo ↑",
+        "price_high_to_low": "Prezzo ↓",
+        "date_new_to_old": "Novità"
+      }
     },
     "dashboard": {
       "edit": "Modifica layout",
@@ -1718,7 +1740,6 @@
       "products_found_message_search": "risultato trovato | risultati trovati",
       "search_in_category": "Cerca \"{keyword}\" in {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Aggiungi alla lista",
       "in_the_list_tooltip": "Nella lista",

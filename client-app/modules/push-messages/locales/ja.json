@@ -2,6 +2,7 @@
   "push_messages": {
     "title": "通知",
     "menu_item_name": "通知",
+    "alerts": "アラート",
     "empty_list": "現在、新しい通知はありません",
     "options": {
       "make_all_as_read": "すべて既読にする",

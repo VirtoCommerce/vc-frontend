@@ -15,16 +15,6 @@
   "type": "pages",
   "settings": [
     {
-      "id": "header",
-      "label": "Page Header / H1",
-      "type": "string"
-    },
-    {
-      "id": "hideBreadcrumbs",
-      "label": "Hide Breadcrumbs",
-      "type": "checkbox"
-    },
-    {
       "id": "template",
       "label": "Template",
       "type": "string",

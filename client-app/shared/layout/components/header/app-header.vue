@@ -9,10 +9,22 @@
 
       <TopHeader class="app-header__top" />
 
-      <div ref="stickyHeader" class="app-header__sticky">
-        <BottomHeader :is-menu-shown="isCatalogMenuShown && desktopMenuMode === DESKTOP_MENU_MODES.fullscreen" />
+      <div
+        ref="stickyHeader"
+        class="app-header__sticky"
+        :class="{
+          'app-header__sticky--stuck': isStuck,
+          'app-header__sticky--with-mega-menu': isMegamenuShown,
+          'app-header__sticky--catalog-menu-visible': catalogMenuVisible,
+        }"
+      >
+        <BottomHeader
+          v-model:catalog-menu-visible="catalogMenuVisible"
+          :is-menu-shown="isCatalogMenuShown && desktopMenuMode === DESKTOP_MENU_MODES.fullscreen"
+          :stuck="isStuck"
+        />
 
-        <MegaMenu v-if="isMegamenuShown" />
+        <MegaMenu v-if="isMegamenuShown" :stuck="isStuck" />
       </div>
 
       <div class="app-header__print">
@@ -53,9 +65,16 @@ const appHeaderHeightVar = useCssVar("--vc-app-header-height");
 
 // For optimization on mobile devices
 const isMobile = breakpoints.smaller("lg");
-const { height: headerHeight } = useElementBounding(stickyHeader);
+const { top: headerTop, height: headerHeight } = useElementBounding(stickyHeader);
+
+// Read from the geometry, not the scroll position, so anchor jumps, resizes and pages opened scrolled count.
+// A header with no box (held by KeepAlive, not rendered) is never pinned.
+const isStuck = computed(() => headerHeight.value > 0 && headerTop.value <= 0.5);
 
 const desktopMenuMode = computed(() => themeContext.value?.settings?.desktop_menu_mode);
+
+// The fullscreen catalog hangs from the plate; a design may shape the plate around it.
+const catalogMenuVisible = ref(false);
 
 const isShown = ref(true);
 

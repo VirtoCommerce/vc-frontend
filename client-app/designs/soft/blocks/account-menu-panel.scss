@@ -1,0 +1,68 @@
+.account-menu-panel {
+  // The card's padding and border surround the panel, so the panel leaves them out of the design's card width.
+  $inset: calc(2 * (var(--vc-popover-padding) + var(--vc-popover-border-width)));
+  $width: calc(min(34.5rem, 100vw - 2rem) - #{$inset});
+
+  // One step darker than the kit's ring, which falls under 3:1 against the selected row's fill in coffee, purple-pink,
+  // red and watermelon (dark/ steps it lighter). The head and the footer rows share it.
+  --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-600));
+
+  @apply text-base text-neutral-950;
+
+  width: $width;
+
+  &--single {
+    // One of the design's two columns and its half of the gap: half the two-column panel.
+    width: calc(#{$width} / 2);
+  }
+
+  &__head {
+    @apply px-2.5;
+
+    &:hover {
+      @apply bg-neutral-100;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-[background-color] duration-200 ease-[ease];
+    }
+  }
+
+  &__avatar {
+    @apply font-heading tracking-wide;
+  }
+
+  &__name {
+    @apply leading-tight;
+  }
+
+  &__subtitle {
+    @apply leading-snug;
+  }
+
+  &__sections {
+    // Rows rest on the panel surface, no stripes of their own.
+    --vc-menu-item-bg-color: transparent;
+    --vc-menu-item-hover-bg-color: var(--color-neutral-100);
+    // A shade deeper than the kit's 100, so the selected row stays stronger than the hover in every preset.
+    --vc-menu-item-active-bg-color: var(--color-secondary-200);
+  }
+
+  &__column {
+    @apply w-auto;
+  }
+
+  &__section {
+    @apply p-1 pb-1.5;
+
+    border-color: color-mix(in srgb, var(--color-neutral-900) 12%, transparent);
+  }
+
+  &__heading {
+    @apply mb-0 px-2.5 pb-1.5 pt-2 font-bold uppercase tracking-wider;
+  }
+
+  &__footer {
+    @apply mt-3.5;
+  }
+}

@@ -38,7 +38,7 @@ import type { RouteLocationNormalizedLoaded } from "vue-router";
 
 // Module scope, so the host-only helpers below share it without widening the published `useNavigations`.
 const menuSchema = shallowRef<MenuType | null>(menuData);
-// Account left-rail sections contributed by modules (e.g. the Sales Rep hub).
+// Account sections contributed by modules (e.g. the Sales Rep hub).
 // shallowRef so the sections' `isVisible` ComputedRefs aren't unwrapped by ref's deep typing.
 const registeredAccountSections = shallowRef<AccountNavigationSectionType[]>([]);
 
@@ -67,7 +67,7 @@ function mergeMenuSchema(additionalSchema: DeepPartial<MenuType>) {
   triggerRef(menuSchema);
 }
 
-// Registers an account left-rail section (idempotent by id). Modules call this at init. Replaces a
+// Registers an account section (idempotent by id). Modules call this at init. Replaces a
 // declared section with the same id.
 function registerAccountSection(section: AccountNavigationSectionType) {
   if (declaredSectionIds.has(section.id)) {

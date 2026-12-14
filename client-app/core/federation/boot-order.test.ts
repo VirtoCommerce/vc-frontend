@@ -141,6 +141,7 @@ vi.mock("@/shared/layout/composables/usePageLayout", () => ({
 vi.mock("@/core/theme-snapshot", () => ({
   installThemeSnapshotNavigation: vi.fn(),
   setupThemePalette: vi.fn(),
+  setupThemeStyles: vi.fn(),
   startThemeSnapshot: vi.fn(() => undefined),
 }));
 vi.mock("@/shared/catalog/components/product", () => ({ default: {} }));

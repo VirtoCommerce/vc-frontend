@@ -6,6 +6,8 @@ import FavoriteProducts from "./favorite-products.vue";
 import Features from "./features.vue";
 import ImageBlock from "./image-block.vue";
 import Login from "./login.vue";
+import PageBreadcrumbs from "./page-breadcrumbs.vue";
+import PageHeading from "./page-heading.vue";
 import ProductInfo from "./product-info.vue";
 import PromoText from "./promo-text.vue";
 import RecommendedProductsSection from "./recommended-products-section.vue";
@@ -34,6 +36,7 @@ export const productTemplateSections: { [key: string]: Component } = {
   "related-products": RelatedProductsSection,
 };
 export const templateBlocks: { [key: string]: Component } = {
+  breadcrumbs: PageBreadcrumbs,
   "call-to-action-with-image": CallToActionWithImage,
   "call-to-action": CallToAction,
   "demo-product-list": DemoProductList,
@@ -42,6 +45,7 @@ export const templateBlocks: { [key: string]: Component } = {
   "image-block": ImageBlock,
   "image-carousel": ImageCarousel,
   login: Login,
+  "page-heading": PageHeading,
   "product-info": ProductInfo,
   products: ProductsBlock,
   "products-carousel": ProductsCarousel,

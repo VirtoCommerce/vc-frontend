@@ -233,6 +233,37 @@ describe("checkModuleFiles", () => {
     ]);
   });
 
+  it("fails a plugin bundler a minor behind the storefront's, only warns on a patch behind", () => {
+    const { webDir, write } = createModule();
+    const withBundler = (version: string) =>
+      write(
+        "StorefrontApp/package.json",
+        JSON.stringify({
+          packageManager: "yarn@4.17.0",
+          dependencies: {
+            "@vc-frontend/core": `https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v${PIN}/vc-frontend-core-${PIN}.tgz`,
+          },
+          devDependencies: { "@module-federation/vite": version },
+        }),
+      );
+    const check = () => checkModuleFiles(webDir, { hostBundler: "1.23.6" });
+
+    withBundler("1.18.2");
+    expect(failures(check())).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining("@module-federation/vite 1.18.2 is older than the storefront's 1.23.6"),
+        fix: expect.stringContaining('"@module-federation/vite": "1.23.6"'),
+      }),
+    ]);
+
+    withBundler("1.23.3");
+    expect(failures(check())).toEqual([]);
+    expect(withStatus(check(), "warn")).toHaveLength(1);
+
+    withBundler("^1.23.6");
+    expect(withStatus(check(), "fail").concat(withStatus(check(), "warn"))).toEqual([]);
+  });
+
   it("fails a contract range that reaches past the facade's breaking line, or admits nothing", () => {
     const { webDir, write } = createModule();
     const viteConfig = (range: string) =>
