@@ -689,6 +689,7 @@
           "empty": "Es liegen noch keine Bestellungen vor",
           "no_results": "Keine Bestellungen mit diesem Status",
           "load_failed": "Bestellungen konnten nicht geladen werden",
+          "retry_button": "Erneut versuchen",
           "statuses_label": "Anzuzeigende Status",
           "empty_states": {
             "load_failed": {

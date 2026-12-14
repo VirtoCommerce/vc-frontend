@@ -689,6 +689,7 @@
           "empty": "Aún no hay pedidos",
           "no_results": "No hay pedidos con este estado",
           "load_failed": "No se pudieron cargar los pedidos",
+          "retry_button": "Inténtalo de nuevo",
           "statuses_label": "Estados que se muestran",
           "empty_states": {
             "load_failed": {

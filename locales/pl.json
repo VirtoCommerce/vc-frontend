@@ -689,6 +689,7 @@
           "empty": "Nie ma jeszcze zamówień",
           "no_results": "Brak zamówień o tym statusie",
           "load_failed": "Nie udało się wczytać zamówień",
+          "retry_button": "Spróbuj ponownie",
           "statuses_label": "Statusy do wyświetlenia",
           "empty_states": {
             "load_failed": {

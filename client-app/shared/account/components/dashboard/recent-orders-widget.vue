@@ -58,7 +58,13 @@
             variant="error"
             :text="$t('shared.account.dashboard.recent_orders.load_failed')"
             :description="$t('shared.account.dashboard.recent_orders.empty_states.load_failed.description')"
-          />
+          >
+            <template #button>
+              <VcButton variant="outline" color="secondary" prepend-icon="refresh-cw" @click="load">
+                {{ $t("shared.account.dashboard.recent_orders.retry_button") }}
+              </VcButton>
+            </template>
+          </VcEmptyView>
 
           <!-- With a status chosen, an empty list means "none in this status", not "never ordered". -->
           <VcEmptyView

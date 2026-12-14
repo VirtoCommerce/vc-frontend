@@ -369,8 +369,26 @@ describe("RecentOrdersWidget", () => {
     expect(wrapper.find(".empty-view").attributes("data-description")).toBe(
       "shared.account.dashboard.recent_orders.empty_states.load_failed.description",
     );
-    expect(wrapper.find(".empty-view").text()).toBe("shared.account.dashboard.recent_orders.load_failed");
+    expect(wrapper.find(".empty-view").text()).toContain("shared.account.dashboard.recent_orders.load_failed");
     expect(wrapper.findComponent(OrdersTable).exists()).toBe(false);
+  });
+
+  // Before a first successful load there are no status chips, so the error view carries the only retry.
+  it("retries a failed load from the error view", async () => {
+    getOrders.mockRejectedValueOnce(new Error("network"));
+
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    const retry = wrapper.get(".empty-view .cta");
+    expect(retry.text()).toBe("shared.account.dashboard.recent_orders.retry_button");
+
+    await retry.trigger("click");
+    await flushPromises();
+
+    expect(getOrders).toHaveBeenCalledTimes(2);
+    expect(wrapper.find(".empty-view").exists()).toBe(false);
+    expect(wrapper.findComponent(OrdersTable).exists()).toBe(true);
   });
 
   // A chip clicked while the previous list is still loading must not be overwritten when that list lands late.

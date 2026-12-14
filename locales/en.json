@@ -689,6 +689,7 @@
           "empty": "There are no orders yet",
           "no_results": "No orders with this status",
           "load_failed": "Couldn't load orders",
+          "retry_button": "Try again",
           "statuses_label": "Statuses to show",
           "empty_states": {
             "load_failed": {

@@ -689,6 +689,7 @@
           "empty": "Tilauksia ei ole vielä",
           "no_results": "Ei tilauksia tällä tilalla",
           "load_failed": "Tilauksia ei voitu ladata",
+          "retry_button": "Yritä uudelleen",
           "statuses_label": "Näytettävät tilat",
           "empty_states": {
             "load_failed": {

@@ -689,6 +689,7 @@
           "empty": "Ingen bestillinger ennå",
           "no_results": "Ingen bestillinger med denne statusen",
           "load_failed": "Kunne ikke laste inn bestillingene",
+          "retry_button": "Prøv igjen",
           "statuses_label": "Statuser som vises",
           "empty_states": {
             "load_failed": {

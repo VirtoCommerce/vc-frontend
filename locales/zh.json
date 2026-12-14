@@ -689,6 +689,7 @@
           "empty": "尚无订单",
           "no_results": "没有此状态的订单",
           "load_failed": "无法加载订单",
+          "retry_button": "重试",
           "statuses_label": "要显示的状态",
           "empty_states": {
             "load_failed": {

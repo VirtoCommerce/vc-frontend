@@ -689,6 +689,7 @@
           "empty": "Еще нет заказов",
           "no_results": "Нет заказов с этим статусом",
           "load_failed": "Не удалось загрузить заказы",
+          "retry_button": "Повторить",
           "statuses_label": "Отображаемые статусы",
           "empty_states": {
             "load_failed": {

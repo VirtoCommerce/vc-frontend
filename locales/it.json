@@ -689,6 +689,7 @@
           "empty": "Non ci sono ancora ordini",
           "no_results": "Nessun ordine con questo stato",
           "load_failed": "Impossibile caricare gli ordini",
+          "retry_button": "Riprova",
           "statuses_label": "Stati da mostrare",
           "empty_states": {
             "load_failed": {

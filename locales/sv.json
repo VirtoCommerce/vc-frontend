@@ -689,6 +689,7 @@
           "empty": "Det finns inga beställningar ännu",
           "no_results": "Inga beställningar med den här statusen",
           "load_failed": "Det gick inte att läsa in beställningarna",
+          "retry_button": "Försök igen",
           "statuses_label": "Statusar som visas",
           "empty_states": {
             "load_failed": {

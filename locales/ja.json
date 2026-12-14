@@ -689,6 +689,7 @@
           "empty": "注文履歴がありません",
           "no_results": "このステータスの注文はありません",
           "load_failed": "注文を読み込めませんでした",
+          "retry_button": "もう一度試す",
           "statuses_label": "表示するステータス",
           "empty_states": {
             "load_failed": {
