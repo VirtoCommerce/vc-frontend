@@ -1,10 +1,15 @@
 .vc-steps {
   $itemActive: "";
+  $itemCompleted: "";
   $itemDisabled: "";
 
   &__item {
     &--active {
       $itemActive: &;
+    }
+
+    &--completed {
+      $itemCompleted: &;
     }
 
     &--disabled {
@@ -21,6 +26,10 @@
     // colour reads 3.8:1 on the Coffee and Red discs.
     #{$itemActive}:not(#{$itemDisabled}) & {
       @apply text-[color:var(--color-vc-text-solid-primary,var(--color-additional-50))];
+    }
+
+    #{$itemCompleted}:not(#{$itemDisabled}) & {
+      @apply text-[color:var(--color-vc-text-solid-success,var(--color-additional-50))];
     }
   }
 }

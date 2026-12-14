@@ -994,6 +994,10 @@
 // Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
 // a design's or a fork's token in dark, and `_dark-kit.scss` (`vc.kit`) would beat a design's `html.dark[data-design]`.
 html.dark {
+  // The raised popover gets an edge in dark; a popover that sets these tokens itself keeps its own.
+  --vc-popover-border-width: 1px;
+  --vc-popover-border-color: var(--vc-raised-border);
+
   // Dark -50 sits too close to the panel, so tonal badges keep -100.
   --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
   --vc-badge-tonal-secondary-bg: var(--color-vc-background-tonal-secondary, var(--color-secondary-100));

@@ -7,8 +7,4 @@
     --bg-color: var(--props-bg-color, var(--vc-popover-bg-color, var(--vc-raised-bg)));
     --arrow-color: var(--bg-color);
   }
-
-  &__content {
-    border: 1px solid var(--vc-raised-border);
-  }
 }
