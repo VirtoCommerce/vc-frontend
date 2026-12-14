@@ -2,7 +2,6 @@
   <div
     :id="componentId"
     :class="['vc-carousel', { 'vc-carousel--navigation': navigation, 'vc-carousel--subgrid': !!subgridRows }]"
-    :style="subgridRows ? { '--rows': subgridRows } : undefined"
   >
     <div class="vc-carousel__wrapper">
       <Swiper
@@ -89,6 +88,8 @@ const paginationParams = computed<PaginationOptions | boolean>(() =>
 
 <style lang="scss">
 .vc-carousel {
+  --props-rows: v-bind(props.subgridRows);
+
   --pagination-offset: -5px;
 
   --swiper-pagination-bullet-size: 13px;
@@ -102,7 +103,7 @@ const paginationParams = computed<PaginationOptions | boolean>(() =>
   // Child combinators only: slides may hold swipers of their own (a product image gallery).
   &--subgrid > &__wrapper > .swiper > .swiper-wrapper {
     grid-auto-flow: column;
-    grid-template-rows: repeat(var(--rows), auto);
+    grid-template-rows: repeat(var(--props-rows), auto);
 
     @apply grid justify-start;
 
