@@ -32,7 +32,7 @@
         }}
       </span>
 
-      <span v-if="valueText" class="configuration-section__value" data-test-id="section-subtitle">
+      <span v-if="valueText" class="configuration-section__value" :title="valueText" data-test-id="section-subtitle">
         {{ valueText }}
       </span>
     </div>
@@ -80,11 +80,18 @@ const titleId = useComponentId("configuration-section-title");
   $selected: "";
 
   --number-size: theme("spacing.6");
-  --indent: calc(var(--number-size) + theme("spacing[2.5]"));
+  --gap: theme("spacing[2.5]");
+  --indent: calc(var(--number-size) + var(--gap));
 
   // The head reflows by the width the section is given, not by the viewport.
   // scroll-mt keeps the head clear of the sticky header when the section is scrolled into view.
   @apply @container flex flex-col gap-3 py-5 scroll-mt-24;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
 
   &:first-child {
     @apply pt-0;
@@ -106,16 +113,10 @@ const titleId = useComponentId("configuration-section-title");
     @apply rounded-[--vc-radius] bg-primary-50;
 
     box-shadow: 0 0 0 theme("spacing.2") var(--color-primary-50);
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        background-color 0.3s,
-        box-shadow 0.3s;
-    }
   }
 
   &__head {
-    @apply flex flex-wrap items-center gap-x-2.5 gap-y-1 min-h-[--number-size];
+    @apply flex flex-wrap items-center gap-x-[--gap] gap-y-1 min-h-[--number-size];
   }
 
   &__number {

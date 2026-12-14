@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="options-list" role="group" :aria-label="sectionName">
+  <div ref="root" class="options-list" role="group" :aria-label="section.name">
     <div class="options-list__toolbar">
       <VcInput
         v-model="search"
@@ -19,12 +19,12 @@
       <template v-if="filterGroups.length">
         <VcButton
           v-if="isMobile"
+          ref="filtersButton"
           class="options-list__filters-button"
           variant="outline"
           color="secondary"
           size="sm"
           prepend-icon="filter"
-          aria-haspopup="dialog"
           :aria-expanded="isSidebarVisible"
           data-test-id="options-list-filters-button"
           @click="openSidebar"
@@ -38,6 +38,9 @@
           placement="bottom-end"
           role="dialog"
           shadow
+          enable-teleport
+          z-index="10"
+          bg-color="var(--color-additional-50)"
           :offset-options="8"
           :aria-label="$t('common.buttons.filters')"
           @toggle="onPopoverToggle"
@@ -110,7 +113,7 @@
       </VcChip>
     </div>
 
-    <div v-if="!visibleOptions.length" class="options-list__empty" data-test-id="options-list-empty">
+    <div v-if="!visibleOptions.length" class="options-list__empty" role="status" data-test-id="options-list-empty">
       <span>{{ $t("shared.catalog.product_details.product_configuration.options_list.no_results") }}</span>
 
       <VcButton
@@ -269,24 +272,24 @@
 <script setup lang="ts">
 import { onKeyStroke, useBreakpoints, useEventListener } from "@vueuse/core";
 import { cloneDeep } from "lodash-es";
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import {
   filterOptions,
   getOptionColumns,
+  getOptionFilterValueLabel,
   getOptionColumnValue,
   getOptionFilterGroups,
   OPTION_NAME_COLUMN_ID,
   OPTION_PRICE_COLUMN_ID,
-  OPTION_PRICE_FILTER_VALUES,
   sortOptions,
 } from "../../utilities/configurationOptions";
 import OptionsListFilters from "./options-list-filters.vue";
 import OptionsListPrice from "./options-list-price.vue";
 import type { OptionFiltersType, OptionsType, OptionType } from "../../utilities/configurationOptions";
 import type { ConfigurationSectionType } from "@/core/api/graphql/types";
-import type { DeepReadonly } from "vue";
+import type { ComponentPublicInstance, DeepReadonly } from "vue";
 
 interface IEmits {
   /** `undefined` means the "None" choice of an optional section. */
@@ -297,7 +300,7 @@ interface IProps {
   section: DeepReadonly<ConfigurationSectionType>;
   /** Selected option product id. */
   modelValue?: string;
-  /** Radio group name and accessible name of the list. */
+  /** Native radio group name; the accessible name of the list is the section name. */
   sectionName: string;
 }
 
@@ -330,6 +333,7 @@ const { t } = useI18n();
 
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
+const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
 
 const search = ref("");
 const appliedFilters = ref<OptionFiltersType>({});
@@ -386,22 +390,12 @@ const chips = computed<IFilterChip[]>(() =>
       key: `${group.id}-${value}`,
       groupId: group.id,
       value,
-      label: getFilterValueLabel(group.id, value),
+      label: getOptionFilterValueLabel(group.id, value, t),
     })),
   ),
 );
 
 const hasCriteria = computed(() => !!search.value.trim() || chips.value.length > 0);
-
-function getFilterValueLabel(groupId: string, value: string): string {
-  if (groupId !== OPTION_PRICE_COLUMN_ID) {
-    return value;
-  }
-
-  return value === OPTION_PRICE_FILTER_VALUES.included
-    ? t("shared.catalog.product_details.product_configuration.options_list.included")
-    : t("shared.catalog.product_details.product_configuration.options_list.extra_cost");
-}
 
 function isRowSelected(row: OptionRowType): boolean {
   return row.id === selectedId.value;
@@ -436,8 +430,11 @@ function openSidebar(): void {
   isSidebarVisible.value = true;
 }
 
-function closeSidebar(): void {
+async function closeSidebar(): Promise<void> {
   isSidebarVisible.value = false;
+
+  await nextTick();
+  filtersButton.value?.$el.focus();
 }
 
 function applyFilters(close: () => void): void {
@@ -510,15 +507,12 @@ watch(isMobile, closeSidebar);
   }
 
   &__popover {
-    --vc-popover-bg-color: theme("colors.additional.50");
-    --vc-popover-padding: theme("spacing.4");
-    --vc-popover-border-width: 1px;
-
     @apply flex-none w-auto;
   }
 
+  // The popover is teleported out of the section, so its padding is set here and not through the kit's token.
   &__panel {
-    @apply flex flex-col gap-y-4 w-[21.25rem] max-w-[calc(100vw-3rem)];
+    @apply flex flex-col gap-y-4 p-4 w-[23.25rem] max-w-[calc(100vw-3rem)];
   }
 
   &__panel-actions {
@@ -551,7 +545,7 @@ watch(isMobile, closeSidebar);
     }
 
     &:hover {
-      --bg-color: theme("colors.neutral.50");
+      --bg-color: var(--vc-table-row-hover-bg-color, theme("colors.neutral.50"));
     }
 
     &--selected {
@@ -565,10 +559,10 @@ watch(isMobile, closeSidebar);
   }
 
   &__cell {
-    @apply px-4 py-2 align-middle text-sm text-neutral-900;
+    @apply px-4 py-2 align-middle;
 
     &--radio {
-      @apply w-14 px-3;
+      @apply px-3;
     }
 
     &--name {
@@ -583,7 +577,9 @@ watch(isMobile, closeSidebar);
   }
 
   &__image {
-    @apply block size-10 rounded-[--vc-radius] border border-neutral-200 object-cover;
+    --vc-image-object-fit: cover;
+
+    @apply block size-10 rounded-[--vc-radius] border border-neutral-200;
   }
 
   &__mobile-row {

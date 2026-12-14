@@ -29,10 +29,11 @@ describe("useConfigurationStatus", () => {
   });
 
   it("is not ready without a configuration", () => {
-    const { requiredLeftCount, isReady } = useConfigurationStatus("product");
+    const { requiredLeftCount, isReady, hasSections } = useConfigurationStatus("product");
 
     expect(requiredLeftCount.value).toBe(0);
     expect(isReady.value).toBe(false);
+    expect(hasSections.value).toBe(false);
   });
 
   it("counts the required sections that have no value", () => {

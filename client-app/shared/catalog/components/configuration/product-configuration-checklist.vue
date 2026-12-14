@@ -158,7 +158,7 @@ function getRequiredActionText(sectionType: string) {
   }
 
   &__list {
-    @apply space-y-3.5;
+    @apply flex flex-col gap-y-3.5;
   }
 
   &__item {

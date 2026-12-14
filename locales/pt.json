@@ -880,8 +880,6 @@
           "changed_confirmation": "A configuração do produto foi alterada. Você quer salvar?",
           "check_your_configuration": "Verifique a configuração do produto",
           "required_section": "Secção obrigatória",
-          "optional_no_selected": "Personalize ainda mais a sua seleção (opcional)",
-          "required_no_selected": "Complete todas as opções obrigatórias para finalizar a sua seleção",
           "checklist": {
             "title": "Lista de verificação da configuração",
             "done": "(concluído)",

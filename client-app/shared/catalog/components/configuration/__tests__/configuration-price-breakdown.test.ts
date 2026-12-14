@@ -5,7 +5,8 @@ import ConfigurationPriceBreakdown from "../configuration-price-breakdown.vue";
 import type { PriceType } from "@/core/api/graphql/types";
 
 const mocks = vi.hoisted(() => ({
-  configuredLineItem: undefined as unknown as { value: { salePrice?: { amount: number } } | undefined },
+  configuredLineItem: undefined as unknown as { value: { extendedPrice?: { amount: number } } | undefined },
+  loading: undefined as unknown as { value: boolean },
 }));
 
 vi.mock("vue-i18n", () => ({
@@ -13,7 +14,7 @@ vi.mock("vue-i18n", () => ({
 }));
 
 vi.mock("@/shared/catalog/composables", () => ({
-  useConfigurableProduct: () => ({ configuredLineItem: mocks.configuredLineItem }),
+  useConfigurableProduct: () => ({ configuredLineItem: mocks.configuredLineItem, loading: mocks.loading }),
 }));
 
 const basePrice = { actual: { amount: 100, formattedAmount: "$100.00" } } as PriceType;
@@ -38,10 +39,11 @@ function mountBreakdown(props: { basePrice?: PriceType } = { basePrice }) {
 describe("ConfigurationPriceBreakdown", () => {
   beforeEach(() => {
     mocks.configuredLineItem = ref(undefined);
+    mocks.loading = ref(false);
   });
 
   it("shows the base price and what the chosen options add to it", () => {
-    mocks.configuredLineItem.value = { salePrice: { amount: 142 } };
+    mocks.configuredLineItem.value = { extendedPrice: { amount: 142 } };
 
     const prices = mountBreakdown()
       .findAll(".price")
@@ -51,15 +53,22 @@ describe("ConfigurationPriceBreakdown", () => {
   });
 
   it("shows zero for options when the configuration costs the base price", () => {
-    mocks.configuredLineItem.value = { salePrice: { amount: 100 } };
+    mocks.configuredLineItem.value = { extendedPrice: { amount: 100 } };
 
     expect(mountBreakdown().findAll(".price")[1].text()).toBe("$0.00");
   });
 
-  it("never shows a negative options part", () => {
-    mocks.configuredLineItem.value = { salePrice: { amount: 90 } };
+  it("renders nothing when the configuration costs less than the base", () => {
+    mocks.configuredLineItem.value = { extendedPrice: { amount: 90 } };
 
-    expect(mountBreakdown().findAll(".price")[1].text()).toBe("$0.00");
+    expect(mountBreakdown().text()).toBe("");
+  });
+
+  it("renders nothing while the price is being recalculated", () => {
+    mocks.configuredLineItem.value = { extendedPrice: { amount: 142 } };
+    mocks.loading.value = true;
+
+    expect(mountBreakdown().text()).toBe("");
   });
 
   it("renders nothing before the configured price is known", () => {
@@ -68,7 +77,7 @@ describe("ConfigurationPriceBreakdown", () => {
   });
 
   it("renders nothing without a base price", () => {
-    mocks.configuredLineItem.value = { salePrice: { amount: 142 } };
+    mocks.configuredLineItem.value = { extendedPrice: { amount: 142 } };
 
     expect(mountBreakdown({}).text()).toBe("");
   });

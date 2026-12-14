@@ -14,7 +14,8 @@ export function useConfigurationStatus(productId: string) {
       ).length,
   );
 
-  const isReady = computed(() => configuration.value.length > 0 && requiredLeftCount.value === 0);
+  const hasSections = computed(() => configuration.value.length > 0);
+  const isReady = computed(() => hasSections.value && requiredLeftCount.value === 0);
 
-  return { requiredLeftCount, isReady };
+  return { requiredLeftCount, isReady, hasSections };
 }

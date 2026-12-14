@@ -1,6 +1,6 @@
 <template>
   <div class="configuration-mobile-bar">
-    <div class="configuration-mobile-bar__status-row">
+    <div v-if="hasSections" class="configuration-mobile-bar__status-row">
       <div
         :class="['configuration-mobile-bar__status', { 'configuration-mobile-bar__status--ready': isReady }]"
         role="status"
@@ -47,7 +47,7 @@ const props = defineProps<IProps>();
 const { t } = useI18n();
 const { openModal } = useModal();
 const productId = toRef(() => props.product.id);
-const { requiredLeftCount, isReady } = useConfigurationStatus(productId.value);
+const { requiredLeftCount, isReady, hasSections } = useConfigurationStatus(productId.value);
 
 const statusText = computed(() =>
   isReady.value
@@ -77,14 +77,13 @@ function openDetails() {
   }
 
   &__status {
-    --vc-icon-color: var(--color-warning-700);
+    --status-color: theme("colors.warning.800");
+    --vc-icon-color: var(--status-color);
 
-    @apply flex min-w-0 items-center gap-1.5 text-sm font-bold text-warning-800;
+    @apply flex min-w-0 items-center gap-1.5 text-sm font-bold text-[--status-color];
 
     &--ready {
-      --vc-icon-color: var(--color-success-700);
-
-      @apply text-success-800;
+      --status-color: theme("colors.success.800");
     }
   }
 }

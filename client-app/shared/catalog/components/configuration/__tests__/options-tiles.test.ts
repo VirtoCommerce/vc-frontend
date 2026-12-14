@@ -51,7 +51,7 @@ function mountTiles(section: ConfigurationSectionType, props: Record<string, unk
   i18n.global.mergeLocaleMessage("en", uiKitMessages);
 
   return mount(OptionsTiles, {
-    props: { section, sectionName: "Icing", ...props },
+    props: { section, sectionName: "section-1", ...props },
     global: { plugins: [i18n, uiKit] },
   });
 }
@@ -90,11 +90,11 @@ describe("OptionsTiles tiles", () => {
     expect(wrapper.findAll('[data-test-id="product-option"]')).toHaveLength(2);
   });
 
-  it("names the radio group after the section", () => {
-    const wrapper = mountTiles(createSection(PAID), { sectionName: "Icing flavour" });
+  it("names the group after the section and keeps the radios apart by the given name", () => {
+    const wrapper = mountTiles(createSection(PAID));
 
-    expect(wrapper.get('[role="radiogroup"]').attributes("aria-label")).toBe("Icing flavour");
-    expect(wrapper.get('input[type="radio"]').attributes("name")).toBe("Icing flavour");
+    expect(wrapper.get('[role="radiogroup"]').attributes("aria-label")).toBe("Icing");
+    expect(wrapper.get('input[type="radio"]').attributes("name")).toBe("section-1");
   });
 
   it("checks the tile of the selected product", () => {

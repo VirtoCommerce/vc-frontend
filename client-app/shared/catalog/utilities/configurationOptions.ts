@@ -84,8 +84,34 @@ export function getOptionColumnValue(option: OptionType, columnId: string): stri
   return getOptionProperties(option).get(columnId.slice(PROPERTY_ID_PREFIX.length))?.value;
 }
 
+export function getOptionQuantity(option: OptionType): number {
+  return option.quantity ?? 1;
+}
+
+/** What the option adds to the configuration: the total of a set of several pieces. */
+export function getOptionActualPrice(option: OptionType) {
+  return option.extendedPrice ?? option.salePrice ?? undefined;
+}
+
+// The backend gives the list price of one piece only, so a set shows no struck-through price.
+export function getOptionListPrice(option: OptionType) {
+  return getOptionQuantity(option) > 1 ? undefined : (option.listPrice ?? undefined);
+}
+
 export function getOptionPriceAmount(option: OptionType): number {
-  return option.salePrice?.amount ?? option.listPrice?.amount ?? 0;
+  return getOptionActualPrice(option)?.amount ?? 0;
+}
+
+export function getOptionFilterValueLabel(groupId: string, value: string, translate: (key: string) => string): string {
+  if (groupId !== OPTION_PRICE_COLUMN_ID) {
+    return value;
+  }
+
+  return translate(
+    value === OPTION_PRICE_FILTER_VALUES.included
+      ? "shared.catalog.product_details.product_configuration.options_list.included"
+      : "shared.catalog.product_details.product_configuration.options_list.extra_cost",
+  );
 }
 
 export function isOptionIncluded(option: OptionType): boolean {

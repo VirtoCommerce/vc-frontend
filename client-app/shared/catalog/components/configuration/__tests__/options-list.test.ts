@@ -21,7 +21,7 @@ interface IOptionFixture {
   listPrice?: number;
 }
 
-const SECTION_NAME = "tyres";
+const SECTION_NAME = "section-1";
 const NONE_ID = "__none__";
 const DESKTOP_WIDTH = 1280;
 const MOBILE_WIDTH = 500;
@@ -127,8 +127,13 @@ function getRadioValues(wrapper: VueWrapper): string[] {
   return getRadios(wrapper).map((radio) => radio.element.value);
 }
 
-function getFilterCheckbox(wrapper: VueWrapper | DOMWrapper<Element>, group: string, value: string) {
-  return wrapper.get<HTMLInputElement>(`[data-test-id="options-list-filter-${group}-${value}-option"]`);
+// The filters panel is teleported out of the list, so it is looked up on the whole page.
+function getPage() {
+  return new DOMWrapper(document.body);
+}
+
+function getFilterCheckbox(group: string, value: string) {
+  return getPage().get<HTMLInputElement>(`[data-test-id="options-list-filter-${group}-${value}-option"]`);
 }
 
 function getPriceSortButton(wrapper: VueWrapper) {
@@ -139,8 +144,8 @@ async function openFilters(wrapper: VueWrapper): Promise<void> {
   await wrapper.get('[data-test-id="options-list-filters-button"]').trigger("click");
 }
 
-async function applyFilters(wrapper: VueWrapper | DOMWrapper<Element>): Promise<void> {
-  await wrapper.get('[data-test-id="options-list-apply-button"]').trigger("click");
+async function applyFilters(): Promise<void> {
+  await getPage().get('[data-test-id="options-list-apply-button"]').trigger("click");
 }
 
 describe("OptionsList", () => {
@@ -159,7 +164,7 @@ describe("OptionsList", () => {
     it("names the list after the section", async () => {
       const wrapper = await mountList();
 
-      expect(wrapper.get('[role="group"]').attributes("aria-label")).toBe(SECTION_NAME);
+      expect(wrapper.get('[role="group"]').attributes("aria-label")).toBe("Tyres");
     });
 
     it("checks the selected option's radio", async () => {
@@ -312,10 +317,10 @@ describe("OptionsList", () => {
       const wrapper = await mountList();
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "property:Brand", "Zeta").setValue(true);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
       expect(getRadios(wrapper)).toHaveLength(4);
 
-      await applyFilters(wrapper);
+      await applyFilters();
 
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
       expect(wrapper.find('[data-test-id="options-list-chip-property:Brand-Zeta"]').exists()).toBe(true);
@@ -326,15 +331,15 @@ describe("OptionsList", () => {
 
       await openFilters(wrapper);
 
-      expect(getFilterCheckbox(wrapper, "property:Rim", "17").element.closest("label")?.textContent).toContain("2");
+      expect(getFilterCheckbox("property:Rim", "17").element.closest("label")?.textContent).toContain("2");
     });
 
     it("filters by the price group", async () => {
       const wrapper = await mountList();
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "price", "included").setValue(true);
-      await applyFilters(wrapper);
+      await getFilterCheckbox("price", "included").setValue(true);
+      await applyFilters();
 
       expect(getRadioValues(wrapper)).toEqual(["p1"]);
     });
@@ -343,8 +348,8 @@ describe("OptionsList", () => {
       const wrapper = await mountList({ modelValue: "p1" });
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "property:Brand", "Zeta").setValue(true);
-      await applyFilters(wrapper);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await applyFilters();
 
       expect(getRadioValues(wrapper)).toEqual(["p1", "p3", "p4"]);
     });
@@ -353,9 +358,9 @@ describe("OptionsList", () => {
       const wrapper = await mountList();
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "property:Brand", "Zeta").setValue(true);
-      await getFilterCheckbox(wrapper, "property:Rim", "17").setValue(true);
-      await applyFilters(wrapper);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await getFilterCheckbox("property:Rim", "17").setValue(true);
+      await applyFilters();
       expect(getRadioValues(wrapper)).toEqual(["p3"]);
 
       await wrapper.get('[data-test-id="options-list-chip-property:Rim-17"] button').trigger("click");
@@ -367,8 +372,8 @@ describe("OptionsList", () => {
       const wrapper = await mountList();
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "property:Brand", "Zeta").setValue(true);
-      await applyFilters(wrapper);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await applyFilters();
 
       await wrapper.get('[data-test-id="options-list-reset-filters-chip"] button').trigger("click");
 
@@ -380,11 +385,11 @@ describe("OptionsList", () => {
       const wrapper = await mountList();
 
       await openFilters(wrapper);
-      await getFilterCheckbox(wrapper, "property:Brand", "Zeta").setValue(true);
-      await wrapper.get('[role="dialog"]').trigger("keydown", { key: "Escape" });
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await getPage().get('[role="dialog"]').trigger("keydown", { key: "Escape" });
       await openFilters(wrapper);
 
-      expect(getFilterCheckbox(wrapper, "property:Brand", "Zeta").element.checked).toBe(false);
+      expect(getFilterCheckbox("property:Brand", "Zeta").element.checked).toBe(false);
       expect(getRadios(wrapper)).toHaveLength(4);
     });
   });
@@ -421,14 +426,13 @@ describe("OptionsList", () => {
 
     it("opens the filters in a side panel, applies them and closes it", async () => {
       const wrapper = await mountList();
-      const body = new DOMWrapper(document.body);
 
       await openFilters(wrapper);
       const sidebar = wrapper.findComponent({ name: "VcPopupSidebar" });
       expect(sidebar.props("isVisible")).toBe(true);
 
-      await getFilterCheckbox(body, "property:Brand", "Zeta").setValue(true);
-      await applyFilters(body);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await applyFilters();
 
       expect(sidebar.props("isVisible")).toBe(false);
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
@@ -436,10 +440,9 @@ describe("OptionsList", () => {
 
     it("closes the side panel with Escape and drops the unapplied choices", async () => {
       const wrapper = await mountList();
-      const body = new DOMWrapper(document.body);
 
       await openFilters(wrapper);
-      await getFilterCheckbox(body, "property:Brand", "Zeta").setValue(true);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       await nextTick();
 

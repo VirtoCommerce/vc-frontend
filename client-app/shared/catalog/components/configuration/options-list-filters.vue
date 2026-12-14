@@ -21,7 +21,7 @@
           :value="item.value"
           :test-id="`options-list-filter-${group.id}-${item.value}-option`"
         >
-          {{ getValueLabel(group, item.value) }}
+          {{ getOptionFilterValueLabel(group.id, item.value, t) }}
 
           <VcBadge class="options-list-filters__count" size="sm" variant="outline" rounded>{{ item.count }}</VcBadge>
         </VcCheckbox>
@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { OPTION_PRICE_COLUMN_ID, OPTION_PRICE_FILTER_VALUES } from "../../utilities/configurationOptions";
+import { getOptionFilterValueLabel } from "../../utilities/configurationOptions";
 import type { IOptionFilterGroup, OptionFiltersType } from "../../utilities/configurationOptions";
 
 interface IEmits {
@@ -49,16 +49,6 @@ const props = defineProps<IProps>();
 
 const { t } = useI18n();
 
-function getValueLabel(group: IOptionFilterGroup, value: string): string {
-  if (group.id !== OPTION_PRICE_COLUMN_ID) {
-    return value;
-  }
-
-  return value === OPTION_PRICE_FILTER_VALUES.included
-    ? t("shared.catalog.product_details.product_configuration.options_list.included")
-    : t("shared.catalog.product_details.product_configuration.options_list.extra_cost");
-}
-
 function getSelectedValues(groupId: string): string[] {
   return [...(props.modelValue[groupId] ?? [])];
 }
@@ -73,7 +63,7 @@ function onChange(groupId: string, values: (string | number | object)[]): void {
   @apply flex flex-col gap-y-4;
 
   &__group {
-    @apply min-w-0 border-0;
+    @apply min-w-0;
   }
 
   &__title {

@@ -273,11 +273,3 @@ async function openSaveChangesModal(): Promise<boolean> {
   });
 }
 </script>
-
-<style lang="scss">
-.product-configuration {
-  &__sections {
-    @apply flex flex-col;
-  }
-}
-</style>

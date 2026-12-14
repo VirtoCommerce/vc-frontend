@@ -5,6 +5,10 @@
     </span>
 
     <template v-else>
+      <span v-if="quantity > 1" class="options-list-price__quantity">
+        {{ $t("shared.catalog.product_details.product_configuration.tiles.quantity", { count: quantity }) }}
+      </span>
+
       <i18n-t
         keypath="shared.catalog.product_details.product_configuration.options_list.extra_price"
         tag="span"
@@ -12,11 +16,11 @@
         class="options-list-price__actual"
       >
         <template #price>
-          <VcPriceDisplay :value="option.salePrice" />
+          <VcPriceDisplay :value="actualPrice" />
         </template>
       </i18n-t>
 
-      <VcPriceDisplay v-if="hasListPrice" class="options-list-price__list" :value="option.listPrice" />
+      <VcPriceDisplay v-if="hasListPrice" class="options-list-price__list" :value="listPrice" />
     </template>
   </span>
 </template>
@@ -24,7 +28,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { shouldUseActualPrice } from "@/ui-kit/utilities";
-import { isOptionIncluded } from "../../utilities/configurationOptions";
+import {
+  getOptionActualPrice,
+  getOptionListPrice,
+  getOptionQuantity,
+  isOptionIncluded,
+} from "../../utilities/configurationOptions";
 import type { OptionType } from "../../utilities/configurationOptions";
 
 interface IProps {
@@ -34,7 +43,10 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const isIncluded = computed(() => isOptionIncluded(props.option));
-const hasListPrice = computed(() => shouldUseActualPrice(props.option.listPrice, props.option.salePrice));
+const quantity = computed(() => getOptionQuantity(props.option));
+const actualPrice = computed(() => getOptionActualPrice(props.option));
+const listPrice = computed(() => getOptionListPrice(props.option));
+const hasListPrice = computed(() => shouldUseActualPrice(listPrice.value, actualPrice.value));
 </script>
 
 <style lang="scss">
@@ -45,8 +57,12 @@ const hasListPrice = computed(() => shouldUseActualPrice(props.option.listPrice,
     @apply text-neutral-700;
   }
 
+  &__quantity {
+    @apply text-neutral-700;
+  }
+
   &__actual {
-    @apply font-bold;
+    @apply font-bold text-[--price-color];
   }
 
   &__list {

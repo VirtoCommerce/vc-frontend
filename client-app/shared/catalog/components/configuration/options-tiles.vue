@@ -7,7 +7,7 @@
       test-id="options-row"
       :model-value="selectedLabel"
       :name="sectionName"
-      :aria-label="sectionName"
+      :aria-label="section.name"
       @update:model-value="onSelectLabel"
     >
       <VcVariantPicker
@@ -29,7 +29,7 @@
       test-id="options-grid"
       :model-value="selectedValue"
       :name="sectionName"
-      :aria-label="sectionName"
+      :aria-label="section.name"
       @update:model-value="onSelectValue"
     >
       <VcVariantPicker
@@ -93,7 +93,7 @@ interface IProps {
   section: DeepReadonly<ConfigurationSectionType>;
   /** Id of the selected option product; unset means no product is selected. */
   modelValue?: string;
-  /** Names the radio group. */
+  /** Native radio group name; the accessible name of the group is the section name. */
   sectionName: string;
 }
 

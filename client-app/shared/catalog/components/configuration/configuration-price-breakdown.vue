@@ -31,20 +31,21 @@ const props = defineProps<IProps>();
 
 const { n } = useI18n();
 const configurableProductId = toRef(props, "productId");
-const { configuredLineItem } = useConfigurableProduct(configurableProductId.value);
+const { configuredLineItem, loading } = useConfigurableProduct(configurableProductId.value);
 
 const base = computed(() => props.basePrice?.actual);
 
 // The server returns one price for the whole configuration, so the options part is what the base leaves of it.
+// The same total as the headline price, hidden while it is being recalculated.
 const options = computed(() => {
-  const total = configuredLineItem.value?.salePrice?.amount;
+  const total = configuredLineItem.value?.extendedPrice?.amount;
   const baseAmount = base.value?.amount;
 
-  if (total === undefined || baseAmount === undefined) {
+  if (loading.value || total === undefined || baseAmount === undefined || total < baseAmount) {
     return undefined;
   }
 
-  return { formattedAmount: n(Math.max(total - baseAmount, 0), "currency") };
+  return { formattedAmount: n(total - baseAmount, "currency") };
 });
 </script>
 
@@ -53,7 +54,7 @@ const options = computed(() => {
   @apply mt-1 text-end text-sm text-neutral-700;
 
   &__value {
-    @apply font-bold text-neutral-950;
+    @apply font-bold text-[--price-color];
   }
 }
 </style>

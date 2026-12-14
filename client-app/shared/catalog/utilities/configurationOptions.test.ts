@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
 import {
   filterOptions,
+  getOptionActualPrice,
   getOptionColumns,
   getOptionFilterGroups,
+  getOptionFilterValueLabel,
+  getOptionListPrice,
   getOptionProperties,
   getPropertyColumnId,
   isOptionIncluded,
@@ -281,5 +284,52 @@ describe("isOptionIncluded", () => {
     expect(isOptionIncluded(createOption("a", {}, { price: 0 }))).toBe(true);
     expect(isOptionIncluded({ quantity: 1 } as unknown as OptionType)).toBe(true);
     expect(isOptionIncluded(createOption("a", {}, { price: 0.5 }))).toBe(false);
+  });
+});
+
+describe("option prices", () => {
+  const set = {
+    quantity: 3,
+    salePrice: { amount: 10 },
+    extendedPrice: { amount: 30 },
+    listPrice: { amount: 12 },
+  } as unknown as OptionType;
+  const single = { quantity: 1, salePrice: { amount: 10 }, listPrice: { amount: 12 } } as unknown as OptionType;
+
+  it("takes the total of a set as the price of the option", () => {
+    expect(getOptionActualPrice(set)?.amount).toBe(30);
+    expect(getOptionActualPrice(single)?.amount).toBe(10);
+  });
+
+  it("shows no list price for a set, because the backend gives it per piece", () => {
+    expect(getOptionListPrice(set)).toBeUndefined();
+    expect(getOptionListPrice(single)?.amount).toBe(12);
+  });
+
+  it("counts a free piece in a set as included only when the whole set is free", () => {
+    expect(
+      isOptionIncluded({
+        quantity: 2,
+        salePrice: { amount: 0 },
+        extendedPrice: { amount: 5 },
+      } as unknown as OptionType),
+    ).toBe(false);
+  });
+});
+
+describe("getOptionFilterValueLabel", () => {
+  const translate = (key: string) => `t:${key}`;
+
+  it("keeps the value of a property group as it is", () => {
+    expect(getOptionFilterValueLabel(BRAND, "Acme", translate)).toBe("Acme");
+  });
+
+  it("translates the values of the price group", () => {
+    expect(getOptionFilterValueLabel(OPTION_PRICE_COLUMN_ID, OPTION_PRICE_FILTER_VALUES.included, translate)).toContain(
+      "options_list.included",
+    );
+    expect(getOptionFilterValueLabel(OPTION_PRICE_COLUMN_ID, OPTION_PRICE_FILTER_VALUES.extra, translate)).toContain(
+      "options_list.extra_cost",
+    );
   });
 });

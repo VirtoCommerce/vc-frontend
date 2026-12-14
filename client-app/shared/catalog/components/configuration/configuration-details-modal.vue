@@ -5,6 +5,7 @@
     hide-actions
     is-mobile-fullscreen
     scrollable
+    @close="$emit('close')"
   >
     <ProductConfigurationChecklist :product-id="productId" @navigate="$emit('close')" />
   </VcModal>

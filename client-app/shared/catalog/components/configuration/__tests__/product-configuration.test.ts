@@ -102,6 +102,7 @@ describe("ProductConfiguration sections", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     // Unmount so the previous test's navigation listener does not react to the next test's requests
     mountedWrapper?.unmount();
     mountedWrapper = undefined;
@@ -197,7 +198,6 @@ describe("ProductConfiguration sections", () => {
     await vi.advanceTimersByTimeAsync(1700);
 
     expect(getSection(wrapper, "icing").classes()).not.toContain("configuration-section--highlighted");
-    vi.useRealTimers();
   });
 
   it("ignores a request for a section that is not rendered", async () => {
