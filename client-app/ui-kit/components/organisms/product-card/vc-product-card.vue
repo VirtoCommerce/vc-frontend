@@ -146,9 +146,13 @@ onMounted(() => {
       }
     }
 
-    // Not a size container here: the padding follows the card width (20px up to a ~267px card, 24px from 320px).
+    // Not a size container: % is the card width, so this is the same 20px → 24px step at containers.xs.
     #{$background}#{$grid}#{$alignRows} & {
-      padding: clamp(theme("spacing.5"), 7.5%, theme("spacing.6"));
+      padding: clamp(
+        theme("spacing.5"),
+        calc((100% - theme("containers.xs")) * 1000 + theme("spacing.6")),
+        theme("spacing.6")
+      );
     }
 
     #{$background}#{$list} & {
