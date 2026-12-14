@@ -518,12 +518,12 @@ the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__pictur
 ### Drawing colour tokens
 
 The drawings (`ui-kit/images/empty-states`) paint their objects straight from the palette (`--color-*`); only the
-parts below read a token. The light value is each drawing's own fallback, so `:root` sets none; the dark values are on
-`html.dark` in `ui-kit/styles/_ui-kit-tokens.scss` (`theme`). A preset sets them on its `html`, a design on its
+parts below read a token. In `ui-kit/styles/_ui-kit-tokens.scss` (`theme`): light values on `:root`, each drawing
+repeating its value as its own fallback, dark values on `html.dark`. A preset sets them on its `html`, a design on its
 `html[data-design]` and a fork in `_custom.scss`. Inline SVG only, as VcEmptyView shows them: through `<img>` neither
 the tokens nor the palette reach the file, so flat parts drop out and gradient parts render black.
 
-| Token | Part painted | Light (the drawing's fallback) | Dark |
+| Token | Part painted | Light | Dark |
 | --- | --- | --- | --- |
 | `--vc-drawing-backdrop-color` | The disc behind a drawing | `--color-secondary-200` | Not set: the light value |
 | `--vc-drawing-shadow-color` | The ground shadow under a drawing's object | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |

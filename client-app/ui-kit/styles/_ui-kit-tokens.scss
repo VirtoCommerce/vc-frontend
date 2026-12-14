@@ -1010,6 +1010,24 @@
   --vc-empty-view-warning-icon:       var(--color-warning-600);
   --vc-empty-view-danger-plate-bg:    var(--color-danger-100);
   --vc-empty-view-danger-icon:        var(--color-danger-500);
+
+  // ============================================================
+  // The drawings (`ui-kit/images/empty-states`) — the parts that read a token.
+  // Each drawing repeats these as its own fallbacks. Dark values: in the html.dark block below.
+  // ============================================================
+  --vc-drawing-backdrop-color:              var(--color-secondary-200);
+  --vc-drawing-shadow-color:                var(--color-secondary-400);
+  --vc-drawing-surface-color:               var(--color-additional-50);
+  --vc-drawing-highlight-color:             var(--color-secondary-200);
+  --vc-drawing-pale-highlight-color:        var(--color-secondary-100);
+  --vc-drawing-tinted-highlight-color:      var(--color-primary-100);
+  --vc-drawing-tinted-pale-highlight-color: var(--color-primary-50);
+  --vc-drawing-tinted-backdrop-color:       var(--color-primary-200);
+  --vc-drawing-tinted-shadow-color:         var(--color-primary-400);
+  --vc-drawing-error-backdrop-color:        var(--color-danger-100);
+  --vc-drawing-error-shadow-color:          var(--color-danger-200);
+  --vc-drawing-pale-shadow-color:           var(--color-secondary-300);
+  --vc-drawing-badge-color:                 var(--color-success-500);
 }
 
 // Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
@@ -1037,9 +1055,8 @@ html.dark {
   }
 
   // The drawings (`ui-kit/images/empty-states`, inline SVG only) paint from the palette, except the backdrop and the
-  // parts below. Light is each drawing's own fallback, so `:root` sets none; the backdrop needs no dark value, the
-  // inverted scale gives it. The ground shadow would come out lighter than the object on the inverted scale; the
-  // surface stays light.
+  // parts below. The light values are on `:root` above; the backdrop needs no dark value, the inverted scale gives it.
+  // The ground shadow would come out lighter than the object on the inverted scale; the surface stays light.
   --vc-drawing-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
   --vc-drawing-surface-color: var(--color-additional-950);
 
