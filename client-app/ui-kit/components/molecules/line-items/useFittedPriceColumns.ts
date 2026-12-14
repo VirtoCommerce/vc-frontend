@@ -1,5 +1,5 @@
 import { useEventListener, useMutationObserver, useResizeObserver } from "@vueuse/core";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import type { Ref } from "vue";
 
 /** Room between a fitted price column and the column before it. */
@@ -41,8 +41,10 @@ function collectTextRuns(root: HTMLElement, selector: string, column: ColumnType
   const runs: ITextRun[] = [];
 
   root.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
-    // a cell of a nested list belongs to that list; a hidden cell is not part of this layout
-    if (cell.closest(".vc-line-items") !== root || getComputedStyle(cell).display === "none") {
+    const cellStyle = getComputedStyle(cell);
+
+    // a cell of a nested list belongs to that list; a hidden cell (a deleted row's price) is not part of this layout
+    if (cell.closest(".vc-line-items") !== root || cellStyle.display === "none" || cellStyle.visibility === "hidden") {
       return;
     }
 
@@ -168,8 +170,18 @@ export function useFittedPriceColumns(rootElement: Ref<HTMLElement | null>, head
     }
   }
 
-  // container width switches between the table and the card layout
-  useResizeObserver(rootElement, scheduleFit);
+  let observedWidth = 0;
+
+  // the first notification fits the mounted list; after that only a width change (table <-> card layout) refits:
+  // a height change alone would measure the same text again
+  useResizeObserver(rootElement, ([entry]) => {
+    const width = entry?.contentRect.width ?? 0;
+
+    if (width !== observedWidth) {
+      observedWidth = width;
+      scheduleFit();
+    }
+  });
   useMutationObserver(rootElement, onListMutation, { childList: true, subtree: true, characterData: true });
   // fonts change the width of the same text: a design, preset or dark switch on <html>, a web font that finished loading
   useMutationObserver(document.documentElement, scheduleFit, {
@@ -177,8 +189,6 @@ export function useFittedPriceColumns(rootElement: Ref<HTMLElement | null>, head
     attributeFilter: ["class", "data-design", "data-preset"],
   });
   useEventListener(document.fonts, "loadingdone", scheduleFit);
-
-  onMounted(scheduleFit);
 
   onBeforeUnmount(() => {
     cancelAnimationFrame(fitFrame);

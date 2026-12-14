@@ -5,6 +5,19 @@ import { VcCheckbox } from "@/ui-kit/components/atoms";
 import VcLineItem from "../line-item/vc-line-item.vue";
 import VcLineItems from "./vc-line-items.vue";
 
+type ResizeCallbackType = (entries: Array<{ contentRect: { width: number } }>) => void;
+
+const listWidth = vi.hoisted(() => ({ value: 1000, resize: undefined as ResizeCallbackType | undefined }));
+
+// jsdom has no ResizeObserver: report the first width of the mounted list. `resize` reports a later one.
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vueuse/core")>()),
+  useResizeObserver: (_target: unknown, callback: ResizeCallbackType) => {
+    listWidth.resize = callback;
+    callback([{ contentRect: { width: listWidth.value } }]);
+  },
+}));
+
 const items: VcLineItemType[] = [
   { id: "line-1", name: "Fanta Mango Soda 6x330ml" },
   { id: "line-2", name: "Coca-Cola Zero 6x330ml" },
@@ -67,7 +80,7 @@ describe("VcLineItems fitted price columns", () => {
 
   let wrapper: ReturnType<typeof mountList> | undefined;
 
-  function mountList(withHeader = true) {
+  function mountList(withHeader = true, extraCells = "") {
     return mount(VcLineItems, {
       props: { items: pricedItems, withPrice: true, withTotal: true, withHeader },
       slots: {
@@ -75,7 +88,7 @@ describe("VcLineItems fitted price columns", () => {
           <div class="vc-line-item__price" data-test-id="price-1"><span>$100.00</span></div>
           <div class="vc-line-item__total" data-test-id="total-1">$200.00</div>
           <div class="vc-line-item__price"><span>$15,500.00</span><span>$16,200.00</span></div>
-          <div class="vc-line-item__total">$15,500.00</div>`,
+          <div class="vc-line-item__total">$15,500.00</div>${extraCells}`,
       },
       global,
       attachTo: document.body,
@@ -142,6 +155,31 @@ describe("VcLineItems fitted price columns", () => {
 
     expect(fittedWidth("price")).not.toBe("");
     expect(document.body.querySelector(":scope > [aria-hidden='true']")).toBeNull();
+  });
+
+  it("leaves out a hidden cell, such as a deleted row's price", async () => {
+    wrapper = mountList(
+      true,
+      `<div class="vc-line-item__price" style="visibility: hidden">$1,186,000,000,000,000,000,000.00</div>`,
+    );
+    await settle();
+
+    expect(fittedWidth("price")).toBe(`${28 * CHAR_WIDTH + 16}px`);
+  });
+
+  it("refits when the list width changes, not when only its height does", async () => {
+    wrapper = mountList();
+    await settle();
+    const measure = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+    measure.mockClear();
+
+    listWidth.resize?.([{ contentRect: { width: listWidth.value } }]);
+    await settle();
+    expect(measure).not.toHaveBeenCalled();
+
+    listWidth.resize?.([{ contentRect: { width: listWidth.value - 200 } }]);
+    await settle();
+    expect(measure).toHaveBeenCalled();
   });
 
   it("leaves the kit widths when the list has no table head", async () => {
