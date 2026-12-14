@@ -891,7 +891,30 @@
             "fill_it_in": "Täytä",
             "upload_file": "Lataa tiedosto",
             "check_it_out": "Tutustu",
-            "review": "Tarkista"
+            "review": "Tarkista",
+            "before_you_add": "Ennen kuin lisäät ostoskoriin:"
+          },
+          "section": {
+            "required": "Pakollinen",
+            "options_count": "Ei vaihtoehtoja | {count} vaihtoehto | {count} vaihtoehtoa"
+          },
+          "tiles": {
+            "included": "Sisältyy",
+            "quantity": "· {count} kpl",
+            "name_with_quantity": "{name} · {count} kpl"
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Mukautettu vaihtoehto: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Mukautettu syöte",
             "predefined_prefix": "Esivalittu",
             "option_label": "Vaihtoehto {0}: {1}"
+          },
+          "price_breakdown": "Perushinta {base} + valinnat {options}",
+          "details": {
+            "title": "Tiedot",
+            "button": "Tiedot"
+          },
+          "status": {
+            "ready": "Valmis · kaikki pakolliset valinnat tehty",
+            "required_left": "Ei pakollisia valintoja jäljellä | {count} pakollinen valinta jäljellä | {count} pakollista valintaa jäljellä"
           }
         },
         "options": {

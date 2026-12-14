@@ -891,7 +891,30 @@
             "fill_it_in": "Compila",
             "upload_file": "Carica un file",
             "check_it_out": "Scopri",
-            "review": "Controlla"
+            "review": "Controlla",
+            "before_you_add": "Prima di aggiungere al carrello:"
+          },
+          "section": {
+            "required": "Obbligatorio",
+            "options_count": "Nessuna opzione | {count} opzione | {count} opzioni"
+          },
+          "tiles": {
+            "included": "Incluso",
+            "quantity": "· {count} pz.",
+            "name_with_quantity": "{name} · {count} pz."
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opzione personalizzata: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Input personalizzato",
             "predefined_prefix": "Predefinito",
             "option_label": "Opzione {0}: {1}"
+          },
+          "price_breakdown": "Base {base} + opzioni {options}",
+          "details": {
+            "title": "Dettagli",
+            "button": "Dettagli"
+          },
+          "status": {
+            "ready": "Pronto · tutte le opzioni obbligatorie selezionate",
+            "required_left": "Nessuna opzione obbligatoria rimasta | {count} opzione obbligatoria rimasta | {count} opzioni obbligatorie rimaste"
           }
         },
         "options": {

@@ -891,7 +891,30 @@
             "fill_it_in": "Ausfüllen",
             "upload_file": "Datei hochladen",
             "check_it_out": "Ansehen",
-            "review": "Überprüfen"
+            "review": "Überprüfen",
+            "before_you_add": "Bevor Sie in den Warenkorb legen:"
+          },
+          "section": {
+            "required": "Erforderlich",
+            "options_count": "Keine Optionen | {count} Option | {count} Optionen"
+          },
+          "tiles": {
+            "included": "Inklusive",
+            "quantity": "· {count} Stk.",
+            "name_with_quantity": "{name} · {count} Stk."
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Benutzerdefinierte Option: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Benutzerdefinierte Eingabe",
             "predefined_prefix": "Vordefiniert",
             "option_label": "Option {0}: {1}"
+          },
+          "price_breakdown": "Basispreis {base} + Optionen {options}",
+          "details": {
+            "title": "Details",
+            "button": "Details"
+          },
+          "status": {
+            "ready": "Bereit · alle Pflichtoptionen gewählt",
+            "required_left": "Keine Pflichtoptionen offen | Noch {count} Pflichtoption offen | Noch {count} Pflichtoptionen offen"
           }
         },
         "options": {

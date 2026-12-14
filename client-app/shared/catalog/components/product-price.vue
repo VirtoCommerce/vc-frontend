@@ -96,6 +96,8 @@
         <Price class="product-price__value" :loading="configuredLineItemLoading" :value="price" />
       </div>
 
+      <ConfigurationPriceBreakdown v-if="product.isConfigurable" :product-id="product.id" :base-price="product.price" />
+
       <div class="product-price__actions">
         <ExtensionPoint
           v-if="$canRenderExtensionPoint('productPage', EXTENSION_NAMES.productPage.sidebarButton, product)"
@@ -132,6 +134,7 @@ import { useConfigurableLineItemId, useConfigurableProduct } from "@/shared/cata
 import { useProductVariationProperties } from "@/shared/catalog/composables/useProductVariationProperties";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES } from "@/shared/catalog/constants/product";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
+import ConfigurationPriceBreakdown from "./configuration/configuration-price-breakdown.vue";
 import CountInCart from "./count-in-cart.vue";
 import InStock from "./in-stock.vue";
 import Price from "./price.vue";

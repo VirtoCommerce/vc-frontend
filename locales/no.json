@@ -891,7 +891,30 @@
             "fill_it_in": "Fyll ut",
             "upload_file": "Last opp en fil",
             "check_it_out": "Se alternativer",
-            "review": "Gå gjennom"
+            "review": "Gå gjennom",
+            "before_you_add": "Før du legger i handlekurven:"
+          },
+          "section": {
+            "required": "Påkrevd",
+            "options_count": "Ingen alternativer | {count} alternativ | {count} alternativer"
+          },
+          "tiles": {
+            "included": "Inkludert",
+            "quantity": "· {count} stk.",
+            "name_with_quantity": "{name} · {count} stk."
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Tilpasset alternativ: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Tilpasset inndata",
             "predefined_prefix": "Forhåndsvalgt",
             "option_label": "Alternativ {0}: {1}"
+          },
+          "price_breakdown": "Grunnpris {base} + valg {options}",
+          "details": {
+            "title": "Detaljer",
+            "button": "Detaljer"
+          },
+          "status": {
+            "ready": "Klar · alle obligatoriske valg er gjort",
+            "required_left": "Ingen obligatoriske valg igjen | {count} obligatorisk valg igjen | {count} obligatoriske valg igjen"
           }
         },
         "options": {

@@ -1,43 +1,52 @@
 <template>
-  <ul
-    v-if="items.length"
-    class="product-configuration-checklist"
-    :aria-label="$t(`${LOCALE_KEY_PREFIX}.title`)"
-    data-test-id="configuration-checklist"
-  >
-    <li
-      v-for="item in items"
-      :key="item.sectionId"
-      :class="['product-configuration-checklist__item', `product-configuration-checklist__item--${item.status}`]"
-      data-test-id="configuration-checklist-item"
+  <div v-if="items.length" class="product-configuration-checklist">
+    <div
+      v-if="onlyUnset"
+      class="product-configuration-checklist__heading"
+      data-test-id="configuration-checklist-heading"
     >
-      <VcIcon :name="item.status === 'done' ? 'circle-check' : 'circle-alert'" :size="16" aria-hidden="true" />
+      {{ $t(`${LOCALE_KEY_PREFIX}.before_you_add`) }}
+    </div>
 
-      <div class="product-configuration-checklist__content">
-        <span
-          :id="getLabelId(item.sectionId)"
-          class="product-configuration-checklist__label"
-          :title="item.label"
-          data-test-id="configuration-checklist-label"
-        >
-          {{ item.label }}
+    <ul
+      class="product-configuration-checklist__list"
+      :aria-label="$t(`${LOCALE_KEY_PREFIX}.title`)"
+      data-test-id="configuration-checklist"
+    >
+      <li
+        v-for="item in items"
+        :key="item.sectionId"
+        :class="['product-configuration-checklist__item', `product-configuration-checklist__item--${item.status}`]"
+        data-test-id="configuration-checklist-item"
+      >
+        <VcIcon :name="item.status === 'done' ? 'circle-check' : 'circle-alert'" :size="16" aria-hidden="true" />
 
-          <span v-if="item.status === 'done'" class="sr-only">{{ $t(`${LOCALE_KEY_PREFIX}.done`) }}</span>
-        </span>
+        <div class="product-configuration-checklist__content">
+          <span
+            :id="getLabelId(item.sectionId)"
+            class="product-configuration-checklist__label"
+            :title="item.label"
+            data-test-id="configuration-checklist-label"
+          >
+            {{ item.label }}
 
-        <a
-          v-if="item.action"
-          :href="`#${getConfigurationSectionElementId(item.sectionId)}`"
-          :aria-describedby="getLabelId(item.sectionId)"
-          class="product-configuration-checklist__link"
-          data-test-id="configuration-checklist-link"
-          @click.prevent="navigateToSection(item.sectionId)"
-        >
-          {{ item.action }}
-        </a>
-      </div>
-    </li>
-  </ul>
+            <span v-if="item.status === 'done'" class="sr-only">{{ $t(`${LOCALE_KEY_PREFIX}.done`) }}</span>
+          </span>
+
+          <a
+            v-if="item.action"
+            :href="`#${getConfigurationSectionElementId(item.sectionId)}`"
+            :aria-describedby="getLabelId(item.sectionId)"
+            class="product-configuration-checklist__link"
+            data-test-id="configuration-checklist-link"
+            @click.prevent="onNavigate(item.sectionId)"
+          >
+            {{ item.action }}
+          </a>
+        </div>
+      </li>
+    </ul>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -52,6 +61,12 @@ import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configura
 
 interface IProps {
   productId: string;
+  /** Lists only what is not set yet, under a "before you add to cart" heading. */
+  onlyUnset?: boolean;
+}
+
+interface IEmits {
+  (event: "navigate", sectionId: string): void;
 }
 
 type ChecklistItemType = {
@@ -61,6 +76,7 @@ type ChecklistItemType = {
   action?: string;
 };
 
+const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const LOCALE_KEY_PREFIX = "shared.catalog.product_details.product_configuration.checklist";
@@ -71,7 +87,7 @@ const productId = toRef(props, "productId");
 const { configuration, selectedConfiguration, isSectionVisible } = useConfigurableProduct(productId.value);
 const { navigateToSection } = useConfigurationSectionNavigation();
 
-const items = computed<ChecklistItemType[]>(() =>
+const allItems = computed<ChecklistItemType[]>(() =>
   configuration.value
     .filter((section) => isSectionVisible(section.id))
     .map((section): ChecklistItemType => {
@@ -108,6 +124,15 @@ const items = computed<ChecklistItemType[]>(() =>
     }),
 );
 
+const items = computed(() =>
+  props.onlyUnset ? allItems.value.filter((item) => item.status === "required") : allItems.value,
+);
+
+function onNavigate(sectionId: string) {
+  navigateToSection(sectionId);
+  emit("navigate", sectionId);
+}
+
 function getLabelId(sectionId: string) {
   return `${getConfigurationSectionElementId(sectionId)}-checklist-label`;
 }
@@ -126,7 +151,15 @@ function getRequiredActionText(sectionType: string) {
 
 <style lang="scss">
 .product-configuration-checklist {
-  @apply space-y-3.5 rounded-[--vc-radius] border border-neutral-200 bg-neutral-50 p-2.5 text-xs print:hidden;
+  @apply rounded-[--vc-radius] border border-neutral-200 bg-neutral-50 p-2.5 text-xs print:hidden;
+
+  &__heading {
+    @apply mb-2.5 font-bold text-neutral-950;
+  }
+
+  &__list {
+    @apply space-y-3.5;
+  }
 
   &__item {
     @apply flex gap-2;

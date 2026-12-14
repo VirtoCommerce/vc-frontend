@@ -891,7 +891,30 @@
             "fill_it_in": "Заполнить",
             "upload_file": "Загрузить файл",
             "check_it_out": "Посмотреть",
-            "review": "Проверить"
+            "review": "Проверить",
+            "before_you_add": "Перед добавлением в корзину:"
+          },
+          "section": {
+            "required": "Обязательно",
+            "options_count": "Нет вариантов | {count} вариант | {count} варианта | {count} вариантов"
+          },
+          "tiles": {
+            "included": "Включено",
+            "quantity": "· {count} шт.",
+            "name_with_quantity": "{name} · {count} шт."
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Настраиваемый параметр: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Пользовательский ввод",
             "predefined_prefix": "Предопределенный",
             "option_label": "Опция {0}: {1}"
+          },
+          "price_breakdown": "Базовая цена {base} + опции {options}",
+          "details": {
+            "title": "Подробности",
+            "button": "Подробности"
+          },
+          "status": {
+            "ready": "Готово · все обязательные опции выбраны",
+            "required_left": "Обязательных опций не осталось | Осталась {count} обязательная опция | Осталось {count} обязательные опции | Осталось {count} обязательных опций"
           }
         },
         "options": {

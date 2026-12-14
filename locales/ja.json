@@ -891,7 +891,30 @@
             "fill_it_in": "入力する",
             "upload_file": "ファイルをアップロード",
             "check_it_out": "オプションを見る",
-            "review": "見直す"
+            "review": "見直す",
+            "before_you_add": "カートに追加する前に:"
+          },
+          "section": {
+            "required": "必須",
+            "options_count": "オプションなし | オプション {count} 件 | オプション {count} 件"
+          },
+          "tiles": {
+            "included": "含まれる",
+            "quantity": "· {count} 個",
+            "name_with_quantity": "{name} · {count} 個"
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "カスタムオプション：{0}",
@@ -902,6 +925,15 @@
             "custom_input": "カスタム入力",
             "predefined_prefix": "定義済み",
             "option_label": "オプション{0}: {1}"
+          },
+          "price_breakdown": "基本価格 {base} + オプション {options}",
+          "details": {
+            "title": "詳細",
+            "button": "詳細"
+          },
+          "status": {
+            "ready": "準備完了 · 必須オプションはすべて設定済み",
+            "required_left": "必須オプションは残っていません | 必須オプションあと {count} 件 | 必須オプションあと {count} 件"
           }
         },
         "options": {

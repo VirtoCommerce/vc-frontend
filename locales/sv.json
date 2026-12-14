@@ -891,7 +891,30 @@
             "fill_it_in": "Fyll i",
             "upload_file": "Ladda upp en fil",
             "check_it_out": "Se alternativ",
-            "review": "Granska"
+            "review": "Granska",
+            "before_you_add": "Innan du lägger i varukorgen:"
+          },
+          "section": {
+            "required": "Obligatoriskt",
+            "options_count": "Inga alternativ | {count} alternativ | {count} alternativ"
+          },
+          "tiles": {
+            "included": "Ingår",
+            "quantity": "· {count} st.",
+            "name_with_quantity": "{name} · {count} st."
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "included": "Included",
+            "extra_cost": "Extra cost",
+            "extra_price": "+{price}"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Anpassat alternativ: {0}",
@@ -902,6 +925,15 @@
             "custom_input": "Anpassad inmatning",
             "predefined_prefix": "Fördefinierad",
             "option_label": "Alternativ {0}: {1}"
+          },
+          "price_breakdown": "Grundpris {base} + tillval {options}",
+          "details": {
+            "title": "Detaljer",
+            "button": "Detaljer"
+          },
+          "status": {
+            "ready": "Klart · alla obligatoriska val är gjorda",
+            "required_left": "Inga obligatoriska val kvar | {count} obligatoriskt val kvar | {count} obligatoriska val kvar"
           }
         },
         "options": {

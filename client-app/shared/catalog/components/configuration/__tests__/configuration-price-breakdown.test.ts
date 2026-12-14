@@ -1,0 +1,75 @@
+import { mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
+import ConfigurationPriceBreakdown from "../configuration-price-breakdown.vue";
+import type { PriceType } from "@/core/api/graphql/types";
+
+const mocks = vi.hoisted(() => ({
+  configuredLineItem: undefined as unknown as { value: { salePrice?: { amount: number } } | undefined },
+}));
+
+vi.mock("vue-i18n", () => ({
+  useI18n: () => ({ n: (value: number) => `$${value.toFixed(2)}` }),
+}));
+
+vi.mock("@/shared/catalog/composables", () => ({
+  useConfigurableProduct: () => ({ configuredLineItem: mocks.configuredLineItem }),
+}));
+
+const basePrice = { actual: { amount: 100, formattedAmount: "$100.00" } } as PriceType;
+
+function mountBreakdown(props: { basePrice?: PriceType } = { basePrice }) {
+  return mount(ConfigurationPriceBreakdown, {
+    props: { productId: "configurable-product", ...props },
+    global: {
+      components: {
+        VcPriceDisplay: {
+          props: ["value"],
+          template: '<span class="price">{{ value.formattedAmount }}</span>',
+        },
+      },
+      stubs: {
+        "i18n-t": { template: '<div><slot name="base" /> + <slot name="options" /></div>' },
+      },
+    },
+  });
+}
+
+describe("ConfigurationPriceBreakdown", () => {
+  beforeEach(() => {
+    mocks.configuredLineItem = ref(undefined);
+  });
+
+  it("shows the base price and what the chosen options add to it", () => {
+    mocks.configuredLineItem.value = { salePrice: { amount: 142 } };
+
+    const prices = mountBreakdown()
+      .findAll(".price")
+      .map((price) => price.text());
+
+    expect(prices).toEqual(["$100.00", "$42.00"]);
+  });
+
+  it("shows zero for options when the configuration costs the base price", () => {
+    mocks.configuredLineItem.value = { salePrice: { amount: 100 } };
+
+    expect(mountBreakdown().findAll(".price")[1].text()).toBe("$0.00");
+  });
+
+  it("never shows a negative options part", () => {
+    mocks.configuredLineItem.value = { salePrice: { amount: 90 } };
+
+    expect(mountBreakdown().findAll(".price")[1].text()).toBe("$0.00");
+  });
+
+  it("renders nothing before the configured price is known", () => {
+    expect(mountBreakdown().find('[data-test-id="configuration-price-breakdown"]').exists()).toBe(false);
+    expect(mountBreakdown().text()).toBe("");
+  });
+
+  it("renders nothing without a base price", () => {
+    mocks.configuredLineItem.value = { salePrice: { amount: 142 } };
+
+    expect(mountBreakdown({}).text()).toBe("");
+  });
+});
