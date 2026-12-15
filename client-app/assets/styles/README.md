@@ -429,7 +429,7 @@ element that paints behind the logo: `.bottom-header` and `.minimal-header` (`--
 `.secure-header` (`additional-50`) and `.app-footer__top` (`--footer-top-bg-color`). A design that paints the bottom
 header or the footer top in another colour sets that surface's own token in its block file, as soft does for its header
 glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
-`.app-footer__top`. The colour stated is the one painted, never `transparent`, which reads as dark. A preset, a Site Builder palette or a token that recolours a surface needs nothing: the logo follows the
+`.app-footer__top`. The colour stated is the surface's opaque colour, even where it is painted see-through: the logo reads its lightness and ignores alpha, so `transparent` or a faint dark wash reads as dark. A preset, a Site Builder palette or a token that recolours a surface needs nothing: the logo follows the
 colour. A fork that repaints a surface with a rule of its own states the new colour beside it in `_custom.scss`:
 `.app-footer__top { background-color: …; --app-logo-bg-color: …; }`. To force one image on a surface, set
 `--app-logo-bg-color: black` there (the logo for dark backgrounds) or `white` (the main logo). A store without its own
