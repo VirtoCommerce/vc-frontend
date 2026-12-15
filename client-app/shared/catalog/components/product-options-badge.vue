@@ -1,20 +1,17 @@
 <template>
   <VcBadge
     v-if="hasVariations || isConfigurable"
-    :class="[
-      'product-options-badge',
-      hasVariations ? 'product-options-badge--variants' : 'product-options-badge--configurable',
-    ]"
+    class="product-options-badge"
     variant="soft"
-    :color="hasVariations ? 'success' : 'info'"
-    :size="size"
+    :color="isConfigurable ? 'info' : 'success'"
+    size="sm"
     rounded
-    :data-test-id="hasVariations ? 'product-variants-badge' : 'product-configurable-badge'"
+    :data-test-id="isConfigurable ? 'product-configurable-badge' : 'product-variants-badge'"
   >
     {{
-      hasVariations
-        ? $t("shared.catalog.product_options_badge.variants")
-        : $t("shared.catalog.product_options_badge.configurable")
+      isConfigurable
+        ? $t("shared.catalog.product_options_badge.configurable")
+        : $t("shared.catalog.product_options_badge.variants")
     }}
   </VcBadge>
 </template>
@@ -22,11 +19,9 @@
 <script setup lang="ts">
 interface IProps {
   hasVariations?: boolean;
+  /** Wins over `hasVariations`, as the card's own button does: a configurable product is customized. */
   isConfigurable?: boolean;
-  size?: VcBadgeSizeType;
 }
 
-withDefaults(defineProps<IProps>(), {
-  size: "sm",
-});
+defineProps<IProps>();
 </script>

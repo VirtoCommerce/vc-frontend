@@ -456,6 +456,7 @@ export const FullList: StoryType = {
   },
 };
 
+/** The catalog's card: the maker line and a badge above the title, the stock inside the add-to-cart block. */
 export const FullCardRecommendedWay: StoryType = {
   args: {
     viewMode: "grid",
@@ -471,22 +472,24 @@ export const FullCardRecommendedWay: StoryType = {
         </VcProductActions>
       </template>
 
-      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+      <template #before-title>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
 
-      <VcProductVendor>Product Vendor</VcProductVendor>
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
       <VcProductProperties>
         <VcProperty label="Label">Value</VcProperty>
         <VcProperty label="Label">Value</VcProperty>
-        <VcProperty label="Label">Value</VcProperty>
       </VcProductProperties>
+
+      <VcProductPrice v-bind="price" />
 
       <VcAddToCart v-bind="availabilityData">
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
       </VcAddToCart>
-
-      <VcProductPrice v-bind="price" />
     </VcProductCard>
   `),
   parameters: {
@@ -503,19 +506,24 @@ export const FullCardRecommendedWay: StoryType = {
     </VcProductActions>
   </template>
 
+  <!-- On every card of a row, empty or not, so the titles of the row stand on one line. -->
+  <template #before-title>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
-  <VcProductVendor>{{ product.vendor }}</VcProductVendor>
 
   <VcProductProperties>
     <VcProperty label="SKU">{{ product.sku }}</VcProperty>
-    <VcProperty label="Brand">{{ product.brand }}</VcProperty>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
   </VcProductProperties>
+
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
 
   <VcAddToCart v-bind="product.availabilityData">
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
   </VcAddToCart>
-
-  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
 </VcProductCard>
         `,
       },
@@ -523,6 +531,7 @@ export const FullCardRecommendedWay: StoryType = {
   },
 };
 
+/** The catalog's row: the maker line and a badge above the title, the stock in a cell of its own. */
 export const FullListRecommendedWay: StoryType = {
   args: {
     viewMode: "list",
@@ -538,22 +547,26 @@ export const FullListRecommendedWay: StoryType = {
         </VcProductActions>
       </template>
 
-      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+      <template #before-title>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
 
-      <VcProductVendor>Product Vendor</VcProductVendor>
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
       <VcProductProperties>
         <VcProperty label="Label">Value</VcProperty>
         <VcProperty label="Label">Value</VcProperty>
-        <VcProperty label="Label">Value</VcProperty>
       </VcProductProperties>
 
-      <VcAddToCart v-bind="availabilityData">
+      <VcProductPrice v-bind="{ ...price, singleLine: false }" />
+
+      <VcAddToCart v-bind="availabilityData" />
+
+      <template #stock>
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
-      </VcAddToCart>
-
-      <VcProductPrice v-bind="{ ...price, singleLine: false }" />
+      </template>
     </VcProductCard>
   `),
   parameters: {
@@ -570,19 +583,25 @@ export const FullListRecommendedWay: StoryType = {
     </VcProductActions>
   </template>
 
+  <template v-if="product.brandName || product.hasVariations" #before-title>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
-  <VcProductVendor>{{ product.vendor }}</VcProductVendor>
 
   <VcProductProperties>
     <VcProperty label="SKU">{{ product.sku }}</VcProperty>
-    <VcProperty label="Brand">{{ product.brand }}</VcProperty>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
   </VcProductProperties>
 
-  <VcAddToCart v-bind="product.availabilityData">
-    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
-  </VcAddToCart>
-
   <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+
+  <VcAddToCart v-bind="product.availabilityData" />
+
+  <template #stock>
+    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+  </template>
 </VcProductCard>
         `,
       },
@@ -787,30 +806,27 @@ export const FullGridQuantityStepper: StoryType = {
   },
 };
 
-const makerAndStockTemplate = `
+/** In the grid the stock slot follows the add-to-cart block. */
+export const StockSlotGrid: StoryType = {
+  args: {
+    viewMode: "grid",
+  },
+  render: renderCard(`
     <VcProductCard v-bind="args">
       <template #media>
         <VcProductImage v-bind="image" />
 
-        <VcProductActions v-bind="args.viewMode === 'grid' ? actions : {}">
+        <VcProductActions v-bind="actions">
           <VcProductActionsButton v-bind="wishlistButton" />
           <VcProductActionsButton v-bind="actionsButton" />
         </VcProductActions>
       </template>
 
-      <template #maker>
-        Product Brand
-        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
-      </template>
+      <template #before-title>Product Brand</template>
 
       <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
-      <VcProductProperties>
-        <VcProperty label="Label">Value</VcProperty>
-        <VcProperty label="Label">Value</VcProperty>
-      </VcProductProperties>
-
-      <VcProductPrice v-bind="{ ...price, singleLine: args.viewMode === 'grid' }" />
+      <VcProductPrice v-bind="price" />
 
       <VcQuantityStepper :model-value="1" />
 
@@ -819,31 +835,26 @@ const makerAndStockTemplate = `
         <VcChip v-bind="chip2">23</VcChip>
       </template>
     </VcProductCard>
-  `;
-
-const makerAndStockCode = (viewMode: string) => `
-<VcProductCard view-mode="${viewMode}">
+  `),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<VcProductCard view-mode="grid">
   <template #media>
     <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
 
-    <VcProductActions>
+    <VcProductActions with-background direction="vertical">
       <VcProductActionsButton tooltip-text="Add to wishlist" />
-      <VcProductActionsButton icon="compare" tooltip-text="Add to compare" />
+      <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />
     </VcProductActions>
   </template>
 
-  <template #maker>
-    {{ product.brandName }}
-    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
-  </template>
+  <template #before-title>{{ product.brandName }}</template>
 
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
 
-  <VcProductProperties>
-    <VcProperty label="Color">{{ product.color }}</VcProperty>
-  </VcProductProperties>
-
-  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
 
   <VcQuantityStepper v-model="quantity" />
 
@@ -851,32 +862,7 @@ const makerAndStockCode = (viewMode: string) => `
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
   </template>
 </VcProductCard>
-`;
-
-/** The maker line above the title and the stock cell: in the list the stock is a cell of the row of its own. */
-export const MakerAndStockList: StoryType = {
-  args: {
-    viewMode: "list",
-  },
-  render: renderCard(makerAndStockTemplate),
-  parameters: {
-    docs: {
-      source: {
-        code: makerAndStockCode("list"),
-      },
-    },
-  },
-};
-
-export const MakerAndStockGrid: StoryType = {
-  args: {
-    viewMode: "grid",
-  },
-  render: renderCard(makerAndStockTemplate),
-  parameters: {
-    docs: {
-      source: {
-        code: makerAndStockCode("grid"),
+        `,
       },
     },
   },

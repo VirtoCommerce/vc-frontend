@@ -7,12 +7,12 @@
 
   <VcChip
     v-else-if="isInStock"
-    :class="['in-stock', { 'in-stock--low': isLowStock }]"
+    class="in-stock"
     :size="size"
     variant="outline-dark"
     :color="isLowStock ? 'warning' : 'success'"
     rounded
-    :title="$t('common.labels.in_stock')"
+    :title="isLowStock ? undefined : $t('common.labels.in_stock')"
   >
     <VcIcon name="cube" variant="solid" />
 
@@ -57,7 +57,7 @@ interface IProps {
   size?: VcChipSizeType;
   textEnabled?: boolean;
   /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
-  flagLowStock?: boolean;
+  showLowStock?: boolean;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -67,7 +67,7 @@ const props = withDefaults(defineProps<IProps>(), {
   textEnabled: true,
 });
 
-const isLowStock = computed(() => props.flagLowStock && !!props.quantity && props.quantity <= LOW_STOCK_THRESHOLD);
+const isLowStock = computed(() => props.showLowStock && !!props.quantity && props.quantity <= LOW_STOCK_THRESHOLD);
 
 const inStockQuantityLabel = computed<string>(() =>
   props.quantity && props.quantity > MAX_DISPLAY_IN_STOCK_QUANTITY

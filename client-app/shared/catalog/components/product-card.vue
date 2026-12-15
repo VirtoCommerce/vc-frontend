@@ -6,7 +6,8 @@
     :data-product-sku="product.code"
     border
     ref="productCard"
-    :class="['product-card', `product-card--${viewMode}`]"
+    class="product-card"
+    :class="`product-card--${viewMode}`"
   >
     <template #media>
       <VcProductImage
@@ -37,7 +38,7 @@
     </template>
 
     <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
-    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #maker>
+    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #before-title>
       <span v-if="maker" class="product-card__maker">{{ maker }}</span>
 
       <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
@@ -122,27 +123,11 @@
     </template>
 
     <AddToCartSimple v-else class="product-card__add-to-cart" :product="product" :reserved-space="viewMode === 'grid'">
-      <template v-if="viewMode === 'grid'">
-        <InStock
-          flag-low-stock
-          :is-in-stock="product.availabilityData?.isInStock"
-          :is-digital="product.productType === ProductType.Digital"
-          :quantity="product.availabilityData?.availableQuantity"
-        />
-
-        <CountInCart :product-id="product.id" :currency="product.price.currency" />
-      </template>
+      <ProductStock v-if="viewMode === 'grid'" :product="product" />
     </AddToCartSimple>
 
     <template v-if="viewMode === 'list'" #stock>
-      <InStock
-        flag-low-stock
-        :is-in-stock="product.availabilityData?.isInStock"
-        :is-digital="product.productType === ProductType.Digital"
-        :quantity="product.availabilityData?.availableQuantity"
-      />
-
-      <CountInCart :product-id="product.id" :currency="product.price.currency" />
+      <ProductStock :product="product" />
     </template>
 
     <template v-if="viewMode === 'list'" #expanded-content>
@@ -177,7 +162,7 @@ import { PropertyType } from "@/core/api/graphql/types";
 import { useBrowserTarget } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { useThemeContext } from "@/core/composables/useThemeContext";
-import { BrowserTargetType, ProductType } from "@/core/enums";
+import { BrowserTargetType } from "@/core/enums";
 import { getProductRoute, getPropertiesGroupedByName } from "@/core/utilities";
 import {
   ENABLED_KEY as CUSTOMER_REVIEWS_ENABLED_KEY,
@@ -191,11 +176,10 @@ import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/cata
 import { EXTENSION_NAMES } from "@/shared/common/constants";
 import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
-import CountInCart from "./count-in-cart.vue";
 import DiscountBadge from "./discount-badge.vue";
-import InStock from "./in-stock.vue";
 import VariationsDefault from "./product/variations-default.vue";
 import ProductOptionsBadge from "./product-options-badge.vue";
+import ProductStock from "./product-stock.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
 import AddToCartSimple from "@/shared/cart/components/add-to-cart-simple.vue";
@@ -249,20 +233,22 @@ const listPrice = computed(() =>
     : product.value.price.list,
 );
 
-/** Who makes the product, shown above its name: the vendor in a store that shows vendors, the brand otherwise. */
-const maker = computed(
-  () =>
-    (themeContext.value?.settings?.vendor_enabled ? product.value.vendor?.name : product.value.brandName) || undefined,
-);
+const showsVendors = computed(() => !!themeContext.value?.settings?.vendor_enabled);
 
-const brandPropertyName = computed(() => product.value.brand?.brandPropertyName?.toLowerCase());
+/** Who makes the product, shown above its name: the vendor in a store that shows vendors, the brand otherwise. */
+const maker = computed(() => (showsVendors.value ? product.value.vendor?.name : product.value.brandName) || undefined);
+
+/** The brand's property, left out of the properties while the maker line names the brand. */
+const makerPropertyName = computed(() =>
+  showsVendors.value || !product.value.brandName ? undefined : product.value.brand?.brandPropertyName?.toLowerCase(),
+);
 
 const properties = computed(() =>
   Object.values(getPropertiesGroupedByName(props.product.properties ?? [], PropertyType.Product))
     .filter(
       (property) =>
         property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME &&
-        property.name.toLowerCase() !== brandPropertyName.value,
+        property.name.toLowerCase() !== makerPropertyName.value,
     )
     .slice(0, 2),
 );

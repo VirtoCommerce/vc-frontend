@@ -1,11 +1,12 @@
 <template>
   <div
+    class="vc-product-card"
     :class="[
-      'vc-product-card',
       `vc-product-card--view-mode--${viewMode}`,
       {
         'vc-product-card--background': background,
         'vc-product-card--border': border,
+        'vc-product-card--with-before-title': !!$slots['before-title'],
         'vc-product-card--with-stock': !!$slots.stock,
       },
     ]"
@@ -18,8 +19,8 @@
       <div ref="content" class="vc-product-card__content">
         <div v-if="viewMode === 'grid'" class="vc-product-card__expander"></div>
 
-        <div v-if="$slots.maker" class="vc-product-card__maker">
-          <slot name="maker" />
+        <div v-if="$slots['before-title']" class="vc-product-card__before-title">
+          <slot name="before-title" />
         </div>
 
         <slot />
@@ -51,16 +52,22 @@ withDefaults(defineProps<IProps>(), {
 defineSlots<{
   /** The product image and the quick actions. */
   media?: () => unknown;
-  /** The product's parts: title, vendor, properties, price, add-to-cart or a product button. */
+  /**
+   * The product's parts: title, vendor, properties, price, add-to-cart or a product button. `VcProductVendor` names
+   * the vendor under the title; a maker line above it goes in `before-title`.
+   */
   default?: () => unknown;
   /**
-   * The line above the product name: who makes the product (its vendor or brand) and short badges beside it.
-   * Laid out in the `grid` and `list` view modes.
+   * The line above the product name: the maker line (the vendor or the brand) and short badges beside it. Laid out
+   * in the `grid` and `list` view modes. In the grid, fill it on every card of a row, empty where a card has nothing
+   * to show, so the titles of the row stand on one line.
    */
-  maker?: () => unknown;
+  "before-title"?: () => unknown;
   /**
-   * The product's stock. In the `list` view mode it is a cell of the row of its own, between the product and the
-   * price; in the `grid` view mode it follows the add-to-cart block.
+   * The product's stock. In the `grid` view mode it follows the add-to-cart block. In the `list` view mode it is a
+   * cell of the row of its own between the product and the price in a card at least `containers.4xl` wide, and a
+   * line under the product's name and vendor in a narrower one. Filling it changes the wide row: the properties go
+   * under the name and the quick actions to the row's end.
    */
   stock?: () => unknown;
   /** Content under the card, e.g. the product's variations. */
@@ -89,8 +96,10 @@ onMounted(() => {
   $grid: "";
   $list: "";
   $item: "";
+  $withBeforeTitle: "";
   $withStock: "";
 
+  $hasActions: ":has(.vc-product-actions)";
   $hasVendor: ":has(.vc-product-vendor)";
   $hasProperties: ":has(.vc-product-properties)";
   $hasPrice: ":has(.vc-product-price:not(.vc-product-total))";
@@ -120,6 +129,10 @@ onMounted(() => {
     &--item {
       $item: &;
     }
+  }
+
+  &--with-before-title {
+    $withBeforeTitle: &;
   }
 
   &--with-stock {
@@ -176,13 +189,11 @@ onMounted(() => {
 
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
-          "media maker"
           "media title"
           "media vendor"
-          "media stock"
           "media price"
           "media add-to-cart";
-        grid-auto-rows: min-content;
+        grid-auto-rows: min-content min-content min-content min-content;
         grid-auto-columns: min-content 1fr;
 
         &#{$hasTitleOnly} {
@@ -213,29 +224,69 @@ onMounted(() => {
         }
       }
 
-      // The empty first and last rows take the height the image adds, so the product's lines stay together in the
-      // middle of the row whichever of them the card has.
       @container (min-width: theme("containers.2xl")) {
         grid-template-areas:
-          "image .       price add-to-cart"
-          "image maker   price add-to-cart"
-          "image title   price add-to-cart"
-          "image vendor  price add-to-cart"
-          "image stock   price add-to-cart"
-          "image actions price add-to-cart"
-          "image .       price add-to-cart";
-        grid-template-rows: 1fr repeat(5, auto) 1fr;
-        grid-template-columns: min-content 1fr min-content min-content;
+          "image title price add-to-cart"
+          "image vendor price add-to-cart"
+          "image actions price add-to-cart";
+        grid-auto-rows: 1fr min-content 1fr;
+        grid-auto-columns: min-content 1fr min-content min-content;
+
+        &:not(#{$hasActions}):not(#{$hasVendor}) {
+          grid-auto-rows: 1fr min-content min-content;
+        }
+
+        &#{$hasVendor}:not(#{$hasActions}) {
+          grid-auto-rows: 1fr 1fr min-content;
+        }
       }
 
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image .       properties price add-to-cart"
-          "image maker   properties price add-to-cart"
-          "image title   properties price add-to-cart"
-          "image vendor  properties price add-to-cart"
-          "image actions properties price add-to-cart"
-          "image .       properties price add-to-cart";
+          "image title properties price add-to-cart"
+          "image vendor properties price add-to-cart"
+          "image actions properties price add-to-cart";
+        grid-auto-columns: min-content 1fr min-content min-content min-content;
+      }
+    }
+
+    // A row with a line above the title or a stock cell gets rows for them. From containers.2xl empty first and last
+    // rows keep the product's lines together mid-row, and focus follows the columns: the actions come first in markup.
+    #{$list}#{$withBeforeTitle} &,
+    #{$list}#{$withStock} & {
+      @container (width < theme("containers.2xl")) {
+        grid-template-areas:
+          "media before-title"
+          "media title"
+          "media vendor"
+          "media stock"
+          "media price"
+          "media add-to-cart";
+        grid-auto-rows: min-content;
+      }
+
+      @container (min-width: theme("containers.2xl")) {
+        grid-template-areas:
+          "image .            price add-to-cart"
+          "image before-title price add-to-cart"
+          "image title        price add-to-cart"
+          "image vendor       price add-to-cart"
+          "image stock        price add-to-cart"
+          "image actions      price add-to-cart"
+          "image .            price add-to-cart";
+        grid-template-rows: 1fr repeat(5, auto) 1fr;
+        grid-template-columns: min-content 1fr min-content min-content;
+        reading-flow: grid-columns;
+      }
+
+      @container (min-width: theme("containers.4xl")) {
+        grid-template-areas:
+          "image .            properties price add-to-cart"
+          "image before-title properties price add-to-cart"
+          "image title        properties price add-to-cart"
+          "image vendor       properties price add-to-cart"
+          "image actions      properties price add-to-cart"
+          "image .            properties price add-to-cart";
         grid-template-rows: 1fr repeat(4, auto) 1fr;
         grid-template-columns: min-content 1fr min-content min-content min-content;
       }
@@ -244,12 +295,12 @@ onMounted(() => {
     #{$list}#{$withStock} & {
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image .          stock price add-to-cart actions"
-          "image maker      stock price add-to-cart actions"
-          "image title      stock price add-to-cart actions"
-          "image vendor     stock price add-to-cart actions"
-          "image properties stock price add-to-cart actions"
-          "image .          stock price add-to-cart actions";
+          "image .            stock price add-to-cart actions"
+          "image before-title stock price add-to-cart actions"
+          "image title        stock price add-to-cart actions"
+          "image vendor       stock price add-to-cart actions"
+          "image properties   stock price add-to-cart actions"
+          "image .            stock price add-to-cart actions";
         grid-template-columns: min-content 1fr repeat(4, min-content);
       }
     }
@@ -341,7 +392,7 @@ onMounted(() => {
     @apply contents;
   }
 
-  &__maker {
+  &__before-title {
     @apply flex items-center gap-1.5 min-w-0 text-xs font-bold text-neutral-950;
 
     #{$grid} & {
@@ -349,7 +400,7 @@ onMounted(() => {
     }
 
     #{$list} & {
-      grid-area: maker;
+      grid-area: before-title;
 
       @apply mb-1;
     }

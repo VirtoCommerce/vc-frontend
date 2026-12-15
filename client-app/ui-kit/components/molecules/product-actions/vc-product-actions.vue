@@ -65,6 +65,14 @@ withDefaults(defineProps<IProps>(), {
         @apply mt-2.5;
 
         @container (min-width: theme("containers.2xl")) {
+          @apply mt-0;
+        }
+      }
+
+      // A row with a line above the title or a stock cell stacks the actions right under the product's lines.
+      &--list.vc-product-card--with-before-title #{$self},
+      &--list.vc-product-card--with-stock #{$self} {
+        @container (min-width: theme("containers.2xl")) {
           @apply mt-1;
         }
       }
