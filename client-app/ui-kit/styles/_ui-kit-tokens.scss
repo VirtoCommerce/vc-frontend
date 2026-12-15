@@ -996,7 +996,7 @@
 html.dark {
   // The raised popover gets an edge in dark; a popover that sets these tokens itself keeps its own.
   --vc-popover-border-width: 1px;
-  --vc-popover-border-color: var(--vc-raised-border);
+  --vc-popover-border-color: var(--color-vc-popover-border, color-mix(in srgb, var(--color-additional-50), white 16%));
 
   // Dark -50 sits too close to the panel, so tonal badges keep -100.
   --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
