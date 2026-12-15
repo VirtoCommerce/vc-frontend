@@ -64,12 +64,17 @@
       @apply mt-2 min-h-[3.2375rem];
     }
 
-    // A long chip truncates instead of widening the product column.
+    // A long chip truncates instead of widening the product column. A row keeps no room for properties it lacks;
+    // the grid does, so the prices of a row stand on one line.
     #{$list} & {
       @apply min-w-0 max-w-none self-start;
 
       @container (width < theme("containers.4xl")) {
         @apply ms-0 mt-2.5 w-auto;
+      }
+
+      &:empty {
+        @apply hidden;
       }
     }
   }
