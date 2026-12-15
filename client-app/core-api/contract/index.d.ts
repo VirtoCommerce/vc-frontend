@@ -167,13 +167,13 @@ declare const __VLS_base$t: vue.DefineComponent<IProps$N, {
     "onUpdate:modelValue"?: ((value: boolean) => any) | undefined;
 }>, {
     size: "sm" | "md" | "xs";
-    modelValue: boolean;
-    labelPosition: "left" | "right";
     tooltip: {
         placement?: VcPopoverPlacementType;
         width?: string;
         disabled?: boolean;
     };
+    modelValue: boolean;
+    labelPosition: "left" | "right";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$S: __VLS_WithSlots$t<typeof __VLS_base$t, __VLS_Slots$t>;
 declare const _default$S: typeof __VLS_export$S;
@@ -4860,7 +4860,6 @@ interface IThemeConfigPreset {
     color_additional_50: string;
     color_additional_950: string;
     color_vc_focus_ring?: string;
-    color_vc_popover_background?: string;
     color_vc_popover_border?: string;
     color_search_chip_bg?: string;
     color_vc_solid_hover_mix?: string;

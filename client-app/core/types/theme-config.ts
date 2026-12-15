@@ -110,7 +110,6 @@ export interface IThemeConfigPreset {
   color_additional_950: string;
 
   color_vc_focus_ring?: string;
-  color_vc_popover_background?: string;
   color_vc_popover_border?: string;
   color_search_chip_bg?: string;
   color_vc_solid_hover_mix?: string;
