@@ -1,6 +1,6 @@
 // Dark: the neutral-100 fill is darker than the card's tint, so the chip lifts off it with a wash of the light ink.
 .vc-property {
-  &:where(:not(.vc-line-item *)) {
+  &--in-product-properties {
     @apply border-neutral-950/10 bg-neutral-950/5;
   }
 }

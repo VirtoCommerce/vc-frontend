@@ -4,6 +4,13 @@
   </div>
 </template>
 
+<script setup lang="ts">
+import { provide } from "vue";
+import { vcProductPropertiesKey } from "./vc-product-properties-context";
+
+provide(vcProductPropertiesKey, true);
+</script>
+
 <style lang="scss">
 .vc-product-properties {
   $self: &;

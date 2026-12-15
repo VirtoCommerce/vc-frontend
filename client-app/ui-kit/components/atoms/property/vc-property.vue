@@ -4,6 +4,7 @@
       'vc-property',
       {
         'vc-property--disabled': disabled,
+        'vc-property--in-product-properties': inProductProperties,
       },
     ]"
   >
@@ -18,6 +19,9 @@
 </template>
 
 <script setup lang="ts">
+import { inject } from "vue";
+import { vcProductPropertiesKey } from "@/ui-kit/components/molecules/product-properties/vc-product-properties-context";
+
 interface IProps {
   label: string;
   value?: string | number | boolean | null;
@@ -25,6 +29,9 @@ interface IProps {
 }
 
 defineProps<IProps>();
+
+/** Under VcProductProperties the root carries `--in-product-properties`, for a design that draws it its own way. */
+const inProductProperties = inject(vcProductPropertiesKey, false);
 </script>
 
 <style lang="scss">

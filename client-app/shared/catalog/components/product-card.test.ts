@@ -7,7 +7,7 @@ import { createI18n } from "@/i18n";
 import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { uiKit } from "@/ui-kit";
-import { VcProductVendor } from "@/ui-kit/components";
+import { VcProductVendor, VcProperty } from "@/ui-kit/components";
 import enMessages from "../../../../locales/en.json";
 import InStock from "./in-stock.vue";
 import ProductCard from "./product-card.vue";
@@ -528,6 +528,43 @@ describe("product card focus order", () => {
     await wrapper.setProps({ viewMode: "grid" });
 
     expect(inMedia(wrapper)).toBe(true);
+  });
+});
+
+describe("product card properties", () => {
+  const PRODUCT_PROPERTIES_MODIFIER = "vc-property--in-product-properties";
+
+  function property(name: string, value: string) {
+    return { name, label: name, value, propertyType: "PRODUCT", propertyValueType: "SHORT_TEXT", hidden: false };
+  }
+
+  it("are marked as a product's, which a property outside a product's list is not", () => {
+    const i18n = createI18n("en", "USD");
+    i18n.global.setLocaleMessage("en", enMessages);
+    const product = {
+      ...createProduct({ siblings: 0 }),
+      hasVariations: false,
+      properties: [property("Color", "Red"), property("Size", "M")],
+    } as unknown as Product;
+
+    const wrapper = shallowMount(ProductCard, {
+      props: { product },
+      global: {
+        plugins: [i18n, uiKit],
+        directives: { trackItem: vTrackItem },
+        mocks: {
+          $cfg: {},
+          $canRenderExtensionPoint: () => false,
+        },
+        stubs: { VcProductProperties: false, VcProperty: false, ExtensionPoint: true, ExtensionPointList: true },
+        renderStubDefaultSlot: true,
+      },
+    });
+    const properties = wrapper.findAll(".vc-property");
+
+    expect(properties).toHaveLength(2);
+    expect(properties.every((item) => item.classes(PRODUCT_PROPERTIES_MODIFIER))).toBe(true);
+    expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(PRODUCT_PROPERTIES_MODIFIER)).toBe(false);
   });
 });
 
