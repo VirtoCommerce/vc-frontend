@@ -23,7 +23,7 @@
           class="order-reorder-modal__select-all"
           :model-value="isAllSelected"
           :indeterminate="isSomeSelected"
-          :disabled="adding"
+          :disabled="changing"
           test-id="order-reorder-select-all-checkbox"
           @change="selectAll($event)"
         >
@@ -35,7 +35,7 @@
           class="order-reorder-modal__lines"
           :items="availableItems"
           :shared-selected-item-ids="selectedIds"
-          :disabled="adding"
+          :disabled="changing"
           with-image
           with-properties
           with-price
@@ -61,7 +61,7 @@
               :actual-price="item.actualPrice"
               :total="item.extendedPrice"
               show-placed-price
-              :disabled="adding"
+              :disabled="changing"
               :selected="selectedIds.includes(item.id)"
               :data-product-sku="item.sku"
               browser-target="_blank"
@@ -80,14 +80,15 @@
                   :min-quantity="item.line.minQuantity"
                   :max-quantity="item.line.maxQuantity"
                   :pack-size="item.line.packSize"
+                  :available-quantity="item.line.product?.availabilityData.availableQuantity"
                   :is-in-stock="item.line.product?.availabilityData.isInStock"
                   :is-available="item.line.product?.availabilityData.isAvailable"
                   :is-buyable="item.line.product?.availabilityData.isBuyable"
-                  :disabled="adding"
+                  :disabled="changing"
                   :emit-update-on-stepper-change="false"
-                  disable-validation
                   :aria="{ 'aria-label': $t('pages.account.orders.reorder.quantity_label', { name: item.name }) }"
                   @update:model-value="quantities[item.id] = $event"
+                  @update:validation="setValidation(item.id, $event.isValid)"
                 />
 
                 <InStock
@@ -129,9 +130,9 @@
           class="order-reorder-modal__unavailable"
           :aria-labelledby="unavailableTitleId"
         >
-          <h3 :id="unavailableTitleId" class="order-reorder-modal__unavailable-title">
+          <VcTypography :id="unavailableTitleId" tag="h3" variant="h5">
             {{ $t("pages.account.orders.reorder.unavailable_title", unavailableLines.length) }}
-          </h3>
+          </VcTypography>
 
           <VcLineItems :items="unavailableItems" :with-header="false" with-image with-properties>
             <template #line-items>
@@ -145,7 +146,7 @@
                 browser-target="_blank"
                 with-image
                 with-properties
-                deleted
+                :deleted="item.line.unavailableReason !== 'configurable'"
               >
                 <template #after>
                   <span class="order-reorder-modal__reason">
@@ -173,7 +174,7 @@
           class="order-reorder-modal__cancel"
           color="secondary"
           variant="outline"
-          :disabled="adding"
+          :disabled="changing"
           @click="close()"
         >
           {{ $t("common.buttons.cancel") }}
@@ -181,8 +182,8 @@
 
         <VcButton
           class="order-reorder-modal__add"
-          :disabled="!selectedLines.length"
-          :loading="adding"
+          :disabled="!selectedLines.length || hasInvalidSelected"
+          :loading="changing"
           data-test-id="order-reorder-add-button"
           @click="addToCart(close)"
         >
@@ -236,7 +237,7 @@ const props = defineProps<IProps>();
 const NOTIFICATIONS_GROUP = "order-reorder";
 
 const { t, n } = useI18n();
-const { addItemsToCart } = useShortCart();
+const { addItemsToCart, changing } = useShortCart();
 const notifications = useNotifications();
 
 const unavailableTitleId = useComponentId("order-reorder-unavailable-title");
@@ -257,7 +258,7 @@ const unavailableLines = computed(() => lines.value.filter((line) => line.unavai
 
 const quantities = ref<Record<string, number>>({});
 const selectedIds = ref<string[]>([]);
-const adding = ref(false);
+const invalidIds = ref<string[]>([]);
 
 const availableItems = computed(() => availableLines.value.map(toItem));
 const unavailableItems = computed(() => unavailableLines.value.map(toItem));
@@ -268,6 +269,7 @@ const isAllSelected = computed(
   () => !!availableLines.value.length && selectedLines.value.length === availableLines.value.length,
 );
 const isSomeSelected = computed(() => !!selectedLines.value.length && !isAllSelected.value);
+const hasInvalidSelected = computed(() => selectedLines.value.some((line) => invalidIds.value.includes(line.id)));
 
 const selectedSummary = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", {
@@ -328,14 +330,18 @@ function select(id: string, value: boolean): void {
   selectedIds.value = value ? [...selectedIds.value, id] : selectedIds.value.filter((itemId) => itemId !== id);
 }
 
+function setValidation(id: string, isValid: boolean): void {
+  invalidIds.value = isValid
+    ? invalidIds.value.filter((itemId) => itemId !== id)
+    : [...new Set([...invalidIds.value, id])];
+}
+
 function selectAll(value: boolean): void {
   selectedIds.value = value ? availableLines.value.map((line) => line.id) : [];
 }
 
 async function addToCart(close: () => void): Promise<void> {
   const linesToAdd = selectedLines.value.map((line) => ({ ...line, quantity: getQuantity(line) }));
-
-  adding.value = true;
 
   try {
     const cart = await addItemsToCart(
@@ -360,8 +366,6 @@ async function addToCart(close: () => void): Promise<void> {
     notifyResult(added, limited, skipped);
   } catch (e) {
     Logger.error(`${addToCart.name}`, e);
-  } finally {
-    adding.value = false;
   }
 }
 
@@ -409,8 +413,9 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
     @apply self-start;
   }
 
+  // VcLineItems measures the header slot only from its own default rows; the stepper slot is w-32.
   &__quantity-title {
-    @apply text-center;
+    @apply w-32 text-center;
   }
 
   // Stretched: the stepper is a size container and has no width of its own.
@@ -432,10 +437,6 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
 
   &__unavailable {
     @apply flex flex-col gap-3;
-  }
-
-  &__unavailable-title {
-    @apply text-base font-bold;
   }
 
   &__reason {

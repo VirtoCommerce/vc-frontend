@@ -1585,7 +1585,7 @@
           "configurable": "Choisissez ses options sur la page du produit.",
           "add_items": "Ajouter au panier | Ajouter {n} article au panier | Ajouter {n} articles au panier",
           "added": "Aucun article ajouté | {n} article de la commande n° {number} ajouté au panier | {n} articles de la commande n° {number} ajoutés au panier",
-          "limited": "Ajouté en quantité inférieure à la commande en raison du stock : {names}",
+          "limited": "Ajouté en quantité inférieure à la commande en raison du stock ou de la quantité maximale : {names}",
           "skipped": "Non ajoutés au panier : {names}"
         }
       },

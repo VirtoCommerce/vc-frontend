@@ -1585,7 +1585,7 @@
           "configurable": "Wählen Sie die Optionen auf der Produktseite.",
           "add_items": "In den Warenkorb | {n} Artikel in den Warenkorb | {n} Artikel in den Warenkorb",
           "added": "Keine Artikel hinzugefügt | {n} Artikel aus Bestellung #{number} wurde in den Warenkorb gelegt | {n} Artikel aus Bestellung #{number} wurden in den Warenkorb gelegt",
-          "limited": "Wegen des Bestands weniger als bestellt hinzugefügt: {names}",
+          "limited": "Wegen des Bestands oder der Mengenbegrenzung weniger als bestellt hinzugefügt: {names}",
           "skipped": "Nicht in den Warenkorb gelegt: {names}"
         }
       },

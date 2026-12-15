@@ -1585,7 +1585,7 @@
           "configurable": "Choose its options on the product page.",
           "add_items": "Add to cart | Add {n} item to cart | Add {n} items to cart",
           "added": "No items added | {n} item from order #{number} added to cart | {n} items from order #{number} added to cart",
-          "limited": "Added fewer than ordered because of the stock: {names}",
+          "limited": "Added fewer than ordered because of the stock or quantity limit: {names}",
           "skipped": "Not added to the cart: {names}"
         }
       },

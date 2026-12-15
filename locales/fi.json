@@ -1585,7 +1585,7 @@
           "configurable": "Valitse sen vaihtoehdot tuotesivulla.",
           "add_items": "Lisää ostoskoriin | Lisää {n} tuote ostoskoriin | Lisää {n} tuotetta ostoskoriin",
           "added": "Tuotteita ei lisätty | {n} tuote tilauksesta #{number} lisättiin ostoskoriin | {n} tuotetta tilauksesta #{number} lisättiin ostoskoriin",
-          "limited": "Lisättiin tilattua vähemmän saatavuuden vuoksi: {names}",
+          "limited": "Lisättiin tilattua vähemmän saatavuuden tai määrärajan vuoksi: {names}",
           "skipped": "Ei lisätty ostoskoriin: {names}"
         }
       },

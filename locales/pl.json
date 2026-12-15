@@ -1585,7 +1585,7 @@
           "configurable": "Wybierz jego opcje na stronie produktu.",
           "add_items": "Dodaj do koszyka | Dodaj {n} produkt do koszyka | Dodaj {n} produkty do koszyka | Dodaj {n} produktów do koszyka",
           "added": "Nie dodano produktów | {n} produkt z zamówienia nr {number} dodano do koszyka | {n} produkty z zamówienia nr {number} dodano do koszyka | {n} produktów z zamówienia nr {number} dodano do koszyka",
-          "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego: {names}",
+          "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego lub limitu ilości: {names}",
           "skipped": "Nie dodano do koszyka: {names}"
         }
       },

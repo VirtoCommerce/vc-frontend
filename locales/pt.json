@@ -1585,7 +1585,7 @@
           "configurable": "Escolha as opções na página do produto.",
           "add_items": "Adicionar ao carrinho | Adicionar {n} item ao carrinho | Adicionar {n} itens ao carrinho",
           "added": "Nenhum item adicionado | {n} item do pedido n.º {number} adicionado ao carrinho | {n} itens do pedido n.º {number} adicionados ao carrinho",
-          "limited": "Adicionado menos do que o pedido por causa do estoque: {names}",
+          "limited": "Adicionado menos do que o pedido por causa do estoque ou do limite de quantidade: {names}",
           "skipped": "Não adicionados ao carrinho: {names}"
         }
       },

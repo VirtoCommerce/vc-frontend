@@ -1585,7 +1585,7 @@
           "configurable": "Velg alternativene på produktsiden.",
           "add_items": "Legg i handlekurven | Legg {n} vare i handlekurven | Legg {n} varer i handlekurven",
           "added": "Ingen varer lagt til | {n} vare fra ordre #{number} er lagt i handlekurven | {n} varer fra ordre #{number} er lagt i handlekurven",
-          "limited": "Lagt til færre enn bestilt på grunn av lagerbeholdningen: {names}",
+          "limited": "Lagt til færre enn bestilt på grunn av lagerbeholdningen eller antallsgrensen: {names}",
           "skipped": "Ikke lagt i handlekurven: {names}"
         }
       },

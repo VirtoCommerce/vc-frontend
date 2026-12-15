@@ -127,7 +127,7 @@ function getNextSortDirection(columnId: string): SortDirectionType {
 
     grid-template-columns: var(--columns);
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply grid items-center gap-x-5;
     }
   }

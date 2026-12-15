@@ -193,7 +193,7 @@ function openReorder(event: MouseEvent): void {
   }
 
   // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
-  @container (width >= theme("containers.xl")) {
+  @container (width >= theme("containers.3xl")) {
     @apply items-center px-5;
 
     grid-template-columns: var(--columns);
@@ -205,7 +205,7 @@ function openReorder(event: MouseEvent): void {
 
     grid-area: lead;
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply flex-row items-center gap-5;
     }
   }
@@ -241,11 +241,11 @@ function openReorder(event: MouseEvent): void {
   &__thumbnails {
     @apply shrink-0;
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply hidden;
     }
 
-    @container (width >= theme("containers.3xl")) {
+    @container (width >= theme("containers.4xl")) {
       @apply flex;
     }
   }
@@ -255,7 +255,7 @@ function openReorder(event: MouseEvent): void {
 
     grid-area: order;
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply flex-col items-start;
     }
   }
@@ -283,7 +283,7 @@ function openReorder(event: MouseEvent): void {
 
     grid-area: actions;
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply justify-end border-t-0 pt-0;
     }
 
@@ -293,15 +293,11 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__reorder {
-    @apply order-last shrink-0;
-
-    @container (width >= theme("containers.xl")) {
-      @apply order-none;
-    }
+    @apply shrink-0;
   }
 
   &__toggle-text {
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply sr-only;
     }
   }
