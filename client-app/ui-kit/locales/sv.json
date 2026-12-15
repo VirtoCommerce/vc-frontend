@@ -141,13 +141,18 @@
       "page_limit": "Inga fler resultat kan visas."
     },
     "table": {
-      "empty": "Inga poster hittades",
       "error": "Det gick inte att läsa in data",
       "retry": "Försök igen",
       "select_row_number": "Select row {number}",
       "select_all": "Välj alla",
       "deselect_all": "Avmarkera alla",
-      "selection_column": "Radval"
+      "selection_column": "Radval",
+      "empty_states": {
+        "no_data": {
+          "title": "Inga poster ännu",
+          "description": "Nya poster visas här."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} objekt",

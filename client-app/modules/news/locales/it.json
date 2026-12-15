@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Ultime notizie",
-      "not-found": "Nessuna notizia trovata",
       "search-placeholder": "Cerca",
-      "written-by": "Scritto da"
+      "written-by": "Scritto da",
+      "empty_states": {
+        "no_data": {
+          "title": "Nessuna notizia per ora",
+          "description": "Qui compariranno i nuovi articoli."
+        },
+        "no_results": {
+          "title": "Nessun articolo corrisponde alla ricerca",
+          "description": "Prova un’altra parola chiave o rimuovi il filtro per tag o autore."
+        }
+      }
     },
     "details": {
       "written-by": "Scritto da",

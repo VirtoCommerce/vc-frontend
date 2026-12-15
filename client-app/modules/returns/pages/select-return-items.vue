@@ -8,8 +8,9 @@
 
     <VcEmptyView
       v-if="!loading && !items.length"
+      icon="returns"
       :text="$t('returns.select_items.nothing_returnable')"
-      icon="outline-order"
+      :description="$t('returns.select_items.empty_states.nothing_returnable.description')"
     />
 
     <template v-else>

@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "Cerca per numero o stato",
-    "no_quote_message": "Non ci sono ancora richieste di preventivo",
-    "no_results_message": "Nessun risultato trovato",
     "buttons": {
       "reset_search": "Reimposta ricerca"
     },
@@ -29,6 +27,16 @@
     },
     "errors": {
       "creating_quote_error": "Errore nella creazione di un preventivo"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nessuna richiesta di preventivo per ora",
+        "description": "Richiedi un preventivo dal carrello o da una pagina prodotto per ottenere prezzi personalizzati."
+      },
+      "no_results": {
+        "title": "Nessuna richiesta di preventivo corrisponde alla ricerca",
+        "description": "Controlla il numero di preventivo o prova un’altra parola chiave."
+      }
     }
   },
   "quote_details": {

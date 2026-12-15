@@ -6,9 +6,19 @@
 
     <VcTypography tag="h1">{{ pageTitle }}</VcTypography>
 
-    <VcEmptyView v-if="!loading && !orderReturn" :text="$t('return_details.not_found_message')" icon="outline-order" />
+    <VcEmptyView
+      v-if="!loading && !orderReturn"
+      icon="not-found"
+      :text="$t('return_details.empty_states.not_found.title')"
+      :description="$t('return_details.empty_states.not_found.description')"
+    />
 
-    <VcEmptyView v-else-if="!loading && !canEdit" :text="notEditableMessage" icon="outline-order" />
+    <VcEmptyView
+      v-else-if="!loading && !canEdit"
+      icon="access-denied"
+      :text="$t('return_edit.empty_states.not_editable.title')"
+      :description="notEditableDescription"
+    />
 
     <template v-else-if="orderReturn">
       <VcWidget :title="$t('return_edit.details_section')" size="lg">
@@ -226,10 +236,12 @@ const pageTitle = computed(() =>
 
 // "Already submitted" was said for every status a draft can no longer be in, which is untrue of a
 // cancelled one. The status is what the buyer needs to know, and the server already resolved it.
-const notEditableMessage = computed(() => {
+const notEditableDescription = computed(() => {
   const status = statusLabel(orderReturn.value?.status, orderReturn.value?.statusDisplayValue);
 
-  return status ? t("return_edit.not_editable_message_with_status", { status }) : t("return_edit.not_editable_message");
+  return status
+    ? t("return_edit.empty_states.not_editable.description_with_status", { status })
+    : t("return_edit.empty_states.not_editable.description");
 });
 
 usePageHead({ title: pageTitle });

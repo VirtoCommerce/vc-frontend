@@ -3,7 +3,6 @@
     "title": "Benachrichtigungen",
     "menu_item_name": "Benachrichtigungen",
     "alerts": "Meldungen",
-    "empty_list": "Sie haben derzeit keine neuen Benachrichtigungen",
     "options": {
       "make_all_as_read": "Alle als gelesen markieren",
       "make_all_as_unread": "Alle als ungelesen markieren"
@@ -16,6 +15,12 @@
     "view_all": "Alle Benachrichtigungen anzeigen",
     "show_unread_only": "Nur ungelesene anzeigen",
     "mark_as_read": "Als gelesen markieren",
-    "mark_as_unread": "Als ungelesen markieren"
+    "mark_as_unread": "Als ungelesen markieren",
+    "empty_states": {
+      "caught_up": {
+        "title": "Sie sind auf dem neuesten Stand",
+        "description": "Aktualisierungen zu Bestellungen, Angeboten und Ihrem Konto erscheinen hier."
+      }
+    }
   }
 }

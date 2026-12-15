@@ -8,8 +8,6 @@
     "scope": {
       "own": "Meine Rücksendungen"
     },
-    "no_returns_message": "Es liegen noch keine Rücksendungen vor",
-    "no_results_message": "Keine Rücksendungen entsprechen Ihrer Suche",
     "search_placeholder": "Suche nach RMA, Bestellung, Referenz oder Artikel",
     "search_placeholder_organization": "Suche nach RMA, Bestellung, Referenz, Artikel oder Käufer",
     "search_aria": "Rücksendungen suchen",
@@ -60,7 +58,12 @@
         "quantity": "Menge"
       },
       "quantity_for": "Rücksendemenge für {name}",
-      "continue": "Weiter"
+      "continue": "Weiter",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Die Artikel liegen möglicherweise außerhalb des Rücksendezeitraums oder können nicht zurückgesendet werden."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Rücksendungen sind für diesen Shop deaktiviert",
@@ -97,11 +100,20 @@
         "status": "Status",
         "quantity": "Menge"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Noch keine Rücksendungen",
+        "description": "Rücksendungen, die Sie zu einer Bestellung anfordern, erscheinen hier mit ihrem Status."
+      },
+      "no_results": {
+        "title": "Keine Rücksendungen entsprechen Ihrer Suche",
+        "description": "Versuchen Sie es mit einem anderen Suchbegriff oder entfernen Sie den Status- oder Datumsfilter."
+      }
     }
   },
   "return_details": {
     "title": "Rücksendung {0}",
-    "not_found_message": "Diese Rücksendung wurde nicht gefunden",
     "summary_section": "Übersicht",
     "items_section": "Artikel",
     "order_number": "Bestellnummer",
@@ -115,7 +127,13 @@
       "requested": "Angefragt",
       "approved": "Genehmigt"
     },
-    "table_description": "zurückgesendete Artikel"
+    "table_description": "zurückgesendete Artikel",
+    "empty_states": {
+      "not_found": {
+        "title": "Rücksendung nicht gefunden",
+        "description": "Sie wurde möglicherweise storniert oder gehört zu einem anderen Konto."
+      }
+    }
   },
   "return_cancel": {
     "title": "Rücksendung stornieren",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Rücksendedetails hinzufügen",
     "title_with_number": "Details zur Rücksendung {number} hinzufügen",
-    "not_editable_message": "Diese Rücksendung kann nicht mehr geändert werden",
-    "not_editable_message_with_status": "Diese Rücksendung kann nicht mehr geändert werden — ihr Status ist {status}",
     "details_section": "Details",
     "bulk_section": "Auf alle Positionen anwenden",
     "apply_to_all": "Einen Grund auf alle {count} Positionen anwenden",
@@ -150,6 +166,13 @@
     "uploads_pending": "Warten auf den Abschluss des Datei-Uploads",
     "uploads_failed": "Einige Dateien konnten nicht hochgeladen werden. Entfernen oder wiederholen Sie sie vor dem Absenden.",
     "quantity_for": "Zurückzusendende Menge für {name}",
-    "available": "von {quantity} verfügbar"
+    "available": "von {quantity} verfügbar",
+    "empty_states": {
+      "not_editable": {
+        "title": "Diese Rücksendung kann nicht mehr geändert werden",
+        "description": "Sie können sie weiterhin in Ihrer Rücksendungsliste ansehen.",
+        "description_with_status": "Ihr Status ist {status}. Sie können sie weiterhin in Ihrer Rücksendungsliste ansehen."
+      }
+    }
   }
 }
