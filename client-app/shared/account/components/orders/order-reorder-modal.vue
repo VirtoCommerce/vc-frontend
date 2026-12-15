@@ -64,7 +64,6 @@
               :disabled="changing"
               :selected="selectedIds.includes(item.id)"
               :data-product-sku="item.sku"
-              browser-target="_blank"
               selectable
               with-image
               with-properties
@@ -144,7 +143,6 @@
                 :name="item.name"
                 :route="item.route"
                 :properties="item.properties"
-                browser-target="_blank"
                 with-image
                 with-properties
                 :deleted="item.line.unavailableReason !== 'configurable'"
