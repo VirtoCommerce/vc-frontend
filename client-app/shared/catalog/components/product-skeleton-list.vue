@@ -1,160 +1,286 @@
 <template>
-  <div
-    class="vc-product-skeleton-list grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4 lg:place-items-center lg:rounded lg:py-3.5 lg:shadow lg:outline lg:outline-1 lg:outline-offset-0 lg:outline-neutral-200 lg:hover:shadow-lg"
-  >
-    <div class="vc-product-skeleton-list__mobile-left sm:contents">
-      <!-- Product image -->
-      <div class="vc-product-skeleton-list__img relative block size-[72px] bg-neutral-100 xl:size-[86px]"></div>
+  <div class="product-skeleton-list">
+    <div class="product-skeleton-list__media">
+      <div class="product-skeleton-list__image"></div>
 
-      <div
-        class="vc-product-skeleton-list__buttons mt-3 flex w-full justify-center gap-3.5 sm:justify-start sm:place-self-end lg:mt-3 lg:gap-3"
-      >
-        <div class="size-5 rounded-full bg-neutral-100 lg:size-4"></div>
+      <div class="product-skeleton-list__actions">
+        <div class="product-skeleton-list__action"></div>
 
-        <div class="size-5 rounded-full bg-neutral-100 lg:size-4"></div>
+        <div class="product-skeleton-list__action"></div>
       </div>
     </div>
 
-    <!-- Product title -->
-    <div class="vc-product-skeleton-list__name flex w-full grow flex-col gap-1 lg:mt-1 2xl:pr-2">
-      <div class="h-4 bg-neutral-100"></div>
+    <div class="product-skeleton-list__product">
+      <div class="product-skeleton-list__maker"></div>
 
-      <div class="h-4 bg-neutral-100"></div>
+      <div class="product-skeleton-list__title">
+        <div class="product-skeleton-list__line"></div>
 
-      <div class="h-4 w-2/3 bg-neutral-100"></div>
-    </div>
+        <div class="product-skeleton-list__line"></div>
 
-    <!-- Product props -->
-    <div class="vc-product-skeleton-list__properties hidden w-full grid-cols-[40%_1fr] gap-x-1.5 xl:grid">
-      <div class="pb-px pt-0.5">
-        <div class="h-2.5 w-1/3 bg-neutral-100"></div>
+        <div class="product-skeleton-list__line product-skeleton-list__line--short"></div>
       </div>
 
-      <div class="relative">
-        <div class="absolute inset-0 flex items-end pb-px pl-1 pt-0.5">
-          <div class="h-2.5 w-2/3 bg-neutral-100"></div>
+      <div class="product-skeleton-list__properties">
+        <div class="product-skeleton-list__property-name">
+          <div class="product-skeleton-list__bar product-skeleton-list__bar--third"></div>
         </div>
-      </div>
 
-      <div class="pb-px pt-0.5">
-        <div class="h-2.5 w-4/5 bg-neutral-100"></div>
-      </div>
-
-      <div class="relative">
-        <div class="absolute inset-0 flex items-end pb-px pl-1 pt-0.5">
-          <div class="h-2.5 w-1/2 bg-neutral-100"></div>
+        <div class="product-skeleton-list__property-value">
+          <div class="product-skeleton-list__bar product-skeleton-list__bar--two-thirds"></div>
         </div>
-      </div>
 
-      <div class="pb-px pt-0.5">
-        <div class="h-2.5 w-3/5 bg-neutral-100"></div>
-      </div>
-
-      <div class="relative">
-        <div class="absolute inset-0 flex items-end pb-px pl-1 pt-0.5">
-          <div class="h-2.5 w-full bg-neutral-100"></div>
+        <div class="product-skeleton-list__property-name">
+          <div class="product-skeleton-list__bar product-skeleton-list__bar--four-fifths"></div>
         </div>
-      </div>
 
-      <div class="pb-px pt-0.5">
-        <div class="h-2.5 w-full bg-neutral-100"></div>
-      </div>
-
-      <div class="relative">
-        <div class="absolute inset-0 flex items-end pb-px pl-1 pt-0.5">
-          <div class="h-2.5 w-1/4 bg-neutral-100"></div>
+        <div class="product-skeleton-list__property-value">
+          <div class="product-skeleton-list__bar product-skeleton-list__bar--half"></div>
         </div>
       </div>
     </div>
 
-    <div class="vc-product-skeleton-list__price mt-3.5 flex w-full items-end gap-2 sm:mt-0 lg:flex-col 2xl:pr-2">
-      <div class="h-4 w-7 bg-neutral-100"></div>
+    <div class="product-skeleton-list__stock">
+      <div class="product-skeleton-list__badge product-skeleton-list__badge--stock"></div>
 
-      <div class="h-7 w-20 bg-neutral-100"></div>
+      <div class="product-skeleton-list__badge product-skeleton-list__badge--cart"></div>
     </div>
 
-    <div class="vc-product-skeleton-list__add-to-cart mt-3 flex w-full flex-col gap-2 sm:mt-2.5">
-      <!-- Add to cart -->
-      <div class="flex h-9 items-stretch rounded border-2 border-neutral-100">
-        <div class="flex w-1/2 items-center justify-center">
-          <div class="h-4 w-1/5 bg-neutral-100"></div>
-        </div>
+    <div class="product-skeleton-list__pricing">
+      <div class="product-skeleton-list__price-from"></div>
 
-        <div class="flex w-1/2 items-center justify-center bg-neutral-100"></div>
+      <div class="product-skeleton-list__price"></div>
+    </div>
+
+    <div class="product-skeleton-list__add-to-cart">
+      <div class="product-skeleton-list__quantity">
+        <div class="product-skeleton-list__count"></div>
       </div>
 
-      <div class="flex items-center gap-1">
-        <!-- in stock -->
-        <div class="h-[22px] w-[76px] rounded-full bg-neutral-100"></div>
-        <!-- in cart -->
-        <div class="h-[22px] w-[58px] rounded-full bg-neutral-100"></div>
-      </div>
+      <div class="product-skeleton-list__button"></div>
     </div>
   </div>
 </template>
 
-<style scoped lang="scss">
-.vc-product-skeleton-list {
+<style lang="scss">
+.product-skeleton-list {
+  @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
+
   grid-template-columns: 72px 1fr;
   grid-template-areas:
-    "mobile-left name"
-    "mobile-left properties"
-    "mobile-left price"
-    "mobile-left add-to-cart"
-    "mobile-left .";
+    "media product"
+    "media stock"
+    "media pricing"
+    "media add-to-cart"
+    "media .";
 
   @media (min-width: theme("screens.sm")) {
     grid-template-columns: 72px 1fr 40%;
     grid-template-areas:
-      "img name price"
-      "img name add-to-cart"
-      "img properties add-to-cart"
-      "img buttons add-to-cart";
+      "image product pricing"
+      "image product add-to-cart"
+      "image stock   add-to-cart"
+      "image actions add-to-cart";
   }
 
   @media (min-width: theme("screens.lg")) {
+    @apply place-items-center rounded py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
+
     grid-template-columns: 72px 1fr 126px 207px;
     grid-template-areas:
-      "img name price add-to-cart"
-      "img properties price add-to-cart"
-      "img buttons price add-to-cart"
-      "img . price add-to-cart";
+      "image product pricing add-to-cart"
+      "image stock   pricing add-to-cart"
+      "image actions pricing add-to-cart"
+      "image .       pricing add-to-cart";
+
+    &:hover {
+      @apply shadow-lg;
+    }
   }
 
   @media (min-width: theme("screens.xl")) {
-    grid-template-columns: 86px 1fr 31.5% 140px 207px;
-    grid-template-areas:
-      "img name properties price add-to-cart"
-      "img buttons properties price add-to-cart"
-      "img . properties price add-to-cart";
+    grid-template-columns: 86px 1fr 7rem 140px 207px auto;
+    grid-template-areas: "image product stock pricing add-to-cart actions";
   }
 
-  &__mobile-left {
-    grid-area: mobile-left;
+  &__media {
+    grid-area: media;
+
+    @media (min-width: theme("screens.sm")) {
+      @apply contents;
+    }
   }
 
-  &__img {
-    grid-area: img;
+  &__image {
+    grid-area: image;
+
+    @apply relative block size-[72px] bg-neutral-100;
+
+    @media (min-width: theme("screens.xl")) {
+      @apply size-[86px];
+    }
   }
 
-  &__buttons {
-    grid-area: buttons;
+  &__actions {
+    grid-area: actions;
+
+    @apply mt-3 flex w-full justify-center gap-3.5;
+
+    @media (min-width: theme("screens.sm")) {
+      @apply justify-start place-self-end;
+    }
+
+    @media (min-width: theme("screens.lg")) {
+      @apply mt-3 gap-3;
+    }
+
+    @media (min-width: theme("screens.xl")) {
+      @apply mt-0 place-self-center;
+    }
   }
 
-  &__name {
-    grid-area: name;
+  &__action {
+    @apply size-5 rounded-full bg-neutral-100;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply size-4;
+    }
+  }
+
+  &__product {
+    grid-area: product;
+
+    @apply flex w-full grow flex-col gap-1;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply mt-1;
+    }
+
+    @media (min-width: theme("screens.2xl")) {
+      @apply pe-2;
+    }
+  }
+
+  &__maker {
+    @apply h-3 w-1/4 bg-neutral-100;
+  }
+
+  &__title {
+    @apply flex flex-col gap-1;
+  }
+
+  &__line {
+    @apply h-4 bg-neutral-100;
+
+    &--short {
+      @apply w-2/3;
+    }
   }
 
   &__properties {
-    grid-area: properties;
+    @apply hidden w-full grid-cols-[40%_1fr] gap-x-1.5;
+
+    @media (min-width: theme("screens.xl")) {
+      @apply grid;
+    }
+  }
+
+  &__property-name {
+    @apply pb-px pt-0.5;
+  }
+
+  &__property-value {
+    @apply flex items-end pb-px ps-1 pt-0.5;
+  }
+
+  &__bar {
+    @apply h-2.5 bg-neutral-100;
+
+    &--third {
+      @apply w-1/3;
+    }
+
+    &--two-thirds {
+      @apply w-2/3;
+    }
+
+    &--four-fifths {
+      @apply w-4/5;
+    }
+
+    &--half {
+      @apply w-1/2;
+    }
+  }
+
+  &__stock {
+    grid-area: stock;
+
+    @apply mt-3 flex flex-wrap items-center gap-1;
+
+    @media (min-width: theme("screens.xl")) {
+      @apply mt-0 w-full;
+    }
+  }
+
+  &__badge {
+    @apply h-[22px] rounded-full bg-neutral-100;
+
+    &--stock {
+      @apply w-[76px];
+    }
+
+    &--cart {
+      @apply w-[58px];
+    }
+  }
+
+  &__pricing {
+    grid-area: pricing;
+
+    @apply mt-3.5 flex w-full items-end gap-2;
+
+    @media (min-width: theme("screens.sm")) {
+      @apply mt-0;
+    }
+
+    @media (min-width: theme("screens.lg")) {
+      @apply flex-col;
+    }
+
+    @media (min-width: theme("screens.2xl")) {
+      @apply pe-2;
+    }
+  }
+
+  &__price-from {
+    @apply h-4 w-7 bg-neutral-100;
   }
 
   &__price {
-    grid-area: price;
+    @apply h-7 w-20 bg-neutral-100;
   }
 
   &__add-to-cart {
     grid-area: add-to-cart;
+
+    @apply mt-3 flex h-9 w-full items-stretch rounded border-2 border-neutral-100;
+
+    @media (min-width: theme("screens.sm")) {
+      @apply mt-2.5;
+    }
+  }
+
+  &__quantity {
+    @apply flex w-1/2 items-center justify-center;
+  }
+
+  &__count {
+    @apply h-4 w-1/5 bg-neutral-100;
+  }
+
+  &__button {
+    @apply flex w-1/2 items-center justify-center bg-neutral-100;
   }
 }
 </style>
