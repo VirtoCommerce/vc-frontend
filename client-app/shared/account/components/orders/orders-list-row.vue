@@ -77,21 +77,33 @@
       </VcButton>
 
       <VcButton
-        class="orders-list-row__toggle"
+        class="orders-list-row__toggle-text-button"
         size="sm"
         color="secondary"
         variant="ghost"
-        :append-icon="expanded ? 'chevron-up' : 'chevron-down'"
+        :append-icon="toggleIcon"
         :aria-expanded="expanded"
         :aria-controls="expanded ? linesId : undefined"
         :aria-describedby="titleId"
         :data-test-id="`order-${order.number}-items-button`"
         @click="expanded = !expanded"
       >
-        <span class="orders-list-row__toggle-text">
-          {{ $t("pages.account.orders.quick_list.items", items.length) }}
-        </span>
+        {{ itemsLabel }}
       </VcButton>
+
+      <VcButton
+        class="orders-list-row__toggle-icon-button"
+        size="sm"
+        color="secondary"
+        variant="ghost"
+        :icon="toggleIcon"
+        :aria-label="itemsLabel"
+        :aria-expanded="expanded"
+        :aria-controls="expanded ? linesId : undefined"
+        :aria-describedby="titleId"
+        :data-test-id="`order-${order.number}-items-icon-button`"
+        @click="expanded = !expanded"
+      />
     </div>
 
     <div v-if="expanded" :id="linesId" class="orders-list-row__lines">
@@ -144,12 +156,14 @@ const sortedItems = computed(() => sortLineItemsByKeyword(items.value, props.key
 
 const listSeparator = computed(() => t("pages.account.orders.quick_list.list_separator"));
 const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(listSeparator.value));
+const itemsLabel = computed(() => t("pages.account.orders.quick_list.items", items.value.length));
+const toggleIcon = computed(() => (expanded.value ? "chevron-up" : "chevron-down"));
 const units = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
 const totals = computed(() => getDisplayTotals(props.order));
 
 const itemsAndUnits = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", {
-    items: t("pages.account.orders.quick_list.items", items.value.length),
+    items: itemsLabel.value,
     units: t("pages.account.orders.quick_list.units", { n: n(units.value) }, units.value),
   }),
 );
@@ -296,9 +310,16 @@ function openReorder(event: MouseEvent): void {
     @apply shrink-0;
   }
 
-  &__toggle-text {
+  // Cards get the labelled button, rows the square icon one: the switch follows the list's width, not the viewport.
+  &__toggle-text-button {
     @container (width >= theme("containers.3xl")) {
-      @apply sr-only;
+      @apply hidden;
+    }
+  }
+
+  &__toggle-icon-button {
+    @container (width < theme("containers.3xl")) {
+      @apply hidden;
     }
   }
 

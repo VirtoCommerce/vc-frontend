@@ -132,6 +132,18 @@ describe("OrdersListRow", () => {
     expect(wrapper.findComponent(TooltipStub).props("disabled")).toBe(true);
   });
 
+  it("names the square row button by its item count and opens the lines from it", async () => {
+    const wrapper = mountRow();
+    const iconButton = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]');
+
+    expect(iconButton.attributes("aria-label")).toBe("pages.account.orders.quick_list.items2");
+
+    await iconButton.trigger("click");
+
+    expect(wrapper.findComponent(OrderLinesPreview).exists()).toBe(true);
+    expect(iconButton.attributes("aria-expanded")).toBe("true");
+  });
+
   it("turns the quick view off on phones", () => {
     expect(mountRow({ mobile: true }).findComponent(TooltipStub).props("disabled")).toBe(true);
     expect(mountRow().findComponent(TooltipStub).props("disabled")).toBe(false);
