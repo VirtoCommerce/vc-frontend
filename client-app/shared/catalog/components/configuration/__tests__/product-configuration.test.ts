@@ -130,8 +130,19 @@ describe("ProductConfiguration sections", () => {
     useConfigurationSectionNavigation().navigateToSection("icing");
     await flushPromises();
 
-    expect(getSection(wrapper, "icing").classes()).toContain("vc-focus-zone");
-    expect(getSection(wrapper, "layers").classes()).not.toContain("vc-focus-zone");
+    expect(getSection(wrapper, "icing").attributes()).toHaveProperty("data-vc-focus-zone");
+    expect(getSection(wrapper, "layers").attributes()).not.toHaveProperty("data-vc-focus-zone");
+  });
+
+  it("keeps the focus zone when the section re-renders its classes", async () => {
+    const wrapper = mountConfiguration();
+
+    useConfigurationSectionNavigation().navigateToSection("icing");
+    await flushPromises();
+    await getSectionHeader(wrapper, "icing").trigger("click");
+
+    expect(isExpanded(wrapper, "icing")).toBe(false);
+    expect(getSection(wrapper, "icing").attributes()).toHaveProperty("data-vc-focus-zone");
   });
 
   it("keeps an already expanded section open on navigation request", async () => {

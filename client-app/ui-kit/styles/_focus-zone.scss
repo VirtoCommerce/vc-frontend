@@ -1,17 +1,18 @@
-// The zone showFocusZone() (utilities/focus-zone.ts) draws behind its target; the class is added and removed there.
+// The zone showFocusZone() (utilities/focus-zone.ts) draws behind its target; the attribute is set and removed there.
 // `:where()` keeps the containing block weak, so a target's own `position` wins.
-:where(.vc-focus-zone) {
+:where([data-vc-focus-zone]) {
   @apply relative;
 }
 
-.vc-focus-zone {
+[data-vc-focus-zone] {
   // Paints the zone over the target's own background but under its content.
   @apply isolate;
 
   &::before {
-    @apply pointer-events-none absolute -z-[1] rounded-[--vc-radius] bg-primary-50 ring-[3px] ring-inset ring-primary-200;
+    @apply pointer-events-none absolute -z-[1] rounded-[--vc-radius] bg-primary-50 ring-[0.1875rem] ring-inset ring-primary-200;
 
     content: "";
+    // Physical sides: each one adds the matching physical border width the utility measures.
     inset: calc(-0.75rem - var(--focus-zone-border-top, 0px)) calc(-0.75rem - var(--focus-zone-border-right, 0px))
       calc(-0.75rem - var(--focus-zone-border-bottom, 0px)) calc(-0.75rem - var(--focus-zone-border-left, 0px));
   }

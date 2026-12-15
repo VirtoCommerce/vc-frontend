@@ -1,6 +1,7 @@
-import { FOCUSABLE_SELECTOR } from "./focus";
+import { findFirstFocusableElement } from "./focus";
 
-export const FOCUS_ZONE_CLASS = "vc-focus-zone";
+// An attribute, not a class: Vue rewrites `className` whenever the target's own class binding changes.
+export const FOCUS_ZONE_ATTRIBUTE = "data-vc-focus-zone";
 
 // Keep in step with the fade in ui-kit/styles/_focus-zone.scss: it starts after the hold and lasts the fade.
 export const FOCUS_ZONE_HOLD_MS = 2000;
@@ -26,14 +27,17 @@ function prefersReducedMotion(): boolean {
  * Calling it again on the same element restarts the zone.
  *
  * The zone is the target's `::before`, so the target must not draw its own `::before`, and neither it nor
- * an ancestor within 0.75rem may clip overflow. Nothing inside the target moves or changes colour.
+ * an ancestor within 0.75rem may clip overflow. While the zone shows, the target is a stacking context
+ * (`isolation: isolate`) and, if it was static, `position: relative`: pass a positioned target when it holds
+ * absolutely positioned content or an open popover that is not teleported. The zone covers the target's own
+ * background; its content keeps its place and colours.
  */
 export function showFocusZone(element: HTMLElement, options: IShowFocusZoneOptions = {}): void {
   const isReducedMotion = prefersReducedMotion();
 
   element.scrollIntoView({ behavior: isReducedMotion ? "auto" : "smooth", block: "center" });
 
-  const focusElement = options.focusElement ?? element.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+  const focusElement = options.focusElement ?? findFirstFocusableElement(element, {});
   focusElement?.focus({ preventScroll: true });
 
   // The zone is positioned from the padding edge; the target's border widths move it to the border edge.
@@ -43,16 +47,16 @@ export function showFocusZone(element: HTMLElement, options: IShowFocusZoneOptio
   );
 
   clearTimeout(removalTimers.get(element));
-  element.classList.remove(FOCUS_ZONE_CLASS);
-  // Reading the layout between remove and add restarts the fade on a repeated call.
+  element.removeAttribute(FOCUS_ZONE_ATTRIBUTE);
+  // Reading the layout between removing and setting the attribute restarts the fade on a repeated call.
   void element.offsetWidth;
-  element.classList.add(FOCUS_ZONE_CLASS);
+  element.setAttribute(FOCUS_ZONE_ATTRIBUTE, "");
 
   const duration = isReducedMotion ? FOCUS_ZONE_HOLD_MS : FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS;
   removalTimers.set(
     element,
     setTimeout(() => {
-      element.classList.remove(FOCUS_ZONE_CLASS);
+      element.removeAttribute(FOCUS_ZONE_ATTRIBUTE);
       BORDER_SIDES.forEach((side) => element.style.removeProperty(`--focus-zone-border-${side}`));
       removalTimers.delete(element);
     }, duration),

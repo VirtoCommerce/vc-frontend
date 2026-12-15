@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_ZONE_CLASS, FOCUS_ZONE_FADE_MS, FOCUS_ZONE_HOLD_MS, showFocusZone } from "./focus-zone";
+import { FOCUS_ZONE_ATTRIBUTE, FOCUS_ZONE_FADE_MS, FOCUS_ZONE_HOLD_MS, showFocusZone } from "./focus-zone";
 
 function mockReducedMotion(matches: boolean) {
   vi.stubGlobal(
@@ -66,13 +66,13 @@ describe("showFocusZone", () => {
     const target = createTarget();
 
     showFocusZone(target);
-    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
 
     vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS - 1);
-    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
 
     vi.advanceTimersByTime(1);
-    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
   });
 
   it("places the zone from the target's border edge and clears the offsets with it", () => {
@@ -96,7 +96,7 @@ describe("showFocusZone", () => {
     showFocusZone(target);
     vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
 
-    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
   });
 
   it("restarts the zone when called again on the same target", () => {
@@ -107,9 +107,9 @@ describe("showFocusZone", () => {
     showFocusZone(target);
     vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
 
-    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
 
     vi.advanceTimersByTime(FOCUS_ZONE_FADE_MS);
-    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
   });
 });
