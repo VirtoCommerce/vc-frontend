@@ -22,7 +22,7 @@
       </VcButton>
     </div>
 
-    <ProductPrice :product="product" :variations="variations" :template-layout="templateLayout" />
+    <ProductPrice compact :product="product" :variations="variations" :template-layout="templateLayout" />
   </div>
 </template>
 
@@ -72,7 +72,7 @@ function openDetails() {
 <style lang="scss">
 .configuration-mobile-bar {
   &__status-row {
-    @apply mb-3 flex items-center justify-between gap-2;
+    @apply mb-2 flex items-center justify-between gap-2;
   }
 
   &__status {

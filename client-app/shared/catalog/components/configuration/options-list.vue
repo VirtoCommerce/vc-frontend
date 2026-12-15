@@ -30,6 +30,10 @@
           @click="openSidebar"
         >
           {{ $t("common.buttons.filters") }}
+
+          <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
+            {{ chips.length }}
+          </VcBadge>
         </VcButton>
 
         <VcPopover
@@ -56,6 +60,10 @@
               v-bind="triggerProps"
             >
               {{ $t("common.buttons.filters") }}
+
+              <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
+                {{ chips.length }}
+              </VcBadge>
             </VcButton>
           </template>
 
@@ -228,13 +236,24 @@
               :test-id-input="`options-list-${item.id}-option`"
               @change="onRadioChange"
             >
-              <span class="options-list__mobile-content">
-                <span class="options-list__mobile-name">{{ getRowLabel(item) }}</span>
+              <span class="options-list__mobile-option">
+                <VcImage
+                  v-if="item.option"
+                  class="options-list__image"
+                  size-suffix="sm"
+                  lazy
+                  alt=""
+                  :src="item.option.product?.imgSrc ?? undefined"
+                />
 
-                <span v-if="item.option" class="options-list__mobile-details">
-                  <span v-if="item.summary">{{ item.summary }}</span>
+                <span class="options-list__mobile-content">
+                  <span class="options-list__mobile-name">{{ getRowLabel(item) }}</span>
 
-                  <OptionsListPrice :option="item.option" />
+                  <span v-if="item.option" class="options-list__mobile-details">
+                    <span v-if="item.summary">{{ item.summary }}</span>
+
+                    <OptionsListPrice :option="item.option" />
+                  </span>
                 </span>
               </span>
             </VcRadioButton>
@@ -656,8 +675,12 @@ watch(isMobile, () => {
     @apply w-full;
   }
 
+  &__mobile-option {
+    @apply flex items-center gap-x-3;
+  }
+
   &__mobile-content {
-    @apply flex flex-col gap-y-0.5;
+    @apply flex min-w-0 flex-col gap-y-0.5;
   }
 
   &__mobile-name {

@@ -346,6 +346,20 @@ describe("OptionsList", () => {
       expect(wrapper.find('[data-test-id="options-list-chip-property:Brand-Zeta"]').exists()).toBe(true);
     });
 
+    it("shows how many filters are applied on the Filters button, and nothing when there are none", async () => {
+      const wrapper = await mountList();
+      const countSelector = '[data-test-id="options-list-filters-count"]';
+
+      expect(wrapper.find(countSelector).exists()).toBe(false);
+
+      await openFilters(wrapper);
+      await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
+      await getFilterCheckbox("property:Rim", "17").setValue(true);
+      await applyFilters();
+
+      expect(wrapper.get(countSelector).text()).toBe("2");
+    });
+
     it("shows how many options each value would leave", async () => {
       const wrapper = await mountList();
 
@@ -437,6 +451,13 @@ describe("OptionsList", () => {
       expect(row.text()).toContain("Bravo");
       expect(row.text()).toContain("Acme · 17");
       expect(row.text()).toContain("+$30.00");
+    });
+
+    it("shows the option image in its row, but not for None", async () => {
+      const wrapper = await mountList({ section: createSection(false) });
+
+      expect(wrapper.get('[data-option-id="p2"]').findComponent({ name: "VcImage" }).exists()).toBe(true);
+      expect(wrapper.get(`[data-option-id="${NONE_ID}"]`).findComponent({ name: "VcImage" }).exists()).toBe(false);
     });
 
     it("emits select when a row's radio is chosen", async () => {

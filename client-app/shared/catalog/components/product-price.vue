@@ -1,5 +1,5 @@
 <template>
-  <div class="product-price">
+  <div :class="['product-price', { 'product-price--compact': compact }]">
     <template v-if="product.hasVariations && templateLayout === PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES.b2c">
       <div class="product-price__header">
         <div class="product-price__label">
@@ -145,6 +145,8 @@ interface IProps {
   product: Product;
   variations?: Product[];
   templateLayout?: string;
+  /** Tightens the gap above the add-to-cart button, for the floating mobile bar. */
+  compact?: boolean;
 }
 
 const props = defineProps<IProps>();
@@ -183,6 +185,10 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
 
 <style lang="scss" scoped>
 .product-price {
+  &--compact &__actions {
+    @apply mt-2;
+  }
+
   &__header {
     @apply flex items-center justify-between gap-x-2;
   }
