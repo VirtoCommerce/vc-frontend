@@ -186,8 +186,7 @@ function openReorder(event: MouseEvent): void {
   grid-template-areas:
     "lead   lead"
     "order  total"
-    "actions actions"
-    "lines  lines";
+    "actions actions";
 
   &:last-child {
     @apply border-b-0;
@@ -198,9 +197,7 @@ function openReorder(event: MouseEvent): void {
     @apply items-center px-5;
 
     grid-template-columns: var(--columns);
-    grid-template-areas:
-      "lead  order total actions"
-      "lines lines lines lines";
+    grid-template-areas: "lead order total actions";
   }
 
   &__lead {
@@ -309,8 +306,9 @@ function openReorder(event: MouseEvent): void {
     }
   }
 
+  // Not a named area: an empty template row would still add the row gap under a collapsed row.
   &__lines {
-    grid-area: lines;
+    grid-column: 1 / -1;
   }
 }
 </style>
