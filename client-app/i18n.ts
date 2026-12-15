@@ -1,6 +1,30 @@
 import { createI18n as _createI18n } from "vue-i18n";
 import { LOCALE_ID_REGEX } from "@/core/constants/locale";
-import type { IntlNumberFormat, LocaleMessageValue, PluralizationRule } from "vue-i18n";
+import type { IntlDateTimeFormat, IntlNumberFormat, LocaleMessageValue, PluralizationRule } from "vue-i18n";
+
+/**
+ * Named date formats (`d(date, "short")`, `d(date, "long")`), shared by every locale. The options
+ * only pick which fields to show; the month names, field order and 12/24-hour clock come from
+ * `Intl` for the locale the format is registered under. vue-i18n looks a named format up by locale
+ * key and formats with the key it found it under, so a locale without its own entry silently fell
+ * back to `en` and rendered "Dec 17, 2026" in every language (VCST-6469). Registered for every
+ * supported locale by `createI18n` and for a locale switched to at runtime by `applyLocale`.
+ */
+export const DEFAULT_DATETIME_FORMATS: IntlDateTimeFormat = {
+  short: {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  },
+  long: {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  },
+};
 
 /**
  * Default per-locale number formats. Registered for the boot locale by `createI18n` and for every
@@ -75,7 +99,7 @@ export function createI18n(
   locale: string,
   currency: string,
   fallback?: { locale: string; message: Record<string, LocaleMessageValue> },
-  pluralRuleLocales?: string[],
+  supportedLocales?: string[],
 ) {
   // `locale` may originate from user-controlled input (e.g. a `?cultureName=` query param) and is
   // used below as a dynamic object key. Only accept a plain locale identifier, otherwise fall back,
@@ -89,53 +113,26 @@ export function createI18n(
     };
   }
 
-  // vue-i18n matches `pluralRules` keys exactly against the locale a message was resolved under:
-  // module and ui-kit messages live under two-letter codes ("ru") while global ones live under
-  // the store culture name ("ru-RU"), so both spellings of every supported language are needed.
+  // vue-i18n matches `pluralRules` and `datetimeFormats` keys exactly against the locale a message
+  // or format is resolved under: module and ui-kit messages live under two-letter codes ("ru")
+  // while global ones live under the store culture name ("ru-RU"), so both spellings of every
+  // supported language are needed.
   const pluralRules: Record<string, PluralizationRule> = {};
-  for (const pluralRuleLocale of new Set([safeLocale, ...(pluralRuleLocales ?? [])])) {
+  const datetimeFormats: Record<string, IntlDateTimeFormat> = {};
+  const localeKeys = new Set([safeLocale, ...(fallback ? [fallback.locale] : []), ...(supportedLocales ?? [])]);
+  for (const localeKey of localeKeys) {
     try {
-      pluralRules[pluralRuleLocale] = createIntlPluralRule(pluralRuleLocale);
+      pluralRules[localeKey] = createIntlPluralRule(localeKey);
+      datetimeFormats[localeKey] = DEFAULT_DATETIME_FORMATS;
     } catch {
       // `Intl.PluralRules` throws on malformed language tags; a misconfigured culture name must
-      // not break boot — that locale just keeps vue-i18n's default rule, as before this feature.
+      // not break boot — that locale just keeps vue-i18n's defaults, as before this feature.
     }
   }
 
   return _createI18n({
     legacy: false,
-    datetimeFormats: {
-      en: {
-        short: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        },
-        long: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-        },
-      },
-      de: {
-        short: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        },
-        long: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-        },
-      },
-    },
+    datetimeFormats,
     fallbackLocale: fallback?.locale,
     messages: {
       ...fallbackMessage,
