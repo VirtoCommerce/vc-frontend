@@ -22,10 +22,6 @@ html[data-design="soft"] {
   --vc-pagination-page-hover-border-color: var(--color-primary-200);
   --vc-pagination-page-active-border-color: transparent;
 
-  // VcProperty: a chip (blocks/vc-property.scss) that names the property in the page's ink and gives its value muted.
-  --vc-property-label-color: var(--color-neutral-950);
-  --vc-property-value-color: var(--color-neutral-700);
-
   // VcShape
   --vc-shape-mask-image: url("@/ui-kit/icons/solid/circle-mask.svg");
 

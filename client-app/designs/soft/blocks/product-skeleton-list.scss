@@ -1,22 +1,10 @@
-// Soft's loading row is the row's flat plate (12px radius, neutral-100 hairline) at every width, with an 80px photo
-// and a pill for the button. It draws no maker line.
+// Soft's loading row is the row's flat plate on a neutral-100 hairline at every width, with an 80px photo and a pill
+// for the button. It draws no maker line.
 .product-skeleton-list {
-  @apply grid-cols-[5rem_1fr] gap-x-3 rounded-xl border border-neutral-100 px-4 py-3 shadow-none outline-0;
-
-  @media (min-width: theme("screens.sm")) {
-    @apply grid-cols-[5rem_1fr_40%];
-  }
-
-  @media (min-width: theme("screens.lg")) {
-    @apply grid-cols-[5rem_1fr_7.875rem_12.9375rem];
-  }
-
-  @media (min-width: theme("screens.xl")) {
-    @apply grid-cols-[5rem_1fr_7rem_8.75rem_12.9375rem_auto];
-  }
+  @apply gap-x-3 rounded-[--vc-radius] border border-neutral-100 px-4 py-3 shadow-none outline-0;
 
   &__image {
-    @apply size-20 rounded-[0.625rem];
+    @apply size-20 rounded-[--vc-product-image-radius];
   }
 
   &__maker,

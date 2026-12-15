@@ -1,6 +1,5 @@
-// Soft's product card. In the grid it is a white plate on a neutral-200 hairline that lies flat and lifts on a warm
-// shadow under the pointer. A list row keeps the kit's hairline and lifts a step under the pointer, on the page's ink
-// instead of black. The catalog card places its parts in designs/soft/blocks/product-card.scss.
+// Soft's product card: in the grid a flat plate on a neutral-200 hairline that lifts on a warm shadow under the
+// pointer; a list row keeps the kit's hairline and shadow steps, drawn in the darkest neutral.
 .vc-product-card {
   $background: "";
   $grid: "";
@@ -26,74 +25,72 @@
   }
 
   &--border {
-    @apply shadow-none;
-
     @media (prefers-reduced-motion: no-preference) {
       @apply transition-[box-shadow,border-color] duration-[220ms] ease-[ease];
     }
   }
 
   &--border#{$grid} {
-    @apply border-neutral-200;
+    @apply border-neutral-200 shadow-none;
 
+    // The large shadow step, warmed by the secondary colour.
     &:hover {
-      box-shadow:
-        0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16),
-        0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+      --vc-shadow-lg-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
+      --vc-shadow-lg-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+
+      @apply shadow-lg;
     }
   }
 
   &--border#{$list} {
-    box-shadow:
-      0 4px 6px -1px rgb(from var(--color-neutral-950) r g b / 0.1),
-      0 2px 4px -2px rgb(from var(--color-neutral-950) r g b / 0.1);
+    --vc-shadow-md-1: 0 4px 6px -1px rgb(from var(--color-neutral-950) r g b / 0.1);
+    --vc-shadow-md-2: 0 2px 4px -2px rgb(from var(--color-neutral-950) r g b / 0.1);
 
     &:hover {
-      box-shadow:
-        0 10px 15px -3px rgb(from var(--color-neutral-950) r g b / 0.1),
-        0 4px 6px -4px rgb(from var(--color-neutral-950) r g b / 0.1);
+      --vc-shadow-lg-1: 0 10px 15px -3px rgb(from var(--color-neutral-950) r g b / 0.1);
+      --vc-shadow-lg-2: 0 4px 6px -4px rgb(from var(--color-neutral-950) r g b / 0.1);
     }
   }
 
   &__wrapper {
     // The photo keeps to 8px from the plate's edge (__media), the lines under it 18px.
     #{$background}#{$grid} & {
-      @apply px-[1.125rem] pb-4 pt-2;
+      @apply px-4.5 pb-4 pt-2;
     }
 
     #{$background}#{$list} & {
       @apply px-4 py-3;
     }
 
-    // Under the wide row, a row with a stock cell stacks as the design's narrow row: the photo beside the maker, the
-    // title and the properties, the stock as a line of its own, then the price, the add-to-cart and the actions on
-    // one line. Each part sets its own space above it, so a row the card leaves empty adds no gap.
+    // Under containers.4xl a row with a stock cell stacks: the photo beside the product's lines, the stock on a line
+    // of its own, then the price, the add-to-cart and the actions. Each part sets its own space above it.
     #{$list}#{$withStock} & {
       @container (width < theme("containers.4xl")) {
         grid-template-areas:
-          "image maker      maker       maker"
-          "image title      title       title"
-          "image vendor     vendor      vendor"
-          "image properties properties  properties"
-          "stock stock      stock       stock"
-          "price price      add-to-cart actions";
-        grid-template-rows: auto;
-        grid-template-columns: 5rem minmax(0, 1fr) minmax(9.375rem, 13.75rem) auto;
-        grid-auto-rows: auto;
-        column-gap: 0.875rem;
+          "image before-title before-title before-title"
+          "image title        title        title"
+          "image vendor       vendor       vendor"
+          "image properties   properties   properties"
+          "stock stock        stock        stock"
+          "price price        add-to-cart  actions";
+
+        @apply grid-cols-[min-content_minmax(0,1fr)_auto_auto] grid-rows-[auto] auto-rows-auto gap-x-3.5;
+
+        reading-flow: grid-rows;
       }
 
-      // On a phone the photo goes and the product takes the row.
+      // Under containers.lg the photo goes and the product takes the row.
       @container (width < theme("containers.lg")) {
         grid-template-areas:
-          "maker       maker"
-          "title       title"
-          "vendor      vendor"
-          "properties  properties"
-          "stock       stock"
-          "price       price"
-          "add-to-cart actions";
-        grid-template-columns: minmax(0, 1fr) auto;
+          "before-title before-title"
+          "title        title"
+          "vendor       vendor"
+          "properties   properties"
+          "stock        stock"
+          "price        price"
+          "add-to-cart  actions";
+
+        @apply grid-cols-[minmax(0,1fr)_auto];
       }
     }
   }
@@ -103,23 +100,21 @@
       @apply -mx-2.5;
     }
 
-    // The narrow row places the photo and the actions in its own areas.
+    // The stacked row places the photo and the actions in its own areas.
     #{$list}#{$withStock} & {
       @apply contents;
     }
   }
 
-  // A card with a maker line keeps one rhythm from the top instead: the maker line stays even when empty and every
-  // part under it holds its height, so the prices of a row stand on one line without the spacer, and the space a
-  // shorter bottom block leaves falls under it.
+  // The line above the title holds its place, so the grid needs no spacer to line the prices of a row up.
   &__expander {
-    &:has(+ .vc-product-card__maker) {
+    &:where(:has(+ .vc-product-card__before-title)) {
       @apply hidden;
     }
   }
 
-  // The maker is an eyebrow over the title: bold capitals, spaced out, in a muted ink.
-  &__maker {
+  // The maker line is an eyebrow over the title: bold capitals, spaced out, in a muted ink.
+  &__before-title {
     @apply gap-2 uppercase tracking-[0.08em] text-neutral-500;
 
     #{$grid} & {
@@ -127,7 +122,7 @@
     }
 
     #{$list} & {
-      @apply text-[0.6875rem] leading-[1.125rem] tracking-[0.06em];
+      @apply leading-[1.125rem] tracking-[0.06em];
     }
 
     #{$list}#{$withStock} & {
@@ -137,15 +132,15 @@
     }
   }
 
-  // In the wide row the stock cell is a column: the stock over the count in the cart.
   &__stock {
     #{$list} & {
       @container (width < theme("containers.4xl")) {
         @apply mt-2.5 gap-1.5 border-b border-neutral-200 pb-2.5;
       }
 
+      // In the wide row the stock cell is a column: the stock over the count in the cart.
       @container (min-width: theme("containers.4xl")) {
-        @apply w-[8.25rem] flex-col flex-nowrap items-start gap-[0.3125rem];
+        @apply w-[8.25rem] flex-col flex-nowrap items-start gap-1.5;
       }
     }
   }

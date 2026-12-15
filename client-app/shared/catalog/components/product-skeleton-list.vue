@@ -64,9 +64,14 @@
 
 <style lang="scss">
 .product-skeleton-list {
+  // Half the theme radius: the corners of the card and of the blocks inside it.
+  $inner-radius: "calc(var(--vc-radius)/2)";
+  $add-to-cart-width: 12.9375rem;
+
   @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
 
-  grid-template-columns: 72px 1fr;
+  // The photo's column is as wide as the photo.
+  grid-template-columns: min-content 1fr;
   grid-template-areas:
     "media product"
     "media stock"
@@ -75,7 +80,7 @@
     "media .";
 
   @media (min-width: theme("screens.sm")) {
-    grid-template-columns: 72px 1fr 40%;
+    grid-template-columns: min-content 1fr 40%;
     grid-template-areas:
       "image product pricing"
       "image product add-to-cart"
@@ -84,9 +89,9 @@
   }
 
   @media (min-width: theme("screens.lg")) {
-    @apply place-items-center rounded py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
+    @apply place-items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
 
-    grid-template-columns: 72px 1fr 126px 207px;
+    grid-template-columns: min-content 1fr 7.875rem $add-to-cart-width;
     grid-template-areas:
       "image product pricing add-to-cart"
       "image stock   pricing add-to-cart"
@@ -99,7 +104,7 @@
   }
 
   @media (min-width: theme("screens.xl")) {
-    grid-template-columns: 86px 1fr 7rem 140px 207px auto;
+    grid-template-columns: min-content 1fr 7rem 8.75rem $add-to-cart-width auto;
     grid-template-areas: "image product stock pricing add-to-cart actions";
   }
 
@@ -114,10 +119,10 @@
   &__image {
     grid-area: image;
 
-    @apply relative block size-[72px] bg-neutral-100;
+    @apply relative block size-18 bg-neutral-100;
 
     @media (min-width: theme("screens.xl")) {
-      @apply size-[86px];
+      @apply size-[5.375rem];
     }
   }
 
@@ -224,14 +229,14 @@
   }
 
   &__badge {
-    @apply h-[22px] rounded-full bg-neutral-100;
+    @apply h-[1.375rem] rounded-full bg-neutral-100;
 
     &--stock {
-      @apply w-[76px];
+      @apply w-19;
     }
 
     &--cart {
-      @apply w-[58px];
+      @apply w-[3.625rem];
     }
   }
 
@@ -264,7 +269,7 @@
   &__add-to-cart {
     grid-area: add-to-cart;
 
-    @apply mt-3 flex h-9 w-full items-stretch rounded border-2 border-neutral-100;
+    @apply mt-3 flex h-9 w-full items-stretch rounded-[#{$inner-radius}] border-2 border-neutral-100;
 
     @media (min-width: theme("screens.sm")) {
       @apply mt-2.5;

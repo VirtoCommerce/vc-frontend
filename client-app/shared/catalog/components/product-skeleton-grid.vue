@@ -62,6 +62,9 @@
 
 <style lang="scss">
 .product-skeleton-grid {
+  // Half the theme radius: the corners of the blocks inside the card.
+  $inner-radius: "calc(var(--vc-radius)/2)";
+
   @apply flex w-full flex-col rounded-[var(--vc-radius)] bg-additional-50 p-6 shadow outline outline-1 outline-offset-0 outline-neutral-200;
 
   &:hover {
@@ -77,11 +80,11 @@
   }
 
   &__image {
-    @apply absolute top-0 size-full rounded bg-neutral-100;
+    @apply absolute top-0 size-full rounded-[#{$inner-radius}] bg-neutral-100;
   }
 
   &__actions {
-    @apply absolute -end-4 -top-4 z-[2] flex flex-col gap-2 rounded-3xl bg-additional-50 px-2 py-3.5;
+    @apply absolute -end-4 -top-4 z-[2] flex flex-col gap-2 rounded-full bg-additional-50 px-2 py-3.5;
 
     @media (min-width: theme("screens.lg")) {
       @apply -end-3 px-1.5 py-2;
@@ -165,7 +168,7 @@
   }
 
   &__add-to-cart {
-    @apply flex h-9 items-stretch rounded border-2 border-neutral-100;
+    @apply flex h-9 items-stretch rounded-[#{$inner-radius}] border-2 border-neutral-100;
   }
 
   &__quantity {
@@ -185,14 +188,14 @@
   }
 
   &__badge {
-    @apply h-[22px] rounded-full bg-neutral-100;
+    @apply h-[1.375rem] rounded-full bg-neutral-100;
 
     &--stock {
-      @apply w-[76px];
+      @apply w-19;
     }
 
     &--cart {
-      @apply w-[58px];
+      @apply w-[3.625rem];
     }
   }
 }

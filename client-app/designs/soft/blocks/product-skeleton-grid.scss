@@ -1,15 +1,14 @@
-// Soft's loading card in the grid is the card's flat plate (12px radius, neutral-200 hairline) holding its blocks at
-// the design's heights: a square photo, two title lines, two property lines, the price and a pill for the button. It
-// draws no maker line, no "from", no quick actions and no stock chips.
+// Soft's loading card in the grid is the card's flat plate on a neutral-200 hairline, holding its blocks at the
+// design's heights. It draws no maker line, "from", quick actions or stock chips.
 .product-skeleton-grid {
-  @apply rounded-xl border border-neutral-200 px-2 pb-4 pt-2 shadow-none outline-0;
+  @apply rounded-[--vc-radius] border border-neutral-200 px-2 pb-4 pt-2 shadow-none outline-0;
 
   &__media {
     @apply pb-[100%];
   }
 
   &__image {
-    @apply rounded-[0.625rem];
+    @apply rounded-[--vc-product-image-radius];
   }
 
   &__actions,
@@ -30,7 +29,7 @@
   }
 
   &__line {
-    @apply h-3.5 w-[90%] rounded;
+    @apply h-3.5 w-[90%] rounded-full;
 
     &--short {
       @apply w-[70%];
@@ -47,7 +46,7 @@
   }
 
   &__bar {
-    @apply rounded;
+    @apply rounded-full;
   }
 
   &__pricing {
@@ -55,7 +54,7 @@
   }
 
   &__price {
-    @apply h-5 w-2/5 rounded;
+    @apply h-5 w-2/5 rounded-full;
   }
 
   &__add-to-cart {

@@ -1,10 +1,11 @@
-// Where soft's catalog card places its parts, through their public tokens and their place in the card's flow.
-// Grid: one rhythm from the top, the maker line 12px under the photo. List: the design's row, its narrow form stacked
-// below a 56rem card (ui-kit/styles/designs/soft/blocks/vc-product-card.scss draws its areas); on a phone the photo
-// goes.
+// Where soft's catalog card places its parts, through their public tokens and their place in the card's flow. The
+// list row's areas are ui-kit's (ui-kit/styles/designs/soft/blocks/vc-product-card.scss).
 .product-card {
   $grid: "";
   $list: "";
+  // The add-to-cart cell's width in the wide row; under containers.4xl the cell takes up to the larger one.
+  $cart-width: 9.375rem;
+  $cart-max-width: 13.75rem;
 
   &--grid {
     $grid: &;
@@ -22,7 +23,6 @@
     #{$list} & {
       @apply me-0 size-20;
 
-      // The wide row's photo column is 72px with a 12px gap: the photo runs 8px into the gap.
       @container (min-width: theme("containers.4xl")) {
         @apply me-1;
       }
@@ -44,8 +44,6 @@
   }
 
   &__title {
-    --vc-product-title-font-size: 0.9375rem;
-
     #{$grid} & {
       --vc-product-title-link-color: var(--color-neutral-950);
       --vc-product-title-link-hover-color: var(--color-accent-600);
@@ -64,8 +62,8 @@
       @apply mt-2 min-h-[3.2375rem];
     }
 
-    // A long chip truncates instead of widening the product column. A row keeps no room for properties it lacks;
-    // the grid does, so the prices of a row stand on one line.
+    // A long chip truncates instead of widening the product column. Unlike the grid, a row keeps no room for missing
+    // properties.
     #{$list} & {
       @apply min-w-0 max-w-none self-start;
 
@@ -81,20 +79,19 @@
 
   &__price {
     #{$grid} & {
-      --vc-product-price-font-size: 1.1875rem;
-
       @apply mt-2.5;
     }
 
     #{$list} & {
-      --vc-product-price-font-size: 1.25rem;
+      --vc-product-price-font-size: theme("fontSize.xl");
 
       @container (width < theme("containers.4xl")) {
         @apply ms-0 mt-2.5 w-full self-center;
       }
 
+      // The wide row's price cell grows with a long figure instead of breaking it.
       @container (min-width: theme("containers.4xl")) {
-        @apply w-[7.75rem];
+        @apply w-max min-w-[7.75rem];
       }
     }
   }
@@ -109,22 +106,25 @@
       @apply self-center;
 
       @container (width < theme("containers.4xl")) {
-        @apply ms-0 mt-2.5 w-full min-w-[9.375rem] max-w-[13.75rem];
-      }
-
-      @container (min-width: theme("containers.4xl")) {
-        @apply w-[9.375rem];
+        @apply ms-0 mt-2.5 w-[#{$cart-max-width}] min-w-[#{$cart-width}] max-w-full;
       }
     }
   }
 
-  // The variations buttons are the secondary outline in soft: a product with variations opens a choice rather than
-  // going into the cart, so its button stays quieter than the brand colour of "Customize" and the stepper.
-  &__variations-button,
-  &__variations-link-button {
-    --vc-button-outline-primary-bg: var(--vc-button-outline-secondary-bg);
-    --vc-button-outline-primary-border: var(--vc-button-outline-secondary-border);
-    --vc-button-outline-primary-text: var(--vc-button-outline-secondary-text);
-    --vc-button-outline-primary-icon: var(--vc-button-outline-secondary-icon);
+  &__add-to-cart {
+    #{$list} & {
+      @container (min-width: theme("containers.4xl")) {
+        @apply w-[#{$cart-width}];
+      }
+    }
+  }
+
+  // A product button's link names its action in full: the cell takes its width.
+  &__button {
+    #{$list} & {
+      @container (min-width: theme("containers.4xl")) {
+        @apply w-max min-w-[#{$cart-width}];
+      }
+    }
   }
 }

@@ -14,11 +14,11 @@
     }
   }
 
+  // The default shadow step, reshaped into the frosted pill's rim and the shade along its bottom.
   &--background {
-    @apply gap-1.5 bg-additional-50/90 p-px backdrop-blur-[28px] backdrop-saturate-[1.8];
+    --vc-shadow-default-1: inset 0 0 0 1px rgb(from var(--color-additional-50) r g b / 0.6);
+    --vc-shadow-default-2: inset 0 -1px 2px rgb(from var(--color-neutral-950) r g b / 0.06);
 
-    box-shadow:
-      inset 0 0 0 1px rgb(from var(--color-additional-50) r g b / 0.6),
-      inset 0 -1px 2px rgb(from var(--color-neutral-950) r g b / 0.06);
+    @apply gap-1.5 bg-additional-50/90 p-px shadow backdrop-blur-[1.75rem] backdrop-saturate-[1.8];
   }
 }
