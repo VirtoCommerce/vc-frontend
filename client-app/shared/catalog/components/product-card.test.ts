@@ -1,10 +1,12 @@
 import { shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, ref } from "vue";
+import { setGlobals } from "@/core/globals";
 import { getItem, vTrackItem } from "@/core/plugins/dom-analytics/registry";
 import { createI18n } from "@/i18n";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { uiKit } from "@/ui-kit";
+import { VcProductVendor } from "@/ui-kit/components";
 import enMessages from "../../../../locales/en.json";
 import ProductCard from "./product-card.vue";
 import type { Product } from "@/core/api/graphql/types";
@@ -13,10 +15,16 @@ import ExtensionPointList from "@/shared/common/components/extension-point-list.
 import ExtensionPoint from "@/shared/common/components/extension-point.vue";
 
 const catalogFilters = vi.hoisted(() => ({ inStock: false }));
+const themeSettings = vi.hoisted(() => ({ vendor_enabled: false }));
 
 vi.mock("@/core/composables", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/composables")>()),
   useBrowserTarget: () => ({ browserTarget: ref("_self") }),
+}));
+
+vi.mock("@/core/composables/useThemeContext", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/composables/useThemeContext")>()),
+  useThemeContext: () => ({ themeContext: computed(() => ({ settings: themeSettings })) }),
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
@@ -119,6 +127,7 @@ function panelHeading(wrapper: VueWrapper): string {
 
 beforeEach(() => {
   catalogFilters.inStock = false;
+  themeSettings.vendor_enabled = false;
 });
 
 describe("product card variations button label", () => {
@@ -231,5 +240,191 @@ describe("product card actions", () => {
         .findComponent(ProductAction)
         .exists(),
     ).toBe(false);
+  });
+});
+
+describe("product card structure", () => {
+  /** Renders every slot the card fills, each in a box named after it. */
+  const ProductCardSlotsStub = defineComponent({
+    name: "VcProductCard",
+
+    setup(_props, { slots }) {
+      return () =>
+        h("div", [
+          slots.maker ? h("div", { "data-slot": "maker" }, slots.maker()) : null,
+          slots.default?.(),
+          slots.stock ? h("div", { "data-slot": "stock" }, slots.stock()) : null,
+        ]);
+    },
+  });
+
+  function property(name: string, value: string) {
+    return { name, label: name, value, propertyType: "PRODUCT", propertyValueType: "SHORT_TEXT", hidden: false };
+  }
+
+  function createSimpleProduct(overrides: Partial<Product> = {}): Product {
+    return {
+      ...createProduct({ siblings: 0 }),
+      hasVariations: false,
+      isConfigurable: false,
+      availabilityData: { isInStock: true, isBuyable: true, isAvailable: true, availableQuantity: 500 },
+      ...overrides,
+    } as Product;
+  }
+
+  function mountStructure(product: Product, viewMode: "grid" | "list" = "grid") {
+    const i18n = createI18n("en", "USD");
+    i18n.global.setLocaleMessage("en", enMessages);
+    setGlobals({ i18n });
+
+    return shallowMount(ProductCard, {
+      props: { product, viewMode },
+      global: {
+        plugins: [i18n, uiKit],
+        directives: { trackItem: vTrackItem },
+        mocks: {
+          $cfg: {},
+          $canRenderExtensionPoint: () => false,
+        },
+        stubs: {
+          VcProductCard: ProductCardSlotsStub,
+          ProductOptionsBadge: false,
+          InStock: false,
+          VcBadge: false,
+          VcChip: false,
+          ExtensionPoint: true,
+          ExtensionPointList: true,
+        },
+        renderStubDefaultSlot: true,
+      },
+    });
+  }
+
+  function maker(wrapper: VueWrapper): string | undefined {
+    const element = wrapper.find(".product-card__maker");
+
+    return element.exists() ? element.text() : undefined;
+  }
+
+  function propertyLabels(wrapper: VueWrapper): string[] {
+    return wrapper.findAllComponents({ name: "VcProperty" }).map((item) => item.props("label") as string);
+  }
+
+  describe("maker line", () => {
+    const product = createSimpleProduct({
+      brandName: "Acme",
+      vendor: { id: "vendor-id", name: "Vendor Ltd" },
+    });
+
+    it("names the brand when the store does not show vendors", () => {
+      expect(maker(mountStructure(product))).toBe("Acme");
+    });
+
+    it("names the vendor when the store shows vendors", () => {
+      themeSettings.vendor_enabled = true;
+
+      expect(maker(mountStructure(product))).toBe("Vendor Ltd");
+    });
+
+    it("stands above the product name", () => {
+      const wrapper = mountStructure(product);
+      const makerLine = wrapper.get("[data-slot='maker']").element;
+      const title = wrapper.getComponent({ name: "VcProductTitle" }).element;
+
+      expect(makerLine.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("no longer repeats the vendor under the product name", () => {
+      themeSettings.vendor_enabled = true;
+
+      expect(mountStructure(product).findComponent(VcProductVendor).exists()).toBe(false);
+    });
+
+    it("keeps its place in the grid when there is no maker to name, and leaves the list row without it", () => {
+      const nameless = createSimpleProduct({ brandName: undefined });
+
+      expect(mountStructure(nameless, "grid").find("[data-slot='maker']").exists()).toBe(true);
+      expect(mountStructure(nameless, "list").find("[data-slot='maker']").exists()).toBe(false);
+    });
+  });
+
+  describe("properties", () => {
+    it("shows two properties", () => {
+      const product = createSimpleProduct({
+        properties: [property("Color", "Red"), property("Size", "M"), property("Material", "Wool")],
+      } as Partial<Product>);
+
+      expect(propertyLabels(mountStructure(product))).toEqual(["Color", "Size"]);
+    });
+
+    it("does not repeat the brand among them, whatever the case of its property name", () => {
+      const product = createSimpleProduct({
+        brandName: "Acme",
+        brand: { id: "brand-id", permalink: "acme", brandPropertyName: "Brand" },
+        properties: [property("BRAND", "Acme"), property("Color", "Red"), property("Size", "M")],
+      } as Partial<Product>);
+
+      expect(propertyLabels(mountStructure(product))).toEqual(["Color", "Size"]);
+    });
+  });
+
+  describe("options badge", () => {
+    function badgeText(wrapper: VueWrapper): string | undefined {
+      const badge = wrapper.findComponent({ name: "VcBadge" });
+
+      return badge.exists() ? badge.text() : undefined;
+    }
+
+    it("says Variants for a product with variations", () => {
+      expect(badgeText(mountStructure(createSimpleProduct({ hasVariations: true })))).toBe("Variants");
+    });
+
+    it("says Configurable for a configurable product", () => {
+      expect(badgeText(mountStructure(createSimpleProduct({ isConfigurable: true })))).toBe("Configurable");
+    });
+
+    it("is not there for a product bought as it is", () => {
+      expect(badgeText(mountStructure(createSimpleProduct()))).toBeUndefined();
+    });
+  });
+
+  describe("stock", () => {
+    function stockChip(wrapper: VueWrapper) {
+      return wrapper.getComponent({ name: "InStock" }).getComponent({ name: "VcChip" });
+    }
+
+    it("reads Low stock: N as a warning when the stock is low", () => {
+      const product = createSimpleProduct({
+        availabilityData: { isInStock: true, isBuyable: true, isAvailable: true, availableQuantity: 6 },
+      } as Partial<Product>);
+
+      for (const viewMode of ["grid", "list"] as const) {
+        const chip = stockChip(mountStructure(product, viewMode));
+
+        expect(chip.text()).toBe("Low stock: 6");
+        expect(chip.props("color")).toBe("warning");
+      }
+    });
+
+    it("reads the count as before when the stock is not low", () => {
+      const chip = stockChip(mountStructure(createSimpleProduct(), "list"));
+
+      expect(chip.text()).toBe("500");
+      expect(chip.props("color")).toBe("success");
+    });
+
+    it("is a cell of its own in the list, for a product with variations too", () => {
+      const product = createSimpleProduct({ hasVariations: true });
+      const cell = mountStructure(product, "list").get("[data-slot='stock']");
+
+      expect(cell.findComponent({ name: "InStock" }).exists()).toBe(true);
+    });
+
+    it("stays with the add-to-cart block in the grid", () => {
+      const wrapper = mountStructure(createSimpleProduct(), "grid");
+
+      expect(wrapper.find("[data-slot='stock']").exists()).toBe(false);
+      expect(wrapper.getComponent({ name: "AddToCartSimple" }).findComponent({ name: "InStock" }).exists()).toBe(true);
+    });
   });
 });
