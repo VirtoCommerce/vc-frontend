@@ -1571,7 +1571,7 @@
           "sorted_descending": "{column}, tri décroissant"
         },
         "reorder": {
-          "button": "Commander à nouveau",
+          "button": "Recommander",
           "title": "Commander à nouveau la commande n° {number}",
           "note": "Les prix et le stock sont actuels, pas ceux du {date}. Les quantités viennent de la commande : modifiez-les avant d'ajouter.",
           "load_error": "Impossible de charger les prix et le stock actuels. Réessayez plus tard.",

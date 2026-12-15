@@ -296,7 +296,7 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__reorder {
-    @apply order-last;
+    @apply order-last shrink-0;
 
     @container (width >= theme("containers.xl")) {
       @apply order-none;

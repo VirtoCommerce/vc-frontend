@@ -91,6 +91,7 @@
                 />
 
                 <InStock
+                  class="order-reorder-modal__stock"
                   :is-in-stock="item.line.product?.availabilityData.isInStock"
                   :quantity="item.line.product?.availabilityData.availableQuantity"
                   :is-digital="item.line.product?.productType === ProductType.Digital"
@@ -412,8 +413,13 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
     @apply text-center;
   }
 
+  // Stretched: the stepper is a size container and has no width of its own.
   &__quantity {
-    @apply flex flex-col items-center gap-2;
+    @apply flex flex-col gap-2;
+  }
+
+  &__stock {
+    @apply self-center;
   }
 
   &__price-change {
