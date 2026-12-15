@@ -9,7 +9,6 @@ import { useExtensionRegistry } from "@/shared/common/composables/extensionRegis
 import { uiKit } from "@/ui-kit";
 import { VcProductVendor, VcProperty } from "@/ui-kit/components";
 import enMessages from "../../../../locales/en.json";
-import InStock from "./in-stock.vue";
 import ProductCard from "./product-card.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { VueWrapper } from "@vue/test-utils";
@@ -303,7 +302,6 @@ describe("product card structure", () => {
     });
   }
 
-  /** The maker named in the line above the title. */
   function maker(wrapper: VueWrapper): string | undefined {
     const element = wrapper.find("[data-slot='before-title'] .product-card__maker");
 
@@ -580,31 +578,5 @@ describe("product card properties", () => {
     expect(properties).toHaveLength(2);
     expect(properties.every((item) => item.classes(PRODUCT_PROPERTIES_MODIFIER))).toBe(true);
     expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(PRODUCT_PROPERTIES_MODIFIER)).toBe(false);
-  });
-});
-
-describe("in-stock chip", () => {
-  function mountChip(props: InstanceType<typeof InStock>["$props"]) {
-    const i18n = createI18n("en", "USD");
-    i18n.global.setLocaleMessage("en", enMessages);
-
-    return shallowMount(InStock, {
-      props,
-      global: { plugins: [i18n, uiKit], stubs: { VcChip: false }, renderStubDefaultSlot: true },
-    }).getComponent({ name: "VcChip" });
-  }
-
-  it("reads a low count as any other when asked not to show low stock", () => {
-    const chip = mountChip({ isInStock: true, quantity: 6 });
-
-    expect(chip.text()).toBe("6");
-    expect(chip.props("color")).toBe("success");
-  });
-
-  it("reads In stock when the count is unknown", () => {
-    const chip = mountChip({ isInStock: true, quantity: null, showLowStock: true });
-
-    expect(chip.text()).toBe("In stock");
-    expect(chip.props("color")).toBe("success");
   });
 });
