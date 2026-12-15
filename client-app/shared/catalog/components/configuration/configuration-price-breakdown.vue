@@ -16,7 +16,6 @@
 
 <script setup lang="ts">
 import { computed, toRef } from "vue";
-import { useI18n } from "vue-i18n";
 import { useConfigurableProduct } from "@/shared/catalog/composables";
 import type { PriceType } from "@/core/api/graphql/types";
 
@@ -27,23 +26,12 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { n } = useI18n();
 const configurableProductId = toRef(props, "productId");
 const { configuredLineItem, loading } = useConfigurableProduct(configurableProductId.value);
 
 const base = computed(() => props.basePrice?.actual);
 
-// The server returns one price for the whole configuration, so the options part is what the base leaves of it.
-const options = computed(() => {
-  const total = configuredLineItem.value?.extendedPrice?.amount;
-  const baseAmount = base.value?.amount;
-
-  if (total === undefined || baseAmount === undefined || total < baseAmount) {
-    return undefined;
-  }
-
-  return { formattedAmount: n(total - baseAmount, "currency") };
-});
+const options = computed(() => configuredLineItem.value?.optionsPrice);
 </script>
 
 <style lang="scss">
