@@ -1,7 +1,7 @@
-// Soft's loading row is the row's flat plate on a neutral-100 hairline at every width, with an 80px photo and a pill
-// for the button. It draws no maker line.
+// Soft's loading row is the row's flat plate, with the card's corners, on a neutral-100 hairline at every width, with
+// an 80px photo and a pill for the button. It draws no maker line.
 .product-skeleton-list {
-  @apply gap-x-3 rounded-[--vc-radius] border border-neutral-100 px-4 py-3 shadow-none outline-0;
+  @apply gap-x-3 rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-100 px-4 py-3 shadow-none outline-0;
 
   &__image {
     @apply size-20 rounded-[--vc-product-image-radius];

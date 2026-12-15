@@ -1,7 +1,7 @@
-// Soft's loading card in the grid is the card's flat plate on a neutral-200 hairline, holding its blocks at the
-// design's heights. It draws no maker line, "from", quick actions or stock chips.
+// Soft's loading card in the grid is the card's flat plate, with the card's corners, on a neutral-200 hairline, holding
+// its blocks at the design's heights. It draws no maker line, "from", quick actions or stock chips.
 .product-skeleton-grid {
-  @apply rounded-[--vc-radius] border border-neutral-200 px-2 pb-4 pt-2 shadow-none outline-0;
+  @apply rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-200 px-2 pb-4 pt-2 shadow-none outline-0;
 
   &__media {
     @apply pb-[100%];
