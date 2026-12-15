@@ -1569,6 +1569,24 @@
           "details_separator": "・",
           "sorted_ascending": "{column}、昇順",
           "sorted_descending": "{column}、降順"
+        },
+        "reorder": {
+          "button": "再注文",
+          "title": "注文 #{number} を再注文",
+          "note": "価格と在庫は {date} 時点ではなく現在のものです。数量は注文時のものです。追加する前に変更してください。",
+          "load_error": "現在の価格と在庫を読み込めませんでした。後でもう一度お試しください。",
+          "select_all": "すべて選択",
+          "quantity_label": "{name} の数量",
+          "ordered_label": "注文数",
+          "price_up": "値上がり",
+          "price_down": "値下がり",
+          "was_price": "以前 {price}",
+          "unavailable_title": "商品なし | ここから追加できない商品: {n} 点 | ここから追加できない商品: {n} 点",
+          "configurable": "商品ページでオプションを選択してください。",
+          "add_items": "カートに追加 | {n} 点をカートに追加 | {n} 点をカートに追加",
+          "added": "商品は追加されませんでした | 注文 #{number} の商品 {n} 点をカートに追加しました | 注文 #{number} の商品 {n} 点をカートに追加しました",
+          "limited": "在庫の都合で注文数より少なく追加しました: {names}",
+          "skipped": "カートに追加されなかった商品: {names}"
         }
       },
       "order_details": {

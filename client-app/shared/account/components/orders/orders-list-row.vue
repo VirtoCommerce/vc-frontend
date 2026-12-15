@@ -63,8 +63,21 @@
       </span>
     </div>
 
-    <div v-if="items.length" class="orders-list-row__toggle">
+    <div v-if="items.length" class="orders-list-row__actions">
       <VcButton
+        class="orders-list-row__reorder"
+        size="xs"
+        color="secondary"
+        variant="outline"
+        :aria-describedby="titleId"
+        :data-test-id="`order-${order.number}-reorder-button`"
+        @click="openReorder($event)"
+      >
+        {{ $t("pages.account.orders.reorder.button") }}
+      </VcButton>
+
+      <VcButton
+        class="orders-list-row__toggle"
         size="sm"
         color="secondary"
         variant="ghost"
@@ -94,10 +107,12 @@ import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
 import { getDisplayTotals, getKeywordWords, isLineItemMatched, sortLineItemsByKeyword } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
+import { useModal } from "@/shared/modal";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderStatus from "../order-status.vue";
 import OrderHighlightedText from "./order-highlighted-text.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
+import OrderReorderModal from "./order-reorder-modal.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -114,6 +129,7 @@ const props = defineProps<IProps>();
 
 const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
+const { openModal } = useModal();
 
 const titleId = useComponentId("orders-list-row-title");
 const linesId = useComponentId("orders-list-row-lines");
@@ -152,6 +168,14 @@ const details = computed(() => {
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.order.id } }));
 const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+
+function openReorder(event: MouseEvent): void {
+  openModal({
+    component: OrderReorderModal,
+    props: { order: props.order },
+    triggerElement: event.currentTarget as HTMLElement,
+  });
+}
 </script>
 
 <style lang="scss">
@@ -162,7 +186,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   grid-template-areas:
     "lead   lead"
     "order  total"
-    "toggle toggle"
+    "actions actions"
     "lines  lines";
 
   &:last-child {
@@ -175,7 +199,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
     grid-template-columns: var(--columns);
     grid-template-areas:
-      "lead  order total toggle"
+      "lead  order total actions"
       "lines lines lines lines";
   }
 
@@ -257,17 +281,25 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
     @apply text-sm text-neutral-600;
   }
 
-  &__toggle {
-    @apply border-t border-neutral-200 pt-2;
+  &__actions {
+    @apply flex items-center justify-between gap-3 border-t border-neutral-200 pt-2;
 
-    grid-area: toggle;
+    grid-area: actions;
 
     @container (width >= theme("containers.xl")) {
-      @apply justify-self-end border-t-0 pt-0;
+      @apply justify-end border-t-0 pt-0;
     }
 
     @media print {
       @apply hidden;
+    }
+  }
+
+  &__reorder {
+    @apply order-last;
+
+    @container (width >= theme("containers.xl")) {
+      @apply order-none;
     }
   }
 

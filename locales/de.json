@@ -1569,6 +1569,24 @@
           "details_separator": " · ",
           "sorted_ascending": "{column}, aufsteigend sortiert",
           "sorted_descending": "{column}, absteigend sortiert"
+        },
+        "reorder": {
+          "button": "Erneut bestellen",
+          "title": "Bestellung #{number} erneut bestellen",
+          "note": "Preise und Bestand sind aktuell, nicht vom {date}. Die Mengen stammen aus der Bestellung — ändern Sie sie vor dem Hinzufügen.",
+          "load_error": "Aktuelle Preise und Bestände konnten nicht geladen werden. Versuchen Sie es später erneut.",
+          "select_all": "Alle auswählen",
+          "quantity_label": "Menge von {name}",
+          "ordered_label": "Bestellt",
+          "price_up": "Preis gestiegen",
+          "price_down": "Preis gesunken",
+          "was_price": "vorher {price}",
+          "unavailable_title": "Keine Artikel | {n} Artikel kann hier nicht hinzugefügt werden | {n} Artikel können hier nicht hinzugefügt werden",
+          "configurable": "Wählen Sie die Optionen auf der Produktseite.",
+          "add_items": "In den Warenkorb | {n} Artikel in den Warenkorb | {n} Artikel in den Warenkorb",
+          "added": "Keine Artikel hinzugefügt | {n} Artikel aus Bestellung #{number} wurde in den Warenkorb gelegt | {n} Artikel aus Bestellung #{number} wurden in den Warenkorb gelegt",
+          "limited": "Wegen des Bestands weniger als bestellt hinzugefügt: {names}",
+          "skipped": "Nicht in den Warenkorb gelegt: {names}"
         }
       },
       "order_details": {

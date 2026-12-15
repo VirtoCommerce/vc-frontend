@@ -1,0 +1,41 @@
+#import "../../../common/fragments/money.graphql"
+#import "../../fragments/availabilityData.graphql"
+
+query GetProductsAvailability(
+  $storeId: String!
+  $userId: String!
+  $currencyCode: String!
+  $cultureName: String
+  $productIds: [String]
+  $first: Int
+) {
+  products(
+    storeId: $storeId
+    userId: $userId
+    currencyCode: $currencyCode
+    cultureName: $cultureName
+    productIds: $productIds
+    first: $first
+  ) {
+    items {
+      id
+      slug
+      minQuantity
+      maxQuantity
+      packSize
+      productType
+      isConfigurable
+      availabilityData {
+        ...availabilityData
+      }
+      price {
+        actual {
+          ...money
+        }
+        list {
+          ...money
+        }
+      }
+    }
+  }
+}

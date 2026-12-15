@@ -59,10 +59,12 @@ query GetOrganizationOrders(
       purchaseOrderNumber
       items @include(if: $withItems) {
         id
+        productId
         name
         sku
         imageUrl
         isGift
+        showPlacedPrice
         quantity
         placedPrice {
           ...money
