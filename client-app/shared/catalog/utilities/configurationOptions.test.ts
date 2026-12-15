@@ -19,7 +19,11 @@ import type { OptionsType, OptionType } from "./configurationOptions";
 vi.mock("@/core/globals", () => ({
   globals: {
     i18n: {
-      global: { t: (key: string) => key, d: (value: unknown) => String(value), n: (value: unknown) => String(value) },
+      global: {
+        t: (key: string) => key,
+        d: (value: Date) => value.toLocaleDateString("en-US", { timeZone: "UTC" }),
+        n: (value: number) => value.toLocaleString("en-US"),
+      },
     },
   },
 }));
@@ -49,6 +53,30 @@ function createOption(
         multivalue: false,
         propertyType: PropertyType.Product,
         propertyValueType: PropertyValueTypes.ShortText,
+      })),
+    },
+  } as unknown as OptionType;
+}
+
+function createOptionWithValues(
+  id: string,
+  properties: [name: string, value: unknown, type?: PropertyValueTypes][],
+): OptionType {
+  const option = createOption(id);
+
+  return {
+    ...option,
+    product: {
+      ...option.product,
+      properties: properties.map(([name, value, type = PropertyValueTypes.ShortText]) => ({
+        id: name,
+        name,
+        label: name,
+        value,
+        hidden: false,
+        multivalue: true,
+        propertyType: PropertyType.Product,
+        propertyValueType: type,
       })),
     },
   } as unknown as OptionType;
@@ -169,6 +197,34 @@ describe("getOptionFilterGroups", () => {
   });
 });
 
+describe("multi-value properties", () => {
+  const SEASON = getPropertyColumnId("Season");
+  const options = [
+    createOptionWithValues("a", [
+      ["Season", "Summer"],
+      ["Season", "All-season"],
+    ]),
+    createOptionWithValues("b", [["Season", "Summer"]]),
+    createOptionWithValues("c", [["Season", "Winter"]]),
+  ];
+
+  it("shows all values in the column", () => {
+    expect(getOptionProperties(options[0]).get("Season")?.value).toBe("Summer, All-season");
+  });
+
+  it("lists and counts each value as a filter value of its own", () => {
+    expect(getOptionFilterGroups(options).find(({ id }) => id === SEASON)?.values).toEqual([
+      { value: "All-season", count: 1 },
+      { value: "Summer", count: 2 },
+      { value: "Winter", count: 1 },
+    ]);
+  });
+
+  it("matches an option by any of its values", () => {
+    expect(ids(filterOptions(options, { filters: { [SEASON]: ["Summer"] } }))).toEqual(["a", "b"]);
+  });
+});
+
 describe("filterOptions", () => {
   const options = [
     createOption("a", { Brand: "Acme", Rim: "16" }, { name: "Summer Grip", price: 0 }),
@@ -249,6 +305,25 @@ describe("sortOptions", () => {
       "b",
       "a",
     ]);
+  });
+
+  it("sorts number and date properties by their value, not by the formatted text", () => {
+    const WIDTH = getPropertyColumnId("Width");
+    const DATE = getPropertyColumnId("Date");
+    const options = [
+      ["a", 950, "2026-12-01"],
+      ["b", 1200, "2027-01-05"],
+      ["c", 16, "2026-02-01"],
+    ].map(([id, width, date]) =>
+      createOptionWithValues(id as string, [
+        ["Width", width, PropertyValueTypes.Number],
+        ["Date", date, PropertyValueTypes.DateTime],
+      ]),
+    );
+
+    expect(ids(sortOptions(options, { columnId: WIDTH, direction: "asc" }))).toEqual(["c", "a", "b"]);
+    expect(ids(sortOptions(options, { columnId: DATE, direction: "asc" }))).toEqual(["c", "a", "b"]);
+    expect(getOptionFilterGroups(options)[0].values.map(({ value }) => value)).toEqual(["16", "950", "1,200"]);
   });
 
   it("sorts by name ignoring case", () => {

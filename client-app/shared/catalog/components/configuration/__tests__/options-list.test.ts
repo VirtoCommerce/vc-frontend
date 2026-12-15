@@ -136,6 +136,10 @@ function getFilterCheckbox(group: string, value: string) {
   return getPage().get<HTMLInputElement>(`[data-test-id="options-list-filter-${group}-${value}-option"]`);
 }
 
+function getSearchInput(wrapper: VueWrapper) {
+  return wrapper.get<HTMLInputElement>('[data-test-id="options-list-search-input"]');
+}
+
 function getPriceSortButton(wrapper: VueWrapper) {
   return wrapper.findAll("th").at(-1)!.get("button");
 }
@@ -320,6 +324,21 @@ describe("OptionsList", () => {
       expect(getRadios(wrapper)).toHaveLength(4);
       expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(false);
     });
+
+    it("clears the search with its clear button while the filters leave nothing", async () => {
+      const wrapper = await mountList();
+
+      await openFilters(wrapper);
+      await getFilterCheckbox("property:Brand", "Acme").setValue(true);
+      await getFilterCheckbox("property:Rim", "18").setValue(true);
+      await applyFilters();
+      await getSearchInput(wrapper).setValue("a");
+
+      await wrapper.get(".vc-input__clear").trigger("click");
+
+      expect(getSearchInput(wrapper).element.value).toBe("");
+      expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
+    });
   });
 
   describe("filters", () => {
@@ -400,6 +419,7 @@ describe("OptionsList", () => {
       await wrapper.get('[data-test-id="options-list-chip-property:Rim-17"] button').trigger("click");
 
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
+      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
     });
 
     it("clears every applied filter with the reset chip", async () => {
@@ -413,6 +433,7 @@ describe("OptionsList", () => {
 
       expect(getRadios(wrapper)).toHaveLength(4);
       expect(wrapper.find('[data-test-id="options-list-reset-filters-chip"]').exists()).toBe(false);
+      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
     });
 
     it("says nothing else matches while the selected option stays in the list", async () => {

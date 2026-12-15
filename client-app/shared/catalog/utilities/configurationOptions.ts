@@ -1,5 +1,5 @@
-import { PropertyType } from "@/core/api/graphql/types";
-import { getPropertiesGroupedByName } from "@/core/utilities";
+import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
+import { getPropertyValue, getVariationPropertiesGroupedByName } from "@/core/utilities";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "../constants/product";
 import type { ConfigurationSectionType, Property } from "@/core/api/graphql/types";
 import type { DeepReadonly } from "vue";
@@ -47,9 +47,17 @@ export interface ISortOptionsParams {
   direction: OptionSortDirectionType;
 }
 
+type SortValueType = string | number;
+
+interface IOptionPropertyValue {
+  text: string;
+  sortValue: SortValueType;
+}
+
 interface IOptionProperty {
   label: string;
   value: string;
+  values: IOptionPropertyValue[];
 }
 
 export const OPTION_NAME_COLUMN_ID = "name";
@@ -63,25 +71,51 @@ export function getPropertyColumnId(propertyName: string): string {
   return `${PROPERTY_ID_PREFIX}${propertyName}`;
 }
 
+function getPropertySortValue(property: Property, text: string): SortValueType {
+  switch (property.propertyValueType) {
+    case PropertyValueTypes.Integer:
+    case PropertyValueTypes.Number:
+      return Number(property.value);
+
+    case PropertyValueTypes.DateTime:
+      return new Date(property.value as string).getTime();
+
+    default:
+      return text;
+  }
+}
+
 /** Visible product properties of an option by name, in the product's own order. */
 export function getOptionProperties(option: OptionType): Map<string, IOptionProperty> {
-  const properties = (option.product?.properties ?? []) as Property[];
+  const properties = ((option.product?.properties ?? []) as Property[]).filter((property) => !property.hidden);
   const result = new Map<string, IOptionProperty>();
 
-  for (const [name, property] of Object.entries(getPropertiesGroupedByName(properties, PropertyType.Product))) {
-    const value = String(property.value ?? "").trim();
+  for (const [name, group] of getVariationPropertiesGroupedByName(properties, PropertyType.Product)) {
+    const values = group.flatMap((property) => {
+      const text = String(getPropertyValue(property) ?? "").trim();
 
-    if (name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME && value) {
-      result.set(name, { label: property.label || name, value });
+      return text ? [{ text, sortValue: getPropertySortValue(property, text) }] : [];
+    });
+
+    if (name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME && values.length) {
+      result.set(name, {
+        label: group[0].label || name,
+        value: values.map(({ text }) => text).join(", "),
+        values,
+      });
     }
   }
 
   return result;
 }
 
+function getOptionProperty(option: OptionType, columnId: string): IOptionProperty | undefined {
+  return getOptionProperties(option).get(columnId.slice(PROPERTY_ID_PREFIX.length));
+}
+
 /** Value of a property column (see `getOptionColumns`) for one option. */
 export function getOptionColumnValue(option: OptionType, columnId: string): string | undefined {
-  return getOptionProperties(option).get(columnId.slice(PROPERTY_ID_PREFIX.length))?.value;
+  return getOptionProperty(option, columnId)?.value;
 }
 
 export function getOptionQuantity(option: OptionType): number {
@@ -123,13 +157,22 @@ function getOptionName(option: OptionType): string {
 }
 
 function collectPropertyStats(options: OptionsType) {
-  const stats = new Map<string, { label: string; counts: Map<string, number>; presentCount: number }>();
+  const stats = new Map<
+    string,
+    { label: string; counts: Map<string, number>; values: Map<string, SortValueType>; presentCount: number }
+  >();
 
   for (const option of options) {
-    for (const [name, { label, value }] of getOptionProperties(option)) {
-      const entry = stats.get(name) ?? { label, counts: new Map<string, number>(), presentCount: 0 };
+    for (const [name, { label, value, values }] of getOptionProperties(option)) {
+      const entry = stats.get(name) ?? {
+        label,
+        counts: new Map<string, number>(),
+        values: new Map<string, SortValueType>(),
+        presentCount: 0,
+      };
 
       entry.counts.set(value, (entry.counts.get(value) ?? 0) + 1);
+      values.forEach(({ text, sortValue }) => entry.values.set(text, sortValue));
       entry.presentCount += 1;
       stats.set(name, entry);
     }
@@ -142,17 +185,17 @@ function compareText(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 }
 
-function toNumber(value: string): number | undefined {
-  const parsed = value.trim() === "" ? Number.NaN : Number(value);
+function toNumber(value: SortValueType): number | undefined {
+  const parsed = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
 
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function compareValues(a: string, b: string): number {
+function compareValues(a: SortValueType, b: SortValueType): number {
   const numberA = toNumber(a);
   const numberB = toNumber(b);
 
-  return numberA !== undefined && numberB !== undefined ? numberA - numberB : compareText(a, b);
+  return numberA !== undefined && numberB !== undefined ? numberA - numberB : compareText(String(a), String(b));
 }
 
 /** Properties whose value differs between options (a property missing on some options counts as a difference). */
@@ -182,12 +225,12 @@ function matchesSearch(option: OptionType, search: string | undefined): boolean 
   return words.every((word) => haystack.includes(word));
 }
 
-function getOptionFilterValue(option: OptionType, groupId: string): string | undefined {
+function getOptionFilterValues(option: OptionType, groupId: string): string[] {
   if (groupId === OPTION_PRICE_COLUMN_ID) {
-    return isOptionIncluded(option) ? OPTION_PRICE_FILTER_VALUES.included : OPTION_PRICE_FILTER_VALUES.extra;
+    return [isOptionIncluded(option) ? OPTION_PRICE_FILTER_VALUES.included : OPTION_PRICE_FILTER_VALUES.extra];
   }
 
-  return getOptionColumnValue(option, groupId);
+  return getOptionProperty(option, groupId)?.values.map(({ text }) => text) ?? [];
 }
 
 function matchesFilters(option: OptionType, filters: OptionFiltersType | undefined, skipGroupId?: string): boolean {
@@ -196,9 +239,7 @@ function matchesFilters(option: OptionType, filters: OptionFiltersType | undefin
       return true;
     }
 
-    const value = getOptionFilterValue(option, groupId);
-
-    return value !== undefined && selected.includes(value);
+    return getOptionFilterValues(option, groupId).some((value) => selected.includes(value));
   });
 }
 
@@ -216,15 +257,16 @@ export function getOptionFilterGroups(options: OptionsType, context: IOptionsFil
 
     return values.map((value) => ({
       value,
-      count: candidates.filter((option) => getOptionFilterValue(option, groupId) === value).length,
+      count: candidates.filter((option) => getOptionFilterValues(option, groupId).includes(value)).length,
     }));
   }
 
-  for (const [name, { label, counts }] of collectPropertyStats(options)) {
+  for (const [name, { label, counts, values }] of collectPropertyStats(options)) {
     if (counts.size > 1) {
       const id = getPropertyColumnId(name);
+      const sortedValues = [...values].sort(([, a], [, b]) => compareValues(a, b)).map(([text]) => text);
 
-      groups.push({ id, title: label, values: buildValues(id, [...counts.keys()].sort(compareValues)) });
+      groups.push({ id, title: label, values: buildValues(id, sortedValues) });
     }
   }
 
@@ -249,7 +291,7 @@ export function filterOptions(options: OptionsType, params: IFilterOptionsParams
   );
 }
 
-function getSortValue(option: OptionType, columnId: string): string | number | undefined {
+function getOptionSortValue(option: OptionType, columnId: string): SortValueType | undefined {
   if (columnId === OPTION_NAME_COLUMN_ID) {
     return getOptionName(option);
   }
@@ -258,25 +300,20 @@ function getSortValue(option: OptionType, columnId: string): string | number | u
     return getOptionPriceAmount(option);
   }
 
-  return getOptionColumnValue(option, columnId);
+  return getOptionProperty(option, columnId)?.values[0]?.sortValue;
 }
 
 /** Sorts a copy of `options`; numbers compare as numbers, text naturally, and options without a value go last either way. */
 export function sortOptions(options: OptionsType, { columnId, direction }: ISortOptionsParams): OptionType[] {
   const sign = direction === "desc" ? -1 : 1;
-  const keyed = options.map((option) => ({ option, value: getSortValue(option, columnId) }));
+  const keyed = options.map((option) => ({ option, value: getOptionSortValue(option, columnId) }));
 
   keyed.sort((a, b) => {
     if (a.value === undefined || b.value === undefined) {
       return Number(a.value === undefined) - Number(b.value === undefined);
     }
 
-    const result =
-      typeof a.value === "number" && typeof b.value === "number"
-        ? a.value - b.value
-        : compareValues(String(a.value), String(b.value));
-
-    return result * sign;
+    return compareValues(a.value, b.value) * sign;
   });
 
   return keyed.map(({ option }) => option);

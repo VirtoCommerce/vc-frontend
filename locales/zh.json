@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} 件"
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "按名称、品牌或尺寸搜索",
+            "search_aria_label": "搜索选项",
+            "no_results": "没有符合搜索或过滤条件的选项。",
+            "remove_filter": "移除过滤器：{value}",
+            "select_column": "选择",
+            "image_column": "图片",
+            "name_column": "名称",
+            "price": "价格",
+            "included": "已包含",
+            "extra_cost": "额外费用",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

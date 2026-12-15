@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} szt."
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "Szukaj według nazwy, marki lub rozmiaru",
+            "search_aria_label": "Szukaj opcji",
+            "no_results": "Żadna opcja nie pasuje do wyszukiwania ani filtrów.",
+            "remove_filter": "Usuń filtr: {value}",
+            "select_column": "Wybierz",
+            "image_column": "Zdjęcie",
+            "name_column": "Nazwa",
+            "price": "Cena",
+            "included": "Wliczone",
+            "extra_cost": "Dopłata",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

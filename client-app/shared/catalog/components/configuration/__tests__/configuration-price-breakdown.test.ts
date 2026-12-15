@@ -28,6 +28,7 @@ function mountBreakdown(props: { basePrice?: PriceType } = { basePrice }) {
           props: ["value"],
           template: '<span class="price">{{ value.formattedAmount }}</span>',
         },
+        VcLoaderOverlay: { template: '<div class="loader-overlay" />' },
       },
       stubs: {
         "i18n-t": { template: '<div><slot name="base" /> + <slot name="options" /></div>' },
@@ -64,11 +65,14 @@ describe("ConfigurationPriceBreakdown", () => {
     expect(mountBreakdown().text()).toBe("");
   });
 
-  it("renders nothing while the price is being recalculated", () => {
+  it("keeps the last prices under a loader while the price is being recalculated", () => {
     mocks.configuredLineItem.value = { extendedPrice: { amount: 142 } };
     mocks.loading.value = true;
 
-    expect(mountBreakdown().text()).toBe("");
+    const wrapper = mountBreakdown();
+
+    expect(wrapper.findAll(".price").map((price) => price.text())).toEqual(["$100.00", "$42.00"]);
+    expect(wrapper.find(".loader-overlay").exists()).toBe(true);
   });
 
   it("renders nothing before the configured price is known", () => {

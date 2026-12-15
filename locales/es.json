@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} uds."
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "Busca por nombre, marca o tamaño",
+            "search_aria_label": "Buscar opciones",
+            "no_results": "Ninguna opción coincide con tu búsqueda o tus filtros.",
+            "remove_filter": "Quitar filtro: {value}",
+            "select_column": "Seleccionar",
+            "image_column": "Imagen",
+            "name_column": "Nombre",
+            "price": "Precio",
+            "included": "Incluido",
+            "extra_cost": "Coste adicional",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

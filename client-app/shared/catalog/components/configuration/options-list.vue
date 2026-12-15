@@ -2,6 +2,7 @@
   <fieldset ref="root" class="options-list" :aria-label="section.name">
     <div class="options-list__toolbar">
       <VcInput
+        ref="searchInput"
         v-model="search"
         class="options-list__search"
         size="sm"
@@ -116,7 +117,7 @@
           clickable
           icon="rotate-ccw"
           data-test-id="options-list-reset-filters-chip"
-          @click="resetFilters()"
+          @click="onResetChipClick"
         >
           {{ $t("common.buttons.reset_filters") }}
         </VcChip>
@@ -262,7 +263,7 @@
       </VcTable>
     </div>
 
-    <VcPopupSidebar v-if="isMobile" :is-visible="isSidebarVisible" @hide="closeSidebar">
+    <VcPopupSidebar v-if="isMobile" :is-visible="isSidebarVisible" trap-focus @hide="closeSidebar">
       <OptionsListFilters v-model="pendingFilters" :groups="filterGroups" />
 
       <template #footer>
@@ -356,12 +357,13 @@ const { t } = useI18n();
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
 const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
+const searchInput = useTemplateRef<{ inputElement: HTMLInputElement | null }>("searchInput");
 const body = useTemplateRef<HTMLElement>("body");
 const prefersReducedMotion = usePreferredReducedMotion();
 let heightAnimation: Animation | undefined;
 let heightBefore = 0;
 
-const search = ref("");
+const search = ref<string>();
 const appliedFilters = ref<OptionFiltersType>({});
 const pendingFilters = ref<OptionFiltersType>({});
 const sort = ref<VcTableSortInfoType>();
@@ -426,7 +428,7 @@ const chips = computed<IFilterChip[]>(() =>
   ),
 );
 
-const hasCriteria = computed(() => !!search.value.trim() || chips.value.length > 0);
+const hasCriteria = computed(() => !!search.value?.trim() || chips.value.length > 0);
 
 const layoutKey = computed(() => `${rows.value.length}|${hasMatches.value}|${chips.value.length}`);
 
@@ -484,6 +486,11 @@ function resetFilters(close?: () => void): void {
 function resetAll(): void {
   search.value = "";
   resetFilters();
+  focusSearch();
+}
+
+function focusSearch(): void {
+  searchInput.value?.inputElement?.focus();
 }
 
 function removeFilter(groupId: string, value: string): void {
@@ -491,6 +498,12 @@ function removeFilter(groupId: string, value: string): void {
     ...appliedFilters.value,
     [groupId]: (appliedFilters.value[groupId] ?? []).filter((item) => item !== value),
   };
+  focusSearch();
+}
+
+function onResetChipClick(): void {
+  resetFilters();
+  focusSearch();
 }
 
 // Pointer convenience on the desktop rows; the keyboard reaches every option through its radio.
@@ -546,7 +559,7 @@ watch(
 );
 
 watch(isMobile, () => {
-  void closeSidebar();
+  isSidebarVisible.value = false;
 });
 </script>
 

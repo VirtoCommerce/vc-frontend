@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} kpl"
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "Hae nimellä, merkillä tai koolla",
+            "search_aria_label": "Hae valintoja",
+            "no_results": "Mikään valinta ei vastaa hakuasi tai suodattimia.",
+            "remove_filter": "Poista suodatin: {value}",
+            "select_column": "Valitse",
+            "image_column": "Kuva",
+            "name_column": "Nimi",
+            "price": "Hinta",
+            "included": "Sisältyy",
+            "extra_cost": "Lisähinta",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

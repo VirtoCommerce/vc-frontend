@@ -76,8 +76,7 @@ const titleId = useComponentId("configuration-section-title");
   --gap: theme("spacing[2.5]");
   --indent: calc(var(--number-size) + var(--gap));
 
-  // scroll-mt keeps the head clear of the sticky header when the section is scrolled into view.
-  @apply flex flex-col gap-3 py-7 scroll-mt-24;
+  @apply flex flex-col gap-3 py-7;
 
   @media (prefers-reduced-motion: no-preference) {
     transition:

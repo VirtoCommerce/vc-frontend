@@ -127,7 +127,8 @@ describe("ProductConfiguration sections", () => {
   });
 
   it("shows the options of a short section as tiles and of a long one as a list", () => {
-    const options = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `o${index}` }));
+    const options = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ id: `o${index}`, product: { id: `p${index}` } }));
 
     const wrapper = mountConfiguration([createSection("short", options(9)), createSection("long", options(10))]);
 
@@ -138,12 +139,25 @@ describe("ProductConfiguration sections", () => {
   });
 
   it("shows the options count in the head of a long section only", () => {
-    const options = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `o${index}` }));
+    const options = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ id: `o${index}`, product: { id: `p${index}` } }));
 
     const wrapper = mountConfiguration([createSection("short", options(9)), createSection("long", options(12))]);
 
     expect(getSection(wrapper, "short").find('[data-test-id="section-options-count"]').exists()).toBe(false);
     expect(getSection(wrapper, "long").find('[data-test-id="section-options-count"]').exists()).toBe(true);
+  });
+
+  it("counts only the options that have a product", () => {
+    const options = [
+      ...Array.from({ length: 9 }, (_, index) => ({ id: `o${index}`, product: { id: `p${index}` } })),
+      { id: "o9", product: null },
+    ];
+
+    const section = getSection(mountConfiguration([createSection("mixed", options)]), "mixed");
+
+    expect(section.find("options-tiles-stub").exists()).toBe(true);
+    expect(section.find('[data-test-id="section-options-count"]').exists()).toBe(false);
   });
 
   it("selects the chosen product with its fixed quantity", () => {

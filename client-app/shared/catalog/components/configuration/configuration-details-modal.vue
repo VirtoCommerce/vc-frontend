@@ -1,5 +1,6 @@
 <template>
   <VcModal
+    ref="modalRef"
     class="configuration-details-modal"
     :title="$t('shared.catalog.product_details.product_configuration.details.title')"
     hide-actions
@@ -12,6 +13,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { useCloseModalOnRouteChange } from "@/shared/modal";
 import ProductConfigurationChecklist from "./product-configuration-checklist.vue";
 
 interface IProps {
@@ -24,4 +27,7 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const modalRef = useTemplateRef<{ close: () => void }>("modalRef");
+useCloseModalOnRouteChange(() => modalRef.value?.close());
 </script>

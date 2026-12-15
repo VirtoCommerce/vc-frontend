@@ -49,24 +49,28 @@
         <template #default>
           {{ option.product.name }}
 
-          <span v-if="getQuantity(option) > 1" class="options-tiles__quantity">
+          <span v-if="getOptionQuantity(option) > 1" class="options-tiles__quantity">
             {{
               $t("shared.catalog.product_details.product_configuration.tiles.quantity", {
-                count: getQuantity(option),
+                count: getOptionQuantity(option),
               })
             }}
           </span>
         </template>
 
         <template #description>
-          <span v-if="isIncluded(option)" class="options-tiles__price">
+          <span v-if="isOptionIncluded(option)" class="options-tiles__price">
             {{ $t("shared.catalog.product_details.product_configuration.tiles.included") }}
           </span>
 
           <span v-else class="options-tiles__price">
             <span class="options-tiles__plus">+</span>
 
-            <VcProductPrice single-line :actual-price="getActualPrice(option)" :list-price="getListPrice(option)" />
+            <VcProductPrice
+              single-line
+              :actual-price="getOptionActualPrice(option)"
+              :list-price="getOptionListPrice(option)"
+            />
           </span>
         </template>
 
@@ -87,6 +91,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import {
+  getOptionActualPrice,
+  getOptionListPrice,
+  getOptionQuantity,
+  isOptionIncluded,
+} from "../../utilities/configurationOptions";
 import type { ConfigurationLineItemType, ConfigurationSectionType, Product } from "@/core/api/graphql/types";
 import type { DeepReadonly } from "vue";
 
@@ -130,7 +140,7 @@ const isShortList = computed(() => {
   return (
     productOptions.value.length > 0 &&
     new Set(labels).size === labels.length &&
-    productOptions.value.every((option) => !option.product.imgSrc && isIncluded(option))
+    productOptions.value.every((option) => !option.product.imgSrc && isOptionIncluded(option))
   );
 });
 
@@ -152,30 +162,13 @@ const selectedLabel = computed(() => {
   return isOptional.value && props.modelValue === undefined ? noneLabel.value : "";
 });
 
-function getQuantity(option: ProductOptionType): number {
-  return option.quantity ?? 1;
-}
-
 function getLabel(option: ProductOptionType): string {
-  return getQuantity(option) > 1
+  return getOptionQuantity(option) > 1
     ? t("shared.catalog.product_details.product_configuration.tiles.name_with_quantity", {
         name: option.product.name,
-        count: getQuantity(option),
+        count: getOptionQuantity(option),
       })
     : option.product.name;
-}
-
-function getActualPrice(option: ProductOptionType) {
-  return option.extendedPrice ?? option.salePrice ?? undefined;
-}
-
-// The backend gives the list price of one piece only, so a set shows no struck-through price.
-function getListPrice(option: ProductOptionType) {
-  return getQuantity(option) > 1 ? undefined : (option.listPrice ?? undefined);
-}
-
-function isIncluded(option: ProductOptionType): boolean {
-  return !getActualPrice(option)?.amount;
 }
 
 function getDiscount(option: ProductOptionType): string | undefined {

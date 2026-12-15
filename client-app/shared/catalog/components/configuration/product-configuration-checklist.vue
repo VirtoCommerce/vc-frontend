@@ -129,8 +129,8 @@ const items = computed(() =>
 );
 
 function onNavigate(sectionId: string) {
-  navigateToSection(sectionId);
   emit("navigate", sectionId);
+  navigateToSection(sectionId);
 }
 
 function getLabelId(sectionId: string) {

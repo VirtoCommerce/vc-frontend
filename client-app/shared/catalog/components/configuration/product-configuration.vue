@@ -16,7 +16,7 @@
         :selected="hasSelectedOption(section.id)"
         :error="validationErrors.get(section.id)"
         :highlighted="highlightedSectionId === section.id"
-        :options-count="isLongList(section) ? section.options?.length : undefined"
+        :options-count="isLongList(section) ? getProductOptionsCount(section) : undefined"
       >
         <template v-if="section.type === CONFIGURABLE_SECTION_TYPES.product">
           <OptionsList
@@ -164,10 +164,14 @@ onNavigateToSection(async (sectionId) => {
   sectionElement.focus({ preventScroll: true });
 });
 
+function getProductOptionsCount(section: DeepReadonly<ConfigurationSectionType>) {
+  return section.options?.filter((option) => !!option.product).length ?? 0;
+}
+
 function isLongList(section: DeepReadonly<ConfigurationSectionType>) {
   return (
     section.type === CONFIGURABLE_SECTION_TYPES.product &&
-    (section.options?.length ?? 0) >= CONFIGURATION_OPTIONS_LIST_THRESHOLD
+    getProductOptionsCount(section) >= CONFIGURATION_OPTIONS_LIST_THRESHOLD
   );
 }
 

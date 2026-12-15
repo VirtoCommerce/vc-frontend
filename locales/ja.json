@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} 個"
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "名前、ブランド、サイズで検索",
+            "search_aria_label": "オプションを検索",
+            "no_results": "検索条件またはフィルターに一致するオプションはありません。",
+            "remove_filter": "フィルターを削除: {value}",
+            "select_column": "選択",
+            "image_column": "画像",
+            "name_column": "名前",
+            "price": "価格",
+            "included": "含まれる",
+            "extra_cost": "追加料金",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

@@ -5,10 +5,6 @@
     </span>
 
     <template v-else>
-      <span v-if="quantity > 1" class="options-list-price__quantity">
-        {{ $t("shared.catalog.product_details.product_configuration.tiles.quantity", { count: quantity }) }}
-      </span>
-
       <i18n-t
         keypath="shared.catalog.product_details.product_configuration.options_list.extra_price"
         tag="span"
@@ -22,6 +18,10 @@
 
       <VcPriceDisplay v-if="hasListPrice" class="options-list-price__list" :value="listPrice" />
     </template>
+
+    <span v-if="quantity > 1" class="options-list-price__quantity">
+      {{ $t("shared.catalog.product_details.product_configuration.tiles.quantity", { count: quantity }) }}
+    </span>
   </span>
 </template>
 

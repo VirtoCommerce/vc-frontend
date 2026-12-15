@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} pcs"
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
+            "search_placeholder": "Rechercher par nom, marque ou taille",
+            "search_aria_label": "Rechercher des options",
+            "no_results": "Aucune option ne correspond à votre recherche ou à vos filtres.",
+            "remove_filter": "Supprimer le filtre : {value}",
+            "select_column": "Sélectionner",
             "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "name_column": "Nom",
+            "price": "Prix",
+            "included": "Inclus",
+            "extra_cost": "Supplément",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {

@@ -902,16 +902,16 @@
             "name_with_quantity": "{name} · {count} st."
           },
           "options_list": {
-            "search_placeholder": "Search by name, brand or size",
-            "search_aria_label": "Search options",
-            "no_results": "No options match your search or filters.",
-            "remove_filter": "Remove filter: {value}",
-            "select_column": "Select",
-            "image_column": "Image",
-            "name_column": "Name",
-            "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
+            "search_placeholder": "Sök på namn, märke eller storlek",
+            "search_aria_label": "Sök bland val",
+            "no_results": "Inga val matchar din sökning eller dina filter.",
+            "remove_filter": "Ta bort filter: {value}",
+            "select_column": "Välj",
+            "image_column": "Bild",
+            "name_column": "Namn",
+            "price": "Pris",
+            "included": "Ingår",
+            "extra_cost": "Tillägg i pris",
             "extra_price": "+{price}"
           },
           "section-text-fieldset": {
