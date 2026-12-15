@@ -96,7 +96,11 @@
         <Price class="product-price__value" :loading="configuredLineItemLoading" :value="price" />
       </div>
 
-      <ConfigurationPriceBreakdown v-if="product.isConfigurable" :product-id="product.id" :base-price="product.price" />
+      <ConfigurationPriceBreakdown
+        v-if="product.isConfigurable && !compact"
+        :product-id="product.id"
+        :base-price="product.price"
+      />
 
       <div class="product-price__actions">
         <ExtensionPoint
@@ -145,7 +149,7 @@ interface IProps {
   product: Product;
   variations?: Product[];
   templateLayout?: string;
-  /** Tightens the gap above the add-to-cart button, for the floating mobile bar. */
+  /** Layout for the floating mobile bar: a tighter gap above the add-to-cart button and no price breakdown. */
   compact?: boolean;
 }
 
