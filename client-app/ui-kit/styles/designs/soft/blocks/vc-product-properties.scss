@@ -1,0 +1,11 @@
+// Soft's product properties are chips side by side (vc-property.scss draws them), wrapping when they do not fit, at
+// every width the card shows them; with none there is nothing to space.
+.vc-product-properties {
+  --vc-property-font-size: theme("fontSize.xs");
+
+  @apply flex flex-row flex-wrap content-start gap-[0.3125rem];
+
+  &:empty {
+    @apply hidden;
+  }
+}

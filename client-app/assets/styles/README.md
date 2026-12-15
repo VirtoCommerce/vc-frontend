@@ -309,6 +309,15 @@ Soft's typography block sets every `--vc-typography-*` size, weight, case, line 
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
 them on `html[data-design="soft"] .vc-typography--variant--h1` (and so on) in `_custom.scss`: your value
 then applies at every width, soft's `lg` step for `h1`–`h3` included.
+Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets `--vc-product-title-font-size` and, in the grid,
+`--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.product-card__title`,
+`--vc-product-price-font-size` on `.product-card__price`, and on `.product-card__variations-button` and
+`.product-card__variations-link-button` the `--vc-button-outline-primary-*` tokens, which take the secondary outline's.
+Its stock chip (`designs/soft/blocks/in-stock.scss`) sets `--vc-chip-tonal-success-text`, `-warning-text` and
+`-danger-text` on `.in-stock`. ui-kit's soft blocks set `--vc-property-font-size` on `.vc-product-properties`,
+`--vc-icon-size` on `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`, and
+`--vc-button-icon-size` on `.vc-quantity-stepper`. A value on `html` doesn't reach them: override them on those blocks
+and elements under `html[data-design="soft"]` in `_custom.scss`.
 
 VcVariantPicker with `type="card"` reads `--vc-variant-picker-card-padding`, the space between the
 card's edge and its content (classic: `0.375rem` top and bottom, a side padding that grows with the

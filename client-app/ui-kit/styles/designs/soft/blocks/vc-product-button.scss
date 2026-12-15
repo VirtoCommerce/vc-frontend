@@ -1,0 +1,6 @@
+// Soft keeps the link under a product button close: 8px under it, 6px from its glyph.
+.vc-product-button {
+  &__link {
+    @apply mt-2 gap-1.5 leading-4;
+  }
+}

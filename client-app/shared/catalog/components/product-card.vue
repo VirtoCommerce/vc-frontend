@@ -10,6 +10,7 @@
   >
     <template #media>
       <VcProductImage
+        class="product-card__image"
         :data-vc-track="hasImageCarousel ? undefined : 'product-link'"
         :images="viewMode === 'grid' ? product.images : []"
         :img-src="product.imgSrc"
@@ -25,6 +26,7 @@
       </VcProductImage>
 
       <VcProductActions
+        class="product-card__actions"
         :direction="viewMode === 'grid' ? 'vertical' : 'horizontal'"
         :with-background="viewMode === 'grid'"
       >
@@ -42,6 +44,7 @@
     </template>
 
     <VcProductTitle
+      class="product-card__title"
       data-vc-track="product-link"
       :title="product.name"
       :to="link"
@@ -50,7 +53,7 @@
       @click="$emit('linkClick', product, $event)"
     />
 
-    <VcProductProperties v-if="cardType !== 'short'">
+    <VcProductProperties v-if="cardType !== 'short'" class="product-card__properties">
       <VcProperty v-for="(property, i) in properties" :key="i" :label="property.label">
         {{ property.value }}
       </VcProperty>
@@ -64,6 +67,7 @@
     </VcProductProperties>
 
     <VcProductPrice
+      class="product-card__price"
       :actual-price="actualPrice"
       :list-price="listPrice"
       :with-from-label="product.hasVariations"
@@ -80,6 +84,7 @@
 
     <VcProductButton
       v-else-if="product.isConfigurable"
+      class="product-card__button"
       data-test-id="product-card-configurations-button"
       data-vc-track="product-link"
       :to="link"
@@ -93,7 +98,7 @@
 
     <template v-else-if="product.hasVariations">
       <VcProductButton
-        class="product-card__variations-button"
+        class="product-card__button product-card__variations-button"
         :data-test-id="`variations-${product.code}-button`"
         :link-text="$t('pages.catalog.show_on_a_separate_page')"
         :link-to="link"
@@ -104,7 +109,7 @@
       />
 
       <VcProductButton
-        class="product-card__variations-link-button"
+        class="product-card__button product-card__variations-link-button"
         data-vc-track="product-link"
         :data-test-id="`variations-${product.code}-button`"
         :to="link"
@@ -116,7 +121,7 @@
       />
     </template>
 
-    <AddToCartSimple v-else :product="product" :reserved-space="viewMode === 'grid'">
+    <AddToCartSimple v-else class="product-card__add-to-cart" :product="product" :reserved-space="viewMode === 'grid'">
       <template v-if="viewMode === 'grid'">
         <InStock
           flag-low-stock

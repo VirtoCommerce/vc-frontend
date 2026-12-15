@@ -1,0 +1,56 @@
+// Dark: the card is a tinted inset on the plate, edged by a faint line of the light ink with a sheen along its top,
+// and it lifts on the darkest neutral, since the ink is light here and would draw a halo. The maker steps up one ink
+// rung: on the tint neutral-500 falls under AA.
+.vc-product-card {
+  $grid: "";
+  $list: "";
+
+  &--view-mode {
+    &--grid {
+      $grid: &;
+    }
+
+    &--list {
+      $list: &;
+    }
+  }
+
+  &--border {
+    @apply border-neutral-950/[0.09];
+
+    box-shadow: inset 0 1px 0 rgb(from var(--color-neutral-950) r g b / 0.07);
+  }
+
+  &--border#{$grid} {
+    &:hover {
+      box-shadow:
+        inset 0 1px 0 rgb(from var(--color-neutral-950) r g b / 0.07),
+        0 2px 6px rgb(from var(--color-neutral-50) r g b / 0.45),
+        0 10px 28px rgb(from var(--color-neutral-50) r g b / 0.5);
+    }
+  }
+
+  &--border#{$list} {
+    box-shadow:
+      0 2px 6px rgb(from var(--color-neutral-50) r g b / 0.45),
+      0 8px 22px rgb(from var(--color-neutral-50) r g b / 0.4);
+
+    &:hover {
+      box-shadow:
+        0 4px 10px rgb(from var(--color-neutral-50) r g b / 0.5),
+        0 12px 30px rgb(from var(--color-neutral-50) r g b / 0.5);
+    }
+  }
+
+  &__maker {
+    @apply text-neutral-600;
+  }
+
+  &__stock {
+    #{$list} & {
+      @container (width < theme("containers.4xl")) {
+        @apply border-neutral-950/[0.09];
+      }
+    }
+  }
+}
