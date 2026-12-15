@@ -66,7 +66,7 @@ function getPriceChange(line: ReorderOrderLineType, product: ReorderProductType)
   const placed = line.placedPrice;
   const current = product.price.actual;
 
-  if (!line.showPlacedPrice || !placed || placed.currency.code !== current.currency.code) {
+  if (!line.showPlacedPrice || placed?.currency.code !== current.currency.code) {
     return undefined;
   }
 
