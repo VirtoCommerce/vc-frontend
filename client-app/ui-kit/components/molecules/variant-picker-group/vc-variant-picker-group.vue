@@ -559,7 +559,7 @@ onMounted(() => {
 @use "@/ui-kit/styles/variant-picker-corner" as *;
 
 .vc-variant-picker-group {
-  --gap: theme("spacing.2");
+  --gap: var(--vc-variant-picker-group-gap, theme("spacing.2"));
 
   @apply flex flex-wrap gap-[--gap];
 

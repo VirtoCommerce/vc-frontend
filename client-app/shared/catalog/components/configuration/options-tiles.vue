@@ -215,6 +215,8 @@ $wide-screen: 1920px;
   // The tiles of a section share the row evenly: one fills it, two take a half each, three a third each,
   // and more than three wrap into rows of three (four on a wide monitor). A narrow section has fewer columns.
   &__group {
+    --vc-variant-picker-group-gap: theme("spacing.4");
+
     @apply grid-cols-1;
 
     &--count-2,
