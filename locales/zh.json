@@ -896,9 +896,12 @@
             "required": "必填",
             "options_count": "无选项 | {count} 个选项 | {count} 个选项"
           },
-          "tiles": {
+          "option_price": {
             "included": "已包含",
-            "quantity": "· {count} 件",
+            "extra_price": "+{price}",
+            "quantity": "· {count} 件"
+          },
+          "tiles": {
             "name_with_quantity": "{name} · {count} 件"
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "图片",
             "name_column": "名称",
             "price": "价格",
-            "included": "已包含",
-            "extra_cost": "额外费用",
-            "extra_price": "+{price}"
+            "extra_cost": "额外费用"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "自定义选项：{0}",

@@ -24,7 +24,7 @@
     <VcVariantPickerGroup
       v-else
       class="options-tiles__group"
-      :class="`options-tiles__group--${tileCountModifier}`"
+      :class="tileCountModifier && `options-tiles__group--${tileCountModifier}`"
       type="card"
       :columns="maxColumns"
       test-id="options-grid"
@@ -33,50 +33,46 @@
       :aria-label="section.name"
       @update:model-value="onSelectValue"
     >
-      <VcVariantPicker
-        v-for="option in productOptions"
-        :key="option.product.id"
-        :value="option.product.id"
-        is-available
-        test-id="product-option"
-      >
+      <VcVariantPicker v-for="tile in tiles" :key="tile.id" :value="tile.id" is-available test-id="product-option">
         <template v-if="hasImages" #prepend>
           <div class="options-tiles__media">
-            <VcImage class="options-tiles__image" :src="option.product.imgSrc" alt="" lazy />
+            <VcImage class="options-tiles__image" :src="tile.imgSrc" alt="" size-suffix="md" lazy />
           </div>
         </template>
 
         <template #default>
-          {{ option.product.name }}
+          {{ tile.name }}
 
-          <span v-if="getOptionQuantity(option) > 1" class="options-tiles__quantity">
+          <span v-if="tile.quantity > 1" class="options-tiles__quantity">
             {{
-              $t("shared.catalog.product_details.product_configuration.tiles.quantity", {
-                count: getOptionQuantity(option),
+              $t("shared.catalog.product_details.product_configuration.option_price.quantity", {
+                count: tile.quantity,
               })
             }}
           </span>
         </template>
 
         <template #description>
-          <span v-if="isOptionIncluded(option)" class="options-tiles__price">
-            {{ $t("shared.catalog.product_details.product_configuration.tiles.included") }}
+          <span v-if="tile.isIncluded" class="options-tiles__price">
+            {{ $t("shared.catalog.product_details.product_configuration.option_price.included") }}
           </span>
 
-          <span v-else class="options-tiles__price">
-            <span class="options-tiles__plus">+</span>
-
-            <VcProductPrice
-              single-line
-              :actual-price="getOptionActualPrice(option)"
-              :list-price="getOptionListPrice(option)"
-            />
-          </span>
+          <i18n-t
+            v-else
+            keypath="shared.catalog.product_details.product_configuration.option_price.extra_price"
+            tag="span"
+            scope="global"
+            class="options-tiles__price"
+          >
+            <template #price>
+              <VcProductPrice single-line :actual-price="tile.actualPrice" :list-price="tile.listPrice" />
+            </template>
+          </i18n-t>
         </template>
 
-        <template v-if="getDiscount(option)" #corner>
+        <template v-if="tile.discount" #corner>
           <VcBadge color="danger" size="xs" rounded nowrap>
-            {{ $t("shared.catalog.discount_badge.off", { discount: getDiscount(option) }) }}
+            {{ $t("shared.catalog.discount_badge.off", { discount: tile.discount }) }}
           </VcBadge>
         </template>
       </VcVariantPicker>
@@ -97,6 +93,7 @@ import {
   getOptionQuantity,
   isOptionIncluded,
 } from "../../utilities/configurationOptions";
+import { formatDiscountPercent } from "../../utilities/discount";
 import type { ConfigurationLineItemType, ConfigurationSectionType, Product } from "@/core/api/graphql/types";
 import type { DeepReadonly } from "vue";
 
@@ -115,11 +112,21 @@ interface IEmits {
 
 type ProductOptionType = DeepReadonly<ConfigurationLineItemType> & { product: DeepReadonly<Product> };
 
+interface ITile {
+  id: string;
+  name: string;
+  imgSrc?: string;
+  quantity: number;
+  isIncluded: boolean;
+  actualPrice: ReturnType<typeof getOptionActualPrice>;
+  listPrice: ReturnType<typeof getOptionListPrice>;
+  discount?: string;
+}
+
 const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const NONE_VALUE = "none";
-const MIN_DISCOUNT_FRACTION = 0.05;
 const MAX_COLUMNS = 3;
 
 const { t } = useI18n();
@@ -129,6 +136,19 @@ const isOptional = computed(() => !props.section.isRequired);
 
 const productOptions = computed(() =>
   (props.section.options ?? []).filter((option): option is ProductOptionType => !!option?.product),
+);
+
+const tiles = computed<ITile[]>(() =>
+  productOptions.value.map((option) => ({
+    id: option.product.id,
+    name: option.product.name,
+    imgSrc: option.product.imgSrc ?? undefined,
+    quantity: getOptionQuantity(option),
+    isIncluded: isOptionIncluded(option),
+    actualPrice: getOptionActualPrice(option),
+    listPrice: getOptionListPrice(option),
+    discount: getDiscount(option),
+  })),
 );
 
 const hasImages = computed(() => productOptions.value.some((option) => !!option.product.imgSrc));
@@ -148,7 +168,13 @@ const tileCount = computed(() => productOptions.value.length + (isOptional.value
 
 const maxColumns = computed<1 | 2 | 3>(() => Math.min(Math.max(tileCount.value, 1), MAX_COLUMNS) as 1 | 2 | 3);
 
-const tileCountModifier = computed(() => (tileCount.value > MAX_COLUMNS ? "many" : `count-${tileCount.value}`));
+const tileCountModifier = computed(() => {
+  if (tileCount.value > MAX_COLUMNS) {
+    return "many";
+  }
+
+  return tileCount.value > 1 ? `count-${tileCount.value}` : undefined;
+});
 
 const selectedValue = computed(() => props.modelValue ?? (isOptional.value ? NONE_VALUE : ""));
 
@@ -176,7 +202,7 @@ function getDiscount(option: ProductOptionType): string | undefined {
   const saleAmount = option.salePrice?.amount ?? 0;
   const fraction = listAmount > 0 ? (listAmount - saleAmount) / listAmount : 0;
 
-  return fraction >= MIN_DISCOUNT_FRACTION ? `${Math.round(fraction * 100)}%` : undefined;
+  return formatDiscountPercent(fraction);
 }
 
 function select(productId: string | undefined): void {
@@ -248,10 +274,6 @@ function onSelectLabel(value: string | string[]): void {
 
   &__price {
     @apply flex items-baseline;
-  }
-
-  &__plus {
-    @apply font-bold;
   }
 }
 </style>

@@ -894,11 +894,14 @@
           },
           "section": {
             "required": "Pakollinen",
-            "options_count": "Ei vaihtoehtoja | {count} vaihtoehto | {count} vaihtoehtoa"
+            "options_count": "Ei valintoja | {count} valinta | {count} valintaa"
+          },
+          "option_price": {
+            "included": "Sisältyy",
+            "extra_price": "+{price}",
+            "quantity": "· {count} kpl"
           },
           "tiles": {
-            "included": "Sisältyy",
-            "quantity": "· {count} kpl",
             "name_with_quantity": "{name} · {count} kpl"
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Kuva",
             "name_column": "Nimi",
             "price": "Hinta",
-            "included": "Sisältyy",
-            "extra_cost": "Lisähinta",
-            "extra_price": "+{price}"
+            "extra_cost": "Lisähinta"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Mukautettu vaihtoehto: {0}",

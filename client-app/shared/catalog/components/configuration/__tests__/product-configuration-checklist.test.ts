@@ -218,6 +218,18 @@ describe("ProductConfigurationChecklist", () => {
       expect(getRows(wrapper)).toEqual([{ status: "required", label: "Filling — required", action: "Check it out" }]);
     });
 
+    it("names the list by its visible heading", () => {
+      mocks.configuration.value = [createSection({ id: "layers", name: "Layers", isRequired: true })];
+
+      const wrapper = mountChecklist({ onlyUnset: true });
+      const list = wrapper.get('[data-test-id="configuration-checklist"]');
+
+      expect(list.attributes("aria-labelledby")).toBe(
+        wrapper.get('[data-test-id="configuration-checklist-heading"]').attributes("id"),
+      );
+      expect(list.attributes("aria-label")).toBeUndefined();
+    });
+
     it("renders nothing when every required section is set", () => {
       mocks.configuration.value = [
         createSection({ id: "layers", name: "Layers", isRequired: true }),
@@ -231,10 +243,15 @@ describe("ProductConfigurationChecklist", () => {
       expect(wrapper.find('[data-test-id="configuration-checklist"]').exists()).toBe(false);
     });
 
-    it("has no heading when it lists everything", () => {
+    it("has no heading when it lists everything, and labels the list itself", () => {
       mocks.configuration.value = [createSection({ id: "layers", name: "Layers", isRequired: true })];
 
-      expect(mountChecklist().find('[data-test-id="configuration-checklist-heading"]').exists()).toBe(false);
+      const wrapper = mountChecklist();
+      const list = wrapper.get('[data-test-id="configuration-checklist"]');
+
+      expect(wrapper.find('[data-test-id="configuration-checklist-heading"]').exists()).toBe(false);
+      expect(list.attributes("aria-label")).toBe("Configuration checklist");
+      expect(list.attributes("aria-labelledby")).toBeUndefined();
     });
   });
 

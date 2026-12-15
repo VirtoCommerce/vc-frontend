@@ -896,9 +896,12 @@
             "required": "Wymagane",
             "options_count": "Brak opcji | {count} opcja | {count} opcje | {count} opcji"
           },
-          "tiles": {
+          "option_price": {
             "included": "Wliczone",
-            "quantity": "· {count} szt.",
+            "extra_price": "+{price}",
+            "quantity": "· {count} szt."
+          },
+          "tiles": {
             "name_with_quantity": "{name} · {count} szt."
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Zdjęcie",
             "name_column": "Nazwa",
             "price": "Cena",
-            "included": "Wliczone",
-            "extra_cost": "Dopłata",
-            "extra_price": "+{price}"
+            "extra_cost": "Dopłata"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opcja niestandardowa: {0}",

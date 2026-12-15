@@ -155,7 +155,7 @@ export function getOptionFilterValueLabel(groupId: string, value: string, transl
 
   return translate(
     value === OPTION_PRICE_FILTER_VALUES.included
-      ? "shared.catalog.product_details.product_configuration.options_list.included"
+      ? "shared.catalog.product_details.product_configuration.option_price.included"
       : "shared.catalog.product_details.product_configuration.options_list.extra_cost",
   );
 }

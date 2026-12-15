@@ -401,7 +401,7 @@ describe("getOptionFilterValueLabel", () => {
 
   it("translates the values of the price group", () => {
     expect(getOptionFilterValueLabel(OPTION_PRICE_COLUMN_ID, OPTION_PRICE_FILTER_VALUES.included, translate)).toContain(
-      "options_list.included",
+      "option_price.included",
     );
     expect(getOptionFilterValueLabel(OPTION_PRICE_COLUMN_ID, OPTION_PRICE_FILTER_VALUES.extra, translate)).toContain(
       "options_list.extra_cost",

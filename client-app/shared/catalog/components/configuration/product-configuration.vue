@@ -9,18 +9,18 @@
 
     <div class="product-configuration__sections">
       <ConfigurationSection
-        v-for="(section, index) in visibleSections"
+        v-for="({ section, isLongList, optionsCount }, index) in sectionItems"
         :key="section.id"
         :section="section"
         :number="index + 1"
         :selected="hasSelectedOption(section.id)"
         :error="validationErrors.get(section.id)"
         :highlighted="highlightedSectionId === section.id"
-        :options-count="isLongList(section) ? getProductOptionsCount(section) : undefined"
+        :options-count="optionsCount"
       >
         <template v-if="section.type === CONFIGURABLE_SECTION_TYPES.product">
           <OptionsList
-            v-if="isLongList(section)"
+            v-if="isLongList"
             :section="section"
             :section-name="section.id"
             :model-value="selectedConfiguration[section.id]?.productId"
@@ -138,7 +138,17 @@ const { start: startHighlightTimer } = useTimeoutFn(
   { immediate: false },
 );
 
-const visibleSections = computed(() => props.configuration.filter((section) => isSectionVisible(section.id)));
+const sectionItems = computed(() =>
+  props.configuration
+    .filter((section) => isSectionVisible(section.id))
+    .map((section) => {
+      const productOptionsCount =
+        section.type === CONFIGURABLE_SECTION_TYPES.product ? getProductOptionsCount(section) : 0;
+      const isLongList = productOptionsCount >= CONFIGURATION_OPTIONS_LIST_THRESHOLD;
+
+      return { section, isLongList, optionsCount: isLongList ? productOptionsCount : undefined };
+    }),
+);
 
 onNavigateToSection(async (sectionId) => {
   await nextTick();
@@ -157,13 +167,6 @@ onNavigateToSection(async (sectionId) => {
 
 function getProductOptionsCount(section: DeepReadonly<ConfigurationSectionType>) {
   return section.options?.filter((option) => !!option.product).length ?? 0;
-}
-
-function isLongList(section: DeepReadonly<ConfigurationSectionType>) {
-  return (
-    section.type === CONFIGURABLE_SECTION_TYPES.product &&
-    getProductOptionsCount(section) >= CONFIGURATION_OPTIONS_LIST_THRESHOLD
-  );
 }
 
 function selectProduct(section: DeepReadonly<ConfigurationSectionType>, productId?: string) {

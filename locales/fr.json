@@ -896,9 +896,12 @@
             "required": "Obligatoire",
             "options_count": "Aucune option | {count} option | {count} options"
           },
-          "tiles": {
+          "option_price": {
             "included": "Inclus",
-            "quantity": "· {count} pcs",
+            "extra_price": "+{price}",
+            "quantity": "· {count} pcs"
+          },
+          "tiles": {
             "name_with_quantity": "{name} · {count} pcs"
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Image",
             "name_column": "Nom",
             "price": "Prix",
-            "included": "Inclus",
-            "extra_cost": "Supplément",
-            "extra_price": "+{price}"
+            "extra_cost": "Supplément"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Option personnalisée : {0}",

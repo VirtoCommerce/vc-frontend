@@ -5,6 +5,7 @@ import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
 import { setGlobals } from "@/core/globals";
 import { createI18n } from "@/i18n";
 import { uiKit } from "@/ui-kit";
+import { VcButton, VcInput } from "@/ui-kit/components/molecules";
 import uiKitMessages from "@/ui-kit/locales/en.json";
 import enMessages from "../../../../../../locales/en.json";
 import OptionsList from "../options-list.vue";
@@ -350,7 +351,7 @@ describe("OptionsList", () => {
       await applyFilters();
       await getSearchInput(wrapper).setValue("a");
 
-      await wrapper.get(".vc-input__clear").trigger("click");
+      await wrapper.getComponent(VcInput).getComponent(VcButton).trigger("click");
 
       expect(getSearchInput(wrapper).element.value).toBe("");
       expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
@@ -378,7 +379,7 @@ describe("OptionsList", () => {
       await applyFilters();
 
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
-      expect(wrapper.find('[data-test-id="options-list-chip-property:Brand-Zeta"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test-id="options-list-property:Brand-Zeta-chip"]').exists()).toBe(true);
     });
 
     it("shows how many filters are applied on the Filters button, and nothing when there are none", async () => {
@@ -432,7 +433,7 @@ describe("OptionsList", () => {
       await applyFilters();
       expect(getRadioValues(wrapper)).toEqual(["p3"]);
 
-      const chipButton = wrapper.get<HTMLButtonElement>('[data-test-id="options-list-chip-property:Rim-17"] button');
+      const chipButton = wrapper.get<HTMLButtonElement>('[data-test-id="options-list-property:Rim-17-chip"] button');
       chipButton.element.focus();
       await chipButton.trigger("click");
 

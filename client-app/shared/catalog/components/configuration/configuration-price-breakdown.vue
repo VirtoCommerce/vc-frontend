@@ -36,7 +36,7 @@ const options = computed(() => configuredLineItem.value?.optionsPrice);
 
 <style lang="scss">
 .configuration-price-breakdown {
-  @apply relative mt-1 text-end text-sm text-neutral-700;
+  @apply relative text-end text-sm text-neutral-700;
 
   &__value {
     @apply font-bold text-[--price-color];

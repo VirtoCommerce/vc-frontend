@@ -105,7 +105,7 @@
           :close-button-aria-label="
             $t('shared.catalog.product_details.product_configuration.options_list.remove_filter', { value: chip.label })
           "
-          :data-test-id="`options-list-chip-${chip.key}`"
+          :data-test-id="`options-list-${chip.key}-chip`"
           @close="removeFilter(chip.groupId, chip.value)"
         >
           {{ chip.label }}
@@ -585,7 +585,7 @@ watch(isMobile, async () => {
   $selected: "";
   $mobileSelected: "";
 
-  --selected-bg-color: var(--vc-table-selected-bg-color, theme("colors.accent.50"));
+  --options-list-selected-bg-color: var(--vc-table-selected-bg-color, theme("colors.accent.50"));
   --vc-radio-button-base-color: theme("colors.accent.500");
 
   // A fieldset would otherwise not shrink below its content.
@@ -654,7 +654,7 @@ watch(isMobile, async () => {
 
       &,
       &:hover {
-        --bg-color: var(--selected-bg-color);
+        --bg-color: var(--options-list-selected-bg-color);
       }
     }
   }
@@ -697,7 +697,7 @@ watch(isMobile, async () => {
     &--selected {
       $mobileSelected: &;
 
-      @apply bg-[--selected-bg-color];
+      @apply bg-[--options-list-selected-bg-color];
     }
   }
 

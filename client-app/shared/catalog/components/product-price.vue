@@ -98,6 +98,7 @@
 
       <ConfigurationPriceBreakdown
         v-if="product.isConfigurable && !compact"
+        class="product-price__breakdown"
         :product-id="product.id"
         :base-price="product.price"
       />
@@ -205,6 +206,10 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
 
   &__unavailable {
     @apply flex items-center gap-1 text-primary-500;
+  }
+
+  &__breakdown {
+    @apply mt-1;
   }
 
   &__actions {

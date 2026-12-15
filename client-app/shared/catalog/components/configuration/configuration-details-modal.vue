@@ -5,7 +5,6 @@
     :title="$t('shared.catalog.product_details.product_configuration.details.title')"
     hide-actions
     is-mobile-fullscreen
-    scrollable
     @close="$emit('close')"
   >
     <ProductConfigurationChecklist :product-id="productId" @navigate="$emit('close')" />

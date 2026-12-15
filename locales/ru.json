@@ -894,11 +894,14 @@
           },
           "section": {
             "required": "Обязательно",
-            "options_count": "Нет вариантов | {count} вариант | {count} варианта | {count} вариантов"
+            "options_count": "Нет опций | {count} опция | {count} опции | {count} опций"
+          },
+          "option_price": {
+            "included": "Включено",
+            "extra_price": "+{price}",
+            "quantity": "· {count} шт."
           },
           "tiles": {
-            "included": "Включено",
-            "quantity": "· {count} шт.",
             "name_with_quantity": "{name} · {count} шт."
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Изображение",
             "name_column": "Название",
             "price": "Цена",
-            "included": "Включено",
-            "extra_cost": "За доплату",
-            "extra_price": "+{price}"
+            "extra_cost": "За доплату"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Настраиваемый параметр: {0}",

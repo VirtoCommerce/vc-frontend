@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { createI18n } from "@/i18n";
 import { uiKit } from "@/ui-kit";
+import { VcBadge } from "@/ui-kit/components/atoms";
 import uiKitMessages from "@/ui-kit/locales/en.json";
 import enMessages from "../../../../../../locales/en.json";
 import ConfigurationSection from "../configuration-section.vue";
@@ -75,11 +76,11 @@ describe("ConfigurationSection", () => {
 
   it("shows the required mark only for a required section", async () => {
     const wrapper = mountSection();
-    expect(wrapper.text()).not.toContain("Required");
+    expect(wrapper.findComponent(VcBadge).exists()).toBe(false);
 
     await wrapper.setProps({ section: { ...SECTION, isRequired: true } });
 
-    expect(wrapper.text()).toContain("Required");
+    expect(wrapper.findComponent(VcBadge).exists()).toBe(true);
   });
 
   it("shows the validation error under the title", async () => {

@@ -894,11 +894,14 @@
           },
           "section": {
             "required": "Påkrevd",
-            "options_count": "Ingen alternativer | {count} alternativ | {count} alternativer"
+            "options_count": "Ingen valg | {count} valg | {count} valg"
+          },
+          "option_price": {
+            "included": "Inkludert",
+            "extra_price": "+{price}",
+            "quantity": "· {count} stk."
           },
           "tiles": {
-            "included": "Inkludert",
-            "quantity": "· {count} stk.",
             "name_with_quantity": "{name} · {count} stk."
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Bilde",
             "name_column": "Navn",
             "price": "Pris",
-            "included": "Inkludert",
-            "extra_cost": "Tillegg i pris",
-            "extra_price": "+{price}"
+            "extra_cost": "Tillegg i pris"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Tilpasset alternativ: {0}",

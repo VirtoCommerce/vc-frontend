@@ -2,6 +2,7 @@
   <div v-if="items.length" class="product-configuration-checklist">
     <div
       v-if="onlyUnset"
+      :id="headingId"
       class="product-configuration-checklist__heading"
       data-test-id="configuration-checklist-heading"
     >
@@ -10,7 +11,8 @@
 
     <ul
       class="product-configuration-checklist__list"
-      :aria-label="$t(`${LOCALE_KEY_PREFIX}.title`)"
+      :aria-label="onlyUnset ? undefined : $t(`${LOCALE_KEY_PREFIX}.title`)"
+      :aria-labelledby="onlyUnset ? headingId : undefined"
       data-test-id="configuration-checklist"
     >
       <li
@@ -62,7 +64,7 @@ import { useComponentId } from "@/ui-kit/composables";
 
 interface IProps {
   productId: string;
-  /** Lists only what is not set yet, under a "before you add to cart" heading. */
+  /** Lists only the required sections not set yet, under a "before you add to cart" heading. */
   onlyUnset?: boolean;
 }
 
@@ -84,6 +86,7 @@ const LOCALE_KEY_PREFIX = "shared.catalog.product_details.product_configuration.
 
 const { t } = useI18n();
 const componentId = useComponentId("configuration-checklist");
+const headingId = `${componentId}-heading`;
 const productId = toRef(props, "productId");
 
 const { configuration, selectedConfiguration, isSectionVisible } = useConfigurableProduct(productId.value);

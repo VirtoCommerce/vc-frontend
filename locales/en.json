@@ -896,9 +896,12 @@
             "required": "Required",
             "options_count": "No options | {count} option | {count} options"
           },
-          "tiles": {
+          "option_price": {
             "included": "Included",
-            "quantity": "· {count} pcs",
+            "extra_price": "+{price}",
+            "quantity": "· {count} pcs"
+          },
+          "tiles": {
             "name_with_quantity": "{name} · {count} pcs"
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Image",
             "name_column": "Name",
             "price": "Price",
-            "included": "Included",
-            "extra_cost": "Extra cost",
-            "extra_price": "+{price}"
+            "extra_cost": "Extra cost"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Custom option: {0}",

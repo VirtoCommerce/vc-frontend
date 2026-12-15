@@ -894,11 +894,14 @@
           },
           "section": {
             "required": "Obligatoriskt",
-            "options_count": "Inga alternativ | {count} alternativ | {count} alternativ"
+            "options_count": "Inga val | {count} val | {count} val"
+          },
+          "option_price": {
+            "included": "Ingår",
+            "extra_price": "+{price}",
+            "quantity": "· {count} st."
           },
           "tiles": {
-            "included": "Ingår",
-            "quantity": "· {count} st.",
             "name_with_quantity": "{name} · {count} st."
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "Bild",
             "name_column": "Namn",
             "price": "Pris",
-            "included": "Ingår",
-            "extra_cost": "Tillägg i pris",
-            "extra_price": "+{price}"
+            "extra_cost": "Tillägg i pris"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Anpassat alternativ: {0}",

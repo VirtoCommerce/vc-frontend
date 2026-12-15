@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { createI18n } from "@/i18n";
 import { uiKit } from "@/ui-kit";
+import { VcVariantPickerGroup } from "@/ui-kit/components/molecules";
 import uiKitMessages from "@/ui-kit/locales/en.json";
 import enMessages from "../../../../../../locales/en.json";
 import OptionsTiles from "../options-tiles.vue";
@@ -83,23 +84,32 @@ describe("OptionsTiles tiles", () => {
     expect(triggers[2].text()).toBe("None");
   });
 
+  it("adds no layout modifier for a single tile", () => {
+    const wrapper = mountTiles(createSection([PAID[0]], true));
+
+    expect(wrapper.getComponent(VcVariantPickerGroup).props("columns")).toBe(1);
+    expect(wrapper.get('[data-test-id="options-grid"]').classes().join(" ")).not.toContain("options-tiles__group--");
+  });
+
   it.each([
-    { title: "one tile", options: [PAID[0]], isRequired: true, modifier: "count-1", columns: "1" },
-    { title: "two tiles", options: PAID, isRequired: true, modifier: "count-2", columns: "2" },
-    { title: "three tiles", options: PAID, isRequired: false, modifier: "count-3", columns: "3" },
+    { title: "two tiles", options: PAID, isRequired: true, modifier: "count-2", columns: 2 },
+    { title: "three tiles", options: PAID, isRequired: false, modifier: "count-3", columns: 3 },
     {
       title: "more than three tiles",
       options: [...PAID, { id: "p3", name: "Lemon", price: 2 }, { id: "p4", name: "Mint", price: 3 }],
       isRequired: true,
       modifier: "many",
-      columns: "3",
+      columns: 3,
     },
-  ])("lays out $title in $columns columns at most", ({ options, isRequired, modifier, columns }) => {
-    const classes = mountTiles(createSection(options, isRequired)).get('[data-test-id="options-grid"]').classes();
+  ])(
+    "marks $title with the $modifier layout and asks the group for $columns columns",
+    ({ options, isRequired, modifier, columns }) => {
+      const wrapper = mountTiles(createSection(options, isRequired));
 
-    expect(classes).toContain(`options-tiles__group--${modifier}`);
-    expect(classes).toContain(`vc-variant-picker-group--columns--${columns}`);
-  });
+      expect(wrapper.get('[data-test-id="options-grid"]').classes()).toContain(`options-tiles__group--${modifier}`);
+      expect(wrapper.getComponent(VcVariantPickerGroup).props("columns")).toBe(columns);
+    },
+  );
 
   it("renders no None tile for a required section", () => {
     const wrapper = mountTiles(createSection(PAID, true));

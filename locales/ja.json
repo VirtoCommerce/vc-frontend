@@ -896,9 +896,12 @@
             "required": "必須",
             "options_count": "オプションなし | オプション {count} 件 | オプション {count} 件"
           },
-          "tiles": {
+          "option_price": {
             "included": "含まれる",
-            "quantity": "· {count} 個",
+            "extra_price": "+{price}",
+            "quantity": "· {count} 個"
+          },
+          "tiles": {
             "name_with_quantity": "{name} · {count} 個"
           },
           "options_list": {
@@ -910,9 +913,7 @@
             "image_column": "画像",
             "name_column": "名前",
             "price": "価格",
-            "included": "含まれる",
-            "extra_cost": "追加料金",
-            "extra_price": "+{price}"
+            "extra_cost": "追加料金"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "カスタムオプション：{0}",

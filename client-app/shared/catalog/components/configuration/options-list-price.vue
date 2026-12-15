@@ -1,12 +1,12 @@
 <template>
   <span class="options-list-price">
     <span v-if="isIncluded" class="options-list-price__included">
-      {{ $t("shared.catalog.product_details.product_configuration.options_list.included") }}
+      {{ $t("shared.catalog.product_details.product_configuration.option_price.included") }}
     </span>
 
     <template v-else>
       <i18n-t
-        keypath="shared.catalog.product_details.product_configuration.options_list.extra_price"
+        keypath="shared.catalog.product_details.product_configuration.option_price.extra_price"
         tag="span"
         scope="global"
         class="options-list-price__actual"
@@ -20,7 +20,7 @@
     </template>
 
     <span v-if="quantity > 1" class="options-list-price__quantity">
-      {{ $t("shared.catalog.product_details.product_configuration.tiles.quantity", { count: quantity }) }}
+      {{ $t("shared.catalog.product_details.product_configuration.option_price.quantity", { count: quantity }) }}
     </span>
   </span>
 </template>
