@@ -117,7 +117,8 @@ function getNextSortDirection(columnId: string): SortDirectionType {
 
 <style lang="scss">
 .orders-list {
-  --columns: minmax(0, 1fr) 9rem 8rem auto;
+  // The header and each row are separate grids, so every track but the first is fixed to keep them aligned.
+  --columns: minmax(0, 1fr) 9rem 8rem 4rem;
 
   @apply @container;
 

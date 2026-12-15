@@ -66,8 +66,8 @@
       </VcChip>
     </div>
 
-    <p class="orders__search-summary" aria-live="polite">
-      <template v-if="appliedKeyword && orders.length">
+    <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
+      <template v-if="appliedKeyword && !ordersLoading">
         {{ $t("pages.account.orders.quick_list.search_summary", { keyword: appliedKeyword }, totalCount) }}
       </template>
     </p>
@@ -187,7 +187,7 @@ const { continue_shopping_link } = getModuleSettings({
 const isMobile = breakpoints.smaller("sm");
 
 const localKeyword = ref("");
-// The keyword of the orders on screen: it changes only once their request is back.
+// The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
 const appliedKeyword = ref("");
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
@@ -340,6 +340,11 @@ watch(
 
   &__search-summary {
     @apply mb-3 text-sm text-neutral-700 empty:hidden;
+
+    // With no results the empty view says it on screen; the summary stays for screen readers.
+    &--empty {
+      @apply sr-only;
+    }
   }
 }
 </style>
