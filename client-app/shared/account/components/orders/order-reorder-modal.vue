@@ -86,6 +86,7 @@
                   :is-buyable="item.line.product?.availabilityData.isBuyable"
                   :disabled="changing"
                   :emit-update-on-stepper-change="false"
+                  validate-on-mount
                   :aria="{ 'aria-label': $t('pages.account.orders.reorder.quantity_label', { name: item.name }) }"
                   @update:model-value="quantities[item.id] = $event"
                   @update:validation="setValidation(item.id, $event.isValid)"
