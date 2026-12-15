@@ -106,7 +106,6 @@ const commonData = {
   actionsButton,
 };
 
-// Общая render функция для избежания дублирования
 const renderCard =
   (template: string, additionalData = {}) =>
   (args: Record<string, unknown>) => ({
@@ -783,6 +782,101 @@ export const FullGridQuantityStepper: StoryType = {
   <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
 </VcProductCard>
         `,
+      },
+    },
+  },
+};
+
+const makerAndStockTemplate = `
+    <VcProductCard v-bind="args">
+      <template #media>
+        <VcProductImage v-bind="image" />
+
+        <VcProductActions v-bind="args.viewMode === 'grid' ? actions : {}">
+          <VcProductActionsButton v-bind="wishlistButton" />
+          <VcProductActionsButton v-bind="actionsButton" />
+        </VcProductActions>
+      </template>
+
+      <template #maker>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
+
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+
+      <VcProductProperties>
+        <VcProperty label="Label">Value</VcProperty>
+        <VcProperty label="Label">Value</VcProperty>
+      </VcProductProperties>
+
+      <VcProductPrice v-bind="{ ...price, singleLine: args.viewMode === 'grid' }" />
+
+      <VcQuantityStepper :model-value="1" />
+
+      <template #stock>
+        <VcChip v-bind="chip1">1230</VcChip>
+        <VcChip v-bind="chip2">23</VcChip>
+      </template>
+    </VcProductCard>
+  `;
+
+const makerAndStockCode = (viewMode: string) => `
+<VcProductCard view-mode="${viewMode}">
+  <template #media>
+    <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+
+    <VcProductActions>
+      <VcProductActionsButton tooltip-text="Add to wishlist" />
+      <VcProductActionsButton icon="compare" tooltip-text="Add to compare" />
+    </VcProductActions>
+  </template>
+
+  <template #maker>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
+  <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
+
+  <VcProductProperties>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
+  </VcProductProperties>
+
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+
+  <VcQuantityStepper v-model="quantity" />
+
+  <template #stock>
+    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+  </template>
+</VcProductCard>
+`;
+
+/** The maker line above the title and the stock cell: in the list the stock is a cell of the row of its own. */
+export const MakerAndStockList: StoryType = {
+  args: {
+    viewMode: "list",
+  },
+  render: renderCard(makerAndStockTemplate),
+  parameters: {
+    docs: {
+      source: {
+        code: makerAndStockCode("list"),
+      },
+    },
+  },
+};
+
+export const MakerAndStockGrid: StoryType = {
+  args: {
+    viewMode: "grid",
+  },
+  render: renderCard(makerAndStockTemplate),
+  parameters: {
+    docs: {
+      source: {
+        code: makerAndStockCode("grid"),
       },
     },
   },

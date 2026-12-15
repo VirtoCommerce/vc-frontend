@@ -65,7 +65,13 @@ withDefaults(defineProps<IProps>(), {
         @apply mt-2.5;
 
         @container (min-width: theme("containers.2xl")) {
-          @apply mt-0;
+          @apply mt-1;
+        }
+      }
+
+      &--list.vc-product-card--with-stock #{$self} {
+        @container (min-width: theme("containers.4xl")) {
+          @apply mt-0 ms-3;
         }
       }
 

@@ -60,6 +60,10 @@ query SearchProducts(
         id
         name
       }
+      brandName
+      brand {
+        brandPropertyName
+      }
       variations {
         id
         price {

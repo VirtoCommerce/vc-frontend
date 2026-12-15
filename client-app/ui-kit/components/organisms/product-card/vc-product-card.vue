@@ -6,6 +6,7 @@
       {
         'vc-product-card--background': background,
         'vc-product-card--border': border,
+        'vc-product-card--with-stock': !!$slots.stock,
       },
     ]"
   >
@@ -17,7 +18,15 @@
       <div ref="content" class="vc-product-card__content">
         <div v-if="viewMode === 'grid'" class="vc-product-card__expander"></div>
 
+        <div v-if="$slots.maker" class="vc-product-card__maker">
+          <slot name="maker" />
+        </div>
+
         <slot />
+
+        <div v-if="$slots.stock" class="vc-product-card__stock">
+          <slot name="stock" />
+        </div>
       </div>
     </div>
 
@@ -39,6 +48,25 @@ withDefaults(defineProps<IProps>(), {
   background: true,
 });
 
+defineSlots<{
+  /** The product image and the quick actions. */
+  media?: () => unknown;
+  /** The product's parts: title, vendor, properties, price, add-to-cart or a product button. */
+  default?: () => unknown;
+  /**
+   * The line above the product name: who makes the product (its vendor or brand) and short badges beside it.
+   * Laid out in the `grid` and `list` view modes.
+   */
+  maker?: () => unknown;
+  /**
+   * The product's stock. In the `list` view mode it is a cell of the row of its own, between the product and the
+   * price; in the `grid` view mode it follows the add-to-cart block.
+   */
+  stock?: () => unknown;
+  /** Content under the card, e.g. the product's variations. */
+  "expanded-content"?: () => unknown;
+}>();
+
 const media = useTemplateRef("media");
 const content = useTemplateRef("content");
 
@@ -57,16 +85,12 @@ onMounted(() => {
 
 <style lang="scss">
 .vc-product-card {
-  $self: &;
   $background: "";
-  $border: "";
   $grid: "";
   $list: "";
   $item: "";
+  $withStock: "";
 
-  $hasImage: ":has(.vc-product-image)";
-  $hasActions: ":has(.vc-product-actions)";
-  $hasTitle: ":has(.vc-product-title)";
   $hasVendor: ":has(.vc-product-vendor)";
   $hasProperties: ":has(.vc-product-properties)";
   $hasPrice: ":has(.vc-product-price:not(.vc-product-total))";
@@ -96,6 +120,10 @@ onMounted(() => {
     &--item {
       $item: &;
     }
+  }
+
+  &--with-stock {
+    $withStock: &;
   }
 
   &--background {
@@ -148,11 +176,13 @@ onMounted(() => {
 
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
+          "media maker"
           "media title"
           "media vendor"
+          "media stock"
           "media price"
           "media add-to-cart";
-        grid-auto-rows: min-content min-content min-content min-content;
+        grid-auto-rows: min-content;
         grid-auto-columns: min-content 1fr;
 
         &#{$hasTitleOnly} {
@@ -183,33 +213,44 @@ onMounted(() => {
         }
       }
 
+      // The empty first and last rows take the height the image adds, so the product's lines stay together in the
+      // middle of the row whichever of them the card has.
       @container (min-width: theme("containers.2xl")) {
         grid-template-areas:
-          "image title price add-to-cart"
-          "image vendor price add-to-cart"
-          "image actions price add-to-cart";
-        grid-auto-rows: 1fr min-content 1fr;
-        grid-auto-columns: min-content 1fr min-content min-content;
-
-        &:not(#{$hasActions}):not(#{$hasVendor}) {
-          grid-auto-rows: 1fr min-content min-content;
-        }
-
-        &#{$hasVendor}:not(#{$hasActions}) {
-          grid-auto-rows: 1fr 1fr min-content;
-        }
-
-        &:#{$hasActions}:not(#{$hasVendor}) {
-          grid-auto-rows: 1fr min-content 1fr;
-        }
+          "image .       price add-to-cart"
+          "image maker   price add-to-cart"
+          "image title   price add-to-cart"
+          "image vendor  price add-to-cart"
+          "image stock   price add-to-cart"
+          "image actions price add-to-cart"
+          "image .       price add-to-cart";
+        grid-template-rows: 1fr repeat(5, auto) 1fr;
+        grid-template-columns: min-content 1fr min-content min-content;
       }
 
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image title properties price add-to-cart"
-          "image vendor properties price add-to-cart"
-          "image actions properties price add-to-cart";
-        grid-auto-columns: min-content 1fr min-content min-content min-content;
+          "image .       properties price add-to-cart"
+          "image maker   properties price add-to-cart"
+          "image title   properties price add-to-cart"
+          "image vendor  properties price add-to-cart"
+          "image actions properties price add-to-cart"
+          "image .       properties price add-to-cart";
+        grid-template-rows: 1fr repeat(4, auto) 1fr;
+        grid-template-columns: min-content 1fr min-content min-content min-content;
+      }
+    }
+
+    #{$list}#{$withStock} & {
+      @container (min-width: theme("containers.4xl")) {
+        grid-template-areas:
+          "image .          stock price add-to-cart actions"
+          "image maker      stock price add-to-cart actions"
+          "image title      stock price add-to-cart actions"
+          "image vendor     stock price add-to-cart actions"
+          "image properties stock price add-to-cart actions"
+          "image .          stock price add-to-cart actions";
+        grid-template-columns: min-content 1fr repeat(4, min-content);
       }
     }
 
@@ -298,6 +339,38 @@ onMounted(() => {
 
   &__content {
     @apply contents;
+  }
+
+  &__maker {
+    @apply flex items-center gap-1.5 min-w-0 text-xs font-bold text-neutral-950;
+
+    #{$grid} & {
+      @apply order-1 mb-1 min-h-[1.125rem];
+    }
+
+    #{$list} & {
+      grid-area: maker;
+
+      @apply mb-1;
+    }
+  }
+
+  &__stock {
+    @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5;
+
+    #{$grid} & {
+      @apply order-7 mt-1;
+    }
+
+    #{$list} & {
+      grid-area: stock;
+
+      @apply mt-1;
+
+      @container (min-width: theme("containers.4xl")) {
+        @apply mt-0 ms-3 w-28;
+      }
+    }
   }
 
   &__expander {
