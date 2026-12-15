@@ -1,19 +1,17 @@
 <template>
-  <VcEmptyPage image="email.jpg" icon="outline-e-mail">
-    <VcTypography tag="h1" class="order-first mb-3">
-      {{ $t("pages.welcome.title") }}
-    </VcTypography>
+  <VcContainer :has-bg-image="false">
+    <VcEmptyView size="xl" icon="registration-completed" :description="$t('pages.welcome.description')">
+      <template #text>
+        <h1>{{ $t("pages.welcome.title") }}</h1>
+      </template>
 
-    <VcTypography class="mb-8 max-w-md text-center sm:text-left">
-      {{ $t("pages.welcome.description") }}
-    </VcTypography>
-
-    <div class="flex justify-center sm:justify-start">
-      <VcButton to="/" min-width="12rem">
-        {{ $t("common.buttons.home") }}
-      </VcButton>
-    </div>
-  </VcEmptyPage>
+      <template #button>
+        <VcButton to="/">
+          {{ $t("common.buttons.home") }}
+        </VcButton>
+      </template>
+    </VcEmptyView>
+  </VcContainer>
 </template>
 
 <script setup lang="ts">

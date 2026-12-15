@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "番号またはステータスで検索",
-    "no_quote_message": "まだ見積もりリクエストはありません",
-    "no_results_message": "結果が見つかりません",
     "buttons": {
       "reset_search": "検索をリセット"
     },
@@ -29,6 +27,16 @@
     },
     "errors": {
       "creating_quote_error": "見積もりの作成中にエラーが発生しました"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "見積もりリクエストはまだありません",
+        "description": "カートまたは商品ページから見積もりをリクエストすると、お客様専用の価格をご案内します。"
+      },
+      "no_results": {
+        "title": "検索条件に一致する見積もりリクエストはありません",
+        "description": "見積もり番号を確認するか、別のキーワードをお試しください。"
+      }
     }
   },
   "quote_details": {

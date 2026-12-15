@@ -177,7 +177,8 @@
       "other": "Övrigt",
       "vendor_name": "Leverantör: {name}",
       "not_available": "Ej tillgänglig",
-      "product_reviews": "Produktrecensioner"
+      "product_reviews": "Produktrecensioner",
+      "error_code": "Felkod: {code}"
     },
     "prefixes": {
       "please": "Vänligen",
@@ -222,7 +223,6 @@
       "something_went_wrong": "Något gick fel. Vänligen försök igen senare.",
       "checkout_pricing_warning": "Tillgänglighet, frakt, skatt och kampanjer är inte definitiva förrän du slutför din beställning.",
       "wishlists_available_for_authorized": "Önskelistor är endast tillgängliga för autentiserade användare",
-      "no_addresses": "Du har inga adresser ännu",
       "confirm_delete_address": "Är du säker på att du vill radera denna adress?",
       "save_changes": "Vill du spara ändringarna?",
       "address_deletion_successful": "Adressen har raderats framgångsrikt",
@@ -249,7 +249,13 @@
       "pending_operations_leaving_page_confirmation": "Vissa åtgärder pågår fortfarande. Vill du verkligen lämna den här sidan? Ändringar som inte sparats kan gå förlorade.",
       "content_failed_to_load": "En del av webbplatsen kunde inte laddas. Ladda om sidan för att fortsätta.",
       "page_loading": "Laddar sidan…",
-      "page_loading_slow": "Det tar längre tid än vanligt att läsa in sidan. Du kan vänta eller läsa in sidan igen."
+      "page_loading_slow": "Det tar längre tid än vanligt att läsa in sidan. Du kan vänta eller läsa in sidan igen.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Inga sparade adresser ännu",
+          "description": "Adresser som du lägger till här eller i kassan visas här."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Ange ett värde",
@@ -679,10 +685,22 @@
           "title": "Mina senaste beställningar",
           "view_all": "Alla beställningar",
           "filter_all": "Alla",
-          "empty": "Det finns inga beställningar ännu",
           "no_results": "Inga beställningar med den här statusen",
           "load_failed": "Det gick inte att läsa in beställningarna",
-          "statuses_label": "Statusar som visas"
+          "retry_button": "Försök igen",
+          "statuses_label": "Statusar som visas",
+          "empty_states": {
+            "load_failed": {
+              "description": "Kontrollera anslutningen och försök igen."
+            },
+            "no_results": {
+              "description": "Välj en annan status för att se fler beställningar."
+            },
+            "no_data": {
+              "title": "Inga beställningar ännu",
+              "description": "Beställningar som du gör visas här."
+            }
+          }
         }
       }
     },
@@ -866,7 +884,12 @@
           },
           "list": "Lista",
           "table": "Tabell",
-          "no_results": "Inga resultat hittades"
+          "empty_states": {
+            "no_results": {
+              "title": "Inga varianter matchar de här filtren",
+              "description": "Ta bort ett filter för att se alla alternativ för den här produkten."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -924,9 +947,17 @@
         "clear_selection": "Rensa val",
         "cancel_button": "Avbryt",
         "ok_button": "OK",
-        "no_results": "Inga resultat hittades",
-        "no_branches": "Inga filialer hittades",
-        "reset_search_button": "Återställ sökning"
+        "reset_search_button": "Återställ sökning",
+        "empty_states": {
+          "no_data": {
+            "title": "Inga filialer tillgängliga",
+            "description": "Utlämningsfilialer där du kan kontrollera lagersaldot visas här."
+          },
+          "no_results": {
+            "title": "Inga filialer matchar din sökning",
+            "description": "Kontrollera stavningen eller sök på ett annat namn eller en annan adress."
+          }
+        }
       },
       "shipment_options": {
         "title": "Leveransalternativ",
@@ -1107,9 +1138,14 @@
       "list_details": {
         "add_all_to_cart_button": "Lägg till alla i kundvagn",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Din lista är tom",
         "empty_list_button": "Fortsätt bläddra",
-        "list_icon": "Listikon"
+        "list_icon": "Listikon",
+        "empty_states": {
+          "no_data": {
+            "title": "Den här listan är tom",
+            "description": "Produkter som du lägger till i den här listan visas här."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Välj lista",
@@ -1272,7 +1308,6 @@
         "up": "ökning",
         "vs_last_year": "vs samma månad förra året"
       },
-      "load_failed": "Kunde inte läsa in rapporten. Försök igen senare.",
       "period_label": "Period",
       "periods": {
         "q1": "Q1",
@@ -1306,37 +1341,54 @@
         "revenue_to_date": "Intäkter hittills",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Kommande"
+      "upcoming": "Kommande",
+      "empty_states": {
+        "load_failed": {
+          "title": "Kunde inte läsa in rapporten",
+          "description": "Kontrollera anslutningen och försök igen."
+        }
+      }
     }
   },
   "pages": {
     "400": {
       "error_code": "400",
       "error_text": "Felaktig begäran",
-      "message": "Användaren får inte längre logga in. Kontakta administratören.",
       "img_alt": "Felaktig begäran",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Du kan inte logga in just nu",
+        "description": "Din åtkomst har stängts av. Be företagets administratör eller supporten att återställa den."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Åtkomst nekad",
-      "message": "Du har inte behörighet att komma åt den begärda sidan",
       "img_alt": "Åtkomst nekad",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Du har inte åtkomst till den här sidan",
+        "description": "Be företagets administratör om åtkomst eller logga in med ett annat konto."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Sidan hittades inte",
-      "message": "Ett fel uppstod. Ska vi ta dig tillbaka till hemsidan?",
       "img_alt": "Sidan hittades inte",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Sidan kan ha flyttats eller så är länken inaktuell. Sök i katalogen eller gå tillbaka till hemsidan."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Internt serverfel",
-      "message": "Ett fel uppstod. Ska vi ta dig tillbaka till hemsidan?",
       "img_alt": "Internt serverfel",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Kunde inte läsa in sidan",
+        "description": "Något gick fel hos oss. Försök igen om en stund."
+      }
     },
     "home": {
       "meta": {
@@ -1484,11 +1536,19 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Inga beställningar",
-        "no_orders_message": "Det finns inga beställningar ännu",
-        "no_results_message": "Inga resultat hittades",
         "buttons": {
           "no_orders": "Fortsätt bläddra",
           "reset_search": "Återställ sökning"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Inga beställningar ännu",
+            "description": "Beställningar som du gör, eller som din säljare gör åt dig, visas här."
+          },
+          "no_results": {
+            "title": "Inga beställningar matchar din sökning",
+            "description": "Kontrollera beställningsnumret eller sök på produktnamn eller inköpsordernummer."
+          }
         }
       },
       "order_details": {
@@ -1560,10 +1620,15 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Du har inte skapat några listor ännu",
         "create_list_button": "Skapa lista",
         "create_list_button_mobile": "Skapa",
-        "lists_icon": "Listikon"
+        "lists_icon": "Listikon",
+        "empty_states": {
+          "no_data": {
+            "title": "Inga listor ännu",
+            "description": "Skapa en lista för att spara produkter som du köper ofta och beställa dem igen med ett klick."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1591,7 +1656,12 @@
       },
       "promotion_coupons": {
         "title": "Alla kuponger & kampanjer",
-        "no_lists": "Du har inga kuponger eller kampanjer"
+        "empty_states": {
+          "no_data": {
+            "title": "Inga kuponger eller erbjudanden ännu",
+            "description": "Kuponger och erbjudanden som är tillgängliga för ditt konto visas här."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1619,7 +1689,6 @@
         },
         "title": "Företagsinformation",
         "content_header": "Adresser",
-        "no_addresses_message": "Det finns inga adresser ännu",
         "address_not_delete_message": "Standardadressen kan inte raderas",
         "address_saved_successful_message": "Adressen har sparats framgångsrikt",
         "add_to_favorites": "Markera som favorit",
@@ -1638,6 +1707,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Lägg till ny"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Inga företagsadresser ännu",
+            "description": "Lägg till leverans- och faktureringsadresser som dina medlemmar kan använda i kassan."
+          }
         }
       },
       "members": {
@@ -1648,8 +1723,6 @@
         "title": "Företagsmedlemmar",
         "search_placeholder": "Sök efter namn, roll eller e-post",
         "no_members_img_alt": "Inga medlemmar",
-        "no_members_message": "Det finns inga medlemmar ännu",
-        "no_results_message": "Inga resultat hittades",
         "invite_sent": "Inbjudan skickad",
         "filters": "Medlemsfilter",
         "labels": {
@@ -1684,6 +1757,16 @@
         "notifications": {
           "invite_revoked": "Inbjudan återkallad",
           "invite_resent": "Inbjudan skickad igen"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Inga medlemmar ännu",
+            "description": "Bjud in kollegor att beställa, godkänna och hantera ditt företagskonto."
+          },
+          "no_results": {
+            "title": "Inga medlemmar matchar din sökning",
+            "description": "Kontrollera namnet eller e-postadressen, eller ta bort ett roll- eller statusfilter."
+          }
         }
       }
     },
@@ -1693,12 +1776,19 @@
       },
       "title": "Kundvagn",
       "empty_cart_description": "Din kundvagn är tom",
-      "empty_cart_search_text": "Använd sökningen för att hitta allt du behöver",
       "recently_browsed_products": "Nyligen bläddrade",
       "save_for_later": "Spara till senare",
       "saved_for_later": "Sparad till senare",
-      "saved_for_later_not_found": "Du har inte sparat några produkter för senare",
-      "move_to_cart": "Flytta till kundvagn"
+      "move_to_cart": "Flytta till kundvagn",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Inget sparat till senare",
+          "description": "Använd ”Spara till senare” i kundvagnen för att behålla produkter här utan att köpa dem nu."
+        },
+        "empty_cart": {
+          "description": "Bläddra i katalogen eller beställ igen från en sparad lista – artiklar som du lägger till visas här."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1746,15 +1836,23 @@
       "variations_button": "Inga varianter | {count} variant | {count} varianter",
       "customize_button": "Anpassa",
       "show_on_a_separate_page": "Visa på en separat sida",
-      "no_products_message": "Det finns inga produkter i denna kategori",
-      "no_products_filtered_message": "Inga resultat hittades",
       "no_facet_found_message": "Inga resultat",
       "no_products_button": "Återställ sökning",
       "products_icon": "Produktikon",
       "show_all_results": "Visa alla resultat",
       "load_previous_page": "Ladda föregående sida",
       "load_next_page": "Ladda nästa sida",
-      "available_variations": "Inga tillgängliga varianter | 1 tillgänglig variant | {count} tillgängliga varianter"
+      "available_variations": "Inga tillgängliga varianter | 1 tillgänglig variant | {count} tillgängliga varianter",
+      "empty_states": {
+        "no_data": {
+          "title": "Inga produkter i den här kategorin ännu",
+          "description": "Nya artiklar läggs till regelbundet. Prova en relaterad kategori eller sök i hela katalogen."
+        },
+        "no_results": {
+          "title": "Inga produkter matchar din sökning eller dina filter",
+          "description": "Kontrollera stavningen, använd färre filter eller stäng av ”Visa i lager”."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1889,14 +1987,27 @@
         "title": "Blockerad"
       },
       "title": "Ditt konto är blockerat",
-      "message": "@:common.messages.blocked"
+      "empty_states": {
+        "description": "Kontakta företagets administratör eller vårt supportteam för att återställa åtkomsten.",
+        "contact_button": "Kontakta supporten"
+      }
     },
     "brands": {
       "top_brands_title": "Toppmärken",
       "title": "Märken",
       "search": "Sök",
       "button_all": "Alla",
-      "no_results": "Inga resultat hittades"
+      "no_results": "Inga resultat hittades",
+      "empty_states": {
+        "no_results": {
+          "title": "Inga märken matchar din sökning",
+          "description": "Kontrollera stavningen eller prova ett annat sökord."
+        },
+        "not_found": {
+          "title": "Märket hittades inte",
+          "description": "Märket kan ha tagits bort eller så är länken inaktuell."
+        }
+      }
     },
     "brand": {
       "products_title": "Produkter"

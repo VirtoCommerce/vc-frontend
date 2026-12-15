@@ -141,13 +141,18 @@
       "page_limit": "Nie można wyświetlić więcej wyników."
     },
     "table": {
-      "empty": "Nie znaleziono rekordów",
       "error": "Nie udało się załadować danych",
       "retry": "Spróbuj ponownie",
       "select_row_number": "Select row {number}",
       "select_all": "Zaznacz wszystko",
       "deselect_all": "Odznacz wszystko",
-      "selection_column": "Wybór wiersza"
+      "selection_column": "Wybór wiersza",
+      "empty_states": {
+        "no_data": {
+          "title": "Nie ma jeszcze rekordów",
+          "description": "Tutaj pojawią się nowe rekordy."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} przedmiotów",

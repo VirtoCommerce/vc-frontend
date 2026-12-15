@@ -141,13 +141,18 @@
       "page_limit": "Es konnten keine weiteren Ergebnisse angezeigt werden."
     },
     "table": {
-      "empty": "Keine Einträge gefunden",
       "error": "Daten konnten nicht geladen werden",
       "retry": "Erneut versuchen",
       "select_row_number": "Select row {number}",
       "select_all": "Alle auswählen",
       "deselect_all": "Alle abwählen",
-      "selection_column": "Zeilenauswahl"
+      "selection_column": "Zeilenauswahl",
+      "empty_states": {
+        "no_data": {
+          "title": "Noch keine Einträge",
+          "description": "Neue Einträge erscheinen hier."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} Artikel",
