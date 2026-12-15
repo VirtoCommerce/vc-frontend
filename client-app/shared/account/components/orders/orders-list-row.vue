@@ -22,10 +22,10 @@
               {{ $t("pages.account.orders.quick_list.contains") }}
 
               <template v-for="(item, index) in matchedItems" :key="item.id">
-                <template v-if="index">, </template>
+                <template v-if="index">{{ listSeparator }}</template>
 
                 <OrderHighlightedText :text="item.name" :keyword="keyword" />
-                {{ $t("pages.account.orders.quick_list.quantity", { quantity: item.quantity }) }}
+                {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
               </template>
             </span>
 
@@ -48,48 +48,37 @@
     </div>
 
     <div class="orders-list-row__order">
-      <span class="orders-list-row__date">{{ $d(order.createdDate) }}</span>
+      <span class="orders-list-row__date">{{ $d(order.createdDate, "short") }}</span>
 
       <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" />
     </div>
 
     <div class="orders-list-row__total">
       <span v-for="total in totals" :key="total.currency.code" class="orders-list-row__sum">
-        {{ total.formattedAmount }}
+        <VcPriceDisplay :value="total" />
       </span>
 
       <span v-if="units" class="orders-list-row__units">
-        {{ $t("pages.account.orders.quick_list.units", units) }}
+        {{ $t("pages.account.orders.quick_list.units", { n: $n(units) }, units) }}
       </span>
     </div>
 
     <div v-if="items.length" class="orders-list-row__toggle">
       <VcButton
-        v-if="mobile"
         size="sm"
         color="secondary"
         variant="ghost"
         :append-icon="expanded ? 'chevron-up' : 'chevron-down'"
         :aria-expanded="expanded"
-        :aria-controls="linesId"
+        :aria-controls="expanded ? linesId : undefined"
+        :aria-describedby="titleId"
         :data-test-id="`order-${order.number}-items-button`"
         @click="expanded = !expanded"
       >
-        {{ $t("pages.account.orders.quick_list.items", items.length) }}
+        <span class="orders-list-row__toggle-text">
+          {{ $t("pages.account.orders.quick_list.items", items.length) }}
+        </span>
       </VcButton>
-
-      <VcButton
-        v-else
-        size="sm"
-        color="secondary"
-        variant="ghost"
-        :icon="expanded ? 'chevron-up' : 'chevron-down'"
-        :aria-label="toggleLabel"
-        :aria-expanded="expanded"
-        :aria-controls="linesId"
-        :data-test-id="`order-${order.number}-items-button`"
-        @click="expanded = !expanded"
-      />
     </div>
 
     <div v-if="expanded" :id="linesId" class="orders-list-row__lines">
@@ -117,13 +106,13 @@ interface IProps {
   order: CustomerOrderType;
   orderScope: OrderScopeType;
   keyword?: string;
-  /** Card layout: the lines open from a labelled button and the quick view is off. */
+  /** Phone screens: the hover quick view is off, the lines open only from the toggle. */
   mobile?: boolean;
 }
 
 const props = defineProps<IProps>();
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
 
 const titleId = useComponentId("orders-list-row-title");
@@ -131,19 +120,21 @@ const linesId = useComponentId("orders-list-row-lines");
 
 const expanded = ref(false);
 
-const items = computed(() => props.order.items ?? []);
+// Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
+const items = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
 const keywordWords = computed(() => getKeywordWords(props.keyword ?? ""));
 const matchedItems = computed(() => items.value.filter((item) => isLineItemMatched(item, keywordWords.value)));
 const sortedItems = computed(() => sortLineItemsByKeyword(items.value, props.keyword ?? ""));
 
-const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(", "));
+const listSeparator = computed(() => t("pages.account.orders.quick_list.list_separator"));
+const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(listSeparator.value));
 const units = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
 const totals = computed(() => getDisplayTotals(props.order));
 
 const itemsAndUnits = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", {
     items: t("pages.account.orders.quick_list.items", items.value.length),
-    units: t("pages.account.orders.quick_list.units", units.value),
+    units: t("pages.account.orders.quick_list.units", { n: n(units.value) }, units.value),
   }),
 );
 
@@ -155,14 +146,8 @@ const details = computed(() => {
       : undefined,
   ];
 
-  return parts.filter(Boolean).join(" · ");
+  return parts.filter(Boolean).join(t("pages.account.orders.quick_list.details_separator"));
 });
-
-const toggleLabel = computed(() =>
-  t(expanded.value ? "pages.account.orders.quick_list.hide_items" : "pages.account.orders.quick_list.show_items", {
-    number: props.order.number,
-  }),
-);
 
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.order.id } }));
 const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
@@ -184,10 +169,11 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
     @apply border-b-0;
   }
 
-  @media (width >= theme("screens.sm")) {
+  // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
+  @container (width >= theme("containers.xl")) {
     @apply items-center px-5;
 
-    grid-template-columns: minmax(0, 1fr) 9rem 8rem 2rem;
+    grid-template-columns: var(--columns);
     grid-template-areas:
       "lead  order total toggle"
       "lines lines lines lines";
@@ -198,7 +184,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
     grid-area: lead;
 
-    @media (width >= theme("screens.sm")) {
+    @container (width >= theme("containers.xl")) {
       @apply flex-row items-center gap-5;
     }
   }
@@ -234,8 +220,12 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   &__thumbnails {
     @apply shrink-0;
 
-    @media (width >= theme("screens.sm")) {
-      @apply w-[10.5rem];
+    @container (width >= theme("containers.xl")) {
+      @apply hidden;
+    }
+
+    @container (width >= theme("containers.3xl")) {
+      @apply flex;
     }
   }
 
@@ -244,7 +234,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
     grid-area: order;
 
-    @media (width >= theme("screens.sm")) {
+    @container (width >= theme("containers.xl")) {
       @apply flex-col items-start;
     }
   }
@@ -254,13 +244,13 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   }
 
   &__total {
-    @apply flex flex-col items-end text-end;
+    @apply flex min-w-0 flex-col items-end text-end;
 
     grid-area: total;
   }
 
   &__sum {
-    @apply text-base font-bold text-neutral-950;
+    @apply max-w-full break-words text-base font-bold;
   }
 
   &__units {
@@ -268,23 +258,27 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   }
 
   &__toggle {
-    @apply -ms-2 border-t border-neutral-200 pt-2;
+    @apply border-t border-neutral-200 pt-2;
 
     grid-area: toggle;
 
-    @media (width >= theme("screens.sm")) {
-      @apply ms-0 justify-self-end border-t-0 pt-0;
+    @container (width >= theme("containers.xl")) {
+      @apply justify-self-end border-t-0 pt-0;
+    }
+
+    @media print {
+      @apply hidden;
+    }
+  }
+
+  &__toggle-text {
+    @container (width >= theme("containers.xl")) {
+      @apply sr-only;
     }
   }
 
   &__lines {
     grid-area: lines;
-  }
-
-  @media print {
-    &__toggle {
-      @apply hidden;
-    }
   }
 }
 </style>

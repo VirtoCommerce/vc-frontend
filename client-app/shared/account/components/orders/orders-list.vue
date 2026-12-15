@@ -1,6 +1,6 @@
 <template>
   <div class="orders-list" :aria-busy="loading">
-    <div v-if="!mobile" class="orders-list__head">
+    <div class="orders-list__head">
       <div
         v-for="column in SORT_COLUMNS"
         :key="column.id"
@@ -12,6 +12,7 @@
           color="secondary"
           variant="ghost"
           :append-icon="getSortIcon(column.id)"
+          :aria-label="getSortLabel(column)"
           :data-test-id="`orders-sort-${column.id}-button`"
           @click="emit('sort', { column: column.id, direction: getNextSortDirection(column.id) })"
         >
@@ -45,6 +46,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { TABLE_PAGE_LIMIT } from "@/ui-kit/constants";
 import OrdersListRow from "./orders-list-row.vue";
 import type { OrderScopeType } from "../../types";
@@ -64,6 +66,7 @@ interface IProps {
   page: number;
   pages: number;
   keyword?: string;
+  /** Phone screens: turns the rows' hover quick view off. */
   mobile?: boolean;
 }
 
@@ -77,6 +80,8 @@ const SORT_COLUMNS = [
   { id: "total", label: "pages.account.orders.total_label" },
 ] as const;
 
+const { t } = useI18n();
+
 const shownPages = computed(() => Math.min(props.pages, TABLE_PAGE_LIMIT));
 const isPageLimitReached = computed(() => props.pages > TABLE_PAGE_LIMIT && props.page >= TABLE_PAGE_LIMIT);
 
@@ -86,6 +91,19 @@ function getSortIcon(columnId: string): string | undefined {
   }
 
   return props.sort.direction === "asc" ? "chevron-up" : "chevron-down";
+}
+
+function getSortLabel(column: (typeof SORT_COLUMNS)[number]): string | undefined {
+  if (props.sort?.column !== column.id) {
+    return undefined;
+  }
+
+  return t(
+    props.sort.direction === "asc"
+      ? "pages.account.orders.quick_list.sorted_ascending"
+      : "pages.account.orders.quick_list.sorted_descending",
+    { column: t(column.label) },
+  );
 }
 
 function getNextSortDirection(columnId: string): SortDirectionType {
@@ -99,17 +117,25 @@ function getNextSortDirection(columnId: string): SortDirectionType {
 
 <style lang="scss">
 .orders-list {
-  &__head {
-    @apply grid items-center gap-x-5 border-b border-neutral-200 px-5 py-2;
+  --columns: minmax(0, 1fr) 9rem 8rem auto;
 
-    grid-template-columns: minmax(0, 1fr) 9rem 8rem 2rem;
+  @apply @container;
+
+  &__head {
+    @apply hidden border-b border-neutral-200 px-5 py-2;
+
+    grid-template-columns: var(--columns);
+
+    @container (width >= theme("containers.xl")) {
+      @apply grid items-center gap-x-5;
+    }
   }
 
   &__head-cell {
-    @apply -ms-2 flex min-w-0;
+    @apply flex min-w-0;
 
     &--end {
-      @apply -me-2 ms-0 justify-end;
+      @apply justify-end;
     }
   }
 

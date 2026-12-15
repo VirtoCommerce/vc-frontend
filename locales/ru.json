@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "Заказ",
-          "purchase_order": "PO {number}",
+          "purchase_order": "Закупка № {number}",
           "contains": "Содержит",
           "quantity": "×{quantity}",
           "items": "Нет товаров | {n} товар | {n} товара | {n} товаров",
           "items_summary": "Нет товаров | {n} товар: {names} | {n} товара: {names} | {n} товаров: {names}",
           "units": "Нет единиц | {n} единица | {n} единицы | {n} единиц",
           "items_and_units": "{items} · {units}",
-          "show_items": "Показать товары заказа {number}",
-          "hide_items": "Скрыть товары заказа {number}",
-          "search_summary": "Нет заказов по запросу «{keyword}» | {n} заказ по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказа по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказов по запросу «{keyword}» · совпадающие товары показаны первыми"
+          "search_summary": "Нет заказов по запросу «{keyword}» | {n} заказ по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказа по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказов по запросу «{keyword}» · совпадающие товары показаны первыми",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, по возрастанию",
+          "sorted_descending": "{column}, по убыванию"
         }
       },
       "order_details": {

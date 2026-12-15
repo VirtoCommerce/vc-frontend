@@ -1564,9 +1564,11 @@
           "items_summary": "无商品 | {n} 件商品：{names} | {n} 件商品：{names}",
           "units": "无数量 | {n} 件 | {n} 件",
           "items_and_units": "{items} · {units}",
-          "show_items": "显示订单 {number} 的商品",
-          "hide_items": "隐藏订单 {number} 的商品",
-          "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示"
+          "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示",
+          "list_separator": "、",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}，升序",
+          "sorted_descending": "{column}，降序"
         }
       },
       "order_details": {

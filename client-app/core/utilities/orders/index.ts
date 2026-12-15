@@ -38,7 +38,6 @@ export function isLineItemMatched(item: MatchableLineItemType, words: string[]):
   return words.every((word) => name.includes(word) || sku.includes(word));
 }
 
-// Matched lines first, each group keeps the order's own line order.
 export function sortLineItemsByKeyword<T extends MatchableLineItemType>(items: T[], keyword: string): T[] {
   const words = getKeywordWords(keyword);
 
@@ -58,7 +57,9 @@ export function splitTextByKeyword(text: string, keyword: string): TextSegmentTy
     return [{ text, matched: false }];
   }
 
-  const pattern = new RegExp(`(${words.map((word) => escapeRegExp(word)).join("|")})`, "gi");
+  // Longest first, so a word that starts another one does not cut the longer match short.
+  const alternatives = [...words].sort((a, b) => b.length - a.length).map((word) => escapeRegExp(word));
+  const pattern = new RegExp(`(${alternatives.join("|")})`, "gi");
 
   return text
     .split(pattern)

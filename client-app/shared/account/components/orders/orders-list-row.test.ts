@@ -2,21 +2,27 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
+import OrderThumbnails from "./order-thumbnails.vue";
 import OrdersListRow from "./orders-list-row.vue";
 import type { CustomerOrderType, OrderLineItemType } from "@/core/api/graphql/types";
 
+function translate(key: string, params?: unknown): string {
+  return `${key}${JSON.stringify(params ?? {})}`;
+}
+
 vi.mock("vue-i18n", () => ({
-  useI18n: () => ({ t: (key: string, params?: Record<string, unknown>) => `${key}${JSON.stringify(params ?? {})}` }),
+  useI18n: () => ({ t: translate, n: (value: number) => String(value) }),
 }));
 
 vi.mock("@/core/composables", () => ({
   useBrowserTarget: () => ({ browserTarget: { value: "_self" } }),
 }));
 
+// The real tooltip mounts its content only while it is open, so the stub never renders it.
 const TooltipStub = defineComponent({
   name: "VcTooltip",
   props: { disabled: { type: Boolean, default: false } },
-  template: `<div><slot name="trigger" /><slot name="content" /></div>`,
+  template: `<div><slot name="trigger" /></div>`,
 });
 
 const ButtonStub = defineComponent({
@@ -25,8 +31,10 @@ const ButtonStub = defineComponent({
   template: `<button type="button" @click="$emit('click')"><slot /></button>`,
 });
 
-function lineItem(id: string, name: string, sku: string, quantity = 1): OrderLineItemType {
-  return { id, name, sku, quantity, imageUrl: "", placedPrice: { amount: 1 } } as unknown as OrderLineItemType;
+const TOGGLE = '[data-test-id="order-CO-1-items-button"]';
+
+function lineItem(id: string, name: string, sku: string, quantity = 1, isGift = false): OrderLineItemType {
+  return { id, name, sku, quantity, isGift, imageUrl: "", placedPrice: { amount: 1 } } as unknown as OrderLineItemType;
 }
 
 function createOrder(overrides: Partial<CustomerOrderType> = {}): CustomerOrderType {
@@ -57,12 +65,15 @@ function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> =
         VcPriceDisplay: true,
         OrderStatus: true,
       },
-      mocks: {
-        $t: (key: string, params?: unknown) => `${key}${JSON.stringify(params ?? {})}`,
-        $d: (value: string) => value,
-      },
+      mocks: { $t: translate, $d: (value: string) => value, $n: (value: number) => String(value) },
     },
   });
+}
+
+async function expand(wrapper: ReturnType<typeof mountRow>) {
+  await wrapper.find(TOGGLE).trigger("click");
+
+  return wrapper.findComponent(OrderLinesPreview);
 }
 
 describe("OrdersListRow", () => {
@@ -87,34 +98,54 @@ describe("OrdersListRow", () => {
     expect(text).toContain("pages.account.orders.quick_list.items_summary");
   });
 
-  it("puts the matched line first in the quick view", () => {
-    const preview = mountRow({ keyword: "eyebolt" }).findComponent(OrderLinesPreview);
+  it("puts the matched line first in the opened lines", async () => {
+    const preview = await expand(mountRow({ keyword: "eyebolt" }));
 
     expect(preview.props("items").map((item: OrderLineItemType) => item.id)).toEqual(["2", "1"]);
+    expect(preview.props("keyword")).toBe("eyebolt");
+  });
+
+  it("leaves gift lines out of the counts, the photos and the lines", async () => {
+    const order = createOrder({
+      items: [lineItem("1", "Steel bolt", "SB-1", 2), lineItem("gift", "Free sample", "GIFT", 1, true)],
+    });
+    const wrapper = mountRow({ order });
+
+    expect(wrapper.text()).toContain('pages.account.orders.quick_list.units{"n":"2"}');
+    expect(wrapper.findComponent(OrderThumbnails).props("items")).toHaveLength(1);
+    expect((await expand(wrapper)).props("items").map((item: OrderLineItemType) => item.id)).toEqual(["1"]);
   });
 
   it("opens the lines with the toggle and turns the quick view off while they are open", async () => {
     const wrapper = mountRow();
-    const toggle = wrapper.find('[data-test-id="order-CO-1-items-button"]');
+    const toggle = wrapper.find(TOGGLE);
 
-    expect(wrapper.findAllComponents(OrderLinesPreview)).toHaveLength(1);
+    expect(wrapper.findComponent(OrderLinesPreview).exists()).toBe(false);
     expect(toggle.attributes("aria-expanded")).toBe("false");
+    expect(toggle.attributes("aria-controls")).toBeUndefined();
 
     await toggle.trigger("click");
 
-    expect(wrapper.findAllComponents(OrderLinesPreview)).toHaveLength(2);
+    expect(wrapper.findComponent(OrderLinesPreview).exists()).toBe(true);
     expect(toggle.attributes("aria-expanded")).toBe("true");
+    expect(toggle.attributes("aria-controls")).toBeTruthy();
     expect(wrapper.findComponent(TooltipStub).props("disabled")).toBe(true);
   });
 
-  it("turns the quick view off in the card layout", () => {
+  it("turns the quick view off on phones", () => {
     expect(mountRow({ mobile: true }).findComponent(TooltipStub).props("disabled")).toBe(true);
+    expect(mountRow().findComponent(TooltipStub).props("disabled")).toBe(false);
   });
 
-  it("has no toggle when the order has no lines", () => {
+  it("has no toggle when the order has only gifts or no lines", () => {
     expect(
       mountRow({ order: createOrder({ items: [] }) })
-        .find('[data-test-id="order-CO-1-items-button"]')
+        .find(TOGGLE)
+        .exists(),
+    ).toBe(false);
+    expect(
+      mountRow({ order: createOrder({ items: [lineItem("gift", "Free sample", "GIFT", 1, true)] }) })
+        .find(TOGGLE)
         .exists(),
     ).toBe(false);
   });

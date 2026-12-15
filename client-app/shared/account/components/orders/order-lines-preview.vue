@@ -1,16 +1,14 @@
 <template>
   <ul class="order-lines-preview" :class="{ 'order-lines-preview--compact': compact }">
     <li v-for="item in items" :key="item.id" class="order-lines-preview__line">
-      <span class="order-lines-preview__photo">
-        <VcImage class="order-lines-preview__image" :src="item.imageUrl" size-suffix="sm" alt="" lazy />
-      </span>
+      <OrderLinePhoto class="order-lines-preview__photo" :src="item.imageUrl" />
 
       <span class="order-lines-preview__name">
         <OrderHighlightedText :text="item.name" :keyword="keyword" />
       </span>
 
       <span class="order-lines-preview__quantity">
-        {{ $t("pages.account.orders.quick_list.quantity", { quantity: item.quantity }) }}
+        {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
       </span>
 
       <span v-if="!compact" class="order-lines-preview__price">
@@ -22,6 +20,7 @@
 
 <script setup lang="ts">
 import OrderHighlightedText from "./order-highlighted-text.vue";
+import OrderLinePhoto from "./order-line-photo.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -61,13 +60,7 @@ defineProps<IProps>();
   }
 
   &__photo {
-    @apply flex size-[--photo-size] items-center justify-center rounded-[--vc-radius] border border-neutral-200 bg-additional-50 p-0.5;
-
-    --vc-image-object-fit: contain;
-  }
-
-  &__image {
-    @apply size-full rounded-[inherit];
+    @apply size-[--photo-size];
   }
 
   &__name {

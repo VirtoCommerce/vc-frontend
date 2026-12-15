@@ -1564,9 +1564,11 @@
           "items_summary": "Sin artículos | {n} artículo: {names} | {n} artículos: {names}",
           "units": "Sin unidades | {n} unidad | {n} unidades",
           "items_and_units": "{items} · {units}",
-          "show_items": "Mostrar artículos del pedido {number}",
-          "hide_items": "Ocultar artículos del pedido {number}",
-          "search_summary": "No hay pedidos para «{keyword}» | {n} pedido para «{keyword}» · los artículos coincidentes se muestran primero | {n} pedidos para «{keyword}» · los artículos coincidentes se muestran primero"
+          "search_summary": "No hay pedidos para «{keyword}» | {n} pedido para «{keyword}» · los artículos coincidentes se muestran primero | {n} pedidos para «{keyword}» · los artículos coincidentes se muestran primero",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, orden ascendente",
+          "sorted_descending": "{column}, orden descendente"
         }
       },
       "order_details": {

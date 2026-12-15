@@ -66,6 +66,12 @@
       </VcChip>
     </div>
 
+    <p class="orders__search-summary" aria-live="polite">
+      <template v-if="appliedKeyword && orders.length">
+        {{ $t("pages.account.orders.quick_list.search_summary", { keyword: appliedKeyword }, totalCount) }}
+      </template>
+    </p>
+
     <!-- Empty view -->
     <VcEmptyView
       v-if="!orders.length && !ordersLoading"
@@ -86,7 +92,7 @@
         </VcButton>
 
         <VcButton
-          v-if="keyword"
+          v-if="isNotOrderedSearch"
           :to="catalogSearchRoute"
           prepend-icon="search"
           data-test-id="orders-find-in-catalog-button"
@@ -105,10 +111,6 @@
     </VcEmptyView>
 
     <template v-else>
-      <p v-if="keyword" class="orders__search-summary" aria-live="polite">
-        {{ $t("pages.account.orders.quick_list.search_summary", { keyword }, totalCount) }}
-      </p>
-
       <VcWidget size="lg">
         <template #default-container>
           <OrdersList
@@ -118,7 +120,7 @@
             :pages="pages"
             :page="page"
             :order-scope="orderScope"
-            :keyword="keyword"
+            :keyword="appliedKeyword"
             :mobile="isMobile"
             @sort="applySorting"
             @page-changed="changePage"
@@ -185,11 +187,16 @@ const { continue_shopping_link } = getModuleSettings({
 const isMobile = breakpoints.smaller("sm");
 
 const localKeyword = ref("");
+// The keyword of the orders on screen: it changes only once their request is back.
+const appliedKeyword = ref("");
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
+// Only a bare search can say the product was never ordered: with a filter on, the filter may be what hid the orders.
+const isNotOrderedSearch = computed(() => !!appliedKeyword.value && isFilterEmpty.value);
+
 const emptyTitle = computed(() => {
-  if (keyword.value) {
-    return t("pages.account.orders.empty_states.not_ordered.title", { keyword: keyword.value });
+  if (isNotOrderedSearch.value) {
+    return t("pages.account.orders.empty_states.not_ordered.title", { keyword: appliedKeyword.value });
   }
 
   return hasSearchOrFilters.value
@@ -198,7 +205,7 @@ const emptyTitle = computed(() => {
 });
 
 const emptyDescription = computed(() => {
-  if (keyword.value) {
+  if (isNotOrderedSearch.value) {
     return t("pages.account.orders.empty_states.not_ordered.description");
   }
 
@@ -209,7 +216,7 @@ const emptyDescription = computed(() => {
 
 const catalogSearchRoute = computed(() => ({
   name: ROUTES.SEARCH.NAME,
-  query: { [QueryParamName.SearchPhrase]: keyword.value },
+  query: { [QueryParamName.SearchPhrase]: appliedKeyword.value },
 }));
 
 async function changePage(newPage: number) {
@@ -230,6 +237,7 @@ async function applyKeyword() {
   keyword.value = localKeyword.value.trim();
   page.value = 1;
   await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
+  appliedKeyword.value = keyword.value;
   setFacetsLocalization(facets.value);
 }
 
@@ -244,6 +252,7 @@ async function resetKeyword() {
 function resetFiltersWithKeyword() {
   localKeyword.value = "";
   keyword.value = "";
+  appliedKeyword.value = "";
   page.value = 1;
   resetFilters();
 }
@@ -330,7 +339,7 @@ watch(
   }
 
   &__search-summary {
-    @apply mb-3 text-sm text-neutral-700;
+    @apply mb-3 text-sm text-neutral-700 empty:hidden;
   }
 }
 </style>

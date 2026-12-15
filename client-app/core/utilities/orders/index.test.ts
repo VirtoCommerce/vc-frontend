@@ -158,4 +158,8 @@ describe("splitTextByKeyword", () => {
   it("returns the whole text unmarked without a keyword", () => {
     expect(splitTextByKeyword("Cola", " ")).toEqual([{ text: "Cola", matched: false }]);
   });
+
+  it("prefers the longer word when one word starts another", () => {
+    expect(splitTextByKeyword("Cola", "co cola")).toEqual([{ text: "Cola", matched: true }]);
+  });
 });

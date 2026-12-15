@@ -1564,9 +1564,11 @@
           "items_summary": "Aucun article | {n} article : {names} | {n} articles : {names}",
           "units": "Aucune unité | {n} unité | {n} unités",
           "items_and_units": "{items} · {units}",
-          "show_items": "Afficher les articles de la commande {number}",
-          "hide_items": "Masquer les articles de la commande {number}",
-          "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier"
+          "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, tri croissant",
+          "sorted_descending": "{column}, tri décroissant"
         }
       },
       "order_details": {

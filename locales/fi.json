@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "Tilaus",
-          "purchase_order": "PO {number}",
+          "purchase_order": "Ostotilaus {number}",
           "contains": "Sisältää",
           "quantity": "×{quantity}",
           "items": "Ei tuotteita | {n} tuote | {n} tuotetta",
           "items_summary": "Ei tuotteita | {n} tuote: {names} | {n} tuotetta: {names}",
           "units": "Ei kappaleita | {n} kpl | {n} kpl",
           "items_and_units": "{items} · {units}",
-          "show_items": "Näytä tilauksen {number} tuotteet",
-          "hide_items": "Piilota tilauksen {number} tuotteet",
-          "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin"
+          "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, nouseva järjestys",
+          "sorted_descending": "{column}, laskeva järjestys"
         }
       },
       "order_details": {

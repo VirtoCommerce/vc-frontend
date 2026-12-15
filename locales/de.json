@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "Bestellung",
-          "purchase_order": "PO {number}",
+          "purchase_order": "Bestellnr. {number}",
           "contains": "Enthält",
           "quantity": "×{quantity}",
           "items": "Keine Artikel | {n} Artikel | {n} Artikel",
           "items_summary": "Keine Artikel | {n} Artikel: {names} | {n} Artikel: {names}",
           "units": "Keine Einheiten | {n} Einheit | {n} Einheiten",
           "items_and_units": "{items} · {units}",
-          "show_items": "Artikel der Bestellung {number} anzeigen",
-          "hide_items": "Artikel der Bestellung {number} ausblenden",
-          "search_summary": "Keine Bestellungen für „{keyword}“ | {n} Bestellung für „{keyword}“ · passende Artikel werden zuerst angezeigt | {n} Bestellungen für „{keyword}“ · passende Artikel werden zuerst angezeigt"
+          "search_summary": "Keine Bestellungen für „{keyword}“ | {n} Bestellung für „{keyword}“ · passende Artikel werden zuerst angezeigt | {n} Bestellungen für „{keyword}“ · passende Artikel werden zuerst angezeigt",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, aufsteigend sortiert",
+          "sorted_descending": "{column}, absteigend sortiert"
         }
       },
       "order_details": {

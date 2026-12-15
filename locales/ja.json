@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "注文",
-          "purchase_order": "PO {number}",
+          "purchase_order": "発注番号 {number}",
           "contains": "含む商品",
           "quantity": "×{quantity}",
           "items": "商品なし | {n} 点 | {n} 点",
           "items_summary": "商品なし | {n} 点: {names} | {n} 点: {names}",
           "units": "数量なし | {n} 個 | {n} 個",
           "items_and_units": "{items} · {units}",
-          "show_items": "注文 {number} の商品を表示",
-          "hide_items": "注文 {number} の商品を非表示",
-          "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示"
+          "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
+          "list_separator": "、",
+          "details_separator": "・",
+          "sorted_ascending": "{column}、昇順",
+          "sorted_descending": "{column}、降順"
         }
       },
       "order_details": {

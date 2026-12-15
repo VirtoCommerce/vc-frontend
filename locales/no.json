@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "Ordre",
-          "purchase_order": "PO {number}",
+          "purchase_order": "Innkjøpsordre {number}",
           "contains": "Inneholder",
           "quantity": "×{quantity}",
           "items": "Ingen varer | {n} vare | {n} varer",
           "items_summary": "Ingen varer | {n} vare: {names} | {n} varer: {names}",
           "units": "Ingen enheter | {n} enhet | {n} enheter",
           "items_and_units": "{items} · {units}",
-          "show_items": "Vis varene i ordre {number}",
-          "hide_items": "Skjul varene i ordre {number}",
-          "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først"
+          "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, stigende",
+          "sorted_descending": "{column}, synkende"
         }
       },
       "order_details": {

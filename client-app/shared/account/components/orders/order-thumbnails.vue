@@ -1,10 +1,8 @@
 <template>
   <div class="order-thumbnails" aria-hidden="true">
-    <span v-for="(item, index) in shownItems" :key="item.id" class="order-thumbnails__item">
-      <VcImage class="order-thumbnails__image" :src="item.imageUrl" size-suffix="sm" alt="" lazy />
-
+    <OrderLinePhoto v-for="item in shownItems" :key="item.id" class="order-thumbnails__item" :src="item.imageUrl">
       <VcBadge
-        v-if="hiddenCount && index === shownItems.length - 1"
+        v-if="hiddenCount && item.id === lastShownId"
         class="order-thumbnails__more"
         color="neutral"
         variant="surface"
@@ -13,12 +11,13 @@
       >
         +{{ hiddenCount }}
       </VcBadge>
-    </span>
+    </OrderLinePhoto>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import OrderLinePhoto from "./order-line-photo.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -35,6 +34,7 @@ const shownItems = computed(() =>
 );
 
 const hiddenCount = computed(() => props.items.length - shownItems.value.length);
+const lastShownId = computed(() => shownItems.value.at(-1)?.id);
 </script>
 
 <style lang="scss">
@@ -42,13 +42,7 @@ const hiddenCount = computed(() => props.items.length - shownItems.value.length)
   @apply flex gap-1.5;
 
   &__item {
-    @apply relative flex size-12 shrink-0 items-center justify-center rounded-[--vc-radius] border border-neutral-200 bg-additional-50 p-0.5;
-
-    --vc-image-object-fit: contain;
-  }
-
-  &__image {
-    @apply size-full rounded-[inherit];
+    @apply size-12;
   }
 
   &__more {

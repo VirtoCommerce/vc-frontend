@@ -61,6 +61,7 @@ query GetOrders(
         name
         sku
         imageUrl
+        isGift
         quantity
         placedPrice {
           ...money

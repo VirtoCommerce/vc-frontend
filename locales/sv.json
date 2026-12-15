@@ -1557,16 +1557,18 @@
         },
         "quick_list": {
           "order_label": "Order",
-          "purchase_order": "PO {number}",
+          "purchase_order": "Inköpsorder {number}",
           "contains": "Innehåller",
           "quantity": "×{quantity}",
           "items": "Inga artiklar | {n} artikel | {n} artiklar",
           "items_summary": "Inga artiklar | {n} artikel: {names} | {n} artiklar: {names}",
           "units": "Inga enheter | {n} enhet | {n} enheter",
           "items_and_units": "{items} · {units}",
-          "show_items": "Visa artiklarna i order {number}",
-          "hide_items": "Dölj artiklarna i order {number}",
-          "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först"
+          "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
+          "list_separator": ", ",
+          "details_separator": " · ",
+          "sorted_ascending": "{column}, stigande",
+          "sorted_descending": "{column}, fallande"
         }
       },
       "order_details": {
