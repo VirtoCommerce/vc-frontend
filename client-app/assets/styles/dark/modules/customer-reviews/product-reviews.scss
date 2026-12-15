@@ -6,4 +6,8 @@
 
     background-color: rgb(from var(--color-additional-50) r g b / 0.7);
   }
+
+  &__required {
+    @apply text-danger-700;
+  }
 }

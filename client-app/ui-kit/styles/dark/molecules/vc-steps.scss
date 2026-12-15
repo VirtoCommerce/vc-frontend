@@ -32,4 +32,10 @@
       @apply text-[color:var(--color-vc-text-solid-success,var(--color-additional-50))];
     }
   }
+
+  &__text {
+    #{$itemCompleted}:not(#{$itemDisabled}) & {
+      @apply text-success-700;
+    }
+  }
 }
