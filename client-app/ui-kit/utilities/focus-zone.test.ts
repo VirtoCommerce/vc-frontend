@@ -75,6 +75,20 @@ describe("showFocusZone", () => {
     expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
   });
 
+  it("places the zone from the target's border edge and clears the offsets with it", () => {
+    const target = createTarget();
+    target.style.borderWidth = "1px 2px 3px 4px";
+    target.style.borderStyle = "solid";
+
+    showFocusZone(target);
+
+    expect(target.style.getPropertyValue("--focus-zone-border-top")).toBe("1px");
+    expect(target.style.getPropertyValue("--focus-zone-border-left")).toBe("4px");
+
+    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS);
+    expect(target.style.getPropertyValue("--focus-zone-border-top")).toBe("");
+  });
+
   it("removes the zone after the hold under reduced motion", () => {
     mockReducedMotion(true);
     const target = createTarget();

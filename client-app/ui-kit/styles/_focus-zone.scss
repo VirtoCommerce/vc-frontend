@@ -9,9 +9,11 @@
   @apply isolate;
 
   &::before {
-    @apply pointer-events-none absolute -inset-3 -z-[1] rounded-[--vc-radius] bg-primary-50 ring-[3px] ring-inset ring-primary-200;
+    @apply pointer-events-none absolute -z-[1] rounded-[--vc-radius] bg-primary-50 ring-[3px] ring-inset ring-primary-200;
 
     content: "";
+    inset: calc(-0.75rem - var(--focus-zone-border-top, 0px)) calc(-0.75rem - var(--focus-zone-border-right, 0px))
+      calc(-0.75rem - var(--focus-zone-border-bottom, 0px)) calc(-0.75rem - var(--focus-zone-border-left, 0px));
   }
 
   @media (prefers-reduced-motion: no-preference) {
