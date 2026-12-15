@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, onMounted } from "vue";
+import { useTemplateRef, onMounted, onUpdated } from "vue";
 
 export interface IProps {
   viewMode?: "grid" | "list" | "item";
@@ -44,13 +44,16 @@ export interface IProps {
   border?: boolean;
 }
 
-withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<IProps>(), {
   viewMode: "grid",
   background: true,
 });
 
-defineSlots<{
-  /** The product image and the quick actions. */
+const slots = defineSlots<{
+  /**
+   * The product image and the quick actions. A `list` row that fills `before-title` or `stock` moves the quick
+   * actions after the product's parts, so focus reaches them after the add-to-cart.
+   */
   media?: () => unknown;
   /**
    * The product's parts: title, vendor, properties, price, add-to-cart or a product button. `VcProductVendor` names
@@ -77,6 +80,24 @@ defineSlots<{
 const media = useTemplateRef("media");
 const content = useTemplateRef("content");
 
+/**
+ * A list row with a line above the title or a stock cell keeps its quick actions after the product's parts, the
+ * add-to-cart included; any other card keeps them in the media box. Runs again when the view mode or the slots change.
+ */
+function placeActions() {
+  const mediaElement = media.value;
+  const contentElement = content.value;
+
+  if (!(mediaElement instanceof HTMLElement) || !(contentElement instanceof HTMLElement)) {
+    return;
+  }
+
+  const actionsLast = props.viewMode === "list" && (!!slots["before-title"] || !!slots.stock);
+  const [from, to] = actionsLast ? [mediaElement, contentElement] : [contentElement, mediaElement];
+
+  from.querySelectorAll(":scope > .vc-product-actions").forEach((element) => to.appendChild(element));
+}
+
 onMounted(() => {
   if (content.value instanceof HTMLElement) {
     const elements = content.value.querySelectorAll(".vc-product-image, .vc-product-actions, .vc-radio-button");
@@ -87,7 +108,11 @@ onMounted(() => {
       }
     });
   }
+
+  placeActions();
 });
+
+onUpdated(placeActions);
 </script>
 
 <style lang="scss">
@@ -195,33 +220,6 @@ onMounted(() => {
           "media add-to-cart";
         grid-auto-rows: min-content min-content min-content min-content;
         grid-auto-columns: min-content 1fr;
-
-        &#{$hasTitleOnly} {
-          grid-template-areas: "media title";
-          grid-auto-rows: 1fr;
-        }
-
-        &#{$hasTitleVendorOnly} {
-          grid-template-areas:
-            "media title"
-            "media vendor";
-          grid-auto-rows: 1fr 1fr;
-        }
-
-        &#{$hasTitlePriceOnly} {
-          grid-template-areas:
-            "media title"
-            "media price";
-          grid-auto-rows: 1fr 1fr;
-        }
-
-        &#{$hasTitleAddToCartOnly},
-        &#{$hasTitleProductButtonOnly} {
-          grid-template-areas:
-            "media title"
-            "media add-to-cart";
-          grid-auto-rows: min-content min-content;
-        }
       }
 
       @container (min-width: theme("containers.2xl")) {
@@ -250,19 +248,48 @@ onMounted(() => {
       }
     }
 
-    // A row with a line above the title or a stock cell gets rows for them. From containers.2xl empty first and last
-    // rows keep the product's lines together mid-row, and focus follows the columns: the actions come first in markup.
+    // The layouts for a row of fewer parts apply only to a row without a line above the title or a stock cell.
+    #{$list}:not(#{$withBeforeTitle}, #{$withStock}) & {
+      @container (width < theme("containers.2xl")) {
+        &#{$hasTitleOnly} {
+          grid-template-areas: "media title";
+          grid-auto-rows: 1fr;
+        }
+
+        &#{$hasTitleVendorOnly} {
+          grid-template-areas:
+            "media title"
+            "media vendor";
+          grid-auto-rows: 1fr 1fr;
+        }
+
+        &#{$hasTitlePriceOnly} {
+          grid-template-areas:
+            "media title"
+            "media price";
+          grid-auto-rows: 1fr 1fr;
+        }
+
+        &#{$hasTitleAddToCartOnly},
+        &#{$hasTitleProductButtonOnly} {
+          grid-template-areas:
+            "media title"
+            "media add-to-cart";
+          grid-auto-rows: min-content min-content;
+        }
+      }
+    }
+
+    // A row with a line above the title or a stock cell gets rows for them, and its actions follow the product's parts
+    // in markup (placeActions). Under containers.2xl the parts stack in __content beside the photo and the actions
+    // stand under the photo; from containers.2xl empty first and last rows keep the product's lines together mid-row.
     #{$list}#{$withBeforeTitle} &,
     #{$list}#{$withStock} & {
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
-          "media before-title"
-          "media title"
-          "media vendor"
-          "media stock"
-          "media price"
-          "media add-to-cart";
-        grid-auto-rows: min-content;
+          "media   content"
+          "actions content";
+        grid-template-rows: min-content 1fr;
       }
 
       @container (min-width: theme("containers.2xl")) {
@@ -276,7 +303,6 @@ onMounted(() => {
           "image .            price add-to-cart";
         grid-template-rows: 1fr repeat(5, auto) 1fr;
         grid-template-columns: min-content 1fr min-content min-content;
-        reading-flow: grid-columns;
       }
 
       @container (min-width: theme("containers.4xl")) {
@@ -390,6 +416,23 @@ onMounted(() => {
 
   &__content {
     @apply contents;
+
+    #{$list}#{$withBeforeTitle} &,
+    #{$list}#{$withStock} & {
+      @container (width < theme("containers.2xl")) {
+        grid-area: content;
+        grid-template-areas:
+          "before-title"
+          "title"
+          "vendor"
+          "stock"
+          "price"
+          "add-to-cart";
+        grid-auto-rows: min-content;
+
+        @apply grid items-center;
+      }
+    }
   }
 
   &__before-title {

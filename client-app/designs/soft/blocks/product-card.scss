@@ -37,8 +37,9 @@
     #{$list} & {
       @apply self-center;
 
+      // Under containers.4xl they end the price line instead of standing under the photo as in the kit's narrow row.
       @container (width < theme("containers.4xl")) {
-        @apply ms-0 mt-2.5;
+        @apply mx-0 mt-2.5 justify-self-auto;
       }
     }
   }

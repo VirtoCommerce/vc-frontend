@@ -476,6 +476,61 @@ describe("product card structure", () => {
   });
 });
 
+describe("product card focus order", () => {
+  function mountOrder(viewMode: "grid" | "list") {
+    const i18n = createI18n("en", "USD");
+    i18n.global.setLocaleMessage("en", enMessages);
+
+    return shallowMount(ProductCard, {
+      props: { product: { ...createProduct({ siblings: 0 }), hasVariations: false }, viewMode },
+      global: {
+        plugins: [i18n, uiKit],
+        directives: { trackItem: vTrackItem },
+        mocks: {
+          $cfg: {},
+          $canRenderExtensionPoint: () => false,
+        },
+        stubs: { VcProductCard: false, VcProductActions: false, ExtensionPoint: true, ExtensionPointList: true },
+        renderStubDefaultSlot: true,
+      },
+    });
+  }
+
+  function actions(wrapper: VueWrapper): Element {
+    return wrapper.get(".vc-product-actions").element;
+  }
+
+  function follows(element: Element, other: Element): boolean {
+    return !!(other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+
+  function inMedia(wrapper: VueWrapper): boolean {
+    return actions(wrapper).parentElement?.classList.contains("vc-product-card__media") ?? false;
+  }
+
+  it("reaches the quick actions of a list row after the title and the add-to-cart", () => {
+    const wrapper = mountOrder("list");
+
+    expect(inMedia(wrapper)).toBe(false);
+    expect(follows(actions(wrapper), wrapper.getComponent({ name: "VcProductTitle" }).element)).toBe(true);
+    expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
+  });
+
+  it("keeps the quick actions on the photo in the grid, and moves them with the view mode", async () => {
+    const wrapper = mountOrder("grid");
+
+    expect(inMedia(wrapper)).toBe(true);
+
+    await wrapper.setProps({ viewMode: "list" });
+
+    expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
+
+    await wrapper.setProps({ viewMode: "grid" });
+
+    expect(inMedia(wrapper)).toBe(true);
+  });
+});
+
 describe("in-stock chip", () => {
   function mountChip(props: InstanceType<typeof InStock>["$props"]) {
     const i18n = createI18n("en", "USD");

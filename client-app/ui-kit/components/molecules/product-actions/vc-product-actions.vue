@@ -69,9 +69,15 @@ withDefaults(defineProps<IProps>(), {
         }
       }
 
-      // A row with a line above the title or a stock cell stacks the actions right under the product's lines.
+      // In a row with a line above the title or a stock cell the actions stand under the photo, centred on it, below
+      // containers.2xl, and right under the product's lines from it; from containers.4xl a stock cell's row ends with
+      // them.
       &--list.vc-product-card--with-before-title #{$self},
       &--list.vc-product-card--with-stock #{$self} {
+        @container (width < theme("containers.2xl")) {
+          @apply me-3 self-start justify-self-center;
+        }
+
         @container (min-width: theme("containers.2xl")) {
           @apply mt-1;
         }

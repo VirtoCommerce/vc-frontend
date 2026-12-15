@@ -75,8 +75,6 @@
           "price price        add-to-cart  actions";
 
         @apply grid-cols-[min-content_minmax(0,1fr)_auto_auto] grid-rows-[auto] auto-rows-auto gap-x-3.5;
-
-        reading-flow: grid-rows;
       }
 
       // Under containers.lg the photo goes and the product takes the row.
@@ -101,6 +99,13 @@
     }
 
     // The stacked row places the photo and the actions in its own areas.
+    #{$list}#{$withStock} & {
+      @apply contents;
+    }
+  }
+
+  // It places the product's parts in its own areas too, where the kit groups them beside the photo.
+  &__content {
     #{$list}#{$withStock} & {
       @apply contents;
     }
