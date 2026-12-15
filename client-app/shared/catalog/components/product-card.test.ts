@@ -4,10 +4,12 @@ import { computed, defineComponent, h, ref } from "vue";
 import { setGlobals } from "@/core/globals";
 import { getItem, vTrackItem } from "@/core/plugins/dom-analytics/registry";
 import { createI18n } from "@/i18n";
+import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { uiKit } from "@/ui-kit";
 import { VcProductVendor } from "@/ui-kit/components";
 import enMessages from "../../../../locales/en.json";
+import InStock from "./in-stock.vue";
 import ProductCard from "./product-card.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { VueWrapper } from "@vue/test-utils";
@@ -244,14 +246,14 @@ describe("product card actions", () => {
 });
 
 describe("product card structure", () => {
-  /** Renders every slot the card fills, each in a box named after it. */
+  /** Renders the before-title, default and stock slots; each named one in a box named after it. */
   const ProductCardSlotsStub = defineComponent({
     name: "VcProductCard",
 
     setup(_props, { slots }) {
       return () =>
         h("div", [
-          slots.maker ? h("div", { "data-slot": "maker" }, slots.maker()) : null,
+          slots["before-title"] ? h("div", { "data-slot": "before-title" }, slots["before-title"]()) : null,
           slots.default?.(),
           slots.stock ? h("div", { "data-slot": "stock" }, slots.stock()) : null,
         ]);
@@ -283,12 +285,13 @@ describe("product card structure", () => {
         plugins: [i18n, uiKit],
         directives: { trackItem: vTrackItem },
         mocks: {
-          $cfg: {},
+          $cfg: themeSettings,
           $canRenderExtensionPoint: () => false,
         },
         stubs: {
           VcProductCard: ProductCardSlotsStub,
           ProductOptionsBadge: false,
+          ProductStock: false,
           InStock: false,
           VcBadge: false,
           VcChip: false,
@@ -300,10 +303,15 @@ describe("product card structure", () => {
     });
   }
 
+  /** The maker named in the line above the title. */
   function maker(wrapper: VueWrapper): string | undefined {
-    const element = wrapper.find(".product-card__maker");
+    const element = wrapper.find("[data-slot='before-title'] .product-card__maker");
 
     return element.exists() ? element.text() : undefined;
+  }
+
+  function hasLineAboveTitle(wrapper: VueWrapper): boolean {
+    return wrapper.find("[data-slot='before-title']").exists();
   }
 
   function propertyLabels(wrapper: VueWrapper): string[] {
@@ -326,12 +334,8 @@ describe("product card structure", () => {
       expect(maker(mountStructure(product))).toBe("Vendor Ltd");
     });
 
-    it("stands above the product name", () => {
-      const wrapper = mountStructure(product);
-      const makerLine = wrapper.get("[data-slot='maker']").element;
-      const title = wrapper.getComponent({ name: "VcProductTitle" }).element;
-
-      expect(makerLine.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    it("names the maker in the list row too", () => {
+      expect(maker(mountStructure(product, "list"))).toBe("Acme");
     });
 
     it("no longer repeats the vendor under the product name", () => {
@@ -343,8 +347,19 @@ describe("product card structure", () => {
     it("keeps its place in the grid when there is no maker to name, and leaves the list row without it", () => {
       const nameless = createSimpleProduct({ brandName: undefined });
 
-      expect(mountStructure(nameless, "grid").find("[data-slot='maker']").exists()).toBe(true);
-      expect(mountStructure(nameless, "list").find("[data-slot='maker']").exists()).toBe(false);
+      expect(hasLineAboveTitle(mountStructure(nameless, "grid"))).toBe(true);
+      expect(hasLineAboveTitle(mountStructure(nameless, "list"))).toBe(false);
+    });
+
+    it("is there in the list row for a badge alone", () => {
+      const nameless = { brandName: undefined };
+
+      expect(hasLineAboveTitle(mountStructure(createSimpleProduct({ ...nameless, hasVariations: true }), "list"))).toBe(
+        true,
+      );
+      expect(
+        hasLineAboveTitle(mountStructure(createSimpleProduct({ ...nameless, isConfigurable: true }), "list")),
+      ).toBe(true);
     });
   });
 
@@ -357,14 +372,21 @@ describe("product card structure", () => {
       expect(propertyLabels(mountStructure(product))).toEqual(["Color", "Size"]);
     });
 
-    it("does not repeat the brand among them, whatever the case of its property name", () => {
-      const product = createSimpleProduct({
-        brandName: "Acme",
-        brand: { id: "brand-id", permalink: "acme", brandPropertyName: "Brand" },
-        properties: [property("BRAND", "Acme"), property("Color", "Red"), property("Size", "M")],
-      } as Partial<Product>);
+    const brandedProduct = createSimpleProduct({
+      brandName: "Acme",
+      brand: { id: "brand-id", permalink: "acme", brandPropertyName: "Brand" },
+      vendor: { id: "vendor-id", name: "Vendor Ltd" },
+      properties: [property("BRAND", "Acme"), property("Color", "Red"), property("Size", "M")],
+    } as Partial<Product>);
 
-      expect(propertyLabels(mountStructure(product))).toEqual(["Color", "Size"]);
+    it("do not repeat the brand the maker line names, whatever the case of its property name", () => {
+      expect(propertyLabels(mountStructure(brandedProduct))).toEqual(["Color", "Size"]);
+    });
+
+    it("keep the brand when the maker line names the vendor", () => {
+      themeSettings.vendor_enabled = true;
+
+      expect(propertyLabels(mountStructure(brandedProduct))).toEqual(["BRAND", "Color"]);
     });
   });
 
@@ -393,24 +415,31 @@ describe("product card structure", () => {
       return wrapper.getComponent({ name: "InStock" }).getComponent({ name: "VcChip" });
     }
 
-    it("reads Low stock: N as a warning when the stock is low", () => {
-      const product = createSimpleProduct({
-        availabilityData: { isInStock: true, isBuyable: true, isAvailable: true, availableQuantity: 6 },
+    function productWithStock(availableQuantity: number) {
+      return createSimpleProduct({
+        availabilityData: { isInStock: true, isBuyable: true, isAvailable: true, availableQuantity },
       } as Partial<Product>);
+    }
 
+    it("reads Low stock: N as a warning at the threshold and below", () => {
       for (const viewMode of ["grid", "list"] as const) {
-        const chip = stockChip(mountStructure(product, viewMode));
+        for (const quantity of [6, LOW_STOCK_THRESHOLD]) {
+          const chip = stockChip(mountStructure(productWithStock(quantity), viewMode));
 
-        expect(chip.text()).toBe("Low stock: 6");
-        expect(chip.props("color")).toBe("warning");
+          expect(chip.text()).toBe(`Low stock: ${quantity}`);
+          expect(chip.props("color")).toBe("warning");
+          expect(chip.attributes("title")).toBeUndefined();
+        }
       }
     });
 
     it("reads the count as before when the stock is not low", () => {
-      const chip = stockChip(mountStructure(createSimpleProduct(), "list"));
+      for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
+        const chip = stockChip(mountStructure(productWithStock(quantity), "list"));
 
-      expect(chip.text()).toBe("500");
-      expect(chip.props("color")).toBe("success");
+        expect(chip.text()).toBe(String(quantity));
+        expect(chip.props("color")).toBe("success");
+      }
     });
 
     it("is a cell of its own in the list, for a product with variations too", () => {
@@ -426,5 +455,49 @@ describe("product card structure", () => {
       expect(wrapper.find("[data-slot='stock']").exists()).toBe(false);
       expect(wrapper.getComponent({ name: "AddToCartSimple" }).findComponent({ name: "InStock" }).exists()).toBe(true);
     });
+
+    it("leaves the add-to-cart block of a list row without a second stock chip", () => {
+      const wrapper = mountStructure(createSimpleProduct(), "list");
+
+      expect(wrapper.findAllComponents({ name: "InStock" })).toHaveLength(1);
+      expect(wrapper.getComponent({ name: "AddToCartSimple" }).findComponent({ name: "InStock" }).exists()).toBe(false);
+    });
+
+    it("counts a product in the cart, but not a configurable one", () => {
+      const cell = (product: Product) => mountStructure(product, "list").get("[data-slot='stock']");
+
+      expect(cell(createSimpleProduct()).findComponent({ name: "CountInCart" }).exists()).toBe(true);
+      expect(
+        cell(createSimpleProduct({ isConfigurable: true }))
+          .findComponent({ name: "CountInCart" })
+          .exists(),
+      ).toBe(false);
+    });
+  });
+});
+
+describe("in-stock chip", () => {
+  function mountChip(props: InstanceType<typeof InStock>["$props"]) {
+    const i18n = createI18n("en", "USD");
+    i18n.global.setLocaleMessage("en", enMessages);
+
+    return shallowMount(InStock, {
+      props,
+      global: { plugins: [i18n, uiKit], stubs: { VcChip: false }, renderStubDefaultSlot: true },
+    }).getComponent({ name: "VcChip" });
+  }
+
+  it("reads a low count as any other when asked not to show low stock", () => {
+    const chip = mountChip({ isInStock: true, quantity: 6 });
+
+    expect(chip.text()).toBe("6");
+    expect(chip.props("color")).toBe("success");
+  });
+
+  it("reads In stock when the count is unknown", () => {
+    const chip = mountChip({ isInStock: true, quantity: null, showLowStock: true });
+
+    expect(chip.text()).toBe("In stock");
+    expect(chip.props("color")).toBe("success");
   });
 });
