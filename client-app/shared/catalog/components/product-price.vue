@@ -189,8 +189,10 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
 
 <style lang="scss" scoped>
 .product-price {
-  &--compact &__actions {
-    @apply mt-2;
+  $compact: "";
+
+  &--compact {
+    $compact: &;
   }
 
   &__header {
@@ -207,6 +209,10 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
 
   &__actions {
     @apply mt-4 print:hidden;
+
+    #{$compact} & {
+      @apply mt-2;
+    }
   }
 
   &__disabled-button {

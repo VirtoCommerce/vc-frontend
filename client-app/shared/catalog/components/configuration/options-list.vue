@@ -52,6 +52,7 @@
         >
           <template #trigger="{ triggerProps }">
             <VcButton
+              ref="filtersButton"
               class="options-list__filters-button"
               variant="outline"
               color="secondary"
@@ -69,7 +70,7 @@
           </template>
 
           <template #content="{ close }">
-            <div class="options-list__panel">
+            <div ref="filtersPanel" class="options-list__panel">
               <OptionsListFilters v-model="pendingFilters" :groups="filterGroups" />
 
               <div class="options-list__panel-actions">
@@ -357,6 +358,7 @@ const { t } = useI18n();
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
 const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
+const filtersPanel = useTemplateRef<HTMLElement>("filtersPanel");
 const searchInput = useTemplateRef<{ inputElement: HTMLInputElement | null }>("searchInput");
 const body = useTemplateRef<HTMLElement>("body");
 const prefersReducedMotion = usePreferredReducedMotion();
@@ -469,7 +471,7 @@ async function closeSidebar(): Promise<void> {
   isSidebarVisible.value = false;
 
   await nextTick();
-  filtersButton.value?.$el.focus();
+  focusFiltersButton();
 }
 
 function applyFilters(close: () => void): void {
@@ -493,17 +495,21 @@ function focusSearch(): void {
   searchInput.value?.inputElement?.focus();
 }
 
+function focusFiltersButton(): void {
+  filtersButton.value?.$el.focus();
+}
+
 function removeFilter(groupId: string, value: string): void {
   appliedFilters.value = {
     ...appliedFilters.value,
     [groupId]: (appliedFilters.value[groupId] ?? []).filter((item) => item !== value),
   };
-  focusSearch();
+  focusFiltersButton();
 }
 
 function onResetChipClick(): void {
   resetFilters();
-  focusSearch();
+  focusFiltersButton();
 }
 
 // Pointer convenience on the desktop rows; the keyboard reaches every option through its radio.
@@ -558,8 +564,19 @@ watch(
   { flush: "post" },
 );
 
-watch(isMobile, () => {
+// The Filters button and its panel are swapped for their counterparts, so focus on them would fall to the page.
+watch(isMobile, async () => {
+  const hadFiltersFocus =
+    isSidebarVisible.value ||
+    filtersButton.value?.$el === document.activeElement ||
+    !!filtersPanel.value?.contains(document.activeElement);
+
   isSidebarVisible.value = false;
+
+  if (hadFiltersFocus) {
+    await nextTick();
+    focusFiltersButton();
+  }
 });
 </script>
 

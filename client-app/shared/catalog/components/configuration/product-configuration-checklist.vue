@@ -58,6 +58,7 @@ import {
   useConfigurationSectionNavigation,
 } from "@/shared/catalog/composables";
 import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configurableProducts";
+import { useComponentId } from "@/ui-kit/composables";
 
 interface IProps {
   productId: string;
@@ -82,6 +83,7 @@ const props = defineProps<IProps>();
 const LOCALE_KEY_PREFIX = "shared.catalog.product_details.product_configuration.checklist";
 
 const { t } = useI18n();
+const componentId = useComponentId("configuration-checklist");
 const productId = toRef(props, "productId");
 
 const { configuration, selectedConfiguration, isSectionVisible } = useConfigurableProduct(productId.value);
@@ -134,7 +136,7 @@ function onNavigate(sectionId: string) {
 }
 
 function getLabelId(sectionId: string) {
-  return `${getConfigurationSectionElementId(sectionId)}-checklist-label`;
+  return `${componentId}-${sectionId}-label`;
 }
 
 function getRequiredActionText(sectionType: string) {

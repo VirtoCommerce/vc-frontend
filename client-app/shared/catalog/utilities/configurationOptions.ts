@@ -57,7 +57,7 @@ interface IOptionPropertyValue {
 interface IOptionProperty {
   label: string;
   value: string;
-  values: IOptionPropertyValue[];
+  values: readonly IOptionPropertyValue[];
 }
 
 export const OPTION_NAME_COLUMN_ID = "name";
@@ -85,8 +85,18 @@ function getPropertySortValue(property: Property, text: string): SortValueType {
   }
 }
 
+// Options are replaced on refetch, never changed in place, and a language switch reloads the page,
+// so the formatted values cannot go stale.
+const optionPropertiesCache = new WeakMap<OptionType, ReadonlyMap<string, Readonly<IOptionProperty>>>();
+
 /** Visible product properties of an option by name, in the product's own order. */
-export function getOptionProperties(option: OptionType): Map<string, IOptionProperty> {
+export function getOptionProperties(option: OptionType): ReadonlyMap<string, Readonly<IOptionProperty>> {
+  const cached = optionPropertiesCache.get(option);
+
+  if (cached) {
+    return cached;
+  }
+
   const properties = ((option.product?.properties ?? []) as Property[]).filter((property) => !property.hidden);
   const result = new Map<string, IOptionProperty>();
 
@@ -105,6 +115,8 @@ export function getOptionProperties(option: OptionType): Map<string, IOptionProp
       });
     }
   }
+
+  optionPropertiesCache.set(option, result);
 
   return result;
 }
@@ -253,12 +265,17 @@ export function getOptionFilterGroups(options: OptionsType, context: IOptionsFil
   const groups: IOptionFilterGroup[] = [];
 
   function buildValues(groupId: string, values: string[]): IOptionFilterValue[] {
-    const candidates = searched.filter((option) => matchesFilters(option, context.filters, groupId));
+    const counts = new Map<string, number>();
 
-    return values.map((value) => ({
-      value,
-      count: candidates.filter((option) => getOptionFilterValues(option, groupId).includes(value)).length,
-    }));
+    for (const option of searched) {
+      if (matchesFilters(option, context.filters, groupId)) {
+        for (const value of new Set(getOptionFilterValues(option, groupId))) {
+          counts.set(value, (counts.get(value) ?? 0) + 1);
+        }
+      }
+    }
+
+    return values.map((value) => ({ value, count: counts.get(value) ?? 0 }));
   }
 
   for (const [name, { label, counts, values }] of collectPropertyStats(options)) {

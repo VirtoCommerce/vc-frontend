@@ -78,23 +78,35 @@ function isMaxQuery(kind: string | undefined): boolean {
   return kind === "max";
 }
 
+const mediaQueryListeners = new Set<() => void>();
+
+function matchesQuery(query: string): boolean {
+  const [, kind, value] = /\((min|max)-width:\s*([\d.]+)px\)/.exec(query) ?? [];
+
+  return kind === "min" ? window.innerWidth >= Number(value) : isMaxQuery(kind) && window.innerWidth <= Number(value);
+}
+
 function setViewport(width: number): void {
   window.innerWidth = width;
-  window.matchMedia = (query: string) => {
-    const [, kind, value] = /\((min|max)-width:\s*([\d.]+)px\)/.exec(query) ?? [];
-    const matches = kind === "min" ? width >= Number(value) : isMaxQuery(kind) && width <= Number(value);
+  mediaQueryListeners.clear();
+  window.matchMedia = (query: string) => ({
+    matches: matchesQuery(query),
+    media: query,
+    onchange: null,
+    addEventListener: (_type: string, listener: EventListener) => {
+      mediaQueryListeners.add(() => listener({ matches: matchesQuery(query) } as MediaQueryListEvent));
+    },
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  });
+}
 
-    return {
-      matches,
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    };
-  };
+async function resizeViewport(width: number): Promise<void> {
+  window.innerWidth = width;
+  mediaQueryListeners.forEach((notify) => notify());
+  await flushPromises();
 }
 
 async function mountList(props: Record<string, unknown> = {}) {
@@ -138,6 +150,10 @@ function getFilterCheckbox(group: string, value: string) {
 
 function getSearchInput(wrapper: VueWrapper) {
   return wrapper.get<HTMLInputElement>('[data-test-id="options-list-search-input"]');
+}
+
+function getFiltersButton(wrapper: VueWrapper) {
+  return wrapper.get<HTMLButtonElement>('[data-test-id="options-list-filters-button"]');
 }
 
 function getPriceSortButton(wrapper: VueWrapper) {
@@ -416,10 +432,12 @@ describe("OptionsList", () => {
       await applyFilters();
       expect(getRadioValues(wrapper)).toEqual(["p3"]);
 
-      await wrapper.get('[data-test-id="options-list-chip-property:Rim-17"] button').trigger("click");
+      const chipButton = wrapper.get<HTMLButtonElement>('[data-test-id="options-list-chip-property:Rim-17"] button');
+      chipButton.element.focus();
+      await chipButton.trigger("click");
 
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
-      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
+      expect(document.activeElement).toBe(getFiltersButton(wrapper).element);
     });
 
     it("clears every applied filter with the reset chip", async () => {
@@ -429,11 +447,14 @@ describe("OptionsList", () => {
       await getFilterCheckbox("property:Brand", "Zeta").setValue(true);
       await applyFilters();
 
-      await wrapper.get('[data-test-id="options-list-reset-filters-chip"] button').trigger("click");
+      const resetChipButton = wrapper.get<HTMLButtonElement>('[data-test-id="options-list-reset-filters-chip"] button');
+      resetChipButton.element.focus();
+      expect(document.activeElement).toBe(resetChipButton.element);
+      await resetChipButton.trigger("click");
 
       expect(getRadios(wrapper)).toHaveLength(4);
       expect(wrapper.find('[data-test-id="options-list-reset-filters-chip"]').exists()).toBe(false);
-      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
+      expect(document.activeElement).toBe(getFiltersButton(wrapper).element);
     });
 
     it("says nothing else matches while the selected option stays in the list", async () => {
@@ -443,6 +464,26 @@ describe("OptionsList", () => {
 
       expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
       expect(getRadioValues(wrapper)).toEqual(["p1"]);
+    });
+
+    it("moves focus to the mobile Filters button when the open popover goes away with the breakpoint", async () => {
+      const wrapper = await mountList();
+
+      await openFilters(wrapper);
+      getFilterCheckbox("property:Brand", "Zeta").element.focus();
+      await resizeViewport(MOBILE_WIDTH);
+
+      expect(document.activeElement).toBe(getFiltersButton(wrapper).element);
+    });
+
+    it("leaves focus alone on a breakpoint change when it has left the open popover", async () => {
+      const wrapper = await mountList();
+
+      await openFilters(wrapper);
+      getSearchInput(wrapper).element.focus();
+      await resizeViewport(MOBILE_WIDTH);
+
+      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
     });
 
     it("discards unapplied choices when the popover is closed with Escape", async () => {
@@ -519,6 +560,25 @@ describe("OptionsList", () => {
 
       expect(wrapper.findComponent({ name: "VcPopupSidebar" }).props("isVisible")).toBe(false);
       expect(getRadios(wrapper)).toHaveLength(4);
+    });
+
+    it("moves focus to the desktop Filters button when the open side panel goes away with the breakpoint", async () => {
+      const wrapper = await mountList();
+
+      await openFilters(wrapper);
+      await resizeViewport(DESKTOP_WIDTH);
+
+      expect(wrapper.findComponent({ name: "VcPopupSidebar" }).exists()).toBe(false);
+      expect(document.activeElement).toBe(getFiltersButton(wrapper).element);
+    });
+
+    it("leaves focus alone on a breakpoint change when it is not on the filters", async () => {
+      const wrapper = await mountList();
+
+      getSearchInput(wrapper).element.focus();
+      await resizeViewport(DESKTOP_WIDTH);
+
+      expect(document.activeElement).toBe(getSearchInput(wrapper).element);
     });
   });
 });

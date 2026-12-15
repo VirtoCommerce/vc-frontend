@@ -52,17 +52,8 @@
 
         <OptionFile
           v-else-if="section.type === CONFIGURABLE_SECTION_TYPES.file"
-          :is-required="section.isRequired"
-          :name="section.id"
           :value="selectedConfiguration[section.id]?.files"
           @input="
-            selectSectionValue({
-              sectionId: section.id,
-              files: $event,
-              type: section.type,
-            })
-          "
-          @remove-files="
             selectSectionValue({
               sectionId: section.id,
               files: $event,

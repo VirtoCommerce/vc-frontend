@@ -199,14 +199,12 @@ function onSelectLabel(value: string | string[]): void {
 </script>
 
 <style lang="scss">
-// A fourth column only pays off on a monitor wider than Full HD.
-$wide-screen: 1920px;
-
 .options-tiles {
   @apply @container;
 
   // The tiles of a section share the row evenly: one fills it, two take a half each, three a third each,
-  // and more than three wrap into rows of three (four on a wide monitor). A narrow section has fewer columns.
+  // and more than three wrap into rows of three, or of four in a section so wide that four tiles are as wide as three
+  // on a standard page. A narrow section has fewer columns.
   &__group {
     --vc-variant-picker-group-gap: theme("spacing.4");
 
@@ -228,7 +226,7 @@ $wide-screen: 1920px;
     }
 
     &--many {
-      @media (width > #{$wide-screen}) {
+      @container (width >= theme("containers.7xl")) {
         @apply grid-cols-4;
       }
     }
