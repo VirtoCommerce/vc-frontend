@@ -601,6 +601,7 @@ export const FullListRecommendedWay: StoryType = {
 
   <template #stock>
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>
 </VcProductCard>
         `,
@@ -838,6 +839,11 @@ export const StockSlotGrid: StoryType = {
   `),
   parameters: {
     docs: {
+      description: {
+        story:
+          "The `stock` slot takes the stock and in-cart chips. In the grid they follow the add-to-cart block; a list " +
+          "row gives them a cell of their own (FullListRecommendedWay).",
+      },
       source: {
         code: `
 <VcProductCard view-mode="grid">
@@ -860,6 +866,7 @@ export const StockSlotGrid: StoryType = {
 
   <template #stock>
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>
 </VcProductCard>
         `,
