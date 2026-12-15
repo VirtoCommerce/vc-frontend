@@ -1525,7 +1525,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "По номеру, имени или другим данным",
+        "search_placeholder": "Товар, артикул или № заказа",
         "title": "Заказы",
         "order_number_label": "Номер заказа",
         "purchase_number_label": "Номер закупки",
@@ -1538,7 +1538,8 @@
         "no_orders_img_alt": "Нет заказов",
         "buttons": {
           "no_orders": "Перейти в каталог",
-          "reset_search": "Очистить поиск"
+          "reset_search": "Очистить поиск",
+          "find_in_catalog": "Найти в каталоге"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1549,24 @@
           "no_results": {
             "title": "Нет заказов, соответствующих поиску",
             "description": "Проверьте номер заказа или ищите по названию товара или номеру закупки."
+          },
+          "not_ordered": {
+            "title": "Вы ещё не заказывали «{keyword}»",
+            "description": "Проверьте написание или найдите товар в каталоге."
           }
+        },
+        "quick_list": {
+          "order_label": "Заказ",
+          "purchase_order": "PO {number}",
+          "contains": "Содержит",
+          "quantity": "×{quantity}",
+          "items": "Нет товаров | {n} товар | {n} товара | {n} товаров",
+          "items_summary": "Нет товаров | {n} товар: {names} | {n} товара: {names} | {n} товаров: {names}",
+          "units": "Нет единиц | {n} единица | {n} единицы | {n} единиц",
+          "items_and_units": "{items} · {units}",
+          "show_items": "Показать товары заказа {number}",
+          "hide_items": "Скрыть товары заказа {number}",
+          "search_summary": "Нет заказов по запросу «{keyword}» | {n} заказ по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказа по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказов по запросу «{keyword}» · совпадающие товары показаны первыми"
         }
       },
       "order_details": {

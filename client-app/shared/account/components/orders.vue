@@ -69,16 +69,8 @@
     <!-- Empty view -->
     <VcEmptyView
       v-if="!orders.length && !ordersLoading"
-      :text="
-        hasSearchOrFilters
-          ? $t('pages.account.orders.empty_states.no_results.title')
-          : $t('pages.account.orders.empty_states.no_data.title')
-      "
-      :description="
-        hasSearchOrFilters
-          ? $t('pages.account.orders.empty_states.no_results.description')
-          : $t('pages.account.orders.empty_states.no_data.description')
-      "
+      :text="emptyTitle"
+      :description="emptyDescription"
       :variant="hasSearchOrFilters ? 'search' : 'empty'"
       icon="orders"
     >
@@ -93,34 +85,47 @@
           {{ $t("pages.account.orders.buttons.reset_search") }}
         </VcButton>
 
-        <VcButton v-else-if="!!continue_shopping_link" :external-link="continue_shopping_link">
+        <VcButton
+          v-if="keyword"
+          :to="catalogSearchRoute"
+          prepend-icon="search"
+          data-test-id="orders-find-in-catalog-button"
+        >
+          {{ $t("pages.account.orders.buttons.find_in_catalog") }}
+        </VcButton>
+
+        <VcButton v-if="!hasSearchOrFilters && !!continue_shopping_link" :external-link="continue_shopping_link">
           {{ $t("pages.account.orders.buttons.no_orders") }}
         </VcButton>
 
-        <VcButton v-else to="/">
+        <VcButton v-else-if="!hasSearchOrFilters" to="/">
           {{ $t("pages.account.orders.buttons.no_orders") }}
         </VcButton>
       </template>
     </VcEmptyView>
 
-    <!-- Content block -->
-    <VcWidget v-else size="lg">
-      <template #default-container>
-        <OrdersTable
-          class="orders__table"
-          :loading="ordersLoading"
-          :orders="orders"
-          :sort="sort"
-          :pages="pages"
-          :page="page"
-          :order-scope="orderScope"
-          bordered
-          @header-click="applySorting"
-          @page-changed="changePage"
-          @row-click="goToOrderDetails"
-        />
-      </template>
-    </VcWidget>
+    <template v-else>
+      <p v-if="keyword" class="orders__search-summary" aria-live="polite">
+        {{ $t("pages.account.orders.quick_list.search_summary", { keyword }, totalCount) }}
+      </p>
+
+      <VcWidget size="lg">
+        <template #default-container>
+          <OrdersList
+            :loading="ordersLoading"
+            :orders="orders"
+            :sort="sort"
+            :pages="pages"
+            :page="page"
+            :order-scope="orderScope"
+            :keyword="keyword"
+            :mobile="isMobile"
+            @sort="applySorting"
+            @page-changed="changePage"
+          />
+        </template>
+      </VcWidget>
+    </template>
   </div>
 </template>
 
@@ -131,23 +136,31 @@ import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { usePageHead } from "@/core/composables/usePageHead";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
-import { SortDirection, XApiPermissions } from "@/core/enums";
+import { QueryParamName, SortDirection, XApiPermissions } from "@/core/enums";
 import { Sort } from "@/core/types";
-import { useOrderNavigation } from "@/shared/account/composables/useOrderNavigation";
+import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
 import { useUser } from "../composables";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
+import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
-import OrdersTable from "./orders/orders-table.vue";
 import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
 const { t } = useI18n();
 const breakpoints = useBreakpoints(breakpointsTailwind);
-const { loading: ordersLoading, orders, fetchOrders, sort, pages, page, keyword } = useUserOrders({});
+const {
+  loading: ordersLoading,
+  orders,
+  fetchOrders,
+  sort,
+  pages,
+  page,
+  keyword,
+  totalCount,
+} = useUserOrders({ withItems: true });
 const { user, checkPermissions } = useUser();
-const { goToOrderDetails } = useOrderNavigation();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
@@ -173,6 +186,31 @@ const isMobile = breakpoints.smaller("sm");
 
 const localKeyword = ref("");
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
+
+const emptyTitle = computed(() => {
+  if (keyword.value) {
+    return t("pages.account.orders.empty_states.not_ordered.title", { keyword: keyword.value });
+  }
+
+  return hasSearchOrFilters.value
+    ? t("pages.account.orders.empty_states.no_results.title")
+    : t("pages.account.orders.empty_states.no_data.title");
+});
+
+const emptyDescription = computed(() => {
+  if (keyword.value) {
+    return t("pages.account.orders.empty_states.not_ordered.description");
+  }
+
+  return hasSearchOrFilters.value
+    ? t("pages.account.orders.empty_states.no_results.description")
+    : t("pages.account.orders.empty_states.no_data.description");
+});
+
+const catalogSearchRoute = computed(() => ({
+  name: ROUTES.SEARCH.NAME,
+  query: { [QueryParamName.SearchPhrase]: keyword.value },
+}));
 
 async function changePage(newPage: number) {
   page.value = newPage;
@@ -291,11 +329,8 @@ watch(
     }
   }
 
-  &__table {
-    // Flush in the widget body: the table's frame follows the widget's inner curve and is drawn only where the
-    // widget draws none.
-    --vc-table-radius: calc(var(--vc-widget-radius) - var(--vc-widget-border-width, 1px));
-    --vc-table-border-width: calc(1px - var(--vc-widget-border-width, 1px));
+  &__search-summary {
+    @apply mb-3 text-sm text-neutral-700;
   }
 }
 </style>

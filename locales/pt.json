@@ -1525,7 +1525,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Pesquisar por número, nome ou outros dados",
+        "search_placeholder": "Pesquisar produto, SKU ou n.º do pedido",
         "title": "Pedidos",
         "order_number_label": "Número do pedido",
         "purchase_number_label": "Número do pedido de compra",
@@ -1538,7 +1538,8 @@
         "no_orders_img_alt": "Sem pedidos",
         "buttons": {
           "no_orders": "Continuar navegando",
-          "reset_search": "Resetar pesquisa"
+          "reset_search": "Resetar pesquisa",
+          "find_in_catalog": "Encontrar no catálogo"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1549,24 @@
           "no_results": {
             "title": "Nenhum pedido corresponde à sua pesquisa",
             "description": "Verifique o número do pedido ou pesquise pelo nome do produto ou pelo número do pedido de compra."
+          },
+          "not_ordered": {
+            "title": "Ainda não foi pedido \"{keyword}\"",
+            "description": "Verifique a ortografia ou encontre o produto no catálogo."
           }
+        },
+        "quick_list": {
+          "order_label": "Pedido",
+          "purchase_order": "PO {number}",
+          "contains": "Contém",
+          "quantity": "×{quantity}",
+          "items": "Nenhum item | {n} item | {n} itens",
+          "items_summary": "Nenhum item | {n} item: {names} | {n} itens: {names}",
+          "units": "Nenhuma unidade | {n} unidade | {n} unidades",
+          "items_and_units": "{items} · {units}",
+          "show_items": "Mostrar os itens do pedido {number}",
+          "hide_items": "Ocultar os itens do pedido {number}",
+          "search_summary": "Nenhum pedido para \"{keyword}\" | {n} pedido para \"{keyword}\" · os itens correspondentes aparecem primeiro | {n} pedidos para \"{keyword}\" · os itens correspondentes aparecem primeiro"
         }
       },
       "order_details": {
