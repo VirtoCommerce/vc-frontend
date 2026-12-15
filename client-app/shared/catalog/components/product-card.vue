@@ -233,14 +233,16 @@ const listPrice = computed(() =>
     : product.value.price.list,
 );
 
-const showsVendors = computed(() => !!themeContext.value?.settings?.vendor_enabled);
+const isVendorEnabled = computed(() => !!themeContext.value?.settings?.vendor_enabled);
 
 /** Who makes the product, shown above its name: the vendor in a store that shows vendors, the brand otherwise. */
-const maker = computed(() => (showsVendors.value ? product.value.vendor?.name : product.value.brandName) || undefined);
+const maker = computed(
+  () => (isVendorEnabled.value ? product.value.vendor?.name : product.value.brandName) || undefined,
+);
 
 /** The brand's property, left out of the properties while the maker line names the brand. */
 const makerPropertyName = computed(() =>
-  showsVendors.value || !product.value.brandName ? undefined : product.value.brand?.brandPropertyName?.toLowerCase(),
+  isVendorEnabled.value || !product.value.brandName ? undefined : product.value.brand?.brandPropertyName?.toLowerCase(),
 );
 
 const properties = computed(() =>
