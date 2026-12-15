@@ -120,7 +120,18 @@ describe("ProductConfiguration sections", () => {
 
     expect(expandedAtScroll).toEqual([true]);
     expect(scrollIntoView.mock.contexts).toEqual([getSection(wrapper, "icing").element]);
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "center" }));
     expect(document.activeElement).toBe(getSectionHeader(wrapper, "icing").element);
+  });
+
+  it("shows the focus zone on the section it navigates to", async () => {
+    const wrapper = mountConfiguration();
+
+    useConfigurationSectionNavigation().navigateToSection("icing");
+    await flushPromises();
+
+    expect(getSection(wrapper, "icing").classes()).toContain("vc-focus-zone");
+    expect(getSection(wrapper, "layers").classes()).not.toContain("vc-focus-zone");
   });
 
   it("keeps an already expanded section open on navigation request", async () => {

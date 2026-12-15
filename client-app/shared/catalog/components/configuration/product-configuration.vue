@@ -159,6 +159,7 @@ import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configura
 import { SaveChangesModal } from "@/shared/common";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
+import { showFocusZone } from "@/ui-kit/utilities";
 import OptionFile from "./option-file.vue";
 import OptionNone from "./option-none.vue";
 import OptionProductNone from "./option-product-none.vue";
@@ -214,8 +215,10 @@ onNavigateToSection(async (sectionId) => {
     return;
   }
 
-  sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
-  sectionElement.querySelector<HTMLElement>(".vc-widget__header-container")?.focus({ preventScroll: true });
+  showFocusZone(sectionElement, {
+    // VcWidget exposes no handle for its collapse header, the control keyboard users land on.
+    focusElement: sectionElement.querySelector<HTMLElement>(".vc-widget__header-container"),
+  });
 });
 
 function handleItemsFocusIn(event: FocusEvent) {

@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FOCUS_ZONE_CLASS, FOCUS_ZONE_FADE_MS, FOCUS_ZONE_HOLD_MS, showFocusZone } from "./focus-zone";
+
+function mockReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({ matches: matches && query === "(prefers-reduced-motion: reduce)" })),
+  );
+}
+
+function createTarget(): HTMLElement {
+  const target = document.createElement("section");
+  target.innerHTML = '<p>Text</p><button type="button">First</button><input />';
+  target.scrollIntoView = vi.fn();
+  document.body.appendChild(target);
+  return target;
+}
+
+describe("showFocusZone", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockReducedMotion(false);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  it("scrolls the target smoothly to the middle of the screen", () => {
+    const target = createTarget();
+
+    showFocusZone(target);
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
+  });
+
+  it("jumps without smooth scrolling under reduced motion", () => {
+    mockReducedMotion(true);
+    const target = createTarget();
+
+    showFocusZone(target);
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "auto", block: "center" });
+  });
+
+  it("focuses the first focusable element inside the target by default", () => {
+    const target = createTarget();
+
+    showFocusZone(target);
+
+    expect(document.activeElement).toBe(target.querySelector("button"));
+  });
+
+  it("focuses the given element instead", () => {
+    const target = createTarget();
+    const input = target.querySelector("input")!;
+
+    showFocusZone(target, { focusElement: input });
+
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("shows the zone for the hold and the fade, then removes it", () => {
+    const target = createTarget();
+
+    showFocusZone(target);
+    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+
+    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS - 1);
+    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+
+    vi.advanceTimersByTime(1);
+    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+  });
+
+  it("removes the zone after the hold under reduced motion", () => {
+    mockReducedMotion(true);
+    const target = createTarget();
+
+    showFocusZone(target);
+    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
+
+    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+  });
+
+  it("restarts the zone when called again on the same target", () => {
+    const target = createTarget();
+
+    showFocusZone(target);
+    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
+    showFocusZone(target);
+    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
+
+    expect(target.classList).toContain(FOCUS_ZONE_CLASS);
+
+    vi.advanceTimersByTime(FOCUS_ZONE_FADE_MS);
+    expect(target.classList).not.toContain(FOCUS_ZONE_CLASS);
+  });
+});
