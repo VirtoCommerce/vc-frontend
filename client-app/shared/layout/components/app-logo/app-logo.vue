@@ -27,7 +27,7 @@ const isPaired = computed(() => !!darkLogoUrl.value && darkLogoUrl.value !== log
 @property --app-logo-ink {
   syntax: "<color>";
   inherits: false;
-  initial-value: black;
+  initial-value: transparent;
 }
 
 .app-logo {
@@ -37,15 +37,16 @@ const isPaired = computed(() => !!darkLogoUrl.value && darkLogoUrl.value !== log
     $paired: &;
   }
 
-  // The ink text would take on the surface: white on a dark colour, black on a light one. The surface states the opaque
-  // colour it paints under the logo in --app-logo-bg-color; with none stated, the background counts as light.
-  --app-logo-ink: oklch(from var(--app-logo-bg-color, white) clamp(0, (0.6 - l) * 1000, 1) 0 0 / 1);
+  // The ink takes on the surface: white on a dark colour, black on a light one. The surface states the opaque colour it
+  // paints under the logo in --app-logo-bg-color; with none stated the ink stays at its initial value, which is neither,
+  // so the main logo shows.
+  --app-logo-ink: oklch(from var(--app-logo-bg-color) clamp(0, (0.6 - l) * 1000, 1) 0 0 / 1);
 
   @apply block;
 
-  // Paper is white: the light-background logo.
+  // Paper is white: no surface colour, so the main logo.
   @media print {
-    --app-logo-bg-color: white;
+    --app-logo-bg-color: initial;
   }
 
   // The surface sizes the logo with its own class on the root, as it sized a bare image: the images take that box and,
