@@ -8,6 +8,7 @@ query GetOrders(
   $after: String
   $first: Int
   $facet: String
+  $withItems: Boolean = false
 ) {
   orders(
     filter: $filter
@@ -55,6 +56,16 @@ query GetOrders(
       number
       customerId
       purchaseOrderNumber
+      items @include(if: $withItems) {
+        id
+        name
+        sku
+        imageUrl
+        quantity
+        placedPrice {
+          ...money
+        }
+      }
     }
     term_facets {
       name
