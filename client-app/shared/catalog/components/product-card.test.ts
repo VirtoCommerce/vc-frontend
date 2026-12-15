@@ -388,6 +388,12 @@ describe("product card structure", () => {
 
       expect(propertyLabels(mountStructure(brandedProduct))).toEqual(["BRAND", "Color"]);
     });
+
+    it("keep the brand property when the product names no brand for the maker line", () => {
+      const unbranded = { ...brandedProduct, brandName: undefined } as Product;
+
+      expect(propertyLabels(mountStructure(unbranded))).toEqual(["BRAND", "Color"]);
+    });
   });
 
   describe("options badge", () => {
@@ -403,6 +409,15 @@ describe("product card structure", () => {
 
     it("says Configurable for a configurable product", () => {
       expect(badgeText(mountStructure(createSimpleProduct({ isConfigurable: true })))).toBe("Configurable");
+    });
+
+    it("says Configurable, in the info colour, for a configurable product that has variations too", () => {
+      const badge = mountStructure(createSimpleProduct({ hasVariations: true, isConfigurable: true })).getComponent({
+        name: "VcBadge",
+      });
+
+      expect(badge.text()).toBe("Configurable");
+      expect(badge.props("color")).toBe("info");
     });
 
     it("is not there for a product bought as it is", () => {
