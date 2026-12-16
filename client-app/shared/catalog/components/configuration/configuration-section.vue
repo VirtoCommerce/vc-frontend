@@ -17,7 +17,14 @@
         {{ section.name }}
       </VcTypography>
 
-      <VcBadge v-if="section.isRequired" class="configuration-section__required" size="xs" variant="soft" rounded>
+      <VcBadge
+        v-if="section.isRequired"
+        class="configuration-section__required"
+        size="xs"
+        variant="soft"
+        rounded
+        data-test-id="section-required-badge"
+      >
         {{ $t("shared.catalog.product_details.product_configuration.section.required") }}
       </VcBadge>
 
