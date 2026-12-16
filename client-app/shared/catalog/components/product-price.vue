@@ -96,7 +96,7 @@
       />
 
       <div class="product-price__header">
-        <div class="product-price__label">
+        <div class="product-price__label" data-test-id="product-price-label">
           {{ isBreakdownShown ? $t("common.labels.total") : $t("pages.product.price_label") }}
         </div>
 
@@ -150,7 +150,7 @@ interface IProps {
   product: Product;
   variations?: Product[];
   templateLayout?: string;
-  /** Layout for the floating mobile bar: a tighter gap above the add-to-cart button and no price breakdown. */
+  /** Layout for the floating mobile bar: a tighter gap above the add-to-cart button and no price breakdown unless `withBreakdown` is set. */
   compact?: boolean;
   /** Shows a configurable product's price breakdown in the compact layout too. */
   withBreakdown?: boolean;
@@ -168,8 +168,13 @@ const { configurableLineItemId } = useConfigurableLineItemId();
 
 const isDigital = computed<boolean>(() => props.product.productType === ProductType.Digital);
 
+// The label says "Total" only when the rows it totals are on screen; the breakdown needs both prices.
 const isBreakdownShown = computed<boolean>(
-  () => !!props.product.isConfigurable && (!props.compact || props.withBreakdown),
+  () =>
+    !!props.product.isConfigurable &&
+    (!props.compact || props.withBreakdown) &&
+    !!props.product.price?.actual &&
+    !!configuredLineItem.value?.optionsPrice,
 );
 
 const variationsInCartQty = computed<number>(() => {

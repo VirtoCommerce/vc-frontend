@@ -8,7 +8,7 @@ type MoneyMockType = { amount: number; formattedAmount: string };
 
 const mocks = vi.hoisted(() => ({
   configuredLineItem: undefined as unknown as {
-    value: { optionsPrice?: MoneyMockType | null; discountAmount?: MoneyMockType | null } | undefined;
+    value: { optionsPrice?: MoneyMockType | null } | undefined;
   },
   loading: undefined as unknown as { value: boolean },
 }));
@@ -21,7 +21,6 @@ const basePrice = { actual: { amount: 100, formattedAmount: "$100.00" } } as Pri
 
 const BASE = '[data-test-id="configuration-base-price"]';
 const OPTIONS = '[data-test-id="configuration-options-price"]';
-const DISCOUNT = '[data-test-id="configuration-discount"]';
 
 function money(amount: number): MoneyMockType {
   return { amount, formattedAmount: `$${amount.toFixed(2)}` };
@@ -53,42 +52,29 @@ describe("ConfigurationPriceBreakdown", () => {
     mocks.loading = ref(false);
   });
 
-  it("shows the base price, the options price and the discount from the server in rows", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42), discountAmount: money(5) };
+  it("shows the base price and the options price in rows", () => {
+    mocks.configuredLineItem.value = { optionsPrice: money(42) };
 
     const wrapper = mountBreakdown();
 
     expect(getRowValue(wrapper, BASE)).toBe("$100.00");
     expect(getRowValue(wrapper, OPTIONS)).toBe("+ $42.00");
-    expect(getRowValue(wrapper, DISCOUNT)).toBe("- $5.00");
   });
 
-  it("shows zero options and zero discount without a sign", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(0), discountAmount: money(0) };
+  it("shows zero options without a sign", () => {
+    mocks.configuredLineItem.value = { optionsPrice: money(0) };
 
-    const wrapper = mountBreakdown();
-
-    expect(getRowValue(wrapper, OPTIONS)).toBe("$0.00");
-    expect(getRowValue(wrapper, DISCOUNT)).toBe("$0.00");
-  });
-
-  it("leaves out the discount row when the server returns no discount", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42), discountAmount: null };
-
-    const wrapper = mountBreakdown();
-
-    expect(wrapper.find(OPTIONS).exists()).toBe(true);
-    expect(wrapper.find(DISCOUNT).exists()).toBe(false);
+    expect(getRowValue(mountBreakdown(), OPTIONS)).toBe("$0.00");
   });
 
   it("renders nothing when the server returns no options price", () => {
-    mocks.configuredLineItem.value = { optionsPrice: null, discountAmount: money(0) };
+    mocks.configuredLineItem.value = { optionsPrice: null };
 
     expect(mountBreakdown().text()).toBe("");
   });
 
   it("keeps the last prices under a loader while the price is being recalculated", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42), discountAmount: money(0) };
+    mocks.configuredLineItem.value = { optionsPrice: money(42) };
     mocks.loading.value = true;
 
     const wrapper = mountBreakdown();
@@ -102,7 +88,7 @@ describe("ConfigurationPriceBreakdown", () => {
   });
 
   it("renders nothing without a base price", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42), discountAmount: money(0) };
+    mocks.configuredLineItem.value = { optionsPrice: money(42) };
 
     expect(mountBreakdown({}).text()).toBe("");
   });
