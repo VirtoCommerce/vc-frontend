@@ -778,8 +778,8 @@ Base container component for displaying product cards with three adaptive layout
   - background?: boolean (default: true) - show background color
   - border?: boolean - show border and shadow
 - Slots:
-  - media - for VcProductImage, VcProductActions, VcRadioButton (auto-moved on mount)
-  - actions - for VcProductActions: rendered in the media box after media; a list row that fills before-title or stock renders them after the product's parts instead, so focus reaches them after the add-to-cart
+  - media - for VcProductImage and an item's VcRadioButton; anything here, quick actions included, comes before the product's parts in focus order
+  - actions - quick actions, e.g. VcProductActions: rendered in the media box after media; a list row that fills before-title or stock renders them in a cell of its own after the product's parts instead, so focus reaches them after the add-to-cart (the card places that cell, so any root element works there); a move between the two places remounts them and focus inside them goes to the page body
   - default - for all other product content
   - before-title - the line above the title: the maker (vendor or brand) and short badges (grid and list); in the grid fill it on every card of a row so the titles line up
   - stock - stock chips: in the grid after the add-to-cart block; in the list a cell of its own between the product and the price from containers.4xl, a line under the product below it (filling it moves the properties under the title and the actions to the row's end)

@@ -98,7 +98,7 @@
       @apply -mx-2.5;
     }
 
-    // The stacked row places the photo and the actions in its own areas.
+    // The stacked row places the photo in its own area.
     #{$list}#{$withStock} & {
       @apply contents;
     }
@@ -108,6 +108,16 @@
   &__content {
     #{$list}#{$withStock} & {
       @apply contents;
+    }
+  }
+
+  // The stacked row keeps the price line's 10px above its actions. Under containers.2xl VcProductActions' own list
+  // margin gives it; from containers.2xl the cell does.
+  &__actions {
+    #{$list}#{$withStock} & {
+      @container (min-width: theme("containers.2xl")) and (width < theme("containers.4xl")) {
+        @apply mt-2.5;
+      }
     }
   }
 

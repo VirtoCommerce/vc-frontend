@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import VcProductCard from "./vc-product-card.vue";
+import type { IProps } from "./vc-product-card.vue";
 import type { VueWrapper } from "@vue/test-utils";
 
 enableAutoUnmount(afterEach);
@@ -17,7 +18,7 @@ function cardSlots(cells: RowCellType[]) {
   };
 }
 
-function mountCard(viewMode: "grid" | "list", cells: RowCellType[] = []) {
+function mountCard(viewMode: IProps["viewMode"], cells: RowCellType[] = []) {
   return mount(VcProductCard, { props: { viewMode }, slots: cardSlots(cells) });
 }
 
@@ -31,6 +32,10 @@ function actions(wrapper: VueWrapper): Element {
 
 function isInMedia(wrapper: VueWrapper): boolean {
   return actions(wrapper).parentElement?.classList.contains("vc-product-card__media") ?? false;
+}
+
+function isInActionsCell(wrapper: VueWrapper): boolean {
+  return actions(wrapper).parentElement?.classList.contains("vc-product-card__actions") ?? false;
 }
 
 function isAfterAddToCart(wrapper: VueWrapper): boolean {
@@ -50,15 +55,21 @@ describe("VcProductCard quick actions", () => {
   it("follow the add-to-cart in a list row with a line above the title", () => {
     const wrapper = mountCard("list", ["before-title"]);
 
-    expect(isInMedia(wrapper)).toBe(false);
+    expect(isInActionsCell(wrapper)).toBe(true);
     expect(isAfterAddToCart(wrapper)).toBe(true);
   });
 
   it("follow the add-to-cart in a list row with a stock cell", () => {
     const wrapper = mountCard("list", ["stock"]);
 
-    expect(isInMedia(wrapper)).toBe(false);
+    expect(isInActionsCell(wrapper)).toBe(true);
     expect(isAfterAddToCart(wrapper)).toBe(true);
+  });
+
+  it("leave out the actions cell of a list row whose actions slot is not filled", () => {
+    const wrapper = mount(VcProductCard, { props: { viewMode: "list" }, slots: { stock: () => h("span", "stock") } });
+
+    expect(wrapper.find(".vc-product-card__actions").exists()).toBe(false);
   });
 
   it("follow the add-to-cart once a stock cell appears after mount, and go back when it goes", async () => {
@@ -86,5 +97,9 @@ describe("VcProductCard quick actions", () => {
 
   it("stay in the media box of a grid card, whatever it fills", () => {
     expect(isInMedia(mountCard("grid", ["before-title", "stock"]))).toBe(true);
+  });
+
+  it("stay in the media box of an item, whatever it fills", () => {
+    expect(isInMedia(mountCard("item", ["before-title", "stock"]))).toBe(true);
   });
 });

@@ -32,7 +32,9 @@
         </div>
       </div>
 
-      <slot v-if="isActionsAfterContent()" name="actions" />
+      <div v-if="$slots.actions && isActionsAfterContent()" class="vc-product-card__actions">
+        <slot name="actions" />
+      </div>
     </div>
 
     <slot name="expanded-content" />
@@ -60,9 +62,10 @@ const slots = defineSlots<{
    */
   media?: () => unknown;
   /**
-   * The quick actions (`VcProductActions`), rendered in the media box after `media`. A `list` row that fills
-   * `before-title` or `stock` renders them after the product's parts instead, so focus reaches them after the
-   * add-to-cart.
+   * The quick actions, e.g. `VcProductActions`, rendered in the media box after `media`. A `list` row that fills
+   * `before-title` or `stock` renders them in a cell of its own after the product's parts instead, so focus reaches
+   * them after the add-to-cart; the card places that cell, so any root element works there. A move between the two
+   * places remounts them, and focus inside them goes to the page body.
    */
   actions?: () => unknown;
   /**
@@ -120,6 +123,7 @@ onMounted(() => {
   $item: "";
   $withBeforeTitle: "";
   $withStock: "";
+  $plainList: "";
 
   $hasActions: ":has(.vc-product-actions)";
   $hasVendor: ":has(.vc-product-vendor)";
@@ -159,6 +163,10 @@ onMounted(() => {
 
   &--with-stock {
     $withStock: &;
+  }
+
+  &--view-mode--list:not(#{$withBeforeTitle}, #{$withStock}) {
+    $plainList: &;
   }
 
   &--background {
@@ -246,7 +254,7 @@ onMounted(() => {
     }
 
     // The layouts for a row of fewer parts apply only to a row without a line above the title or a stock cell.
-    #{$list}:not(#{$withBeforeTitle}, #{$withStock}) & {
+    #{$plainList} & {
       @container (width < theme("containers.2xl")) {
         &#{$hasTitleOnly} {
           grid-template-areas: "media title";
@@ -277,16 +285,16 @@ onMounted(() => {
       }
     }
 
-    // A row with a line above the title or a stock cell gets rows for them, and its `actions` slot follows __content
-    // in markup. Under containers.2xl the parts stack in __content beside the photo and the actions stand under the
-    // photo; from containers.2xl empty first and last rows keep the product's lines together mid-row.
+    // A row with a line above the title or a stock cell gets rows for them, and its actions follow __content in
+    // __actions. Under containers.2xl the parts stack in __content beside the photo and the actions end the row under
+    // the add-to-cart; from containers.2xl empty first and last rows keep the product's lines together mid-row.
     #{$list}#{$withBeforeTitle} &,
     #{$list}#{$withStock} & {
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
           "media   content"
-          "actions content";
-        grid-template-rows: min-content 1fr;
+          "actions actions";
+        grid-template-rows: 1fr min-content;
       }
 
       @container (min-width: theme("containers.2xl")) {
@@ -425,9 +433,8 @@ onMounted(() => {
           "stock"
           "price"
           "add-to-cart";
-        grid-auto-rows: min-content;
 
-        @apply grid items-center;
+        @apply grid auto-rows-min min-w-0 items-center;
       }
     }
   }
@@ -460,6 +467,27 @@ onMounted(() => {
 
       @container (min-width: theme("containers.4xl")) {
         @apply mt-0 ms-3 w-28;
+      }
+    }
+  }
+
+  // The actions of a row with a line above the title or a stock cell: under containers.2xl at the row's end under
+  // the add-to-cart, from containers.2xl under the product's lines, from containers.4xl a stock cell's row ends with
+  // them.
+  &__actions {
+    grid-area: actions;
+
+    @container (width < theme("containers.2xl")) {
+      @apply justify-self-end;
+    }
+
+    @container (min-width: theme("containers.2xl")) {
+      @apply mt-1;
+    }
+
+    #{$withStock} & {
+      @container (min-width: theme("containers.4xl")) {
+        @apply mt-0 ms-3;
       }
     }
   }
