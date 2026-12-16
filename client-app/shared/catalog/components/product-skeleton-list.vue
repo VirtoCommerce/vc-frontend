@@ -1,63 +1,65 @@
 <template>
   <div class="product-skeleton-list">
-    <div class="product-skeleton-list__media">
-      <div class="product-skeleton-list__image"></div>
+    <div class="product-skeleton-list__wrapper">
+      <div class="product-skeleton-list__media">
+        <div class="product-skeleton-list__image"></div>
 
-      <div class="product-skeleton-list__actions">
-        <div class="product-skeleton-list__action"></div>
+        <div class="product-skeleton-list__actions">
+          <div class="product-skeleton-list__action"></div>
 
-        <div class="product-skeleton-list__action"></div>
-      </div>
-    </div>
-
-    <div class="product-skeleton-list__product">
-      <div class="product-skeleton-list__maker"></div>
-
-      <div class="product-skeleton-list__title">
-        <div class="product-skeleton-list__line"></div>
-
-        <div class="product-skeleton-list__line"></div>
-
-        <div class="product-skeleton-list__line product-skeleton-list__line--short"></div>
-      </div>
-
-      <div class="product-skeleton-list__properties">
-        <div class="product-skeleton-list__property-name">
-          <div class="product-skeleton-list__bar product-skeleton-list__bar--third"></div>
-        </div>
-
-        <div class="product-skeleton-list__property-value">
-          <div class="product-skeleton-list__bar product-skeleton-list__bar--two-thirds"></div>
-        </div>
-
-        <div class="product-skeleton-list__property-name">
-          <div class="product-skeleton-list__bar product-skeleton-list__bar--four-fifths"></div>
-        </div>
-
-        <div class="product-skeleton-list__property-value">
-          <div class="product-skeleton-list__bar product-skeleton-list__bar--half"></div>
+          <div class="product-skeleton-list__action"></div>
         </div>
       </div>
-    </div>
 
-    <div class="product-skeleton-list__stock">
-      <div class="product-skeleton-list__badge product-skeleton-list__badge--stock"></div>
+      <div class="product-skeleton-list__product">
+        <div class="product-skeleton-list__maker"></div>
 
-      <div class="product-skeleton-list__badge product-skeleton-list__badge--cart"></div>
-    </div>
+        <div class="product-skeleton-list__title">
+          <div class="product-skeleton-list__line"></div>
 
-    <div class="product-skeleton-list__pricing">
-      <div class="product-skeleton-list__price-from"></div>
+          <div class="product-skeleton-list__line"></div>
 
-      <div class="product-skeleton-list__price"></div>
-    </div>
+          <div class="product-skeleton-list__line product-skeleton-list__line--short"></div>
+        </div>
 
-    <div class="product-skeleton-list__add-to-cart">
-      <div class="product-skeleton-list__quantity">
-        <div class="product-skeleton-list__count"></div>
+        <div class="product-skeleton-list__properties">
+          <div class="product-skeleton-list__property-name">
+            <div class="product-skeleton-list__bar product-skeleton-list__bar--third"></div>
+          </div>
+
+          <div class="product-skeleton-list__property-value">
+            <div class="product-skeleton-list__bar product-skeleton-list__bar--two-thirds"></div>
+          </div>
+
+          <div class="product-skeleton-list__property-name">
+            <div class="product-skeleton-list__bar product-skeleton-list__bar--four-fifths"></div>
+          </div>
+
+          <div class="product-skeleton-list__property-value">
+            <div class="product-skeleton-list__bar product-skeleton-list__bar--half"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="product-skeleton-list__button"></div>
+      <div class="product-skeleton-list__stock">
+        <div class="product-skeleton-list__badge product-skeleton-list__badge--stock"></div>
+
+        <div class="product-skeleton-list__badge product-skeleton-list__badge--cart"></div>
+      </div>
+
+      <div class="product-skeleton-list__pricing">
+        <div class="product-skeleton-list__price-from"></div>
+
+        <div class="product-skeleton-list__price"></div>
+      </div>
+
+      <div class="product-skeleton-list__add-to-cart">
+        <div class="product-skeleton-list__quantity">
+          <div class="product-skeleton-list__count"></div>
+        </div>
+
+        <div class="product-skeleton-list__button"></div>
+      </div>
     </div>
   </div>
 </template>
@@ -68,45 +70,42 @@
   $inner-radius: "calc(var(--vc-radius)/2)";
   $add-to-cart-width: 12.9375rem;
 
-  @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
+  // A container like the product card, so the row switches on the card's steps.
+  @apply @container;
 
-  // The photo's column is as wide as the photo. The actions take a line of their own under the add-to-cart, at its
-  // end, as in the loaded row.
-  grid-template-columns: min-content 1fr;
-  grid-template-areas:
-    "image   product"
-    "image   stock"
-    "image   pricing"
-    "image   add-to-cart"
-    "actions actions";
+  // The photo's column is as wide as the photo. Under containers.2xl the actions take a line of their own under the
+  // add-to-cart, at its end; from containers.2xl they go under the product's lines, and from containers.4xl they end
+  // the row, as in the loaded row.
+  &__wrapper {
+    @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
 
-  @media (min-width: theme("screens.sm")) {
-    grid-template-columns: min-content 1fr 40%;
+    grid-template-columns: min-content 1fr;
     grid-template-areas:
-      "image product pricing"
-      "image product add-to-cart"
-      "image stock   add-to-cart"
-      "image actions add-to-cart";
-  }
+      "image   product"
+      "image   stock"
+      "image   pricing"
+      "image   add-to-cart"
+      "actions actions";
 
-  @media (min-width: theme("screens.lg")) {
-    @apply place-items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
+    @container (min-width: theme("containers.2xl")) {
+      @apply place-items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
 
-    grid-template-columns: min-content 1fr 7.875rem $add-to-cart-width;
-    grid-template-areas:
-      "image product pricing add-to-cart"
-      "image stock   pricing add-to-cart"
-      "image actions pricing add-to-cart"
-      "image .       pricing add-to-cart";
+      grid-template-columns: min-content 1fr 7.875rem $add-to-cart-width;
+      grid-template-areas:
+        "image product pricing add-to-cart"
+        "image stock   pricing add-to-cart"
+        "image actions pricing add-to-cart"
+        "image .       pricing add-to-cart";
 
-    &:hover {
-      @apply shadow-lg;
+      &:hover {
+        @apply shadow-lg;
+      }
     }
-  }
 
-  @media (min-width: theme("screens.xl")) {
-    grid-template-columns: min-content 1fr 7rem 8.75rem $add-to-cart-width auto;
-    grid-template-areas: "image product stock pricing add-to-cart actions";
+    @container (min-width: theme("containers.4xl")) {
+      grid-template-columns: min-content 1fr 7rem 8.75rem $add-to-cart-width auto;
+      grid-template-areas: "image product stock pricing add-to-cart actions";
+    }
   }
 
   &__media {
@@ -118,7 +117,7 @@
 
     @apply relative block size-18 bg-neutral-100;
 
-    @media (min-width: theme("screens.xl")) {
+    @container (min-width: theme("containers.2xl")) {
       @apply size-[5.375rem];
     }
   }
@@ -128,15 +127,11 @@
 
     @apply mt-3 flex w-full justify-end gap-3.5;
 
-    @media (min-width: theme("screens.sm")) {
-      @apply justify-start place-self-end;
+    @container (min-width: theme("containers.2xl")) {
+      @apply justify-start place-self-end gap-3;
     }
 
-    @media (min-width: theme("screens.lg")) {
-      @apply mt-3 gap-3;
-    }
-
-    @media (min-width: theme("screens.xl")) {
+    @container (min-width: theme("containers.4xl")) {
       @apply mt-0 place-self-center;
     }
   }
@@ -144,7 +139,7 @@
   &__action {
     @apply size-5 rounded-full bg-neutral-100;
 
-    @media (min-width: theme("screens.lg")) {
+    @container (min-width: theme("containers.2xl")) {
       @apply size-4;
     }
   }
@@ -154,11 +149,11 @@
 
     @apply flex w-full grow flex-col gap-1;
 
-    @media (min-width: theme("screens.lg")) {
+    @container (min-width: theme("containers.2xl")) {
       @apply mt-1;
     }
 
-    @media (min-width: theme("screens.2xl")) {
+    @container (min-width: theme("containers.4xl")) {
       @apply pe-2;
     }
   }
@@ -182,7 +177,7 @@
   &__properties {
     @apply hidden w-full grid-cols-[40%_1fr] gap-x-1.5;
 
-    @media (min-width: theme("screens.xl")) {
+    @container (min-width: theme("containers.4xl")) {
       @apply grid;
     }
   }
@@ -220,7 +215,7 @@
 
     @apply mt-3 flex flex-wrap items-center gap-1;
 
-    @media (min-width: theme("screens.xl")) {
+    @container (min-width: theme("containers.4xl")) {
       @apply mt-0 w-full;
     }
   }
@@ -242,15 +237,11 @@
 
     @apply mt-3.5 flex w-full items-end gap-2;
 
-    @media (min-width: theme("screens.sm")) {
-      @apply mt-0;
+    @container (min-width: theme("containers.2xl")) {
+      @apply mt-0 flex-col;
     }
 
-    @media (min-width: theme("screens.lg")) {
-      @apply flex-col;
-    }
-
-    @media (min-width: theme("screens.2xl")) {
+    @container (min-width: theme("containers.4xl")) {
       @apply pe-2;
     }
   }
@@ -268,7 +259,7 @@
 
     @apply mt-3 flex h-9 w-full items-stretch rounded-[#{$inner-radius}] border-2 border-neutral-100;
 
-    @media (min-width: theme("screens.sm")) {
+    @container (min-width: theme("containers.2xl")) {
       @apply mt-2.5;
     }
   }
