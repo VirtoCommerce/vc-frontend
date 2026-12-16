@@ -162,7 +162,7 @@ function getPriceSortButton(wrapper: VueWrapper) {
 }
 
 async function openFilters(wrapper: VueWrapper): Promise<void> {
-  await wrapper.get('[data-test-id="options-list-filters-button"]').trigger("click");
+  await getFiltersButton(wrapper).trigger("click");
 }
 
 async function applyFilters(): Promise<void> {
@@ -282,7 +282,7 @@ describe("OptionsList", () => {
     it("keeps None out of the search and the sorting", async () => {
       const wrapper = await mountList({ section: createSection(false) });
 
-      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("alpha");
+      await getSearchInput(wrapper).setValue("alpha");
       expect(getRadioValues(wrapper)).toEqual(["p1", NONE_ID]);
 
       await getPriceSortButton(wrapper).trigger("click");
@@ -293,7 +293,7 @@ describe("OptionsList", () => {
   describe("search", () => {
     it("filters options by name and property values, case-insensitively", async () => {
       const wrapper = await mountList();
-      const input = wrapper.get('[data-test-id="options-list-search-input"]');
+      const input = getSearchInput(wrapper);
 
       await input.setValue("ZETA");
       expect(getRadioValues(wrapper)).toEqual(["p3", "p4"]);
@@ -305,7 +305,7 @@ describe("OptionsList", () => {
     it("keeps the selected option when the search would hide it", async () => {
       const wrapper = await mountList({ modelValue: "p1" });
 
-      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zeta");
+      await getSearchInput(wrapper).setValue("zeta");
 
       expect(getRadioValues(wrapper)).toEqual(["p1", "p3", "p4"]);
     });
@@ -314,26 +314,29 @@ describe("OptionsList", () => {
       const animate = vi.fn(() => ({ cancel: vi.fn() }));
       Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value: animate });
       const heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get");
-      const wrapper = await mountList();
 
-      heightSpy.mockReturnValueOnce(400).mockReturnValue(120);
-      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zeta 18");
-      await flushPromises();
+      try {
+        const wrapper = await mountList();
 
-      expect(animate).toHaveBeenCalledTimes(1);
-      expect(animate).toHaveBeenCalledWith(
-        expect.objectContaining({ height: ["400px", "120px"] }),
-        expect.objectContaining({ easing: "ease-in-out" }),
-      );
+        heightSpy.mockReturnValueOnce(400).mockReturnValue(120);
+        await getSearchInput(wrapper).setValue("zeta 18");
+        await flushPromises();
 
-      heightSpy.mockRestore();
-      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+        expect(animate).toHaveBeenCalledTimes(1);
+        expect(animate).toHaveBeenCalledWith(
+          expect.objectContaining({ height: ["400px", "120px"] }),
+          expect.objectContaining({ easing: "ease-in-out" }),
+        );
+      } finally {
+        heightSpy.mockRestore();
+        Reflect.deleteProperty(HTMLElement.prototype, "animate");
+      }
     });
 
     it("shows an empty state with a reset that restores the list", async () => {
       const wrapper = await mountList();
 
-      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("nothing like this");
+      await getSearchInput(wrapper).setValue("nothing like this");
       expect(getRadios(wrapper)).toHaveLength(0);
       expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
 
@@ -461,7 +464,7 @@ describe("OptionsList", () => {
     it("says nothing else matches while the selected option stays in the list", async () => {
       const wrapper = await mountList({ modelValue: "p1" });
 
-      await wrapper.get('[data-test-id="options-list-search-input"]').setValue("zzzz");
+      await getSearchInput(wrapper).setValue("zzzz");
 
       expect(wrapper.find('[data-test-id="options-list-empty"]').exists()).toBe(true);
       expect(getRadioValues(wrapper)).toEqual(["p1"]);

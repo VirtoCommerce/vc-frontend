@@ -8,6 +8,7 @@ import {
   getOptionFilterValueLabel,
   getOptionListPrice,
   getOptionProperties,
+  getProductOptions,
   getPropertyColumnId,
   isOptionIncluded,
   OPTION_PRICE_COLUMN_ID,
@@ -85,6 +86,20 @@ function createOptionWithValues(
 function ids(options: OptionsType): string[] {
   return options.map((option) => option.product?.id ?? "");
 }
+
+describe("getProductOptions", () => {
+  it("keeps only the options that offer a product, in their order", () => {
+    const first = createOption("1");
+    const second = createOption("2");
+    const textOption = { id: "option-text", text: "Engraving", product: null } as unknown as OptionType;
+
+    expect(getProductOptions({ options: [first, textOption, second] })).toEqual([first, second]);
+  });
+
+  it("returns an empty list for a section without options", () => {
+    expect(getProductOptions({ options: undefined })).toEqual([]);
+  });
+});
 
 describe("getOptionProperties", () => {
   it("returns visible product properties and skips the layout property", () => {

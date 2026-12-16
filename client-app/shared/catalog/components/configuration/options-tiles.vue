@@ -21,12 +21,13 @@
       <VcVariantPicker v-if="isOptional" :value="noneLabel" is-available test-id="none-option" />
     </VcVariantPickerGroup>
 
+    <!-- Any `columns` value turns the grid on; the column count comes from the group's container (see the styles). -->
     <VcVariantPickerGroup
       v-else
       class="options-tiles__group"
       :class="tileCountModifier && `options-tiles__group--${tileCountModifier}`"
       type="card"
-      :columns="maxColumns"
+      :columns="1"
       test-id="options-grid"
       :model-value="selectedValue"
       :name="sectionName"
@@ -91,10 +92,12 @@ import {
   getOptionActualPrice,
   getOptionListPrice,
   getOptionQuantity,
+  getProductOptions,
   isOptionIncluded,
 } from "../../utilities/configurationOptions";
 import { formatDiscountPercent } from "../../utilities/discount";
-import type { ConfigurationLineItemType, ConfigurationSectionType, Product } from "@/core/api/graphql/types";
+import type { ProductOptionType } from "../../utilities/configurationOptions";
+import type { ConfigurationSectionType } from "@/core/api/graphql/types";
 import type { DeepReadonly } from "vue";
 
 interface IProps {
@@ -109,8 +112,6 @@ interface IEmits {
   /** `undefined` is "None". */
   (e: "select", productId: string | undefined): void;
 }
-
-type ProductOptionType = DeepReadonly<ConfigurationLineItemType> & { product: DeepReadonly<Product> };
 
 interface ITile {
   id: string;
@@ -134,9 +135,7 @@ const { t } = useI18n();
 const noneLabel = computed(() => t("shared.catalog.product_details.product_configuration.none"));
 const isOptional = computed(() => !props.section.isRequired);
 
-const productOptions = computed(() =>
-  (props.section.options ?? []).filter((option): option is ProductOptionType => !!option?.product),
-);
+const productOptions = computed(() => getProductOptions(props.section));
 
 const tiles = computed<ITile[]>(() =>
   productOptions.value.map((option) => ({
@@ -165,8 +164,6 @@ const isShortList = computed(() => {
 });
 
 const tileCount = computed(() => productOptions.value.length + (isOptional.value ? 1 : 0));
-
-const maxColumns = computed<1 | 2 | 3>(() => Math.min(Math.max(tileCount.value, 1), MAX_COLUMNS) as 1 | 2 | 3);
 
 const tileCountModifier = computed(() => {
   if (tileCount.value > MAX_COLUMNS) {
@@ -233,27 +230,26 @@ function onSelectLabel(value: string | string[]): void {
   // on a standard page. A narrow section has fewer columns.
   &__group {
     --vc-variant-picker-group-gap: theme("spacing.4");
-
-    @apply grid-cols-1;
+    --vc-variant-picker-group-columns: 1;
 
     &--count-2,
     &--count-3,
     &--many {
       @container (width >= theme("containers.md")) {
-        @apply grid-cols-2;
+        --vc-variant-picker-group-columns: 2;
       }
     }
 
     &--count-3,
     &--many {
       @container (width >= theme("containers.xl")) {
-        @apply grid-cols-3;
+        --vc-variant-picker-group-columns: 3;
       }
     }
 
     &--many {
       @container (width >= theme("containers.7xl")) {
-        @apply grid-cols-4;
+        --vc-variant-picker-group-columns: 4;
       }
     }
   }

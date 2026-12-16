@@ -67,7 +67,7 @@
 import { useEventListener } from "@vueuse/core";
 import { computed, nextTick, ref, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { useConfigurationStatus } from "@/shared/catalog/composables";
+import { useConfigurableProduct, useConfigurationStatus } from "@/shared/catalog/composables";
 import { useComponentId } from "@/ui-kit/composables";
 import ProductPrice from "../product-price.vue";
 import ProductConfigurationChecklist from "./product-configuration-checklist.vue";
@@ -84,7 +84,8 @@ const props = defineProps<IProps>();
 
 const { t } = useI18n();
 const productId = toRef(() => props.product.id);
-const { requiredLeftCount, isReady, hasSections } = useConfigurationStatus(productId.value);
+const { configuration, isRequiredConfigurationComplete: isReady } = useConfigurableProduct(productId.value);
+const { requiredLeftCount } = useConfigurationStatus(productId.value);
 
 const detailsTitleId = `${useComponentId("configuration-mobile-bar")}-details-title`;
 const detailsButton = useTemplateRef<InstanceType<typeof VcButton>>("detailsButton");
@@ -92,6 +93,8 @@ const closeButton = useTemplateRef<InstanceType<typeof VcButton>>("closeButton")
 const panel = useTemplateRef<HTMLElement>("panel");
 
 const isDetailsOpen = ref(false);
+
+const hasSections = computed(() => configuration.value.length > 0);
 
 const statusText = computed(() =>
   isReady.value

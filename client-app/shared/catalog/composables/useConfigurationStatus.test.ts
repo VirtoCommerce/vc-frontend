@@ -5,15 +5,15 @@ import type { ConfigurationSectionType } from "@/core/api/graphql/types";
 
 const mocks = vi.hoisted(() => ({
   configuration: undefined as unknown as { value: Partial<ConfigurationSectionType>[] },
-  selectedConfiguration: undefined as unknown as { value: Record<string, { selectedOptionTextValue?: string }> },
+  validSectionIds: new Set<string>(),
   hiddenSectionIds: new Set<string>(),
 }));
 
 vi.mock("./useConfigurableProduct", () => ({
   useConfigurableProduct: () => ({
     configuration: mocks.configuration,
-    selectedConfiguration: mocks.selectedConfiguration,
     isSectionVisible: (sectionId: string) => !mocks.hiddenSectionIds.has(sectionId),
+    isSectionValueValid: (sectionId: string) => mocks.validSectionIds.has(sectionId),
   }),
 }));
 
@@ -24,40 +24,33 @@ function section(id: string, isRequired: boolean): Partial<ConfigurationSectionT
 describe("useConfigurationStatus", () => {
   beforeEach(() => {
     mocks.configuration = ref([]);
-    mocks.selectedConfiguration = ref({});
+    mocks.validSectionIds = new Set();
     mocks.hiddenSectionIds = new Set();
   });
 
-  it("is not ready without a configuration", () => {
-    const { requiredLeftCount, isReady, hasSections } = useConfigurationStatus("product");
-
-    expect(requiredLeftCount.value).toBe(0);
-    expect(isReady.value).toBe(false);
-    expect(hasSections.value).toBe(false);
+  it("counts nothing without a configuration", () => {
+    expect(useConfigurationStatus("product").requiredLeftCount.value).toBe(0);
   });
 
-  it("counts the required sections that have no value", () => {
+  it("counts the required sections whose value does not pass the add-to-cart check", () => {
     mocks.configuration.value = [section("layers", true), section("filling", true), section("icing", false)];
-    mocks.selectedConfiguration.value = { layers: { selectedOptionTextValue: "Chocolate" } };
+    mocks.validSectionIds = new Set(["layers"]);
 
-    const { requiredLeftCount, isReady } = useConfigurationStatus("product");
-
-    expect(requiredLeftCount.value).toBe(1);
-    expect(isReady.value).toBe(false);
+    expect(useConfigurationStatus("product").requiredLeftCount.value).toBe(1);
   });
 
   it("does not count required sections hidden by their dependency", () => {
     mocks.configuration.value = [section("layers", true), section("decoration", true)];
-    mocks.selectedConfiguration.value = { layers: { selectedOptionTextValue: "Chocolate" } };
+    mocks.validSectionIds = new Set(["layers"]);
     mocks.hiddenSectionIds = new Set(["decoration"]);
 
     expect(useConfigurationStatus("product").requiredLeftCount.value).toBe(0);
   });
 
-  it("is ready once every required section has a value", () => {
+  it("counts nothing once every visible required section is valid", () => {
     mocks.configuration.value = [section("layers", true), section("icing", false)];
-    mocks.selectedConfiguration.value = { layers: { selectedOptionTextValue: "Chocolate" } };
+    mocks.validSectionIds = new Set(["layers"]);
 
-    expect(useConfigurationStatus("product").isReady.value).toBe(true);
+    expect(useConfigurationStatus("product").requiredLeftCount.value).toBe(0);
   });
 });

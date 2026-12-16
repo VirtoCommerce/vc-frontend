@@ -14,11 +14,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/catalog/composables", () => ({
-  useConfigurationStatus: () => ({
-    requiredLeftCount: ref(0),
-    isReady: ref(true),
-    hasSections: mocks.hasSections,
+  useConfigurableProduct: () => ({
+    configuration: {
+      get value() {
+        return mocks.hasSections.value ? [{ id: "section-1" }] : [];
+      },
+    },
+    isRequiredConfigurationComplete: ref(true),
   }),
+  useConfigurationStatus: () => ({ requiredLeftCount: ref(0) }),
 }));
 
 const ChecklistStub = defineComponent({

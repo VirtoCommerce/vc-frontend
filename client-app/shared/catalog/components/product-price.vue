@@ -1,5 +1,5 @@
 <template>
-  <div :class="['product-price', { 'product-price--compact': compact }]">
+  <div class="product-price" :class="{ 'product-price--compact': compact }">
     <template v-if="product.hasVariations && templateLayout === PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES.b2c">
       <div class="product-price__header">
         <div class="product-price__label">
@@ -91,8 +91,9 @@
       <ConfigurationPriceBreakdown
         v-if="isBreakdownShown"
         class="product-price__breakdown"
-        :product-id="product.id"
         :base-price="product.price"
+        :options-price="configuredLineItem?.optionsPrice"
+        :loading="configuredLineItemLoading"
       />
 
       <div class="product-price__header">

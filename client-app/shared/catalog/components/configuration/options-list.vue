@@ -18,24 +18,26 @@
       </VcInput>
 
       <template v-if="filterGroups.length">
-        <VcButton
-          v-if="isMobile"
-          ref="filtersButton"
-          class="options-list__filters-button"
-          variant="outline"
-          color="secondary"
-          size="sm"
-          prepend-icon="filter"
-          :aria-expanded="isSidebarVisible"
-          data-test-id="options-list-filters-button"
-          @click="openSidebar"
-        >
-          {{ $t("common.buttons.filters") }}
+        <DefineFiltersButton v-slot="{ triggerProps }">
+          <VcButton
+            ref="filtersButton"
+            class="options-list__filters-button"
+            variant="outline"
+            color="secondary"
+            size="sm"
+            prepend-icon="filter"
+            data-test-id="options-list-filters-button"
+            v-bind="triggerProps"
+          >
+            {{ $t("common.buttons.filters") }}
 
-          <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
-            {{ chips.length }}
-          </VcBadge>
-        </VcButton>
+            <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
+              {{ chips.length }}
+            </VcBadge>
+          </VcButton>
+        </DefineFiltersButton>
+
+        <ReuseFiltersButton v-if="isMobile" :trigger-props="sidebarTriggerProps" />
 
         <VcPopover
           v-else
@@ -51,43 +53,14 @@
           @toggle="onPopoverToggle"
         >
           <template #trigger="{ triggerProps }">
-            <VcButton
-              ref="filtersButton"
-              class="options-list__filters-button"
-              variant="outline"
-              color="secondary"
-              size="sm"
-              prepend-icon="filter"
-              data-test-id="options-list-filters-button"
-              v-bind="triggerProps"
-            >
-              {{ $t("common.buttons.filters") }}
-
-              <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
-                {{ chips.length }}
-              </VcBadge>
-            </VcButton>
+            <ReuseFiltersButton :trigger-props="triggerProps" />
           </template>
 
           <template #content="{ close }">
             <div ref="filtersPanel" class="options-list__panel">
               <OptionsListFilters v-model="pendingFilters" :groups="filterGroups" />
 
-              <div class="options-list__panel-actions">
-                <VcButton
-                  variant="outline"
-                  color="secondary"
-                  size="sm"
-                  data-test-id="options-list-reset-button"
-                  @click="resetFilters(close)"
-                >
-                  {{ $t("common.buttons.reset") }}
-                </VcButton>
-
-                <VcButton size="sm" data-test-id="options-list-apply-button" @click="applyFilters(close)">
-                  {{ $t("common.buttons.apply") }}
-                </VcButton>
-              </div>
+              <OptionsListFiltersActions @apply="applyFilters(close)" @reset="resetFilters(close)" />
             </div>
           </template>
         </VcPopover>
@@ -192,7 +165,7 @@
                 :model-value="selectedId"
                 :aria-label="getRowLabel(item)"
                 :test-id-input="`options-list-${item.id}-option`"
-                @change="onRadioChange"
+                @change="selectRow"
               />
             </td>
 
@@ -236,7 +209,7 @@
               :value="item.id"
               :model-value="selectedId"
               :test-id-input="`options-list-${item.id}-option`"
-              @change="onRadioChange"
+              @change="selectRow"
             >
               <span class="options-list__mobile-option">
                 <VcImage
@@ -268,34 +241,27 @@
       <OptionsListFilters v-model="pendingFilters" :groups="filterGroups" />
 
       <template #footer>
-        <VcButton
-          class="options-list__sidebar-reset"
-          variant="outline"
-          color="secondary"
-          size="sm"
-          data-test-id="options-list-reset-button"
-          @click="resetFilters(closeSidebar)"
-        >
-          {{ $t("common.buttons.reset") }}
-        </VcButton>
-
-        <VcButton
-          size="sm"
-          min-width="6.25rem"
-          data-test-id="options-list-apply-button"
-          @click="applyFilters(closeSidebar)"
-        >
-          {{ $t("common.buttons.apply") }}
-        </VcButton>
+        <OptionsListFiltersActions
+          class="options-list__sidebar-actions"
+          spread
+          @apply="applyFilters(closeSidebar)"
+          @reset="resetFilters(closeSidebar)"
+        />
       </template>
     </VcPopupSidebar>
   </fieldset>
 </template>
 
 <script setup lang="ts">
-import { onKeyStroke, useBreakpoints, useEventListener, usePreferredReducedMotion } from "@vueuse/core";
+import {
+  createReusableTemplate,
+  onKeyStroke,
+  useBreakpoints,
+  useEventListener,
+  usePreferredReducedMotion,
+} from "@vueuse/core";
 import { cloneDeep } from "lodash-es";
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, unref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import {
@@ -304,15 +270,17 @@ import {
   getOptionFilterValueLabel,
   getOptionColumnValue,
   getOptionFilterGroups,
+  getProductOptions,
   OPTION_NAME_COLUMN_ID,
   OPTION_PRICE_COLUMN_ID,
   sortOptions,
 } from "../../utilities/configurationOptions";
+import OptionsListFiltersActions from "./options-list-filters-actions.vue";
 import OptionsListFilters from "./options-list-filters.vue";
 import OptionsListPrice from "./options-list-price.vue";
 import type { OptionFiltersType, OptionsType, OptionType } from "../../utilities/configurationOptions";
 import type { ConfigurationSectionType } from "@/core/api/graphql/types";
-import type { ComponentPublicInstance, DeepReadonly } from "vue";
+import type { DeepReadonly } from "vue";
 
 interface IEmits {
   /** `undefined` means the "None" choice of an optional section. */
@@ -354,10 +322,14 @@ const SUMMARY_SEPARATOR = " · ";
 const HEIGHT_ANIMATION_DURATION = 300;
 
 const { t } = useI18n();
+// The mobile Filters button opens the side panel, the desktop one is the popover's trigger: one markup for both.
+const [DefineFiltersButton, ReuseFiltersButton] = createReusableTemplate<{ triggerProps: Record<string, unknown> }>({
+  inheritAttrs: false,
+});
 
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
-const filtersButton = useTemplateRef<ComponentPublicInstance>("filtersButton");
+const filtersButton = useTemplateRef<VcButtonExposedType>("filtersButton");
 const filtersPanel = useTemplateRef<HTMLElement>("filtersPanel");
 const searchInput = useTemplateRef<{ inputElement: HTMLInputElement | null }>("searchInput");
 const body = useTemplateRef<HTMLElement>("body");
@@ -371,9 +343,7 @@ const pendingFilters = ref<OptionFiltersType>({});
 const sort = ref<VcTableSortInfoType>();
 const isSidebarVisible = ref(false);
 
-const options = computed<OptionsType>(() =>
-  (props.section.options ?? []).filter((option): option is OptionType => !!option?.product),
-);
+const options = computed<OptionsType>(() => getProductOptions(props.section));
 
 const columns = computed(() => getOptionColumns(options.value));
 
@@ -430,6 +400,8 @@ const chips = computed<IFilterChip[]>(() =>
   ),
 );
 
+const sidebarTriggerProps = computed(() => ({ "aria-expanded": isSidebarVisible.value, onClick: openSidebar }));
+
 const hasCriteria = computed(() => !!search.value?.trim() || chips.value.length > 0);
 
 const layoutKey = computed(() => `${rows.value.length}|${hasMatches.value}|${chips.value.length}`);
@@ -446,10 +418,6 @@ function selectRow(rowId: string): void {
   if (rowId !== selectedId.value) {
     emit("select", rowId === NONE_ROW_ID ? undefined : rowId);
   }
-}
-
-function onRadioChange(value: string): void {
-  selectRow(value);
 }
 
 function onHeaderClick(info: VcTableSortInfoType): void {
@@ -496,7 +464,7 @@ function focusSearch(): void {
 }
 
 function focusFiltersButton(): void {
-  filtersButton.value?.$el.focus();
+  filtersButton.value?.focus();
 }
 
 function removeFilter(groupId: string, value: string): void {
@@ -568,7 +536,8 @@ watch(
 watch(isMobile, async () => {
   const hadFiltersFocus =
     isSidebarVisible.value ||
-    filtersButton.value?.$el === document.activeElement ||
+    // The exposed `el` is unwrapped on the instance at runtime, but typed as a ref.
+    unref(filtersButton.value?.el) === document.activeElement ||
     !!filtersPanel.value?.contains(document.activeElement);
 
   isSidebarVisible.value = false;
@@ -612,12 +581,8 @@ watch(isMobile, async () => {
     @apply flex flex-col gap-y-4 p-4 w-[23.25rem] max-w-[calc(100vw-3rem)];
   }
 
-  &__panel-actions {
-    @apply flex justify-end gap-x-2;
-  }
-
-  &__sidebar-reset {
-    @apply me-auto;
+  &__sidebar-actions {
+    @apply w-full;
   }
 
   &__body {

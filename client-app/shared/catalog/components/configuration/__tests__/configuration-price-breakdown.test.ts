@@ -1,21 +1,9 @@
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { describe, expect, it } from "vitest";
 import ConfigurationPriceBreakdown from "../configuration-price-breakdown.vue";
 import type { PriceType } from "@/core/api/graphql/types";
 
 type MoneyMockType = { amount: number; formattedAmount: string };
-
-const mocks = vi.hoisted(() => ({
-  configuredLineItem: undefined as unknown as {
-    value: { optionsPrice?: MoneyMockType | null } | undefined;
-  },
-  loading: undefined as unknown as { value: boolean },
-}));
-
-vi.mock("@/shared/catalog/composables", () => ({
-  useConfigurableProduct: () => ({ configuredLineItem: mocks.configuredLineItem, loading: mocks.loading }),
-}));
 
 const basePrice = { actual: { amount: 100, formattedAmount: "$100.00" } } as PriceType;
 
@@ -26,9 +14,9 @@ function money(amount: number): MoneyMockType {
   return { amount, formattedAmount: `$${amount.toFixed(2)}` };
 }
 
-function mountBreakdown(props: { basePrice?: PriceType } = { basePrice }) {
+function mountBreakdown(props: { basePrice?: PriceType; optionsPrice?: MoneyMockType | null; loading?: boolean } = {}) {
   return mount(ConfigurationPriceBreakdown, {
-    props: { productId: "configurable-product", ...props },
+    props: { basePrice, ...props } as InstanceType<typeof ConfigurationPriceBreakdown>["$props"],
     global: {
       components: {
         VcPriceDisplay: {
@@ -47,37 +35,23 @@ function getRowValue(wrapper: ReturnType<typeof mountBreakdown>, selector: strin
 }
 
 describe("ConfigurationPriceBreakdown", () => {
-  beforeEach(() => {
-    mocks.configuredLineItem = ref(undefined);
-    mocks.loading = ref(false);
-  });
-
   it("shows the base price and the options price in rows", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42) };
-
-    const wrapper = mountBreakdown();
+    const wrapper = mountBreakdown({ optionsPrice: money(42) });
 
     expect(getRowValue(wrapper, BASE)).toBe("$100.00");
     expect(getRowValue(wrapper, OPTIONS)).toBe("+ $42.00");
   });
 
   it("shows zero options without a sign", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(0) };
-
-    expect(getRowValue(mountBreakdown(), OPTIONS)).toBe("$0.00");
+    expect(getRowValue(mountBreakdown({ optionsPrice: money(0) }), OPTIONS)).toBe("$0.00");
   });
 
   it("renders nothing when the server returns no options price", () => {
-    mocks.configuredLineItem.value = { optionsPrice: null };
-
-    expect(mountBreakdown().text()).toBe("");
+    expect(mountBreakdown({ optionsPrice: null }).text()).toBe("");
   });
 
   it("keeps the last prices under a loader while the price is being recalculated", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42) };
-    mocks.loading.value = true;
-
-    const wrapper = mountBreakdown();
+    const wrapper = mountBreakdown({ optionsPrice: money(42), loading: true });
 
     expect(getRowValue(wrapper, OPTIONS)).toBe("+ $42.00");
     expect(wrapper.find('[data-test-id="loader-overlay"]').exists()).toBe(true);
@@ -88,8 +62,6 @@ describe("ConfigurationPriceBreakdown", () => {
   });
 
   it("renders nothing without a base price", () => {
-    mocks.configuredLineItem.value = { optionsPrice: money(42) };
-
-    expect(mountBreakdown({}).text()).toBe("");
+    expect(mountBreakdown({ basePrice: undefined, optionsPrice: money(42) }).text()).toBe("");
   });
 });

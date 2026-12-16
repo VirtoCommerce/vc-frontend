@@ -8,6 +8,9 @@ type ConfigurationOptionType = NonNullable<NonNullable<ConfigurationSectionType[
 
 export type OptionType = DeepReadonly<ConfigurationOptionType>;
 
+/** An option that offers a product (a product section may also hold text options). */
+export type ProductOptionType = OptionType & { product: NonNullable<OptionType["product"]> };
+
 export type OptionsType = readonly OptionType[];
 
 /** Selected values per filter group id. Values inside a group are OR-ed, groups are AND-ed. */
@@ -66,6 +69,13 @@ export const OPTION_PRICE_FILTER_VALUES = { included: "included", extra: "extra"
 
 const PROPERTY_ID_PREFIX = "property:";
 const MAX_OPTION_COLUMNS = 3;
+
+/** The options of a section that offer a product, the ones a product section lists. */
+export function getProductOptions(
+  section: DeepReadonly<Pick<ConfigurationSectionType, "options">>,
+): ProductOptionType[] {
+  return (section.options ?? []).filter((option): option is ProductOptionType => !!option?.product);
+}
 
 export function getPropertyColumnId(propertyName: string): string {
   return `${PROPERTY_ID_PREFIX}${propertyName}`;

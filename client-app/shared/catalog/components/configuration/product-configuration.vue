@@ -81,6 +81,7 @@ import {
   CONFIGURABLE_SECTION_TYPES,
   CONFIGURATION_OPTIONS_LIST_THRESHOLD,
 } from "@/shared/catalog/constants/configurableProducts";
+import { getProductOptions } from "@/shared/catalog/utilities/configurationOptions";
 import { SaveChangesModal } from "@/shared/common";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
@@ -143,7 +144,7 @@ const sectionItems = computed(() =>
     .filter((section) => isSectionVisible(section.id))
     .map((section) => {
       const productOptionsCount =
-        section.type === CONFIGURABLE_SECTION_TYPES.product ? getProductOptionsCount(section) : 0;
+        section.type === CONFIGURABLE_SECTION_TYPES.product ? getProductOptions(section).length : 0;
       const isLongList = productOptionsCount >= CONFIGURATION_OPTIONS_LIST_THRESHOLD;
 
       return { section, isLongList, optionsCount: isLongList ? productOptionsCount : undefined };
@@ -164,10 +165,6 @@ onNavigateToSection(async (sectionId) => {
   sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
   sectionElement.focus({ preventScroll: true });
 });
-
-function getProductOptionsCount(section: DeepReadonly<ConfigurationSectionType>) {
-  return section.options?.filter((option) => !!option.product).length ?? 0;
-}
 
 function selectProduct(section: DeepReadonly<ConfigurationSectionType>, productId?: string) {
   if (!productId) {

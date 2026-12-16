@@ -22,23 +22,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from "vue";
-import { useConfigurableProduct } from "@/shared/catalog/composables";
-import type { PriceType } from "@/core/api/graphql/types";
+import { computed } from "vue";
+import type { MoneyType, PriceType } from "@/core/api/graphql/types";
 
 interface IProps {
-  productId: string;
   basePrice?: PriceType;
+  optionsPrice?: Pick<MoneyType, "amount" | "formattedAmount"> | null;
+  loading?: boolean;
 }
 
 const props = defineProps<IProps>();
 
-const configurableProductId = toRef(props, "productId");
-const { configuredLineItem, loading } = useConfigurableProduct(configurableProductId.value);
-
 const base = computed(() => props.basePrice?.actual);
 
-const options = computed(() => configuredLineItem.value?.optionsPrice);
+const options = computed(() => props.optionsPrice);
 </script>
 
 <style lang="scss">

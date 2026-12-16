@@ -92,24 +92,20 @@ describe("OptionsTiles tiles", () => {
   });
 
   it.each([
-    { title: "two tiles", options: PAID, isRequired: true, modifier: "count-2", columns: 2 },
-    { title: "three tiles", options: PAID, isRequired: false, modifier: "count-3", columns: 3 },
+    { title: "two tiles", options: PAID, isRequired: true, modifier: "count-2" },
+    { title: "three tiles", options: PAID, isRequired: false, modifier: "count-3" },
     {
       title: "more than three tiles",
       options: [...PAID, { id: "p3", name: "Lemon", price: 2 }, { id: "p4", name: "Mint", price: 3 }],
       isRequired: true,
       modifier: "many",
-      columns: 3,
     },
-  ])(
-    "marks $title with the $modifier layout and asks the group for $columns columns",
-    ({ options, isRequired, modifier, columns }) => {
-      const wrapper = mountTiles(createSection(options, isRequired));
+  ])("marks $title with the $modifier layout in a grid group", ({ options, isRequired, modifier }) => {
+    const wrapper = mountTiles(createSection(options, isRequired));
 
-      expect(wrapper.get('[data-test-id="options-grid"]').classes()).toContain(`options-tiles__group--${modifier}`);
-      expect(wrapper.getComponent(VcVariantPickerGroup).props("columns")).toBe(columns);
-    },
-  );
+    expect(wrapper.get('[data-test-id="options-grid"]').classes()).toContain(`options-tiles__group--${modifier}`);
+    expect(wrapper.getComponent(VcVariantPickerGroup).props("columns")).toBe(1);
+  });
 
   it("renders no None tile for a required section", () => {
     const wrapper = mountTiles(createSection(PAID, true));

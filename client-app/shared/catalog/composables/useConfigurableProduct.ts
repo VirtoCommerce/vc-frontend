@@ -240,6 +240,14 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
     return validateValue(sectionId, value).isValid;
   }
 
+  /** Whether the section's current value passes the same check that enables adding to the cart. */
+  function isSectionValueValid(sectionId: string): boolean {
+    return isValidValue(
+      sectionId,
+      selectedConfigurationValue.value.find((value) => value.sectionId === sectionId),
+    );
+  }
+
   function validateSection(sectionId: string) {
     const section = configuration.value.find(({ id }) => id === sectionId);
     if (!section) {
@@ -564,6 +572,7 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
     validateSections,
     updateWithPreselectedValues,
     isSectionVisible,
+    isSectionValueValid,
     markConfigurationAsSaved,
 
     loading: readonly(loading),
