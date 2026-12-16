@@ -3,7 +3,7 @@
     <div class="purchased-product-row__select">
       <VcCheckbox
         :model-value="selected"
-        :disabled="!canReorder || disabled"
+        :disabled="!canReorder || !!cartItem || disabled"
         :aria-label="$t('pages.account.orders.by_item.select_item', { name: product.name })"
         :test-id="`purchased-product-${product.sku}-checkbox`"
         @change="emit('select', $event)"
@@ -110,7 +110,7 @@
         :is-available="line.product.availabilityData.isAvailable"
         :is-buyable="line.product.availabilityData.isBuyable"
         :is-in-stock="line.product.availabilityData.isInStock"
-        :disabled="disabled"
+        :disabled="changeItemQuantityBatchedOverflowed"
         :timeout="DEFAULT_DEBOUNCE_IN_MS"
         :aria="{ 'aria-describedby': titleId }"
         :data-test-id="`purchased-product-${product.sku}-quantity-stepper`"
@@ -196,7 +196,7 @@ const props = defineProps<IProps>();
 const ACTION_MIN_WIDTH = "8rem";
 
 const { t, n } = useI18n();
-const { cart, changeItemQuantityBatched } = useShortCart();
+const { cart, changeItemQuantityBatched, changeItemQuantityBatchedOverflowed } = useShortCart();
 
 const titleId = useComponentId("purchased-product-row-title");
 const historyId = useComponentId("purchased-product-row-history");
@@ -246,8 +246,12 @@ const priceComparison = computed<PriceChangeType | "same" | undefined>(() => {
     return undefined;
   }
 
-  if (!props.product.isPriceChanged || current.amount === last.amount) {
+  if (current.amount === last.amount) {
     return "same";
+  }
+
+  if (!props.product.isPriceChanged) {
+    return undefined;
   }
 
   return current.amount > last.amount ? "up" : "down";
@@ -275,7 +279,10 @@ watch(
 
     isFocusPending.value = false;
     await nextTick();
-    actionsElement.value?.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
+    (
+      actionsElement.value?.querySelector<HTMLElement>("input:not(:disabled)") ??
+      actionsElement.value?.querySelector<HTMLElement>("button:not(:disabled)")
+    )?.focus();
   },
 );
 </script>
@@ -294,7 +301,6 @@ watch(
     @apply border-b-0;
   }
 
-  // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
   @container (width >= theme("containers.3xl")) {
     @apply items-center gap-x-5 px-5;
 
