@@ -307,8 +307,8 @@ vertical group's own radii, set both `--vc-tab-switch-group-radius` and `--vc-ta
 `html[data-design="soft"] .vc-tab-switch-group--direction--vertical`, after that rule.
 
 The mobile menu's rows set `--vc-icon-size` on `.mobile-menu-link__icon` (`2rem`; soft `1.375rem`), and soft sets the
-count badge's `--vc-badge-soft-neutral-bg` and `--vc-badge-soft-neutral-text` on `.mobile-menu-link`: override them on
-those blocks. A row reads its block padding from `--mobile-menu-link-padding-block` (`0.25rem` when unset); the main
+count badge's `--vc-badge-soft-neutral-bg`, `--vc-badge-soft-neutral-border` and `--vc-badge-soft-neutral-text` on
+`.mobile-menu-link`: override them on those blocks. A row reads its block padding from `--mobile-menu-link-padding-block` (`0.25rem` when unset); the main
 menu's guest rows set it on `.main-menu__link--guest` (`0.375rem`; soft `0.25rem`).
 
 Soft's mobile menu panel (`designs/soft/blocks/mobile-menu.scss`, dark in `designs/soft/dark/mobile-menu.scss`)
