@@ -1,14 +1,14 @@
 // The plate: the strip and the bar as one glass surface (app-header's) inside the frame's side space, its rows taking
 // its corners.
 .mobile-header {
-  $rest-drop: (
+  $rest-lift: (
     "0 1px 2px color-mix(in srgb, var(--color-neutral-950) 5%, transparent)",
     "0 6px 20px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)"
   );
 
   // A softer lift than the desktop plate's at rest, for a small plate. The search panel draws the same step.
   --vc-shadow-default-1: var(--app-header-plate-line);
-  --vc-shadow-default-2: #{$rest-drop};
+  --vc-shadow-default-2: #{$rest-lift};
 
   // On the whole plate, strip included; the open search panel covers it instead of taking it on its top.
   @apply rounded-[--vc-plate-radius];
