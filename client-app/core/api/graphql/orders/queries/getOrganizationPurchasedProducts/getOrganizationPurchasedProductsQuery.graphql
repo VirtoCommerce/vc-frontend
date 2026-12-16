@@ -11,7 +11,6 @@ query GetOrganizationPurchasedProducts(
   $first: Int
   $after: String
   $organizationId: String
-  $withOrders: Boolean = false
 ) {
   organizationPurchasedProducts(
     storeId: $storeId

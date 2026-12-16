@@ -1597,10 +1597,11 @@
           "filters_label": "Filtros rápidos",
           "quick_filters": {
             "all": "Todos os itens",
-            "reorderDue": "Hora de pedir de novo",
-            "priceChanged": "Preço alterado",
-            "lowStock": "Estoque baixo"
+            "reorder_due": "Hora de pedir de novo",
+            "price_changed": "Preço alterado",
+            "low_stock": "Estoque baixo"
           },
+          "quick_filter_applied": "aplicado",
           "item_label": "Item",
           "ordered_label": "Pedido",
           "last_ordered": "Último pedido",

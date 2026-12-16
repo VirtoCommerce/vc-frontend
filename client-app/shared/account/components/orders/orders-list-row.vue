@@ -67,6 +67,7 @@
       <VcButton
         class="orders-list-row__reorder"
         size="sm"
+        min-width="8rem"
         color="secondary"
         variant="outline"
         :aria-describedby="titleId"
@@ -307,7 +308,7 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__reorder {
-    @apply w-32 shrink-0;
+    @apply shrink-0;
   }
 
   // Cards get the labelled button, rows the square icon one: the switch follows the list's width, not the viewport.

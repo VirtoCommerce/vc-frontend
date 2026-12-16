@@ -19,21 +19,5 @@ fragment purchasedProduct on PurchasedProduct {
       ...money
     }
   }
-  availableQuantity
-  isReorderDue
   isPriceChanged
-  isLowStock
-  orders @include(if: $withOrders) {
-    orderId
-    orderNumber
-    orderDate
-    status
-    statusDisplayValue
-    isCancelled
-    quantity
-    showPlacedPrice
-    placedPrice {
-      ...money
-    }
-  }
 }

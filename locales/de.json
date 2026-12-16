@@ -1597,10 +1597,11 @@
           "filters_label": "Schnellfilter",
           "quick_filters": {
             "all": "Alle Artikel",
-            "reorderDue": "Nachbestellung fällig",
-            "priceChanged": "Preis geändert",
-            "lowStock": "Geringer Bestand"
+            "reorder_due": "Nachbestellung fällig",
+            "price_changed": "Preis geändert",
+            "low_stock": "Geringer Bestand"
           },
+          "quick_filter_applied": "angewendet",
           "item_label": "Artikel",
           "ordered_label": "Bestellt",
           "last_ordered": "Zuletzt bestellt",

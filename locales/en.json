@@ -1597,10 +1597,11 @@
           "filters_label": "Quick filters",
           "quick_filters": {
             "all": "All items",
-            "reorderDue": "Reorder due",
-            "priceChanged": "Price changed",
-            "lowStock": "Low stock"
+            "reorder_due": "Reorder due",
+            "price_changed": "Price changed",
+            "low_stock": "Low stock"
           },
+          "quick_filter_applied": "applied",
           "item_label": "Item",
           "ordered_label": "Ordered",
           "last_ordered": "Last ordered",

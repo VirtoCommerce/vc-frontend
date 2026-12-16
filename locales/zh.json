@@ -1597,10 +1597,11 @@
           "filters_label": "快速筛选",
           "quick_filters": {
             "all": "全部商品",
-            "reorderDue": "该补货了",
-            "priceChanged": "价格有变",
-            "lowStock": "库存不足"
+            "reorder_due": "该补货了",
+            "price_changed": "价格有变",
+            "low_stock": "库存不足"
           },
+          "quick_filter_applied": "已应用",
           "item_label": "商品",
           "ordered_label": "已订购",
           "last_ordered": "最近订购",

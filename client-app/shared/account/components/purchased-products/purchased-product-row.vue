@@ -73,20 +73,22 @@
         {{ $t("pages.account.orders.reorder.was_price", { price: product.lastPlacedPrice.formattedAmount }) }}
       </span>
 
-      <span v-else-if="product.showLastPlacedPrice && product.currentPrice" class="purchased-product-row__price-note">
+      <span v-else-if="priceComparison === 'same'" class="purchased-product-row__price-note">
         {{ $t("pages.account.orders.by_item.same_price") }}
       </span>
     </div>
 
-    <div class="purchased-product-row__actions">
+    <div ref="actions" class="purchased-product-row__actions">
       <VcButton
         v-if="isConfigurable && productRoute"
         class="purchased-product-row__reorder"
         size="sm"
+        :min-width="ACTION_MIN_WIDTH"
         color="secondary"
         variant="outline"
         :to="productRoute"
         :title="$t('pages.account.orders.reorder.configurable')"
+        :aria-label="$t('pages.account.orders.by_item.choose_options')"
         :aria-describedby="titleId"
       >
         {{ $t("pages.account.orders.by_item.choose_options") }}
@@ -111,7 +113,7 @@
         :disabled="disabled"
         :timeout="DEFAULT_DEBOUNCE_IN_MS"
         :aria="{ 'aria-describedby': titleId }"
-        :data-test-id="`purchased-product-${product.sku}-quantity`"
+        :data-test-id="`purchased-product-${product.sku}-quantity-stepper`"
         @update:cart-item-quantity="changeCartQuantity"
       />
 
@@ -119,13 +121,15 @@
         v-else
         class="purchased-product-row__reorder"
         size="sm"
+        :min-width="ACTION_MIN_WIDTH"
         color="secondary"
         variant="outline"
         :disabled="!canReorder || disabled"
         :title="unavailableTitle"
+        :aria-label="$t('pages.account.orders.reorder.button')"
         :aria-describedby="titleId"
         :data-test-id="`purchased-product-${product.sku}-reorder-button`"
-        @click="emit('reorder')"
+        @click="requestReorder"
       >
         {{ $t("pages.account.orders.reorder.button") }}
       </VcButton>
@@ -155,7 +159,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { ProductType } from "@/core/enums";
 import { getProductRoute } from "@/core/utilities";
@@ -188,6 +192,9 @@ const emit = defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
 
+// The stepper's width, so the row keeps its size when Reorder turns into the stepper.
+const ACTION_MIN_WIDTH = "8rem";
+
 const { t, n } = useI18n();
 const { cart, changeItemQuantityBatched } = useShortCart();
 
@@ -195,6 +202,9 @@ const titleId = useComponentId("purchased-product-row-title");
 const historyId = useComponentId("purchased-product-row-history");
 
 const expanded = ref(false);
+const actionsElement = useTemplateRef<HTMLElement>("actions");
+// Reorder and the stepper replace each other: focus moves to the new control only when this row caused the swap.
+const isFocusPending = ref(false);
 
 const productRoute = computed(() =>
   props.line?.product ? getProductRoute(props.product.productId, props.line.product.slug) : undefined,
@@ -227,21 +237,47 @@ const ordersAndUnits = computed(() =>
   }),
 );
 
-const priceChange = computed<PriceChangeType | undefined>(() => {
-  const current = props.product.currentPrice?.actual.amount;
+// Prices in different currencies are not compared: the last order may be in another currency than the store's current one.
+const priceComparison = computed<PriceChangeType | "same" | undefined>(() => {
+  const current = props.product.currentPrice?.actual;
+  const last = props.product.lastPlacedPrice;
 
-  if (!props.product.isPriceChanged || !props.product.showLastPlacedPrice || current === undefined) {
+  if (!props.product.showLastPlacedPrice || !current || current.currency.code !== last.currency.code) {
     return undefined;
   }
 
-  return current > props.product.lastPlacedPrice.amount ? "up" : "down";
+  if (!props.product.isPriceChanged || current.amount === last.amount) {
+    return "same";
+  }
+
+  return current.amount > last.amount ? "up" : "down";
 });
+const priceChange = computed(() => (priceComparison.value === "same" ? undefined : priceComparison.value));
+
+function requestReorder(): void {
+  isFocusPending.value = true;
+  emit("reorder");
+}
 
 async function changeCartQuantity(quantity: number): Promise<void> {
   if (cartItem.value) {
+    isFocusPending.value = quantity === 0;
     await changeItemQuantityBatched(cartItem.value.id, quantity);
   }
 }
+
+watch(
+  () => !!cartItem.value,
+  async () => {
+    if (!isFocusPending.value) {
+      return;
+    }
+
+    isFocusPending.value = false;
+    await nextTick();
+    actionsElement.value?.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
+  },
+);
 </script>
 
 <style lang="scss">
@@ -262,7 +298,7 @@ async function changeCartQuantity(quantity: number): Promise<void> {
   @container (width >= theme("containers.3xl")) {
     @apply items-center gap-x-5 px-5;
 
-    grid-template-columns: var(--columns);
+    grid-template-columns: var(--purchased-products-columns);
     grid-template-areas: "select item ordered last price actions";
   }
 
@@ -365,7 +401,7 @@ async function changeCartQuantity(quantity: number): Promise<void> {
   }
 
   &__reorder {
-    @apply w-32 shrink-0;
+    @apply shrink-0;
   }
 
   &__quantity {

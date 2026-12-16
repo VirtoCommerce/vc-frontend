@@ -75,7 +75,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
-import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
+import {
+  useGetOrganizationPurchasedProductOrdersQuery,
+  useGetPurchasedProductOrdersQuery,
+} from "@/core/api/graphql/orders";
 import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderStatus from "../order-status.vue";
@@ -96,15 +99,13 @@ const props = defineProps<IProps>();
 
 const titleId = useComponentId("purchased-product-history-title");
 
-const variables = computed(() => ({ productIds: [props.productId], first: 1, withOrders: true }));
-
-const privateQuery = useGetPurchasedProductsQuery(
-  variables,
+const privateQuery = useGetPurchasedProductOrdersQuery(
+  () => props.productId,
   () => props.orderScope === "private",
   SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );
-const organizationQuery = useGetOrganizationPurchasedProductsQuery(
-  variables,
+const organizationQuery = useGetOrganizationPurchasedProductOrdersQuery(
+  () => props.productId,
   () => props.orderScope === "organization",
   SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );

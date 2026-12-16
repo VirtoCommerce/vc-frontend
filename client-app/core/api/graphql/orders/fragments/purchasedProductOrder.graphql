@@ -1,0 +1,15 @@
+#import "../../common/fragments/money.graphql"
+
+fragment purchasedProductOrder on PurchasedProductOrder {
+  orderId
+  orderNumber
+  orderDate
+  status
+  statusDisplayValue
+  isCancelled
+  quantity
+  showPlacedPrice
+  placedPrice {
+    ...money
+  }
+}

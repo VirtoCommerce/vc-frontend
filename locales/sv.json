@@ -1597,10 +1597,11 @@
           "filters_label": "Snabbfilter",
           "quick_filters": {
             "all": "Alla artiklar",
-            "reorderDue": "Dags att beställa",
-            "priceChanged": "Ändrat pris",
-            "lowStock": "Lågt lager"
+            "reorder_due": "Dags att beställa",
+            "price_changed": "Ändrat pris",
+            "low_stock": "Lågt lager"
           },
+          "quick_filter_applied": "tillämpat",
           "item_label": "Artikel",
           "ordered_label": "Beställt",
           "last_ordered": "Senast beställd",

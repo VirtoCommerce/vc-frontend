@@ -2569,6 +2569,8 @@ type ConfigurationLineItemType = {
     isDefault: Scalars['Boolean']['output'];
     /** List price */
     listPrice?: Maybe<MoneyType>;
+    /** Price of the selected options for one configured item, without the configurable product's own price */
+    optionsPrice?: Maybe<MoneyType>;
     product?: Maybe<Product>;
     /** The quantity of the option */
     quantity: Scalars['Int']['output'];

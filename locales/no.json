@@ -1597,10 +1597,11 @@
           "filters_label": "Hurtigfiltre",
           "quick_filters": {
             "all": "Alle varer",
-            "reorderDue": "Tid for ny bestilling",
-            "priceChanged": "Pris endret",
-            "lowStock": "Lav beholdning"
+            "reorder_due": "Tid for ny bestilling",
+            "price_changed": "Pris endret",
+            "low_stock": "Lav beholdning"
           },
+          "quick_filter_applied": "i bruk",
           "item_label": "Vare",
           "ordered_label": "Bestilt",
           "last_ordered": "Sist bestilt",

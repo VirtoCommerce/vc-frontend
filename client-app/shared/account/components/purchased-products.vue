@@ -25,7 +25,7 @@
 
       <div v-if="canViewOrganizationOrders" class="purchased-products__scope-tabs">
         <VcTabSwitch
-          v-model="orderScope"
+          :model-value="orderScope"
           value="organization"
           icon="case"
           :label="$t('common.buttons.all_orders')"
@@ -33,7 +33,7 @@
         />
 
         <VcTabSwitch
-          v-model="orderScope"
+          :model-value="orderScope"
           value="private"
           icon="user"
           :label="$t('common.buttons.my_orders')"
@@ -55,18 +55,28 @@
         rounded
         :color="quickFilter === filter.name ? 'primary' : 'secondary'"
         :variant="quickFilter === filter.name ? 'solid' : 'outline'"
-        :aria-pressed="quickFilter === filter.name"
-        :data-test-id="`purchased-products-filter-${filter.name}`"
+        :data-test-id="`purchased-products-filter-${filter.name}-chip`"
         @click="changeQuickFilter(filter.name)"
       >
-        {{ $t(`pages.account.orders.by_item.quick_filters.${filter.name}`) }}
+        {{ $t(QUICK_FILTER_LABELS[filter.name]) }}
 
         <span class="purchased-products__filter-count">{{ $n(filter.count) }}</span>
+
+        <span v-if="quickFilter === filter.name" class="purchased-products__filter-state">
+          {{ $t("pages.account.orders.by_item.quick_filter_applied") }}
+        </span>
       </VcChip>
     </div>
 
     <VcEmptyView
-      v-if="!products.length && !loading"
+      v-if="error && !products.length"
+      :text="$t('common.messages.something_went_wrong')"
+      variant="empty"
+      icon="orders"
+    />
+
+    <VcEmptyView
+      v-else-if="!products.length && !loading"
       :text="
         hasSearch
           ? $t('pages.account.orders.by_item.empty.no_results')
@@ -147,27 +157,16 @@
       </template>
     </VcWidget>
 
-    <div v-if="selectedLines.length" class="purchased-products__selection" role="region" :aria-label="selectionText">
-      <span class="purchased-products__selection-text">{{ selectionText }}</span>
-
-      <VcPriceDisplay v-if="selectionTotal" class="purchased-products__selection-total" :value="selectionTotal" />
-
-      <div class="purchased-products__selection-actions">
-        <VcButton size="sm" color="secondary" variant="ghost" :disabled="changing" @click="selectedIds = []">
-          {{ $t("pages.account.orders.by_item.clear_selection") }}
-        </VcButton>
-
-        <VcButton
-          size="sm"
-          prepend-icon="cart"
-          :loading="changing"
-          data-test-id="purchased-products-add-selected-button"
-          @click="addSelected"
-        >
-          {{ $t("pages.account.orders.reorder.add_items", selectedLines.length) }}
-        </VcButton>
-      </div>
-    </div>
+    <PurchasedProductsSelection
+      v-if="selectedLines.length"
+      class="purchased-products__selection"
+      :text="selectionText"
+      :count="selectedLines.length"
+      :total="selectionTotal"
+      :loading="changing"
+      @clear="selectedIds = []"
+      @add="addSelected"
+    />
   </div>
 </template>
 
@@ -182,6 +181,7 @@ import { getReorderLines } from "@/core/utilities";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
+import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { SortDirectionType } from "@/core/types";
@@ -203,6 +203,13 @@ const SORT_COLUMNS = [
 ] as const;
 
 type QuickFilterType = (typeof QUICK_FILTERS)[number];
+
+const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
+  all: "pages.account.orders.by_item.quick_filters.all",
+  reorderDue: "pages.account.orders.by_item.quick_filters.reorder_due",
+  priceChanged: "pages.account.orders.by_item.quick_filters.price_changed",
+  lowStock: "pages.account.orders.by_item.quick_filters.low_stock",
+};
 type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
 
 const { t, n } = useI18n();
@@ -243,6 +250,9 @@ const connection = computed(() =>
     : privateQuery.result.value?.purchasedProducts,
 );
 const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
+const error = computed(() =>
+  orderScope.value === "organization" ? organizationQuery.error.value : privateQuery.error.value,
+);
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
@@ -402,7 +412,7 @@ async function addSelected(): Promise<void> {
 }
 
 // A selection is of the products on screen: a new page, search or filter starts it again.
-watch(variables, () => {
+watch([variables, orderScope], () => {
   selectedIds.value = [];
 });
 
@@ -468,9 +478,14 @@ onMounted(() => {
     @apply ms-1 font-bold;
   }
 
+  // The chip colour alone shows the applied filter; screen readers get it as text.
+  &__filter-state {
+    @apply sr-only;
+  }
+
   &__list {
     // The header and each row are separate grids, so every track but the item is fixed to keep them aligned.
-    --columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;
+    --purchased-products-columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;
 
     @apply @container;
   }
@@ -484,9 +499,7 @@ onMounted(() => {
   }
 
   &__head {
-    @apply hidden border-b border-neutral-200 px-5 py-2;
-
-    grid-template-columns: var(--columns);
+    @apply hidden grid-cols-[--purchased-products-columns] border-b border-neutral-200 px-5 py-2;
 
     @container (width >= theme("containers.3xl")) {
       @apply grid items-center gap-x-5;
@@ -515,22 +528,6 @@ onMounted(() => {
     @media (width >= theme("screens.md")) {
       @apply px-5 pb-5;
     }
-  }
-
-  &__selection {
-    @apply sticky bottom-4 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[--vc-radius] border border-neutral-200 bg-additional-50 px-4 py-3 shadow-lg;
-  }
-
-  &__selection-text {
-    @apply text-sm font-bold;
-  }
-
-  &__selection-total {
-    @apply text-base font-bold;
-  }
-
-  &__selection-actions {
-    @apply ms-auto flex items-center gap-2;
   }
 }
 </style>
