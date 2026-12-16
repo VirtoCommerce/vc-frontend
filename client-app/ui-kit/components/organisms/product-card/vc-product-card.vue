@@ -57,20 +57,21 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const slots = defineSlots<{
   /**
-   * The product image, and the selection radio of an `item`. Quick actions put here stay with the image, before the
-   * product's parts in focus order.
+   * The product image, and the selection radio of an `item`. Quick actions put here come before the product's parts
+   * in focus order.
    */
   media?: () => unknown;
   /**
-   * The quick actions, e.g. `VcProductActions`, rendered in the media box after `media`. A `list` row that fills
-   * `before-title` or `stock` renders them in a cell of its own after the product's parts instead, so focus reaches
-   * them after the add-to-cart; the card places that cell, so any root element works there. A move between the two
-   * places remounts them, and focus inside them goes to the page body.
+   * The quick actions, with `VcProductActions` at the slot's root, rendered in the media box after `media`. A `list`
+   * row that fills `before-title` or `stock` renders them in a cell of its own after the product's parts instead, so
+   * focus reaches them after the add-to-cart. A move between the two places remounts them, and focus inside them goes
+   * to the page body.
    */
   actions?: () => unknown;
   /**
    * The product's parts: title, vendor, properties, price, add-to-cart or a product button. `VcProductVendor` names
-   * the vendor under the title; a maker line above it goes in `before-title`.
+   * the vendor under the title; a maker line above it goes in `before-title`. A `VcProductImage`, `VcProductActions`
+   * or `VcRadioButton` put here is moved into the media box on mount.
    */
   default?: () => unknown;
   /**

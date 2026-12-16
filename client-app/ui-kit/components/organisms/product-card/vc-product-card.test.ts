@@ -2,11 +2,11 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import VcProductCard from "./vc-product-card.vue";
-import type { IProps } from "./vc-product-card.vue";
 import type { VueWrapper } from "@vue/test-utils";
 
 enableAutoUnmount(afterEach);
 
+type CardPropsType = InstanceType<typeof VcProductCard>["$props"];
 type RowCellType = "before-title" | "stock";
 
 function cardSlots(cells: RowCellType[]) {
@@ -18,7 +18,7 @@ function cardSlots(cells: RowCellType[]) {
   };
 }
 
-function mountCard(viewMode: IProps["viewMode"], cells: RowCellType[] = []) {
+function mountCard(viewMode: CardPropsType["viewMode"], cells: RowCellType[] = []) {
   return mount(VcProductCard, { props: { viewMode }, slots: cardSlots(cells) });
 }
 
