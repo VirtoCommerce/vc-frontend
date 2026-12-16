@@ -6,14 +6,13 @@ export type CustomerIdentityType = {
 
 type ReadableRefType<T> = { readonly value: T };
 
-/** The slice of `useUser()` the identity is read from; `user` throws before the user loads, hence `isAuthenticated` first. */
+/** A slice of `useUser()`, whose `user` throws before the user loads: `isAuthenticated` is read first. */
 export type CustomerIdentitySourceType = {
   isAuthenticated: ReadableRefType<boolean>;
   user: ReadableRefType<{ id: string }>;
   organization: ReadableRefType<{ id: string } | null | undefined>;
 };
 
-/** `undefined` for a signed-out visitor. */
 export function getCustomerIdentity(source: CustomerIdentitySourceType): CustomerIdentityType | undefined {
   if (!source.isAuthenticated.value) {
     return undefined;

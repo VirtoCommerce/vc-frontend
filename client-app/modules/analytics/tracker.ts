@@ -30,7 +30,7 @@ export function startTracker(
     getSession: () => getSession(landing),
   });
 
-  // Read now, also for a visitor not collected until they sign in: by then the landing page and the campaign are gone.
+  // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.
   getSession(landing);
 
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.

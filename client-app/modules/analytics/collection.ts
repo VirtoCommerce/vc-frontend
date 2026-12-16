@@ -6,7 +6,6 @@ import type { TrackerEventsType } from "@/core/types/analytics";
 type HandlerType = (...args: unknown[]) => void | Promise<void>;
 type PropertiesMapperType = (...args: unknown[]) => Record<string, unknown> | undefined;
 
-/** The extra events the backend can store; any other is left out with a warning. */
 export function acceptExtraEvents(extraEvents: ExtraEventsType = {}): ExtraEventsType {
   return Object.fromEntries(
     Object.entries(extraEvents).filter(([name]) => {

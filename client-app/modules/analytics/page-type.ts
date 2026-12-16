@@ -23,10 +23,7 @@ const SLUG_PAGE_TYPES: Record<string, string> = {
   [CONTENT_FILE_OBJECT_TYPE]: "content_page",
 };
 
-/**
- * The page type known from the route alone: the route name for a named route, `home` for the root (whatever content
- * the store puts there), `undefined` for any other slug URL — see `resolveSlugPageType`.
- */
+/** `home` for the root, whatever the store shows there; `undefined` for a slug URL: see `resolveSlugPageType`. */
 export function getRoutePageType(route: RouteLocationNormalizedGeneric): string | undefined {
   if (route.path === "/") {
     return HOME_PAGE_TYPE;
@@ -37,10 +34,7 @@ export function getRoutePageType(route: RouteLocationNormalizedGeneric): string 
   return snakeCase(String(route.name));
 }
 
-/**
- * The matcher's own document and cache, so the answer is usually the request the page sends anyway (cached, or shared
- * while in flight). `undefined` when the lookup fails or the slug describes no page.
- */
+/** The matcher's own document and cache, so the answer is usually the request the page sends anyway. */
 export async function resolveSlugPageType(permalink: string): Promise<string | undefined> {
   try {
     const { data } = await apolloClient.query({

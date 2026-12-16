@@ -10,10 +10,7 @@ export const SESSION_IDENTITY_STORAGE_KEY = "vc-analytics-session-identity";
 
 export const SESSION_START_EVENT = "session_start";
 
-/**
- * What the platform stores in this version. Sign-ins are missing on purpose: the platform records them itself, with
- * the failures and their reasons, where the browser sees neither a resumed session nor a sign-in on someone's behalf.
- */
+/** Not sign-ins: the platform records them itself, with what the browser cannot see (failures, sign-ins on behalf). */
 export const COLLECTED_EVENTS: ReadonlySet<string> = new Set([
   "$pageview",
   SESSION_START_EVENT,

@@ -88,7 +88,6 @@ describe("resolveSlugPageType", () => {
     expect(await resolveSlugPageType("old-place")).toBe("redirect");
   });
 
-  // The matcher also serves page-builder and internal pages there, so "no entity" is not "not found".
   it("does not name the page when the slug describes none", async () => {
     hoisted.queryMock.mockResolvedValue(slugInfoResult({ entityInfo: null, redirectUrl: null }));
 

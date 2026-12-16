@@ -9,7 +9,7 @@ import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
 import type { TrackerEventsType } from "@/core/types/analytics";
 
-/** The GA4 names the bus events leave the page under; GA4's own where one exists (`add_to_wishlist`, not `add_item_to_wish_list`). */
+/** GA4's own names where they exist: `add_to_wishlist`, not `add_item_to_wish_list`. */
 export type AnalyticsEventSnakeNameType =
   | "view_item_list"
   | "select_item"

@@ -87,7 +87,6 @@ describe("startTracker", () => {
     expect(hoisted.trackPageViewsMock).toHaveBeenCalledWith(router, hoisted.captureMock, expect.any(Function));
   });
 
-  // Later the landing page, the referrer and the campaign are gone; a visitor who signs in must still have them.
   it("reads how the visit started from where it landed, even for a visitor whose events are not collected", () => {
     startTracker(
       createRouter({
