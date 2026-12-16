@@ -1,5 +1,5 @@
 // Soft's loading row is the row's flat plate, with the card's corners, on a neutral-100 hairline at every width, with
-// an 80px photo and a pill for the button. It draws no maker line.
+// a pill for the button and, from containers.lg, an 80px photo. It draws no maker line.
 .product-skeleton-list {
   // The loaded row's add-to-cart widths (blocks/product-card.scss): the wide row's cell, and under containers.4xl the
   // larger one the cell takes up to and the smaller one it takes no less than.

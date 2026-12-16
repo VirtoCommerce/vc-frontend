@@ -75,7 +75,8 @@
 
   // The photo's column is as wide as the photo. Under containers.2xl the actions take a line of their own under the
   // add-to-cart, at its end; from containers.2xl they go under the product's lines, and from containers.4xl they end
-  // the row, as in the loaded row.
+  // the row, as in the loaded row. From containers.sm to containers.2xl the add-to-cart's column is 40% of the row
+  // inside its padding.
   &__wrapper {
     @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
 
@@ -86,6 +87,16 @@
       "image   pricing"
       "image   add-to-cart"
       "actions actions";
+
+    @container (min-width: theme("containers.sm")) {
+      grid-template-columns: min-content 40% 1fr;
+      grid-template-areas:
+        "image   product     product"
+        "image   stock       stock"
+        "image   pricing     pricing"
+        "image   add-to-cart ."
+        "actions actions     actions";
+    }
 
     @container (min-width: theme("containers.2xl")) {
       @apply place-items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
