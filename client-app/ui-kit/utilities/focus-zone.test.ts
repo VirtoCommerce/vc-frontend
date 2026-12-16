@@ -36,6 +36,15 @@ describe("showFocusZone", () => {
     expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
   });
 
+  it("scrolls a target taller than the screen to its top", () => {
+    const target = createTarget();
+    Object.defineProperty(target, "offsetHeight", { value: globalThis.innerHeight + 1 });
+
+    showFocusZone(target);
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+  });
+
   it("jumps without smooth scrolling under reduced motion", () => {
     mockReducedMotion(true);
     const target = createTarget();

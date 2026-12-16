@@ -59,11 +59,7 @@ import { LINE_ITEM_ID_URL_SEARCH_PARAM, LINE_ITEM_QUANTITY_LIMIT } from "@/core/
 import { ValidationErrorObjectType } from "@/core/enums";
 import { Logger } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart/composables";
-import {
-  useConfigurableLineItemId,
-  useConfigurableProduct,
-  useConfigurationSectionNavigation,
-} from "@/shared/catalog/composables";
+import { useConfigurableLineItemId, useConfigurableProduct } from "@/shared/catalog/composables";
 import { useNotifications } from "@/shared/notification";
 import { AddToCartModeType } from "@/ui-kit/enums";
 import { DEFAULT_DEBOUNCE_IN_MS } from "../constants";
@@ -106,10 +102,7 @@ const {
   configuredLineItem,
   isRequiredConfigurationComplete,
   loading: configLoading,
-  configuration,
-  validationErrors: configurationErrors,
 } = useConfigurableProduct(product.value.id);
-const { navigateToSection } = useConfigurationSectionNavigation();
 const { trackAddItemToCart } = useAnalyticsUtils();
 const { pushHistoricalEvent } = useHistoricalEvents();
 const { themeContext } = useThemeContext();
@@ -178,10 +171,6 @@ async function onConfigurableSubmit() {
 
   if (!validateConfigurableInput()) {
     displayErrorMessage(mode, t("shared.catalog.product_details.product_configuration.check_your_configuration"));
-    const firstInvalidSection = configuration.value.find(({ id }) => configurationErrors.value.has(id));
-    if (firstInvalidSection) {
-      navigateToSection(firstInvalidSection.id);
-    }
     return;
   }
 
