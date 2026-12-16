@@ -4,8 +4,8 @@
     "0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent)"
   );
 
-  // The glass, published on the header for every glass it holds: the desktop plate, the open catalog (bottom-header),
-  // the mobile plate and its menu panel (mobile-header, mobile-menu).
+  // The glass, published on the header for every glass it holds: the desktop plate, the open catalog (bottom-header)
+  // and the mobile plate (mobile-header).
   --app-header-plate-bg-color: var(--header-bottom-bg-color);
   // Three stops, not a flat wash: it reads as thickness rather than as a scrim.
   --app-header-plate-tint-top: color-mix(in srgb, var(--app-header-plate-bg-color) 94%, transparent);
@@ -15,7 +15,7 @@
   --app-header-plate-tint-middle-position: 0.58;
   --app-header-plate-backdrop-filter: saturate(190%) blur(22px);
   --app-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
-  // The line along a plate's bottom, and the deeper shadow of a pinned plate.
+  // The line along a plate's bottom, and the deeper shadow of a pinned plate and of the mobile menu panel (mobile-menu).
   --app-header-plate-line: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
   --app-header-plate-lift: #{$lift};
 
