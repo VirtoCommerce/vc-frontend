@@ -16,6 +16,9 @@
   }
 
   &__top {
+    // The footer top is painted with the plate colour, not with --footer-top-bg-color, which AppLogo reads by default.
+    --app-footer-logo-bg-color: var(--vc-plate-bg-color, var(--color-additional-50));
+
     background-color: $plate-bg-color;
   }
 
