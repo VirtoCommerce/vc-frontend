@@ -1,0 +1,39 @@
+#import "../../common/fragments/money.graphql"
+
+fragment purchasedProduct on PurchasedProduct {
+  productId
+  name
+  sku
+  imageUrl
+  brandName
+  ordersCount
+  quantity
+  lastOrderedDate
+  lastQuantity
+  showLastPlacedPrice
+  lastPlacedPrice {
+    ...money
+  }
+  currentPrice {
+    actual {
+      ...money
+    }
+  }
+  availableQuantity
+  isReorderDue
+  isPriceChanged
+  isLowStock
+  orders @include(if: $withOrders) {
+    orderId
+    orderNumber
+    orderDate
+    status
+    statusDisplayValue
+    isCancelled
+    quantity
+    showPlacedPrice
+    placedPrice {
+      ...money
+    }
+  }
+}

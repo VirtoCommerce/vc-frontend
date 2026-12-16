@@ -8,7 +8,12 @@ export type ReorderProductType = NonNullable<
 type ReorderOrderLineType = Pick<
   OrderLineItemType,
   "id" | "productId" | "name" | "sku" | "imageUrl" | "quantity" | "showPlacedPrice"
-> & { placedPrice?: MoneyType };
+> & { placedPrice?: ReorderMoneyType };
+
+// The reorder needs only what it compares and shows, so the narrower money fragments of other lists fit too.
+type ReorderMoneyType = Pick<MoneyType, "amount" | "formattedAmount"> & {
+  currency: Pick<MoneyType["currency"], "code">;
+};
 
 export type ReorderUnavailableReasonType = "unavailable" | "configurable";
 
@@ -30,7 +35,7 @@ export type ReorderLineType = {
   /** Set when the line cannot be added to the cart from here. */
   unavailableReason?: ReorderUnavailableReasonType;
   /** Price paid in the order, when it can be shown and compared with the current one. */
-  placedPrice?: MoneyType;
+  placedPrice?: ReorderMoneyType;
   priceChange?: PriceChangeType;
 };
 

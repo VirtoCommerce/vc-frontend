@@ -1587,6 +1587,43 @@
           "added": "Nie dodano produktów | {n} produkt z zamówienia nr {number} dodano do koszyka | {n} produkty z zamówienia nr {number} dodano do koszyka | {n} produktów z zamówienia nr {number} dodano do koszyka",
           "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego lub limitu ilości: {names}",
           "skipped": "Nie dodano do koszyka: {names}"
+        },
+        "by_item": {
+          "view_label": "Widok zamówień",
+          "view_orders": "Zamówienia",
+          "view_items": "Produkty",
+          "search_placeholder": "Szukaj po nazwie, SKU lub marce",
+          "search_button": "Szukaj produktów",
+          "filters_label": "Szybkie filtry",
+          "quick_filters": {
+            "all": "Wszystkie produkty",
+            "reorderDue": "Czas zamówić",
+            "priceChanged": "Zmiana ceny",
+            "lowStock": "Mało w magazynie"
+          },
+          "item_label": "Produkt",
+          "ordered_label": "Zamówiono",
+          "last_ordered": "Ostatnie zamówienie",
+          "price_label": "Cena",
+          "quantity_label": "Ilość",
+          "orders_count": "Brak zamówień | {n} zamówienie | {n} zamówienia | {n} zamówień",
+          "same_price": "Jak ostatnio",
+          "select_item": "Wybierz {name}",
+          "select_all_page": "Zaznacz wszystko na tej stronie",
+          "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
+          "clear_selection": "Wyczyść",
+          "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
+          "reorder_quantity": "Zamów ponownie ×{quantity}",
+          "choose_options": "Wybierz opcje",
+          "history_toggle": "Historia zamówień: {name}",
+          "history_title": "Zamówienia z tym produktem",
+          "history_load_error": "Nie udało się wczytać zamówień z tym produktem. Spróbuj ponownie później.",
+          "show_orders": "Pokaż te zamówienia | Pokaż to zamówienie | Pokaż te {n} zamówienia | Pokaż tych {n} zamówień",
+          "empty": {
+            "no_data": "Nie zamówiono jeszcze żadnych produktów",
+            "no_results": "Nie znaleziono produktów",
+            "no_results_description": "Spróbuj innego wyszukiwania lub filtra."
+          }
         }
       },
       "order_details": {

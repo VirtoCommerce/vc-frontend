@@ -1587,6 +1587,43 @@
           "added": "Inga artiklar tillagda | {n} artikel från order #{number} har lagts i varukorgen | {n} artiklar från order #{number} har lagts i varukorgen",
           "limited": "Färre än beställt lades till på grund av lagret eller antalsgränsen: {names}",
           "skipped": "Lades inte i varukorgen: {names}"
+        },
+        "by_item": {
+          "view_label": "Ordervy",
+          "view_orders": "Ordrar",
+          "view_items": "Artiklar",
+          "search_placeholder": "Sök på artikelnamn, SKU eller varumärke",
+          "search_button": "Sök artiklar",
+          "filters_label": "Snabbfilter",
+          "quick_filters": {
+            "all": "Alla artiklar",
+            "reorderDue": "Dags att beställa",
+            "priceChanged": "Ändrat pris",
+            "lowStock": "Lågt lager"
+          },
+          "item_label": "Artikel",
+          "ordered_label": "Beställt",
+          "last_ordered": "Senast beställd",
+          "price_label": "Pris",
+          "quantity_label": "Antal",
+          "orders_count": "Inga ordrar | {n} order | {n} ordrar",
+          "same_price": "Samma som förra gången",
+          "select_item": "Välj {name}",
+          "select_all_page": "Välj alla på den här sidan",
+          "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
+          "clear_selection": "Rensa",
+          "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
+          "reorder_quantity": "Beställ igen ×{quantity}",
+          "choose_options": "Välj alternativ",
+          "history_toggle": "Orderhistorik för {name}",
+          "history_title": "Ordrar med den här artikeln",
+          "history_load_error": "Det gick inte att läsa in ordrarna med den här artikeln. Försök igen senare.",
+          "show_orders": "Visa dessa ordrar | Visa den här ordern | Visa dessa {n} ordrar",
+          "empty": {
+            "no_data": "Du har inte beställt några artiklar än",
+            "no_results": "Inga artiklar hittades",
+            "no_results_description": "Prova en annan sökning eller ett annat filter."
+          }
         }
       },
       "order_details": {

@@ -1,0 +1,530 @@
+<template>
+  <div class="purchased-products">
+    <div class="purchased-products__toolbar">
+      <VcInput
+        v-model="localKeyword"
+        maxlength="64"
+        clearable
+        class="purchased-products__search"
+        :disabled="loading"
+        :placeholder="$t('pages.account.orders.by_item.search_placeholder')"
+        :aria-label="$t('pages.account.orders.by_item.search_placeholder')"
+        @keydown.enter="applyKeyword"
+        @clear="resetKeyword"
+      >
+        <template #append>
+          <VcButton
+            :disabled="loading"
+            :aria-label="$t('pages.account.orders.by_item.search_button')"
+            icon="search"
+            icon-size="1.25rem"
+            @click="applyKeyword"
+          />
+        </template>
+      </VcInput>
+
+      <div v-if="canViewOrganizationOrders" class="purchased-products__scope-tabs">
+        <VcTabSwitch
+          v-model="orderScope"
+          value="organization"
+          icon="case"
+          :label="$t('common.buttons.all_orders')"
+          @change="changeScope('organization')"
+        />
+
+        <VcTabSwitch
+          v-model="orderScope"
+          value="private"
+          icon="user"
+          :label="$t('common.buttons.my_orders')"
+          @change="changeScope('private')"
+        />
+      </div>
+    </div>
+
+    <div
+      class="purchased-products__filters"
+      role="group"
+      :aria-label="$t('pages.account.orders.by_item.filters_label')"
+    >
+      <VcChip
+        v-for="filter in quickFilters"
+        :key="filter.name"
+        class="purchased-products__filter"
+        clickable
+        rounded
+        :color="quickFilter === filter.name ? 'primary' : 'secondary'"
+        :variant="quickFilter === filter.name ? 'solid' : 'outline'"
+        :aria-pressed="quickFilter === filter.name"
+        :data-test-id="`purchased-products-filter-${filter.name}`"
+        @click="changeQuickFilter(filter.name)"
+      >
+        {{ $t(`pages.account.orders.by_item.quick_filters.${filter.name}`) }}
+
+        <span class="purchased-products__filter-count">{{ $n(filter.count) }}</span>
+      </VcChip>
+    </div>
+
+    <VcEmptyView
+      v-if="!products.length && !loading"
+      :text="
+        hasSearch
+          ? $t('pages.account.orders.by_item.empty.no_results')
+          : $t('pages.account.orders.by_item.empty.no_data')
+      "
+      :description="hasSearch ? $t('pages.account.orders.by_item.empty.no_results_description') : undefined"
+      :variant="hasSearch ? 'search' : 'empty'"
+      icon="orders"
+    >
+      <template v-if="hasSearch" #button>
+        <VcButton variant="outline" color="secondary" prepend-icon="reset" @click="resetSearch">
+          {{ $t("pages.account.orders.buttons.reset_search") }}
+        </VcButton>
+      </template>
+    </VcEmptyView>
+
+    <VcWidget v-else size="lg">
+      <template #default-container>
+        <div class="purchased-products__list" :aria-busy="loading">
+          <div class="purchased-products__select-all">
+            <VcCheckbox
+              :model-value="isAllSelected"
+              :indeterminate="isPartlySelected"
+              :disabled="!selectableIds.length || changing"
+              test-id="purchased-products-select-all-checkbox"
+              @change="selectAll"
+            >
+              {{ $t("pages.account.orders.by_item.select_all_page") }}
+            </VcCheckbox>
+          </div>
+
+          <div class="purchased-products__head">
+            <span />
+
+            <div
+              v-for="column in SORT_COLUMNS"
+              :key="column.id"
+              class="purchased-products__head-cell"
+              :class="{ 'purchased-products__head-cell--end': column.id === 'price' }"
+            >
+              <VcButton
+                size="xs"
+                color="secondary"
+                variant="ghost"
+                :append-icon="getSortIcon(column.id)"
+                :aria-label="getSortLabel(column)"
+                :data-test-id="`purchased-products-sort-${column.id}-button`"
+                @click="changeSort(column.id)"
+              >
+                {{ $t(column.label) }}
+              </VcButton>
+            </div>
+          </div>
+
+          <div class="purchased-products__rows">
+            <PurchasedProductRow
+              v-for="product in products"
+              :key="product.productId"
+              :product="product"
+              :order-scope="orderScope"
+              :line="linesById[product.productId]"
+              :selected="selectedIds.includes(product.productId)"
+              :disabled="changing"
+              @select="select(product.productId, $event)"
+              @reorder="reorder(product.productId)"
+              @show-orders="emit('showOrders', product.sku ?? product.name ?? '')"
+            />
+
+            <VcLoaderOverlay :visible="loading" />
+          </div>
+
+          <div v-if="pages > 1" class="purchased-products__pagination">
+            <VcPagination :page="page" :pages="pages" @update:page="changePage" />
+          </div>
+        </div>
+      </template>
+    </VcWidget>
+
+    <div v-if="selectedLines.length" class="purchased-products__selection" role="region" :aria-label="selectionText">
+      <span class="purchased-products__selection-text">{{ selectionText }}</span>
+
+      <VcPriceDisplay v-if="selectionTotal" class="purchased-products__selection-total" :value="selectionTotal" />
+
+      <div class="purchased-products__selection-actions">
+        <VcButton size="sm" color="secondary" variant="ghost" :disabled="changing" @click="selectedIds = []">
+          {{ $t("pages.account.orders.by_item.clear_selection") }}
+        </VcButton>
+
+        <VcButton
+          size="sm"
+          prepend-icon="cart"
+          :loading="changing"
+          data-test-id="purchased-products-add-selected-button"
+          @click="addSelected"
+        >
+          {{ $t("pages.account.orders.reorder.add_items", selectedLines.length) }}
+        </VcButton>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useLocalStorage } from "@vueuse/core";
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
+import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
+import { XApiPermissions } from "@/core/enums";
+import { getReorderLines } from "@/core/utilities";
+import { useReorderToCart } from "../composables/useReorderToCart";
+import { useUser } from "../composables/useUser";
+import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
+import type { OrderScopeType } from "../types";
+import type { PurchasedProductFragment } from "@/core/api/graphql/types";
+import type { SortDirectionType } from "@/core/types";
+import type { ReorderLineType } from "@/core/utilities";
+
+interface IEmits {
+  (event: "showOrders", keyword: string): void;
+}
+
+const emit = defineEmits<IEmits>();
+
+const PAGE_SIZE = 10;
+const QUICK_FILTERS = ["all", "reorderDue", "priceChanged", "lowStock"] as const;
+const SORT_COLUMNS = [
+  { id: "name", label: "pages.account.orders.by_item.item_label" },
+  { id: "ordersCount", label: "pages.account.orders.by_item.ordered_label" },
+  { id: "lastOrderedDate", label: "pages.account.orders.by_item.last_ordered" },
+  { id: "price", label: "pages.account.orders.by_item.price_label" },
+] as const;
+
+type QuickFilterType = (typeof QUICK_FILTERS)[number];
+type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
+
+const { t, n } = useI18n();
+const { user, checkPermissions } = useUser();
+const { addReorderLines, changing } = useReorderToCart("purchased-products");
+
+const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
+// The same key as the orders view: the scope picked there applies here too.
+const orderScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
+
+const localKeyword = ref("");
+const keyword = ref("");
+const quickFilter = ref<QuickFilterType>("all");
+const sort = ref<{ column: SortColumnType; direction: SortDirectionType }>({
+  column: "lastOrderedDate",
+  direction: "desc",
+});
+const page = ref(1);
+const selectedIds = ref<string[]>([]);
+
+const variables = computed(() => ({
+  keyword: keyword.value || undefined,
+  quickFilter: quickFilter.value,
+  sort: `${sort.value.column}:${sort.value.direction}`,
+  first: PAGE_SIZE,
+  after: String((page.value - 1) * PAGE_SIZE),
+}));
+
+const privateQuery = useGetPurchasedProductsQuery(variables, () => orderScope.value === "private");
+const organizationQuery = useGetOrganizationPurchasedProductsQuery(
+  variables,
+  () => orderScope.value === "organization",
+);
+
+const connection = computed(() =>
+  orderScope.value === "organization"
+    ? organizationQuery.result.value?.organizationPurchasedProducts
+    : privateQuery.result.value?.purchasedProducts,
+);
+const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
+
+const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
+const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
+const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
+
+const quickFilters = computed(() =>
+  QUICK_FILTERS.map((name) => ({
+    name,
+    count: connection.value?.quickFilters.find((filter) => filter.name === name)?.count ?? 0,
+  })),
+);
+
+// Current limits, stock and options of the products on the page decide what Reorder adds.
+const productIds = computed(() => products.value.map((product) => product.productId));
+const { result: availabilityResult } = useGetProductsAvailabilityQuery(productIds);
+
+const linesById = computed<Record<string, ReorderLineType>>(() => {
+  if (!availabilityResult.value) {
+    return {};
+  }
+
+  const lastOrderLines = products.value.map((product) => ({
+    id: product.productId,
+    productId: product.productId,
+    name: product.name ?? "",
+    sku: product.sku ?? "",
+    imageUrl: product.imageUrl ?? undefined,
+    quantity: product.lastQuantity,
+    showPlacedPrice: product.showLastPlacedPrice,
+    placedPrice: product.lastPlacedPrice,
+  }));
+
+  return Object.fromEntries(
+    getReorderLines(lastOrderLines, availabilityResult.value.products?.items ?? []).map((line) => [line.id, line]),
+  );
+});
+
+const selectableIds = computed(() =>
+  productIds.value.filter((id) => linesById.value[id] && !linesById.value[id].unavailableReason),
+);
+const selectedLines = computed(() =>
+  selectedIds.value.map((id) => linesById.value[id]).filter((line): line is ReorderLineType => !!line),
+);
+const isAllSelected = computed(
+  () => !!selectableIds.value.length && selectableIds.value.every((id) => selectedIds.value.includes(id)),
+);
+const isPartlySelected = computed(() => !!selectedIds.value.length && !isAllSelected.value);
+
+const selectionText = computed(() => {
+  const units = selectedLines.value.reduce((sum, line) => sum + line.quantity, 0);
+
+  return t("pages.account.orders.quick_list.items_and_units", {
+    items: t("pages.account.orders.by_item.selected", { n: n(selectedLines.value.length) }, selectedLines.value.length),
+    units: t("pages.account.orders.quick_list.units", { n: n(units) }, units),
+  });
+});
+
+// Prices before adding to the cart exist only on the client, so the total is formatted the way the reorder popup formats line totals.
+const selectionTotal = computed<VcMoneyType | undefined>(() => {
+  const prices = selectedLines.value.map((line) => line.product?.price.actual);
+  const currencyCode = prices[0]?.currency.code;
+
+  if (!currencyCode || prices.some((price) => price?.currency.code !== currencyCode)) {
+    return undefined;
+  }
+
+  const amount = selectedLines.value.reduce(
+    (sum, line) => sum + (line.product?.price.actual.amount ?? 0) * line.quantity,
+    0,
+  );
+
+  return { amount, formattedAmount: n(amount, { key: "currency", currency: currencyCode }) };
+});
+
+function getSortIcon(columnId: SortColumnType): string | undefined {
+  if (sort.value.column !== columnId) {
+    return undefined;
+  }
+
+  return sort.value.direction === "asc" ? "chevron-up" : "chevron-down";
+}
+
+function getSortLabel(column: (typeof SORT_COLUMNS)[number]): string | undefined {
+  if (sort.value.column !== column.id) {
+    return undefined;
+  }
+
+  return t(
+    sort.value.direction === "asc"
+      ? "pages.account.orders.quick_list.sorted_ascending"
+      : "pages.account.orders.quick_list.sorted_descending",
+    { column: t(column.label) },
+  );
+}
+
+function changeSort(column: SortColumnType): void {
+  // Names read best A to Z; counts and prices from the highest.
+  const firstDirection: SortDirectionType = column === "name" ? "asc" : "desc";
+  const flippedDirection: SortDirectionType = sort.value.direction === "asc" ? "desc" : "asc";
+
+  sort.value = { column, direction: sort.value.column === column ? flippedDirection : firstDirection };
+  page.value = 1;
+}
+
+function changeQuickFilter(name: QuickFilterType): void {
+  quickFilter.value = name;
+  page.value = 1;
+}
+
+function changeScope(scope: OrderScopeType): void {
+  orderScope.value = scope;
+  page.value = 1;
+}
+
+function changePage(newPage: number): void {
+  page.value = newPage;
+  window.scroll({ top: 0, behavior: "smooth" });
+}
+
+function applyKeyword(): void {
+  keyword.value = localKeyword.value.trim();
+  page.value = 1;
+}
+
+function resetKeyword(): void {
+  localKeyword.value = "";
+  applyKeyword();
+}
+
+function resetSearch(): void {
+  quickFilter.value = "all";
+  resetKeyword();
+}
+
+function select(id: string, value: boolean): void {
+  selectedIds.value = value ? [...selectedIds.value, id] : selectedIds.value.filter((itemId) => itemId !== id);
+}
+
+function selectAll(value: boolean): void {
+  selectedIds.value = value ? [...selectableIds.value] : [];
+}
+
+async function reorder(productId: string): Promise<void> {
+  const line = linesById.value[productId];
+
+  if (line) {
+    await addReorderLines([line], (count) => t("pages.account.orders.by_item.added", count));
+  }
+}
+
+async function addSelected(): Promise<void> {
+  const isAdded = await addReorderLines(selectedLines.value, (count) => t("pages.account.orders.by_item.added", count));
+
+  if (isAdded) {
+    selectedIds.value = [];
+  }
+}
+
+// A selection is of the products on screen: a new page, search or filter starts it again.
+watch(variables, () => {
+  selectedIds.value = [];
+});
+
+onMounted(() => {
+  if (!canViewOrganizationOrders.value) {
+    orderScope.value = "private";
+  }
+});
+</script>
+
+<style lang="scss">
+.purchased-products {
+  &__toolbar {
+    @apply mb-4 flex flex-col gap-3;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row items-center;
+    }
+  }
+
+  &__search {
+    @apply w-full min-w-0;
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-auto flex-1;
+    }
+  }
+
+  &__scope-tabs {
+    @apply flex w-full shrink-0 gap-2;
+
+    > * {
+      @apply flex-1;
+    }
+
+    @media (width >= theme("screens.sm")) {
+      @apply w-auto;
+
+      > * {
+        @apply flex-none;
+      }
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply order-first;
+    }
+  }
+
+  // Chips scroll sideways on phones instead of widening the page.
+  &__filters {
+    @apply -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1;
+
+    @media (width >= theme("screens.sm")) {
+      @apply mx-0 flex-wrap overflow-visible px-0;
+    }
+  }
+
+  &__filter {
+    @apply shrink-0;
+  }
+
+  &__filter-count {
+    @apply ms-1 font-bold;
+  }
+
+  &__list {
+    // The header and each row are separate grids, so every track but the item is fixed to keep them aligned.
+    --columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;
+
+    @apply @container;
+  }
+
+  &__select-all {
+    @apply border-b border-neutral-200 px-4 py-3;
+
+    @container (width >= theme("containers.3xl")) {
+      @apply px-5;
+    }
+  }
+
+  &__head {
+    @apply hidden border-b border-neutral-200 px-5 py-2;
+
+    grid-template-columns: var(--columns);
+
+    @container (width >= theme("containers.3xl")) {
+      @apply grid items-center gap-x-5;
+    }
+  }
+
+  &__head-cell {
+    @apply flex min-w-0;
+
+    &--end {
+      @apply justify-end;
+    }
+  }
+
+  &__rows {
+    @apply relative min-h-24;
+  }
+
+  &__pagination {
+    @apply px-4 py-6;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-5 pb-5;
+    }
+  }
+
+  &__selection {
+    @apply sticky bottom-4 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[--vc-radius] border border-neutral-200 bg-additional-50 px-4 py-3 shadow-lg;
+  }
+
+  &__selection-text {
+    @apply text-sm font-bold;
+  }
+
+  &__selection-total {
+    @apply text-base font-bold;
+  }
+
+  &__selection-actions {
+    @apply ms-auto flex items-center gap-2;
+  }
+}
+</style>
