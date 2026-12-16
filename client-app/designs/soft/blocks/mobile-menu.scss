@@ -1,15 +1,13 @@
-// A floating glass panel over the dimmed page. The menu's own box stays the whole window (from md classic's sidebar
-// plus the insets), so a tap beside the panel lands on the menu as before and the header's slide moves it whole: the
-// panel is its ::before, the scrim its ::after. A backdrop-filter on the menu itself would make it the overlay's
-// containing block and the Backdrop Root of both. Fixed with a z-index, it is their stacking context already.
+// A floating glass panel (::before) over the dimmed page (::after); a backdrop-filter on the menu itself would make it
+// the Backdrop Root of both. While the menu slides, its transform confines the scrim to its own box, from md narrower
+// than the window.
 .mobile-menu {
-  // The design's 20px off the window's edges, not the page gutter: at a phone's 12px the panel would read as the
-  // screen with rounded corners. The safe areas add to it.
+  // 20px, not the phone's 12px gutter, at which the panel would read as the screen with rounded corners.
   $inset-x: theme("spacing.5");
   $inset-top: calc(#{$inset-x} + env(safe-area-inset-top, 0px));
   $inset-bottom: calc(#{$inset-x} + env(safe-area-inset-bottom, 0px));
 
-  // From md the panel keeps classic's 430px, an inset off the window's edge and off the overlay.
+  // From md the panel keeps classic's 430px, plus its insets.
   --sidebar-max-width: calc(26.875rem + 2 * #{$inset-x});
 
   @apply bg-transparent px-5 shadow-none;
@@ -37,8 +35,7 @@
     }
   }
 
-  // The page behind, dimmed and blurred, under the whole window: off the menu's own colour, which is dark in every
-  // preset and mode (neutral-950 turns light in dark).
+  // Off the menu's own colour, which is dark in every preset and mode (neutral-950 turns light in dark).
   &::after {
     @apply fixed inset-0 -z-20 backdrop-blur-[6px] animate-[mobile-menu-fade-in_0.4s_forwards] content-[''];
 
@@ -57,7 +54,6 @@
     @apply me-0 p-2;
   }
 
-  // The scroller's corners follow the panel's, or a row scrolling past one shows square.
   &__submenu {
     @apply rounded-b-[--vc-plate-radius];
   }
@@ -66,7 +62,6 @@
     @apply px-6 pb-6 pt-4;
   }
 
-  // A caption over the list, in the menu's own text at 55%.
   &__title {
     @apply text-xs font-bold tracking-[0.14em];
 

@@ -105,8 +105,7 @@ describe("MainMenu rows", () => {
 });
 
 describe("MainMenu groups", () => {
-  // Classic draws the line between the store's links and the account on it; soft recolours it there.
-  it.each([true, false])("marks the account group (signed in: %s)", (isAuthenticated) => {
+  it.each([true, false])("sets the account modifier on the second group only (signed in: %s)", (isAuthenticated) => {
     state.isAuthenticated.value = isAuthenticated;
 
     const groups = mountMenu().findAll(".main-menu__group");

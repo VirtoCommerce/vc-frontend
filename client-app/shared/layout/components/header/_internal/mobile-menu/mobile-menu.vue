@@ -168,7 +168,7 @@ onMounted(() => {
 
   @apply fixed z-50 flex size-full flex-col bg-[--mobile-menu-bg-color] text-[--mobile-menu-text-color];
 
-  // Black in every preset and mode, as before: `additional-950` turns light in dark.
+  // Black in every preset and mode: additional-950 turns light in dark.
   box-shadow: 5px 0 15px 0 rgb(0 0 0 / 0.5);
 
   @media (width >= theme("screens.md")) {

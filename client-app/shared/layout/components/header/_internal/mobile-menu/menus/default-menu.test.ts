@@ -76,7 +76,6 @@ describe("DefaultMenu", () => {
     expect(text).not.toMatch(/my customers:\S/);
   });
 
-  // A drilled-in child is the medium row, the link's default; the outline's rows are the large ones.
   it("leaves its rows in the link's default size", () => {
     h.entries = {};
 
