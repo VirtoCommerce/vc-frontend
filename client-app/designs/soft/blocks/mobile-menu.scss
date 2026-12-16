@@ -13,7 +13,7 @@
 
   // From md the panel keeps classic's 430px, plus its insets.
   @media (width >= theme("screens.md")) {
-    max-width: calc(430px + 2 * #{$inset-x});
+    max-width: calc(26.875rem + 2 * #{$inset-x});
   }
 
   // The glass: the menu's own colour, so it stays the dark plate every preset gives it, light and dark.
