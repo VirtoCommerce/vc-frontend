@@ -19,8 +19,8 @@ Nothing runs in development mode (`IS_DEVELOPMENT`), the same rule as the analyt
 
 ## Events
 
-Event and property names are the GA4 ones of the shared mapping
-([`core/utilities/analytics/events.ts`](../../core/utilities/analytics/events.ts)). This version sends
+Event and property names are the GA4 ones of the mapping in
+[`core/utilities/analytics/events.ts`](../../core/utilities/analytics/events.ts). This version sends
 ([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
 
 | Event                 | When                                                                                   |
@@ -69,6 +69,6 @@ counts as a view.
 ## Adding an event
 
 1. The event must be on the bus: see "Extending with Custom Events" in the `useAnalytics` README.
-2. Map it in the shared `createAnalyticsEvents`, so every tracker gets it under one name.
+2. Map it in `createAnalyticsEvents`. Google Analytics keeps its own mapping in its module.
 3. Add the name to `COLLECTED_EVENTS`. A new name needs nothing on the backend unless the store limits
    `Analytics.AllowedEvents`.

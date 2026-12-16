@@ -36,20 +36,11 @@ export type AnalyticsEventSenderType = (
 
 export type CreateAnalyticsEventsOptionsType = {
   send: AnalyticsEventSenderType;
-  /** A successful sign-in reloads the page: the tracker parks the login for the page it lands on. */
-  deferLogin: (method: string, params?: Record<string, unknown>) => void;
   debugPrefix: string;
 };
 
-/**
- * The one mapping from bus events to GA4-named events, shared by every tracker so reports in different tools
- * describe the same funnel. A tracker supplies only how an event leaves the page.
- */
-export function createAnalyticsEvents({
-  send,
-  deferLogin,
-  debugPrefix,
-}: CreateAnalyticsEventsOptionsType): TrackerEventsType {
+/** The mapping from bus events to GA4-named events. A tracker supplies only how an event leaves the page. */
+export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEventsOptionsType): TrackerEventsType {
   const { currencyCode } = globals;
   const { currentCurrency } = useCurrency();
 
@@ -121,7 +112,7 @@ export function createAnalyticsEvents({
         unknown
       >;
 
-      const inputItem = productToAnalyticsItem(item, undefined, configuredPrice);
+      const inputItem = productToAnalyticsItem(item, undefined, { configuredPrice });
       inputItem.quantity = quantity;
 
       const unitPrice = configuredPrice?.actual ?? item.price?.actual?.amount ?? 0;
@@ -318,12 +309,6 @@ export function createAnalyticsEvents({
     },
 
     login(method, params) {
-      // A failed attempt stays on the page and is the signed-out visitor's; a success is sent by the page it lands on.
-      if (params?.success) {
-        deferLogin(method, params);
-        return;
-      }
-
       send("login", {
         ...params,
         method,

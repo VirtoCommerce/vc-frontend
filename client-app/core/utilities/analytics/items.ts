@@ -10,9 +10,7 @@ import type {
   VariationType,
 } from "@/core/api/graphql/types";
 
-/**
- * The GA4 item shape, shared by every tracker so reports in different tools agree on one vocabulary.
- */
+/** The GA4 item shape, so reports in different tools agree on one vocabulary. */
 export type AnalyticsItemType = {
   index?: number;
   item_id?: string;
@@ -36,38 +34,25 @@ export type AnalyticsItemType = {
 
 export type ConfiguredPriceType = { list: number; actual: number };
 
-export type ProductToItemContextType = {
+type ProductToItemContextType = {
   itemListId?: string;
   itemListName?: string;
   currency?: string;
+  configuredPrice?: ConfiguredPriceType;
 };
 
 export function productToAnalyticsItem(
   item: Product | VariationType,
   index?: number,
-  priceOverrideOrContext?: ConfiguredPriceType | ProductToItemContextType,
   context?: ProductToItemContextType,
 ): AnalyticsItemType {
-  // The third argument is a price override or the context: `extendEvents` consumers call it both ways.
-  const isPriceOverride =
-    !!priceOverrideOrContext &&
-    typeof priceOverrideOrContext === "object" &&
-    ("list" in priceOverrideOrContext || "actual" in priceOverrideOrContext);
-  let priceOverride: ConfiguredPriceType | undefined;
-  let ctx: ProductToItemContextType | undefined;
-  if (isPriceOverride) {
-    priceOverride = priceOverrideOrContext;
-    ctx = context;
-  } else {
-    ctx = priceOverrideOrContext;
-  }
-
+  const configuredPrice = context?.configuredPrice;
   const categories: Record<string, string> =
     item && typeof item === "object" && "breadcrumbs" in item ? getCategories(item.breadcrumbs) : {};
 
-  const listPrice = priceOverride?.list ?? item.price?.list?.amount;
-  const discount = priceOverride
-    ? Math.max(priceOverride.list - priceOverride.actual, 0) || undefined
+  const listPrice = configuredPrice?.list ?? item.price?.list?.amount;
+  const discount = configuredPrice
+    ? Math.max(configuredPrice.list - configuredPrice.actual, 0) || undefined
     : item.price?.discountAmount?.amount;
 
   return {
@@ -76,9 +61,9 @@ export function productToAnalyticsItem(
     item_name: item.name,
     item_brand: getProductBrand(item),
     affiliation: item.vendor?.name ?? getStoreNameAffiliation(),
-    currency: ctx?.currency,
-    item_list_id: ctx?.itemListId,
-    item_list_name: ctx?.itemListName,
+    currency: context?.currency,
+    item_list_id: context?.itemListId,
+    item_list_name: context?.itemListName,
     price: listPrice,
     discount,
     ...categories,

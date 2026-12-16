@@ -74,8 +74,7 @@ function buildProduct(overrides: Partial<Product> = {}): Product {
 
 describe("createAnalyticsEvents", () => {
   const send = vi.fn();
-  const deferLogin = vi.fn();
-  const events = createAnalyticsEvents({ send, deferLogin, debugPrefix: "[test]" });
+  const events = createAnalyticsEvents({ send, debugPrefix: "[test]" });
 
   function sent(): [string, Record<string, unknown>] {
     return send.mock.calls[0] as [string, Record<string, unknown>];
@@ -83,7 +82,6 @@ describe("createAnalyticsEvents", () => {
 
   beforeEach(() => {
     send.mockReset();
-    deferLogin.mockReset();
     hoisted.currentCurrencyRef.value = { code: "USD" };
   });
 
@@ -160,16 +158,6 @@ describe("createAnalyticsEvents", () => {
     void events.search!("printer", [{ code: "A" }, { code: "B" }], 12);
 
     expect(send).toHaveBeenCalledWith("search", { search_term: "printer", items_count: 12, visible_items: "A, B" });
-  });
-
-  // Sent now, it would race the reload a sign-in starts and carry the signed-out identity.
-  it("leaves a successful sign-in to the page it lands on and sends a failed one at once", () => {
-    void events.login!("password", { success: true });
-    void events.login!("password", { success: false, errors: "invalid_grant" });
-
-    expect(deferLogin).toHaveBeenCalledWith("password", { success: true });
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith("login", { success: false, errors: "invalid_grant", method: "password" });
   });
 
   // The bus catches only synchronous throws, so a broken cart must not take the tracker down.

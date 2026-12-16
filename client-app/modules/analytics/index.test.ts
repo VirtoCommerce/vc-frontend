@@ -23,7 +23,6 @@ vi.mock("@/shared/account/composables/useUser", () => ({
     isAuthenticated,
     user: ref({ id: "user-1", contact: { id: "contact-1" }, permissions: [] }),
     organization,
-    operator: ref(null),
   }),
 }));
 
@@ -179,15 +178,6 @@ describe("init", () => {
       items_count: 3,
       visible_items: "A",
     });
-  });
-
-  it("leaves a successful sign-in to the platform", () => {
-    init(buildRouter());
-    hoisted.captureMock.mockReset();
-
-    void registeredTracker().events.login?.("password", { success: true });
-
-    expect(hoisted.captureMock).not.toHaveBeenCalled();
   });
 
   it("sends what is queued when the page is hidden or left", () => {

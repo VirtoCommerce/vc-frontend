@@ -116,7 +116,10 @@ describe("productToAnalyticsItem", () => {
 
   // A configured product's price is the configuration's, not the catalog's.
   it("takes the configured price over the product price", () => {
-    const item = productToAnalyticsItem(buildProduct(), undefined, { list: 200, actual: 150 }, { currency: "USD" });
+    const item = productToAnalyticsItem(buildProduct(), undefined, {
+      configuredPrice: { list: 200, actual: 150 },
+      currency: "USD",
+    });
 
     expect(item.price).toBe(200);
     expect(item.discount).toBe(50);

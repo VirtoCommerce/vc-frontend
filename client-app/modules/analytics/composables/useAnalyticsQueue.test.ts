@@ -10,7 +10,6 @@ const hoisted = vi.hoisted(() => ({
 
 const isAuthenticated = ref(true);
 const organization = ref<{ id: string } | null>({ id: "org-1" });
-const operator = ref<unknown>(null);
 
 vi.mock("../api/graphql/mutations/pushAnalyticsEvents", () => ({
   pushAnalyticsEvents: hoisted.pushMock,
@@ -29,7 +28,6 @@ vi.mock("@/shared/account/composables/useUser", () => ({
     isAuthenticated,
     user: ref({ id: "user-1", contact: { id: "contact-1" }, permissions: [] }),
     organization,
-    operator,
   }),
 }));
 
@@ -51,7 +49,6 @@ describe("useAnalyticsQueue", () => {
     hoisted.enabledKeys.clear();
     isAuthenticated.value = true;
     organization.value = { id: "org-1" };
-    operator.value = null;
     history.replaceState(null, "", "/search");
   });
 

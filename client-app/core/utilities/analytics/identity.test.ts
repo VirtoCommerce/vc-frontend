@@ -2,13 +2,7 @@ import { describe, it, expect } from "vitest";
 import { getCustomerIdentity } from "./identity";
 import type { CustomerIdentitySourceType } from "./identity";
 
-type FakeUserType = { id: string; contact?: { id: string }; permissions?: string[] };
-
-function source(
-  user: FakeUserType | undefined,
-  organization?: { id: string },
-  operator?: unknown,
-): CustomerIdentitySourceType {
+function source(user: { id: string } | undefined, organization?: { id: string }): CustomerIdentitySourceType {
   return {
     isAuthenticated: { value: Boolean(user) },
     user: {
@@ -20,7 +14,6 @@ function source(
       },
     },
     organization: { value: organization ?? null },
-    operator: { value: operator ?? null },
   };
 }
 
@@ -30,31 +23,13 @@ describe("getCustomerIdentity", () => {
   });
 
   it("maps the signed-in user", () => {
-    expect(getCustomerIdentity(source({ id: "user-1", contact: { id: "contact-1" } }, { id: "org-1" }))).toEqual({
+    expect(getCustomerIdentity(source({ id: "user-1" }, { id: "org-1" }))).toEqual({
       userId: "user-1",
-      contactId: "contact-1",
       organizationId: "org-1",
-      isSalesRep: false,
-      sessionKind: "self",
     });
   });
 
-  it("marks an impersonated session so a rep's browsing can be filtered out", () => {
-    expect(getCustomerIdentity(source({ id: "user-1" }, undefined, { userName: "rep" }))?.sessionKind).toBe(
-      "impersonated",
-    );
-  });
-
-  // Raw membership: `checkPermissions` would grant an administrator everything.
-  it("flags a sales rep by the permission string", () => {
-    expect(getCustomerIdentity(source({ id: "user-1", permissions: ["sales-rep:access"] }))?.isSalesRep).toBe(true);
-    expect(getCustomerIdentity(source({ id: "user-1" }))?.isSalesRep).toBe(false);
-  });
-
-  it("leaves contact and organization undefined, not empty, when absent", () => {
-    const identity = getCustomerIdentity(source({ id: "user-1" }));
-
-    expect(identity?.contactId).toBeUndefined();
-    expect(identity?.organizationId).toBeUndefined();
+  it("leaves the organization undefined, not empty, when absent", () => {
+    expect(getCustomerIdentity(source({ id: "user-1" }))?.organizationId).toBeUndefined();
   });
 });

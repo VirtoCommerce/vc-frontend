@@ -46,7 +46,7 @@ export function init(router: Router): void {
 
   useAnalytics().addTracker({
     meta: { name: TRACKER_NAME },
-    events: createAnalyticsEvents({ send: capture, deferLogin: () => undefined, debugPrefix: DEBUG_PREFIX }),
+    events: createAnalyticsEvents({ send: capture, debugPrefix: DEBUG_PREFIX }),
   });
 
   trackPageViews(router, capture);
