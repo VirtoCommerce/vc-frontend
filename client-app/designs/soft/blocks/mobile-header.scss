@@ -1,10 +1,12 @@
 .mobile-header {
   $stuck: "";
   $search-visible: "";
+  // The desktop strip's height (top-header).
+  $strip-height: 2rem;
 
   // The plate below draws the shadow. The top margin is the strip's height: the strip sits in it, out of the box that
   // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
-  @apply mt-8 shadow-none;
+  @apply mt-[#{$strip-height}] shadow-none;
 
   &--stuck {
     $stuck: &;
@@ -16,7 +18,7 @@
 
   // The addresses, as the desktop's top strip (top-header): no fill, the canvas shows through.
   &__top {
-    @apply absolute inset-x-0 bottom-full h-8 border-b-0 bg-transparent text-xs/[1.55];
+    @apply absolute inset-x-0 bottom-full h-[#{$strip-height}] border-b-0 bg-transparent text-xs/[1.55];
   }
 
   // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.

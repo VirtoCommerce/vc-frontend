@@ -406,8 +406,8 @@ plate sets the default shadow step on itself (`--vc-shadow-default-1` the line u
 the mobile plate on `.mobile-header__bottom` (`designs/soft/blocks/mobile-header.scss`). The glass's recipe
 (`--app-header-plate-*`) is set on `.app-header`: the mobile plate reads it too, the mobile menu panel its lift.
 Soft's mobile strip (`.mobile-header__top`, the addresses) is transparent like the desktop's and sits above the plate,
-in the header's top margin, out of the box that pins: it scrolls away and the plate pins flush. The margin is the
-strip's height; change both together.
+in the header's top margin, out of the box that pins: it scrolls away and the plate pins flush. The margin and the
+strip's height both read `$strip-height` in that file.
 To restyle the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
 beats soft's own variants, so restate each value you change where soft changes it: in dark
 (`html.dark[data-design="soft"]`: on `.app-header` the fill, the sheen, the line, the ring, the lift and the pinned
