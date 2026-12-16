@@ -1613,7 +1613,6 @@
           "selected": "Aucun article sélectionné | {n} article sélectionné | {n} articles sélectionnés",
           "clear_selection": "Effacer",
           "added": "Aucun article ajouté | {n} article ajouté au panier | {n} articles ajoutés au panier",
-          "reorder_quantity": "Recommander ×{quantity}",
           "choose_options": "Choisir les options",
           "history_toggle": "Historique des commandes de {name}",
           "history_title": "Commandes avec cet article",

@@ -1613,7 +1613,6 @@
           "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
           "clear_selection": "Rensa",
           "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
-          "reorder_quantity": "Beställ igen ×{quantity}",
           "choose_options": "Välj alternativ",
           "history_toggle": "Orderhistorik för {name}",
           "history_title": "Ordrar med den här artikeln",

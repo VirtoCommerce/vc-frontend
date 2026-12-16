@@ -1613,7 +1613,6 @@
           "selected": "Ei valittuja tuotteita | {n} tuote valittu | {n} tuotetta valittu",
           "clear_selection": "Tyhjennä",
           "added": "Tuotteita ei lisätty | {n} tuote lisätty ostoskoriin | {n} tuotetta lisätty ostoskoriin",
-          "reorder_quantity": "Tilaa uudelleen ×{quantity}",
           "choose_options": "Valitse vaihtoehdot",
           "history_toggle": "Tilaushistoria: {name}",
           "history_title": "Tilaukset, joissa tämä tuote on",

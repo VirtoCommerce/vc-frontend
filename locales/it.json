@@ -1613,7 +1613,6 @@
           "selected": "Nessun articolo selezionato | {n} articolo selezionato | {n} articoli selezionati",
           "clear_selection": "Cancella",
           "added": "Nessun articolo aggiunto | {n} articolo aggiunto al carrello | {n} articoli aggiunti al carrello",
-          "reorder_quantity": "Riordina ×{quantity}",
           "choose_options": "Scegli le opzioni",
           "history_toggle": "Cronologia ordini di {name}",
           "history_title": "Ordini con questo articolo",

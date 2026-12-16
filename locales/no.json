@@ -1613,7 +1613,6 @@
           "selected": "Ingen varer valgt | {n} vare valgt | {n} varer valgt",
           "clear_selection": "Tøm",
           "added": "Ingen varer lagt til | {n} vare lagt i handlekurven | {n} varer lagt i handlekurven",
-          "reorder_quantity": "Bestill igjen ×{quantity}",
           "choose_options": "Velg alternativer",
           "history_toggle": "Ordrehistorikk for {name}",
           "history_title": "Ordrer med denne varen",

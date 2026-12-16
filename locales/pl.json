@@ -1613,7 +1613,6 @@
           "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
           "clear_selection": "Wyczyść",
           "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
-          "reorder_quantity": "Zamów ponownie ×{quantity}",
           "choose_options": "Wybierz opcje",
           "history_toggle": "Historia zamówień: {name}",
           "history_title": "Zamówienia z tym produktem",

@@ -1613,7 +1613,6 @@
           "selected": "商品が選択されていません | {n}点を選択中 | {n}点を選択中",
           "clear_selection": "クリア",
           "added": "商品は追加されていません | {n}点をカートに追加しました | {n}点をカートに追加しました",
-          "reorder_quantity": "再注文 ×{quantity}",
           "choose_options": "オプションを選択",
           "history_toggle": "{name}の注文履歴",
           "history_title": "この商品を含む注文",

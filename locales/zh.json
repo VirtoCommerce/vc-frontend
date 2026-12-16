@@ -1613,7 +1613,6 @@
           "selected": "未选择商品 | 已选择 {n} 件商品 | 已选择 {n} 件商品",
           "clear_selection": "清除",
           "added": "未添加商品 | 已将 {n} 件商品加入购物车 | 已将 {n} 件商品加入购物车",
-          "reorder_quantity": "再次订购 ×{quantity}",
           "choose_options": "选择选项",
           "history_toggle": "{name} 的订单历史",
           "history_title": "包含此商品的订单",

@@ -1613,7 +1613,6 @@
           "selected": "No items selected | {n} item selected | {n} items selected",
           "clear_selection": "Clear",
           "added": "No items added | {n} item added to cart | {n} items added to cart",
-          "reorder_quantity": "Reorder ×{quantity}",
           "choose_options": "Choose options",
           "history_toggle": "Order history of {name}",
           "history_title": "Orders with this item",

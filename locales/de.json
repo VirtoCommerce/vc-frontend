@@ -1613,7 +1613,6 @@
           "selected": "Keine Artikel ausgewählt | {n} Artikel ausgewählt | {n} Artikel ausgewählt",
           "clear_selection": "Zurücksetzen",
           "added": "Keine Artikel hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt",
-          "reorder_quantity": "Nachbestellen ×{quantity}",
           "choose_options": "Optionen wählen",
           "history_toggle": "Bestellverlauf von {name}",
           "history_title": "Bestellungen mit diesem Artikel",

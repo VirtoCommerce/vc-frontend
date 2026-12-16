@@ -127,7 +127,7 @@
         :data-test-id="`purchased-product-${product.sku}-reorder-button`"
         @click="emit('reorder')"
       >
-        {{ reorderLabel }}
+        {{ $t("pages.account.orders.reorder.button") }}
       </VcButton>
 
       <VcButton
@@ -208,12 +208,6 @@ const canReorder = computed(() => !!props.line && !props.line.unavailableReason)
 
 const unavailableTitle = computed(() =>
   props.line?.unavailableReason === "unavailable" ? t("common.messages.product_no_longer_available") : undefined,
-);
-
-const reorderLabel = computed(() =>
-  t("pages.account.orders.by_item.reorder_quantity", {
-    quantity: n(props.line?.quantity ?? props.product.lastQuantity),
-  }),
 );
 
 const meta = computed(() =>

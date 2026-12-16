@@ -1613,7 +1613,6 @@
           "selected": "Nenhum item selecionado | {n} item selecionado | {n} itens selecionados",
           "clear_selection": "Limpar",
           "added": "Nenhum item adicionado | {n} item adicionado ao carrinho | {n} itens adicionados ao carrinho",
-          "reorder_quantity": "Pedir de novo ×{quantity}",
           "choose_options": "Escolher opções",
           "history_toggle": "Histórico de pedidos de {name}",
           "history_title": "Pedidos com este item",

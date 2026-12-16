@@ -118,7 +118,7 @@ describe("PurchasedProductRow", () => {
     vi.clearAllMocks();
   });
 
-  it("shows the orders and units, and the last quantity on Reorder", () => {
+  it("shows the orders and units, and a plain Reorder label", () => {
     const wrapper = mountRow();
 
     expect(wrapper.text()).toContain(
@@ -127,7 +127,7 @@ describe("PurchasedProductRow", () => {
         units: translate("pages.account.orders.quick_list.units", { n: "12" }),
       }),
     );
-    expect(wrapper.find(REORDER).text()).toBe('pages.account.orders.by_item.reorder_quantity{"quantity":"4"}');
+    expect(wrapper.find(REORDER).text()).toBe(translate("pages.account.orders.reorder.button"));
   });
 
   it("says the price is the same when it did not change", () => {
