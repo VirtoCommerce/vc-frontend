@@ -58,7 +58,8 @@ const props = withDefaults(defineProps<IProps>(), {
 const slots = defineSlots<{
   /**
    * The product image, and the selection radio of an `item`. Quick actions put here come before the product's parts
-   * in focus order.
+   * in focus order. In a `list` row that fills `before-title` or `stock`, quick actions put here or in the default
+   * slot are drawn in the `actions` slot's cell from containers.2xl but still focused first: put them in `actions`.
    */
   media?: () => unknown;
   /**
@@ -317,15 +318,7 @@ onMounted(() => {
       }
 
       @container (min-width: theme("containers.4xl")) {
-        grid-template-areas:
-          "image .            properties price add-to-cart"
-          "image before-title properties price add-to-cart"
-          "image title        properties price add-to-cart"
-          "image vendor       properties price add-to-cart"
-          "image actions      properties price add-to-cart"
-          "image .            properties price add-to-cart";
         grid-template-rows: 1fr repeat(4, auto) 1fr;
-        grid-template-columns: min-content 1fr min-content min-content min-content;
       }
     }
 
