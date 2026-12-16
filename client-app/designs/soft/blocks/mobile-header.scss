@@ -1,12 +1,19 @@
 .mobile-header {
   $stuck: "";
   $search-visible: "";
+  $top: "";
+  $bottom: "";
   // The desktop strip's height (top-header).
   $strip-height: 2rem;
 
   // The plate below draws the shadow. The top margin is the strip's height: the strip sits in it, out of the box that
   // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
   @apply mt-[#{$strip-height}] shadow-none;
+
+  // Under an announcement the strip follows it in the flow, as on the desktop, and the margin goes.
+  &:where(:has(> #{&}__top:not(:first-child))) {
+    @apply mt-0;
+  }
 
   &--stuck {
     $stuck: &;
@@ -18,11 +25,20 @@
 
   // The addresses, as the desktop's top strip (top-header): no fill, the canvas shows through.
   &__top {
+    $top: &;
+
     @apply absolute inset-x-0 bottom-full h-[#{$strip-height}] border-b-0 bg-transparent text-xs/[1.55];
+
+    // After an announcement it is not the first child. Relative, as classic, keeps it above the plate.
+    &:where(:not(:first-child)) {
+      @apply relative bottom-auto;
+    }
   }
 
   // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.
   &__bottom {
+    $bottom: &;
+
     // The desktop plate's shadow step (app-header).
     --vc-shadow-default-1: var(--app-header-plate-line);
     --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
@@ -46,11 +62,6 @@
     }
   }
 
-  // Under an announcement (the strip is then not the first child) the plate's top meets the announcement's edge.
-  :where(&__top:not(:first-child)) + &__bottom {
-    @apply rounded-t-none;
-  }
-
   &__custom,
   &__bar {
     @apply rounded-[inherit] bg-transparent;
@@ -61,6 +72,11 @@
 
       backdrop-filter: var(--app-header-plate-backdrop-filter);
       box-shadow: var(--app-header-plate-sheen), var(--vc-shadow-default-1);
+
+      // Under an announcement the strip pins with the plate, so the glass reaches up behind it: the page scrolls under.
+      :where(#{$stuck} #{$top}:not(:first-child) + #{$bottom}) > & {
+        @apply -top-[#{$strip-height}];
+      }
     }
   }
 

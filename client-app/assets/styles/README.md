@@ -407,7 +407,9 @@ the mobile plate on `.mobile-header__bottom` (`designs/soft/blocks/mobile-header
 (`--app-header-plate-*`) is set on `.app-header`: the mobile plate reads it too, the mobile menu panel its lift.
 Soft's mobile strip (`.mobile-header__top`, the addresses) is transparent like the desktop's and sits above the plate,
 in the header's top margin, out of the box that pins: it scrolls away and the plate pins flush. The margin and the
-strip's height both read `$strip-height` in that file.
+strip's height both read `$strip-height` in that file. Under an announcement, the header's first child, the strip
+follows it in the flow, as on the desktop, and the margin goes. The announcement and the strip then pin with the plate,
+and the pinned plate's glass reaches up behind the strip.
 To restyle the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
 beats soft's own variants, so restate each value you change where soft changes it: in dark
 (`html.dark[data-design="soft"]`: on `.app-header` the fill, the sheen, the line, the ring, the lift and the pinned
