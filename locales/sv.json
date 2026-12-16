@@ -1564,6 +1564,7 @@
           "items_summary": "Inga artiklar | {n} artikel: {names} | {n} artiklar: {names}",
           "units": "Inga enheter | {n} enhet | {n} enheter",
           "items_and_units": "{items} · {units}",
+          "more_items": "+{n} artikel till | +{n} artiklar till",
           "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
           "list_separator": ", ",
           "details_separator": " · ",

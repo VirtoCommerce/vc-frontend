@@ -25,6 +25,12 @@ const TooltipStub = defineComponent({
   template: `<div><slot name="trigger" /></div>`,
 });
 
+const OpenTooltipStub = defineComponent({
+  name: "VcTooltip",
+  props: { disabled: { type: Boolean, default: false } },
+  template: `<div><slot name="trigger" /><slot name="content" /></div>`,
+});
+
 const ButtonStub = defineComponent({
   name: "VcButton",
   emits: ["click"],
@@ -52,12 +58,12 @@ function createOrder(overrides: Partial<CustomerOrderType> = {}): CustomerOrderT
   } as unknown as CustomerOrderType;
 }
 
-function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> = {}) {
+function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> = {}, tooltip = TooltipStub) {
   return mount(OrdersListRow, {
     props: { order: createOrder(), orderScope: "private", ...props },
     global: {
       stubs: {
-        VcTooltip: TooltipStub,
+        VcTooltip: tooltip,
         VcButton: ButtonStub,
         VcLink: { template: "<a><slot /></a>" },
         VcImage: true,
@@ -160,5 +166,20 @@ describe("OrdersListRow", () => {
         .find(TOGGLE)
         .exists(),
     ).toBe(false);
+  });
+
+  it("caps the quick view at eight lines and counts the rest", () => {
+    const items = Array.from({ length: 10 }, (_, i) => lineItem(String(i), `Item ${i}`, `SKU-${i}`));
+    const wrapper = mountRow({ order: createOrder({ items }) }, OpenTooltipStub);
+
+    expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(8);
+    expect(wrapper.text()).toContain('pages.account.orders.quick_list.more_items{"n":"2"}');
+  });
+
+  it("shows every line in the quick view of a small order", () => {
+    const wrapper = mountRow({}, OpenTooltipStub);
+
+    expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(2);
+    expect(wrapper.text()).not.toContain("more_items");
   });
 });

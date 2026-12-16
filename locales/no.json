@@ -1564,6 +1564,7 @@
           "items_summary": "Ingen varer | {n} vare: {names} | {n} varer: {names}",
           "units": "Ingen enheter | {n} enhet | {n} enheter",
           "items_and_units": "{items} · {units}",
+          "more_items": "+{n} vare til | +{n} varer til",
           "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
           "list_separator": ", ",
           "details_separator": " · ",
