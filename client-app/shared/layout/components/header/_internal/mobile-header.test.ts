@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import MobileHeader from "./mobile-header.vue";
 
-const { headerTop, headerHeight, Empty } = await vi.hoisted(async () => {
+const { headerTop, headerHeight, searchBarVisible, Empty } = await vi.hoisted(async () => {
   const vue = await import("vue");
   return {
     headerTop: vue.ref(0),
     headerHeight: vue.ref(0),
+    searchBarVisible: vue.ref(false),
     Empty: (name: string) => ({ default: vue.defineComponent({ name, setup: () => () => null }) }),
   };
 });
@@ -39,7 +40,7 @@ vi.mock("@/shared/layout/composables/useHeaderCountLabel", () => ({
 }));
 
 vi.mock("@/shared/layout/composables/useSearchBar", () => ({
-  useSearchBar: () => ({ searchBarVisible: ref(false), toggleSearchBar: vi.fn() }),
+  useSearchBar: () => ({ searchBarVisible, toggleSearchBar: vi.fn() }),
 }));
 
 vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: Empty("ShipToSelector").default }));
@@ -63,6 +64,7 @@ describe("MobileHeader", () => {
   afterEach(() => {
     headerTop.value = 0;
     headerHeight.value = 0;
+    searchBarVisible.value = false;
     document.documentElement.style.removeProperty("--vc-app-header-height");
   });
 
@@ -80,24 +82,31 @@ describe("MobileHeader", () => {
     expect(appHeaderHeight()).toBe("146px");
   });
 
-  it("is stuck only while its box touches the window's top", async () => {
+  it.each([
+    ["at the window's top edge", 0, 90, true],
+    ["within the sub-pixel tolerance", 0.5, 90, true],
+    ["just past the tolerance", 0.6, 90, false],
+    ["below it", 80, 90, false],
+    ["with no box", 0, 0, false],
+  ])("%s (top %spx, height %spx): stuck: %s", async (_, top, height, isStuck) => {
+    headerTop.value = top;
+    headerHeight.value = height;
+
     const wrapper = createWrapper();
-    const header = wrapper.find(".mobile-header");
-
-    headerTop.value = 13;
-    headerHeight.value = 90;
     await nextTick();
 
-    expect(header.classes()).not.toContain("mobile-header--stuck");
+    expect(wrapper.get(".mobile-header").classes().includes("mobile-header--stuck")).toBe(isStuck);
+  });
 
-    headerTop.value = 0;
+  it("marks the plate while the search panel is open", async () => {
+    const wrapper = createWrapper();
+    const header = wrapper.get(".mobile-header");
+
+    expect(header.classes()).not.toContain("mobile-header--search-visible");
+
+    searchBarVisible.value = true;
     await nextTick();
 
-    expect(header.classes()).toContain("mobile-header--stuck");
-
-    headerHeight.value = 0;
-    await nextTick();
-
-    expect(header.classes()).not.toContain("mobile-header--stuck");
+    expect(header.classes()).toContain("mobile-header--search-visible");
   });
 });
