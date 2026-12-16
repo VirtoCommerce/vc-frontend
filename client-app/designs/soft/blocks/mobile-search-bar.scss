@@ -2,8 +2,6 @@
 // mobile-header.scss), so the bar and the panel read as one plate.
 .mobile-search-bar {
   &__content {
-    @apply rounded-b-[--vc-plate-radius];
-
-    box-shadow: theme("boxShadow.DEFAULT");
+    @apply rounded-b-[--vc-plate-radius] shadow;
   }
 }
