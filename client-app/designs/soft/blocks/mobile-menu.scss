@@ -20,7 +20,7 @@
   &::before {
     // The pinned desktop plate's lift (app-header), as the default shadow step.
     --vc-shadow-default-1: var(--app-header-plate-lift);
-    --vc-shadow-default-2: 0 0 #0000;
+    --vc-shadow-default-2: 0 0 transparent;
 
     @apply absolute inset-x-5 -z-10 rounded-[--vc-plate-radius] border backdrop-blur-[28px] backdrop-saturate-[1.35] content-[''];
 
