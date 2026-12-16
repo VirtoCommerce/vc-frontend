@@ -459,9 +459,9 @@ onMounted(() => {
     }
   }
 
-  // Chips scroll sideways on phones instead of widening the page.
+  // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
   &__filters {
-    @apply -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1;
+    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1;
 
     @media (width >= theme("screens.sm")) {
       @apply mx-0 flex-wrap overflow-visible px-0;
