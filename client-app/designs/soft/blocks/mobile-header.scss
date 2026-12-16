@@ -53,12 +53,12 @@
     #{$stuck} & {
       --vc-shadow-default-2: var(--app-header-plate-lift);
 
-      @apply rounded-t-none;
+      @apply rounded-ss-none rounded-se-none;
     }
 
     // The search panel takes the plate's bottom corners (mobile-search-bar).
     #{$search-visible} & {
-      @apply rounded-b-none;
+      @apply rounded-es-none rounded-ee-none;
     }
   }
 
@@ -76,7 +76,7 @@
       // Under an announcement the strip pins with the plate, so the glass reaches up behind it: the page scrolls under.
       // Square at once: inherited, the top corners stay round through the plate's transition, under the announcement.
       :where(#{$stuck} #{$top}:not(:first-child) + #{$bottom}) > & {
-        @apply -top-[#{$strip-height}] rounded-t-none;
+        @apply -top-[#{$strip-height}] rounded-ss-none rounded-se-none;
       }
     }
   }

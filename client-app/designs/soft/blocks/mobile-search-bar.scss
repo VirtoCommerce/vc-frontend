@@ -2,6 +2,6 @@
 // panel is out (mobile-header.scss).
 .mobile-search-bar {
   &__content {
-    @apply rounded-b-[--vc-plate-radius];
+    @apply rounded-es-[--vc-plate-radius] rounded-ee-[--vc-plate-radius];
   }
 }
