@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import LinkCart from "./link-cart.vue";
 
@@ -19,6 +19,8 @@ const MobileMenuLink = defineComponent({
 
   template: `<a :data-size="size">{{ link.title }}:{{ count }}</a>`,
 });
+
+enableAutoUnmount(afterEach);
 
 describe("LinkCart", () => {
   it("is a row of the menu's outline: the large size, with the cart's count", () => {

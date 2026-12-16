@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
 import LinkDefault from "./link-default.vue";
 
@@ -8,6 +8,8 @@ const MobileMenuLink = defineComponent({
   props: { link: { type: Object, required: true }, size: { type: String, default: undefined } },
   template: `<a :data-size="size">{{ link.title }}</a>`,
 });
+
+enableAutoUnmount(afterEach);
 
 describe("LinkDefault", () => {
   it("is a row of the menu's outline: the large size", () => {

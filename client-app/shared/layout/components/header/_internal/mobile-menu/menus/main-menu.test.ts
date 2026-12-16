@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import MainMenu from "./main-menu.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
@@ -73,6 +73,8 @@ const rows = (wrapper: ReturnType<typeof mountMenu>) => wrapper.findAll("[data-t
 beforeEach(() => {
   state.isAuthenticated.value = true;
 });
+
+enableAutoUnmount(afterEach);
 
 describe("MainMenu rows", () => {
   it("sets every row of the signed-in outline in the large size", () => {
