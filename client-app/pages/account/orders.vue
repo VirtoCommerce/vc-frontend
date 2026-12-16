@@ -50,7 +50,6 @@ usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 
 const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
 
-// Opens the orders view on the orders that contain a product, through the orders' search by product.
 const ordersKeyword = ref("");
 
 function showOrders(keyword: string): void {

@@ -6,7 +6,6 @@
         maxlength="64"
         clearable
         class="purchased-products__search"
-        :disabled="loading"
         :placeholder="$t('pages.account.orders.by_item.search_placeholder')"
         :aria-label="$t('pages.account.orders.by_item.search_placeholder')"
         @keydown.enter="applyKeyword"
@@ -14,7 +13,6 @@
       >
         <template #append>
           <VcButton
-            :disabled="loading"
             :aria-label="$t('pages.account.orders.by_item.search_button')"
             icon="search"
             icon-size="1.25rem"
@@ -66,12 +64,19 @@
       </VcChip>
     </fieldset>
 
-    <VcEmptyView
-      v-if="error && !products.length"
-      :text="$t('common.messages.something_went_wrong')"
-      variant="empty"
-      icon="orders"
-    />
+    <VcAlert
+      v-if="availabilityError"
+      class="purchased-products__alert"
+      color="danger"
+      size="sm"
+      variant="soft"
+      icon
+      role="alert"
+    >
+      {{ $t("pages.account.orders.reorder.load_error") }}
+    </VcAlert>
+
+    <VcEmptyView v-if="error" :text="$t('common.messages.something_went_wrong')" variant="empty" icon="orders" />
 
     <VcEmptyView
       v-else-if="!products.length && !loading"
@@ -160,7 +165,6 @@
       class="purchased-products__selection"
       :text="selectionText"
       :count="selectedLines.length"
-      :total="selectionTotal"
       :loading="changing"
       @clear="selectedIds = []"
       @add="addSelected"
@@ -173,9 +177,11 @@ import { useLocalStorage } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
+import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
 import { XApiPermissions } from "@/core/enums";
 import { getReorderLines } from "@/core/utilities";
+import { useShortCart } from "@/shared/cart";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
@@ -213,6 +219,7 @@ type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
 const { t, n } = useI18n();
 const { user, checkPermissions } = useUser();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
+const { cart } = useShortCart();
 
 const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
 // The same key as the orders view: the scope picked there applies here too.
@@ -236,10 +243,15 @@ const variables = computed(() => ({
   after: String((page.value - 1) * PAGE_SIZE),
 }));
 
-const privateQuery = useGetPurchasedProductsQuery(variables, () => orderScope.value === "private");
+const privateQuery = useGetPurchasedProductsQuery(
+  variables,
+  () => orderScope.value === "private",
+  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
+);
 const organizationQuery = useGetOrganizationPurchasedProductsQuery(
   variables,
-  () => orderScope.value === "organization",
+  () => orderScope.value === "organization" && canViewOrganizationOrders.value,
+  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );
 
 const connection = computed(() =>
@@ -265,10 +277,14 @@ const quickFilters = computed(() =>
 
 // Current limits, stock and options of the products on the page decide what Reorder adds.
 const productIds = computed(() => products.value.map((product) => product.productId));
-const { result: availabilityResult } = useGetProductsAvailabilityQuery(productIds);
+const {
+  result: availabilityResult,
+  loading: availabilityLoading,
+  error: availabilityError,
+} = useGetProductsAvailabilityQuery(productIds);
 
 const linesById = computed<Record<string, ReorderLineType>>(() => {
-  if (!availabilityResult.value) {
+  if (!availabilityResult.value || availabilityLoading.value) {
     return {};
   }
 
@@ -286,8 +302,11 @@ const linesById = computed<Record<string, ReorderLineType>>(() => {
   );
 });
 
+const cartProductIds = computed(() => new Set(cart.value?.items.map((item) => item.productId)));
 const selectableIds = computed(() =>
-  productIds.value.filter((id) => linesById.value[id] && !linesById.value[id].unavailableReason),
+  productIds.value.filter(
+    (id) => linesById.value[id] && !linesById.value[id].unavailableReason && !cartProductIds.value.has(id),
+  ),
 );
 const selectedLines = computed(() =>
   selectedIds.value.map((id) => linesById.value[id]).filter((line): line is ReorderLineType => !!line),
@@ -304,23 +323,6 @@ const selectionText = computed(() => {
     items: t("pages.account.orders.by_item.selected", { n: n(selectedLines.value.length) }, selectedLines.value.length),
     units: t("pages.account.orders.quick_list.units", { n: n(units) }, units),
   });
-});
-
-// Prices before adding to the cart exist only on the client, so the total is formatted the way the reorder popup formats line totals.
-const selectionTotal = computed<VcMoneyType | undefined>(() => {
-  const prices = selectedLines.value.map((line) => line.product?.price.actual);
-  const currencyCode = prices[0]?.currency.code;
-
-  if (!currencyCode || prices.some((price) => price?.currency.code !== currencyCode)) {
-    return undefined;
-  }
-
-  const amount = selectedLines.value.reduce(
-    (sum, line) => sum + (line.product?.price.actual.amount ?? 0) * line.quantity,
-    0,
-  );
-
-  return { amount, formattedAmount: n(amount, { key: "currency", currency: currencyCode }) };
 });
 
 function getSortIcon(columnId: SortColumnType): string | undefined {
@@ -412,6 +414,10 @@ watch([variables, orderScope], () => {
   selectedIds.value = [];
 });
 
+watch(cartProductIds, (ids) => {
+  selectedIds.value = selectedIds.value.filter((id) => !ids.has(id));
+});
+
 onMounted(() => {
   if (!canViewOrganizationOrders.value) {
     orderScope.value = "private";
@@ -427,6 +433,10 @@ onMounted(() => {
     @media (width >= theme("screens.lg")) {
       @apply flex-row items-center;
     }
+  }
+
+  &__alert {
+    @apply mb-4;
   }
 
   &__search {
@@ -459,7 +469,7 @@ onMounted(() => {
 
   // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
   &__filters {
-    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1;
+    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
 
     @media (width >= theme("screens.sm")) {
       @apply mx-0 flex-wrap overflow-visible px-0;

@@ -24,6 +24,11 @@ export function useGetPurchasedProductsQuery(
       currencyCode: globals.currencyCode,
       cultureName: globals.cultureName,
     })),
-    computed(() => ({ enabled: toValue(enabled), context, fetchPolicy: "cache-and-network" })),
+    computed(() => ({
+      enabled: toValue(enabled),
+      context,
+      fetchPolicy: "cache-and-network",
+      keepPreviousResult: true,
+    })),
   );
 }
