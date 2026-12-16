@@ -25,17 +25,11 @@ function fitsScreen(element: HTMLElement): boolean {
 }
 
 /**
- * Takes the shopper to `element` ("take me there" links, a failed submit): scrolls it to the middle of the
- * screen (its top to the top when it is taller than the space below `scroll-padding-top`), moves keyboard focus
- * into it and draws a zone behind it (`primary-50` fill, `primary-200` ring, 0.75rem outside its border box) that
- * holds for 2 s and fades over 0.6 s, or disappears after 2 s with reduced motion.
- * Calling it again on the same element restarts the zone.
+ * Scrolls to `element`, focuses it and briefly highlights it. A repeat call restarts the highlight.
  *
- * The zone is the target's `::before`, so the target must not draw its own `::before`, and neither it nor
- * an ancestor within 0.75rem may clip overflow. While the zone shows, the target is a stacking context
- * (`isolation: isolate`) and, if it was static, `position: relative`: pass a positioned target when it holds
- * absolutely positioned content or an open popover that is not teleported. The zone covers the target's own
- * background; its content keeps its place and colours.
+ * The highlight is the element's `::before`, 0.75rem outside it: the element must not have its own `::before`,
+ * and nothing within 0.75rem may clip overflow. While it shows, the element gets `isolation: isolate` and,
+ * if static, `position: relative`.
  */
 export function showFocusZone(element: HTMLElement, options: IShowFocusZoneOptions = {}): void {
   const isReducedMotion = prefersReducedMotion();
