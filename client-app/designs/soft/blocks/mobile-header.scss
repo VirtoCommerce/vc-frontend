@@ -45,7 +45,7 @@
   }
 
   // Under an announcement (the strip is then not the first child) the plate's top meets the announcement's edge.
-  &__top:not(:first-child) + &__bottom {
+  :where(&__top:not(:first-child)) + &__bottom {
     @apply rounded-t-none;
   }
 
