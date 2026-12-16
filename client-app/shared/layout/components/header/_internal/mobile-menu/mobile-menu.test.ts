@@ -90,7 +90,7 @@ describe("MobileMenu", () => {
     expect(getTitles(await mountOpened({ id: "user", title: "Account", children }))).toEqual(["A", "B"]);
   });
 
-  it("closes on a click on the overlay, which stays out of the tab order and the accessibility tree", async () => {
+  it("keeps the overlay for the pointer only and names the keyboard's close button", async () => {
     state.openedItem.value = undefined;
 
     const wrapper = mountMenu();
@@ -99,6 +99,7 @@ describe("MobileMenu", () => {
     expect(overlay.attributes("aria-hidden")).toBe("true");
     expect(overlay.attributes()).not.toHaveProperty("tabindex");
     expect(overlay.attributes()).not.toHaveProperty("role");
+    expect(wrapper.get(".mobile-menu__close").attributes("aria-label")).toBe("common.buttons.close");
 
     await overlay.trigger("click");
 

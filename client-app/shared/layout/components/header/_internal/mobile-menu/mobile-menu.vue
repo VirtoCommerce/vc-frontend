@@ -20,7 +20,7 @@
       <!-- Language block -->
       <LanguageSelector v-if="supportedLanguages.length > 1" />
 
-      <button type="button" class="mobile-menu__close" @click="$emit('close')">
+      <button type="button" class="mobile-menu__close" :aria-label="$t('common.buttons.close')" @click="$emit('close')">
         <VcIcon name="delete-thin" :size="22" />
       </button>
     </div>
