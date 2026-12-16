@@ -18,9 +18,9 @@
 
   // The glass: the menu's own colour, so it stays the dark plate every preset gives it, light and dark.
   &::before {
-    // The design's lift: the pinned desktop plate's drop (app-header), as the default shadow step.
-    --vc-shadow-default-1: 0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent);
-    --vc-shadow-default-2: 0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+    // The pinned desktop plate's lift (app-header), as the default shadow step.
+    --vc-shadow-default-1: var(--app-header-plate-lift);
+    --vc-shadow-default-2: 0 0 #0000;
 
     @apply absolute inset-x-5 -z-10 rounded-[--vc-plate-radius] border backdrop-blur-[28px] backdrop-saturate-[1.35] content-[''];
 

@@ -402,8 +402,9 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 
 Soft's desktop header plate (`designs/soft/blocks/app-header.scss`, dark in `designs/soft/dark/app-header.scss`)
 paints its glass on `.app-header__sticky::before`, and the open catalog its own on `.bottom-header__dropdown`. The
-plate sets the default shadow step on itself (`--vc-shadow-default-1` the line under it, `-2` its shadow). To restyle
-the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
+plate sets the default shadow step on itself (`--vc-shadow-default-1` the line under it, `-2` its shadow). The glass's
+recipe (`--app-header-plate-*`) is set on `.app-header`: the mobile plate reads it too, the mobile menu panel its lift.
+To restyle the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
 beats soft's own variants, so restate each value you change where soft changes it: in dark
 (`html.dark[data-design="soft"]`: the fill, the sheen, the shadow step), pinned (`.app-header__sticky--stuck`: the
 shadow, in dark also the middle stop) and in `@supports not (backdrop-filter: blur(1px))` (the three stops, solid).
