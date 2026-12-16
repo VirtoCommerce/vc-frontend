@@ -70,14 +70,15 @@
 
   @apply grid gap-x-3.5 bg-additional-50 px-4 pb-5 pt-4;
 
-  // The photo's column is as wide as the photo.
+  // The photo's column is as wide as the photo. The actions take a line of their own under the add-to-cart, at its
+  // end, as in the loaded row.
   grid-template-columns: min-content 1fr;
   grid-template-areas:
-    "media product"
-    "media stock"
-    "media pricing"
-    "media add-to-cart"
-    "media .";
+    "image   product"
+    "image   stock"
+    "image   pricing"
+    "image   add-to-cart"
+    "actions actions";
 
   @media (min-width: theme("screens.sm")) {
     grid-template-columns: min-content 1fr 40%;
@@ -109,11 +110,7 @@
   }
 
   &__media {
-    grid-area: media;
-
-    @media (min-width: theme("screens.sm")) {
-      @apply contents;
-    }
+    @apply contents;
   }
 
   &__image {
@@ -129,7 +126,7 @@
   &__actions {
     grid-area: actions;
 
-    @apply mt-3 flex w-full justify-center gap-3.5;
+    @apply mt-3 flex w-full justify-end gap-3.5;
 
     @media (min-width: theme("screens.sm")) {
       @apply justify-start place-self-end;

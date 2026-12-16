@@ -3,6 +3,16 @@
 .product-skeleton-list {
   @apply gap-x-3 rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-100 px-4 py-3 shadow-none outline-0;
 
+  // Below screens.sm the actions end the add-to-cart's line, as in the loaded row.
+  @media (width < theme("screens.sm")) {
+    grid-template-columns: min-content 1fr auto;
+    grid-template-areas:
+      "image product     product"
+      "image stock       stock"
+      "image pricing     pricing"
+      "image add-to-cart actions";
+  }
+
   &__image {
     @apply size-20 rounded-[--vc-product-image-radius];
   }
@@ -10,6 +20,12 @@
   &__maker,
   &__quantity {
     @apply hidden;
+  }
+
+  &__actions {
+    @media (width < theme("screens.sm")) {
+      @apply w-auto self-center;
+    }
   }
 
   &__add-to-cart {
