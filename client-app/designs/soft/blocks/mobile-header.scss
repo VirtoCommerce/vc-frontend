@@ -1,48 +1,61 @@
-// The plate: the strip and the bar as one glass surface (app-header's) inside the frame's side space, its rows taking
-// its corners.
 .mobile-header {
+  $stuck: "";
+  $search-visible: "";
   $rest-lift: (
     "0 1px 2px color-mix(in srgb, var(--color-neutral-950) 5%, transparent)",
     "0 6px 20px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)"
   );
 
-  // A softer lift than the desktop plate's at rest, for a small plate. The search panel draws the same step.
-  --vc-shadow-default-1: var(--app-header-plate-line);
-  --vc-shadow-default-2: #{$rest-lift};
-
-  // On the whole plate, strip included; the open search panel covers it instead of taking it on its top.
-  @apply rounded-[--vc-plate-radius];
-
-  box-shadow: var(--vc-shadow-default-2);
-  transition:
-    border-radius var(--app-header-transition),
-    box-shadow var(--app-header-transition);
+  // The plate below draws the shadow. The top margin is the strip's height: the strip sits in it, out of the box that
+  // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
+  @apply mt-8 shadow-none;
 
   &--stuck {
-    --vc-shadow-default-2: var(--app-header-plate-lift);
-
-    @apply rounded-t-none;
+    $stuck: &;
   }
 
-  // The search panel takes the plate's bottom corners (mobile-search-bar).
   &--search-visible {
-    @apply rounded-b-none;
+    $search-visible: &;
   }
 
-  // Under an announcement the plate's top is the announcement's own edge.
+  // The addresses, as the desktop's top strip (top-header): no fill, the canvas shows through.
   &__top {
-    &:where(:first-child) {
-      @apply rounded-t-[inherit];
+    @apply absolute inset-x-0 bottom-full h-8 border-b-0 bg-transparent text-xs/[1.55];
+  }
+
+  // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.
+  &__bottom {
+    // A softer lift than the desktop plate's at rest, for a small plate. The search panel draws the same step.
+    --vc-shadow-default-1: var(--app-header-plate-line);
+    --vc-shadow-default-2: #{$rest-lift};
+
+    @apply rounded-[--vc-plate-radius];
+
+    box-shadow: var(--vc-shadow-default-2);
+    transition:
+      border-radius var(--app-header-transition),
+      box-shadow var(--app-header-transition);
+
+    #{$stuck} & {
+      --vc-shadow-default-2: var(--app-header-plate-lift);
+
+      @apply rounded-t-none;
+    }
+
+    // The search panel takes the plate's bottom corners (mobile-search-bar).
+    #{$search-visible} & {
+      @apply rounded-b-none;
     }
   }
 
-  &__bottom {
-    @apply rounded-b-[inherit];
+  // Under an announcement (the strip is then not the first child) the plate's top meets the announcement's edge.
+  &__top:not(:first-child) + &__bottom {
+    @apply rounded-t-none;
   }
 
   &__custom,
   &__bar {
-    @apply rounded-b-[inherit] bg-transparent;
+    @apply rounded-[inherit] bg-transparent;
 
     // On a pseudo-element: a backdrop-filter on the row would make it the containing block of its fixed descendants.
     &::before {
