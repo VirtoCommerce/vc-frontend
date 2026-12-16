@@ -33,8 +33,8 @@ async function mountLink(link: ExtendedMenuLinkType, url: string, count?: number
   });
 }
 
-// The label is the link's only span, and its colour is the highlight.
-const isLit = (wrapper: VueWrapper) => wrapper.get("span").classes().includes("text-[--mobile-menu-link-active-color]");
+// The label is the link's only span, and its active modifier is the highlight.
+const isLit = (wrapper: VueWrapper) => wrapper.get("span").classes().includes("mobile-menu-link__label--active");
 
 beforeEach(() => {
   router = createRouter({

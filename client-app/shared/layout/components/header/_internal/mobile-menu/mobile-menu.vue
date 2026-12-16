@@ -1,17 +1,12 @@
 <template>
-  <nav
-    class="mobile-menu fixed z-50 flex size-full flex-col bg-[--mobile-menu-bg-color] text-[--mobile-menu-text-color] print:hidden"
-  >
-    <div class="flex h-16 shrink-0 items-center gap-x-3 px-6">
-      <div class="grow pr-6">
-        <span
-          v-if="organization"
-          class="line-clamp-2 text-xl italic leading-[22px] text-[--mobile-menu-text-color] [word-break:break-word]"
-        >
+  <nav class="mobile-menu">
+    <div class="mobile-menu__head">
+      <div class="mobile-menu__brand">
+        <span v-if="organization" class="mobile-menu__organization">
           {{ organization?.name }}
         </span>
 
-        <VcImage v-else :src="$cfg.logo_inverted_image" :alt="$context.storeName" class="max-h-9" lazy />
+        <VcImage v-else :src="$cfg.logo_inverted_image" :alt="$context.storeName" class="mobile-menu__logo" lazy />
       </div>
 
       <!-- Dark mode toggle -->
@@ -19,24 +14,24 @@
         :tooltip="false"
         :icon-size="22"
         test-id="mobile-dark-mode-toggle"
-        class="appearance-none p-2 text-[--mobile-menu-navigation-color]"
+        class="mobile-menu__dark-mode"
       />
 
       <!-- Language block -->
       <LanguageSelector v-if="supportedLanguages.length > 1" />
 
-      <button type="button" class="-mr-4 appearance-none p-4" @click="$emit('close')">
-        <VcIcon name="delete-thin" class="text-[--mobile-menu-navigation-color]" :size="22" />
+      <button type="button" class="mobile-menu__close" @click="$emit('close')">
+        <VcIcon name="delete-thin" :size="22" />
       </button>
     </div>
 
-    <section v-if="openedItem" class="grow divide-y divide-additional-50 divide-opacity-20 overflow-y-auto">
-      <div class="flex flex-col px-10 py-6">
-        <button type="button" class="appearance-none self-start text-[--mobile-menu-navigation-color]" @click="goBack">
+    <section v-if="openedItem" class="mobile-menu__submenu">
+      <div class="mobile-menu__content">
+        <button type="button" class="mobile-menu__back" @click="goBack">
           <VcIcon name="arrow-circle-left" size="lg" />
         </button>
 
-        <h2 v-if="openedItem?.title" class="mt-5 text-2xl uppercase tracking-[0.01em] text-[--mobile-menu-text-color]">
+        <h2 v-if="openedItem?.title" class="mobile-menu__title">
           {{ openedItem?.title }}
         </h2>
 
@@ -48,11 +43,11 @@
 
         <!-- view all catalog link -->
         <template v-if="openedItem?.isCatalogItem && openedItem?.route">
-          <div class="my-5 h-px bg-gradient-to-r from-accent to-transparent"></div>
+          <div class="mobile-menu__divider"></div>
 
           <a
             v-if="isExternalLink(openedItem.route)"
-            class="view-all-link"
+            class="mobile-menu__view-all"
             :href="openedItem.route as string"
             target="_blank"
             rel="noopener noreferrer"
@@ -61,7 +56,7 @@
             {{ $t("shared.layout.header.mobile.view_all_catalog") }}
           </a>
 
-          <router-link v-else class="view-all-link" :to="openedItem.route" @click="$emit('close')">
+          <router-link v-else class="mobile-menu__view-all" :to="openedItem.route" @click="$emit('close')">
             {{ $t("shared.layout.header.mobile.view_all_catalog") }}
           </router-link>
         </template>
@@ -70,13 +65,7 @@
 
     <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
 
-    <div
-      class="mobile-menu__overlay fixed inset-y-0 right-0 hidden bg-additional-950/5 backdrop-blur-lg md:block"
-      role="button"
-      tabindex="0"
-      @click="$emit('close')"
-      @keypress="$emit('close')"
-    />
+    <div class="mobile-menu__overlay" role="button" tabindex="0" @click="$emit('close')" @keypress="$emit('close')" />
   </nav>
 </template>
 
@@ -172,32 +161,90 @@ onMounted(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .mobile-menu {
   --sidebar-max-width: 430px;
   --vc-radio-button-base-color: var(--mobile-menu-control-color);
 
-  box-shadow: 5px 0 15px 0 rgba(0, 0, 0, 0.5);
+  @apply fixed z-50 flex size-full flex-col bg-[--mobile-menu-bg-color] text-[--mobile-menu-text-color];
 
-  @apply md:max-w-[var(--sidebar-max-width)];
+  // Black in every preset and mode, as before: `additional-950` turns light in dark.
+  box-shadow: 5px 0 15px 0 rgb(0 0 0 / 0.5);
+
+  @media (width >= theme("screens.md")) {
+    @apply max-w-[--sidebar-max-width];
+  }
+
+  @media print {
+    @apply hidden;
+  }
+
+  &__head {
+    @apply flex h-16 shrink-0 items-center gap-x-3 px-6;
+  }
+
+  &__brand {
+    @apply grow pe-6;
+  }
+
+  &__organization {
+    @apply line-clamp-2 text-xl italic leading-[22px] text-[--mobile-menu-text-color];
+
+    word-break: break-word;
+  }
+
+  &__logo {
+    @apply max-h-9;
+  }
+
+  &__dark-mode {
+    @apply appearance-none p-2 text-[--mobile-menu-navigation-color];
+  }
+
+  &__close {
+    --vc-icon-color: var(--mobile-menu-navigation-color);
+
+    @apply -me-4 appearance-none p-4;
+  }
+
+  &__submenu {
+    @apply grow overflow-y-auto;
+  }
+
+  &__content {
+    @apply flex flex-col px-10 py-6;
+  }
+
+  &__back {
+    @apply appearance-none self-start text-[--mobile-menu-navigation-color];
+  }
+
+  &__title {
+    @apply mt-5 text-2xl uppercase tracking-[0.01em] text-[--mobile-menu-text-color];
+  }
+
+  &__divider {
+    @apply my-5 h-px bg-gradient-to-r from-accent to-transparent;
+  }
+
+  &__view-all {
+    @apply text-lg tracking-[0.01em] text-[--mobile-menu-link-active-color];
+  }
+
+  &__overlay {
+    @apply fixed inset-y-0 end-0 start-[--sidebar-max-width] hidden bg-additional-950/5 backdrop-blur-lg animate-[mobile-menu-fade-in_0.4s_forwards];
+
+    @media (width >= theme("screens.md")) {
+      @apply block;
+    }
+  }
 }
 
-.view-all-link {
-  @apply text-lg tracking-[0.01em] text-[--mobile-menu-link-active-color];
-}
-
-.mobile-menu__overlay {
-  @apply left-[var(--sidebar-max-width)];
-}
-
-.is-visible .mobile-menu__overlay {
-  animation: fadeIn 0.4s forwards;
-}
-
-@keyframes fadeIn {
+@keyframes mobile-menu-fade-in {
   from {
     @apply opacity-0;
   }
+
   to {
     @apply opacity-100;
   }

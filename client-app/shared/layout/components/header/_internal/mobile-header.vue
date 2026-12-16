@@ -96,12 +96,7 @@
     enter-active-class="mobile-header__menu--moving"
     leave-active-class="mobile-header__menu--moving"
   >
-    <MobileMenu
-      v-if="mobileMenuVisible"
-      class="mobile-header__menu"
-      :class="{ 'is-visible': mobileMenuVisible }"
-      @close="mobileMenuVisible = false"
-    />
+    <MobileMenu v-if="mobileMenuVisible" class="mobile-header__menu" @close="mobileMenuVisible = false" />
   </transition>
 </template>
 
@@ -242,7 +237,7 @@ syncRefs(isScrollLocked, scrollLock);
     @apply relative block;
   }
 
-  // The menu hides itself on paper (its root's own `flex` utility would beat a rule here).
+  // The menu hides itself on paper (`mobile-menu.vue`).
   &__menu {
     @apply transition-transform;
 
