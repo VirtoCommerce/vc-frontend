@@ -124,6 +124,7 @@ onMounted(() => {
   $item: "";
   $withBeforeTitle: "";
   $withStock: "";
+  $withBeforeTitleOnly: "";
   $plainList: "";
 
   $hasActions: ":has(.vc-product-actions)";
@@ -164,6 +165,10 @@ onMounted(() => {
 
   &--with-stock {
     $withStock: &;
+  }
+
+  &--with-before-title:not(#{$withStock}) {
+    $withBeforeTitleOnly: &;
   }
 
   &--view-mode--list:not(#{$withBeforeTitle}, #{$withStock}) {
@@ -337,6 +342,31 @@ onMounted(() => {
       }
     }
 
+    // Without a stock cell the row ends with its actions from containers.2xl, after the add-to-cart, as a stock cell's
+    // row does from containers.4xl.
+    #{$list}#{$withBeforeTitleOnly} & {
+      @container (min-width: theme("containers.2xl")) {
+        grid-template-areas:
+          "image .            price add-to-cart actions"
+          "image before-title price add-to-cart actions"
+          "image title        price add-to-cart actions"
+          "image vendor       price add-to-cart actions"
+          "image .            price add-to-cart actions";
+        grid-template-rows: 1fr repeat(3, auto) 1fr;
+        grid-template-columns: min-content 1fr repeat(3, min-content);
+      }
+
+      @container (min-width: theme("containers.4xl")) {
+        grid-template-areas:
+          "image .            properties price add-to-cart actions"
+          "image before-title properties price add-to-cart actions"
+          "image title        properties price add-to-cart actions"
+          "image vendor       properties price add-to-cart actions"
+          "image .            properties price add-to-cart actions";
+        grid-template-columns: min-content 1fr repeat(4, min-content);
+      }
+    }
+
     #{$item} & {
       @apply grid items-center;
 
@@ -473,8 +503,8 @@ onMounted(() => {
   }
 
   // The actions of a row with a line above the title or a stock cell: under containers.2xl at the row's end under
-  // the add-to-cart, from containers.2xl under the product's lines, from containers.4xl a stock cell's row ends with
-  // them.
+  // the add-to-cart. From containers.2xl a row without a stock cell ends with them; a stock cell's row has them under
+  // the product's lines, and from containers.4xl ends with them too.
   &__actions {
     grid-area: actions;
 
@@ -488,6 +518,12 @@ onMounted(() => {
 
     #{$withStock} & {
       @container (min-width: theme("containers.4xl")) {
+        @apply mt-0 ms-3;
+      }
+    }
+
+    #{$withBeforeTitleOnly} & {
+      @container (min-width: theme("containers.2xl")) {
         @apply mt-0 ms-3;
       }
     }
