@@ -93,10 +93,10 @@ describe("MobileHeader", () => {
     ["below it", 80, 90, false],
     ["with no box", 0, 0, false],
   ])("%s (top %spx, height %spx): stuck: %s", async (_, top, height, isStuck) => {
+    const wrapper = createWrapper();
+
     headerTop.value = top;
     headerHeight.value = height;
-
-    const wrapper = createWrapper();
     await nextTick();
 
     expect(wrapper.get(".mobile-header").classes().includes("mobile-header--stuck")).toBe(isStuck);
