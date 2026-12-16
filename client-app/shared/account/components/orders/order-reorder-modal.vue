@@ -13,7 +13,7 @@
         {{ $t("pages.account.orders.reorder.note", { date: $d(order.createdDate, "short") }) }}
       </VcAlert>
 
-      <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon>
+      <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon role="alert">
         {{ $t("pages.account.orders.reorder.load_error") }}
       </VcAlert>
 
@@ -39,9 +39,6 @@
           with-image
           with-properties
           with-price
-          with-total
-          with-subtotal
-          :subtotal-currency-code="currencyCode"
         >
           <template #titles>
             <div class="order-reorder-modal__quantity-title">
@@ -59,7 +56,6 @@
               :properties="item.properties"
               :list-price="item.listPrice"
               :actual-price="item.actualPrice"
-              :total="item.extendedPrice"
               show-placed-price
               :disabled="changing"
               :selected="selectedIds.includes(item.id)"
@@ -68,7 +64,6 @@
               with-image
               with-properties
               with-price
-              with-total
               @select="select(item.id, $event)"
             >
               <div class="order-reorder-modal__quantity">
@@ -98,29 +93,6 @@
                   :is-digital="item.line.product?.productType === ProductType.Digital"
                 />
               </div>
-
-              <template v-if="item.line.priceChange && item.line.placedPrice" #after>
-                <div class="order-reorder-modal__price-change">
-                  <VcBadge
-                    :color="item.line.priceChange === 'up' ? 'warning' : 'success'"
-                    variant="soft"
-                    size="sm"
-                    rounded
-                  >
-                    <VcIcon :name="item.line.priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
-
-                    {{
-                      item.line.priceChange === "up"
-                        ? $t("pages.account.orders.reorder.price_up")
-                        : $t("pages.account.orders.reorder.price_down")
-                    }}
-                  </VcBadge>
-
-                  <span class="order-reorder-modal__was">
-                    {{ $t("pages.account.orders.reorder.was_price", { price: item.line.placedPrice.formattedAmount }) }}
-                  </span>
-                </div>
-              </template>
             </VcLineItem>
           </template>
         </VcLineItems>
@@ -145,12 +117,12 @@
                 :properties="item.properties"
                 with-image
                 with-properties
-                :deleted="item.line.unavailableReason !== 'configurable'"
+                :deleted="!item.isConfigurable"
               >
                 <template #after>
                   <span class="order-reorder-modal__reason">
                     {{
-                      item.line.unavailableReason === "configurable"
+                      item.isConfigurable
                         ? $t("pages.account.orders.reorder.configurable")
                         : $t("common.messages.product_no_longer_available")
                     }}
@@ -202,7 +174,6 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { ProductType, ValidationErrorObjectType } from "@/core/enums";
-import { globals } from "@/core/globals";
 import { getProductRoute, getReorderLines, isReorderLineLimited, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useShortCart } from "@/shared/cart";
@@ -227,7 +198,7 @@ interface IReorderItem {
   properties: { name: string; label: string; value: string }[];
   listPrice?: VcMoneyType;
   actualPrice?: VcMoneyType;
-  extendedPrice?: VcMoneyType;
+  isConfigurable: boolean;
   line: ReorderLineType;
 }
 
@@ -240,8 +211,6 @@ const { addItemsToCart, changing } = useShortCart();
 const notifications = useNotifications();
 
 const unavailableTitleId = useComponentId("order-reorder-unavailable-title");
-
-const currencyCode = globals.currencyCode;
 
 // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
 const orderLines = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
@@ -294,19 +263,6 @@ function getQuantity(line: ReorderLineType): number {
   return quantities.value[line.id] ?? line.quantity;
 }
 
-// Prices before adding to the cart exist only on the client, so the line total is formatted the way VcLineItems formats its subtotal.
-function getLineTotal(line: ReorderLineType): VcMoneyType | undefined {
-  const price = line.product?.price.actual;
-
-  if (!price) {
-    return undefined;
-  }
-
-  const amount = price.amount * getQuantity(line);
-
-  return { amount, formattedAmount: n(amount, { key: "currency", currency: price.currency.code }) };
-}
-
 function toItem(line: ReorderLineType): IReorderItem {
   return {
     id: line.id,
@@ -320,7 +276,7 @@ function toItem(line: ReorderLineType): IReorderItem {
     ],
     listPrice: line.product?.price.list,
     actualPrice: line.product?.price.actual,
-    extendedPrice: getLineTotal(line),
+    isConfigurable: line.unavailableReason === "configurable",
     line,
   };
 }
@@ -424,14 +380,6 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
 
   &__stock {
     @apply self-center;
-  }
-
-  &__price-change {
-    @apply flex flex-wrap items-center justify-end gap-2 text-sm;
-  }
-
-  &__was {
-    @apply text-neutral-600;
   }
 
   &__unavailable {
