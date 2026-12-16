@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Siste nyheter",
-      "not-found": "Ingen nyheter funnet",
       "search-placeholder": "Søk",
-      "written-by": "Skrevet av"
+      "written-by": "Skrevet av",
+      "empty_states": {
+        "no_data": {
+          "title": "Ingen nyheter ennå",
+          "description": "Nye artikler vises her."
+        },
+        "no_results": {
+          "title": "Ingen artikler samsvarer med søket",
+          "description": "Prøv et annet søkeord eller fjern tagg- eller forfatterfilteret."
+        }
+      }
     },
     "details": {
       "written-by": "Skrevet av",

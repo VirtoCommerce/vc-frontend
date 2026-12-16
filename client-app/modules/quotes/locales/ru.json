@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "По номеру или статусу",
-    "no_quote_message": "Запросов квот пока нет",
-    "no_results_message": "Результаты не найдены",
     "buttons": {
       "reset_search": "Сбросить поиск"
     },
@@ -29,6 +27,16 @@
     },
     "errors": {
       "creating_quote_error": "Ошибка при создании квоты"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Пока нет запросов квот",
+        "description": "Запросите квоту из корзины или со страницы товара, чтобы получить индивидуальную цену."
+      },
+      "no_results": {
+        "title": "Нет запросов квот, соответствующих поиску",
+        "description": "Проверьте номер квоты или попробуйте другой запрос."
+      }
     }
   },
   "quote_details": {

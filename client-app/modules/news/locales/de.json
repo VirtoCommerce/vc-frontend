@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Neueste Nachrichten",
-      "not-found": "Keine Nachrichten gefunden",
       "search-placeholder": "Suche",
-      "written-by": "Geschrieben von"
+      "written-by": "Geschrieben von",
+      "empty_states": {
+        "no_data": {
+          "title": "Noch keine Nachrichten",
+          "description": "Neue Artikel erscheinen hier."
+        },
+        "no_results": {
+          "title": "Keine Artikel entsprechen Ihrer Suche",
+          "description": "Versuchen Sie es mit einem anderen Suchbegriff oder entfernen Sie den Tag- oder Autorenfilter."
+        }
+      }
     },
     "details": {
       "written-by": "Geschrieben von",
