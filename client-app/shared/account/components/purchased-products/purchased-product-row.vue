@@ -92,6 +92,29 @@
         {{ $t("pages.account.orders.by_item.choose_options") }}
       </VcButton>
 
+      <QuantityControl
+        v-else-if="cartItem && line?.product"
+        class="purchased-product-row__quantity"
+        mode="stepper"
+        allow-zero
+        :model-value="cartItem.quantity"
+        :count-in-cart="cartItem.quantity"
+        :name="product.productId"
+        :min-quantity="line.minQuantity"
+        :max-quantity="line.product.maxQuantity ?? undefined"
+        :pack-size="line.packSize"
+        :available-quantity="line.product.availabilityData.availableQuantity"
+        :is-active="line.product.availabilityData.isActive"
+        :is-available="line.product.availabilityData.isAvailable"
+        :is-buyable="line.product.availabilityData.isBuyable"
+        :is-in-stock="line.product.availabilityData.isInStock"
+        :disabled="disabled"
+        :timeout="DEFAULT_DEBOUNCE_IN_MS"
+        :aria="{ 'aria-describedby': titleId }"
+        :data-test-id="`purchased-product-${product.sku}-quantity`"
+        @update:cart-item-quantity="changeCartQuantity"
+      />
+
       <VcButton
         v-else
         class="purchased-product-row__reorder"
@@ -136,6 +159,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ProductType } from "@/core/enums";
 import { getProductRoute } from "@/core/utilities";
+import { DEFAULT_DEBOUNCE_IN_MS, useShortCart } from "@/shared/cart";
 import { InStock } from "@/shared/catalog";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderLinePhoto from "../orders/order-line-photo.vue";
@@ -143,6 +167,7 @@ import PurchasedProductHistory from "./purchased-product-history.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { PriceChangeType, ReorderLineType } from "@/core/utilities";
+import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
 interface IEmits {
   (event: "select", value: boolean): void;
@@ -164,6 +189,7 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const { t, n } = useI18n();
+const { cart, changeItemQuantityBatched } = useShortCart();
 
 const titleId = useComponentId("purchased-product-row-title");
 const historyId = useComponentId("purchased-product-row-history");
@@ -174,6 +200,10 @@ const productRoute = computed(() =>
   props.line?.product ? getProductRoute(props.product.productId, props.line.product.slug) : undefined,
 );
 const isConfigurable = computed(() => props.line?.unavailableReason === "configurable");
+// Once the product is in the cart, the row edits that cart line instead of adding it again.
+const cartItem = computed(() =>
+  isConfigurable.value ? undefined : cart.value?.items.find((item) => item.productId === props.product.productId),
+);
 const canReorder = computed(() => !!props.line && !props.line.unavailableReason);
 
 const unavailableTitle = computed(() =>
@@ -212,6 +242,12 @@ const priceChange = computed<PriceChangeType | undefined>(() => {
 
   return current > props.product.lastPlacedPrice.amount ? "up" : "down";
 });
+
+async function changeCartQuantity(quantity: number): Promise<void> {
+  if (cartItem.value) {
+    await changeItemQuantityBatched(cartItem.value.id, quantity);
+  }
+}
 </script>
 
 <style lang="scss">
@@ -336,6 +372,10 @@ const priceChange = computed<PriceChangeType | undefined>(() => {
 
   &__reorder {
     @apply shrink-0;
+  }
+
+  &__quantity {
+    @apply w-32 shrink-0;
   }
 
   &__history {

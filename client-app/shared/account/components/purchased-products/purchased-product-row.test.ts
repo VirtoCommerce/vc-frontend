@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
-import { defineComponent } from "vue";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, ref } from "vue";
 import PurchasedProductRow from "./purchased-product-row.vue";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { ReorderLineType } from "@/core/utilities";
@@ -8,6 +8,26 @@ import type { ReorderLineType } from "@/core/utilities";
 function translate(key: string, params?: unknown): string {
   return `${key}${JSON.stringify(params ?? {})}`;
 }
+
+const mocks = vi.hoisted(() => ({
+  cartItems: [] as Array<{ id: string; productId: string; quantity: number }>,
+  changeItemQuantityBatched: vi.fn(),
+}));
+
+vi.mock("@/shared/cart", () => ({
+  DEFAULT_DEBOUNCE_IN_MS: 0,
+  useShortCart: () => ({
+    cart: ref({ items: mocks.cartItems }),
+    changeItemQuantityBatched: mocks.changeItemQuantityBatched,
+  }),
+}));
+
+const QuantityControlStub = defineComponent({
+  name: "QuantityControl",
+  props: { modelValue: { type: Number, default: 0 } },
+  emits: ["update:cartItemQuantity"],
+  template: "<div />",
+});
 
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: translate, n: (value: number) => String(value) }),
@@ -84,6 +104,7 @@ function mountRow(props: Partial<InstanceType<typeof PurchasedProductRow>["$prop
         VcIcon: true,
         VcPriceDisplay: true,
         InStock: true,
+        QuantityControl: QuantityControlStub,
         PurchasedProductHistory: { name: "PurchasedProductHistory", template: "<section />" },
       },
       mocks: { $t: translate, $d: (value: string) => value, $n: (value: number) => String(value) },
@@ -92,6 +113,11 @@ function mountRow(props: Partial<InstanceType<typeof PurchasedProductRow>["$prop
 }
 
 describe("PurchasedProductRow", () => {
+  beforeEach(() => {
+    mocks.cartItems.length = 0;
+    vi.clearAllMocks();
+  });
+
   it("shows the orders and units, and the last quantity on Reorder", () => {
     const wrapper = mountRow();
 
@@ -154,5 +180,19 @@ describe("PurchasedProductRow", () => {
     await wrapper.find(HISTORY).trigger("click");
 
     expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
+  });
+
+  it("swaps Reorder for a stepper with the cart quantity once the product is in the cart", async () => {
+    mocks.cartItems.push({ id: "li-1", productId: "p1", quantity: 6 });
+    const wrapper = mountRow();
+    const stepper = wrapper.findComponent(QuantityControlStub);
+
+    expect(wrapper.find(REORDER).exists()).toBe(false);
+    expect(stepper.props("modelValue")).toBe(6);
+
+    stepper.vm.$emit("update:cartItemQuantity", 0);
+    await wrapper.vm.$nextTick();
+
+    expect(mocks.changeItemQuantityBatched).toHaveBeenCalledWith("li-1", 0);
   });
 });

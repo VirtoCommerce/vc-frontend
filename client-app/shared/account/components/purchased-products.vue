@@ -119,6 +119,8 @@
                 {{ $t(column.label) }}
               </VcButton>
             </div>
+
+            <span class="purchased-products__head-label">{{ $t("common.labels.quantity") }}</span>
           </div>
 
           <div class="purchased-products__rows">
@@ -497,6 +499,10 @@ onMounted(() => {
     &--end {
       @apply justify-end;
     }
+  }
+
+  &__head-label {
+    @apply px-2 text-xs font-bold text-neutral-700;
   }
 
   &__rows {
