@@ -50,9 +50,5 @@ interface IEmits {
 <style lang="scss">
 .default-menu {
   @apply mt-4 flex grow flex-col gap-y-2;
-
-  &__link {
-    @apply py-1 text-lg;
-  }
 }
 </style>

@@ -1,0 +1,22 @@
+.mobile-menu-link {
+  // The count badge in the menu's own ink, on a tint of it: the plate is dark in every preset.
+  --vc-badge-soft-neutral-bg: rgb(from var(--mobile-menu-text-color) r g b / 0.12);
+  --vc-badge-soft-neutral-text: var(--mobile-menu-text-color);
+
+  @apply min-h-10 gap-x-3 leading-tight;
+
+  // The outline in the heading face, a drilled-in child in the body one: depth reads without an indent.
+  &--size {
+    &--md {
+      @apply text-[0.9375rem];
+    }
+
+    &--lg {
+      @apply font-heading text-[1.0625rem] font-semibold;
+    }
+  }
+
+  &__icon {
+    --vc-icon-size: 1.375rem;
+  }
+}

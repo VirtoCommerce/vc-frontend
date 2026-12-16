@@ -22,12 +22,12 @@ const isCustomerActivity = (route: RouteLocationNormalizedLoaded) =>
 
 let router: Router;
 
-async function mountLink(link: ExtendedMenuLinkType, url: string, count?: number) {
+async function mountLink(link: ExtendedMenuLinkType, url: string, count?: number, size?: "md" | "lg") {
   await router.push(url);
   await router.isReady();
 
   return mount(MobileMenuLink, {
-    props: { link, count },
+    props: { link, count, size },
     slots: { default: link.title ?? "" },
     global: { plugins: [router], stubs: { VcIcon: true, VcBadge } },
   });
@@ -94,5 +94,30 @@ describe("MobileMenuLink count", () => {
 
     expect(wrapper.findComponent(VcBadge).exists()).toBe(false);
     expect(wrapper.get("a").attributes("aria-label")).toBeUndefined();
+  });
+});
+
+describe("MobileMenuLink size", () => {
+  const link: ExtendedMenuLinkType = { title: "Cart", route: { name: "Activities" }, icon: "cart" };
+
+  it("sets a row of the menu's outline in the large size", async () => {
+    const root = (await mountLink(link, "/company/my-customers", 0, "lg")).get("a");
+
+    expect(root.classes()).toContain("mobile-menu-link--size--lg");
+    expect(root.classes()).not.toContain("mobile-menu-link--size--md");
+  });
+
+  it("sets a row in the medium size by default", async () => {
+    const root = (await mountLink(link, "/company/my-customers")).get("a");
+
+    expect(root.classes()).toContain("mobile-menu-link--size--md");
+    expect(root.classes()).not.toContain("mobile-menu-link--size--lg");
+  });
+
+  // The prop would win over the `--vc-icon-size` a design sets on the icon.
+  it("leaves the icon's size to its token", async () => {
+    const wrapper = await mountLink(link, "/company/my-customers", 0, "lg");
+
+    expect(wrapper.get("vc-icon-stub").attributes()).not.toHaveProperty("size");
   });
 });

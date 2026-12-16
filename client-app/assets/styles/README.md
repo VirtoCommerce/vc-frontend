@@ -305,6 +305,11 @@ group from a component's own class, doesn't reach them. Override the switch toke
 `html[data-design="soft"] .vc-tab-switch-group` in `_custom.scss`; that rule reaches vertical groups too. For a
 vertical group's own radii, set both `--vc-tab-switch-group-radius` and `--vc-tab-switch-radius` on
 `html[data-design="soft"] .vc-tab-switch-group--direction--vertical`, after that rule.
+
+The mobile menu's rows set `--vc-icon-size` on `.mobile-menu-link__icon` (`2rem`; soft `1.375rem`), and soft sets the
+count badge's `--vc-badge-soft-neutral-bg` and `--vc-badge-soft-neutral-text` on `.mobile-menu-link`: override them on
+those blocks. A row reads its block padding from `--mobile-menu-link-padding-block` (`0.25rem` when unset); the main
+menu's guest rows set it on `.main-menu__link--guest` (`0.375rem`; soft `0.25rem`).
 Soft's typography block sets every `--vc-typography-*` size, weight, case, line height and letter
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
 them on `html[data-design="soft"] .vc-typography--variant--h1` (and so on) in `_custom.scss`: your value

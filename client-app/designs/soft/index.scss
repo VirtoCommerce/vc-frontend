@@ -32,6 +32,8 @@
     @include meta.load-css("blocks/category-products");
     @include meta.load-css("blocks/category-selector");
     @include meta.load-css("blocks/facet-filter-widget");
+    @include meta.load-css("blocks/mobile-menu-link");
+    @include meta.load-css("blocks/main-menu");
   }
 
   html.dark[data-design="soft"] {

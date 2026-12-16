@@ -8,7 +8,7 @@
   <section class="main-menu">
     <ul class="main-menu__group">
       <li>
-        <MobileMenuLink :link="menuItem" class="main-menu__link" @close="$emit('close')">
+        <MobileMenuLink :link="menuItem" class="main-menu__link" size="lg" @close="$emit('close')">
           {{ menuItem.title }}
         </MobileMenuLink>
       </li>
@@ -33,7 +33,7 @@
       </li>
     </ul>
 
-    <div class="main-menu__group">
+    <div class="main-menu__group main-menu__group--account">
       <template v-if="isAuthenticated">
         <!-- Account -->
         <div class="main-menu__profile">
@@ -96,7 +96,7 @@
                no list to interleave into. Priority-aware mobile is deferred to the mobile-menu redesign.
                See AccountNavigationSectionType.priority. -->
           <li v-for="section in mobileRegisteredAccountSections" :key="section.id">
-            <MobileMenuLink :link="section" class="main-menu__link" @select="$emit('selectItem', section)">
+            <MobileMenuLink :link="section" class="main-menu__link" size="lg" @select="$emit('selectItem', section)">
               {{ section.title }}
             </MobileMenuLink>
           </li>
@@ -107,6 +107,7 @@
               v-if="mobilePurchasingMenuItem"
               :link="mobilePurchasingMenuItem"
               class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobilePurchasingMenuItem!)"
             >
               {{ mobilePurchasingMenuItem.title }}
@@ -119,6 +120,7 @@
               v-if="mobileMarketingMenuItem && mobileMarketingMenuItem.children?.length"
               :link="mobileMarketingMenuItem"
               class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileMarketingMenuItem!)"
             >
               {{ mobileMarketingMenuItem.title }}
@@ -131,6 +133,7 @@
               v-if="mobileCorporateMenuItem && isCorporateMember"
               :link="mobileCorporateMenuItem"
               class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileCorporateMenuItem!)"
             >
               {{ mobileCorporateMenuItem.title }}
@@ -143,6 +146,7 @@
               v-if="mobileUserMenuItem"
               :link="mobileUserMenuItem"
               class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileUserMenuItem!)"
             >
               {{ mobileUserMenuItem.title }}
@@ -159,6 +163,7 @@
             :key="item.title"
             :link="item"
             class="main-menu__link main-menu__link--guest"
+            size="lg"
             @close="$emit('close')"
           >
             {{ item.title }}
@@ -171,6 +176,7 @@
         v-if="supportedCurrencies.length > 1"
         :link="settingsMenuItem"
         class="main-menu__link"
+        size="lg"
         @select="$emit('selectItem', settingsMenuItem)"
       >
         {{ $t("shared.layout.header.mobile.settings") }}
@@ -229,17 +235,19 @@ const settingsMenuItem: ExtendedMenuLinkType = {
 
 <style lang="scss">
 .main-menu {
-  @apply grow divide-y divide-additional-50 divide-opacity-20 overflow-y-auto;
+  @apply grow overflow-y-auto;
 
   &__group {
     @apply flex flex-col gap-y-2 px-9 py-6;
+
+    &--account {
+      @apply border-t border-additional-50/20;
+    }
   }
 
   &__link {
-    @apply py-1 text-2xl font-bold;
-
     &--guest {
-      @apply py-1.5;
+      --mobile-menu-link-padding-block: theme("spacing[1.5]");
     }
   }
 

@@ -5,14 +5,13 @@
       :href="getHrefValue(href)"
       :aria-label="getCountAriaLabel(link.title, count)"
       class="mobile-menu-link"
-      :class="$attrs.class"
+      :class="[`mobile-menu-link--size--${size}`, $attrs.class]"
       @click.prevent="click(navigate)"
     >
       <slot name="icon" v-bind="{ isActive, isExactActive }">
         <VcIcon
           v-if="link.icon"
           :name="link.icon"
-          :size="32"
           class="mobile-menu-link__icon"
           :class="{ 'mobile-menu-link__icon--active': isLink && isHighlighted(isActive, isExactActive) }"
         />
@@ -52,12 +51,15 @@ interface IProps {
   link: ExtendedMenuLinkType;
   count?: number;
   formatTextFunction?: (text: string | undefined) => string;
+  /** `lg`: the large row of the main menu's outline; `md`: the regular row. */
+  size?: "md" | "lg";
 }
 
 const emit = defineEmits<IEmits>();
 const props = withDefaults(defineProps<IProps>(), {
   count: 0,
   formatTextFunction: (text: string | undefined) => text ?? "",
+  size: "md",
 });
 
 const route = useRoute();
@@ -105,9 +107,24 @@ const toValue = computed(() => {
 
 <style lang="scss">
 .mobile-menu-link {
-  @apply flex min-h-9 w-full items-center gap-x-3.5 text-start tracking-[0.01em];
+  // A parent's spacing for its rows: the menu's guest rows take more air than the others.
+  --padding-block: var(--mobile-menu-link-padding-block, theme("spacing.1"));
+
+  @apply flex min-h-9 w-full items-center gap-x-3.5 py-[--padding-block] text-start tracking-[0.01em];
+
+  &--size {
+    &--md {
+      @apply text-lg;
+    }
+
+    &--lg {
+      @apply text-2xl font-bold;
+    }
+  }
 
   &__icon {
+    // The size as a token, not the icon's prop, so a design can set its own.
+    --vc-icon-size: 2rem;
     --vc-icon-color: var(--mobile-menu-icon-color);
 
     &--active {
@@ -115,7 +132,7 @@ const toValue = computed(() => {
     }
   }
 
-  // On the label, not the root: a parent's `text-*` class on the root (a utility, beating this block) sets one too.
+  // On the label, not the root: the size modifier, and a parent's `text-*` utility, set the root's line height.
   &__label {
     @apply line-clamp-3 break-words leading-tight text-[--mobile-menu-link-color];
 

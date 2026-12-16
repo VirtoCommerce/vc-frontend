@@ -20,8 +20,14 @@ vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", ()
 
 const MobileMenuLinkStub = defineComponent({
   name: "MobileMenuLink",
-  props: { link: { type: Object, required: true }, count: { type: Number, default: undefined } },
-  template: `<a>{{ link.title }}:{{ count }}</a>`,
+
+  props: {
+    link: { type: Object, required: true },
+    count: { type: Number, default: undefined },
+    size: { type: String, default: undefined },
+  },
+
+  template: `<a :data-size="size">{{ link.title }}:{{ count }}</a>`,
 });
 
 function mountMenu() {
@@ -68,5 +74,12 @@ describe("DefaultMenu", () => {
     const text = mountMenu().text();
     expect(text).toContain("my customers:");
     expect(text).not.toMatch(/my customers:\S/);
+  });
+
+  // A drilled-in child is the medium row, the link's default; the outline's rows are the large ones.
+  it("leaves its rows in the link's default size", () => {
+    h.entries = {};
+
+    expect(mountMenu().get("a").attributes()).not.toHaveProperty("data-size");
   });
 });
