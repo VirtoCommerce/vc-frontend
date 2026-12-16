@@ -9,7 +9,7 @@
         size="sm"
         rounded
       >
-        +{{ hiddenCount }}
+        +{{ $n(hiddenCount) }}
       </VcBadge>
     </OrderLinePhoto>
   </div>

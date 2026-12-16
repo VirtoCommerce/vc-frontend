@@ -119,7 +119,7 @@ interface IProps {
   order: CustomerOrderType;
   orderScope: OrderScopeType;
   keyword?: string;
-  /** Phone screens: the hover quick view is off, the lines open only from the toggle. */
+  /** Phones and touch screens: the hover quick view is off, the lines open only from the toggle. */
   mobile?: boolean;
 }
 
@@ -180,7 +180,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
     "toggle toggle"
     "lines  lines";
 
-  &:last-child {
+  &:last-of-type {
     @apply border-b-0;
   }
 
@@ -188,7 +188,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   @container (width >= theme("containers.xl")) {
     @apply items-center px-5;
 
-    grid-template-columns: var(--columns);
+    grid-template-columns: var(--orders-list-columns);
     grid-template-areas:
       "lead  order total toggle"
       "lines lines lines lines";

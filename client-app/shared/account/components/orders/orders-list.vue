@@ -35,7 +35,7 @@
     </div>
 
     <div v-if="isPageLimitReached" class="orders-list__page-limit">
-      {{ $t("ui_kit.reach_limit.page_limit") }}
+      {{ $t("ui_kit.reach_limit.page_limit_filters") }}
     </div>
 
     <div v-if="shownPages > 1" class="orders-list__pagination">
@@ -66,7 +66,7 @@ interface IProps {
   page: number;
   pages: number;
   keyword?: string;
-  /** Phone screens: turns the rows' hover quick view off. */
+  /** Phones and touch screens: turns the rows' hover quick view off. */
   mobile?: boolean;
 }
 
@@ -118,14 +118,14 @@ function getNextSortDirection(columnId: string): SortDirectionType {
 <style lang="scss">
 .orders-list {
   // The header and each row are separate grids, so every track but the first is fixed to keep them aligned.
-  --columns: minmax(0, 1fr) 9rem 8rem 2.5rem;
+  --orders-list-columns: minmax(0, 1fr) 9rem 8rem 2.5rem;
 
   @apply @container;
 
   &__head {
     @apply hidden border-b border-neutral-200 px-5 py-2;
 
-    grid-template-columns: var(--columns);
+    grid-template-columns: var(--orders-list-columns);
 
     @container (width >= theme("containers.xl")) {
       @apply grid items-center gap-x-5;
@@ -151,7 +151,7 @@ function getNextSortDirection(columnId: string): SortDirectionType {
   &__pagination {
     @apply px-4 py-6;
 
-    @media (width >= theme("screens.md")) {
+    @container (width >= theme("containers.xl")) {
       @apply px-5 pb-5;
     }
   }
