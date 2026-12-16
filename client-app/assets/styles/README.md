@@ -829,7 +829,8 @@ same way, with `--vc-frame-footer-offset-x`.
 - `--vc-frame-main-min-height` is set on the layout's class, not on `:root`: the secure layout has no minimum. A fork
   changes it on `.main-layout`.
 - Soft's 6px above the header reaches the secure header too, which has no strip above it. A fork that wants the gap
-  back there sets `--vc-frame-header-offset-top: var(--vc-frame-gap)` on `.secure-layout` inside `@media screen`.
+  there below `lg` sets `--vc-frame-header-offset-top: var(--vc-frame-gap)` on `.secure-layout` inside
+  `@media screen and (width < theme("screens.lg"))`; from `lg` it keeps 6px, as the desktop header does.
 - Soft closes the page on the footer's side space only below the full footer: `designs/soft/blocks/main-layout.scss`
   sets `--vc-frame-footer-offset-bottom: var(--vc-frame-footer-offset-x)` on `.main-layout--full`, the main layout
   while it draws its header and footer, so a fork that moves the footer's sides moves this space too. The secure
