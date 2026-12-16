@@ -8,11 +8,11 @@
 
   &--size {
     &--md {
-      @apply text-[0.9375rem];
+      @apply text-base/tight;
     }
 
     &--lg {
-      @apply font-heading text-[1.0625rem] font-semibold;
+      @apply font-heading text-lg/tight font-semibold;
     }
   }
 

@@ -71,7 +71,7 @@
   }
 
   &__view-all {
-    @apply text-[0.9375rem] font-semibold;
+    @apply text-base/snug font-semibold;
   }
 
   // Over the whole window between the scrim and the glass, so a tap anywhere off the panel closes the menu.
