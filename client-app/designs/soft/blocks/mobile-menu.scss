@@ -57,7 +57,7 @@
   }
 
   &__submenu {
-    @apply rounded-b-[--vc-plate-radius];
+    @apply rounded-es-[--vc-plate-radius] rounded-ee-[--vc-plate-radius];
   }
 
   &__content {
