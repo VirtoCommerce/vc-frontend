@@ -31,11 +31,8 @@
               <VcImage
                 :src="headerLogoUrl"
                 :alt="$context.storeName"
-                :class="
-                  logoWidth
-                    ? 'h-auto max-h-10 w-[--header-logo-width] max-w-[40vw] [--vc-image-object-fit:contain] [--vc-image-object-position:left_center] rtl:[--vc-image-object-position:right_center]'
-                    : 'mobile-header__logo'
-                "
+                class="mobile-header__logo"
+                :class="{ 'mobile-header__logo--sized': !!logoWidth }"
                 lazy
               />
             </router-link>
@@ -224,6 +221,18 @@ syncRefs(isScrollLocked, scrollLock);
 
   &__logo {
     @apply h-8;
+
+    // A theme's logo width wins over the height above; the logo shrinks to fit the bar, keeping its proportions.
+    &--sized {
+      --vc-image-object-fit: contain;
+      --vc-image-object-position: left center;
+
+      @apply h-auto max-h-10 w-[--header-logo-width] max-w-[40vw];
+
+      &:where([dir="rtl"], [dir="rtl"] *) {
+        --vc-image-object-position: right center;
+      }
+    }
   }
 
   &__right {
