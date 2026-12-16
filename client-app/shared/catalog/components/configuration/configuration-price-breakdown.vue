@@ -1,5 +1,5 @@
 <template>
-  <div v-if="base && options" class="configuration-price-breakdown" data-test-id="configuration-price-breakdown">
+  <div v-if="base && optionsPrice" class="configuration-price-breakdown" data-test-id="configuration-price-breakdown">
     <VcLoaderOverlay v-if="loading" />
 
     <dl class="configuration-price-breakdown__list">
@@ -13,8 +13,8 @@
         <dt>{{ $t("shared.catalog.product_details.product_configuration.price_breakdown.options") }}</dt>
 
         <dd>
-          {{ options.amount > 0 ? "+" : "" }}
-          <VcPriceDisplay :value="options" data-test-id="configuration-options-price" />
+          {{ optionsPrice.amount > 0 ? "+" : "" }}
+          <VcPriceDisplay :value="optionsPrice" data-test-id="configuration-options-price" />
         </dd>
       </div>
     </dl>
@@ -34,8 +34,6 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const base = computed(() => props.basePrice?.actual);
-
-const options = computed(() => props.optionsPrice);
 </script>
 
 <style lang="scss">

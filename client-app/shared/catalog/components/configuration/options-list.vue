@@ -18,26 +18,14 @@
       </VcInput>
 
       <template v-if="filterGroups.length">
-        <DefineFiltersButton v-slot="{ triggerProps }">
-          <VcButton
-            ref="filtersButton"
-            class="options-list__filters-button"
-            variant="outline"
-            color="secondary"
-            size="sm"
-            prepend-icon="filter"
-            data-test-id="options-list-filters-button"
-            v-bind="triggerProps"
-          >
-            {{ $t("common.buttons.filters") }}
-
-            <VcBadge v-if="chips.length" size="sm" rounded color="info" data-test-id="options-list-filters-count">
-              {{ chips.length }}
-            </VcBadge>
-          </VcButton>
-        </DefineFiltersButton>
-
-        <ReuseFiltersButton v-if="isMobile" :trigger-props="sidebarTriggerProps" />
+        <OptionsListFiltersButton
+          v-if="isMobile"
+          ref="filtersButton"
+          class="options-list__filters-button"
+          :count="chips.length"
+          :aria-expanded="isSidebarVisible"
+          @click="openSidebar"
+        />
 
         <VcPopover
           v-else
@@ -53,7 +41,12 @@
           @toggle="onPopoverToggle"
         >
           <template #trigger="{ triggerProps }">
-            <ReuseFiltersButton :trigger-props="triggerProps" />
+            <OptionsListFiltersButton
+              ref="filtersButton"
+              class="options-list__filters-button"
+              :count="chips.length"
+              v-bind="triggerProps"
+            />
           </template>
 
           <template #content="{ close }">
@@ -253,15 +246,9 @@
 </template>
 
 <script setup lang="ts">
-import {
-  createReusableTemplate,
-  onKeyStroke,
-  useBreakpoints,
-  useEventListener,
-  usePreferredReducedMotion,
-} from "@vueuse/core";
+import { onKeyStroke, useBreakpoints, useEventListener, usePreferredReducedMotion } from "@vueuse/core";
 import { cloneDeep } from "lodash-es";
-import { computed, nextTick, ref, unref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import {
@@ -276,6 +263,7 @@ import {
   sortOptions,
 } from "../../utilities/configurationOptions";
 import OptionsListFiltersActions from "./options-list-filters-actions.vue";
+import OptionsListFiltersButton from "./options-list-filters-button.vue";
 import OptionsListFilters from "./options-list-filters.vue";
 import OptionsListPrice from "./options-list-price.vue";
 import type { OptionFiltersType, OptionsType, OptionType } from "../../utilities/configurationOptions";
@@ -322,14 +310,10 @@ const SUMMARY_SEPARATOR = " · ";
 const HEIGHT_ANIMATION_DURATION = 300;
 
 const { t } = useI18n();
-// The mobile Filters button opens the side panel, the desktop one is the popover's trigger: one markup for both.
-const [DefineFiltersButton, ReuseFiltersButton] = createReusableTemplate<{ triggerProps: Record<string, unknown> }>({
-  inheritAttrs: false,
-});
 
 const isMobile = useBreakpoints(BREAKPOINTS).smaller("md");
 const root = useTemplateRef<HTMLElement>("root");
-const filtersButton = useTemplateRef<VcButtonExposedType>("filtersButton");
+const filtersButton = useTemplateRef<InstanceType<typeof OptionsListFiltersButton>>("filtersButton");
 const filtersPanel = useTemplateRef<HTMLElement>("filtersPanel");
 const searchInput = useTemplateRef<{ inputElement: HTMLInputElement | null }>("searchInput");
 const body = useTemplateRef<HTMLElement>("body");
@@ -399,8 +383,6 @@ const chips = computed<IFilterChip[]>(() =>
     })),
   ),
 );
-
-const sidebarTriggerProps = computed(() => ({ "aria-expanded": isSidebarVisible.value, onClick: openSidebar }));
 
 const hasCriteria = computed(() => !!search.value?.trim() || chips.value.length > 0);
 
@@ -536,8 +518,7 @@ watch(
 watch(isMobile, async () => {
   const hadFiltersFocus =
     isSidebarVisible.value ||
-    // The exposed `el` is unwrapped on the instance at runtime, but typed as a ref.
-    unref(filtersButton.value?.el) === document.activeElement ||
+    filtersButton.value?.el === document.activeElement ||
     !!filtersPanel.value?.contains(document.activeElement);
 
   isSidebarVisible.value = false;

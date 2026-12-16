@@ -16,7 +16,7 @@ function money(amount: number): MoneyMockType {
 
 function mountBreakdown(props: { basePrice?: PriceType; optionsPrice?: MoneyMockType | null; loading?: boolean } = {}) {
   return mount(ConfigurationPriceBreakdown, {
-    props: { basePrice, ...props } as InstanceType<typeof ConfigurationPriceBreakdown>["$props"],
+    props: { basePrice, ...props },
     global: {
       components: {
         VcPriceDisplay: {

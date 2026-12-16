@@ -28,7 +28,11 @@ vi.mock("@/shared/cart/components/add-to-cart-simple.vue", () => ({
 }));
 
 vi.mock("./configuration/configuration-price-breakdown.vue", () => ({
-  default: { name: "ConfigurationPriceBreakdown", template: '<div data-test-id="configuration-price-breakdown" />' },
+  default: {
+    name: "ConfigurationPriceBreakdown",
+    props: ["basePrice", "optionsPrice", "loading"],
+    template: '<div data-test-id="configuration-price-breakdown" />',
+  },
 }));
 
 const LABEL = '[data-test-id="product-price-label"]';
@@ -64,7 +68,11 @@ describe("ProductPrice", () => {
 
     const wrapper = mountPrice();
 
-    expect(wrapper.find(BREAKDOWN).exists()).toBe(true);
+    expect(wrapper.findComponent({ name: "ConfigurationPriceBreakdown" }).props()).toEqual({
+      basePrice: CONFIGURABLE.price,
+      optionsPrice: money(550),
+      loading: false,
+    });
     expect(wrapper.get(LABEL).text()).toBe("common.labels.total");
   });
 
