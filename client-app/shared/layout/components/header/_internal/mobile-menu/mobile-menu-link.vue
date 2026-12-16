@@ -113,12 +113,13 @@ const toValue = computed(() => {
   @apply flex min-h-9 w-full items-center gap-x-3.5 py-[--padding-block] text-start tracking-[0.01em];
 
   &--size {
+    // The line height after the size, which sets its own.
     &--md {
-      @apply text-lg;
+      @apply text-lg leading-tight;
     }
 
     &--lg {
-      @apply text-2xl font-bold;
+      @apply text-2xl font-bold leading-tight;
     }
   }
 
@@ -132,7 +133,7 @@ const toValue = computed(() => {
     }
   }
 
-  // On the label, not the root: the size modifier, and a parent's `text-*` utility, set the root's line height.
+  // On the label too: a parent's `text-*` utility on the root would set the root's line height.
   &__label {
     @apply line-clamp-3 break-words leading-tight text-[--mobile-menu-link-color];
 
