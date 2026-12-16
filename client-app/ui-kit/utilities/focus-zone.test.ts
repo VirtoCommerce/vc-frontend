@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_ZONE_ATTRIBUTE, FOCUS_ZONE_FADE_MS, FOCUS_ZONE_HOLD_MS, showFocusZone } from "./focus-zone";
+import type { Mock } from "vitest";
 
 function mockReducedMotion(matches: boolean) {
   vi.stubGlobal(
@@ -16,15 +17,37 @@ function createTarget(): HTMLElement {
   return target;
 }
 
+type FakeAnimationType = EventTarget & { cancel: Mock };
+
+// jsdom has no Web Animations: each zone gets a fake animation the test finishes itself.
+function mockAnimate() {
+  const animations: FakeAnimationType[] = [];
+  const animate = vi.fn(() => {
+    const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+    animations.push(animation);
+    return animation;
+  });
+  Object.defineProperty(HTMLElement.prototype, "animate", { value: animate, configurable: true });
+
+  return { animate, animations };
+}
+
+function finish(animation: FakeAnimationType | undefined) {
+  animation?.dispatchEvent(new Event("finish"));
+}
+
 describe("showFocusZone", () => {
+  let animate: Mock;
+  let animations: FakeAnimationType[];
+
   beforeEach(() => {
-    vi.useFakeTimers();
     mockReducedMotion(false);
+    ({ animate, animations } = mockAnimate());
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
     document.body.innerHTML = "";
     document.documentElement.removeAttribute("style");
   });
@@ -82,16 +105,18 @@ describe("showFocusZone", () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it("shows the zone for the hold and the fade, then removes it", () => {
+  it("shows the zone, fades it out after the hold and removes it when the fade finishes", () => {
     const target = createTarget();
 
     showFocusZone(target);
-    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
 
-    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS - 1);
     expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
+    expect(animate).toHaveBeenCalledWith(
+      { opacity: [1, 0] },
+      { pseudoElement: "::before", delay: FOCUS_ZONE_HOLD_MS, duration: FOCUS_ZONE_FADE_MS, easing: "ease-in" },
+    );
 
-    vi.advanceTimersByTime(1);
+    finish(animations[0]);
     expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
   });
 
@@ -105,31 +130,33 @@ describe("showFocusZone", () => {
     expect(target.style.getPropertyValue("--focus-zone-border-top")).toBe("1px");
     expect(target.style.getPropertyValue("--focus-zone-border-left")).toBe("4px");
 
-    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS + FOCUS_ZONE_FADE_MS);
+    finish(animations[0]);
     expect(target.style.getPropertyValue("--focus-zone-border-top")).toBe("");
   });
 
-  it("removes the zone after the hold under reduced motion", () => {
+  it("drops the zone right after the hold under reduced motion", () => {
     mockReducedMotion(true);
     const target = createTarget();
 
     showFocusZone(target);
-    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
 
-    expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
+    expect(animate).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ delay: FOCUS_ZONE_HOLD_MS, duration: 0 }),
+    );
   });
 
   it("restarts the zone when called again on the same target", () => {
     const target = createTarget();
 
     showFocusZone(target);
-    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
     showFocusZone(target);
-    vi.advanceTimersByTime(FOCUS_ZONE_HOLD_MS);
 
+    expect(animations[0]?.cancel).toHaveBeenCalled();
+    expect(animations[1]?.cancel).not.toHaveBeenCalled();
     expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(true);
 
-    vi.advanceTimersByTime(FOCUS_ZONE_FADE_MS);
+    finish(animations[1]);
     expect(target.hasAttribute(FOCUS_ZONE_ATTRIBUTE)).toBe(false);
   });
 });

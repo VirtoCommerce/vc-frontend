@@ -91,6 +91,11 @@ describe("ProductConfiguration sections", () => {
   beforeEach(() => {
     scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
+    // jsdom has no Web Animations; the focus zone only needs an animation it can cancel and listen to.
+    Object.defineProperty(HTMLElement.prototype, "animate", {
+      value: () => Object.assign(new EventTarget(), { cancel: vi.fn() }),
+      configurable: true,
+    });
   });
 
   afterEach(() => {
