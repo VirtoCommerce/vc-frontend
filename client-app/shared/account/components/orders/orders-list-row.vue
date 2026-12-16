@@ -39,7 +39,13 @@
           <div class="orders-list-row__quick-view">
             <span class="orders-list-row__quick-view-title">{{ itemsAndUnits }}</span>
 
-            <OrderLinesPreview :items="sortedItems" compact />
+            <OrderLinesPreview :items="quickViewItems" compact />
+
+            <span v-if="hiddenQuickViewCount" class="orders-list-row__quick-view-more">
+              {{
+                $t("pages.account.orders.quick_list.more_items", { n: $n(hiddenQuickViewCount) }, hiddenQuickViewCount)
+              }}
+            </span>
           </div>
         </template>
       </VcTooltip>
@@ -139,6 +145,9 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
+// A larger order would run the quick view off the screen; the tooltip closes on mouse leave, so it cannot be scrolled.
+const MAX_QUICK_VIEW_ITEMS = 8;
+
 const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
 const { openModal } = useModal();
@@ -153,6 +162,8 @@ const items = computed(() => (props.order.items ?? []).filter((item) => !item.is
 const keywordWords = computed(() => getKeywordWords(props.keyword ?? ""));
 const matchedItems = computed(() => items.value.filter((item) => isLineItemMatched(item, keywordWords.value)));
 const sortedItems = computed(() => sortLineItemsByKeyword(items.value, props.keyword ?? ""));
+const quickViewItems = computed(() => sortedItems.value.slice(0, MAX_QUICK_VIEW_ITEMS));
+const hiddenQuickViewCount = computed(() => sortedItems.value.length - quickViewItems.value.length);
 
 const listSeparator = computed(() => t("pages.account.orders.quick_list.list_separator"));
 const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(listSeparator.value));
@@ -246,6 +257,10 @@ function openReorder(event: MouseEvent): void {
 
   &__quick-view {
     @apply flex flex-col py-1;
+  }
+
+  &__quick-view-more {
+    @apply pt-1.5;
   }
 
   &__quick-view-title {

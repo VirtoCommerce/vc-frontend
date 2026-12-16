@@ -1564,6 +1564,7 @@
           "items_summary": "商品なし | {n} 点: {names} | {n} 点: {names}",
           "units": "数量なし | {n} 個 | {n} 個",
           "items_and_units": "{items} · {units}",
+          "more_items": "他{n}件",
           "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
           "list_separator": "、",
           "details_separator": "・",

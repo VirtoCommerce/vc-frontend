@@ -1564,6 +1564,7 @@
           "items_summary": "Keine Artikel | {n} Artikel: {names} | {n} Artikel: {names}",
           "units": "Keine Einheiten | {n} Einheit | {n} Einheiten",
           "items_and_units": "{items} · {units}",
+          "more_items": "+{n} weiterer Artikel | +{n} weitere Artikel",
           "search_summary": "Keine Bestellungen für „{keyword}“ | {n} Bestellung für „{keyword}“ · passende Artikel werden zuerst angezeigt | {n} Bestellungen für „{keyword}“ · passende Artikel werden zuerst angezeigt",
           "list_separator": ", ",
           "details_separator": " · ",
