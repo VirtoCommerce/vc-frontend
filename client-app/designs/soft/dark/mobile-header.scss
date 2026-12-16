@@ -1,16 +1,13 @@
-// The glass comes from dark/app-header; black, as no preset key is black in every dark preset.
+// The glass, its line, ring and lift and the pinned middle stop come from dark/app-header.
 .mobile-header {
-  --vc-shadow-default-1: inset 0 -1px 0 rgb(0 0 0 / 0.35);
   --vc-shadow-default-2: var(--vc-plate-shadow);
 
   &--stuck {
-    $ring: "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)";
+    --vc-shadow-default-2: var(--app-header-plate-ring), var(--app-header-plate-lift);
 
-    --vc-shadow-default-2: #{$ring}, var(--app-header-plate-lift);
-
-    // Denser over page content, as the desktop plate; behind @supports, so the solid fallback still wins.
+    // Behind @supports, so the solid fallback still wins.
     @supports (backdrop-filter: blur(1px)) {
-      --mobile-header-plate-tint-middle: color-mix(in srgb, var(--app-header-plate-bg-color) 88%, transparent);
+      --mobile-header-plate-tint-middle: var(--app-header-plate-tint-middle-stuck);
     }
   }
 }
