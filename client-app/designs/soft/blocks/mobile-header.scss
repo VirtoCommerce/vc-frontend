@@ -10,11 +10,6 @@
   // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
   @apply mt-[#{$strip-height}] shadow-none;
 
-  // Under an announcement the strip follows it in the flow, as on the desktop, and the margin goes.
-  &:where(:has(> #{&}__top:not(:first-child))) {
-    @apply mt-0;
-  }
-
   &--stuck {
     $stuck: &;
   }
@@ -33,6 +28,11 @@
     &:where(:not(:first-child)) {
       @apply relative bottom-auto;
     }
+  }
+
+  // Under an announcement the strip follows it in the flow, as on the desktop, and the margin goes.
+  &:where(:has(> #{$top}:not(:first-child))) {
+    @apply mt-0;
   }
 
   // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.
