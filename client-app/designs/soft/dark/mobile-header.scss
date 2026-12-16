@@ -4,11 +4,9 @@
   --vc-shadow-default-2: var(--vc-plate-shadow);
 
   &--stuck {
-    // The rim a string, or Sass rewrites its rgb() as rgba().
     $ring: "0 0 0 1px color-mix(in srgb, var(--color-neutral-950) 9%, transparent)";
-    $rim: "0 0 0 0.5px rgb(0 0 0 / 0.5)";
 
-    --vc-shadow-default-2: #{$ring}, 0 24px 64px -10px rgb(0 0 0 / 0.66), #{$rim};
+    --vc-shadow-default-2: #{$ring}, var(--app-header-plate-lift);
 
     // Denser over page content, as the desktop plate; behind @supports, so the solid fallback still wins.
     @supports (backdrop-filter: blur(1px)) {

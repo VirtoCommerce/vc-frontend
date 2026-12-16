@@ -312,9 +312,9 @@ count badge's `--vc-badge-soft-neutral-bg`, `--vc-badge-soft-neutral-border` and
 dark the kit takes the badge's background and text from the preset, not from these tokens. A row reads its block padding from `--mobile-menu-link-padding-block` (`0.25rem` when unset); the main
 menu's guest rows set it on `.main-menu__link--guest` (`0.375rem`; soft `0.25rem`).
 
-Soft's mobile menu panel (`designs/soft/blocks/mobile-menu.scss`, dark in `designs/soft/dark/mobile-menu.scss`)
-paints its glass on `.mobile-menu::before` and the page's scrim on `.mobile-menu::after`. The panel sets the default
-shadow step (`--vc-shadow-default-1`, `-2`) on its `::before`; restate dark when you override it in `_custom.scss`.
+Soft's mobile menu panel (`designs/soft/blocks/mobile-menu.scss`) paints its glass on `.mobile-menu::before` and the
+page's scrim on `.mobile-menu::after`. The panel sets the default shadow step (`--vc-shadow-default-1`, `-2`) on its
+`::before` from the header's `--app-header-plate-lift`, which dark sets on `.app-header` in `dark/app-header.scss`.
 
 Soft's typography block sets every `--vc-typography-*` size, weight, case, line height and letter
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
