@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { COLLECT_ANONYMOUS_KEY, FLUSH_DELAY_MS, MAX_BATCH_SIZE, MAX_PROPERTIES_LENGTH } from "../constants";
+import {
+  COLLECT_ANONYMOUS_KEY,
+  COLLECTED_EVENTS,
+  FLUSH_DELAY_MS,
+  MAX_BATCH_SIZE,
+  MAX_PROPERTIES_LENGTH,
+} from "../constants";
 import type { InputPushAnalyticsEvents } from "../api/graphql/types";
 
 const hoisted = vi.hoisted(() => ({
@@ -26,14 +32,21 @@ vi.mock("@/core/globals", () => ({
 vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({
     isAuthenticated,
-    user: ref({ id: "user-1", contact: { id: "contact-1" }, permissions: [] }),
+    user: ref({ id: "user-1" }),
     organization,
   }),
 }));
 
-async function createQueue() {
+type QueueOptionsType = Parameters<typeof import("./useAnalyticsQueue").useAnalyticsQueue>[0];
+
+async function createQueue(options: Partial<QueueOptionsType> = {}) {
   const { useAnalyticsQueue } = await import("./useAnalyticsQueue");
-  return useAnalyticsQueue();
+  return useAnalyticsQueue({
+    collectedEvents: COLLECTED_EVENTS,
+    isCollecting: () => true,
+    resolvePagePath: () => location.pathname,
+    ...options,
+  });
 }
 
 function sentCommands(): InputPushAnalyticsEvents[] {
@@ -79,8 +92,7 @@ describe("useAnalyticsQueue", () => {
   });
 
   it("takes the page path from the module's resolver, and from the caller when the action is reported later", async () => {
-    const { capture, setPagePathResolver } = await createQueue();
-    setPagePathResolver(() => "/shared-list/:sharingKey");
+    const { capture } = await createQueue({ resolvePagePath: () => "/shared-list/:sharingKey" });
     const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
     capture("search", { search_term: "bolt" });
@@ -130,11 +142,9 @@ describe("useAnalyticsQueue", () => {
     expect(hoisted.pushMock).not.toHaveBeenCalled();
   });
 
-  it("sends an event other code registered, and still drops a name nobody registered", async () => {
-    const { capture } = await createQueue();
-    const { registerCollectedEvent } = await import("../collection");
+  it("sends an extra event it was told to collect, and still drops a name it was not", async () => {
+    const { capture } = await createQueue({ collectedEvents: new Set([...COLLECTED_EVENTS, "quote_requested"]) });
 
-    registerCollectedEvent("quote_requested");
     capture("quote_requested", { quote_id: "Q-1" });
     capture("quote_cancelled", { quote_id: "Q-1" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -144,20 +154,17 @@ describe("useAnalyticsQueue", () => {
     expect(JSON.parse(events[0].properties ?? "")).toEqual({ quote_id: "Q-1" });
   });
 
-  it("drops what happens while a gate is closed, session start and page views included, and not later", async () => {
-    const { capture } = await createQueue();
-    const { registerCollectionGate } = await import("../collection");
-    const isOpen = ref(false);
-    registerCollectionGate(() => isOpen.value);
+  it("drops what is captured while the gate is closed instead of sending it once it opens", async () => {
+    let isOpen = false;
+    const { capture } = await createQueue({ isCollecting: () => isOpen });
 
-    capture("session_start");
     capture("$pageview", { page_type: "home" });
     capture("search", { search_term: "bolt" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
     expect(hoisted.pushMock).not.toHaveBeenCalled();
 
-    isOpen.value = true;
+    isOpen = true;
     capture("search", { search_term: "nut" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 

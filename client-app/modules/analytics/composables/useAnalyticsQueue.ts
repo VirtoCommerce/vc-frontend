@@ -1,10 +1,8 @@
-import { createGlobalState } from "@vueuse/core";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
 import { pushAnalyticsEvents } from "../api/graphql/mutations/pushAnalyticsEvents";
-import { isCollectedEvent, isCollecting } from "../collection";
 import {
   COLLECT_ANONYMOUS_KEY,
   DEBUG_PREFIX,
@@ -22,6 +20,12 @@ import type { CaptureOptionsType } from "../types";
 
 type QueuedEventType = { event: InputAnalyticsEvent; attempts: number };
 
+type AnalyticsQueueOptionsType = {
+  collectedEvents: ReadonlySet<string>;
+  isCollecting: () => boolean;
+  resolvePagePath: () => string;
+};
+
 /**
  * The backend drops an event whose body is over its limit, so a long one goes without its item list: the totals
  * of a three-hundred-line cart addition are worth more than nothing.
@@ -38,24 +42,18 @@ function serializeProperties(properties: Record<string, unknown> = {}): string |
   return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
 }
 
-function _useAnalyticsQueue() {
+export function useAnalyticsQueue({ collectedEvents, isCollecting, resolvePagePath }: AnalyticsQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
 
   let queue: QueuedEventType[] = [];
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
-  let resolvePagePath = (): string => location.pathname;
-
-  /** How the current page's path is read; the module passes one that hides what a URL must not leak. */
-  function setPagePathResolver(resolver: () => string): void {
-    resolvePagePath = resolver;
-  }
 
   /**
    * The identity is read now, not when the batch leaves: the backend compares it with the token of the request and
    * drops an event whose session has changed in between, instead of filing it under the new one.
    */
   function capture(eventName: string, properties?: Record<string, unknown>, options?: CaptureOptionsType): void {
-    if (!isCollectedEvent(eventName) || !isCollecting()) {
+    if (!collectedEvents.has(eventName) || !isCollecting()) {
       return;
     }
 
@@ -141,7 +139,5 @@ function _useAnalyticsQueue() {
     }
   }
 
-  return { capture, flush, setPagePathResolver };
+  return { capture, flush };
 }
-
-export const useAnalyticsQueue = createGlobalState(_useAnalyticsQueue);

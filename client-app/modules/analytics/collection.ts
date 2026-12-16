@@ -1,86 +1,79 @@
-import { createGlobalState } from "@vueuse/core";
-import { defaults } from "lodash-es";
-import { shallowRef } from "vue";
 import { Logger } from "@/core/utilities/logger";
 import { COLLECTED_EVENTS, DEBUG_PREFIX, EVENT_NAME_PATTERN, SERVER_EVENT_NAMES } from "./constants";
-import type { CaptureType } from "./types";
-import type { AnalyticsEventMapType, AnalyticsEventNameType, TrackerEventsType } from "@/core/types/analytics";
-import type { ShallowRef } from "vue";
+import type { CaptureType, CollectionGateType, ExtraEventsType } from "./types";
+import type { TrackerEventsType } from "@/core/types/analytics";
 
-/** `true` while events may be collected. */
-export type CollectionGateType = () => boolean;
-
-/** The bus events a collected event is sent for, each turning the event's arguments into its properties. */
-export type BusEventPropertiesType = {
-  [K in AnalyticsEventNameType]?: (...args: AnalyticsEventMapType[K]) => Record<string, unknown> | undefined;
-};
-
+type HandlerType = (...args: unknown[]) => void | Promise<void>;
 type PropertiesMapperType = (...args: unknown[]) => Record<string, unknown> | undefined;
 
-type CollectionStateType = {
-  eventNames: Set<string>;
-  trackerEvents: TrackerEventsType;
-  gates: ShallowRef<readonly CollectionGateType[]>;
-  capture?: CaptureType;
-};
+/** The extra events the backend can store; any other is left out with a warning. */
+export function acceptExtraEvents(extraEvents: ExtraEventsType = {}): ExtraEventsType {
+  return Object.fromEntries(
+    Object.entries(extraEvents).filter(([name]) => {
+      const refusal = getRefusal(name);
 
-const useCollection = createGlobalState((): CollectionStateType => ({
-  eventNames: new Set(COLLECTED_EVENTS),
-  trackerEvents: {},
-  gates: shallowRef<readonly CollectionGateType[]>([]),
-}));
+      if (refusal) {
+        Logger.warn(DEBUG_PREFIX, `"${name}" is not collected: ${refusal}`);
+      }
 
-/** A `busEvents` handler replaces the module's own; a name the backend drops or refuses is ignored with a warning. */
-export function registerCollectedEvent(name: string, busEvents: BusEventPropertiesType = {}): void {
+      return !refusal;
+    }),
+  );
+}
+
+function getRefusal(name: string): string | undefined {
   if (!EVENT_NAME_PATTERN.test(name)) {
-    Logger.warn(DEBUG_PREFIX, `"${name}" is not collected: the backend accepts no such event name`);
-    return;
+    return "the backend accepts no such event name";
   }
 
-  if (SERVER_EVENT_NAMES.has(name)) {
-    Logger.warn(DEBUG_PREFIX, `"${name}" is not collected: the platform records it itself`);
-    return;
+  if (COLLECTED_EVENTS.has(name)) {
+    return "the module collects it already";
   }
 
-  const state = useCollection();
-  state.eventNames.add(name);
-
-  const mappers = Object.entries(busEvents) as [AnalyticsEventNameType, PropertiesMapperType][];
-  for (const [busEvent, toProperties] of mappers) {
-    state.trackerEvents[busEvent] = (...args: unknown[]) => state.capture?.(name, toProperties(...args));
+  if (SERVER_EVENT_NAMES.has(name.replace(/^\$/, ""))) {
+    return "the platform records it itself";
   }
+
+  return undefined;
 }
 
-/** Asked on every event, so a reactive gate needs no reload; what happens while it is closed is dropped, not held. */
-export function registerCollectionGate(gate: CollectionGateType): () => void {
-  const { gates } = useCollection();
-  gates.value = [...gates.value, gate];
-
-  return () => {
-    gates.value = gates.value.filter((registered) => registered !== gate);
-  };
+export function createCollectionGate(gates: readonly CollectionGateType[] = []): () => boolean {
+  return () =>
+    gates.every((gate) => {
+      try {
+        return gate();
+      } catch (e) {
+        // Closed: a gate keeps out what must not be recorded, and a broken one must not let it through.
+        Logger.error(DEBUG_PREFIX, "collection gate failed", e);
+        return false;
+      }
+    });
 }
 
-export function isCollectedEvent(name: string): boolean {
-  return useCollection().eventNames.has(name);
-}
+/** Every handler of a bus event runs, the module's own first, so an extra event never takes another's place. */
+export function addExtraEvents(
+  events: TrackerEventsType,
+  extraEvents: ExtraEventsType,
+  capture: CaptureType,
+): TrackerEventsType {
+  const handlers = { ...events } as Record<string, HandlerType | undefined>;
 
-export function isCollecting(): boolean {
-  return useCollection().gates.value.every((gate) => {
-    try {
-      return gate();
-    } catch (e) {
-      // Closed: a gate keeps out what must not be recorded, and a broken one must not let it through.
-      Logger.error(DEBUG_PREFIX, "collection gate failed", e);
-      return false;
+  for (const [name, busEvents] of Object.entries(extraEvents)) {
+    const mappers = Object.entries(busEvents) as [string, PropertiesMapperType][];
+
+    for (const [busEvent, toProperties] of mappers) {
+      const previous = handlers[busEvent];
+
+      handlers[busEvent] = (...args) => {
+        // In `finally`: a handler that throws before this one must not keep this event from being sent.
+        try {
+          void previous?.(...args);
+        } finally {
+          capture(name, toProperties(...args));
+        }
+      };
     }
-  });
-}
+  }
 
-/** The tracker's events: `events` under the handlers registered for the same bus events, now or later. */
-export function attachTrackerEvents(capture: CaptureType, events: TrackerEventsType): TrackerEventsType {
-  const state = useCollection();
-  state.capture = capture;
-
-  return defaults(state.trackerEvents, events);
+  return handlers;
 }

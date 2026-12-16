@@ -27,7 +27,7 @@ export const COLLECTED_EVENTS: ReadonlySet<string> = new Set([
 /** The event names the backend accepts; it drops any other without an error. */
 export const EVENT_NAME_PATTERN = /^\$?[a-z][a-z0-9_]{0,62}$/;
 
-/** Recorded by the platform itself, and refused when a browser sends them. */
+/** Recorded by the platform itself; the backend drops them when a browser sends them. */
 export const SERVER_EVENT_NAMES: ReadonlySet<string> = new Set([
   "login",
   "login_failed",
@@ -38,6 +38,7 @@ export const SERVER_EVENT_NAMES: ReadonlySet<string> = new Set([
   "order_paid",
   "order_cancelled",
   "order_withdrawn",
+  "order_restored",
   "order_status_changed",
   "payment_paid",
 ]);

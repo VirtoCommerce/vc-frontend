@@ -1,0 +1,206 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope, nextTick, ref } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { COLLECTED_EVENTS, SESSION_START_EVENT, SESSION_STORAGE_KEY, TRACKER_NAME } from "./constants";
+import type { InitOptionsType } from "./types";
+import type { Product } from "@/core/api/graphql/types";
+import type { TrackerType } from "@/core/types/analytics";
+import type { Router } from "vue-router";
+
+const hoisted = vi.hoisted(() => ({
+  captureMock: vi.fn(),
+  flushMock: vi.fn(),
+  queueOptionsMock: vi.fn(),
+  addTrackerMock: vi.fn(),
+  trackPageViewsMock: vi.fn(),
+}));
+
+const isAuthenticated = ref(false);
+const organization = ref<{ id: string } | null>(null);
+
+vi.mock("@/shared/account/composables/useUser", () => ({
+  useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
+}));
+
+vi.mock("./composables/useAnalyticsQueue", () => ({
+  useAnalyticsQueue: (options: unknown) => {
+    hoisted.queueOptionsMock(options);
+    return { capture: hoisted.captureMock, flush: hoisted.flushMock };
+  },
+}));
+
+vi.mock("./page-views", () => ({
+  trackPageViews: hoisted.trackPageViewsMock,
+}));
+
+vi.mock("@/core/composables/useAnalytics", () => ({
+  useAnalytics: () => ({ addTracker: hoisted.addTrackerMock }),
+}));
+
+vi.mock("@/core/composables/useCurrency", () => ({
+  useCurrency: () => ({ currentCurrency: { value: { code: "USD" } } }),
+}));
+
+vi.mock("@/core/globals", () => ({
+  globals: { currencyCode: "USD" },
+}));
+
+const { startTracker: startTrackerOutsideScope } = await import("./tracker");
+
+let scope = effectScope();
+
+/** In a scope, so the watchers and page listeners of one case are gone before the next one counts its own. */
+function startTracker(router: Router, options?: InitOptionsType): void {
+  scope.run(() => startTrackerOutsideScope(router, options));
+}
+
+function buildRouter() {
+  return createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { template: "<div />" } }] });
+}
+
+function registeredTracker(): TrackerType {
+  return hoisted.addTrackerMock.mock.calls[0][0] as TrackerType;
+}
+
+function sessionStarts(): number {
+  return hoisted.captureMock.mock.calls.filter(([name]) => name === SESSION_START_EVENT).length;
+}
+
+describe("startTracker", () => {
+  beforeEach(() => {
+    scope = effectScope();
+    sessionStorage.clear();
+    isAuthenticated.value = false;
+    organization.value = null;
+  });
+
+  afterEach(() => {
+    scope.stop();
+  });
+
+  it("joins the bus and follows the router", () => {
+    const router = buildRouter();
+
+    startTracker(router);
+
+    expect(registeredTracker().meta?.name).toBe(TRACKER_NAME);
+    expect(hoisted.trackPageViewsMock).toHaveBeenCalledWith(router, hoisted.captureMock, expect.any(Function));
+  });
+
+  // Later the landing page, the referrer and the campaign are gone; a visitor who signs in must still have them.
+  it("reads how the visit started on the landing page, even for a visitor whose events are not collected", () => {
+    history.replaceState(null, "", "/shared-list/3f9c-secret?utm_source=newsletter");
+
+    startTracker(
+      createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: "/shared-list/:sharingKey", component: { template: "<div />" } }],
+      }),
+    );
+    history.replaceState(null, "", "/");
+
+    expect(JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
+      landing_path: "/shared-list/:sharingKey",
+      utm_source: "newsletter",
+    });
+  });
+
+  it("reports the start of a session once for the same visitor", () => {
+    startTracker(buildRouter());
+    startTracker(buildRouter());
+
+    expect(sessionStarts()).toBe(1);
+  });
+
+  it("reports it again for the customer once they sign in, and for each organization they act for", async () => {
+    startTracker(buildRouter());
+
+    isAuthenticated.value = true;
+    organization.value = { id: "org-1" };
+    await nextTick();
+
+    expect(sessionStarts()).toBe(2);
+
+    organization.value = { id: "org-2" };
+    await nextTick();
+
+    expect(sessionStarts()).toBe(3);
+  });
+
+  it("starts no session while a gate is closed, and starts it once it opens", async () => {
+    const isOpen = ref(false);
+
+    startTracker(buildRouter(), { gates: [() => isOpen.value] });
+
+    expect(sessionStarts()).toBe(0);
+
+    isOpen.value = true;
+    await nextTick();
+
+    expect(sessionStarts()).toBe(1);
+  });
+
+  it("collects the module's events and the accepted extra ones, and asks the gates of its options", () => {
+    const isOpen = ref(true);
+
+    startTracker(buildRouter(), {
+      extraEvents: { begin_checkout: {}, "Not-A-Name": {} },
+      gates: [() => isOpen.value],
+    });
+
+    const [{ collectedEvents, isCollecting }] = hoisted.queueOptionsMock.mock.calls[0] as [
+      { collectedEvents: ReadonlySet<string>; isCollecting: () => boolean },
+    ];
+    expect(collectedEvents).toEqual(new Set([...COLLECTED_EVENTS, "begin_checkout"]));
+    expect(isCollecting()).toBe(true);
+
+    isOpen.value = false;
+
+    expect(isCollecting()).toBe(false);
+  });
+
+  it("hands the tracker the extra events of its options next to the module's own", async () => {
+    startTracker(buildRouter(), {
+      extraEvents: { wishlist_added: { addItemToWishList: (item) => ({ item_id: item.code }) } },
+    });
+    hoisted.captureMock.mockReset();
+
+    await registeredTracker().events.addItemToWishList?.({ code: "SKU-1" } as Product);
+
+    expect(hoisted.captureMock.mock.calls).toEqual([
+      ["add_to_wishlist", expect.objectContaining({ items: [expect.objectContaining({ item_id: "SKU-1" })] })],
+      ["wishlist_added", { item_id: "SKU-1" }],
+    ]);
+  });
+
+  it("passes bus events on under their GA4 names", async () => {
+    startTracker(buildRouter());
+    hoisted.captureMock.mockReset();
+
+    await registeredTracker().events.search?.("bolt", [{ code: "A" }], 3);
+
+    expect(hoisted.captureMock).toHaveBeenCalledWith("search", {
+      search_term: "bolt",
+      items_count: 3,
+      visible_items: "A",
+    });
+  });
+
+  it("sends what is queued when the page is hidden or left", () => {
+    startTracker(buildRouter());
+
+    window.dispatchEvent(new Event("pagehide"));
+
+    expect(hoisted.flushMock).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    expect(hoisted.flushMock).toHaveBeenCalledTimes(2);
+
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    expect(hoisted.flushMock).toHaveBeenCalledTimes(2);
+  });
+});

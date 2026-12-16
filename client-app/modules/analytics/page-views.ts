@@ -1,12 +1,11 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
-import { isCollecting } from "./collection";
 import { getPagePath } from "./page-path";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
 import type { CaptureOptionsType, CaptureType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
 /** Sent after the navigation: only then is the route resolved, and the view can say which page it was. */
-export function trackPageViews(router: Router, capture: CaptureType): void {
+export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): void {
   let sendPendingView: (() => void) | undefined;
 
   function sendPageView(route: RouteLocationNormalizedGeneric): void {

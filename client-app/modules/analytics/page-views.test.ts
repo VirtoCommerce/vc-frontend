@@ -1,6 +1,5 @@
 import { flushPromises } from "@vue/test-utils";
-import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { ref } from "vue";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 import type { Router } from "vue-router";
 
@@ -13,10 +12,7 @@ vi.mock("@/core/api/graphql/client", () => ({
   apolloClient: { query: hoisted.queryMock },
 }));
 
-const { trackPageViews } = await import("./page-views");
-const { registerCollectionGate } = await import("./collection");
-
-let removeGate: (() => void) | undefined;
+const { trackPageViews: trackPageViewsWithGate } = await import("./page-views");
 
 const Page = { template: "<div />" };
 
@@ -55,15 +51,14 @@ function deferSlugLookup(): (objectType: string) => Promise<void> {
   };
 }
 
+function trackPageViews(router: Router, capture: typeof hoisted.captureMock, isCollecting = () => true): void {
+  trackPageViewsWithGate(router, capture, isCollecting);
+}
+
 describe("trackPageViews", () => {
   beforeEach(() => {
     hoisted.captureMock.mockReset();
     hoisted.queryMock.mockReset();
-  });
-
-  afterEach(() => {
-    removeGate?.();
-    removeGate = undefined;
   });
 
   it("sends one page view per navigation, with the route name, its page type and its path", async () => {
@@ -134,15 +129,14 @@ describe("trackPageViews", () => {
   });
 
   it("sends no view of a page shown while a gate is closed, even once it opens before the page's type is known", async () => {
-    const isOpen = ref(false);
-    removeGate = registerCollectionGate(() => isOpen.value);
+    let isOpen = false;
     const answerSlugLookup = deferSlugLookup();
     const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
+    trackPageViews(router, hoisted.captureMock, () => isOpen);
 
     await router.push("/catalog");
     await router.push("/bolts/carriage-bolt");
-    isOpen.value = true;
+    isOpen = true;
     await answerSlugLookup("CatalogProduct");
 
     expect(pageViews()).toEqual([]);

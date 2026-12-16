@@ -72,43 +72,42 @@ counts as a view.
 3. Add the name to `COLLECTED_EVENTS`. A new name needs nothing on the backend unless the store limits
    `Analytics.AllowedEvents`.
 
-## Extending from outside the module
+## Extending: `init` options
 
-Another module or a fork changes what is collected through two functions of [`collection.ts`](./collection.ts),
-exported from the module's `index.ts`. Both may be called before or after `init`, and do nothing while the module is
-off.
-
-### More events: `registerCollectedEvent`
-
-Collects one more event name. The bus events in the second argument send it, each turning its arguments into the
-event's properties; a name the mapping already sends (`view_item_list`, `begin_checkout`, …) needs none. A handler for
-a bus event replaces the module's own.
+`init(router, options)` takes what to collect besides the module's own events, and when to collect nothing.
+`app-runner.ts` calls it, so the options are passed there, by the product or by a fork that edits that call. Both are
+read once, when `init` runs.
 
 ```ts
-import { registerCollectedEvent } from "@/modules/analytics";
-
-// `requestQuote` is a custom bus event: see "Extending with Custom Events" in the `useAnalytics` README.
-registerCollectedEvent("quote_requested", {
-  requestQuote: (quote) => ({ quote_id: quote.id, items_count: quote.items.length }),
+initAnalytics(router, {
+  extraEvents: {
+    // Sent by the module's own mapping already, so it needs no handler: listing it starts collecting it.
+    begin_checkout: {},
+    // `requestQuote` is a custom bus event: see "Extending with Custom Events" in the `useAnalytics` README.
+    quote_requested: {
+      requestQuote: (quote) => ({ quote_id: quote.id, items_count: quote.items.length }),
+    },
+  },
+  gates: [() => isAuthenticated.value && hasAcceptedCurrentTerms(user.value)],
 });
 ```
 
-The backend drops a name that does not match `^\$?[a-z][a-z0-9_]{0,62}$`, and refuses from a browser the events the
-platform records itself (`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs, registrations,
-order and payment changes). Such a name registers nothing and is logged as a warning. Properties over the size limit
-are shortened as for any other event.
+### `extraEvents`
 
-### A condition: `registerCollectionGate`
+Each key is an event name to collect. Under it are the bus events that send it, each turning its arguments into the
+event's properties. A name the mapping already sends (`view_item_list`, `begin_checkout`, …) needs none. A bus event can
+send several events: the module's own and every extra one listed for it are all sent, and one whose handler throws does
+not stop the others.
 
-While any registered gate returns `false`, nothing is queued or sent, the session start and page views included. The
-events of that time are dropped, not sent later. The gate is asked whenever an event happens, so one that reads
-reactive state takes effect without a reload; a gate that throws counts as closed. A session the gate kept closed
-starts when it opens, with how the visit began read on its landing page, the way a visit that begins signed out starts
-again at sign-in. The function returned removes the gate.
+A name is left out, with a warning in the console, when the backend would drop it: one that does not match
+`^\$?[a-z][a-z0-9_]{0,62}$`, one the module collects itself (`COLLECTED_EVENTS`), and one the platform records itself
+(`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs, registrations, order and payment
+changes), with or without a leading `$`.
 
-```ts
-import { registerCollectionGate } from "@/modules/analytics";
+An event whose properties are over the size limit is dropped, unless leaving out `items` and `visible_items` brings it
+under the limit: no other property is shortened.
 
-const { isAuthenticated, user } = useUser();
-registerCollectionGate(() => isAuthenticated.value && hasAcceptedCurrentTerms(user.value));
-```
+### `gates`
+
+While any gate returns `false`, events are not collected. A gate is asked for every event, so one that reads reactive
+state takes effect without a reload, and a gate that throws counts as closed.
