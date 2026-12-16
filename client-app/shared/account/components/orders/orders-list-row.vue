@@ -133,7 +133,7 @@ interface IProps {
   order: CustomerOrderType;
   orderScope: OrderScopeType;
   keyword?: string;
-  /** Phone screens: the hover quick view is off, the lines open only from the toggle. */
+  /** Phones and touch screens: the hover quick view is off, the lines open only from the toggle. */
   mobile?: boolean;
 }
 
@@ -202,7 +202,7 @@ function openReorder(event: MouseEvent): void {
     "order  total"
     "actions actions";
 
-  &:last-child {
+  &:last-of-type {
     @apply border-b-0;
   }
 
@@ -210,7 +210,7 @@ function openReorder(event: MouseEvent): void {
   @container (width >= theme("containers.3xl")) {
     @apply items-center px-5;
 
-    grid-template-columns: var(--columns);
+    grid-template-columns: var(--orders-list-columns);
     grid-template-areas: "lead order total actions";
   }
 

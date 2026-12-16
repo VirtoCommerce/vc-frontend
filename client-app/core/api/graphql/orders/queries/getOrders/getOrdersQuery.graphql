@@ -64,6 +64,10 @@ query GetOrders(
         imageUrl
         isGift
         quantity
+        showPlacedPrice
+        price {
+          ...money
+        }
         placedPrice {
           ...money
         }

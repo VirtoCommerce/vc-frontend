@@ -67,7 +67,7 @@
     </div>
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
-      <template v-if="appliedKeyword && !ordersLoading">
+      <template v-if="appliedKeyword">
         {{ $t("pages.account.orders.quick_list.search_summary", { keyword: appliedKeyword }, totalCount) }}
       </template>
     </p>
@@ -121,7 +121,7 @@
             :page="page"
             :order-scope="orderScope"
             :keyword="appliedKeyword"
-            :mobile="isMobile"
+            :mobile="isMobile || isTouchScreen"
             @sort="applySorting"
             @page-changed="changePage"
           />
@@ -132,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useLocalStorage } from "@vueuse/core";
+import { breakpointsTailwind, useBreakpoints, useLocalStorage, useMediaQuery } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -185,6 +185,7 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const isMobile = breakpoints.smaller("sm");
+const isTouchScreen = useMediaQuery("(hover: none)");
 
 const localKeyword = ref("");
 // The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
@@ -219,26 +220,28 @@ const catalogSearchRoute = computed(() => ({
   query: { [QueryParamName.SearchPhrase]: appliedKeyword.value },
 }));
 
+async function loadOrders() {
+  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
+  appliedKeyword.value = keyword.value;
+  setFacetsLocalization(facets.value);
+}
+
 async function changePage(newPage: number) {
   page.value = newPage;
   window.scroll({ top: 0, behavior: "smooth" });
-  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
-  setFacetsLocalization(facets.value);
+  await loadOrders();
 }
 
 async function applySorting(sortInfo: ISortInfo): Promise<void> {
   sort.value = new Sort(sortInfo.column, sortInfo.direction);
   page.value = 1;
-  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
-  setFacetsLocalization(facets.value);
+  await loadOrders();
 }
 
 async function applyKeyword() {
   keyword.value = localKeyword.value.trim();
   page.value = 1;
-  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
-  appliedKeyword.value = keyword.value;
-  setFacetsLocalization(facets.value);
+  await loadOrders();
 }
 
 async function resetKeyword() {
@@ -277,8 +280,7 @@ watch(
   async () => {
     page.value = 1;
 
-    await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
-    setFacetsLocalization(facets.value);
+    await loadOrders();
   },
   { deep: true },
 );
@@ -339,7 +341,7 @@ watch(
   }
 
   &__search-summary {
-    @apply mb-3 text-sm text-neutral-700 empty:hidden;
+    @apply mb-3 text-sm text-neutral-700 empty:mb-0;
 
     // With no results the empty view says it on screen; the summary stays for screen readers.
     &--empty {

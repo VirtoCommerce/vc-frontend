@@ -65,6 +65,10 @@ query GetOrganizationOrders(
         imageUrl
         isGift
         quantity
+        showPlacedPrice
+        price {
+          ...money
+        }
         placedPrice {
           ...money
         }

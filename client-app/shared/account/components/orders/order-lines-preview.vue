@@ -12,7 +12,7 @@
       </span>
 
       <span v-if="!compact" class="order-lines-preview__price">
-        <VcPriceDisplay :value="item.placedPrice" />
+        <VcPriceDisplay :value="item.showPlacedPrice ? item.placedPrice : item.price" />
       </span>
     </li>
   </ul>
