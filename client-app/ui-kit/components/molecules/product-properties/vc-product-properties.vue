@@ -6,9 +6,9 @@
 
 <script setup lang="ts">
 import { provide } from "vue";
-import { vcProductPropertiesKey } from "./vc-product-properties-context";
+import { vcPropertyGroupedKey } from "@/ui-kit/components/atoms/property/vc-property-context";
 
-provide(vcProductPropertiesKey, true);
+provide(vcPropertyGroupedKey, true);
 </script>
 
 <style lang="scss">

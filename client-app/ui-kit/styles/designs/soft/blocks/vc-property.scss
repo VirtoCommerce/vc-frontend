@@ -1,10 +1,10 @@
-// Soft draws a property listed in VcProductProperties as a chip: the name beside its value, with no leader dots between
-// them. Anywhere else (a line item, a page section) it keeps the kit's name, dots and value. Name and value shrink
-// together, so a long name leaves the value its share.
+// Soft draws a grouped property, one inside a parent that groups properties (VcProductProperties), as a chip: the name
+// beside its value, with no leader dots between them. Anywhere else (a line item, a page section) it keeps the kit's
+// name, dots and value. Name and value shrink together, so a long name leaves the value its share.
 .vc-property {
   $chip: "";
 
-  &--in-product-properties {
+  &--grouped {
     $chip: &;
 
     @apply flex min-w-0 max-w-full items-baseline gap-1 rounded-[--vc-radius] border border-neutral-100 bg-neutral-100 px-2 py-0.5 leading-[1.45];

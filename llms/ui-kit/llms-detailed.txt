@@ -846,7 +846,7 @@ Base container component for displaying product cards with three adaptive layout
      - disabled?: boolean - disabled state
    - Slot: default (for custom value content)
    - Features: label-dots-value layout, truncate, customizable colors
-   - Under VcProductProperties the root also carries `vc-property--in-product-properties`, for a design that draws it its own way
+   - Inside a parent that groups properties (VcProductProperties provides it) the root also carries `vc-property--grouped`, for a design that draws grouped properties its own way; classic draws them as usual
    - CSS variables: --vc-property-font-size, --vc-property-label-color, --vc-property-value-color
 
 6. **VcProductPrice** (`client-app/ui-kit/components/molecules/product-price/vc-product-price.vue`)

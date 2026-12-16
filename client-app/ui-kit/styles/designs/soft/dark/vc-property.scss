@@ -1,6 +1,7 @@
-// Dark: the neutral-100 fill is darker than the card's tint, so the chip lifts off it with a wash of the light ink.
+// Dark: a grouped property's neutral-100 fill is darker than the card's tint, so its chip lifts off it with a wash of
+// the light ink.
 .vc-property {
-  &--in-product-properties {
+  &--grouped {
     @apply border-neutral-950/10 bg-neutral-950/5;
   }
 }

@@ -396,8 +396,8 @@ describe("product card structure", () => {
       expect(propertyLabels(mountStructure(unbranded))).toEqual(["BRAND", "Color"]);
     });
 
-    it("are marked as a product's, which a property outside a product's list is not", () => {
-      const PRODUCT_PROPERTIES_MODIFIER = "vc-property--in-product-properties";
+    it("are marked as grouped, which a property outside a group is not", () => {
+      const GROUPED_MODIFIER = "vc-property--grouped";
       const product = createSimpleProduct({
         properties: [property("Color", "Red"), property("Size", "M")],
       } as Partial<Product>);
@@ -406,8 +406,8 @@ describe("product card structure", () => {
       );
 
       expect(properties).toHaveLength(2);
-      expect(properties.every((item) => item.classes(PRODUCT_PROPERTIES_MODIFIER))).toBe(true);
-      expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(PRODUCT_PROPERTIES_MODIFIER)).toBe(false);
+      expect(properties.every((item) => item.classes(GROUPED_MODIFIER))).toBe(true);
+      expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(GROUPED_MODIFIER)).toBe(false);
     });
   });
 

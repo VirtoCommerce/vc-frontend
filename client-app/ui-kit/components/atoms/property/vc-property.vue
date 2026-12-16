@@ -4,7 +4,7 @@
       'vc-property',
       {
         'vc-property--disabled': disabled,
-        'vc-property--in-product-properties': isInProductProperties,
+        'vc-property--grouped': isGrouped,
       },
     ]"
   >
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { inject } from "vue";
-import { vcProductPropertiesKey } from "@/ui-kit/components/molecules/product-properties/vc-product-properties-context";
+import { vcPropertyGroupedKey } from "./vc-property-context";
 
 interface IProps {
   label: string;
@@ -30,8 +30,11 @@ interface IProps {
 
 defineProps<IProps>();
 
-/** Under VcProductProperties the root carries `--in-product-properties`, for a design that draws it its own way. */
-const isInProductProperties = inject(vcProductPropertiesKey, false);
+/**
+ * Inside a parent that groups properties (VcProductProperties provides it) the root carries `--grouped`, so a design
+ * can draw grouped properties its own way; classic draws them as usual.
+ */
+const isGrouped = inject(vcPropertyGroupedKey, false);
 </script>
 
 <style lang="scss">
