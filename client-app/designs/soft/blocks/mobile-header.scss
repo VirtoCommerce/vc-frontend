@@ -1,0 +1,84 @@
+// The plate: the strip and the bar as one surface with the plate's corners, inset by the frame's side space (the header
+// reads --vc-frame-header-width). The rows take its corners from it. Pinned, its top corners square and its shadow
+// deepens; with the search open its bottom corners square, and the search panel takes them (mobile-search-bar.scss).
+.mobile-header {
+  $stuck-drop: (
+    "0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)",
+    "0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent)"
+  );
+
+  // The desktop plate's glass (app-header.scss): three stops, not a flat wash, so it reads as thickness.
+  --mobile-header-plate-bg-color: var(--header-bottom-bg-color);
+  --mobile-header-plate-tint-top: color-mix(in srgb, var(--mobile-header-plate-bg-color) 94%, transparent);
+  --mobile-header-plate-tint-middle: color-mix(in srgb, var(--mobile-header-plate-bg-color) 82%, transparent);
+  --mobile-header-plate-tint-bottom: color-mix(in srgb, var(--mobile-header-plate-bg-color) 86%, transparent);
+  --mobile-header-plate-tint-middle-position: 0.58;
+  --mobile-header-plate-backdrop-filter: saturate(190%) blur(22px);
+  --mobile-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
+  // The desktop plate's shadow step: the line along the bottom, then the shadow that lifts it off the canvas. The search
+  // panel draws the same step.
+  --vc-shadow-default-1: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
+  --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+
+  // The lift on the whole plate, strip included; the open search panel covers it instead of taking it on its top.
+  @apply rounded-[--vc-plate-radius];
+
+  box-shadow: var(--vc-shadow-default-2);
+  transition:
+    border-radius var(--app-header-transition),
+    box-shadow var(--app-header-transition);
+
+  // Translucent with nothing blurred behind it reads washed out, so the glass takes the solid colour.
+  @supports not (backdrop-filter: blur(1px)) {
+    --mobile-header-plate-tint-top: var(--mobile-header-plate-bg-color);
+    --mobile-header-plate-tint-middle: var(--mobile-header-plate-bg-color);
+    --mobile-header-plate-tint-bottom: var(--mobile-header-plate-bg-color);
+  }
+
+  &--stuck {
+    --vc-shadow-default-2: #{$stuck-drop};
+
+    @apply rounded-t-none;
+  }
+
+  &--search-visible {
+    @apply rounded-b-none;
+  }
+
+  // The strip keeps its fill (ship-to-selector.scss) and, as the top row, the plate's top corners; under an announcement
+  // the plate's top is the announcement's own edge.
+  &__top {
+    &:where(:first-child) {
+      @apply rounded-t-[inherit];
+    }
+  }
+
+  &__bottom {
+    @apply rounded-b-[inherit];
+  }
+
+  // A page's own row in the nested header's slot sits on the same glass as the bar.
+  &__custom,
+  &__bar {
+    @apply rounded-b-[inherit] bg-transparent;
+
+    // Behind the row's content, not on the row: a backdrop-filter there would make the row the containing block of the
+    // fixed search backdrop and of an extension's fixed panel. On the row, not the header: the search panel slides out
+    // from under it and the row covers it on the way, as the filled row does.
+    &::before {
+      @apply absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,var(--mobile-header-plate-tint-top),var(--mobile-header-plate-tint-middle)_calc(var(--mobile-header-plate-tint-middle-position)*100%),var(--mobile-header-plate-tint-bottom))] content-[''];
+
+      backdrop-filter: var(--mobile-header-plate-backdrop-filter);
+      box-shadow: var(--mobile-header-plate-sheen), var(--vc-shadow-default-1);
+    }
+  }
+
+  &__bar {
+    @apply border-b-0;
+  }
+
+  // The desktop header's icon colour (bottom-header-link.scss).
+  &__icon {
+    --vc-icon-color: var(--color-secondary-600);
+  }
+}

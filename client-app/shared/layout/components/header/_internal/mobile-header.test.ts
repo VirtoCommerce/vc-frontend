@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import MobileHeader from "./mobile-header.vue";
 
-const { headerHeight, Empty } = await vi.hoisted(async () => {
+const { headerTop, headerHeight, Empty } = await vi.hoisted(async () => {
   const vue = await import("vue");
   return {
+    headerTop: vue.ref(0),
     headerHeight: vue.ref(0),
     Empty: (name: string) => ({ default: vue.defineComponent({ name, setup: () => () => null }) }),
   };
@@ -13,7 +14,7 @@ const { headerHeight, Empty } = await vi.hoisted(async () => {
 
 vi.mock("@vueuse/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@vueuse/core")>()),
-  useElementSize: () => ({ height: headerHeight }),
+  useElementBounding: () => ({ top: headerTop, height: headerHeight }),
 }));
 
 vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({
@@ -60,6 +61,7 @@ enableAutoUnmount(afterEach);
 
 describe("MobileHeader", () => {
   afterEach(() => {
+    headerTop.value = 0;
     headerHeight.value = 0;
     document.documentElement.style.removeProperty("--vc-app-header-height");
   });
@@ -76,5 +78,26 @@ describe("MobileHeader", () => {
     await nextTick();
 
     expect(appHeaderHeight()).toBe("146px");
+  });
+
+  it("is stuck only while its box touches the window's top", async () => {
+    const wrapper = createWrapper();
+    const header = wrapper.find(".mobile-header");
+
+    headerTop.value = 13;
+    headerHeight.value = 90;
+    await nextTick();
+
+    expect(header.classes()).not.toContain("mobile-header--stuck");
+
+    headerTop.value = 0;
+    await nextTick();
+
+    expect(header.classes()).toContain("mobile-header--stuck");
+
+    headerHeight.value = 0;
+    await nextTick();
+
+    expect(header.classes()).not.toContain("mobile-header--stuck");
   });
 });
