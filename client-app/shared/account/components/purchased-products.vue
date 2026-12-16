@@ -279,8 +279,6 @@ const linesById = computed<Record<string, ReorderLineType>>(() => {
     sku: product.sku ?? "",
     imageUrl: product.imageUrl ?? undefined,
     quantity: product.lastQuantity,
-    showPlacedPrice: product.showLastPlacedPrice,
-    placedPrice: product.lastPlacedPrice,
   }));
 
   return Object.fromEntries(

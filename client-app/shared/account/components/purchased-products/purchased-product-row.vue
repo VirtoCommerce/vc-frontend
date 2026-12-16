@@ -170,7 +170,7 @@ import OrderLinePhoto from "../orders/order-line-photo.vue";
 import PurchasedProductHistory from "./purchased-product-history.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
-import type { PriceChangeType, ReorderLineType } from "@/core/utilities";
+import type { ReorderLineType } from "@/core/utilities";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
 interface IEmits {
@@ -178,6 +178,8 @@ interface IEmits {
   (event: "reorder"): void;
   (event: "showOrders"): void;
 }
+
+type PriceComparisonType = "up" | "down" | "same";
 
 interface IProps {
   product: PurchasedProductFragment;
@@ -238,7 +240,7 @@ const ordersAndUnits = computed(() =>
 );
 
 // Prices in different currencies are not compared: the last order may be in another currency than the store's current one.
-const priceComparison = computed<PriceChangeType | "same" | undefined>(() => {
+const priceComparison = computed<PriceComparisonType | undefined>(() => {
   const current = props.product.currentPrice?.actual;
   const last = props.product.lastPlacedPrice;
 
