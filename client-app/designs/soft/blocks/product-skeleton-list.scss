@@ -1,6 +1,12 @@
 // Soft's loading row is the row's flat plate, with the card's corners, on a neutral-100 hairline at every width, with
 // an 80px photo and a pill for the button. It draws no maker line.
 .product-skeleton-list {
+  // The loaded row's add-to-cart widths (blocks/product-card.scss): the wide row's cell, and under containers.4xl the
+  // larger one the cell takes up to and the smaller one it takes no less than.
+  $cart-width: 10.5rem;
+  $cart-min-width: 9.375rem;
+  $cart-max-width: 13.75rem;
+
   &__wrapper {
     @apply gap-x-3 rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-100 px-4 py-3 shadow-none outline-0;
 
@@ -22,6 +28,11 @@
         "stock       stock"
         "pricing     pricing"
         "add-to-cart actions";
+    }
+
+    // From containers.4xl the add-to-cart's column is as wide as the loaded row's cell.
+    @container (min-width: theme("containers.4xl")) {
+      grid-template-columns: min-content 1fr 7rem 8.75rem $cart-width auto;
     }
   }
 
@@ -60,7 +71,7 @@
     @apply h-[2.375rem] rounded-full border-0;
 
     @container (width < theme("containers.4xl")) {
-      @apply mt-2.5 w-[13.75rem] min-w-[9.375rem] max-w-full;
+      @apply mt-2.5 w-[#{$cart-max-width}] min-w-[#{$cart-min-width}] max-w-full;
     }
   }
 
