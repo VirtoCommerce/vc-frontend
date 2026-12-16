@@ -925,7 +925,10 @@
             "predefined_prefix": "Forhåndsvalgt",
             "option_label": "Alternativ {0}: {1}"
           },
-          "price_breakdown": "Grunnpris {base} + valg {options}",
+          "price_breakdown": {
+            "base": "Grunnpris",
+            "options": "Valg"
+          },
           "details": {
             "title": "Detaljer",
             "button": "Detaljer"

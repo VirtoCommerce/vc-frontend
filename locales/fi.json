@@ -925,7 +925,10 @@
             "predefined_prefix": "Esivalittu",
             "option_label": "Vaihtoehto {0}: {1}"
           },
-          "price_breakdown": "Perushinta {base} + valinnat {options}",
+          "price_breakdown": {
+            "base": "Perushinta",
+            "options": "Valinnat"
+          },
           "details": {
             "title": "Tiedot",
             "button": "Tiedot"

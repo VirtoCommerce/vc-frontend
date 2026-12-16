@@ -925,7 +925,10 @@
             "predefined_prefix": "定義済み",
             "option_label": "オプション{0}: {1}"
           },
-          "price_breakdown": "基本価格 {base} + オプション {options}",
+          "price_breakdown": {
+            "base": "基本価格",
+            "options": "オプション"
+          },
           "details": {
             "title": "詳細",
             "button": "詳細"

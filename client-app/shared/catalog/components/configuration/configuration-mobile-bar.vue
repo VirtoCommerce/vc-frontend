@@ -26,18 +26,12 @@
         </div>
 
         <VcScrollbar vertical class="configuration-mobile-bar__panel-body">
-          <ConfigurationPriceBreakdown
-            class="configuration-mobile-bar__breakdown"
-            :product-id="product.id"
-            :base-price="product.price"
-          />
-
           <ProductConfigurationChecklist :product-id="product.id" @navigate="isDetailsOpen = false" />
         </VcScrollbar>
       </section>
     </Transition>
 
-    <div v-if="hasSections" class="configuration-mobile-bar__status-row">
+    <div v-if="hasSections && !isDetailsOpen" class="configuration-mobile-bar__status-row">
       <output
         :class="['configuration-mobile-bar__status', { 'configuration-mobile-bar__status--ready': isReady }]"
         data-test-id="configuration-status"
@@ -48,7 +42,6 @@
       </output>
 
       <VcButton
-        v-if="!isDetailsOpen"
         ref="detailsButton"
         color="secondary"
         variant="ghost"
@@ -60,7 +53,13 @@
       </VcButton>
     </div>
 
-    <ProductPrice compact :product="product" :variations="variations" :template-layout="templateLayout" />
+    <ProductPrice
+      compact
+      :with-breakdown="isDetailsOpen"
+      :product="product"
+      :variations="variations"
+      :template-layout="templateLayout"
+    />
   </div>
 </template>
 
@@ -71,7 +70,6 @@ import { useI18n } from "vue-i18n";
 import { useConfigurationStatus } from "@/shared/catalog/composables";
 import { useComponentId } from "@/ui-kit/composables";
 import ProductPrice from "../product-price.vue";
-import ConfigurationPriceBreakdown from "./configuration-price-breakdown.vue";
 import ProductConfigurationChecklist from "./product-configuration-checklist.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { VcButton } from "@/ui-kit/components";
@@ -128,7 +126,7 @@ useEventListener(panel, "keydown", (event: KeyboardEvent) => {
 <style lang="scss">
 .configuration-mobile-bar {
   &__panel {
-    @apply mb-3 border-b border-neutral-200 pb-3;
+    @apply mb-3;
   }
 
   &__panel-header {
@@ -138,10 +136,6 @@ useEventListener(panel, "keydown", (event: KeyboardEvent) => {
   &__panel-body {
     // Keeps the price and Add to cart in view while a long checklist scrolls.
     @apply max-h-[50vh];
-  }
-
-  &__breakdown {
-    @apply mb-3;
   }
 
   &__status-row {

@@ -925,7 +925,10 @@
             "predefined_prefix": "预定义",
             "option_label": "选项 {0}: {1}"
           },
-          "price_breakdown": "基础价格 {base} + 选项 {options}",
+          "price_breakdown": {
+            "base": "基础价格",
+            "options": "选项"
+          },
           "details": {
             "title": "详情",
             "button": "详情"

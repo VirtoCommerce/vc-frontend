@@ -88,20 +88,20 @@
     </template>
 
     <template v-else>
-      <div class="product-price__header">
-        <div class="product-price__label">
-          {{ $t("pages.product.price_label") }}
-        </div>
-
-        <Price class="product-price__value" :loading="configuredLineItemLoading" :value="price" />
-      </div>
-
       <ConfigurationPriceBreakdown
-        v-if="product.isConfigurable && !compact"
+        v-if="isBreakdownShown"
         class="product-price__breakdown"
         :product-id="product.id"
         :base-price="product.price"
       />
+
+      <div class="product-price__header">
+        <div class="product-price__label">
+          {{ isBreakdownShown ? $t("common.labels.total") : $t("pages.product.price_label") }}
+        </div>
+
+        <Price class="product-price__value" :loading="configuredLineItemLoading" :value="price" />
+      </div>
 
       <div class="product-price__actions">
         <ExtensionPoint
@@ -152,6 +152,8 @@ interface IProps {
   templateLayout?: string;
   /** Layout for the floating mobile bar: a tighter gap above the add-to-cart button and no price breakdown. */
   compact?: boolean;
+  /** Shows a configurable product's price breakdown in the compact layout too. */
+  withBreakdown?: boolean;
 }
 
 const props = defineProps<IProps>();
@@ -165,6 +167,10 @@ const { variationResult } = useProductVariationProperties(computed(() => variati
 const { configurableLineItemId } = useConfigurableLineItemId();
 
 const isDigital = computed<boolean>(() => props.product.productType === ProductType.Digital);
+
+const isBreakdownShown = computed<boolean>(
+  () => !!props.product.isConfigurable && (!props.compact || props.withBreakdown),
+);
 
 const variationsInCartQty = computed<number>(() => {
   if (!props.product) {
@@ -209,7 +215,7 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
   }
 
   &__breakdown {
-    @apply mt-1;
+    @apply mb-3;
   }
 
   &__actions {

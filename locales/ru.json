@@ -925,7 +925,10 @@
             "predefined_prefix": "Предопределенный",
             "option_label": "Опция {0}: {1}"
           },
-          "price_breakdown": "Базовая цена {base} + опции {options}",
+          "price_breakdown": {
+            "base": "Базовая цена",
+            "options": "Опции"
+          },
           "details": {
             "title": "Подробности",
             "button": "Подробности"

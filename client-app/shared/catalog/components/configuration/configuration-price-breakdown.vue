@@ -1,17 +1,31 @@
 <template>
-  <div v-if="base && options" class="configuration-price-breakdown" data-test-id="configuration-price-breakdown">
+  <dl v-if="base && options" class="configuration-price-breakdown" data-test-id="configuration-price-breakdown">
     <VcLoaderOverlay v-if="loading" />
 
-    <i18n-t keypath="shared.catalog.product_details.product_configuration.price_breakdown" tag="span">
-      <template #base>
-        <VcPriceDisplay class="configuration-price-breakdown__value" :value="base" />
-      </template>
+    <div class="configuration-price-breakdown__row">
+      <dt>{{ $t("shared.catalog.product_details.product_configuration.price_breakdown.base") }}</dt>
 
-      <template #options>
-        <VcPriceDisplay class="configuration-price-breakdown__value" :value="options" />
-      </template>
-    </i18n-t>
-  </div>
+      <dd><VcPriceDisplay :value="base" data-test-id="configuration-base-price" /></dd>
+    </div>
+
+    <div class="configuration-price-breakdown__row">
+      <dt>{{ $t("shared.catalog.product_details.product_configuration.price_breakdown.options") }}</dt>
+
+      <dd>
+        {{ options.amount > 0 ? "+" : "" }}
+        <VcPriceDisplay :value="options" data-test-id="configuration-options-price" />
+      </dd>
+    </div>
+
+    <div v-if="discount" class="configuration-price-breakdown__row">
+      <dt>{{ $t("common.labels.discount") }}</dt>
+
+      <dd>
+        {{ discount.amount > 0 ? "-" : "" }}
+        <VcPriceDisplay :value="discount" data-test-id="configuration-discount" />
+      </dd>
+    </div>
+  </dl>
 </template>
 
 <script setup lang="ts">
@@ -32,14 +46,16 @@ const { configuredLineItem, loading } = useConfigurableProduct(configurableProdu
 const base = computed(() => props.basePrice?.actual);
 
 const options = computed(() => configuredLineItem.value?.optionsPrice);
+
+const discount = computed(() => configuredLineItem.value?.discountAmount);
 </script>
 
 <style lang="scss">
 .configuration-price-breakdown {
-  @apply relative text-end text-sm text-neutral-700;
+  @apply relative border-b border-neutral-200 pb-2 text-base;
 
-  &__value {
-    @apply font-bold text-[--price-color];
+  &__row {
+    @apply flex justify-between gap-2;
   }
 }
 </style>

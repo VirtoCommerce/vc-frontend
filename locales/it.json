@@ -925,7 +925,10 @@
             "predefined_prefix": "Predefinito",
             "option_label": "Opzione {0}: {1}"
           },
-          "price_breakdown": "Base {base} + opzioni {options}",
+          "price_breakdown": {
+            "base": "Prezzo base",
+            "options": "Opzioni"
+          },
           "details": {
             "title": "Dettagli",
             "button": "Dettagli"

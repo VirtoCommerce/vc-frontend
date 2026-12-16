@@ -28,6 +28,12 @@ const ChecklistStub = defineComponent({
   template: "<button data-test-id=\"checklist-link-stub\" @click=\"$emit('navigate', 'section-1')\" />",
 });
 
+const ProductPriceStub = defineComponent({
+  name: "ProductPrice",
+  props: { compact: Boolean, withBreakdown: Boolean },
+  template: "<div />",
+});
+
 const product = { id: "configurable-product", price: {} } as unknown as Product;
 
 let mountedWrapper: { unmount: () => void } | undefined;
@@ -42,8 +48,7 @@ function mountBar() {
         VcIcon: true,
         VcTypography: { template: "<h2><slot /></h2>" },
         VcScrollbar: { template: "<div><slot /></div>" },
-        ProductPrice: true,
-        ConfigurationPriceBreakdown: true,
+        ProductPrice: ProductPriceStub,
         ProductConfigurationChecklist: ChecklistStub,
       },
       mocks: { $t: (key: string) => key },
@@ -79,14 +84,20 @@ describe("ConfigurationMobileBar details", () => {
     expect(wrapper.find(DETAILS_BUTTON).exists()).toBe(true);
   });
 
-  it("unfolds the price breakdown and the checklist, hides Details and focuses the close button", async () => {
+  it("shows the price without its breakdown while the details are folded", () => {
+    const wrapper = mountBar();
+
+    expect(wrapper.getComponent(ProductPriceStub).props("withBreakdown")).toBe(false);
+  });
+
+  it("unfolds the checklist and the price breakdown, hides the status row and focuses the close button", async () => {
     const wrapper = mountBar();
 
     await openDetails(wrapper);
 
-    const details = wrapper.get(DETAILS);
-    expect(details.findComponent({ name: "ConfigurationPriceBreakdown" }).exists()).toBe(true);
-    expect(details.findComponent(ChecklistStub).exists()).toBe(true);
+    expect(wrapper.get(DETAILS).findComponent(ChecklistStub).exists()).toBe(true);
+    expect(wrapper.getComponent(ProductPriceStub).props("withBreakdown")).toBe(true);
+    expect(wrapper.find('[data-test-id="configuration-status"]').exists()).toBe(false);
     expect(wrapper.find(DETAILS_BUTTON).exists()).toBe(false);
     expect(document.activeElement).toBe(wrapper.get(CLOSE_BUTTON).element);
   });

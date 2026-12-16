@@ -925,7 +925,10 @@
             "predefined_prefix": "Fördefinierad",
             "option_label": "Alternativ {0}: {1}"
           },
-          "price_breakdown": "Grundpris {base} + tillval {options}",
+          "price_breakdown": {
+            "base": "Grundpris",
+            "options": "Tillval"
+          },
           "details": {
             "title": "Detaljer",
             "button": "Detaljer"
