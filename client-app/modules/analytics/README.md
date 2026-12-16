@@ -54,15 +54,26 @@ counts as a view.
 - Events are queued ([`composables/useAnalyticsQueue.ts`](./composables/useAnalyticsQueue.ts)) and sent in one
   request a second later, or at once when the page is hidden or left. Every event carries its own id, so a retried
   request is stored once. A failed request is offered once more and then dropped.
+- Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
+  a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries what fits in 32 KB;
+  the rest leaves in the next requests if the page stays open.
 - A session ([`session.ts`](./session.ts)) lives in the tab's session storage, so it survives the reload a sign-in
   makes; with storage blocked it lives as long as the page. How the visit started — landing page, external referrer
-  (origin and path only), `utm_*` — is read once, on the landing page, and travels in the `context` of every event,
-  together with the page path, the language and the screen size.
-- A path is stored without its query string. A route with parameters of its own is stored as its pattern
-  ([`page-path.ts`](./page-path.ts)): `/shared-list/:sharingKey` carries a key that opens the list. Catalog and
-  content URLs are stored as they are.
-- The backend drops an event whose properties are over 16 KB, so a longer one is sent without its `items` list and
-  keeps its totals.
+  (origin and path only), `utm_*` — is read once, from the address the visit landed on, and travels in the `context`
+  of every event, together with the page path, the language and the screen size. The tracker starts after the first
+  navigation, so the landing page resolves against every route, those of modules and plugins included; a guard that
+  redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
+- `session_start` is sent when the tracker starts and when the visitor signs in or switches organization. While their
+  events are not collected (a closed gate, a signed-out visitor in a store that does not collect them), it goes with
+  the first event that is.
+- A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
+  characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
+  A route with parameters of
+  its own is stored as its pattern ([`page-path.ts`](./page-path.ts)): `/shared-list/:sharingKey` carries a key that
+  opens the list, `/punchout/:sessionToken` a sign-in. A URL only the catch-all route matches — catalog, content, a
+  page that does not exist — is stored as it is.
+- The backend drops an event whose properties are over 16 KB, so a longer one is sent without its `items` and
+  `visible_items` lists and keeps its totals; one still over the limit is dropped.
 - `search_term` is what the visitor typed, as it was typed.
 
 ## Adding an event
@@ -109,5 +120,11 @@ under the limit: no other property is shortened.
 
 ### `gates`
 
-While any gate returns `false`, events are not collected. A gate is asked for every event, so one that reads reactive
-state takes effect without a reload, and a gate that throws counts as closed.
+While any gate returns `false`, nothing is queued or sent: an event is dropped when it happens, and what was queued
+before the gate closed is dropped when it would leave, a retry included. A request already on its way is not called
+back. A gate is asked for every event and before every request, so a plain function works as well as one that reads
+reactive state, neither needs a reload, and a gate that throws counts as closed.
+
+A session the gate kept from starting starts with the first event collected after it opens. How the visit started is
+read when the tracker starts and kept in session storage while a gate is closed too, so that session still has it; it
+leaves the page only inside the context of a collected event.

@@ -1,5 +1,7 @@
-import { SESSION_IDENTITY_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
+import { Logger } from "@/core/utilities/logger";
+import { DEBUG_PREFIX, MAX_PATH_LENGTH, SESSION_IDENTITY_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
 import { createId } from "./utils";
+import type { LocationQuery } from "vue-router";
 
 /** How the visitor arrived. Read once, when the session starts: a later page would describe the site itself. */
 export type SessionType = {
@@ -13,22 +15,23 @@ export type SessionType = {
   utm_content?: string;
 };
 
+export type LandingType = { path: string; query: LocationQuery };
+
 // With storage blocked the session lives as long as the page does, which still groups the events of that page.
 let sessionWithoutStorage: SessionType | undefined;
+let startedIdentityKey: string | undefined;
 
 const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
 
-/**
- * One session per tab, kept in session storage so the reload a sign-in or an organization switch makes stays in it.
- */
-export function getSession(getLandingPath: () => string = () => location.pathname): SessionType {
+/** One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes. */
+export function getSession(landing: LandingType): SessionType {
   const stored = readSession() ?? sessionWithoutStorage;
 
   if (stored) {
     return stored;
   }
 
-  const session = startSession(getLandingPath());
+  const session = startSession(landing);
 
   try {
     // nosemgrep: vc-token-in-web-storage -- an analytics visit id and its landing data, no credential
@@ -40,24 +43,27 @@ export function getSession(getLandingPath: () => string = () => location.pathnam
   return session;
 }
 
-/**
- * True the first time the session is seen under this identity. A visit is counted for whoever makes it, and a
- * session that starts signed out is not yet anybody's: it starts again, for the customer and their organization,
- * once they sign in or switch organization.
- */
-export function startSessionFor(identityKey: string): boolean {
-  try {
-    if (sessionStorage.getItem(SESSION_IDENTITY_STORAGE_KEY) === identityKey) {
-      return false;
-    }
-
-    // nosemgrep: vc-token-in-web-storage -- the user and organization ids of the visit, no credential
-    sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey);
-  } catch {
-    // No storage to remember it in: reported once per page load.
+export function isSessionStartedFor(identityKey: string): boolean {
+  if (startedIdentityKey === identityKey) {
+    return true;
   }
 
-  return true;
+  try {
+    return sessionStorage.getItem(SESSION_IDENTITY_STORAGE_KEY) === identityKey;
+  } catch {
+    return false;
+  }
+}
+
+export function markSessionStartedFor(identityKey: string): void {
+  startedIdentityKey = identityKey;
+
+  try {
+    // nosemgrep: vc-token-in-web-storage -- the user and organization ids of the visit, no credential
+    sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey);
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "session identity kept in memory only", e);
+  }
 }
 
 function readSession(): SessionType | undefined {
@@ -74,19 +80,18 @@ function readSession(): SessionType | undefined {
   }
 }
 
-function startSession(landingPath: string): SessionType {
-  const params = new URLSearchParams(location.search);
+function startSession({ path, query }: LandingType): SessionType {
   const session: SessionType = {
     id: createId(),
-    landing_path: landingPath,
+    landing_path: path,
     referrer: getExternalReferrer(),
   };
 
   for (const name of UTM_NAMES) {
-    const value = params.get(name)?.slice(0, 128);
+    const value = query[name];
 
-    if (value) {
-      session[name] = value;
+    if (typeof value === "string" && value) {
+      session[name] = value.slice(0, 128);
     }
   }
 
@@ -98,7 +103,11 @@ function getExternalReferrer(): string | undefined {
   try {
     const referrer = new URL(document.referrer);
 
-    return referrer.origin === location.origin ? undefined : `${referrer.origin}${referrer.pathname}`;
+    if (referrer.origin === location.origin) {
+      return undefined;
+    }
+
+    return `${referrer.origin}${referrer.pathname}`.slice(0, MAX_PATH_LENGTH);
   } catch {
     return undefined;
   }

@@ -6,41 +6,37 @@ import { acceptExtraEvents, addExtraEvents, createCollectionGate } from "./colle
 import { useAnalyticsQueue } from "./composables/useAnalyticsQueue";
 import { COLLECTED_EVENTS, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
 import { createAnalyticsEvents } from "./events";
-import { getCustomerIdentity } from "./identity";
+import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { getPagePath } from "./page-path";
 import { trackPageViews } from "./page-views";
-import { getSession, startSessionFor } from "./session";
+import { getSession } from "./session";
+import type { LandingType } from "./session";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
 
-export function startTracker(router: Router, { extraEvents, gates }: InitOptionsType = {}): void {
+export function startTracker(
+  router: Router,
+  landingLocation: string,
+  { extraEvents, gates }: InitOptionsType = {},
+): void {
   const acceptedEvents = acceptExtraEvents(extraEvents);
   const isCollecting = createCollectionGate(gates);
-  const resolvePagePath = (): string => getPagePath(router);
+  const landingRoute = router.resolve(landingLocation);
+  const landing: LandingType = { path: getPagePath(landingRoute), query: landingRoute.query };
   const { capture, flush } = useAnalyticsQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
-    resolvePagePath,
+    resolvePagePath: () => getPagePath(router.currentRoute.value),
+    getSession: () => getSession(landing),
   });
 
   // Read now, also for a visitor not collected until they sign in: by then the landing page and the campaign are gone.
-  getSession(resolvePagePath);
+  getSession(landing);
 
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.
   watch(
-    () => {
-      if (!isCollecting()) {
-        return undefined;
-      }
-
-      const identity = getCustomerIdentity(useUser());
-      return identity ? `${identity.userId}|${identity.organizationId ?? ""}` : "";
-    },
-    (identityKey) => {
-      if (identityKey !== undefined && startSessionFor(identityKey)) {
-        capture(SESSION_START_EVENT);
-      }
-    },
+    () => getIdentityKey(getCustomerIdentity(useUser())),
+    () => capture(SESSION_START_EVENT),
     { immediate: true },
   );
 
@@ -52,10 +48,10 @@ export function startTracker(router: Router, { extraEvents, gates }: InitOptions
   trackPageViews(router, capture, isCollecting);
 
   // `visibilitychange` is the last event a mobile browser reliably fires; `pagehide` covers a desktop tab being closed.
-  useEventListener(window, "pagehide", flush);
+  useEventListener(window, "pagehide", () => flush({ keepalive: true }));
   useEventListener(document, "visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      flush();
+      flush({ keepalive: true });
     }
   });
 }

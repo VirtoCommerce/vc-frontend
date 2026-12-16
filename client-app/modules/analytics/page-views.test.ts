@@ -12,7 +12,7 @@ vi.mock("@/core/api/graphql/client", () => ({
   apolloClient: { query: hoisted.queryMock },
 }));
 
-const { trackPageViews: trackPageViewsWithGate } = await import("./page-views");
+const { trackPageViews } = await import("./page-views");
 
 const Page = { template: "<div />" };
 
@@ -51,21 +51,22 @@ function deferSlugLookup(): (objectType: string) => Promise<void> {
   };
 }
 
-function trackPageViews(router: Router, capture: typeof hoisted.captureMock, isCollecting = () => true): void {
-  trackPageViewsWithGate(router, capture, isCollecting);
+/** On the page the tracker starts on, as it starts after the first navigation. */
+async function startOn(path: string, isCollecting = (): boolean => true): Promise<Router> {
+  const router = buildRouter();
+  await router.push(path);
+  trackPageViews(router, hoisted.captureMock, isCollecting);
+  return router;
 }
 
 describe("trackPageViews", () => {
   beforeEach(() => {
-    hoisted.captureMock.mockReset();
     hoisted.queryMock.mockReset();
   });
 
-  it("sends one page view per navigation, with the route name, its page type and its path", async () => {
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
+  it("sends a view of the page it starts on and one per navigation, with the route name, page type and path", async () => {
+    const router = await startOn("/catalog");
 
-    await router.push("/catalog");
     await router.push("/sign-in");
 
     expect(pageViews()).toMatchObject([
@@ -76,26 +77,35 @@ describe("trackPageViews", () => {
 
   it("sends a slug page's view once the slug tells what the page is", async () => {
     const answerSlugLookup = deferSlugLookup();
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
+    const router = await startOn("/sign-in");
 
     await router.push("/bolts/carriage-bolt");
+
+    expect(pageViews()).toHaveLength(1);
+
+    await answerSlugLookup("CatalogProduct");
+
+    expect(pageViews().slice(1)).toMatchObject([
+      { properties: { route_name: "Matcher", page_type: "product" }, path: "/bolts/carriage-bolt" },
+    ]);
+  });
+
+  it("sends the view of a slug page it starts on once the slug tells what the page is", async () => {
+    const answerSlugLookup = deferSlugLookup();
+
+    await startOn("/bolts/carriage-bolt");
 
     expect(pageViews()).toEqual([]);
 
     await answerSlugLookup("CatalogProduct");
 
-    expect(pageViews()).toMatchObject([
-      { properties: { route_name: "Matcher", page_type: "product" }, path: "/bolts/carriage-bolt" },
-    ]);
+    expect(pageViews()).toMatchObject([{ properties: { page_type: "product" }, path: "/bolts/carriage-bolt" }]);
   });
 
   it("sends a slug page left before its type came back untyped, as the page and the moment it was viewed", async () => {
     deferSlugLookup();
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
+    const router = await startOn("/bolts/carriage-bolt");
 
-    await router.push("/bolts/carriage-bolt");
     const leftAt = new Date();
     await router.push("/sign-in");
 
@@ -109,32 +119,28 @@ describe("trackPageViews", () => {
 
   it("sends a slug page untyped when the lookup fails", async () => {
     hoisted.queryMock.mockRejectedValueOnce(new Error("network"));
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
 
-    await router.push("/bolts/carriage-bolt");
+    await startOn("/bolts/carriage-bolt");
     await flushPromises();
 
     expect(pageViews()).toHaveLength(1);
     expect(pageViews()[0].properties.page_type).toBeUndefined();
   });
 
-  it("stores a route with a secret in its URL as its pattern", async () => {
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock);
+  it("stores a route with a secret in its URL as its pattern, and no query or hash of any page", async () => {
+    const router = await startOn("/shared-list/3f9c-secret-key?token=1#key");
 
-    await router.push("/shared-list/3f9c-secret-key");
+    await router.push("/bolts/carriage-bolt?token=2#key");
+    await flushPromises();
 
-    expect(pageViews()[0].path).toBe("/shared-list/:sharingKey");
+    expect(pageViews().map(({ path }) => path)).toEqual(["/shared-list/:sharingKey", "/bolts/carriage-bolt"]);
   });
 
   it("sends no view of a page shown while a gate is closed, even once it opens before the page's type is known", async () => {
     let isOpen = false;
     const answerSlugLookup = deferSlugLookup();
-    const router = buildRouter();
-    trackPageViews(router, hoisted.captureMock, () => isOpen);
+    const router = await startOn("/catalog", () => isOpen);
 
-    await router.push("/catalog");
     await router.push("/bolts/carriage-bolt");
     isOpen = true;
     await answerSlugLookup("CatalogProduct");
@@ -149,9 +155,9 @@ describe("trackPageViews", () => {
   it("sends nothing for a navigation that did not happen", async () => {
     const router = buildRouter();
     router.beforeEach((to) => to.path !== "/sign-in");
-    trackPageViews(router, hoisted.captureMock);
-
     await router.push("/catalog");
+    trackPageViews(router, hoisted.captureMock, () => true);
+
     await router.push("/sign-in");
 
     expect(pageViews()).toHaveLength(1);

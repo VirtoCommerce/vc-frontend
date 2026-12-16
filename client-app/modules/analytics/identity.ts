@@ -24,3 +24,7 @@ export function getCustomerIdentity(source: CustomerIdentitySourceType): Custome
     organizationId: source.organization.value?.id || undefined,
   };
 }
+
+export function getIdentityKey(identity: CustomerIdentityType | undefined): string {
+  return identity ? `${identity.userId}|${identity.organizationId ?? ""}` : "";
+}

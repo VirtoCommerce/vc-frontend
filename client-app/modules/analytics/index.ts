@@ -19,9 +19,13 @@ export function init(router: Router, options: InitOptionsType = {}): void {
 }
 
 async function start(router: Router, options: InitOptionsType): Promise<void> {
+  // Read before the first navigation: a guard may redirect it, as a store closed to guests does with every page.
+  const landingLocation = router.options.history.location;
+
   try {
-    const { startTracker } = await import("./tracker");
-    startTracker(router, options);
+    // After the first navigation: by then every module and plugin has added its routes.
+    const [{ startTracker }] = await Promise.all([import("./tracker"), router.isReady()]);
+    startTracker(router, landingLocation, options);
   } catch (e) {
     ignoreChunkLoadFailure(e);
     Logger.error(DEBUG_PREFIX, "tracker not started", e);

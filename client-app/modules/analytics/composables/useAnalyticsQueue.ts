@@ -8,28 +8,32 @@ import {
   DEBUG_PREFIX,
   FLUSH_DELAY_MS,
   MAX_BATCH_SIZE,
+  MAX_KEEPALIVE_BATCH_BYTES,
   MAX_PROPERTIES_LENGTH,
   MAX_SEND_ATTEMPTS,
   MODULE_ID,
+  SESSION_START_EVENT,
 } from "../constants";
-import { getCustomerIdentity } from "../identity";
-import { getSession } from "../session";
+import { getCustomerIdentity, getIdentityKey } from "../identity";
+import { isSessionStartedFor, markSessionStartedFor } from "../session";
 import { createId } from "../utils";
 import type { InputAnalyticsEvent } from "../api/graphql/types";
+import type { CustomerIdentityType } from "../identity";
+import type { SessionType } from "../session";
 import type { CaptureOptionsType } from "../types";
 
-type QueuedEventType = { event: InputAnalyticsEvent; attempts: number };
+type QueuedEventType = { event: InputAnalyticsEvent; attempts: number; startsSessionFor?: string };
 
 type AnalyticsQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
   resolvePagePath: () => string;
+  getSession: () => SessionType;
 };
 
-/**
- * The backend drops an event whose body is over its limit, so a long one goes without its item list: the totals
- * of a three-hundred-line cart addition are worth more than nothing.
- */
+type FlushOptionsType = { keepalive?: boolean };
+
+// The backend drops an event over its limit, so a long one goes without its item list and keeps its totals.
 function serializeProperties(properties: Record<string, unknown> = {}): string | undefined {
   const json = JSON.stringify(properties);
 
@@ -42,21 +46,25 @@ function serializeProperties(properties: Record<string, unknown> = {}): string |
   return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
 }
 
-export function useAnalyticsQueue({ collectedEvents, isCollecting, resolvePagePath }: AnalyticsQueueOptionsType) {
+export function useAnalyticsQueue({
+  collectedEvents,
+  isCollecting,
+  resolvePagePath,
+  getSession,
+}: AnalyticsQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
+  const encoder = new TextEncoder();
 
   let queue: QueuedEventType[] = [];
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /**
-   * The identity is read now, not when the batch leaves: the backend compares it with the token of the request and
-   * drops an event whose session has changed in between, instead of filing it under the new one.
-   */
+  /** `session_start` only starts the session when it has not started for the visitor yet; any event does that too. */
   function capture(eventName: string, properties?: Record<string, unknown>, options?: CaptureOptionsType): void {
     if (!collectedEvents.has(eventName) || !isCollecting()) {
       return;
     }
 
+    // Read now, not when the batch leaves: the backend drops an event whose session changed in between.
     const identity = getCustomerIdentity(useUser());
 
     if (!identity && !isEnabled(COLLECT_ANONYMOUS_KEY)) {
@@ -69,72 +77,125 @@ export function useAnalyticsQueue({ collectedEvents, isCollecting, resolvePagePa
       return;
     }
 
-    queue.push({
-      attempts: 0,
-      event: {
-        id: createId(),
-        name: eventName,
-        occurredAt: (options?.occurredAt ?? new Date()).toISOString(),
-        userId: identity?.userId ?? "",
-        organizationId: identity?.organizationId ?? "",
-        properties: serializedProperties,
-        context: JSON.stringify({
-          ...getSession(resolvePagePath),
-          // The session id travels once per request, not in every event.
-          id: undefined,
-          path: options?.path ?? resolvePagePath(),
-          language: navigator.language,
-          screen: `${screen.width}x${screen.height}`,
-        }),
-      },
-    });
+    const identityKey = getIdentityKey(identity);
+
+    if (!isSessionStartedFor(identityKey) && !queue.some(({ startsSessionFor }) => startsSessionFor === identityKey)) {
+      enqueue(createEvent(SESSION_START_EVENT, "{}", identity, options), identityKey);
+    }
+
+    if (eventName !== SESSION_START_EVENT) {
+      enqueue(createEvent(eventName, serializedProperties, identity, options));
+    }
+  }
+
+  function createEvent(
+    name: string,
+    properties: string,
+    identity: CustomerIdentityType | undefined,
+    options?: CaptureOptionsType,
+  ): InputAnalyticsEvent {
+    return {
+      id: createId(),
+      name,
+      occurredAt: (options?.occurredAt ?? new Date()).toISOString(),
+      userId: identity?.userId ?? "",
+      organizationId: identity?.organizationId ?? "",
+      properties,
+      context: JSON.stringify({
+        ...getSession(),
+        // The session id travels once per request, not in every event.
+        id: undefined,
+        path: options?.path ?? resolvePagePath(),
+        language: navigator.language,
+        screen: `${screen.width}x${screen.height}`,
+      }),
+    };
+  }
+
+  function enqueue(event: InputAnalyticsEvent, startsSessionFor?: string): void {
+    queue.push({ event, attempts: 0, startsSessionFor });
 
     if (queue.length >= MAX_BATCH_SIZE) {
       flush();
     } else {
-      flushTimer ??= setTimeout(flush, FLUSH_DELAY_MS);
+      flushTimer ??= setTimeout(() => flush(), FLUSH_DELAY_MS);
     }
   }
 
-  function flush(): void {
+  function flush({ keepalive = false }: FlushOptionsType = {}): void {
     clearTimeout(flushTimer);
     flushTimer = undefined;
 
-    if (!queue.length) {
+    // Asked again: what was queued before a gate closed must not leave while it is closed.
+    if (!isCollecting()) {
+      queue = [];
       return;
     }
 
-    const batch = queue.slice(0, MAX_BATCH_SIZE);
-    queue = queue.slice(MAX_BATCH_SIZE);
+    const batch = takeBatch(keepalive);
 
-    void send(batch);
+    if (batch.length) {
+      // Only now: a session start dropped with a closed gate is still owed to the visitor.
+      for (const { startsSessionFor } of batch) {
+        if (startsSessionFor !== undefined) {
+          markSessionStartedFor(startsSessionFor);
+        }
+      }
+
+      void send(batch, keepalive);
+    }
 
     if (queue.length) {
-      flushTimer = setTimeout(flush, FLUSH_DELAY_MS);
+      flushTimer = setTimeout(() => flush(), FLUSH_DELAY_MS);
     }
   }
 
-  async function send(batch: QueuedEventType[]): Promise<void> {
+  // A browser refuses a keepalive request over its size limit, so the batch of a page being left is cut by size.
+  function takeBatch(keepalive: boolean): QueuedEventType[] {
+    const limit = Math.min(queue.length, MAX_BATCH_SIZE);
+    let count = 0;
+    let bytes = 0;
+
+    while (count < limit) {
+      bytes += keepalive ? encoder.encode(JSON.stringify(queue[count].event)).length : 0;
+
+      if (bytes > MAX_KEEPALIVE_BATCH_BYTES) {
+        break;
+      }
+
+      count++;
+    }
+
+    const batch = queue.slice(0, count);
+    queue = queue.slice(count);
+
+    return batch;
+  }
+
+  async function send(batch: QueuedEventType[], keepalive: boolean): Promise<void> {
     const isAuthenticated = batch.some(({ event }) => event.userId);
 
     try {
-      await pushAnalyticsEvents({
-        storeId: globals.storeId,
-        sessionId: getSession(resolvePagePath).id,
-        anonymousId: isAuthenticated ? undefined : globals.userId,
-        events: batch.map(({ event }) => event),
-      });
+      await pushAnalyticsEvents(
+        {
+          storeId: globals.storeId,
+          sessionId: getSession().id,
+          anonymousId: isAuthenticated ? undefined : globals.userId,
+          events: batch.map(({ event }) => event),
+        },
+        keepalive,
+      );
     } catch (e) {
       Logger.debug(DEBUG_PREFIX, "batch not delivered", e);
 
       // The event ids are kept, so a batch the backend did store before the failure is not stored twice.
       const retried = batch
-        .map(({ event, attempts }) => ({ event, attempts: attempts + 1 }))
+        .map((queued) => ({ ...queued, attempts: queued.attempts + 1 }))
         .filter(({ attempts }) => attempts < MAX_SEND_ATTEMPTS);
 
       if (retried.length) {
         queue = [...retried, ...queue];
-        flushTimer ??= setTimeout(flush, FLUSH_DELAY_MS);
+        flushTimer ??= setTimeout(() => flush(), FLUSH_DELAY_MS);
       }
     }
   }

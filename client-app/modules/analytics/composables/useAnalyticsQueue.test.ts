@@ -5,9 +5,12 @@ import {
   COLLECTED_EVENTS,
   FLUSH_DELAY_MS,
   MAX_BATCH_SIZE,
+  MAX_KEEPALIVE_BATCH_BYTES,
   MAX_PROPERTIES_LENGTH,
+  SESSION_IDENTITY_STORAGE_KEY,
 } from "../constants";
 import type { InputPushAnalyticsEvents } from "../api/graphql/types";
+import type { SessionType } from "../session";
 
 const hoisted = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -30,27 +33,47 @@ vi.mock("@/core/globals", () => ({
 }));
 
 vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({
-    isAuthenticated,
-    user: ref({ id: "user-1" }),
-    organization,
-  }),
+  useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
 }));
 
 type QueueOptionsType = Parameters<typeof import("./useAnalyticsQueue").useAnalyticsQueue>[0];
+
+const SESSION: SessionType = { id: "session-1", landing_path: "/catalog", utm_source: "newsletter" };
 
 async function createQueue(options: Partial<QueueOptionsType> = {}) {
   const { useAnalyticsQueue } = await import("./useAnalyticsQueue");
   return useAnalyticsQueue({
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
-    resolvePagePath: () => location.pathname,
+    resolvePagePath: () => "/search",
+    getSession: () => SESSION,
     ...options,
   });
 }
 
 function sentCommands(): InputPushAnalyticsEvents[] {
   return hoisted.pushMock.mock.calls.map((args: unknown[]) => args[0] as InputPushAnalyticsEvents);
+}
+
+function sentNames(): string[] {
+  return sentCommands().flatMap((command) => command.events.map((event) => event.name));
+}
+
+function sentProperties(): unknown[] {
+  return sentCommands().flatMap((command) => command.events.map((event) => JSON.parse(event.properties ?? "")));
+}
+
+function startSessionFor(identityKey: string): void {
+  sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey); // nosemgrep: vc-token-in-web-storage -- an analytics identity fixture
+}
+
+function blockStorage(): void {
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
 }
 
 describe("useAnalyticsQueue", () => {
@@ -62,120 +85,383 @@ describe("useAnalyticsQueue", () => {
     hoisted.enabledKeys.clear();
     isAuthenticated.value = true;
     organization.value = { id: "org-1" };
-    history.replaceState(null, "", "/search");
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it("sends a captured event after the delay, with who acted and where", async () => {
-    const { capture } = await createQueue();
+  describe("with the visitor's session started", () => {
+    beforeEach(() => {
+      startSessionFor("user-1|org-1");
+    });
 
-    capture("search", { search_term: "bolt", items_count: 3 });
+    it("sends a captured event after the delay, with who acted and where", async () => {
+      const { capture } = await createQueue();
 
-    expect(hoisted.pushMock).not.toHaveBeenCalled();
+      capture("search", { search_term: "bolt", items_count: 3 });
 
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
 
-    const [command] = sentCommands();
-    expect(command.storeId).toBe("store-1");
-    expect(command.sessionId).toBeTruthy();
-    expect(command.anonymousId).toBeUndefined();
-    expect(command.events).toHaveLength(1);
-    expect(command.events[0]).toMatchObject({ name: "search", userId: "user-1", organizationId: "org-1" });
-    expect(command.events[0].id).toBeTruthy();
-    expect(JSON.parse(command.events[0].properties ?? "")).toEqual({ search_term: "bolt", items_count: 3 });
-    const context = JSON.parse(command.events[0].context ?? "") as Record<string, unknown>;
-    expect(context).toMatchObject({ path: "/search", landing_path: "/search" });
-    expect(context).not.toHaveProperty("id");
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [command] = sentCommands();
+      expect(command).toMatchObject({ storeId: "store-1", sessionId: "session-1", anonymousId: undefined });
+      expect(command.events).toHaveLength(1);
+      expect(command.events[0]).toMatchObject({ name: "search", userId: "user-1", organizationId: "org-1" });
+      expect(command.events[0].id).toBeTruthy();
+      expect(JSON.parse(command.events[0].properties ?? "")).toEqual({ search_term: "bolt", items_count: 3 });
+      expect(JSON.parse(command.events[0].context ?? "")).toEqual({
+        landing_path: "/catalog",
+        utm_source: "newsletter",
+        path: "/search",
+        language: navigator.language,
+        screen: `${screen.width}x${screen.height}`,
+      });
+    });
+
+    it("takes the page path from the caller when the action is reported later", async () => {
+      const { capture } = await createQueue();
+      const viewedAt = new Date("2026-11-24T10:00:00.000Z");
+
+      capture("$pageview", { page_type: "product" }, { path: "/bolts/carriage-bolt", occurredAt: viewedAt });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [pageView] = sentCommands()[0].events;
+      expect(JSON.parse(pageView.context ?? "")).toMatchObject({ path: "/bolts/carriage-bolt" });
+      expect(pageView.occurredAt).toBe(viewedAt.toISOString());
+    });
+
+    it("sends an event too long for the backend without its item list, and drops one that is still too long", async () => {
+      const { capture } = await createQueue();
+      const items = Array.from({ length: 400 }, (_, i) => ({
+        item_id: `SKU-${i}`,
+        item_name: "A product with a long name",
+      }));
+
+      capture("add_to_cart", { value: 120, items_count: items.length, items });
+      capture("search", { search_term: "x".repeat(MAX_PROPERTIES_LENGTH) });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentProperties()).toEqual([{ value: 120, items_count: 400 }]);
+    });
+
+    it("puts the events of one burst into one request", async () => {
+      const { capture } = await createQueue();
+
+      capture("$pageview", { page_type: "product" });
+      capture("view_item", { items: [{ item_id: "A" }] });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
+      expect(sentNames()).toEqual(["$pageview", "view_item"]);
+    });
+
+    it("does not collect an event the platform does not store", async () => {
+      const { capture } = await createQueue();
+
+      capture("login", { method: "password", success: false });
+      capture("view_item_list", { items: [] });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+    });
+
+    it("sends an extra event it was told to collect, and still drops a name it was not", async () => {
+      const { capture } = await createQueue({ collectedEvents: new Set([...COLLECTED_EVENTS, "quote_requested"]) });
+
+      capture("quote_requested", { quote_id: "Q-1" });
+      capture("quote_cancelled", { quote_id: "Q-1" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["quote_requested"]);
+      expect(sentProperties()).toEqual([{ quote_id: "Q-1" }]);
+    });
+
+    it("reads the identity when the action happens, not when the batch leaves", async () => {
+      const { capture } = await createQueue();
+
+      capture("search", { search_term: "bolt" });
+      organization.value = { id: "org-2" };
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentCommands()[0].events[0].organizationId).toBe("org-1");
+    });
+
+    it("sends at once on flush, without keepalive, and has nothing left to send afterwards", async () => {
+      const { capture, flush } = await createQueue();
+
+      capture("search", { search_term: "bolt" });
+      flush();
+
+      expect(hoisted.pushMock).toHaveBeenCalledExactlyOnceWith(expect.anything(), false);
+
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3);
+
+      expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("splits a long queue into requests the backend reads whole", async () => {
+      const { capture } = await createQueue();
+
+      for (let i = 0; i < MAX_BATCH_SIZE + 5; i++) {
+        capture("search", { search_term: `term ${i}` });
+      }
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentCommands().map((command) => command.events.length)).toEqual([MAX_BATCH_SIZE, 5]);
+    });
+
+    it("sends with keepalive only the events of a page being left that the browser accepts in one request", async () => {
+      const { capture, flush } = await createQueue();
+      const longTerm = "x".repeat(12_000);
+
+      for (let i = 0; i < 3; i++) {
+        capture("search", { search_term: longTerm });
+      }
+      flush({ keepalive: true });
+
+      const [[keptAlive, isKeepalive]] = hoisted.pushMock.mock.calls as [InputPushAnalyticsEvents, boolean][];
+      expect(isKeepalive).toBe(true);
+      expect(keptAlive.events).toHaveLength(2);
+      expect(new TextEncoder().encode(JSON.stringify(keptAlive)).length).toBeLessThan(MAX_KEEPALIVE_BATCH_BYTES);
+
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock.mock.calls.map(([command, keepalive]) => [command.events.length, keepalive])).toEqual([
+        [2, true],
+        [1, false],
+      ]);
+    });
+
+    it("counts the bytes of a page being left, not its characters", async () => {
+      const { capture, flush } = await createQueue();
+      // Three bytes a character: two of these are over the budget although their characters are not.
+      const longTerm = "語".repeat(MAX_KEEPALIVE_BATCH_BYTES / 5);
+
+      capture("search", { search_term: longTerm });
+      capture("search", { search_term: longTerm });
+      flush({ keepalive: true });
+
+      expect(sentCommands()[0].events).toHaveLength(1);
+    });
+
+    it("offers a failed batch once more under the same event ids, then drops it", async () => {
+      hoisted.pushMock.mockRejectedValue(new Error("offline"));
+      const { capture } = await createQueue();
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 5);
+
+      const ids = sentCommands().map((command) => command.events[0].id);
+      expect(ids).toHaveLength(2);
+      expect(ids[0]).toBe(ids[1]);
+    });
+
+    it("sends a failed batch again ahead of what was captured meanwhile, in requests of the allowed size", async () => {
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture, flush } = await createQueue();
+
+      for (let i = 0; i < MAX_BATCH_SIZE; i++) {
+        capture("search", { search_term: `first ${i}` });
+      }
+      capture("search", { search_term: "later" });
+      await vi.advanceTimersByTimeAsync(0);
+      flush();
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 2);
+
+      const [failed, retried, rest] = sentCommands();
+      expect(retried.events.map((event) => event.id)).toEqual(failed.events.map((event) => event.id));
+      expect(rest.events.map((event) => JSON.parse(event.properties ?? "") as unknown)).toEqual([
+        { search_term: "later" },
+      ]);
+    });
   });
 
-  it("takes the page path from the module's resolver, and from the caller when the action is reported later", async () => {
-    const { capture } = await createQueue({ resolvePagePath: () => "/shared-list/:sharingKey" });
-    const viewedAt = new Date("2026-11-24T10:00:00.000Z");
+  describe("gate", () => {
+    beforeEach(() => {
+      startSessionFor("user-1|org-1");
+    });
+
+    it("drops what is captured while the gate is closed instead of sending it once it opens", async () => {
+      let isOpen = false;
+      const { capture } = await createQueue({ isCollecting: () => isOpen });
+
+      capture("$pageview", { page_type: "home" });
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+
+      isOpen = true;
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentProperties()).toEqual([{ search_term: "nut" }]);
+    });
+
+    it("drops what was queued before the gate closed instead of sending it", async () => {
+      let isOpen = true;
+      const { capture, flush } = await createQueue({ isCollecting: () => isOpen });
+
+      capture("search", { search_term: "bolt" });
+      isOpen = false;
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      flush({ keepalive: true });
+
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+
+      isOpen = true;
+      flush();
+
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+    });
+
+    it("drops a failed batch instead of offering it again while the gate is closed", async () => {
+      let isOpen = true;
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture } = await createQueue({ isCollecting: () => isOpen });
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      isOpen = false;
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3);
+
+      expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("session start", () => {
+    it("starts the visitor's session ahead of the first event it collects, and only once", async () => {
+      const { capture } = await createQueue();
+
+      capture("search", { search_term: "bolt" });
+      capture("session_start");
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      capture("session_start");
+      capture("search", { search_term: "washer" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["session_start", "search", "search", "search"]);
+      expect(sentCommands()[0].events[0]).toMatchObject({
+        userId: "user-1",
+        organizationId: "org-1",
+        properties: "{}",
+      });
+    });
+
+    it("starts it on its own when asked to, as of the moment and the page of the event that asks", async () => {
+      const { capture } = await createQueue();
+      const viewedAt = new Date("2026-11-24T10:00:00.000Z");
+
+      capture("session_start");
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      organization.value = { id: "org-2" };
+      capture("$pageview", { page_type: "home" }, { path: "/", occurredAt: viewedAt });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["session_start", "session_start", "$pageview"]);
+      const [start] = sentCommands()[1].events;
+      expect(start).toMatchObject({ organizationId: "org-2", occurredAt: viewedAt.toISOString() });
+      expect(JSON.parse(start.context ?? "")).toMatchObject({ path: "/" });
+    });
+
+    it("starts it again for each organization the customer acts for, and for a visitor signed out", async () => {
+      hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
+      const { capture } = await createQueue();
+
+      capture("search", { search_term: "bolt" });
+      organization.value = { id: "org-2" };
+      capture("search", { search_term: "nut" });
+      isAuthenticated.value = false;
+      capture("search", { search_term: "washer" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentCommands()[0].events.map(({ name, organizationId }) => [name, organizationId])).toEqual([
+        ["session_start", "org-1"],
+        ["search", "org-1"],
+        ["session_start", "org-2"],
+        ["search", "org-2"],
+        ["session_start", ""],
+        ["search", ""],
+      ]);
+    });
+
+    it("starts no session while the gate is closed, and starts it with the first event after it opens", async () => {
+      let isOpen = false;
+      const { capture } = await createQueue({ isCollecting: () => isOpen });
+
+      capture("session_start");
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      isOpen = true;
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["session_start", "search"]);
+    });
+
+    it("starts it again after a session start the gate kept from leaving", async () => {
+      let isOpen = true;
+      const { capture } = await createQueue({ isCollecting: () => isOpen });
+
+      capture("search", { search_term: "bolt" });
+      isOpen = false;
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      isOpen = true;
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["session_start", "search"]);
+      expect(sentProperties()).toEqual([{}, { search_term: "nut" }]);
+    });
+
+    it("starts it once per identity when storage is not available", async () => {
+      blockStorage();
+      const { capture } = await createQueue();
+
+      for (let i = 0; i < 3; i++) {
+        capture("search", { search_term: `term ${i}` });
+        await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      }
+      organization.value = { id: "org-2" };
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentNames()).toEqual(["session_start", "search", "search", "search", "session_start", "search"]);
+    });
+  });
+
+  it("keeps an event's context under the backend's 4 KB with the longest referrer, campaign, landing page and path", async () => {
+    Object.defineProperty(document, "referrer", {
+      value: `https://click.mailer.example/ls/click/${"a".repeat(4000)}`,
+      configurable: true,
+    });
+    const { getSession } = await import("../session");
+    const { getPagePath } = await import("../page-path");
+    const longRoute = { params: {}, matched: [], path: `/${"p".repeat(4000)}` };
+    const campaign = Object.fromEntries(
+      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((name) => [name, "u".repeat(500)]),
+    );
+    const { capture } = await createQueue({
+      getSession: () => getSession({ path: getPagePath(longRoute), query: campaign }),
+      resolvePagePath: () => getPagePath(longRoute),
+    });
 
     capture("search", { search_term: "bolt" });
-    capture("$pageview", { page_type: "product" }, { path: "/bolts/carriage-bolt", occurredAt: viewedAt });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+    Object.defineProperty(document, "referrer", { value: "", configurable: true });
 
-    const [search, pageView] = sentCommands()[0].events;
-    expect(JSON.parse(search.context ?? "")).toMatchObject({ path: "/shared-list/:sharingKey" });
-    expect(JSON.parse(pageView.context ?? "")).toMatchObject({ path: "/bolts/carriage-bolt" });
-    expect(pageView.occurredAt).toBe(viewedAt.toISOString());
-  });
-
-  it("sends an event too long for the backend without its item list, and skips one that is still too long", async () => {
-    const { capture } = await createQueue();
-    const items = Array.from({ length: 400 }, (_, i) => ({
-      item_id: `SKU-${i}`,
-      item_name: "A product with a long name",
-    }));
-
-    capture("add_to_cart", { value: 120, items_count: items.length, items });
-    capture("search", { search_term: "x".repeat(MAX_PROPERTIES_LENGTH) });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    const { events } = sentCommands()[0];
-    expect(events).toHaveLength(1);
-    expect(JSON.parse(events[0].properties ?? "")).toEqual({ value: 120, items_count: 400 });
-  });
-
-  it("puts the events of one burst into one request", async () => {
-    const { capture } = await createQueue();
-
-    capture("$pageview", { page_type: "product" });
-    capture("view_item", { items: [{ item_id: "A" }] });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
-    expect(sentCommands()[0].events.map((event) => event.name)).toEqual(["$pageview", "view_item"]);
-  });
-
-  it("does not collect an event the platform does not store", async () => {
-    const { capture } = await createQueue();
-
-    capture("login", { method: "password", success: false });
-    capture("view_item_list", { items: [] });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(hoisted.pushMock).not.toHaveBeenCalled();
-  });
-
-  it("sends an extra event it was told to collect, and still drops a name it was not", async () => {
-    const { capture } = await createQueue({ collectedEvents: new Set([...COLLECTED_EVENTS, "quote_requested"]) });
-
-    capture("quote_requested", { quote_id: "Q-1" });
-    capture("quote_cancelled", { quote_id: "Q-1" });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    const { events } = sentCommands()[0];
-    expect(events.map((event) => event.name)).toEqual(["quote_requested"]);
-    expect(JSON.parse(events[0].properties ?? "")).toEqual({ quote_id: "Q-1" });
-  });
-
-  it("drops what is captured while the gate is closed instead of sending it once it opens", async () => {
-    let isOpen = false;
-    const { capture } = await createQueue({ isCollecting: () => isOpen });
-
-    capture("$pageview", { page_type: "home" });
-    capture("search", { search_term: "bolt" });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(hoisted.pushMock).not.toHaveBeenCalled();
-
-    isOpen = true;
-    capture("search", { search_term: "nut" });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
-    expect(sentCommands()[0].events.map((event) => JSON.parse(event.properties ?? "") as unknown)).toEqual([
-      { search_term: "nut" },
-    ]);
+    const contexts = sentCommands()[0].events.map((event) => event.context ?? "");
+    expect(contexts).toHaveLength(2);
+    contexts.forEach((context) => expect(context.length).toBeLessThanOrEqual(4 * 1024));
   });
 
   it("drops a signed-out visitor's event unless the store collects them", async () => {
     isAuthenticated.value = false;
+    startSessionFor("");
     const { capture } = await createQueue();
 
     capture("search", { search_term: "bolt" });
@@ -189,71 +475,6 @@ describe("useAnalyticsQueue", () => {
 
     const [command] = sentCommands();
     expect(command.anonymousId).toBe("anonymous-1");
-    expect(command.events[0]).toMatchObject({ userId: "", organizationId: "" });
-  });
-
-  it("reads the identity when the action happens, not when the batch leaves", async () => {
-    const { capture } = await createQueue();
-
-    capture("search", { search_term: "bolt" });
-    organization.value = { id: "org-2" };
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(sentCommands()[0].events[0].organizationId).toBe("org-1");
-  });
-
-  it("sends at once on flush and has nothing left to send afterwards", async () => {
-    const { capture, flush } = await createQueue();
-
-    capture("search", { search_term: "bolt" });
-    flush();
-
-    expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
-
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3);
-
-    expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("splits a long queue into requests the backend reads whole", async () => {
-    const { capture } = await createQueue();
-
-    for (let i = 0; i < MAX_BATCH_SIZE + 5; i++) {
-      capture("search", { search_term: `term ${i}` });
-    }
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-    expect(sentCommands().map((command) => command.events.length)).toEqual([MAX_BATCH_SIZE, 5]);
-  });
-
-  it("offers a failed batch once more under the same event ids, then drops it", async () => {
-    hoisted.pushMock.mockRejectedValue(new Error("offline"));
-    const { capture } = await createQueue();
-
-    capture("search", { search_term: "bolt" });
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 5);
-
-    const ids = sentCommands().map((command) => command.events[0].id);
-    expect(ids).toHaveLength(2);
-    expect(ids[0]).toBe(ids[1]);
-  });
-
-  it("sends a failed batch again ahead of what was captured meanwhile, in requests of the allowed size", async () => {
-    hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-    const { capture, flush } = await createQueue();
-
-    for (let i = 0; i < MAX_BATCH_SIZE; i++) {
-      capture("search", { search_term: `first ${i}` });
-    }
-    capture("search", { search_term: "later" });
-    await vi.advanceTimersByTimeAsync(0);
-    flush();
-    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 2);
-
-    const [failed, retried, rest] = sentCommands();
-    expect(retried.events.map((event) => event.id)).toEqual(failed.events.map((event) => event.id));
-    expect(rest.events.map((event) => JSON.parse(event.properties ?? "") as unknown)).toEqual([
-      { search_term: "later" },
-    ]);
+    expect(command.events[0]).toMatchObject({ name: "search", userId: "", organizationId: "" });
   });
 });

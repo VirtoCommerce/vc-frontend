@@ -1,13 +1,9 @@
-import type { Router } from "vue-router";
+import { MAX_PATH_LENGTH } from "./constants";
+import type { RouteLocationGeneric } from "vue-router";
 
-/**
- * The path to store for a page. A route with parameters of its own is stored as its pattern: `/shared-list/:sharingKey`
- * carries a key that opens the list, and an order or a quote id tells a report nothing. A catalog or content URL has
- * no such parameter and is stored as it is.
- */
-export function getPagePath(router: Router, path: string = location.pathname): string {
-  const route = router.resolve(path);
+/** A route with its own parameters is stored as its pattern: `/shared-list/:sharingKey` carries a key to the list. */
+export function getPagePath(route: Pick<RouteLocationGeneric, "params" | "matched" | "path">): string {
   const hasOwnParams = Object.keys(route.params).some((name) => name !== "pathMatch");
 
-  return (hasOwnParams && route.matched.at(-1)?.path) || route.path;
+  return ((hasOwnParams && route.matched.at(-1)?.path) || route.path).slice(0, MAX_PATH_LENGTH);
 }

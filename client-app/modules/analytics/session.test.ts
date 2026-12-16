@@ -1,127 +1,128 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SESSION_STORAGE_KEY } from "./constants";
+import { MAX_PATH_LENGTH, SESSION_STORAGE_KEY } from "./constants";
+import type { LandingType } from "./session";
 
-// Loaded anew for every test: the module remembers a session it could not store.
-let getSession: typeof import("./session").getSession;
-let startSessionFor: typeof import("./session").startSessionFor;
+// Loaded anew for every test: the module remembers what it could not store.
+let session: typeof import("./session");
+
+const landing: LandingType = { path: "/catalog", query: {} };
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ getSession, startSessionFor } = await import("./session"));
+  sessionStorage.clear();
+  session = await import("./session");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function setReferrer(value: string): void {
   Object.defineProperty(document, "referrer", { value, configurable: true });
 }
 
+function blockStorage(): void {
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
+}
+
 describe("getSession", () => {
   beforeEach(() => {
-    sessionStorage.clear();
     setReferrer("");
-    history.replaceState(null, "", "/");
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it("starts a session with the landing page, the campaign and the site the visitor came from", () => {
-    history.replaceState(null, "", "/catalog?utm_source=newsletter&utm_campaign=spring&q=bolt");
     setReferrer("https://partner.example/deals?token=secret");
 
-    const session = getSession();
+    const started = session.getSession({
+      path: "/catalog",
+      query: { utm_source: "newsletter", utm_campaign: "spring", utm_medium: ["a", "b"], q: "bolt" },
+    });
 
-    expect(session.id).toBeTruthy();
-    expect(session).toMatchObject({
+    expect(started.id).toBeTruthy();
+    expect(started).toEqual({
+      id: started.id,
       landing_path: "/catalog",
       referrer: "https://partner.example/deals",
       utm_source: "newsletter",
       utm_campaign: "spring",
     });
-    expect(session).not.toHaveProperty("utm_medium");
   });
 
   it("keeps the session and how it started on the next pages", () => {
-    history.replaceState(null, "", "/catalog?utm_source=newsletter");
-    const first = getSession();
+    const first = session.getSession({ path: "/catalog", query: { utm_source: "newsletter" } });
 
-    history.replaceState(null, "", "/cart?utm_source=other");
-
-    expect(getSession()).toEqual(first);
+    expect(session.getSession({ path: "/cart", query: { utm_source: "other" } })).toEqual(first);
   });
 
   it("does not call a page of the storefront itself a referrer", () => {
     setReferrer(`${location.origin}/sign-in`);
 
-    expect(getSession().referrer).toBeUndefined();
+    expect(session.getSession(landing).referrer).toBeUndefined();
+  });
+
+  it("cuts a long referrer to the length an event's context has room for", () => {
+    setReferrer(`https://click.mailer.example/ls/click/${"a".repeat(4000)}`);
+
+    expect(session.getSession(landing).referrer).toHaveLength(MAX_PATH_LENGTH);
   });
 
   it("starts over when what is stored is not a session", () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, "{not json"); // nosemgrep: vc-token-in-web-storage -- a broken analytics session fixture
-    const first = getSession();
+    const first = session.getSession(landing);
 
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ landing_path: "/" })); // nosemgrep: vc-token-in-web-storage -- a broken analytics session fixture
-    const second = getSession();
+    const second = session.getSession(landing);
 
     expect(first.id).toBeTruthy();
     expect(second.id).toBeTruthy();
     expect(second.id).not.toBe(first.id);
   });
 
-  it("still returns a session when storage is not available", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
-
-    expect(getSession().id).toBeTruthy();
-  });
-
   it("keeps one session for the page when storage is not available", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
-    history.replaceState(null, "", "/catalog?utm_source=newsletter");
+    blockStorage();
 
-    const first = getSession();
-    history.replaceState(null, "", "/cart");
+    const first = session.getSession({ path: "/catalog", query: { utm_source: "newsletter" } });
 
-    expect(getSession()).toEqual(first);
     expect(first).toMatchObject({ landing_path: "/catalog", utm_source: "newsletter" });
-  });
-
-  it("takes the landing path from the caller", () => {
-    expect(getSession(() => "/shared-list/:sharingKey").landing_path).toBe("/shared-list/:sharingKey");
+    expect(session.getSession({ path: "/cart", query: {} })).toEqual(first);
   });
 });
 
-describe("startSessionFor", () => {
-  beforeEach(() => {
-    sessionStorage.clear();
+describe("isSessionStartedFor", () => {
+  it("is true for the identity the session was last started for", () => {
+    expect(session.isSessionStartedFor("")).toBe(false);
+
+    session.markSessionStartedFor("");
+
+    expect(session.isSessionStartedFor("")).toBe(true);
+    expect(session.isSessionStartedFor("user-1|org-1")).toBe(false);
+
+    session.markSessionStartedFor("user-1|org-1");
+
+    expect(session.isSessionStartedFor("user-1|org-1")).toBe(true);
+    expect(session.isSessionStartedFor("")).toBe(false);
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
+  it("remembers it across a reload of the page", async () => {
+    session.markSessionStartedFor("user-1|org-1");
+
+    vi.resetModules();
+    const reloaded = await import("./session");
+
+    expect(reloaded.isSessionStartedFor("user-1|org-1")).toBe(true);
   });
 
-  it("is true once per identity and again when the identity changes", () => {
-    expect(startSessionFor("")).toBe(true);
-    expect(startSessionFor("")).toBe(false);
-    expect(startSessionFor("user-1|org-1")).toBe(true);
-    expect(startSessionFor("user-1|org-1")).toBe(false);
-    expect(startSessionFor("user-1|org-2")).toBe(true);
-  });
+  it("remembers it for the page when storage is not available", () => {
+    blockStorage();
 
-  it("is true when storage cannot remember the identity", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
+    session.markSessionStartedFor("user-1|org-1");
 
-    expect(startSessionFor("user-1|org-1")).toBe(true);
+    expect(session.isSessionStartedFor("user-1|org-1")).toBe(true);
+    expect(session.isSessionStartedFor("user-1|org-2")).toBe(false);
   });
 });

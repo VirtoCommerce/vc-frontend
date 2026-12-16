@@ -18,7 +18,7 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     }
 
     // Fixed now: a view that waits for its type is sent when the visitor may already be on another page.
-    const viewed: CaptureOptionsType = { path: getPagePath(router, route.path), occurredAt: new Date() };
+    const viewed: CaptureOptionsType = { path: getPagePath(route), occurredAt: new Date() };
 
     function capturePageView(pageType: string | undefined): void {
       capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType }, viewed);
@@ -44,6 +44,9 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     sendPendingView = () => send();
     void resolveSlugPageType(permalink).then(send);
   }
+
+  // Started after the first navigation, which `afterEach` no longer reports.
+  sendPageView(router.currentRoute.value);
 
   router.afterEach((to, _from, failure) => {
     if (!failure) {

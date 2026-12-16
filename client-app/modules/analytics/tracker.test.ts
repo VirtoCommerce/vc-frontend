@@ -50,8 +50,8 @@ const { startTracker: startTrackerOutsideScope } = await import("./tracker");
 let scope = effectScope();
 
 /** In a scope, so the watchers and page listeners of one case are gone before the next one counts its own. */
-function startTracker(router: Router, options?: InitOptionsType): void {
-  scope.run(() => startTrackerOutsideScope(router, options));
+function startTracker(router: Router, options?: InitOptionsType, landingLocation = "/"): void {
+  scope.run(() => startTrackerOutsideScope(router, landingLocation, options));
 }
 
 function buildRouter() {
@@ -88,16 +88,15 @@ describe("startTracker", () => {
   });
 
   // Later the landing page, the referrer and the campaign are gone; a visitor who signs in must still have them.
-  it("reads how the visit started on the landing page, even for a visitor whose events are not collected", () => {
-    history.replaceState(null, "", "/shared-list/3f9c-secret?utm_source=newsletter");
-
+  it("reads how the visit started from where it landed, even for a visitor whose events are not collected", () => {
     startTracker(
       createRouter({
         history: createMemoryHistory(),
         routes: [{ path: "/shared-list/:sharingKey", component: { template: "<div />" } }],
       }),
+      {},
+      "/shared-list/3f9c-secret?utm_source=newsletter#top",
     );
-    history.replaceState(null, "", "/");
 
     expect(JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
       landing_path: "/shared-list/:sharingKey",
@@ -105,15 +104,26 @@ describe("startTracker", () => {
     });
   });
 
-  it("reports the start of a session once for the same visitor", () => {
-    startTracker(buildRouter());
+  it("gives the queue the current route's path, as its pattern when it has parameters of its own", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/", component: { template: "<div />" } },
+        { path: "/shared-list/:sharingKey", component: { template: "<div />" } },
+      ],
+    });
+    startTracker(router);
+    const [{ resolvePagePath }] = hoisted.queueOptionsMock.mock.calls[0] as [{ resolvePagePath: () => string }];
+
+    await router.push("/shared-list/3f9c-secret?token=1#top");
+
+    expect(resolvePagePath()).toBe("/shared-list/:sharingKey");
+  });
+
+  it("asks for a session start at once and whenever the visitor signs in or acts for another organization", async () => {
     startTracker(buildRouter());
 
     expect(sessionStarts()).toBe(1);
-  });
-
-  it("reports it again for the customer once they sign in, and for each organization they act for", async () => {
-    startTracker(buildRouter());
 
     isAuthenticated.value = true;
     organization.value = { id: "org-1" };
@@ -125,19 +135,11 @@ describe("startTracker", () => {
     await nextTick();
 
     expect(sessionStarts()).toBe(3);
-  });
 
-  it("starts no session while a gate is closed, and starts it once it opens", async () => {
-    const isOpen = ref(false);
-
-    startTracker(buildRouter(), { gates: [() => isOpen.value] });
-
-    expect(sessionStarts()).toBe(0);
-
-    isOpen.value = true;
+    organization.value = { id: "org-2" };
     await nextTick();
 
-    expect(sessionStarts()).toBe(1);
+    expect(sessionStarts()).toBe(3);
   });
 
   it("collects the module's events and the accepted extra ones, and asks the gates of its options", () => {
@@ -186,17 +188,18 @@ describe("startTracker", () => {
     });
   });
 
-  it("sends what is queued when the page is hidden or left", () => {
+  it("sends what is queued with keepalive when the page is hidden or left", () => {
     startTracker(buildRouter());
 
     window.dispatchEvent(new Event("pagehide"));
 
-    expect(hoisted.flushMock).toHaveBeenCalledTimes(1);
+    expect(hoisted.flushMock).toHaveBeenCalledExactlyOnceWith({ keepalive: true });
 
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
 
     expect(hoisted.flushMock).toHaveBeenCalledTimes(2);
+    expect(hoisted.flushMock).toHaveBeenLastCalledWith({ keepalive: true });
 
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
