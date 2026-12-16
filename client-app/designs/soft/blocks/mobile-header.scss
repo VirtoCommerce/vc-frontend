@@ -2,6 +2,10 @@
 // reads --vc-frame-header-width). The rows take its corners from it. Pinned, its top corners square and its shadow
 // deepens; with the search open its bottom corners square, and the search panel takes them (mobile-search-bar.scss).
 .mobile-header {
+  $rest-drop: (
+    "0 1px 2px color-mix(in srgb, var(--color-neutral-950) 5%, transparent)",
+    "0 6px 20px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)"
+  );
   $stuck-drop: (
     "0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)",
     "0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent)"
@@ -15,10 +19,10 @@
   --mobile-header-plate-tint-middle-position: 0.58;
   --mobile-header-plate-backdrop-filter: saturate(190%) blur(22px);
   --mobile-header-plate-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-additional-50) 85%, transparent);
-  // The desktop plate's shadow step: the line along the bottom, then the shadow that lifts it off the canvas. The search
-  // panel draws the same step.
+  // The shadow step: the desktop plate's line along the bottom, then a softer lift than the desktop plate's for the
+  // small plate; pinned, the same lift as the desktop plate. The search panel draws the same step.
   --vc-shadow-default-1: inset 0 -1px 0 color-mix(in srgb, var(--color-accent-800) 6%, transparent);
-  --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+  --vc-shadow-default-2: #{$rest-drop};
 
   // The lift on the whole plate, strip included; the open search panel covers it instead of taking it on its top.
   @apply rounded-[--vc-plate-radius];
