@@ -1,7 +1,7 @@
-// The panel hangs from the header plate with the plate's bottom corners and its shadow step (inherited from
-// mobile-header.scss), so the bar and the panel read as one plate.
+// The panel hangs from the header plate and takes the plate's bottom corners, which the plate gives up while the
+// panel is out (mobile-header.scss).
 .mobile-search-bar {
   &__content {
-    @apply rounded-b-[--vc-plate-radius] shadow;
+    @apply rounded-b-[--vc-plate-radius];
   }
 }

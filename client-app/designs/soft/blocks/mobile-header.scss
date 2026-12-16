@@ -1,10 +1,6 @@
 .mobile-header {
   $stuck: "";
   $search-visible: "";
-  $rest-lift: (
-    "0 1px 2px color-mix(in srgb, var(--color-neutral-950) 5%, transparent)",
-    "0 6px 20px color-mix(in srgb, var(--color-neutral-950) 6%, transparent)"
-  );
 
   // The plate below draws the shadow. The top margin is the strip's height: the strip sits in it, out of the box that
   // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
@@ -25,9 +21,9 @@
 
   // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.
   &__bottom {
-    // A softer lift than the desktop plate's at rest, for a small plate. The search panel draws the same step.
+    // The desktop plate's shadow step (app-header).
     --vc-shadow-default-1: var(--app-header-plate-line);
-    --vc-shadow-default-2: #{$rest-lift};
+    --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
 
     @apply rounded-[--vc-plate-radius];
 
@@ -67,10 +63,19 @@
   }
 
   &__bar {
-    @apply border-b-0;
+    @apply gap-x-2 border-b-0;
   }
 
+  &__menu-button {
+    @apply pe-2;
+  }
+
+  &__right {
+    @apply pe-3;
+  }
+
+  // The link colour, not secondary-600: that one falls under 3:1 on black-gold's plate.
   &__icon {
-    --vc-icon-color: var(--color-secondary-600);
+    --vc-icon-color: var(--header-bottom-link-color);
   }
 }
