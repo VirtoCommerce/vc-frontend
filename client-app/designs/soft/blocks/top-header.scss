@@ -1,0 +1,26 @@
+// No fill: the canvas shows through, so the strip's inks are set against it.
+// Primary 700: the lightest step at 4.5:1 on the canvas in every stock preset, light and dark.
+.top-header {
+  @apply h-8 gap-5 border-b-0 bg-transparent px-6 text-xs/[1.55] text-[--body-text-color];
+
+  &__end {
+    @apply gap-5;
+  }
+
+  &__icon {
+    --vc-icon-color: var(--color-secondary-600);
+  }
+
+  &__label {
+    @apply font-normal;
+  }
+
+  &__phone {
+    @apply text-[--color-primary-700] hover:text-[--color-primary-800];
+  }
+
+  // The gap between the items separates them.
+  &__divider {
+    @apply hidden;
+  }
+}

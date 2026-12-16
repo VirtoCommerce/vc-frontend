@@ -7,6 +7,7 @@ import Category from "./category.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { ProductsSearchParamsType } from "@/shared/catalog";
 import type { VueWrapper } from "@vue/test-utils";
+import type { VNode } from "vue";
 import type { Router, RouterHistory } from "vue-router";
 
 type ProductsRequestType = { params: Partial<ProductsSearchParamsType>; page: number | undefined };
@@ -311,12 +312,13 @@ function createTestRouter(history: RouterHistory = createMemoryHistory()) {
   });
 }
 
-async function mountAt(url: string, props: Record<string, unknown> = {}) {
+async function mountAt(url: string, props: Record<string, unknown> = {}, slots: Record<string, () => VNode> = {}) {
   await router.push(url);
   await router.isReady();
 
   wrapper = mount(Category, {
     props,
+    slots,
     global: {
       plugins: [router],
       mocks: { $t: (key: string) => key, $n: String },
@@ -689,6 +691,46 @@ describe("category page view mode", () => {
     await mountAt("/catalog");
 
     expect(wrapper!.get('[data-testid="category-products"]').attributes("data-view-mode")).toBe("list");
+  });
+
+  it("leaves the toolbar's right side out when the controls, the sorting and the sidebar are hidden", async () => {
+    await mountAt("/catalog", { hideControls: true, hideSorting: true, hideSidebar: true, viewMode: "list" });
+
+    expect(wrapper!.find(".category__filters-right").exists()).toBe(false);
+    expect(wrapper!.find(".category__filters").element.children.length).toBe(0);
+  });
+
+  it("keeps the controls wrapper and the switches when only the sorting is hidden", async () => {
+    await mountAt("/catalog", { hideSorting: true });
+
+    expect(wrapper!.find(".category__filters-right").exists()).toBe(true);
+    expect(wrapper!.find(".category__controls").exists()).toBe(true);
+    expect(wrapper!.find(".category__sort").exists()).toBe(false);
+  });
+});
+
+describe("category page heading", () => {
+  it("leaves the heading out with no crumbs and nothing to title the page", async () => {
+    await mountAt("/catalog");
+
+    expect(exists(".category__heading")).toBe(false);
+  });
+
+  it.each([
+    ["a title", "/catalog", { title: "Hats" }],
+    ["a search keyword", "/search?q=hat", {}],
+    ["a scanned code", "/search?barcode=150701", {}],
+  ])("shows the heading for %s", async (_source, url, props) => {
+    await mountAt(url, props);
+
+    expect(exists(".category__heading")).toBe(true);
+  });
+
+  it("shows the heading with the crumbs alone", async () => {
+    await mountAt("/catalog", {}, { breadcrumbs: () => h("nav", { "data-testid": "crumbs" }) });
+
+    expect(exists(".category__heading")).toBe(true);
+    expect(exists('.category__breadcrumbs [data-testid="crumbs"]')).toBe(true);
   });
 });
 

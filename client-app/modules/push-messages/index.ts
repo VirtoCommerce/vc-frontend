@@ -38,7 +38,7 @@ const menuItems: DeepPartial<MenuType> = {
       main: [
         {
           id: "push-messages",
-          title: "push_messages.menu_item_name",
+          title: "push_messages.alerts",
           icon: "notification-v2",
           priority: 40,
         },

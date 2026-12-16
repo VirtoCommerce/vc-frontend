@@ -1,5 +1,5 @@
 <template>
-  <nav ref="menuContainer" class="w-full columns-4 px-10 pt-3 xl:columns-5">
+  <nav ref="menuContainer" class="w-full columns-4 px-10 pt-[var(--catalog-menu-padding-top,0.75rem)] xl:columns-5">
     <CatalogMenuItem
       v-for="(item, index) in items"
       :key="index"

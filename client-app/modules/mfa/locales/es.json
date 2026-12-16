@@ -4,7 +4,7 @@
       "title": "Autenticación de dos factores",
       "not_required": "Para iniciar sesión solo necesitas tu contraseña.",
       "required_by": {
-        "User": "La activaste tú: te enviamos un código a {destination} cada vez que inicias sesión.",
+        "User": "Está activada: te enviamos un código a {destination} cada vez que inicias sesión.",
         "Administrator": "El administrador la activó para tu cuenta: te enviamos un código a {destination} cada vez que inicias sesión.",
         "Organization": "Tu empresa la exige: te enviamos un código a {destination} cada vez que inicias sesión.",
         "Store": "La tienda la exige: te enviamos un código a {destination} cada vez que inicias sesión.",

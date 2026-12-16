@@ -125,6 +125,7 @@ const ANY_SCAFFOLD_FILE = [
   ...HOST_LOCALES.map((locale) => `src/locales/${locale}.json`),
   "src/pages/my-page.vue",
   "src/pages/my-page.test.ts",
+  "src/locales.test.ts",
   "src/styles.css",
   "src/shims-vue.d.ts",
   "src/mocks/vc-frontend-core.ts",
@@ -677,7 +678,7 @@ More setups (hot reload, a deployed module, an unreleased facade): [S2](${SCENAR
 | File | What it is |
 | --- | --- |
 | \`src/index.ts\` | \`init()\`, called by the storefront once the plugin's code loads |
-| \`plugin.config.ts\` | what the storefront knows before the code loads: routes, menu entries, slots, \`when\` |
+| \`plugin.config.ts\` | what the storefront knows before the code loads: routes, menu entries, slots, Site Builder sections, \`when\` |
 | \`public/plugin.json\` | the plugin's id and expose key, read by the platform |
 | \`vite.config.ts\` | the build, and \`requiredHostVersion\`: the facade versions this plugin claims to work with |
 | \`src/mocks/vc-frontend-core.ts\` | stand-in for the facade in tests |
@@ -739,7 +740,8 @@ translate them. Languages: ${HOST_LOCALES.join(", ")}.
 
 \`src/i18n.ts\` merges them into the storefront's i18n at startup and again on every language switch. A language
 without a file (one the storefront adds later, say) falls back to \`en\`. Use them as \`$t("${messagesNamespace}.…")\`;
-a declared menu title in \`plugin.config.ts\` is such a key too.`,
+a declared menu title in \`plugin.config.ts\` is such a key too. \`src/locales.test.ts\` checks that every message
+compiles: a literal \`@\` is written \`{'@'}\`, otherwise \`$t()\` throws.`,
   selected.apollo &&
     `
 ## GraphQL
@@ -835,7 +837,7 @@ How it plugs in, its files, rules and commands: @README.md
       : ""
   }
 | Run it in a local storefront | [S2](${SCENARIOS_URL}/s2-develop-locally.md) |
-| Add a route, menu entry or slot | [declarations](${DOCS_URL}/declarations.md) |
+| Add a route, menu entry, slot or Site Builder section | [declarations](${DOCS_URL}/declarations.md) |
 | Move to a new facade version | [S4](${SCENARIOS_URL}/s4-upgrade-a-plugin.md) |
 | It does not show up, or fails | [S7](${SCENARIOS_URL}/s7-missing-or-broken.md) |
 | Anything else | [the scenarios](${SCENARIOS_URL}/README.md) |
@@ -1024,6 +1026,43 @@ describe("${pluginName} page", () => {
 });
 `;
 
+// A literal "@" in a message starts a linked message, so an unescaped one makes $t() throw at runtime.
+const localesSpec = `import { describe, expect, it } from "vitest";
+import { createI18n } from "vue-i18n";
+import type { LocaleMessageValue } from "vue-i18n";
+
+const LOCALE_MESSAGES: Record<string, Record<string, LocaleMessageValue>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: Record<string, LocaleMessageValue> }>("./locales/*.json", { eager: true }),
+  ).map(([filePath, module]) => [filePath.slice(filePath.lastIndexOf("/") + 1, -".json".length), module.default]),
+);
+
+function getLeafKeys(messages: object, prefix = ""): string[] {
+  return Object.entries(messages).flatMap(([key, value]) => {
+    const path = prefix ? \`\${prefix}.\${key}\` : key;
+    return typeof value === "object" && value !== null ? getLeafKeys(value as object, path) : [path];
+  });
+}
+
+describe("${pluginName} locale messages", () => {
+  // A literal "@" starts a linked message: write it as {'@'}, or $t() throws.
+  it.each(Object.keys(LOCALE_MESSAGES))("%s compiles every message", (locale) => {
+    const i18n = createI18n({ legacy: false, locale, messages: { [locale]: LOCALE_MESSAGES[locale] } });
+
+    const failing = getLeafKeys(LOCALE_MESSAGES[locale]).filter((key) => {
+      try {
+        i18n.global.t(key);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+
+    expect(failing).toEqual([]);
+  });
+});
+`;
+
 // ── write ─────────────────────────────────────────────────────────────────────
 // The host's supply-chain age gate, so a plugin does not install a package the host would refuse.
 const hostAgeGate = /^npmMinimalAgeGate:.*$/m.exec(readFileSync(resolve(REPO_ROOT, ".yarnrc.yml"), "utf8"))?.[0];
@@ -1055,6 +1094,7 @@ const outputs = [
   ["vitest.config.ts", vitestConfig],
   [FACADE_MOCK_PATH, facadeMock],
   selected.router && [`src/pages/${samplePage}.test.ts`, sampleSpec],
+  selected.i18n && ["src/locales.test.ts", localesSpec],
   selected.apollo && ["codegen.ts", codegenConfig],
   selected.apollo && [".env.example", envExample],
   selected.apollo && ["src/api/graphql/queries/ping/pingQuery.graphql", sampleDocument],

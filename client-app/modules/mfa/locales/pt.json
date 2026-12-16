@@ -4,7 +4,7 @@
       "title": "Autenticação de dois fatores",
       "not_required": "Para entrar, basta a sua senha.",
       "required_by": {
-        "User": "Você a ativou: enviamos um código para {destination} sempre que você entra.",
+        "User": "Está ativada: enviamos um código para {destination} sempre que você entra.",
         "Administrator": "O administrador a ativou para sua conta: enviamos um código para {destination} sempre que você entra.",
         "Organization": "Sua empresa a exige: enviamos um código para {destination} sempre que você entra.",
         "Store": "A loja a exige: enviamos um código para {destination} sempre que você entra.",

@@ -30,36 +30,35 @@ function setWhiteLabelingSettings(payload?: WhiteLabelingSettingsType) {
   }
 }
 
-function pickBrandField(
-  whiteLabelingValue: string | null | undefined,
-  themeValue: string | undefined,
-  fallback: string | undefined,
-): string | undefined {
-  if (whiteLabelingValue) {
-    return whiteLabelingValue;
-  }
-
-  if (themeValue) {
-    return themeValue;
-  }
-
-  return whiteLabelingValue ?? fallback;
+interface ILogoPair {
+  logoUrl?: string;
+  /** None when the source has no logo of its own for dark backgrounds: the light logo shows there too. */
+  darkLogoUrl?: string;
 }
 
-/** Follows the light logo's source, so a light logo never pairs with the dark logo of another source. */
-function pickDarkLogo(): string | undefined {
+/**
+ * Both logos come from one source, the first with a light logo: white labeling, then the Site Builder theme's brand,
+ * then the theme settings. An empty URL counts as none. White labeling fills each field from the organization or
+ * from the store, so its logo for dark backgrounds pairs only with a light logo of the same owner.
+ */
+function pickLogoPair(): ILogoPair {
   const settings = whiteLabelingSettings.value;
 
   if (settings?.logoUrl) {
-    // The secondary logo merged with an organization's logo may be the store's: nothing tells whose it is.
-    return settings.isOrganizationLogoUploaded ? undefined : settings.secondaryLogoUrl || undefined;
+    const isSameOwner = !!settings.isOrganizationLogoUploaded === !!settings.isOrganizationSecondaryLogoUploaded;
+
+    return { logoUrl: settings.logoUrl, darkLogoUrl: isSameOwner ? settings.secondaryLogoUrl || undefined : undefined };
   }
 
-  if (theme.value?.brand.logoUrl) {
-    return theme.value.brand.secondaryLogoUrl || undefined;
+  const brand = theme.value?.brand;
+
+  if (brand?.logoUrl) {
+    return { logoUrl: brand.logoUrl, darkLogoUrl: brand.secondaryLogoUrl || undefined };
   }
 
-  return themeContext.value?.settings?.logo_inverted_image;
+  const themeSettings = themeContext.value?.settings;
+
+  return { logoUrl: themeSettings?.logo_image, darkLogoUrl: themeSettings?.logo_inverted_image || undefined };
 }
 
 function _useWhiteLabeling() {
@@ -77,18 +76,14 @@ function _useWhiteLabeling() {
     }
   }
 
+  const logoPair = computed(pickLogoPair);
+
   return {
-    logoUrl: computed(() =>
-      pickBrandField(
-        whiteLabelingSettings.value?.logoUrl,
-        theme.value?.brand.logoUrl,
-        themeContext.value?.settings?.logo_image,
-      ),
-    ),
+    logoUrl: computed(() => logoPair.value.logoUrl),
     secondaryLogoUrl: computed(
-      () => whiteLabelingSettings.value?.secondaryLogoUrl ?? themeContext.value?.settings?.logo_inverted_image,
+      () => whiteLabelingSettings.value?.secondaryLogoUrl || themeContext.value?.settings?.logo_inverted_image,
     ),
-    darkLogoUrl: computed(pickDarkLogo),
+    darkLogoUrl: computed(() => logoPair.value.darkLogoUrl),
     footerLinks: computed(() =>
       whiteLabelingSettings.value?.footerLinks?.map((item) => convertToExtendedMenuLink(item)),
     ),

@@ -4,7 +4,7 @@
       "title": "Zwei-Faktor-Authentifizierung",
       "not_required": "Für die Anmeldung ist nur Ihr Passwort erforderlich.",
       "required_by": {
-        "User": "Sie haben sie aktiviert: Wir senden bei jeder Anmeldung einen Code an {destination}.",
+        "User": "Sie ist aktiviert: Wir senden bei jeder Anmeldung einen Code an {destination}.",
         "Administrator": "Der Administrator hat sie für Ihr Konto aktiviert: Wir senden bei jeder Anmeldung einen Code an {destination}.",
         "Organization": "Ihr Unternehmen verlangt sie: Wir senden bei jeder Anmeldung einen Code an {destination}.",
         "Store": "Der Shop verlangt sie: Wir senden bei jeder Anmeldung einen Code an {destination}.",

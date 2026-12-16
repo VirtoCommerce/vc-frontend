@@ -4,16 +4,20 @@ import { GraphQLErrorCode } from "@/core/api/graphql/enums";
 import { hasErrorCode, toServerError } from "@/core/api/graphql/utils";
 import { serializeError } from "@/core/utilities";
 import { TabsType, userLockedEvent, passwordExpiredEvent, useBroadcast, graphqlErrorEvent } from "@/shared/broadcast";
-import type { ErrorNotificationsContextType } from "@/core/api/graphql/consts";
+import type { ErrorNotificationsContextType, IgnoreForbiddenContextType } from "@/core/api/graphql/consts";
 
-export const errorHandlerLink = onError(({ operation, networkError, graphQLErrors }) => {
+export const errorHandlerLink = onError(({ operation, networkError, graphQLErrors: responseErrors }) => {
   const broadcast = useBroadcast();
+  const { suppressErrorNotifications, ignoreForbidden } = operation.getContext() as ErrorNotificationsContextType &
+    IgnoreForbiddenContextType;
+  const graphQLErrors = ignoreForbidden
+    ? responseErrors?.filter(({ extensions }) => extensions?.code !== GraphQLErrorCode.Forbidden)
+    : responseErrors;
 
   const userLockedError = hasErrorCode(graphQLErrors, GraphQLErrorCode.UserLocked);
   const passwordExpired = hasErrorCode(graphQLErrors, GraphQLErrorCode.PasswordExpired);
-  // See SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: only the generic toasts are opt-out, the auth outcomes below are not.
-  const { suppressErrorNotifications } = operation.getContext() as ErrorNotificationsContextType;
 
+  // See SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT: only the generic toasts are opt-out, the auth outcomes below are not.
   // Both inputs that only ever mean `Unhandled` are dropped for an opted-out operation — a network error, and
   // the `""`-coded errors `toServerError` resolves ahead of the auth codes — so an auth code still gets through.
   const serverError = suppressErrorNotifications

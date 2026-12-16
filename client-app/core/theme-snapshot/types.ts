@@ -53,6 +53,65 @@ export interface IThemePalette {
   dark?: Record<string, string>;
 }
 
+export interface IThemeGoogleFont {
+  source: "google";
+  family: string;
+  weights?: number[];
+  italic?: boolean;
+}
+
+export interface IThemeFontFace {
+  /** In the store's asset library. */
+  url: string;
+  weight?: number;
+  style?: "normal" | "italic";
+}
+
+export interface IThemeFileFont {
+  source: "file";
+  family: string;
+  files: IThemeFontFace[];
+}
+
+export type ThemeFontType = IThemeGoogleFont | IThemeFileFont;
+
+export interface IThemeStyles {
+  fonts?: ThemeFontType[];
+  /** Keyed by `STYLE_TOKENS`; a font token holds a family of `fonts`. */
+  tokens?: Record<string, string>;
+  /** Without it, the design's own shadows show. */
+  shadow?: "none" | "strong";
+}
+
+/** A setting of a section schema, as the designer builds its form from it. */
+export interface IThemeSchemaField {
+  id?: string;
+  type?: string;
+  format?: string;
+  translatable?: boolean;
+  multiline?: boolean;
+  /** The fields of a `list` row or an `object`. */
+  element?: IThemeSchemaField[];
+  [key: string]: unknown;
+}
+
+/** A section type the theme defines: rendered from its template, with no code of its own. */
+export interface ICustomSectionDefinition {
+  format: 1;
+  /** The name in the designer's section picker; a draft may hold it per language. */
+  name: string | Record<string, string>;
+  schema: {
+    settings: IThemeSchemaField[];
+    /** Any template when left out. */
+    targetTemplates?: string[];
+    limit?: number;
+    icon?: string;
+  };
+  /** HTML with one root element and `{{ settings.<id> }}` bindings. */
+  template: string;
+  css: string;
+}
+
 export interface IThemeSnapshot {
   format: 1;
   publication: number;
@@ -66,6 +125,11 @@ export interface IThemeSnapshot {
   footer?: IThemeSectionGroup;
   brand?: IThemeBrand;
   palette?: IThemePalette;
+  styles?: IThemeStyles;
+  /** Keyed by section type. */
+  customSections?: Record<string, ICustomSectionDefinition>;
+  /** The asset library's public base URL: a custom section's images come only from under it. */
+  assetsBaseUrl?: string;
   menus?: string[];
 }
 
@@ -90,6 +154,12 @@ export interface IThemeDraft {
   brand?: IThemeBrand;
   /** `null`: the theme has no palette (the preset shows), as its next publication will have none. */
   palette?: IThemePalette | null;
+  /** `null`: the theme sets no styles, as its next publication will not. */
+  styles?: IThemeStyles | null;
+  /** Every custom section type of the theme: replaces the published ones. */
+  customSections?: Record<string, ICustomSectionDefinition>;
+  /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
+  assetsBaseUrl?: string;
 }
 
 export interface IThemeSlugPage {
@@ -128,6 +198,10 @@ export interface IThemeView {
   footer?: IThemeSectionGroup;
   brand: IThemeBrand;
   palette?: IThemePalette;
+  styles?: IThemeStyles;
+  customSections: Record<string, ICustomSectionDefinition>;
+  /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
+  assetsBaseUrl?: string;
   menus: IThemeMenu[];
   isDraft: boolean;
 }

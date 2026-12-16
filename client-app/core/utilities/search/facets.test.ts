@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+// @vitest-environment node
+import { describe, it, expect, vi } from "vitest";
 import { ref } from "vue";
 import { FacetTypes } from "@/core/api/graphql/types";
 import {
@@ -18,6 +19,30 @@ import {
 } from "@/core/utilities";
 import type { RangeFacet, TermFacet, SearchProductFilterResult } from "@/core/api/graphql/types";
 import type { FacetItemType } from "@/core/types";
+
+vi.mock("@/core/globals", () => ({
+  globals: {
+    i18n: {
+      global: {
+        d: (date: Date) => date.toISOString().split("T")[0],
+        t: (key: string) => {
+          switch (key) {
+            case "common.labels.true_property":
+              return "Yes";
+            case "common.labels.false_property":
+              return "No";
+            default:
+              return key;
+          }
+        },
+      },
+    },
+  },
+}));
+
+vi.mock("@/core/utilities/date", () => ({
+  isDateString: vi.fn().mockReturnValue(false),
+}));
 
 describe("escapeFilterSyntaxValue", () => {
   it("returns a plain value unchanged", () => {
@@ -220,33 +245,6 @@ describe("getFilterExpressionFromFacets", () => {
 });
 
 describe("termFacetToCommonFacet", () => {
-  beforeEach(() => {
-    // Mock globals.i18n.global
-    vi.mock("@/core/globals", () => ({
-      globals: {
-        i18n: {
-          global: {
-            d: (date: Date) => {
-              // Format date as YYYY-MM-DD for consistency
-              return date.toISOString().split("T")[0];
-            },
-            t: (key: string) => {
-              // Handle specific translation keys used in getFormattedLabel
-              switch (key) {
-                case "common.labels.true_property":
-                  return "Yes";
-                case "common.labels.false_property":
-                  return "No";
-                default:
-                  return key;
-              }
-            },
-          },
-        },
-      },
-    }));
-  });
-
   it("converts term facet to common facet", () => {
     const termFacet: TermFacet = {
       name: "color",
@@ -294,29 +292,6 @@ describe("termFacetToCommonFacet", () => {
   });
 
   it("formats boolean labels using the i18n translator", () => {
-    vi.mock("@/core/globals", () => ({
-      globals: {
-        i18n: {
-          global: {
-            d: (date: Date) => date.toISOString().split("T")[0],
-            t: (key: string) => {
-              switch (key) {
-                case "common.labels.true_property":
-                  return "Yes";
-                case "common.labels.false_property":
-                  return "No";
-                default:
-                  return key;
-              }
-            },
-          },
-        },
-      },
-    }));
-    vi.mock("@/core/utilities/date", () => ({
-      isDateString: vi.fn().mockReturnValue(false),
-    }));
-
     const termFacet: TermFacet = {
       name: "isActive",
       label: "Active Status",

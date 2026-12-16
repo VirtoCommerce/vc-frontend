@@ -299,8 +299,9 @@ describe("VcPopover", () => {
       const wrapper = createDialogWrapper();
 
       void wrapper.get("button.trigger").trigger("click");
-      (wrapper.get("button.inside").element as HTMLElement).focus();
+      // Resumes after the render that shows the panel (a hidden element cannot take focus) and before focusPanel.
       await nextTick();
+      (wrapper.get("button.inside").element as HTMLElement).focus();
       await nextTick();
 
       expect(document.activeElement).toBe(wrapper.get("button.inside").element);

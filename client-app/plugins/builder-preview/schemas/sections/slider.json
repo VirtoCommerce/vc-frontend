@@ -46,7 +46,7 @@
         },
         {
           "id": "url",
-          "label": "Url",
+          "label": "URL",
           "type": "string",
           "format": "url"
         }

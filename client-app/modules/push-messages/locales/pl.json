@@ -2,7 +2,7 @@
   "push_messages": {
     "title": "Powiadomienia",
     "menu_item_name": "Powiadomienia",
-    "empty_list": "Nie masz nowych powiadomień w tej chwili",
+    "alerts": "Alerty",
     "options": {
       "make_all_as_read": "Oznacz wszystko jako przeczytane",
       "make_all_as_unread": "Oznacz wszystko jako nieprzeczytane"
@@ -15,6 +15,12 @@
     "view_all": "Zobacz wszystkie powiadomienia",
     "show_unread_only": "Pokaż tylko nieprzeczytane",
     "mark_as_read": "Oznacz jako przeczytane",
-    "mark_as_unread": "Oznacz jako nieprzeczytane"
+    "mark_as_unread": "Oznacz jako nieprzeczytane",
+    "empty_states": {
+      "caught_up": {
+        "title": "Jesteś na bieżąco",
+        "description": "Tutaj pojawią się nowe informacje o zamówieniach, ofertach i koncie."
+      }
+    }
   }
 }

@@ -70,15 +70,26 @@
     <VcEmptyView
       v-if="!orders.length && !ordersLoading"
       :text="
-        keyword || !isFilterEmpty
-          ? $t('pages.account.orders.no_results_message')
-          : $t('pages.account.orders.no_orders_message')
+        hasSearchOrFilters
+          ? $t('pages.account.orders.empty_states.no_results.title')
+          : $t('pages.account.orders.empty_states.no_data.title')
       "
-      icon="outline-order"
-      :variant="!!keyword || !isFilterEmpty ? 'search' : 'empty'"
+      :description="
+        hasSearchOrFilters
+          ? $t('pages.account.orders.empty_states.no_results.description')
+          : $t('pages.account.orders.empty_states.no_data.description')
+      "
+      :variant="hasSearchOrFilters ? 'search' : 'empty'"
+      icon="orders"
     >
       <template #button>
-        <VcButton v-if="keyword || !isFilterEmpty" prepend-icon="reset" @click="resetFiltersWithKeyword">
+        <VcButton
+          v-if="hasSearchOrFilters"
+          variant="outline"
+          color="secondary"
+          prepend-icon="reset"
+          @click="resetFiltersWithKeyword"
+        >
           {{ $t("pages.account.orders.buttons.reset_search") }}
         </VcButton>
 
@@ -96,12 +107,14 @@
     <VcWidget v-else size="lg">
       <template #default-container>
         <OrdersTable
+          class="orders__table"
           :loading="ordersLoading"
           :orders="orders"
           :sort="sort"
           :pages="pages"
           :page="page"
           :order-scope="orderScope"
+          bordered
           @header-click="applySorting"
           @page-changed="changePage"
           @row-click="goToOrderDetails"
@@ -113,7 +126,7 @@
 
 <script setup lang="ts">
 import { breakpointsTailwind, useBreakpoints, useLocalStorage } from "@vueuse/core";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { usePageHead } from "@/core/composables/usePageHead";
@@ -159,6 +172,7 @@ const { continue_shopping_link } = getModuleSettings({
 const isMobile = breakpoints.smaller("sm");
 
 const localKeyword = ref("");
+const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
 async function changePage(newPage: number) {
   page.value = newPage;
@@ -275,6 +289,13 @@ watch(
     @media (width >= theme("screens.lg")) {
       @apply flex flex-wrap mb-4 gap-x-3 gap-y-2;
     }
+  }
+
+  &__table {
+    // Flush in the widget body: the table's frame follows the widget's inner curve and is drawn only where the
+    // widget draws none.
+    --vc-table-radius: calc(var(--vc-widget-radius) - var(--vc-widget-border-width, 1px));
+    --vc-table-border-width: calc(1px - var(--vc-widget-border-width, 1px));
   }
 }
 </style>

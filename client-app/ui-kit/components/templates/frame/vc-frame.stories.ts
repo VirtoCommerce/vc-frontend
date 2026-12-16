@@ -45,7 +45,7 @@ const meta: Meta<typeof VcFrame> = {
           "tokens set the side space, column and the spaces around header, page and footer: a design sets them on",
           '`html[data-design="<design>"]`, a fork on `:root` in `_custom.scss` (client-app/assets/styles/README.md,',
           "Page frame). Put the app's skip links first in the header",
-          "slot: they target `#main-content` (the frame's main) and `#footer` (VcFooter renders it). A sticky header",
+          "slot: they target `#main-content` (the frame's main) and `#footer` (AppFooter renders it). A sticky header",
           "publishes its height as `--vc-app-header-height`, as both app layouts do, so the jump stops below it. The",
           "side space and column reach the page through VcContainer. A header piece takes the width",
           "`var(--vc-frame-header-width)`, `min(100% - 2 × --vc-frame-header-offset-x, --vc-frame-max-width)`, centred",

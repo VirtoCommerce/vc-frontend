@@ -12,23 +12,22 @@
       :target="externalUrl ? '_blank' : undefined"
       :rel="externalUrl ? 'noopener noreferrer' : undefined"
       :aria-label="getCountAriaLabel(link.title, count)"
-      :class="[
-        isActive && link.route
-          ? 'text-[--header-bottom-link-active-color]'
-          : 'text-[--header-bottom-link-color] hover:text-[--header-bottom-link-hover-color]',
-      ]"
-      class="flex flex-col items-center gap-0.5 px-3 text-xs tracking-wide"
+      class="bottom-header-link"
+      :class="{
+        'bottom-header-link--active': isActive && !!link.route,
+        'bottom-header-link--text-only': !link.icon && !$slots.icon,
+      }"
       @click="(e: MouseEvent) => (link.route && !externalUrl ? navigate(e) : undefined)"
     >
-      <span class="relative">
+      <span class="bottom-header-link__icon-box">
         <slot name="icon">
-          <VcIcon v-if="link.icon" :name="link.icon" :size="24" class="mb-0.5 text-primary" />
+          <VcIcon v-if="link.icon" :name="link.icon" :size="24" class="bottom-header-link__icon" />
         </slot>
 
         <HeaderBadge :count="count" size="sm" overlay />
       </span>
 
-      <span>
+      <span class="bottom-header-link__label">
         <slot />
       </span>
     </component>
@@ -65,3 +64,34 @@ const externalUrl = computed(() => {
     : undefined;
 });
 </script>
+
+<style lang="scss">
+.bottom-header-link {
+  $active: "";
+
+  --text-color: var(--header-bottom-link-color);
+
+  @apply flex flex-col items-center gap-0.5 px-3 text-xs tracking-wide text-[--text-color];
+
+  &--active {
+    $active: &;
+
+    --text-color: var(--header-bottom-link-active-color);
+  }
+
+  &:hover:not(#{$active}) {
+    --text-color: var(--header-bottom-link-hover-color);
+  }
+
+  // On the box, so an icon passed in the `icon` slot takes the colour too.
+  &__icon-box {
+    --vc-icon-color: theme("colors.primary.500");
+
+    @apply relative;
+  }
+
+  &__icon {
+    @apply mb-0.5;
+  }
+}
+</style>

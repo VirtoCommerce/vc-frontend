@@ -141,10 +141,12 @@ vi.mock("@/shared/layout/composables/usePageLayout", () => ({
 vi.mock("@/core/theme-snapshot", () => ({
   installThemeSnapshotNavigation: vi.fn(),
   setupThemePalette: vi.fn(),
+  setupThemeStyles: vi.fn(),
   startThemeSnapshot: vi.fn(() => undefined),
 }));
 vi.mock("@/shared/catalog/components/product", () => ({ default: {} }));
 vi.mock("@/shared/static-content", () => ({
+  registerCustomSections: vi.fn(),
   registerPageBuilderSections: vi.fn(),
   setLandingPageLayout: vi.fn(),
   templateBlocks: {},
@@ -153,6 +155,7 @@ vi.mock("@/shared/static-content", () => ({
 vi.mock("@/core/api/graphql/types", () => ({ GetSlugInfoDocument: {} }));
 vi.mock("@/core/utilities", () => ({
   extractHostname: vi.fn(() => "example.test"),
+  getImageUrl: vi.fn((fileName: string) => `/images/${fileName}`),
   Logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 vi.mock("@/modules/analytics", () => ({ init: vi.fn() }));
@@ -339,7 +342,7 @@ describe("app-runner boot order", () => {
     });
   });
 
-  it("hands the kit the theme's thumbnail settings and the app's notifications", async () => {
+  it("hands the kit the theme's thumbnail settings, the app's images and notifications", async () => {
     await runBoot();
 
     const options = uiKitInstall.mock.calls[0]?.[1];
@@ -349,6 +352,7 @@ describe("app-runner boot order", () => {
       originalFallbackEnabled: false,
       suffixes: { sm: "s", md: "m", lg: "l" },
     });
+    expect(options?.image?.resolveFileName?.("basket.jpg")).toBe("/images/basket.jpg");
     expect(options?.notifications).toBe(NOTIFICATIONS);
   });
 

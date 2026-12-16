@@ -1,10 +1,10 @@
 <template>
-  <PushMessages v-if="isPushMessagesActive" :offset-options="20">
+  <PushMessages v-if="isPushMessagesActive" :offset-options="20" class="link-push-messages">
     <template #trigger="{ totalCount, unreadCount, triggerProps }">
       <BottomHeaderLink :link="item" :count="unreadCount" v-bind="triggerProps">
         <template #icon>
           <transition :name="unreadCount ? 'shake' : ''" mode="out-in">
-            <VcIcon :key="totalCount" :name="item.icon" class="mb-0.5 text-primary" :size="24" />
+            <VcIcon :key="totalCount" :name="item.icon" class="link-push-messages__icon" :size="24" />
           </transition>
         </template>
 
@@ -22,3 +22,11 @@ import BottomHeaderLink from "@/shared/layout/components/header/_internal/bottom
 
 defineProps<{ item: ExtendedMenuLinkType }>();
 </script>
+
+<style lang="scss">
+.link-push-messages {
+  &__icon {
+    @apply mb-0.5;
+  }
+}
+</style>

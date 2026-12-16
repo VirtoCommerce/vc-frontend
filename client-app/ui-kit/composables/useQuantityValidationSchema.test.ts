@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { LINE_ITEM_QUANTITY_LIMIT } from "@/ui-kit/constants";
-import { mockI18n } from "../test-mocks";
 import { useQuantityValidationSchema } from ".";
 
-describe("use-quantity-validation-schema", () => {
-  mockI18n();
+vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
+describe("use-quantity-validation-schema", () => {
   it("quantity is positive", () => {
     const { quantitySchema } = useQuantityValidationSchema({});
 

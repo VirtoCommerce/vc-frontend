@@ -58,7 +58,6 @@ describe("Menu Utilities", () => {
         title: "Test Link",
         route: "/test-url",
         children: [],
-        priority: 1,
       });
     });
 
@@ -83,14 +82,12 @@ describe("Menu Utilities", () => {
         isCatalogItem: undefined,
         title: "Parent Link",
         route: "/parent-url",
-        priority: 1,
         children: [
           {
             isCatalogItem: undefined,
             title: "Child Link",
             route: "/child-url",
             children: [],
-            priority: 2,
           },
         ],
       });

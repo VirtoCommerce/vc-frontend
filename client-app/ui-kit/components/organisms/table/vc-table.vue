@@ -30,7 +30,7 @@
       <template v-else-if="!items.length">
         <slot v-if="$slots['mobile-empty']" name="mobile-empty" />
 
-        <VcEmptyView v-else variant="search" :text="$t('ui_kit.table.empty')" />
+        <DefaultEmptyState v-else />
       </template>
 
       <!-- Mobile item view -->
@@ -104,7 +104,7 @@
                   @click="
                     $emit('headerClick', {
                       column: column.id,
-                      direction: toggleSortDirection(sort.direction),
+                      direction: getNextSortDirection(column.id),
                     })
                   "
                 >
@@ -180,7 +180,7 @@
 
           <tr v-else>
             <td :colspan="stateColspan" class="vc-table__state-cell">
-              <VcEmptyView variant="search" :text="$t('ui_kit.table.empty')" />
+              <DefaultEmptyState />
             </td>
           </tr>
         </tbody>
@@ -819,6 +819,18 @@ const HeaderCellRenderer = defineComponent({
   },
 });
 
+const DefaultEmptyState = defineComponent({
+  setup() {
+    return () =>
+      h(VcEmptyView, {
+        icon: "documents",
+        size: "md",
+        text: t("ui_kit.table.empty_states.no_data.title"),
+        description: t("ui_kit.table.empty_states.no_data.description"),
+      });
+  },
+});
+
 // Default error state, shared between the desktop (table cell) and mobile branches
 // so the markup isn't duplicated. The consumer-provided `#error` slot overrides this in both.
 const DefaultErrorState = defineComponent({
@@ -826,7 +838,7 @@ const DefaultErrorState = defineComponent({
     return () =>
       h(
         VcEmptyView,
-        { variant: "error", text: t("ui_kit.table.error") },
+        { variant: "error", size: "md", text: t("ui_kit.table.error") },
         hasRetryListener.value
           ? {
               button: () =>
@@ -854,14 +866,18 @@ const scrollbarStyle = computed(() => {
   return undefined;
 });
 
-const desktopBorderWidth = computed(() => (props.bordered ? "1px" : "0"));
-const mobileBorderWidth = computed(() => (props.mobileBordered ? "1px" : "0"));
+const desktopBorderWidth = computed(() => (props.bordered ? "var(--vc-table-border-width, 1px)" : "0"));
+const mobileBorderWidth = computed(() => (props.mobileBordered ? "var(--vc-table-border-width, 1px)" : "0"));
 
 const desktopRadius = computed(() => (props.bordered ? "var(--radius)" : "0"));
 const mobileRadius = computed(() => (props.mobileBordered ? "var(--radius)" : "0"));
 
-function toggleSortDirection(currentDirection: VcTableSortDirectionType): VcTableSortDirectionType {
-  return currentDirection === "desc" ? "asc" : "desc";
+function getNextSortDirection(columnId: string): VcTableSortDirectionType {
+  if (props.sort?.column !== columnId) {
+    return "asc";
+  }
+
+  return props.sort.direction === "desc" ? "asc" : "desc";
 }
 
 function getAriaSort(columnId: string): "ascending" | "descending" | "none" {

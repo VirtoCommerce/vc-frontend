@@ -50,6 +50,7 @@ vi.mock("../useUserQuotes", () => ({
     pages: ref(1),
     page: ref(1),
     keyword: ref(""),
+    appliedKeyword: ref(""),
     sort: ref({ column: "createdDate", direction: "desc" }),
     fetchQuotes: vi.fn(),
   }),

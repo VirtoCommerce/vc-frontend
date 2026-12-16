@@ -15,12 +15,12 @@ const meta: Meta<typeof VcWidget> = {
           "| Variable | Classic value |",
           "| --- | --- |",
           "| `--vc-widget-radius` | `var(--vc-radius)`, 0.5rem |",
-          "| `--vc-widget-border-width` | 1px; a length, so `0px` rather than `0` |",
+          "| `--vc-widget-border-width` | 1px; a length, so `0px` rather than `0`; at least 1px on a widget without its shadow, unless its border is off or it is seamless |",
           "| `--vc-widget-border-color` | neutral-200 |",
           "| `--vc-widget-divide-color` | the border colour |",
           "| `--vc-widget-bg-color` | additional-50 |",
           "| `--vc-widget-shadow` | the `shadow-md` parts |",
-          "| `--vc-widget-padding-x` | xs, sm 1rem · md 1rem, 1.5rem from `sm` · lg 1rem, 1.75rem from `lg` |",
+          "| `--vc-widget-padding-x` | md and lg only: md 1rem, 1.5rem from `sm` · lg 1rem, 1.75rem from `lg`; xs, sm keep 1rem |",
           "| `--vc-widget-title-font-weight` | `var(--vc-heading-font-weight)`, else 700 |",
           "| `--vc-widget-title-text-transform` | `var(--vc-heading-text-transform)`, else uppercase |",
           "| `--vc-widget-title-letter-spacing` | `var(--vc-heading-letter-spacing)`, else inherited |",
@@ -467,6 +467,46 @@ export const HeaderFooterOnly: StoryType = {
         code: `
           <VcWidget>
             <template #header>Header text</template>
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+        `,
+      },
+    },
+  },
+};
+
+export const Sizes: StoryType = {
+  render: () => ({
+    setup: () => ({ sizes: SIZES }),
+    template: `<div class="space-y-6">
+      <div v-for="size in sizes" :key="size" class="grid gap-6 sm:grid-cols-2">
+        <VcWidget :title="'Size: ' + size" :size="size">
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+
+        <VcWidget :title="'Size: ' + size + ', collapsible'" :size="size" collapsible>
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+      </div>
+    </div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+          <VcWidget title="Widget title" size="xs">
+            Widget text
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+
+          <VcWidget title="Widget title" size="xs" collapsible>
+            Widget text
 
             <template #footer>Footer text</template>
           </VcWidget>

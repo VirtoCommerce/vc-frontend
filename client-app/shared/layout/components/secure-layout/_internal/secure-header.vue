@@ -1,7 +1,7 @@
 <template>
   <header ref="headerElement" class="secure-header">
     <router-link to="/" replace>
-      <VcImage :src="logoUrl" :alt="$context.storeName" class="secure-header__logo" lazy />
+      <AppLogo class="secure-header__logo" />
     </router-link>
 
     <div class="secure-header__status">
@@ -15,11 +15,9 @@
 <script setup lang="ts">
 import { useCssVar, useElementBounding } from "@vueuse/core";
 import { useTemplateRef, watch } from "vue";
-import { useWhiteLabeling } from "@/core/composables";
+import AppLogo from "../../app-logo/app-logo.vue";
 import Created from "../../print/created.vue";
 import SecureCheckoutBadge from "./secure-checkout-badge.vue";
-
-const { logoUrl } = useWhiteLabeling();
 
 const headerElement = useTemplateRef<HTMLElement>("headerElement");
 const { height: headerHeight } = useElementBounding(headerElement);
@@ -38,6 +36,8 @@ watch(
 
 <style lang="scss">
 .secure-header {
+  --app-logo-bg-color: var(--color-additional-50);
+
   @apply sticky top-0 z-20 mx-auto flex h-14 items-center justify-between gap-3 bg-additional-50 px-6 shadow-md;
 
   inline-size: var(--vc-frame-header-width, 100%);

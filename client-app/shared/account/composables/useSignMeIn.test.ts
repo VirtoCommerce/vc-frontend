@@ -99,9 +99,13 @@ describe("useSignMeIn", () => {
   it("rejects when the user can't be loaded", async () => {
     h.loadMe.mockReturnValue(Promise.resolve());
     h.me.value = undefined;
+    // useAsyncState also hands the error to window.reportError, which the test runner counts as uncaught.
+    const reportError = vi.spyOn(window, "reportError").mockImplementation(() => {});
     const { signIn } = useSignMeIn();
 
     await expect(signIn()).rejects.toThrow();
     expect(h.emitBroadcast).not.toHaveBeenCalled();
+
+    reportError.mockRestore();
   });
 });

@@ -121,7 +121,7 @@
 import { useBreakpoints } from "@vueuse/core";
 import { Pagination, Navigation, Thumbs } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/vue";
-import { ref, onMounted, computed, getCurrentInstance, watch, toRef, onUnmounted } from "vue";
+import { ref, shallowRef, onMounted, computed, getCurrentInstance, watch, toRef, onUnmounted } from "vue";
 import { extractNumberFromString } from "@/core/utilities";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { ImageType } from "@/core/api/graphql/types";
@@ -150,12 +150,12 @@ const xlScreenWidth = extractNumberFromString(BREAKPOINTS.xl);
 
 const activeIndex = ref(0);
 
-const imagesSwiper = ref<SwiperCore | null>(null);
+const imagesSwiper = shallowRef<SwiperCore | null>(null);
 const setImagesSwiper = (swiper: SwiperCore) => {
   imagesSwiper.value = swiper;
 };
 
-const thumbsSwiper = ref<SwiperCore | null>(null);
+const thumbsSwiper = shallowRef<SwiperCore | null>(null);
 const setThumbsSwiper = (swiper: SwiperCore) => {
   thumbsSwiper.value = swiper;
 };

@@ -1,0 +1,89 @@
+import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+import { convertToExtendedMenuLink } from "@/core/utilities/menu";
+import MobileMenu from "./mobile-menu.vue";
+import type { MenuLinkType } from "@/core/api/graphql/types";
+import type { ExtendedMenuLinkType } from "@/core/types";
+import DefaultMenu from "@/shared/layout/components/header/_internal/mobile-menu/menus/default-menu.vue";
+
+const state = await vi.hoisted(async () => {
+  const { ref } = await import("vue");
+  return { openedItem: ref<unknown>() };
+});
+
+vi.mock("vue-i18n", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useI18n: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/core/composables", () => ({
+  useNavigations: () => ({ mobilePreSelectedMenuItem: state.openedItem }),
+}));
+vi.mock("@/core/composables/useLanguages", () => ({ useLanguages: () => ({ supportedLanguages: [] }) }));
+vi.mock("@/shared/account", async () => {
+  const { ref } = await import("vue");
+  return {
+    useUser: () => ({
+      isAuthenticated: ref(false),
+      organization: ref(),
+      isCorporateMember: ref(false),
+      isMultiOrganization: ref(false),
+    }),
+  };
+});
+
+enableAutoUnmount(afterEach);
+
+/** As the API returns a link list: the highest priority first. */
+const toLinkList = (...titles: string[]): MenuLinkType[] =>
+  titles.map((title, index) => ({ title, url: `/${title}`, priority: titles.length - index, childItems: [] }));
+
+async function mountOpened(item: ExtendedMenuLinkType) {
+  state.openedItem.value = item;
+
+  const wrapper = shallowMount(MobileMenu, {
+    global: {
+      mocks: { $t: (key: string) => key, $cfg: {}, $context: {} },
+      stubs: { VcIcon: true, VcImage: true, RouterLink: true },
+    },
+  });
+
+  // The preselected item opens once the menu is mounted.
+  await nextTick();
+
+  return wrapper.findComponent(DefaultMenu);
+}
+
+const getTitles = (menu: Awaited<ReturnType<typeof mountOpened>>) =>
+  (menu.props("items") as ExtendedMenuLinkType[]).map(({ title }) => title);
+
+describe("MobileMenu", () => {
+  it("keeps the order of a link list, as the desktop menu does", async () => {
+    const children = toLinkList("Caps", "Plugs", "Masking").map((link) => convertToExtendedMenuLink(link, true));
+
+    expect(getTitles(await mountOpened({ id: "catalog", title: "Catalog", children }))).toEqual([
+      "Caps",
+      "Plugs",
+      "Masking",
+    ]);
+  });
+
+  it("keeps the order of a link's sub-links", async () => {
+    const caps = { ...toLinkList("Caps")[0], childItems: toLinkList("Round", "Square", "Threaded") };
+    const menu = await mountOpened({ id: "catalog", title: "Catalog", children: [convertToExtendedMenuLink(caps)] });
+
+    menu.vm.$emit("selectItem", (menu.props("items") as ExtendedMenuLinkType[])[0]);
+    await nextTick();
+
+    expect(getTitles(menu)).toEqual(["Round", "Square", "Threaded"]);
+  });
+
+  it("puts the storefront's own items with a lower priority first", async () => {
+    const children = [
+      { id: "b", title: "B", priority: 20 },
+      { id: "a", title: "A", priority: 10 },
+    ];
+
+    expect(getTitles(await mountOpened({ id: "user", title: "Account", children }))).toEqual(["A", "B"]);
+  });
+});

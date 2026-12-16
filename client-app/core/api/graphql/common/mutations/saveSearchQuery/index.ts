@@ -1,4 +1,5 @@
 import { apolloClient } from "@/core/api/graphql/client";
+import { IGNORE_FORBIDDEN_CONTEXT } from "@/core/api/graphql/consts";
 import { OperationNames } from "@/core/api/graphql/types";
 import { globals } from "@/core/globals";
 import mutationDocument from "./saveSearchQuery.graphql";
@@ -18,6 +19,7 @@ export async function saveSearchQuery(payload: Optional<InputSaveSearchQueryType
         ...payload,
       },
     },
+    context: IGNORE_FORBIDDEN_CONTEXT,
     refetchQueries: [OperationNames.Query.GetSearchHistory],
   });
 }

@@ -75,7 +75,7 @@ interface IProps {
   modelValue?: boolean;
   /**
    * Form field name. Used as the accessible name only when there is neither `ariaLabel` nor a default slot.
-   * Ignored inside a clickable or linked `VcMenuItem`, where no input renders.
+   * Ignored inside a clickable or linked `VcMenuItem` or inside a `VcVariantPicker`, where no input renders.
    */
   name?: string;
   value?: string | number | object;
@@ -90,7 +90,10 @@ interface IProps {
   testId?: string;
   preventDefault?: boolean;
   tabindex?: string;
-  /** Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem`, where no input renders. */
+  /**
+   * Accessible name; overrides the slot label. Ignored inside a clickable or linked `VcMenuItem` or inside a
+   * `VcVariantPicker`, where no input renders.
+   */
   ariaLabel?: string;
   tooltip?: {
     placement?: VcPopoverPlacementType;
@@ -115,6 +118,11 @@ const props = withDefaults(defineProps<IProps>(), {
 const detailsId = useComponentId("checkbox") + "-details";
 
 const inputRef = ref<HTMLInputElement | null>(null);
+
+defineExpose({
+  /** The native input, for a parent that hands focus to it; null inside an interactive parent, which renders none. */
+  inputElement: computed(() => inputRef.value),
+});
 
 let forwardExpected = false;
 
@@ -196,6 +204,15 @@ function onClick(event: MouseEvent) {
   if (props.preventDefault) {
     event.preventDefault();
     handleChange();
+    // The browser restores the cancelled click's old state after Vue may already have rendered the new one.
+    setTimeout(syncInput);
+  }
+}
+
+function syncInput() {
+  if (inputRef.value) {
+    inputRef.value.checked = isChecked.value;
+    inputRef.value.indeterminate = props.indeterminate;
   }
 }
 </script>

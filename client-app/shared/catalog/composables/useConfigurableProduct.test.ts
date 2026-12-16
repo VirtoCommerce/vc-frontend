@@ -51,6 +51,15 @@ vi.mock("@/shared/cart/composables", async () => {
   return { ...actual, useShortCart: mocks.useShortCartMock };
 });
 
+vi.mock("vue-i18n", () => {
+  return {
+    useI18n: vi.fn().mockReturnValue({
+      t: (key: string) => key,
+      te: () => true,
+    }),
+  };
+});
+
 describe("useConfigurableProduct", () => {
   type UseConfigurableProductType =
     typeof import("@/shared/catalog/composables/useConfigurableProduct").useConfigurableProduct;
@@ -60,7 +69,6 @@ describe("useConfigurableProduct", () => {
   let createConfiguredLineItemMutationMock: Mock;
 
   beforeAll(() => {
-    mockI18n();
     createConfiguredLineItemMutationMock = vi.fn();
     mocks.useMutationMock.mockReturnValue({
       mutate: createConfiguredLineItemMutationMock,
@@ -1323,15 +1331,4 @@ function createFileConfigurationSection(id: number, { isRequired = false }: { is
     isRequired,
     options: [],
   };
-}
-
-function mockI18n(): void {
-  vi.mock("vue-i18n", () => {
-    return {
-      useI18n: vi.fn().mockReturnValue({
-        t: (key: string) => key,
-        te: () => true,
-      }),
-    };
-  });
 }

@@ -1,0 +1,101 @@
+.category {
+  // The sidebar stands a page gap from the content, as the cards stand from each other; from lg, where the design
+  // shows the sidebar, its column is 280px.
+  &__layout {
+    --vc-layout-gap: var(--vc-frame-gap);
+
+    @media (min-width: theme("screens.lg")) {
+      --vc-layout-sidebar-width: 17.5rem;
+    }
+  }
+
+  // The design's sidebar cards are 16px, under the plate radius.
+  &__selector,
+  &__product-filters {
+    --vc-widget-radius: theme("borderRadius.2xl");
+  }
+
+  // The heading and the listing are cards drawn as a soft md VcWidget is, from the widget's tokens: its plate, its
+  // body text and its padding on every side (soft's widget body takes it top and bottom too).
+  &__heading,
+  &__listing {
+    @apply relative block rounded-[--vc-widget-radius] border-[length:--vc-widget-border-width] p-[--vc-widget-padding-x] text-base;
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+
+    // Below md, inside a VcContainer, a widget reaches 6px from the screen's edge. `--vc-container-offset` exists only
+    // inside a VcContainer: elsewhere (a page-builder section) the `* 0` term voids the calc and the margin stays 0.
+    @media (width < theme("screens.md")) {
+      @apply mx-[calc(theme(spacing[1.5])-var(--vc-container-px,theme(padding.6))+var(--vc-container-offset)*0)];
+    }
+  }
+
+  // The heading card stands a page gap above the listing. From md the design's heading card is 140px tall with its
+  // content centred.
+  &__heading {
+    @apply mb-[--vc-frame-gap];
+
+    @media (min-width: theme("screens.md")) {
+      @apply flex min-h-[8.75rem] flex-col justify-center;
+    }
+  }
+
+  &__breadcrumbs {
+    @apply mb-3.5;
+  }
+
+  // The design's title, with tighter leading: the scale step under the soft h1's size (h1 is 30px, 32px from lg).
+  &__title {
+    --vc-typography-font-size: theme("fontSize.2xl");
+    --vc-typography-line-height: 1.12;
+
+    @media (min-width: theme("screens.lg")) {
+      --vc-typography-font-size: theme("fontSize.3xl");
+    }
+  }
+
+  // The count rides at the top of the title's line, at one size on every screen.
+  &__products-count {
+    @apply static align-super text-sm leading-[1.12] tracking-normal;
+  }
+
+  // From md the listing card's top and bottom inset is 4px deeper.
+  &__listing {
+    @media (min-width: theme("screens.md")) {
+      @apply py-[calc(var(--vc-widget-padding-x)+theme(spacing.1))];
+    }
+  }
+
+  // The filters bar is the card's first row: the card's inset is its top. Its items stand 12px apart at every width.
+  &__filters {
+    @apply mb-5 mt-0 gap-3;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply mb-6;
+    }
+
+    // Pinned, the bar spans the card on the card's fill: it reaches the card's sides by the inset the card pads with.
+    &--sticky {
+      @apply -mx-[--vc-widget-padding-x] bg-[var(--vc-widget-bg-color,theme(colors.additional.50))] px-[--vc-widget-padding-x];
+    }
+  }
+
+  // The view mode and the sort tabs: 13px tab sides, and in light the checked tab repeats the pill's shadow, so the
+  // selection lifts a step more (dark/category.scss takes it off).
+  &__view-mode,
+  &__sort-tabs {
+    --vc-tab-switch-padding-x: 0.8125rem;
+    --vc-tab-switch-checked-shadow: var(--vc-widget-shadow);
+  }
+
+  &__active-filters {
+    @apply mb-4;
+  }
+
+  // Empty, the "show all results" row would leave its margins inside the card.
+  &__products-bottom {
+    @apply empty:hidden;
+  }
+}

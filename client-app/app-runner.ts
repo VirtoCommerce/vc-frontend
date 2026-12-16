@@ -21,8 +21,13 @@ import {
   extensionPointsPlugin,
   permissionsPlugin,
 } from "@/core/plugins";
-import { installThemeSnapshotNavigation, setupThemePalette, startThemeSnapshot } from "@/core/theme-snapshot";
-import { extractHostname, Logger } from "@/core/utilities";
+import {
+  installThemeSnapshotNavigation,
+  setupThemePalette,
+  setupThemeStyles,
+  startThemeSnapshot,
+} from "@/core/theme-snapshot";
+import { extractHostname, getImageUrl, Logger } from "@/core/utilities";
 import { getDesign, loadDesignStyles, loadPresetStyles, setDesignAttribute } from "@/core/utilities/design";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { createI18n } from "@/i18n";
@@ -50,10 +55,12 @@ import { usePageLayout } from "@/shared/layout/composables/usePageLayout";
 import { useNotifications } from "@/shared/notification";
 import {
   productTemplateSections,
+  registerCustomSections,
   registerPageBuilderSections,
   setLandingPageLayout,
   templateBlocks,
 } from "@/shared/static-content";
+import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { uiKit } from "@/ui-kit";
 import { getLocales as getUIKitLocales, setDefaultIconVariant, setLogger } from "@/ui-kit/utilities";
 import App from "./App.vue";
@@ -270,6 +277,7 @@ export default async () => {
   setWhiteLabelingSettings(whiteLabelingSetting);
   await addPresetToThemeContext(themePresetName.value ?? themeContext.value.defaultPresetName);
   setupThemePalette(() => !!themePresetName.value);
+  setupThemeStyles(toAssetUrl);
   // Awaited before mount with the design styles, so a preset's stylesheet never paints late.
   const presetStylesReady = loadPresetStyles(themeContext.value.activePresetName ?? "");
 
@@ -314,6 +322,7 @@ export default async () => {
         originalFallbackEnabled: themeContext.value.settings.image_thumbnails_original_fallback_enabled,
         suffixes: themeContext.value.settings.image_thumbnails_suffixes,
       }),
+      resolveFileName: getImageUrl,
     },
     notifications,
   });
@@ -366,6 +375,7 @@ export default async () => {
   Object.entries(ProductBlocks).forEach(([name, component]) => app.component(name, component));
 
   registerPageBuilderSections({ ...templateBlocks, ...ProductBlocks, ...productTemplateSections });
+  registerCustomSections();
 
   await router.isReady();
 

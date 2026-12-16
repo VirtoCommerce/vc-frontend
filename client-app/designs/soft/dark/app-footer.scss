@@ -1,0 +1,30 @@
+.app-footer {
+  $compact: "";
+  $full: "";
+  $plate-bg-color: color-mix(in srgb, var(--vc-plate-bg-color, var(--color-additional-50)) 72%, transparent);
+
+  &--compact {
+    $compact: &;
+  }
+
+  &:where(:not(#{$compact})) {
+    $full: &;
+
+    // Emptied, or light's first part would still draw under the plate shadow.
+    --vc-shadow-default-1: 0 0 transparent;
+    --vc-shadow-default-2: var(--vc-plate-shadow);
+  }
+
+  &__top {
+    // The footer top is painted with the plate colour, not with --footer-top-bg-color, which AppLogo reads by default.
+    --app-footer-logo-bg-color: var(--vc-plate-bg-color, var(--color-additional-50));
+
+    background-color: $plate-bg-color;
+  }
+
+  &__bottom {
+    #{$full} & {
+      background-color: $plate-bg-color;
+    }
+  }
+}

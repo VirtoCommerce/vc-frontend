@@ -126,11 +126,13 @@ const { style: contentStyle } = useSmartSticky({
     @apply flex flex-col max-w-full;
 
     @media (min-width: theme("screens.md")) {
-      @apply flex-row items-stretch gap-3;
+      @apply flex-row items-stretch;
+
+      gap: var(--vc-layout-gap, theme("spacing.3"));
     }
 
     @media (min-width: theme("screens.xl")) {
-      @apply gap-5;
+      gap: var(--vc-layout-gap, theme("spacing.5"));
     }
   }
 
@@ -144,21 +146,21 @@ const { style: contentStyle } = useSmartSticky({
 
     #{$left} & {
       @media (min-width: theme("screens.md")) {
-        @apply w-52;
+        width: var(--vc-layout-sidebar-width, theme("spacing.52"));
       }
 
       @media (min-width: theme("screens.xl")) {
-        @apply w-60;
+        width: var(--vc-layout-sidebar-width, theme("spacing.60"));
       }
     }
 
     #{$right} & {
       @media (min-width: theme("screens.md")) {
-        @apply w-64;
+        width: var(--vc-layout-sidebar-width, theme("spacing.64"));
       }
 
       @media (min-width: theme("screens.xl")) {
-        @apply w-72;
+        width: var(--vc-layout-sidebar-width, theme("spacing.72"));
       }
     }
   }
@@ -176,21 +178,21 @@ const { style: contentStyle } = useSmartSticky({
 
     #{$left} & {
       @media (min-width: theme("screens.md")) {
-        @apply w-52;
+        width: var(--vc-layout-sidebar-width, theme("spacing.52"));
       }
 
       @media (min-width: theme("screens.xl")) {
-        @apply w-60;
+        width: var(--vc-layout-sidebar-width, theme("spacing.60"));
       }
     }
 
     #{$right} & {
       @media (min-width: theme("screens.md")) {
-        @apply w-64;
+        width: var(--vc-layout-sidebar-width, theme("spacing.64"));
       }
 
       @media (min-width: theme("screens.xl")) {
-        @apply w-72;
+        width: var(--vc-layout-sidebar-width, theme("spacing.72"));
       }
     }
   }

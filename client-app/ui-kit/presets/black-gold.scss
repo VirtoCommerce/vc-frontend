@@ -1,0 +1,7 @@
+@layer vc.preset {
+  html.dark[data-preset="black-gold"] {
+    --vc-drawing-backdrop-color: var(--vc-drawing-tinted-backdrop-color);
+    --vc-drawing-shadow-color: var(--vc-drawing-tinted-shadow-color);
+    --vc-drawing-pale-shadow-color: var(--vc-drawing-tinted-shadow-color);
+  }
+}

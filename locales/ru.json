@@ -82,7 +82,6 @@
       "add_with_bulk_order": "Добавить оптом",
       "all_orders": "Все заказы",
       "my_orders": "Мои заказы",
-      "scroll_to_top": "Прокрутить вверх",
       "show_less": "Показать меньше",
       "expand_all": "Развернуть все",
       "all_products": "Все продукты",
@@ -178,7 +177,8 @@
       "other": "Другое",
       "vendor_name": "Поставщик: {name}",
       "not_available": "Н/Д",
-      "product_reviews": "Отзывы о товаре"
+      "product_reviews": "Отзывы о товаре",
+      "error_code": "Код ошибки: {code}"
     },
     "prefixes": {
       "please": "Пожалуйста",
@@ -223,7 +223,6 @@
       "something_went_wrong": "Что-то пошло не так. Пожалуйста, попробуйте позже.",
       "checkout_pricing_warning": "Наличие товаров, доставка, налоги и акции не являются окончательными до завершения оформления заказа.",
       "wishlists_available_for_authorized": "Списки желаний доступны только для авторизованных пользователей",
-      "no_addresses": "У вас пока нет адресов",
       "confirm_delete_address": "Вы уверены, что хотите удалить этот адрес?",
       "save_changes": "Хотите сохранить изменения",
       "address_deletion_successful": "Адрес успешно удален",
@@ -250,7 +249,13 @@
       "pending_operations_leaving_page_confirmation": "Некоторые операции еще выполняются. Вы уверены, что хотите покинуть эту страницу? Несохраненные изменения могут быть потеряны.",
       "content_failed_to_load": "Не удалось загрузить часть сайта. Пожалуйста, обновите страницу, чтобы продолжить.",
       "page_loading": "Загрузка страницы…",
-      "page_loading_slow": "Страница загружается дольше обычного. Можно подождать или перезагрузить страницу."
+      "page_loading_slow": "Страница загружается дольше обычного. Можно подождать или перезагрузить страницу.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Пока нет сохранённых адресов",
+          "description": "Здесь появятся адреса, добавленные на этой странице или при оформлении заказа."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Введите значение",
@@ -343,15 +348,14 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Контакты",
           "call_us_label": "Поддержка: ",
           "logged_in_as": "вход под именем",
-          "account_menu_label": "Меню аккаунта",
           "back_to_operator": "Вернуться к {name}",
           "switching_back": "Возвращаемся…",
           "no_results": "Результаты не найдены",
           "organization_locked_tooltip": "Эта организация заблокирована. Обратитесь к администратору для получения доступа.",
+          "search_organizations": "Поиск организаций",
           "dark_mode": {
             "system": "Тема: авто",
             "dark": "Тема: тёмная",
@@ -414,6 +418,26 @@
             "main_navigation": "Основная навигация"
           }
         },
+        "organization_switcher": {
+          "trigger_label": "{title}: {name}"
+        },
+        "preferences_menu": {
+          "title": "Настройки",
+          "trigger_label": "{title}: {value}",
+          "currency": "Валюта",
+          "appearance": "Тема",
+          "language": "Язык",
+          "color_modes": {
+            "light": "Светлая",
+            "dark": "Тёмная",
+            "system": "Системная"
+          }
+        },
+        "account_menu": {
+          "title": "Меню аккаунта",
+          "trigger_label": "{title}: {name}",
+          "sections": "Разделы аккаунта"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Нет товаров | {n} товар | {n} товара | {n} товаров"
       },
@@ -446,7 +470,8 @@
         "builder_io_page_link": "Страница в Builder.io",
         "all_rights_reserved": "Все права защищены",
         "asp_net_e_commerce_platform": "Платформа ASP.NET ecommerce {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Подвал"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Поиск",
@@ -660,10 +685,22 @@
           "title": "Мои последние заказы",
           "view_all": "Все заказы",
           "filter_all": "Все",
-          "empty": "Еще нет заказов",
           "no_results": "Нет заказов с этим статусом",
           "load_failed": "Не удалось загрузить заказы",
-          "statuses_label": "Отображаемые статусы"
+          "retry_button": "Повторить",
+          "statuses_label": "Отображаемые статусы",
+          "empty_states": {
+            "load_failed": {
+              "description": "Проверьте подключение и попробуйте снова."
+            },
+            "no_results": {
+              "description": "Выберите другой статус, чтобы увидеть больше заказов."
+            },
+            "no_data": {
+              "title": "Пока нет заказов",
+              "description": "Здесь появятся оформленные вами заказы."
+            }
+          }
         }
       }
     },
@@ -811,7 +848,8 @@
     "catalog": {
       "view_mode": {
         "grid_label": "Карточки",
-        "list_label": "Список"
+        "list_label": "Список",
+        "aria_label": "Расположение"
       },
       "page_size": {
         "label": "Результатов на странице:"
@@ -846,7 +884,12 @@
           },
           "list": "Список",
           "table": "Таблица",
-          "no_results": "Результаты не найдены"
+          "empty_states": {
+            "no_results": {
+              "title": "Нет вариаций, соответствующих этим фильтрам",
+              "description": "Уберите фильтр, чтобы увидеть все варианты этого товара."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -904,9 +947,17 @@
         "clear_selection": "Очистить выбор",
         "cancel_button": "Отмена",
         "ok_button": "ОК",
-        "no_results": "Результатов не найдено",
-        "no_branches": "Филиалы не найдены",
-        "reset_search_button": "Очистить поиск"
+        "reset_search_button": "Очистить поиск",
+        "empty_states": {
+          "no_data": {
+            "title": "Нет доступных филиалов",
+            "description": "Здесь появятся филиалы для самовывоза, в которых можно проверить наличие товаров."
+          },
+          "no_results": {
+            "title": "Нет филиалов, соответствующих поиску",
+            "description": "Проверьте написание или поищите по другому названию или адресу."
+          }
+        }
       },
       "shipment_options": {
         "title": "Варианты доставки",
@@ -1087,9 +1138,14 @@
       "list_details": {
         "add_all_to_cart_button": "Добавить все в корзину",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Ваш список пуст",
         "empty_list_button": "Перейти в каталог",
-        "list_icon": "Иконка списка"
+        "list_icon": "Иконка списка",
+        "empty_states": {
+          "no_data": {
+            "title": "Этот список пуст",
+            "description": "Здесь появятся товары, добавленные в этот список."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Выберите список",
@@ -1129,8 +1185,7 @@
       },
       "share_wishlist_modal": {
         "title": "Поделиться «{listName}»",
-        "who_can_access_label": "Кто имеет доступ",
-        "scope_selected": "{label}, выбрано"
+        "who_can_access_label": "Кто имеет доступ"
       },
       "stop_sharing_modal": {
         "title": "Прекратить доступ к этому списку?",
@@ -1166,7 +1221,12 @@
       "price_low_to_high": "Цена, от низкой к высокой",
       "price_high_to_low": "Цена: от высокой к низкой",
       "date_new_to_old": "Дата, от новых к старым",
-      "date_old_to_new": "Дата: сначала старые"
+      "date_old_to_new": "Дата: сначала старые",
+      "short": {
+        "price_low_to_high": "Цена ↑",
+        "price_high_to_low": "Цена ↓",
+        "date_new_to_old": "Новинки"
+      }
     },
     "dashboard": {
       "edit": "Настроить расположение",
@@ -1248,7 +1308,6 @@
         "up": "рост",
         "vs_last_year": "к тому же месяцу прошлого года"
       },
-      "load_failed": "Не удалось загрузить отчёт. Попробуйте позже.",
       "period_label": "Период",
       "periods": {
         "q1": "I кв.",
@@ -1282,37 +1341,54 @@
         "revenue_to_date": "Выручка на сегодня",
         "vs_month": "К {month}"
       },
-      "upcoming": "Впереди"
+      "upcoming": "Впереди",
+      "empty_states": {
+        "load_failed": {
+          "title": "Не удалось загрузить отчёт",
+          "description": "Проверьте подключение и попробуйте снова."
+        }
+      }
     }
   },
   "pages": {
     "400": {
       "error_code": "400",
       "error_text": "Неверный запрос",
-      "message": "Пользователю больше не разрешено входить в систему. Свяжитесь с администратором.",
       "img_alt": "Неверный запрос",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Сейчас вы не можете войти",
+        "description": "Ваш доступ отключён. Чтобы восстановить его, обратитесь к администратору компании или в службу поддержки."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Доступ запрещен",
-      "message": "У вас нет прав доступа к запрошенной странице.",
       "img_alt": "Доступ запрещен",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "У вас нет доступа к этой странице",
+        "description": "Попросите администратора компании предоставить доступ или войдите в другой аккаунт."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Страница не найдена",
-      "message": "Произошла ошибка. Перенаправить вас на домашнюю страницу?",
       "img_alt": "Страница не найдена",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Возможно, страница была перемещена или ссылка устарела. Воспользуйтесь поиском по каталогу или вернитесь на главную страницу."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Внутренняя ошибка сервера",
-      "message": "Произошла ошибка. Перенаправить вас на домашнюю страницу?",
       "img_alt": "Внутренняя ошибка сервера",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Не удалось загрузить страницу",
+        "description": "На нашей стороне что-то пошло не так. Попробуйте ещё раз через минуту."
+      }
     },
     "home": {
       "meta": {
@@ -1460,11 +1536,19 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Нет заказов",
-        "no_orders_message": "Еще нет заказов",
-        "no_results_message": "Результаты не найдены",
         "buttons": {
           "no_orders": "Перейти в каталог",
           "reset_search": "Очистить поиск"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Пока нет заказов",
+            "description": "Здесь появятся заказы, оформленные вами или вашим торговым представителем от вашего имени."
+          },
+          "no_results": {
+            "title": "Нет заказов, соответствующих поиску",
+            "description": "Проверьте номер заказа или ищите по названию товара или номеру закупки."
+          }
         }
       },
       "order_details": {
@@ -1536,10 +1620,15 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Вы еще не создали списков",
         "create_list_button": "Создать список",
         "create_list_button_mobile": "Создать",
-        "lists_icon": "Иконка списка"
+        "lists_icon": "Иконка списка",
+        "empty_states": {
+          "no_data": {
+            "title": "Пока нет списков",
+            "description": "Создайте список, чтобы сохранять часто покупаемые товары и повторно заказывать их в один клик."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1567,7 +1656,12 @@
       },
       "promotion_coupons": {
         "title": "Все купоны и акции",
-        "no_lists": "У вас нет купонов или акций"
+        "empty_states": {
+          "no_data": {
+            "title": "Пока нет купонов и акций",
+            "description": "Здесь появятся купоны и акции, доступные вашему аккаунту."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1595,7 +1689,6 @@
         },
         "title": "Информация о компании",
         "content_header": "Адреса",
-        "no_addresses_message": "Пока нет адресов",
         "address_not_delete_message": "Адрес по умолчанию удалить нельзя",
         "address_saved_successful_message": "Адрес успешно сохранен",
         "add_to_favorites": "Добавить в избранное",
@@ -1614,6 +1707,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Добавить новый"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Пока нет адресов компании",
+            "description": "Добавьте адреса доставки и платежные адреса, которые сотрудники смогут использовать при оформлении заказа."
+          }
         }
       },
       "members": {
@@ -1624,8 +1723,6 @@
         "title": "Сотрудники компании",
         "search_placeholder": "По имени, роли или email",
         "no_members_img_alt": "Нет сотрудников",
-        "no_members_message": "Сотрудников пока нет",
-        "no_results_message": "Результаты не найдены",
         "invite_sent": "Приглашение отправлено",
         "filters": "Фильтры участников",
         "labels": {
@@ -1660,6 +1757,16 @@
         "notifications": {
           "invite_revoked": "Приглашение отозвано",
           "invite_resent": "Приглашение отправлено повторно"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Пока нет сотрудников",
+            "description": "Пригласите коллег, чтобы они могли оформлять и утверждать заказы и управлять аккаунтом компании."
+          },
+          "no_results": {
+            "title": "Нет сотрудников, соответствующих поиску",
+            "description": "Проверьте имя или email либо сбросьте фильтр по роли или статусу."
+          }
         }
       }
     },
@@ -1669,12 +1776,19 @@
       },
       "title": "Корзина",
       "empty_cart_description": "Ваша корзина пуста",
-      "empty_cart_search_text": "Используйте поиск, чтобы найти всё необходимое",
       "recently_browsed_products": "Недавно просмотренные",
       "save_for_later": "Сохранить на потом",
       "saved_for_later": "Сохранено на потом",
-      "saved_for_later_not_found": "Вы не сохранили ни одного товара на потом",
-      "move_to_cart": "В корзину"
+      "move_to_cart": "В корзину",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Нет товаров, сохранённых на потом",
+          "description": "Нажмите «Сохранить на потом» в корзине, чтобы оставить товары здесь, не покупая их сейчас."
+        },
+        "empty_cart": {
+          "description": "Перейдите в каталог или повторите заказ из сохранённого списка — добавленные товары появятся здесь."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1716,22 +1830,29 @@
       "products_found_message_search": "результат найден | результата найдено",
       "search_in_category": "Поиск \"{keyword}\" в {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Добавить в список",
       "in_the_list_tooltip": "В списке",
       "variations_button": "Нет вариаций | {count} вариация | {count} вариации | {count} вариаций",
       "customize_button": "Настроить",
       "show_on_a_separate_page": "Открыть в новом окне",
-      "no_products_message": "В этой категории нет товаров",
-      "no_products_filtered_message": "Результаты не найдены",
       "no_facet_found_message": "Результатов нет",
       "no_products_button": "Очистить поиск",
       "products_icon": "Иконка товара",
       "show_all_results": "Показать все результаты",
       "load_previous_page": "Загрузить предыдущую страницу",
       "load_next_page": "Загрузить следующую страницу",
-      "available_variations": "Нет доступных вариантов | 1 доступный вариант | {count} доступных вариантов"
+      "available_variations": "Нет доступных вариантов | 1 доступный вариант | {count} доступных вариантов",
+      "empty_states": {
+        "no_data": {
+          "title": "В этой категории пока нет товаров",
+          "description": "Новые товары добавляются регулярно. Посмотрите похожую категорию или воспользуйтесь поиском по всему каталогу."
+        },
+        "no_results": {
+          "title": "Нет товаров, соответствующих поиску или фильтрам",
+          "description": "Проверьте написание, уберите часть фильтров или отключите «Только товары в наличии»."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1866,14 +1987,27 @@
         "title": "Заблокировано"
       },
       "title": "Ваш аккаунт заблокирован",
-      "message": "@:common.messages.blocked"
+      "empty_states": {
+        "description": "Чтобы восстановить доступ, обратитесь к администратору компании или в нашу службу поддержки.",
+        "contact_button": "Связаться с поддержкой"
+      }
     },
     "brands": {
       "top_brands_title": "Топ бренды",
       "title": "Бренды",
       "search": "Поиск",
       "button_all": "Все",
-      "no_results": "Ничего не найдено"
+      "no_results": "Ничего не найдено",
+      "empty_states": {
+        "no_results": {
+          "title": "Нет брендов, соответствующих поиску",
+          "description": "Проверьте написание или попробуйте другой запрос."
+        },
+        "not_found": {
+          "title": "Бренд не найден",
+          "description": "Возможно, бренд был удалён или ссылка устарела."
+        }
+      }
     },
     "brand": {
       "products_title": "Товары"
@@ -1883,7 +2017,7 @@
     "AlreadyMemberOfOrganization": "Этот пользователь уже состоит в этой организации",
     "DuplicateEmail": "Эл.почта {0} уже используется",
     "DuplicateUserName": "Имя пользователя {0} уже используется",
-    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe@gmail.com",
+    "InvalidEmail": "Введите корректный адрес эл. почты, например johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Указанный режим совместимости PasswordHasher недействителен",
     "InvalidPasswordHasherIterationCount": "Количество итераций должно быть положительным целым числом",
     "InvalidToken": "Токен недействителен или просрочен",

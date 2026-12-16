@@ -1,5 +1,7 @@
-import { useCssVar, useElementBounding, useThrottleFn } from "@vueuse/core";
+import { useElementBounding, useThrottleFn } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref, toValue, watch } from "vue";
+import { isValidCssVariableName, readCssVar } from "@/ui-kit/utilities/css";
+import { Logger } from "@/ui-kit/utilities/logger";
 import type { CSSProperties, MaybeRefOrGetter, Ref } from "vue";
 
 const AFFIX_TYPES = {
@@ -16,12 +18,18 @@ const DEFAULT_TOP_OFFSET_VAR = "--sticky-offset-top";
 const DEFAULT_BOTTOM_OFFSET_VAR = "--sticky-offset-bottom";
 const DEFAULT_THROTTLE_DELAY = 50;
 const POSITION_TOLERANCE = 2;
+const PX_LENGTH = /^(?:-?(?:\d+(?:\.\d*)?|\.\d+)px|0)$/;
 
 interface ISmartStickyOptions {
   container: MaybeRefOrGetter<HTMLElement | null>;
   stickyElement: MaybeRefOrGetter<HTMLElement | null>;
   throttleDelay?: number;
+  /**
+   * Custom property holding the top offset, `--sticky-offset-top` by default: a name starting with `--`, its value a px
+   * length. Read from the sticky element on every measure; the pinned element's `top` is `var(<name>, 0px)`.
+   */
   topOffsetVar?: string;
+  /** The bottom offset's custom property, `--sticky-offset-bottom` by default, on the same terms; it sets `bottom`. */
   bottomOffsetVar?: string;
   enabled?: MaybeRefOrGetter<boolean>;
   scrollContainer?: MaybeRefOrGetter<HTMLElement | Window>;
@@ -63,6 +71,20 @@ interface IUseSmartStickyReturn {
 }
 
 const BOUNDING_OPTIONS = { windowResize: true, immediate: true };
+
+const warnedOffsetNames = new Set<string>();
+
+// Read on every measure: an offset can change while the page lives (a header that folds when it pins).
+function readSpacing(element: HTMLElement, name: string): number {
+  const value = readCssVar(name, element);
+
+  if (import.meta.env.DEV && value && !PX_LENGTH.test(value) && !warnedOffsetNames.has(name)) {
+    warnedOffsetNames.add(name);
+    Logger.warn(`useSmartSticky: ${name} is "${value}"; an offset must be a px length.`);
+  }
+
+  return Number.parseFloat(value) || 0;
+}
 
 function checkShortElement(
   viewportTop: number,
@@ -185,6 +207,14 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
     scrollContainer = globalThis.window,
   } = options;
 
+  if (import.meta.env.DEV) {
+    for (const name of [topOffsetVar, bottomOffsetVar]) {
+      if (!isValidCssVariableName(name)) {
+        Logger.warn(`useSmartSticky: "${name}" is not a custom property name; an offset variable starts with "--".`);
+      }
+    }
+  }
+
   const style = ref<CSSProperties>({});
   const isActive = ref(false);
   const isStuckTop = ref(false);
@@ -205,13 +235,6 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
 
   const containerBounding = useElementBounding(container, BOUNDING_OPTIONS);
   const elementBounding = useElementBounding(stickyElement, BOUNDING_OPTIONS);
-
-  const stickyElementResolved = computed(() => toValue(stickyElement));
-  const topOffsetCssVar = useCssVar(topOffsetVar, stickyElementResolved);
-  const bottomOffsetCssVar = useCssVar(bottomOffsetVar, stickyElementResolved);
-
-  const topSpacingResolved = computed(() => Number.parseFloat(topOffsetCssVar.value ?? "0") || 0);
-  const bottomSpacingResolved = computed(() => Number.parseFloat(bottomOffsetCssVar.value ?? "0") || 0);
 
   const isEnabled = computed(() => toValue(enabled));
 
@@ -261,8 +284,8 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       dimensions.value.elementWidth = elementBounding.width.value;
     }
 
-    dimensions.value.topSpacing = topSpacingResolved.value;
-    dimensions.value.bottomSpacing = bottomSpacingResolved.value;
+    dimensions.value.topSpacing = readSpacing(element, topOffsetVar);
+    dimensions.value.bottomSpacing = readSpacing(element, bottomOffsetVar);
   }
 
   function calculatePosition(useDirectValues = false) {
@@ -329,10 +352,12 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       right: "auto",
     };
 
+    // Through the variable, not its number: an offset that changes after the last scroll moves the element at once.
+    // An unset variable measures 0, hence the `0px` fallback.
     const stickyTopStyle: CSSProperties = {
       ...baseStyle,
       position: "sticky",
-      top: `${dims.topSpacing}px`,
+      top: `var(${topOffsetVar}, 0px)`,
       bottom: "auto",
     };
 
@@ -340,7 +365,7 @@ export function useSmartSticky(options: ISmartStickyOptions): IUseSmartStickyRet
       ...baseStyle,
       position: "sticky",
       top: "auto",
-      bottom: `${dims.bottomSpacing}px`,
+      bottom: `var(${bottomOffsetVar}, 0px)`,
       alignSelf: "flex-end",
     };
 
