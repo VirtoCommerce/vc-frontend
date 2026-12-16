@@ -1,4 +1,4 @@
-import { shallowMount } from "@vue/test-utils";
+import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, ref } from "vue";
 import { setGlobals } from "@/core/globals";
@@ -125,6 +125,8 @@ function buttonLabels(wrapper: VueWrapper): string[] {
 function panelHeading(wrapper: VueWrapper): string {
   return wrapper.get(".product-card__variants-title").text();
 }
+
+enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   catalogFilters.inStock = false;
@@ -273,7 +275,7 @@ describe("product card structure", () => {
     } as Product;
   }
 
-  function mountStructure(product: Product, viewMode: "grid" | "list" = "grid") {
+  function mountStructure(product: Product, viewMode: "grid" | "list" = "grid", stubs: Record<string, boolean> = {}) {
     const i18n = createI18n("en", "USD");
     i18n.global.setLocaleMessage("en", enMessages);
     setGlobals({ i18n });
@@ -296,6 +298,7 @@ describe("product card structure", () => {
           VcChip: false,
           ExtensionPoint: true,
           ExtensionPointList: true,
+          ...stubs,
         },
         renderStubDefaultSlot: true,
       },
@@ -392,6 +395,20 @@ describe("product card structure", () => {
 
       expect(propertyLabels(mountStructure(unbranded))).toEqual(["BRAND", "Color"]);
     });
+
+    it("are marked as a product's, which a property outside a product's list is not", () => {
+      const PRODUCT_PROPERTIES_MODIFIER = "vc-property--in-product-properties";
+      const product = createSimpleProduct({
+        properties: [property("Color", "Red"), property("Size", "M")],
+      } as Partial<Product>);
+      const properties = mountStructure(product, "grid", { VcProductProperties: false, VcProperty: false }).findAll(
+        ".vc-property",
+      );
+
+      expect(properties).toHaveLength(2);
+      expect(properties.every((item) => item.classes(PRODUCT_PROPERTIES_MODIFIER))).toBe(true);
+      expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(PRODUCT_PROPERTIES_MODIFIER)).toBe(false);
+    });
   });
 
   describe("options badge", () => {
@@ -487,96 +504,44 @@ describe("product card structure", () => {
       ).toBe(false);
     });
   });
-});
 
-describe("product card focus order", () => {
-  function mountOrder(viewMode: "grid" | "list") {
-    const i18n = createI18n("en", "USD");
-    i18n.global.setLocaleMessage("en", enMessages);
+  describe("focus order", () => {
+    function mountOrder(viewMode: "grid" | "list") {
+      return mountStructure(createSimpleProduct(), viewMode, { VcProductCard: false, VcProductActions: false });
+    }
 
-    return shallowMount(ProductCard, {
-      props: { product: { ...createProduct({ siblings: 0 }), hasVariations: false }, viewMode },
-      global: {
-        plugins: [i18n, uiKit],
-        directives: { trackItem: vTrackItem },
-        mocks: {
-          $cfg: {},
-          $canRenderExtensionPoint: () => false,
-        },
-        stubs: { VcProductCard: false, VcProductActions: false, ExtensionPoint: true, ExtensionPointList: true },
-        renderStubDefaultSlot: true,
-      },
+    function actions(wrapper: VueWrapper): Element {
+      return wrapper.get(".vc-product-actions").element;
+    }
+
+    function follows(element: Element, other: Element): boolean {
+      return !!(other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+
+    function inMedia(wrapper: VueWrapper): boolean {
+      return actions(wrapper).parentElement?.classList.contains("vc-product-card__media") ?? false;
+    }
+
+    it("reaches the quick actions of a list row after the title and the add-to-cart", () => {
+      const wrapper = mountOrder("list");
+
+      expect(inMedia(wrapper)).toBe(false);
+      expect(follows(actions(wrapper), wrapper.getComponent({ name: "VcProductTitle" }).element)).toBe(true);
+      expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
     });
-  }
 
-  function actions(wrapper: VueWrapper): Element {
-    return wrapper.get(".vc-product-actions").element;
-  }
+    it("keeps the quick actions on the photo in the grid, and moves them with the view mode", async () => {
+      const wrapper = mountOrder("grid");
 
-  function follows(element: Element, other: Element): boolean {
-    return !!(other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
-  }
+      expect(inMedia(wrapper)).toBe(true);
 
-  function inMedia(wrapper: VueWrapper): boolean {
-    return actions(wrapper).parentElement?.classList.contains("vc-product-card__media") ?? false;
-  }
+      await wrapper.setProps({ viewMode: "list" });
 
-  it("reaches the quick actions of a list row after the title and the add-to-cart", () => {
-    const wrapper = mountOrder("list");
+      expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
 
-    expect(inMedia(wrapper)).toBe(false);
-    expect(follows(actions(wrapper), wrapper.getComponent({ name: "VcProductTitle" }).element)).toBe(true);
-    expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
-  });
+      await wrapper.setProps({ viewMode: "grid" });
 
-  it("keeps the quick actions on the photo in the grid, and moves them with the view mode", async () => {
-    const wrapper = mountOrder("grid");
-
-    expect(inMedia(wrapper)).toBe(true);
-
-    await wrapper.setProps({ viewMode: "list" });
-
-    expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
-
-    await wrapper.setProps({ viewMode: "grid" });
-
-    expect(inMedia(wrapper)).toBe(true);
-  });
-});
-
-describe("product card properties", () => {
-  const PRODUCT_PROPERTIES_MODIFIER = "vc-property--in-product-properties";
-
-  function property(name: string, value: string) {
-    return { name, label: name, value, propertyType: "PRODUCT", propertyValueType: "SHORT_TEXT", hidden: false };
-  }
-
-  it("are marked as a product's, which a property outside a product's list is not", () => {
-    const i18n = createI18n("en", "USD");
-    i18n.global.setLocaleMessage("en", enMessages);
-    const product = {
-      ...createProduct({ siblings: 0 }),
-      hasVariations: false,
-      properties: [property("Color", "Red"), property("Size", "M")],
-    } as unknown as Product;
-
-    const wrapper = shallowMount(ProductCard, {
-      props: { product },
-      global: {
-        plugins: [i18n, uiKit],
-        directives: { trackItem: vTrackItem },
-        mocks: {
-          $cfg: {},
-          $canRenderExtensionPoint: () => false,
-        },
-        stubs: { VcProductProperties: false, VcProperty: false, ExtensionPoint: true, ExtensionPointList: true },
-        renderStubDefaultSlot: true,
-      },
+      expect(inMedia(wrapper)).toBe(true);
     });
-    const properties = wrapper.findAll(".vc-property");
-
-    expect(properties).toHaveLength(2);
-    expect(properties.every((item) => item.classes(PRODUCT_PROPERTIES_MODIFIER))).toBe(true);
-    expect(shallowMount(VcProperty, { props: { label: "Color" } }).classes(PRODUCT_PROPERTIES_MODIFIER)).toBe(false);
   });
 });

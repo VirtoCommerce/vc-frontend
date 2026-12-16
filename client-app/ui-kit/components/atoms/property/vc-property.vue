@@ -4,7 +4,7 @@
       'vc-property',
       {
         'vc-property--disabled': disabled,
-        'vc-property--in-product-properties': inProductProperties,
+        'vc-property--in-product-properties': isInProductProperties,
       },
     ]"
   >
@@ -31,7 +31,7 @@ interface IProps {
 defineProps<IProps>();
 
 /** Under VcProductProperties the root carries `--in-product-properties`, for a design that draws it its own way. */
-const inProductProperties = inject(vcProductPropertiesKey, false);
+const isInProductProperties = inject(vcProductPropertiesKey, false);
 </script>
 
 <style lang="scss">

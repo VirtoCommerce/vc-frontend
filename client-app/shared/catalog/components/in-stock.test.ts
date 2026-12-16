@@ -1,9 +1,11 @@
-import { shallowMount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { createI18n } from "@/i18n";
 import { uiKit } from "@/ui-kit";
 import enMessages from "../../../../locales/en.json";
 import InStock from "./in-stock.vue";
+
+enableAutoUnmount(afterEach);
 
 describe("in-stock chip", () => {
   function mountChip(props: InstanceType<typeof InStock>["$props"]) {
