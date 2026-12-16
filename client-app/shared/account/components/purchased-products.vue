@@ -42,11 +42,9 @@
       </div>
     </div>
 
-    <div
-      class="purchased-products__filters"
-      role="group"
-      :aria-label="$t('pages.account.orders.by_item.filters_label')"
-    >
+    <fieldset class="purchased-products__filters">
+      <legend class="purchased-products__filters-legend">{{ $t("pages.account.orders.by_item.filters_label") }}</legend>
+
       <VcChip
         v-for="filter in quickFilters"
         :key="filter.name"
@@ -66,7 +64,7 @@
           {{ $t("pages.account.orders.by_item.quick_filter_applied") }}
         </span>
       </VcChip>
-    </div>
+    </fieldset>
 
     <VcEmptyView
       v-if="error && !products.length"
@@ -468,6 +466,11 @@ onMounted(() => {
     @media (width >= theme("screens.sm")) {
       @apply mx-0 flex-wrap overflow-visible px-0;
     }
+  }
+
+  // The chips name their group for screen readers only.
+  &__filters-legend {
+    @apply sr-only;
   }
 
   &__filter {

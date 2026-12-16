@@ -1,5 +1,5 @@
 <template>
-  <div class="purchased-products-selection" role="region" :aria-label="text">
+  <section class="purchased-products-selection" :aria-label="text">
     <span class="purchased-products-selection__text">{{ text }}</span>
 
     <VcPriceDisplay v-if="total" class="purchased-products-selection__total" :value="total" />
@@ -19,7 +19,7 @@
         {{ $t("pages.account.orders.reorder.add_items", count) }}
       </VcButton>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
