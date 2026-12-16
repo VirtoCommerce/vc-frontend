@@ -1,0 +1,84 @@
+// A floating glass panel over the dimmed page. The menu's own box stays the whole window (from md classic's sidebar
+// plus the insets), so a tap beside the panel lands on the menu as before and the header's slide moves it whole: the
+// panel is its ::before, the scrim its ::after. A backdrop-filter on the menu itself would make it the overlay's
+// containing block and the Backdrop Root of both. Fixed with a z-index, it is their stacking context already.
+.mobile-menu {
+  // The design's 20px off the window's edges, not the page gutter: at a phone's 12px the panel would read as the
+  // screen with rounded corners. The safe areas add to it.
+  $inset-x: theme("spacing.5");
+  $inset-top: calc(#{$inset-x} + env(safe-area-inset-top, 0px));
+  $inset-bottom: calc(#{$inset-x} + env(safe-area-inset-bottom, 0px));
+
+  // From md the panel keeps classic's 430px, an inset off the window's edge and off the overlay.
+  --sidebar-max-width: calc(26.875rem + 2 * #{$inset-x});
+
+  @apply bg-transparent px-5 shadow-none;
+
+  padding-block: $inset-top $inset-bottom;
+
+  // The glass: the menu's own colour, so it stays the dark plate every preset gives it, light and dark.
+  &::before {
+    // The design's lift: the pinned desktop plate's drop (app-header), as the default shadow step.
+    --vc-shadow-default-1: 0 2px 4px color-mix(in srgb, var(--color-neutral-950) 6%, transparent);
+    --vc-shadow-default-2: 0 18px 44px color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+
+    @apply absolute inset-x-5 -z-10 rounded-[--vc-plate-radius] border backdrop-blur-[28px] backdrop-saturate-[1.35] content-[''];
+
+    inset-block: $inset-top $inset-bottom;
+    border-color: rgb(from var(--mobile-menu-text-color) r g b / 0.09);
+    background-color: rgb(from var(--mobile-menu-bg-color) r g b / 0.94);
+    box-shadow:
+      inset 0 1px 0 rgb(from var(--mobile-menu-text-color) r g b / 0.12),
+      theme("boxShadow.DEFAULT");
+
+    // Translucent with nothing blurred behind it reads washed out, so the glass takes the solid colour.
+    @supports not (backdrop-filter: blur(1px)) {
+      @apply bg-[--mobile-menu-bg-color];
+    }
+  }
+
+  // The page behind, dimmed and blurred, under the whole window: off the menu's own colour, which is dark in every
+  // preset and mode (neutral-950 turns light in dark).
+  &::after {
+    @apply fixed inset-0 -z-20 backdrop-blur-[6px] animate-[mobile-menu-fade-in_0.4s_forwards] content-[''];
+
+    background-color: rgb(from var(--mobile-menu-bg-color) r g b / 0.32);
+  }
+
+  &__head {
+    @apply gap-x-1 pe-3 ps-6;
+  }
+
+  &__brand {
+    @apply min-w-0 pe-1;
+  }
+
+  &__close {
+    @apply me-0 p-2;
+  }
+
+  // The scroller's corners follow the panel's, or a row scrolling past one shows square.
+  &__submenu {
+    @apply rounded-b-[--vc-plate-radius];
+  }
+
+  &__content {
+    @apply px-6 pb-6 pt-4;
+  }
+
+  // A caption over the list, in the menu's own text at 55%.
+  &__title {
+    @apply text-xs font-bold tracking-[0.14em];
+
+    color: rgb(from var(--mobile-menu-text-color) r g b / 0.55);
+  }
+
+  &__view-all {
+    @apply text-[0.9375rem] font-semibold;
+  }
+
+  // The scrim dims the whole window; the overlay only keeps closing the menu on a tap beside the panel.
+  &__overlay {
+    @apply animate-none bg-transparent backdrop-filter-none;
+  }
+}

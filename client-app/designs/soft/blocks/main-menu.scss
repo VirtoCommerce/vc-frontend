@@ -1,4 +1,7 @@
 .main-menu {
+  // The scroller's corners follow the menu panel's (mobile-menu), or a row scrolling past one shows square.
+  @apply rounded-b-[--vc-plate-radius];
+
   &__group {
     @apply gap-y-1 px-6 pb-5 pt-3;
 

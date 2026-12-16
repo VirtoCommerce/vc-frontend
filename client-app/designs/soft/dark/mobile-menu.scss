@@ -1,0 +1,8 @@
+// In dark the panel's lift is the pinned desktop plate's dark drop and rim (dark/app-header): black, as no preset key
+// is black in every dark preset.
+.mobile-menu {
+  &::before {
+    --vc-shadow-default-1: 0 24px 64px -10px rgb(0 0 0 / 0.66);
+    --vc-shadow-default-2: 0 0 0 0.5px rgb(0 0 0 / 0.5);
+  }
+}

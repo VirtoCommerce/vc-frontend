@@ -34,6 +34,7 @@
     @include meta.load-css("blocks/facet-filter-widget");
     @include meta.load-css("blocks/mobile-menu-link");
     @include meta.load-css("blocks/main-menu");
+    @include meta.load-css("blocks/mobile-menu");
   }
 
   html.dark[data-design="soft"] {
@@ -44,5 +45,6 @@
     @include meta.load-css("dark/color-mode-switch");
     @include meta.load-css("dark/app-footer");
     @include meta.load-css("dark/category");
+    @include meta.load-css("dark/mobile-menu");
   }
 }
