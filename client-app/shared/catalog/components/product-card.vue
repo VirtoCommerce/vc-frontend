@@ -25,7 +25,9 @@
           <DiscountBadge v-if="product.price" static :price="product.price" :size="badgeSize" />
         </BadgesWrapper>
       </VcProductImage>
+    </template>
 
+    <template #actions>
       <VcProductActions
         class="product-card__actions"
         :direction="viewMode === 'grid' ? 'vertical' : 'horizontal'"

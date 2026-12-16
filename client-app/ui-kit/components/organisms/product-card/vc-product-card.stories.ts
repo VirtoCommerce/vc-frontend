@@ -465,7 +465,9 @@ export const FullCardRecommendedWay: StoryType = {
     <VcProductCard v-bind="args">
       <template #media>
         <VcProductImage v-bind="image" />
+      </template>
 
+      <template #actions>
         <VcProductActions v-bind="actions">
           <VcProductActionsButton v-bind="wishlistButton" />
           <VcProductActionsButton v-bind="actionsButton" />
@@ -499,7 +501,9 @@ export const FullCardRecommendedWay: StoryType = {
 <VcProductCard view-mode="grid">
   <template #media>
     <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+  </template>
 
+  <template #actions>
     <VcProductActions with-background direction="vertical">
       <VcProductActionsButton tooltip-text="Add to wishlist" />
       <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />
@@ -540,7 +544,9 @@ export const FullListRecommendedWay: StoryType = {
     <VcProductCard v-bind="args">
       <template #media>
         <VcProductImage v-bind="image" />
+      </template>
 
+      <template #actions>
         <VcProductActions>
           <VcProductActionsButton v-bind="wishlistButton" />
           <VcProductActionsButton v-bind="actionsButton" />
@@ -576,7 +582,9 @@ export const FullListRecommendedWay: StoryType = {
 <VcProductCard view-mode="list">
   <template #media>
     <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+  </template>
 
+  <template #actions>
     <VcProductActions>
       <VcProductActionsButton tooltip-text="Add to wishlist" />
       <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />

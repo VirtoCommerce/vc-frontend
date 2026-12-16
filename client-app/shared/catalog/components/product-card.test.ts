@@ -184,12 +184,12 @@ describe("product card actions", () => {
     template: "<button type='button'>compare</button>",
   });
 
-  /** The action row sits in the media slot, which the variations shell does not render. */
+  /** The action row sits in the actions slot, which the variations shell does not render. */
   const ProductCardMediaStub = defineComponent({
     name: "VcProductCard",
 
     setup(_props, { slots }) {
-      return () => h("div", [slots.media?.(), slots.default?.()]);
+      return () => h("div", [slots.media?.(), slots.actions?.(), slots.default?.()]);
     },
   });
 

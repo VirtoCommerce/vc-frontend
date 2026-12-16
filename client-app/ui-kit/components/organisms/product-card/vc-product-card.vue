@@ -14,6 +14,8 @@
     <div class="vc-product-card__wrapper">
       <div ref="media" class="vc-product-card__media">
         <slot name="media" />
+
+        <slot v-if="!isActionsAfterContent()" name="actions" />
       </div>
 
       <div ref="content" class="vc-product-card__content">
@@ -29,6 +31,8 @@
           <slot name="stock" />
         </div>
       </div>
+
+      <slot v-if="isActionsAfterContent()" name="actions" />
     </div>
 
     <slot name="expanded-content" />
@@ -36,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, onMounted, onUpdated } from "vue";
+import { useTemplateRef, onMounted } from "vue";
 
 export interface IProps {
   viewMode?: "grid" | "list" | "item";
@@ -51,10 +55,16 @@ const props = withDefaults(defineProps<IProps>(), {
 
 const slots = defineSlots<{
   /**
-   * The product image and the quick actions. A `list` row that fills `before-title` or `stock` moves the quick
-   * actions after the product's parts, so focus reaches them after the add-to-cart.
+   * The product image, and the selection radio of an `item`. Quick actions put here stay with the image, before the
+   * product's parts in focus order.
    */
   media?: () => unknown;
+  /**
+   * The quick actions (`VcProductActions`), rendered in the media box after `media`. A `list` row that fills
+   * `before-title` or `stock` renders them after the product's parts instead, so focus reaches them after the
+   * add-to-cart.
+   */
+  actions?: () => unknown;
   /**
    * The product's parts: title, vendor, properties, price, add-to-cart or a product button. `VcProductVendor` names
    * the vendor under the title; a maker line above it goes in `before-title`.
@@ -81,21 +91,12 @@ const media = useTemplateRef("media");
 const content = useTemplateRef("content");
 
 /**
- * A list row with a line above the title or a stock cell keeps its quick actions after the product's parts, the
- * add-to-cart included; any other card keeps them in the media box. Runs again when the view mode or the slots change.
+ * A list row with a line above the title or a stock cell renders the `actions` slot after the product's parts, the
+ * add-to-cart included; any other card renders it in the media box. A function, not a computed: the slots are not
+ * reactive, so every render asks again.
  */
-function placeActions() {
-  const mediaElement = media.value;
-  const contentElement = content.value;
-
-  if (!(mediaElement instanceof HTMLElement) || !(contentElement instanceof HTMLElement)) {
-    return;
-  }
-
-  const actionsLast = props.viewMode === "list" && (!!slots["before-title"] || !!slots.stock);
-  const [from, to] = actionsLast ? [mediaElement, contentElement] : [contentElement, mediaElement];
-
-  from.querySelectorAll(":scope > .vc-product-actions").forEach((element) => to.appendChild(element));
+function isActionsAfterContent(): boolean {
+  return props.viewMode === "list" && (!!slots["before-title"] || !!slots.stock);
 }
 
 onMounted(() => {
@@ -108,11 +109,7 @@ onMounted(() => {
       }
     });
   }
-
-  placeActions();
 });
-
-onUpdated(placeActions);
 </script>
 
 <style lang="scss">
@@ -280,9 +277,9 @@ onUpdated(placeActions);
       }
     }
 
-    // A row with a line above the title or a stock cell gets rows for them, and its actions follow the product's parts
-    // in markup (placeActions). Under containers.2xl the parts stack in __content beside the photo and the actions
-    // stand under the photo; from containers.2xl empty first and last rows keep the product's lines together mid-row.
+    // A row with a line above the title or a stock cell gets rows for them, and its `actions` slot follows __content
+    // in markup. Under containers.2xl the parts stack in __content beside the photo and the actions stand under the
+    // photo; from containers.2xl empty first and last rows keep the product's lines together mid-row.
     #{$list}#{$withBeforeTitle} &,
     #{$list}#{$withStock} & {
       @container (width < theme("containers.2xl")) {
