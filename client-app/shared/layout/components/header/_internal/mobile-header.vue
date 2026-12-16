@@ -96,7 +96,12 @@
     enter-active-class="mobile-header__menu--moving"
     leave-active-class="mobile-header__menu--moving"
   >
-    <MobileMenu v-if="mobileMenuVisible" class="mobile-header__menu" @close="mobileMenuVisible = false" />
+    <MobileMenu
+      v-if="mobileMenuVisible"
+      class="mobile-header__menu"
+      :class="{ 'is-visible': mobileMenuVisible }"
+      @close="mobileMenuVisible = false"
+    />
   </transition>
 </template>
 
