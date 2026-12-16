@@ -147,7 +147,7 @@
               :disabled="changing"
               @select="select(product.productId, $event)"
               @reorder="reorder(product.productId)"
-              @show-orders="emit('showOrders', product.sku ?? product.name ?? '')"
+              @show-orders="showOrders(product)"
             />
 
             <VcLoaderOverlay :visible="loading" />
@@ -180,7 +180,7 @@ import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
 import { XApiPermissions } from "@/core/enums";
-import { getReorderLines } from "@/core/utilities";
+import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
@@ -383,6 +383,12 @@ function resetKeyword(): void {
 function resetSearch(): void {
   quickFilter.value = "all";
   resetKeyword();
+}
+
+function showOrders(product: PurchasedProductFragment): void {
+  const term = product.sku || product.name;
+
+  emit("showOrders", term ? toSearchPhraseKeyword(term) : "");
 }
 
 function select(id: string, value: boolean): void {
