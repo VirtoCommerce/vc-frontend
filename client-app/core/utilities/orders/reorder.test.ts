@@ -99,6 +99,34 @@ describe("getReorderLines", () => {
     expect(belowPack.unavailableReason).toBe("unavailable");
   });
 
+  it("rounds the quantity down to whole packs within the stock", () => {
+    const stock = { ...product().availabilityData, availableQuantity: 45 };
+    const [line] = getReorderLines(
+      [orderLine({ quantity: 100 })],
+      [product({ packSize: 10, availabilityData: stock })],
+    );
+
+    expect(line.quantity).toBe(40);
+    expect(line.unavailableReason).toBeUndefined();
+    expect(isReorderLineLimited(line)).toBe(true);
+  });
+
+  it("raises the quantity to the smallest whole pack that meets the minimum", () => {
+    const [line] = getReorderLines([orderLine({ quantity: 3 })], [product({ minQuantity: 15, packSize: 10 })]);
+
+    expect(line.quantity).toBe(20);
+  });
+
+  it("marks a product as unavailable when no whole pack fits the minimum and the stock", () => {
+    const stock = { ...product().availabilityData, availableQuantity: 18 };
+    const [line] = getReorderLines(
+      [orderLine()],
+      [product({ minQuantity: 15, packSize: 10, availabilityData: stock })],
+    );
+
+    expect(line.unavailableReason).toBe("unavailable");
+  });
+
   it("asks to set up a configurable product on its page", () => {
     const [line] = getReorderLines([orderLine()], [product({ isConfigurable: true })]);
 

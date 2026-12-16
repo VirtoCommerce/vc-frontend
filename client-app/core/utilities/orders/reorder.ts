@@ -68,10 +68,15 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
 
   return orderLines.map((line) => {
     const product = productsById.get(line.productId);
-    const unavailableReason = getUnavailableReason(product);
     const minQuantity = Math.max(product?.minQuantity ?? 1, 1);
     const maxQuantity = product ? getReorderMaxQuantity(product) : undefined;
-    const quantity = Math.max(Math.min(line.quantity, maxQuantity ?? line.quantity), minQuantity);
+    const packSize = product?.packSize || 1;
+    // The cart accepts only whole packs, so the quantity is rounded down to a pack and never below the smallest valid one.
+    const smallestQuantity = Math.ceil(minQuantity / packSize) * packSize;
+    const limitedQuantity = Math.min(line.quantity, maxQuantity ?? line.quantity);
+    const quantity = Math.max(Math.floor(limitedQuantity / packSize) * packSize, smallestQuantity);
+    const isQuantityImpossible = maxQuantity !== undefined && smallestQuantity > maxQuantity;
+    const unavailableReason = getUnavailableReason(product) ?? (isQuantityImpossible ? "unavailable" : undefined);
 
     return {
       id: line.id,
@@ -83,7 +88,7 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
       quantity,
       minQuantity,
       maxQuantity,
-      packSize: product?.packSize || 1,
+      packSize,
       product,
       unavailableReason,
     };
@@ -92,5 +97,5 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
 
 /** Lines added with fewer units than ordered because of the current stock or quantity limit. */
 export function isReorderLineLimited(line: ReorderLineType): boolean {
-  return line.quantity < line.orderedQuantity && !!line.maxQuantity && line.quantity >= line.maxQuantity;
+  return line.quantity < line.orderedQuantity && !!line.maxQuantity && line.orderedQuantity > line.maxQuantity;
 }
