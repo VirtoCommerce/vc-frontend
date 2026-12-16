@@ -24,6 +24,24 @@ export const COLLECTED_EVENTS: ReadonlySet<string> = new Set([
   "update_cart_item",
 ]);
 
+/** The event names the backend accepts; it drops any other without an error. */
+export const EVENT_NAME_PATTERN = /^\$?[a-z][a-z0-9_]{0,62}$/;
+
+/** Recorded by the platform itself, and refused when a browser sends them. */
+export const SERVER_EVENT_NAMES: ReadonlySet<string> = new Set([
+  "login",
+  "login_failed",
+  "login_on_behalf",
+  "logout",
+  "user_registered",
+  "order_created",
+  "order_paid",
+  "order_cancelled",
+  "order_withdrawn",
+  "order_status_changed",
+  "payment_paid",
+]);
+
 /** The backend reads this many events of a request and ignores the rest. */
 export const MAX_BATCH_SIZE = 50;
 

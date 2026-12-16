@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { ENABLED_KEY, SESSION_START_EVENT, SESSION_STORAGE_KEY, TRACKER_NAME } from "./constants";
+import type { Product } from "@/core/api/graphql/types";
 import type { TrackerType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
 
@@ -60,9 +61,10 @@ vi.mock("@/core/globals", () => ({
   globals: { currencyCode: "USD" },
 }));
 
-const { init: initModule } = await import("./index");
+const { init: initModule, registerCollectedEvent, registerCollectionGate } = await import("./index");
 
 let scope = effectScope();
+let removeGate: (() => void) | undefined;
 
 /** In a scope, so the page listeners of one case are gone before the next one counts its own. */
 function init(router: Router): void {
@@ -94,6 +96,8 @@ describe("init", () => {
 
   afterEach(() => {
     scope.stop();
+    removeGate?.();
+    removeGate = undefined;
   });
 
   it("registers nothing while the store has analytics off", () => {
@@ -165,6 +169,67 @@ describe("init", () => {
     await nextTick();
 
     expect(sessionStarts()).toBe(3);
+  });
+
+  it("starts no session while a gate is closed, and starts it once it opens, with how the visit began", async () => {
+    const isOpen = ref(false);
+    removeGate = registerCollectionGate(() => isOpen.value);
+    history.replaceState(null, "", "/catalog?utm_source=newsletter");
+
+    init(buildRouter());
+    history.replaceState(null, "", "/");
+
+    expect(sessionStarts()).toBe(0);
+
+    isOpen.value = true;
+    await nextTick();
+
+    expect(sessionStarts()).toBe(1);
+    expect(JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
+      landing_path: "/catalog",
+      utm_source: "newsletter",
+    });
+
+    isOpen.value = false;
+    await nextTick();
+    isOpen.value = true;
+    await nextTick();
+
+    expect(sessionStarts()).toBe(1);
+  });
+
+  it("holds a sign-in's session start until a gate registered after init opens", async () => {
+    init(buildRouter());
+
+    expect(sessionStarts()).toBe(1);
+
+    const isOpen = ref(false);
+    removeGate = registerCollectionGate(() => isOpen.value);
+    isAuthenticated.value = true;
+    organization.value = { id: "org-1" };
+    await nextTick();
+
+    expect(sessionStarts()).toBe(1);
+
+    isOpen.value = true;
+    await nextTick();
+
+    expect(sessionStarts()).toBe(2);
+  });
+
+  it("hands the tracker the bus events other code registers, before init or after it", async () => {
+    registerCollectedEvent("wishlist_added", { addItemToWishList: (item) => ({ item_id: item.code }) });
+    init(buildRouter());
+    registerCollectedEvent("account_created", { signUp: (method) => ({ method }) });
+    hoisted.captureMock.mockReset();
+
+    await registeredTracker().events.addItemToWishList?.({ code: "SKU-1" } as Product);
+    await registeredTracker().events.signUp?.("password");
+
+    expect(hoisted.captureMock.mock.calls).toEqual([
+      ["wishlist_added", { item_id: "SKU-1" }],
+      ["account_created", { method: "password" }],
+    ]);
   });
 
   it("passes bus events on under their GA4 names", () => {

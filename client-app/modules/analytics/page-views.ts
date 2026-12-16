@@ -1,4 +1,5 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
+import { isCollecting } from "./collection";
 import { getPagePath } from "./page-path";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
 import type { CaptureOptionsType, CaptureType } from "./types";
@@ -11,6 +12,11 @@ export function trackPageViews(router: Router, capture: CaptureType): void {
   function sendPageView(route: RouteLocationNormalizedGeneric): void {
     // A slug page left before its type came back was still viewed: it goes out untyped, ahead of the next view.
     sendPendingView?.();
+
+    // Asked now, not only on capture: a view still waiting for its type must not go out once the gate opens.
+    if (!isCollecting()) {
+      return;
+    }
 
     // Fixed now: a view that waits for its type is sent when the visitor may already be on another page.
     const viewed: CaptureOptionsType = { path: getPagePath(router, route.path), occurredAt: new Date() };

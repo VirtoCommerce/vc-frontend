@@ -130,6 +130,43 @@ describe("useAnalyticsQueue", () => {
     expect(hoisted.pushMock).not.toHaveBeenCalled();
   });
 
+  it("sends an event other code registered, and still drops a name nobody registered", async () => {
+    const { capture } = await createQueue();
+    const { registerCollectedEvent } = await import("../collection");
+
+    registerCollectedEvent("quote_requested");
+    capture("quote_requested", { quote_id: "Q-1" });
+    capture("quote_cancelled", { quote_id: "Q-1" });
+    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+    const { events } = sentCommands()[0];
+    expect(events.map((event) => event.name)).toEqual(["quote_requested"]);
+    expect(JSON.parse(events[0].properties ?? "")).toEqual({ quote_id: "Q-1" });
+  });
+
+  it("drops what happens while a gate is closed, session start and page views included, and not later", async () => {
+    const { capture } = await createQueue();
+    const { registerCollectionGate } = await import("../collection");
+    const isOpen = ref(false);
+    registerCollectionGate(() => isOpen.value);
+
+    capture("session_start");
+    capture("$pageview", { page_type: "home" });
+    capture("search", { search_term: "bolt" });
+    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+    expect(hoisted.pushMock).not.toHaveBeenCalled();
+
+    isOpen.value = true;
+    capture("search", { search_term: "nut" });
+    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+    expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
+    expect(sentCommands()[0].events.map((event) => JSON.parse(event.properties ?? "") as unknown)).toEqual([
+      { search_term: "nut" },
+    ]);
+  });
+
   it("drops a signed-out visitor's event unless the store collects them", async () => {
     isAuthenticated.value = false;
     const { capture } = await createQueue();

@@ -5,9 +5,9 @@ import { getCustomerIdentity } from "@/core/utilities/analytics/identity";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
 import { pushAnalyticsEvents } from "../api/graphql/mutations/pushAnalyticsEvents";
+import { isCollectedEvent, isCollecting } from "../collection";
 import {
   COLLECT_ANONYMOUS_KEY,
-  COLLECTED_EVENTS,
   DEBUG_PREFIX,
   FLUSH_DELAY_MS,
   MAX_BATCH_SIZE,
@@ -55,7 +55,7 @@ function _useAnalyticsQueue() {
    * drops an event whose session has changed in between, instead of filing it under the new one.
    */
   function capture(eventName: string, properties?: Record<string, unknown>, options?: CaptureOptionsType): void {
-    if (!COLLECTED_EVENTS.has(eventName)) {
+    if (!isCollectedEvent(eventName) || !isCollecting()) {
       return;
     }
 

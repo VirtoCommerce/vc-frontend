@@ -1,5 +1,6 @@
 import { flushPromises } from "@vue/test-utils";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import type { Router } from "vue-router";
 
@@ -13,6 +14,9 @@ vi.mock("@/core/api/graphql/client", () => ({
 }));
 
 const { trackPageViews } = await import("./page-views");
+const { registerCollectionGate } = await import("./collection");
+
+let removeGate: (() => void) | undefined;
 
 const Page = { template: "<div />" };
 
@@ -55,6 +59,11 @@ describe("trackPageViews", () => {
   beforeEach(() => {
     hoisted.captureMock.mockReset();
     hoisted.queryMock.mockReset();
+  });
+
+  afterEach(() => {
+    removeGate?.();
+    removeGate = undefined;
   });
 
   it("sends one page view per navigation, with the route name, its page type and its path", async () => {
@@ -122,6 +131,25 @@ describe("trackPageViews", () => {
     await router.push("/shared-list/3f9c-secret-key");
 
     expect(pageViews()[0].path).toBe("/shared-list/:sharingKey");
+  });
+
+  it("sends no view of a page shown while a gate is closed, even once it opens before the page's type is known", async () => {
+    const isOpen = ref(false);
+    removeGate = registerCollectionGate(() => isOpen.value);
+    const answerSlugLookup = deferSlugLookup();
+    const router = buildRouter();
+    trackPageViews(router, hoisted.captureMock);
+
+    await router.push("/catalog");
+    await router.push("/bolts/carriage-bolt");
+    isOpen.value = true;
+    await answerSlugLookup("CatalogProduct");
+
+    expect(pageViews()).toEqual([]);
+
+    await router.push("/sign-in");
+
+    expect(pageViews()).toMatchObject([{ properties: { page_type: "sign_in" }, path: "/sign-in" }]);
   });
 
   it("sends nothing for a navigation that did not happen", async () => {
