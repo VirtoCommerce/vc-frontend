@@ -39,7 +39,7 @@
 
   // Off the menu's own colour, which is dark in every preset and mode (neutral-950 turns light in dark).
   &::after {
-    @apply fixed inset-0 -z-30 backdrop-blur-[6px] animate-[mobile-menu-fade-in_0.4s_forwards] content-[''];
+    @apply fixed inset-0 -z-30 backdrop-blur-[6px] motion-safe:animate-[mobile-menu-fade-in_0.4s_forwards] content-[''];
 
     background-color: rgb(from var(--mobile-menu-bg-color) r g b / 0.32);
   }
