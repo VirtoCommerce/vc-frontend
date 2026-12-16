@@ -44,7 +44,11 @@ vi.mock("@/shared/layout/composables/useSearchBar", () => ({
 }));
 
 vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: Empty("ShipToSelector").default }));
-vi.mock("./mobile-menu/mobile-menu.vue", () => Empty("MobileMenu"));
+// Renders a root, so the classes the header binds on the menu land on an element.
+vi.mock("./mobile-menu/mobile-menu.vue", async () => {
+  const { defineComponent, h } = await import("vue");
+  return { default: defineComponent({ name: "MobileMenu", setup: () => () => h("nav", { class: "mobile-menu" }) }) };
+});
 vi.mock("./mobile-search-bar.vue", () => Empty("MobileSearchBar"));
 vi.mock("@/shared/layout/components/header-badge/header-badge.vue", () => Empty("HeaderBadge"));
 
@@ -108,5 +112,15 @@ describe("MobileHeader", () => {
     await nextTick();
 
     expect(header.classes()).toContain("mobile-header--search-visible");
+  });
+
+  it("opens the menu from the menu button and marks it visible", async () => {
+    const wrapper = createWrapper();
+
+    expect(wrapper.find(".mobile-menu").exists()).toBe(false);
+
+    await wrapper.get(".mobile-header__menu-button").trigger("click");
+
+    expect(wrapper.get(".mobile-menu").classes()).toContain("is-visible");
   });
 });
