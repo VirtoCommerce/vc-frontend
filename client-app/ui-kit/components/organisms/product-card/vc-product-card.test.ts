@@ -7,7 +7,7 @@ import type { VueWrapper } from "@vue/test-utils";
 enableAutoUnmount(afterEach);
 
 type CardPropsType = InstanceType<typeof VcProductCard>["$props"];
-type RowCellType = "before-title" | "stock";
+type RowCellType = "eyebrow" | "stock";
 
 function cardSlots(cells: RowCellType[]) {
   return {
@@ -53,7 +53,7 @@ describe("VcProductCard quick actions", () => {
   });
 
   it("follow the add-to-cart in a list row with a line above the title", () => {
-    const wrapper = mountCard("list", ["before-title"]);
+    const wrapper = mountCard("list", ["eyebrow"]);
 
     expect(isInActionsCell(wrapper)).toBe(true);
     expect(isAfterAddToCart(wrapper)).toBe(true);
@@ -96,10 +96,10 @@ describe("VcProductCard quick actions", () => {
   });
 
   it("stay in the media box of a grid card, whatever it fills", () => {
-    expect(isInMedia(mountCard("grid", ["before-title", "stock"]))).toBe(true);
+    expect(isInMedia(mountCard("grid", ["eyebrow", "stock"]))).toBe(true);
   });
 
   it("stay in the media box of an item, whatever it fills", () => {
-    expect(isInMedia(mountCard("item", ["before-title", "stock"]))).toBe(true);
+    expect(isInMedia(mountCard("item", ["eyebrow", "stock"]))).toBe(true);
   });
 });

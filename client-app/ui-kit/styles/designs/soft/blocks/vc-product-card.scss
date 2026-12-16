@@ -67,12 +67,12 @@
     #{$list}#{$withStock} & {
       @container (width < theme("containers.4xl")) {
         grid-template-areas:
-          "image before-title before-title before-title"
-          "image title        title        title"
-          "image vendor       vendor       vendor"
-          "image properties   properties   properties"
-          "stock stock        stock        stock"
-          "price price        add-to-cart  actions";
+          "image eyebrow    eyebrow     eyebrow"
+          "image title      title       title"
+          "image vendor     vendor      vendor"
+          "image properties properties  properties"
+          "stock stock      stock       stock"
+          "price price      add-to-cart actions";
 
         @apply grid-cols-[min-content_minmax(0,1fr)_auto_auto] grid-rows-[auto] auto-rows-auto gap-x-3.5;
       }
@@ -80,13 +80,13 @@
       // Under containers.lg the photo goes and the product takes the row.
       @container (width < theme("containers.lg")) {
         grid-template-areas:
-          "before-title before-title"
-          "title        title"
-          "vendor       vendor"
-          "properties   properties"
-          "stock        stock"
-          "price        price"
-          "add-to-cart  actions";
+          "eyebrow     eyebrow"
+          "title       title"
+          "vendor      vendor"
+          "properties  properties"
+          "stock       stock"
+          "price       price"
+          "add-to-cart actions";
 
         @apply grid-cols-[minmax(0,1fr)_auto];
       }
@@ -123,13 +123,13 @@
 
   // The line above the title holds its place, so the grid needs no spacer to line the prices of a row up.
   &__expander {
-    &:where(:has(+ .vc-product-card__before-title)) {
+    &:where(:has(+ .vc-product-card__eyebrow)) {
       @apply hidden;
     }
   }
 
-  // The maker line is an eyebrow over the title: bold capitals, spaced out, in a muted ink.
-  &__before-title {
+  // The eyebrow over the title: bold capitals, spaced out, in a muted ink.
+  &__eyebrow {
     @apply gap-2 uppercase tracking-[0.08em] text-neutral-500;
 
     #{$grid} & {

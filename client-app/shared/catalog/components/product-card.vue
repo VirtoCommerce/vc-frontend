@@ -40,7 +40,7 @@
     </template>
 
     <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
-    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #before-title>
+    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #eyebrow>
       <span v-if="maker" class="product-card__maker">{{ maker }}</span>
 
       <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />

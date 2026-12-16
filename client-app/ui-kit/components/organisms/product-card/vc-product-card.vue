@@ -6,7 +6,7 @@
       {
         'vc-product-card--background': background,
         'vc-product-card--border': border,
-        'vc-product-card--with-before-title': !!$slots['before-title'],
+        'vc-product-card--with-eyebrow': !!$slots.eyebrow,
         'vc-product-card--with-stock': !!$slots.stock,
       },
     ]"
@@ -21,8 +21,8 @@
       <div ref="content" class="vc-product-card__content">
         <div v-if="viewMode === 'grid'" class="vc-product-card__expander"></div>
 
-        <div v-if="$slots['before-title']" class="vc-product-card__before-title">
-          <slot name="before-title" />
+        <div v-if="$slots.eyebrow" class="vc-product-card__eyebrow">
+          <slot name="eyebrow" />
         </div>
 
         <slot />
@@ -58,29 +58,29 @@ const props = withDefaults(defineProps<IProps>(), {
 const slots = defineSlots<{
   /**
    * The product image, and the selection radio of an `item`. Quick actions put here come before the product's parts
-   * in focus order. In a `list` row that fills `before-title` or `stock`, quick actions put here or in the default
+   * in focus order. In a `list` row that fills `eyebrow` or `stock`, quick actions put here or in the default
    * slot are drawn in the `actions` slot's cell from containers.2xl but still focused first: put them in `actions`.
    */
   media?: () => unknown;
   /**
    * The quick actions, with `VcProductActions` at the slot's root, rendered in the media box after `media`. A `list`
-   * row that fills `before-title` or `stock` renders them in a cell of its own after the product's parts instead, so
+   * row that fills `eyebrow` or `stock` renders them in a cell of its own after the product's parts instead, so
    * focus reaches them after the add-to-cart. A move between the two places remounts them, and focus inside them goes
    * to the page body.
    */
   actions?: () => unknown;
   /**
    * The product's parts: title, vendor, properties, price, add-to-cart or a product button. `VcProductVendor` names
-   * the vendor under the title; a maker line above it goes in `before-title`. A `VcProductImage`, `VcProductActions`
+   * the vendor under the title; a maker line above it goes in `eyebrow`. A `VcProductImage`, `VcProductActions`
    * or `VcRadioButton` put here is moved into the media box on mount.
    */
   default?: () => unknown;
   /**
-   * The line above the product name: the maker line (the vendor or the brand) and short badges beside it. Laid out
-   * in the `grid` and `list` view modes. In the grid, fill it on every card of a row, empty where a card has nothing
-   * to show, so the titles of the row stand on one line.
+   * The eyebrow, the short line above the product name: the maker line (the vendor or the brand) and short badges
+   * beside it. Laid out in the `grid` and `list` view modes. In the grid, fill it on every card of a row, empty
+   * where a card has nothing to show, so the titles of the row stand on one line.
    */
-  "before-title"?: () => unknown;
+  eyebrow?: () => unknown;
   /**
    * The product's stock. In the `grid` view mode it follows the add-to-cart block. In the `list` view mode it is a
    * cell of the row of its own between the product and the price in a card at least `containers.4xl` wide, and a
@@ -101,7 +101,7 @@ const content = useTemplateRef("content");
  * reactive, so every render asks again.
  */
 function isActionsAfterContent(): boolean {
-  return props.viewMode === "list" && (!!slots["before-title"] || !!slots.stock);
+  return props.viewMode === "list" && (!!slots.eyebrow || !!slots.stock);
 }
 
 onMounted(() => {
@@ -123,9 +123,9 @@ onMounted(() => {
   $grid: "";
   $list: "";
   $item: "";
-  $withBeforeTitle: "";
+  $withEyebrow: "";
   $withStock: "";
-  $withBeforeTitleOnly: "";
+  $withEyebrowOnly: "";
   $plainList: "";
 
   $hasActions: ":has(.vc-product-actions)";
@@ -160,19 +160,19 @@ onMounted(() => {
     }
   }
 
-  &--with-before-title {
-    $withBeforeTitle: &;
+  &--with-eyebrow {
+    $withEyebrow: &;
   }
 
   &--with-stock {
     $withStock: &;
   }
 
-  &--with-before-title:not(#{$withStock}) {
-    $withBeforeTitleOnly: &;
+  &--with-eyebrow:not(#{$withStock}) {
+    $withEyebrowOnly: &;
   }
 
-  &--view-mode--list:not(#{$withBeforeTitle}, #{$withStock}) {
+  &--view-mode--list:not(#{$withEyebrow}, #{$withStock}) {
     $plainList: &;
   }
 
@@ -295,7 +295,7 @@ onMounted(() => {
     // A row with a line above the title or a stock cell gets rows for them, and its actions follow __content in
     // __actions. Under containers.2xl the parts stack in __content beside the photo and the actions end the row under
     // the add-to-cart; from containers.2xl empty first and last rows keep the product's lines together mid-row.
-    #{$list}#{$withBeforeTitle} &,
+    #{$list}#{$withEyebrow} &,
     #{$list}#{$withStock} & {
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
@@ -306,13 +306,13 @@ onMounted(() => {
 
       @container (min-width: theme("containers.2xl")) {
         grid-template-areas:
-          "image .            price add-to-cart"
-          "image before-title price add-to-cart"
-          "image title        price add-to-cart"
-          "image vendor       price add-to-cart"
-          "image stock        price add-to-cart"
-          "image actions      price add-to-cart"
-          "image .            price add-to-cart";
+          "image .       price add-to-cart"
+          "image eyebrow price add-to-cart"
+          "image title   price add-to-cart"
+          "image vendor  price add-to-cart"
+          "image stock   price add-to-cart"
+          "image actions price add-to-cart"
+          "image .       price add-to-cart";
         grid-template-rows: 1fr repeat(5, auto) 1fr;
         grid-template-columns: min-content 1fr min-content min-content;
       }
@@ -325,37 +325,37 @@ onMounted(() => {
     #{$list}#{$withStock} & {
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image .            stock price add-to-cart actions"
-          "image before-title stock price add-to-cart actions"
-          "image title        stock price add-to-cart actions"
-          "image vendor       stock price add-to-cart actions"
-          "image properties   stock price add-to-cart actions"
-          "image .            stock price add-to-cart actions";
+          "image .          stock price add-to-cart actions"
+          "image eyebrow    stock price add-to-cart actions"
+          "image title      stock price add-to-cart actions"
+          "image vendor     stock price add-to-cart actions"
+          "image properties stock price add-to-cart actions"
+          "image .          stock price add-to-cart actions";
         grid-template-columns: min-content 1fr repeat(4, min-content);
       }
     }
 
     // Without a stock cell the row ends with its actions from containers.2xl, after the add-to-cart, as a stock cell's
     // row does from containers.4xl.
-    #{$list}#{$withBeforeTitleOnly} & {
+    #{$list}#{$withEyebrowOnly} & {
       @container (min-width: theme("containers.2xl")) {
         grid-template-areas:
-          "image .            price add-to-cart actions"
-          "image before-title price add-to-cart actions"
-          "image title        price add-to-cart actions"
-          "image vendor       price add-to-cart actions"
-          "image .            price add-to-cart actions";
+          "image .       price add-to-cart actions"
+          "image eyebrow price add-to-cart actions"
+          "image title   price add-to-cart actions"
+          "image vendor  price add-to-cart actions"
+          "image .       price add-to-cart actions";
         grid-template-rows: 1fr repeat(3, auto) 1fr;
         grid-template-columns: min-content 1fr repeat(3, min-content);
       }
 
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image .            properties price add-to-cart actions"
-          "image before-title properties price add-to-cart actions"
-          "image title        properties price add-to-cart actions"
-          "image vendor       properties price add-to-cart actions"
-          "image .            properties price add-to-cart actions";
+          "image .       properties price add-to-cart actions"
+          "image eyebrow properties price add-to-cart actions"
+          "image title   properties price add-to-cart actions"
+          "image vendor  properties price add-to-cart actions"
+          "image .       properties price add-to-cart actions";
         grid-template-columns: min-content 1fr repeat(4, min-content);
       }
     }
@@ -446,12 +446,12 @@ onMounted(() => {
   &__content {
     @apply contents;
 
-    #{$list}#{$withBeforeTitle} &,
+    #{$list}#{$withEyebrow} &,
     #{$list}#{$withStock} & {
       @container (width < theme("containers.2xl")) {
         grid-area: content;
         grid-template-areas:
-          "before-title"
+          "eyebrow"
           "title"
           "vendor"
           "stock"
@@ -463,7 +463,7 @@ onMounted(() => {
     }
   }
 
-  &__before-title {
+  &__eyebrow {
     @apply flex items-center gap-1.5 min-w-0 text-xs font-bold text-neutral-950;
 
     #{$grid} & {
@@ -471,7 +471,7 @@ onMounted(() => {
     }
 
     #{$list} & {
-      grid-area: before-title;
+      grid-area: eyebrow;
 
       @apply mb-1;
     }
@@ -515,7 +515,7 @@ onMounted(() => {
       }
     }
 
-    #{$withBeforeTitleOnly} & {
+    #{$withEyebrowOnly} & {
       @container (min-width: theme("containers.2xl")) {
         @apply mt-0 ms-3;
       }

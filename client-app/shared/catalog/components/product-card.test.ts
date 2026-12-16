@@ -247,14 +247,14 @@ describe("product card actions", () => {
 });
 
 describe("product card structure", () => {
-  /** Renders the before-title, default and stock slots; each named one in a box named after it. */
+  /** Renders the eyebrow, default and stock slots; each named one in a box named after it. */
   const ProductCardSlotsStub = defineComponent({
     name: "VcProductCard",
 
     setup(_props, { slots }) {
       return () =>
         h("div", [
-          slots["before-title"] ? h("div", { "data-slot": "before-title" }, slots["before-title"]()) : null,
+          slots.eyebrow ? h("div", { "data-slot": "eyebrow" }, slots.eyebrow()) : null,
           slots.default?.(),
           slots.stock ? h("div", { "data-slot": "stock" }, slots.stock()) : null,
         ]);
@@ -306,13 +306,13 @@ describe("product card structure", () => {
   }
 
   function maker(wrapper: VueWrapper): string | undefined {
-    const element = wrapper.find("[data-slot='before-title'] .product-card__maker");
+    const element = wrapper.find("[data-slot='eyebrow'] .product-card__maker");
 
     return element.exists() ? element.text() : undefined;
   }
 
   function hasLineAboveTitle(wrapper: VueWrapper): boolean {
-    return wrapper.find("[data-slot='before-title']").exists();
+    return wrapper.find("[data-slot='eyebrow']").exists();
   }
 
   function propertyLabels(wrapper: VueWrapper): string[] {

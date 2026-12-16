@@ -474,7 +474,7 @@ export const FullCardRecommendedWay: StoryType = {
         </VcProductActions>
       </template>
 
-      <template #before-title>
+      <template #eyebrow>
         Product Brand
         <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
       </template>
@@ -511,7 +511,7 @@ export const FullCardRecommendedWay: StoryType = {
   </template>
 
   <!-- On every card of a row, empty or not, so the titles of the row stand on one line. -->
-  <template #before-title>
+  <template #eyebrow>
     {{ product.brandName }}
     <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
   </template>
@@ -553,7 +553,7 @@ export const FullListRecommendedWay: StoryType = {
         </VcProductActions>
       </template>
 
-      <template #before-title>
+      <template #eyebrow>
         Product Brand
         <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
       </template>
@@ -591,7 +591,7 @@ export const FullListRecommendedWay: StoryType = {
     </VcProductActions>
   </template>
 
-  <template v-if="product.brandName || product.hasVariations" #before-title>
+  <template v-if="product.brandName || product.hasVariations" #eyebrow>
     {{ product.brandName }}
     <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
   </template>
@@ -831,7 +831,7 @@ export const StockSlotGrid: StoryType = {
         </VcProductActions>
       </template>
 
-      <template #before-title>Product Brand</template>
+      <template #eyebrow>Product Brand</template>
 
       <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
@@ -865,7 +865,7 @@ export const StockSlotGrid: StoryType = {
     </VcProductActions>
   </template>
 
-  <template #before-title>{{ product.brandName }}</template>
+  <template #eyebrow>{{ product.brandName }}</template>
 
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
 

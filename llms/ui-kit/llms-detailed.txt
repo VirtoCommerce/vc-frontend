@@ -778,10 +778,10 @@ Base container component for displaying product cards with three adaptive layout
   - background?: boolean (default: true) - show background color
   - border?: boolean - show border and shadow
 - Slots:
-  - media - for VcProductImage and an item's VcRadioButton; anything here, quick actions included, comes before the product's parts in focus order; in a list row that fills before-title or stock, quick actions put here or in default are drawn in the actions slot's cell from containers.2xl but still focused first, so put them in actions
-  - actions - quick actions, with VcProductActions at the slot's root: rendered in the media box after media; a list row that fills before-title or stock renders them in a cell of its own after the product's parts instead, so focus reaches them after the add-to-cart; a move between the two places remounts them and focus inside them goes to the page body
+  - media - for VcProductImage and an item's VcRadioButton; anything here, quick actions included, comes before the product's parts in focus order; in a list row that fills eyebrow or stock, quick actions put here or in default are drawn in the actions slot's cell from containers.2xl but still focused first, so put them in actions
+  - actions - quick actions, with VcProductActions at the slot's root: rendered in the media box after media; a list row that fills eyebrow or stock renders them in a cell of its own after the product's parts instead, so focus reaches them after the add-to-cart; a move between the two places remounts them and focus inside them goes to the page body
   - default - for all other product content; a VcProductImage, VcProductActions or VcRadioButton put here is moved into the media box on mount
-  - before-title - the line above the title: the maker (vendor or brand) and short badges (grid and list); in the grid fill it on every card of a row so the titles line up
+  - eyebrow - the short line above the title, holding the maker (vendor or brand) and short badges (grid and list); in the grid fill it on every card of a row so the titles line up
   - stock - stock chips: in the grid after the add-to-cart block; in the list a cell of its own between the product and the price from containers.4xl, a line under the product below it (filling it moves the properties under the title and the actions to the row's end)
   - expanded-content - for expandable content (e.g., variations list in list mode)
 - Features:
@@ -790,7 +790,7 @@ Base container component for displaying product cards with three adaptive layout
   - Grid-based layout with named areas (image, title, vendor, properties, price, add-to-cart, total)
   - Three responsive modes: grid (catalog), list (catalog list), item (cart/orders)
   - CSS variables: --vc-product-card-bg-color, --vc-product-card-radius
-  - Root modifiers: --with-before-title, --with-stock (set when those slots are filled)
+  - Root modifiers: --with-eyebrow, --with-stock (set when those slots are filled)
 
 **ProductCard:** (`client-app/`)
 
