@@ -26,6 +26,7 @@ describe("showFocusZone", () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
+    document.documentElement.removeAttribute("style");
   });
 
   it("scrolls the target smoothly to the middle of the screen", () => {
@@ -39,6 +40,16 @@ describe("showFocusZone", () => {
   it("scrolls a target taller than the screen to its top", () => {
     const target = createTarget();
     Object.defineProperty(target, "offsetHeight", { value: globalThis.innerHeight + 1 });
+
+    showFocusZone(target);
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+  });
+
+  it("scrolls a target taller than the space below the sticky header to its top", () => {
+    document.documentElement.style.scrollPaddingTop = "100px";
+    const target = createTarget();
+    Object.defineProperty(target, "offsetHeight", { value: globalThis.innerHeight - 50 });
 
     showFocusZone(target);
 

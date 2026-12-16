@@ -20,11 +20,16 @@ function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
+function fitsScreen(element: HTMLElement): boolean {
+  const scrollPaddingTop = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return element.offsetHeight <= globalThis.innerHeight - scrollPaddingTop;
+}
+
 /**
  * Takes the shopper to `element` ("take me there" links, a failed submit): scrolls it to the middle of the
- * screen (its top to the top when it is taller than the screen), moves keyboard focus into it and draws a zone
- * behind it (`primary-50` fill, `primary-200` ring, 0.75rem outside its border box) that holds for 2 s and fades
- * over 0.6 s, or disappears after 2 s with reduced motion.
+ * screen (its top to the top when it is taller than the space below `scroll-padding-top`), moves keyboard focus
+ * into it and draws a zone behind it (`primary-50` fill, `primary-200` ring, 0.75rem outside its border box) that
+ * holds for 2 s and fades over 0.6 s, or disappears after 2 s with reduced motion.
  * Calling it again on the same element restarts the zone.
  *
  * The zone is the target's `::before`, so the target must not draw its own `::before`, and neither it nor
@@ -36,8 +41,10 @@ function prefersReducedMotion(): boolean {
 export function showFocusZone(element: HTMLElement, options: IShowFocusZoneOptions = {}): void {
   const isReducedMotion = prefersReducedMotion();
 
-  const block = element.offsetHeight > globalThis.innerHeight ? "start" : "center";
-  element.scrollIntoView({ behavior: isReducedMotion ? "auto" : "smooth", block });
+  element.scrollIntoView({
+    behavior: isReducedMotion ? "auto" : "smooth",
+    block: fitsScreen(element) ? "center" : "start",
+  });
 
   const focusElement = options.focusElement ?? findFirstFocusableElement(element, {});
   focusElement?.focus({ preventScroll: true });
