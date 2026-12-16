@@ -924,10 +924,14 @@ function onTab(event: KeyboardEvent) {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/field-size" as *;
+
 .vc-select {
   $scroll: "";
 
   --radius: var(--vc-select-radius, var(--vc-radius, 0.5rem));
+
+  @include field-label-properties;
 
   @apply flex flex-col;
 

@@ -14,6 +14,12 @@ html[data-design="soft"] {
   --vc-chip-radius: 9999px;
   --vc-product-image-radius: 0.625rem;
 
+  // Field captions (the VcLabel of VcInput, VcSelect, VcTextarea and the date range fields): small and muted at every
+  // field size, so the caption gives way to the value under it.
+  --vc-input-label-font-size: theme("fontSize.xs[0]");
+  --vc-input-label-line-height: theme("fontSize.xs[1].lineHeight");
+  --vc-input-label-color: var(--color-neutral-700);
+
   // VcPagination
   --vc-pagination-pages-gap: 0.125rem;
   --vc-pagination-page-radius: 9999px;
