@@ -82,7 +82,7 @@
       <VcButton
         v-if="isConfigurable && productRoute"
         class="purchased-product-row__reorder"
-        size="xs"
+        size="sm"
         color="secondary"
         variant="outline"
         :to="productRoute"
@@ -118,7 +118,7 @@
       <VcButton
         v-else
         class="purchased-product-row__reorder"
-        size="xs"
+        size="sm"
         color="secondary"
         variant="outline"
         :disabled="!canReorder || disabled"
@@ -371,7 +371,7 @@ async function changeCartQuantity(quantity: number): Promise<void> {
   }
 
   &__reorder {
-    @apply shrink-0;
+    @apply w-32 shrink-0;
   }
 
   &__quantity {
