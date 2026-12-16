@@ -514,34 +514,34 @@ describe("product card structure", () => {
       return wrapper.get(".vc-product-actions").element;
     }
 
-    function follows(element: Element, other: Element): boolean {
+    function isAfter(element: Element, other: Element): boolean {
       return !!(other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
     }
 
-    function inMedia(wrapper: VueWrapper): boolean {
+    function isInMedia(wrapper: VueWrapper): boolean {
       return actions(wrapper).parentElement?.classList.contains("vc-product-card__media") ?? false;
     }
 
     it("reaches the quick actions of a list row after the title and the add-to-cart", () => {
       const wrapper = mountOrder("list");
 
-      expect(inMedia(wrapper)).toBe(false);
-      expect(follows(actions(wrapper), wrapper.getComponent({ name: "VcProductTitle" }).element)).toBe(true);
-      expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
+      expect(isInMedia(wrapper)).toBe(false);
+      expect(isAfter(actions(wrapper), wrapper.getComponent({ name: "VcProductTitle" }).element)).toBe(true);
+      expect(isAfter(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
     });
 
     it("keeps the quick actions on the photo in the grid, and moves them with the view mode", async () => {
       const wrapper = mountOrder("grid");
 
-      expect(inMedia(wrapper)).toBe(true);
+      expect(isInMedia(wrapper)).toBe(true);
 
       await wrapper.setProps({ viewMode: "list" });
 
-      expect(follows(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
+      expect(isAfter(actions(wrapper), wrapper.getComponent({ name: "AddToCartSimple" }).element)).toBe(true);
 
       await wrapper.setProps({ viewMode: "grid" });
 
-      expect(inMedia(wrapper)).toBe(true);
+      expect(isInMedia(wrapper)).toBe(true);
     });
   });
 });

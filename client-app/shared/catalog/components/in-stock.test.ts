@@ -1,6 +1,7 @@
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { createI18n } from "@/i18n";
+import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { uiKit } from "@/ui-kit";
 import enMessages from "../../../../locales/en.json";
 import InStock from "./in-stock.vue";
@@ -19,9 +20,9 @@ describe("in-stock chip", () => {
   }
 
   it("reads a low count as any other when asked not to show low stock", () => {
-    const chip = mountChip({ isInStock: true, quantity: 6 });
+    const chip = mountChip({ isInStock: true, quantity: LOW_STOCK_THRESHOLD });
 
-    expect(chip.text()).toBe("6");
+    expect(chip.text()).toBe(String(LOW_STOCK_THRESHOLD));
     expect(chip.props("color")).toBe("success");
   });
 

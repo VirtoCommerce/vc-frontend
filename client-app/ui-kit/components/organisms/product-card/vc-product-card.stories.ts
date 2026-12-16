@@ -850,7 +850,8 @@ export const StockSlotGrid: StoryType = {
       description: {
         story:
           "The `stock` slot takes the stock and in-cart chips. In the grid they follow the add-to-cart block; a list " +
-          "row gives them a cell of their own (FullListRecommendedWay).",
+          "row at least `containers.4xl` wide gives them a cell of their own, a narrower one a line under the " +
+          "product (FullListRecommendedWay).",
       },
       source: {
         code: `
