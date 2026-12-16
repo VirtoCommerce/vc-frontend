@@ -1,7 +1,6 @@
 import { createGlobalState } from "@vueuse/core";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
-import { getCustomerIdentity } from "@/core/utilities/analytics/identity";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
 import { pushAnalyticsEvents } from "../api/graphql/mutations/pushAnalyticsEvents";
@@ -15,6 +14,7 @@ import {
   MAX_SEND_ATTEMPTS,
   MODULE_ID,
 } from "../constants";
+import { getCustomerIdentity } from "../identity";
 import { getSession } from "../session";
 import { createId } from "../utils";
 import type { InputAnalyticsEvent } from "../api/graphql/types";

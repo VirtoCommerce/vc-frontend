@@ -19,8 +19,7 @@ Nothing runs in development mode (`IS_DEVELOPMENT`), the same rule as the analyt
 
 ## Events
 
-Event and property names are the GA4 ones of the mapping in
-[`core/utilities/analytics/events.ts`](../../core/utilities/analytics/events.ts). This version sends
+Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends
 ([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
 
 | Event                 | When                                                                                 |

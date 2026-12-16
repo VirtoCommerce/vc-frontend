@@ -74,7 +74,7 @@ function buildProduct(overrides: Partial<Product> = {}): Product {
 
 describe("createAnalyticsEvents", () => {
   const send = vi.fn();
-  const events = createAnalyticsEvents({ send, debugPrefix: "[test]" });
+  const events = createAnalyticsEvents(send);
 
   function sent(): [string, Record<string, unknown>] {
     return send.mock.calls[0] as [string, Record<string, unknown>];
@@ -85,8 +85,8 @@ describe("createAnalyticsEvents", () => {
     hoisted.currentCurrencyRef.value = { code: "USD" };
   });
 
-  it("sends view_item_list with the item shape, the list context and no event-level currency", () => {
-    void events.viewItemList!([buildProduct({ code: "SKU-A" })], {
+  it("sends view_item_list with the item shape, the list context and no event-level currency", async () => {
+    await events.viewItemList!([buildProduct({ code: "SKU-A" })], {
       item_list_id: "list-1",
       item_list_name: "List One",
       currency: "EUR",
@@ -107,10 +107,10 @@ describe("createAnalyticsEvents", () => {
     ]);
   });
 
-  it("gives a selected cart line its position and list, not the event", () => {
+  it("gives a selected cart line its position and list, not the event", async () => {
     const lineItem = { ...buildOrderLineItem({ sku: "SKU-L" }), productId: "P-1" } as unknown as LineItemType;
 
-    void events.selectItem!(lineItem, { item_list_id: "cart", index: 1 });
+    await events.selectItem!(lineItem, { item_list_id: "cart", index: 1 });
 
     const [eventName, payload] = sent();
     expect(eventName).toBe("select_item");
@@ -118,8 +118,8 @@ describe("createAnalyticsEvents", () => {
     expect(payload.items).toEqual([expect.objectContaining({ item_id: "SKU-L", index: 1, item_list_id: "cart" })]);
   });
 
-  it("sends view_item with the value and the currency on the item too", () => {
-    void events.viewItem!(buildProduct());
+  it("sends view_item with the value and the currency on the item too", async () => {
+    await events.viewItem!(buildProduct());
 
     const [eventName, payload] = sent();
     expect(eventName).toBe("view_item");
@@ -128,8 +128,8 @@ describe("createAnalyticsEvents", () => {
     expect((payload.items as { currency: string }[])[0].currency).toBe("USD");
   });
 
-  it("values add_to_cart by the configured price and quantity", () => {
-    void events.addItemToCart!(buildProduct(), 3, { configuredPrice: { list: 100, actual: 80 } });
+  it("values add_to_cart by the configured price and quantity", async () => {
+    await events.addItemToCart!(buildProduct(), 3, { configuredPrice: { list: 100, actual: 80 } });
 
     const [eventName, payload] = sent();
     expect(eventName).toBe("add_to_cart");
@@ -138,9 +138,9 @@ describe("createAnalyticsEvents", () => {
     expect(payload.items).toEqual([expect.objectContaining({ price: 100, discount: 20, quantity: 3 })]);
   });
 
-  it("sends purchase and place_order keyed by the order id with the subtotal as value", () => {
-    void events.purchase!(buildOrder());
-    void events.placeOrder!(buildOrder());
+  it("sends purchase and place_order keyed by the order id with the subtotal as value", async () => {
+    await events.purchase!(buildOrder());
+    await events.placeOrder!(buildOrder());
 
     expect(send).toHaveBeenNthCalledWith(
       1,
@@ -154,8 +154,8 @@ describe("createAnalyticsEvents", () => {
     );
   });
 
-  it("sends search with the visible items as CSV", () => {
-    void events.search!("printer", [{ code: "A" }, { code: "B" }], 12);
+  it("sends search with the visible items as CSV", async () => {
+    await events.search!("printer", [{ code: "A" }, { code: "B" }], 12);
 
     expect(send).toHaveBeenCalledWith("search", { search_term: "printer", items_count: 12, visible_items: "A, B" });
   });

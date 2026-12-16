@@ -3,6 +3,7 @@ import { useCurrency } from "@/core/composables/useCurrency";
 import { globals } from "@/core/globals";
 import { toCSV } from "@/core/utilities/common";
 import { Logger } from "@/core/utilities/logger";
+import { DEBUG_PREFIX } from "./constants";
 import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
@@ -34,13 +35,8 @@ export type AnalyticsEventSenderType = (
   params?: Record<string, unknown>,
 ) => void;
 
-export type CreateAnalyticsEventsOptionsType = {
-  send: AnalyticsEventSenderType;
-  debugPrefix: string;
-};
-
-/** The mapping from bus events to GA4-named events. A tracker supplies only how an event leaves the page. */
-export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEventsOptionsType): TrackerEventsType {
+/** Every bus event, collected or not: an extra event under one of these names needs no handler of its own. */
+export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEventsType {
   const { currencyCode } = globals;
   const { currentCurrency } = useCurrency();
 
@@ -218,7 +214,7 @@ export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEven
           coupon: cart.coupons?.[0]?.code,
         });
       } catch (e) {
-        Logger.error(debugPrefix, "beginCheckout", e);
+        Logger.error(DEBUG_PREFIX, "beginCheckout", e);
       }
     },
 
@@ -234,7 +230,7 @@ export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEven
           items_count: cart?.items.length,
         });
       } catch (e) {
-        Logger.error(debugPrefix, "addShippingInfo", e);
+        Logger.error(DEBUG_PREFIX, "addShippingInfo", e);
       }
     },
 
@@ -250,7 +246,7 @@ export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEven
           items_count: cart?.items.length,
         });
       } catch (e) {
-        Logger.error(debugPrefix, "addPaymentInfo", e);
+        Logger.error(DEBUG_PREFIX, "addPaymentInfo", e);
       }
     },
 
@@ -268,7 +264,7 @@ export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEven
           items_count: order?.items?.length,
         });
       } catch (e) {
-        Logger.error(debugPrefix, "purchase", e);
+        Logger.error(DEBUG_PREFIX, "purchase", e);
       }
     },
 
@@ -286,7 +282,7 @@ export function createAnalyticsEvents({ send, debugPrefix }: CreateAnalyticsEven
           items_count: order.items?.length,
         });
       } catch (e) {
-        Logger.error(debugPrefix, "placeOrder", e);
+        Logger.error(DEBUG_PREFIX, "placeOrder", e);
       }
     },
 

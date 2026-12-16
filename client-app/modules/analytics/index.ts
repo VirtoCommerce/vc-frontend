@@ -3,13 +3,12 @@ import { watch } from "vue";
 import { useAnalytics } from "@/core/composables/useAnalytics";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { IS_DEVELOPMENT } from "@/core/constants";
-import { canUseDOM } from "@/core/utilities/analytics/environment";
-import { createAnalyticsEvents } from "@/core/utilities/analytics/events";
-import { getCustomerIdentity } from "@/core/utilities/analytics/identity";
 import { useUser } from "@/shared/account/composables/useUser";
 import { attachTrackerEvents, isCollecting } from "./collection";
 import { useAnalyticsQueue } from "./composables/useAnalyticsQueue";
-import { DEBUG_PREFIX, ENABLED_KEY, MODULE_ID, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
+import { ENABLED_KEY, MODULE_ID, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
+import { createAnalyticsEvents } from "./events";
+import { getCustomerIdentity } from "./identity";
 import { getPagePath } from "./page-path";
 import { trackPageViews } from "./page-views";
 import { getSession, startSessionFor } from "./session";
@@ -17,6 +16,8 @@ import type { Router } from "vue-router";
 
 export { registerCollectedEvent, registerCollectionGate } from "./collection";
 export type { BusEventPropertiesType, CollectionGateType } from "./collection";
+
+const canUseDOM = !!(typeof window !== "undefined" && window.document?.createElement);
 
 export function init(router: Router): void {
   const { isEnabled } = useModuleSettings(MODULE_ID);
@@ -55,7 +56,7 @@ export function init(router: Router): void {
 
   useAnalytics().addTracker({
     meta: { name: TRACKER_NAME },
-    events: attachTrackerEvents(capture, createAnalyticsEvents({ send: capture, debugPrefix: DEBUG_PREFIX })),
+    events: attachTrackerEvents(capture, createAnalyticsEvents(capture)),
   });
 
   trackPageViews(router, capture);
