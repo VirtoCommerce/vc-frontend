@@ -805,7 +805,7 @@ same way, with `--vc-frame-footer-offset-x`.
 | `--vc-frame-padding-x` | The page's side space: `--vc-container-px` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 24px, `lg` 32px, `2xl` 48px | 12px · `sm` 24px · `lg` 32px |
 | `--vc-frame-max-width` | The content column: `--vc-container-max-width` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 87.75rem (1404px) | 118.75rem (1900px) |
 | `--vc-frame-gap` | The value of the four vertical spaces below (above and below the header, above and below the footer) when they are not set | VcFrame | Not set: 0 | 13px · `sm` 26px |
-| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | 6px at every width, a whole pixel: the main layout's transparent strip sits above the plate and adds its own air; the secure header has no strip and gets the same 6px |
+| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | 6px at every width, a whole pixel: the main layout's transparent strip sits above the plate and adds its own air; the secure header and the main layout's minimal and blank chrome have no strip and get the same 6px |
 | `--vc-frame-header-offset-x` | The header's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame, into `--vc-frame-header-width`, which the desktop header rows (`app-header.vue`), the mobile header and the secure header read | Not set: `0px` | The side space; from 1964px the header lines up with the 1900px column |
 | `--vc-frame-header-offset-bottom` | The space between the header and the page | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
@@ -828,9 +828,10 @@ same way, with `--vc-frame-footer-offset-x`.
   value: the width falls back to `auto` and the header or footer shrinks to its content.
 - `--vc-frame-main-min-height` is set on the layout's class, not on `:root`: the secure layout has no minimum. A fork
   changes it on `.main-layout`.
-- Soft's 6px above the header reaches the secure header too, which has no strip above it. A fork that wants the gap
-  there below `lg` sets `--vc-frame-header-offset-top: var(--vc-frame-gap)` on `.secure-layout` inside
-  `@media screen and (width < theme("screens.lg"))`; from `lg` it keeps 6px, as the desktop header does.
+- Soft's 6px above the header reaches the layouts with no strip too: the secure header and the main layout's minimal
+  and blank chrome. A fork that wants the gap there below `lg` sets `--vc-frame-header-offset-top: var(--vc-frame-gap)`
+  on `.secure-layout, .main-layout:not(.main-layout--full)` inside `@media screen and (width < theme("screens.lg"))`;
+  from `lg` they keep 6px, as the desktop header does.
 - Soft closes the page on the footer's side space only below the full footer: `designs/soft/blocks/main-layout.scss`
   sets `--vc-frame-footer-offset-bottom: var(--vc-frame-footer-offset-x)` on `.main-layout--full`, the main layout
   while it draws its header and footer, so a fork that moves the footer's sides moves this space too. The secure
