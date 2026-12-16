@@ -1,7 +1,8 @@
 .mobile-menu-link {
   --vc-badge-soft-neutral-bg: rgb(from var(--mobile-menu-text-color) r g b / 0.12);
-  // The kit's border is its own light background's colour: a ring around this tint.
-  --vc-badge-soft-neutral-border: var(--vc-badge-soft-neutral-bg);
+  // The badge clips no background, so the tint shows under a transparent border; a tinted one would double it into a
+  // ring, and in dark, where the kit takes the background from the preset, ring it in another colour.
+  --vc-badge-soft-neutral-border: transparent;
   --vc-badge-soft-neutral-text: var(--mobile-menu-text-color);
 
   @apply min-h-10 gap-x-3;

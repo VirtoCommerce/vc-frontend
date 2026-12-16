@@ -1,5 +1,0 @@
-// In dark the kit's soft badge takes its background from the preset, not from --vc-badge-soft-neutral-bg
-// (ui-kit/styles/dark/atoms/vc-badge.scss): the border follows that background, or the light tint rings it.
-.mobile-menu-link {
-  --vc-badge-soft-neutral-border: var(--color-vc-background-soft-neutral, var(--color-neutral-100));
-}
