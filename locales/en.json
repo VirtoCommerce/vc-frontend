@@ -1564,6 +1564,7 @@
           "items_summary": "No items | {n} item: {names} | {n} items: {names}",
           "units": "No units | {n} unit | {n} units",
           "items_and_units": "{items} · {units}",
+          "more_items": "+{n} more item | +{n} more items",
           "search_summary": "No orders for \"{keyword}\" | {n} order for \"{keyword}\" · matching items are shown first | {n} orders for \"{keyword}\" · matching items are shown first",
           "list_separator": ", ",
           "details_separator": " · ",
