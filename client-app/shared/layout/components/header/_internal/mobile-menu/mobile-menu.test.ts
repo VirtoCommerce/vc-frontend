@@ -38,15 +38,18 @@ enableAutoUnmount(afterEach);
 const toLinkList = (...titles: string[]): MenuLinkType[] =>
   titles.map((title, index) => ({ title, url: `/${title}`, priority: titles.length - index, childItems: [] }));
 
-async function mountOpened(item: ExtendedMenuLinkType) {
-  state.openedItem.value = item;
-
-  const wrapper = shallowMount(MobileMenu, {
+const mountMenu = () =>
+  shallowMount(MobileMenu, {
     global: {
       mocks: { $t: (key: string) => key, $cfg: {}, $context: {} },
       stubs: { VcIcon: true, VcImage: true, RouterLink: true },
     },
   });
+
+async function mountOpened(item: ExtendedMenuLinkType) {
+  state.openedItem.value = item;
+
+  const wrapper = mountMenu();
 
   // The preselected item opens once the menu is mounted.
   await nextTick();
@@ -85,5 +88,20 @@ describe("MobileMenu", () => {
     ];
 
     expect(getTitles(await mountOpened({ id: "user", title: "Account", children }))).toEqual(["A", "B"]);
+  });
+
+  it("closes on a click on the overlay, which stays out of the tab order and the accessibility tree", async () => {
+    state.openedItem.value = undefined;
+
+    const wrapper = mountMenu();
+    const overlay = wrapper.get(".mobile-menu__overlay");
+
+    expect(overlay.attributes("aria-hidden")).toBe("true");
+    expect(overlay.attributes()).not.toHaveProperty("tabindex");
+    expect(overlay.attributes()).not.toHaveProperty("role");
+
+    await overlay.trigger("click");
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
   });
 });

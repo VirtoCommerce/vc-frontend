@@ -65,7 +65,8 @@
 
     <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
 
-    <div class="mobile-menu__overlay" role="button" tabindex="0" @click="$emit('close')" @keypress="$emit('close')" />
+    <!-- Pointer only: the keyboard closes the menu with the close button above. -->
+    <div class="mobile-menu__overlay" aria-hidden="true" @click="$emit('close')" />
   </nav>
 </template>
 
