@@ -74,8 +74,9 @@
       box-shadow: var(--app-header-plate-sheen), var(--vc-shadow-default-1);
 
       // Under an announcement the strip pins with the plate, so the glass reaches up behind it: the page scrolls under.
+      // Square at once: inherited, the top corners stay round through the plate's transition, under the announcement.
       :where(#{$stuck} #{$top}:not(:first-child) + #{$bottom}) > & {
-        @apply -top-[#{$strip-height}];
+        @apply -top-[#{$strip-height}] rounded-t-none;
       }
     }
   }
