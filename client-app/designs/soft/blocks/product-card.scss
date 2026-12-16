@@ -3,8 +3,10 @@
 .product-card {
   $grid: "";
   $list: "";
-  // The add-to-cart cell's width in the wide row; under containers.4xl the cell takes up to the larger one.
-  $cart-width: 9.375rem;
+  // The add-to-cart cell's width in the wide row; under containers.4xl the cell takes up to the larger one and no less
+  // than the smaller.
+  $cart-width: 10.5rem;
+  $cart-min-width: 9.375rem;
   $cart-max-width: 13.75rem;
 
   &--grid {
@@ -103,28 +105,16 @@
       @apply mt-2.5;
     }
 
+    // Every row's cell is one width, a product button's too: its link wraps instead of widening it.
     #{$list} & {
       @apply self-center;
 
       @container (width < theme("containers.4xl")) {
-        @apply ms-0 mt-2.5 w-[#{$cart-max-width}] min-w-[#{$cart-width}] max-w-full;
+        @apply ms-0 mt-2.5 w-[#{$cart-max-width}] min-w-[#{$cart-min-width}] max-w-full;
       }
-    }
-  }
 
-  &__add-to-cart {
-    #{$list} & {
       @container (min-width: theme("containers.4xl")) {
         @apply w-[#{$cart-width}];
-      }
-    }
-  }
-
-  // A product button's link names its action in full: the cell takes its width.
-  &__button {
-    #{$list} & {
-      @container (min-width: theme("containers.4xl")) {
-        @apply w-max min-w-[#{$cart-width}];
       }
     }
   }
