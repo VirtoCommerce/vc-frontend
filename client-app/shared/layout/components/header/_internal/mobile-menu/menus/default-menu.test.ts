@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, nextTick, ref } from "vue";
 import DefaultMenu from "./default-menu.vue";
 import ExtensionPoint from "@/shared/common/components/extension-point.vue";
@@ -39,6 +39,8 @@ function mountMenu() {
     },
   });
 }
+
+enableAutoUnmount(afterEach);
 
 describe("DefaultMenu", () => {
   it("passes a contributed count to the native link", () => {

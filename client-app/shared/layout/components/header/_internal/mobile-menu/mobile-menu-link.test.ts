@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 import MobileMenuLink from "./mobile-menu-link.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
@@ -45,6 +45,8 @@ beforeEach(() => {
     ],
   });
 });
+
+enableAutoUnmount(afterEach);
 
 describe("MobileMenuLink highlight", () => {
   it("keeps vue-router's match for a link with no rule of its own", async () => {
