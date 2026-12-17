@@ -32,28 +32,40 @@
         </div>
       </div>
 
-      <div v-if="checkPermissions(XApiPermissions.CanViewOrganizationOrders)" class="orders__scope-tabs">
+      <div v-if="canViewOrganizationOrders" class="orders__scope-tabs">
         <VcTabSwitch
-          v-model="orderScope"
+          :model-value="orderScope"
           value="organization"
           icon="case"
           :label="$t('common.buttons.all_orders')"
-          @change="toggleOrdersScope('organization')"
+          @change="setOrderScope('organization')"
         />
 
         <VcTabSwitch
-          v-model="orderScope"
+          :model-value="orderScope"
           value="private"
           icon="user"
           :label="$t('common.buttons.my_orders')"
-          @change="toggleOrdersScope('private')"
+          @change="setOrderScope('private')"
         />
+      </div>
+
+      <div v-if="$slots['view-switch']" class="orders__view-switch">
+        <slot name="view-switch" />
       </div>
     </div>
 
+    <OrderStatusChips
+      v-if="statusTerms.length"
+      :terms="statusTerms"
+      :selected="appliedFilterData.statuses"
+      :disabled="ordersLoading"
+      @toggle="toggleStatusFilter"
+    />
+
     <!-- Filters chips -->
-    <div v-if="!isFilterEmpty" class="orders__chips">
-      <template v-for="item in filterChipsItems" :key="item.value">
+    <div v-if="otherFilterChipsItems.length" class="orders__chips">
+      <template v-for="item in otherFilterChipsItems" :key="item.value">
         <VcChip color="secondary" closable @close="removeFilterChipsItem(item)">
           {{ item.label }}
         </VcChip>
@@ -132,22 +144,23 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useLocalStorage } from "@vueuse/core";
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { usePageHead } from "@/core/composables/usePageHead";
+import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
-import { QueryParamName, SortDirection, XApiPermissions } from "@/core/enums";
+import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
-import { useUser } from "../composables";
+import { useOrderScope } from "../composables/useOrderScope";
+import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
-import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
@@ -169,14 +182,11 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { user, checkPermissions } = useUser();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
 usePageHead({ title: t("pages.account.orders.meta.title") });
-
-const ORDER_SCOPE_KEY = `order-scope-${user.value.id}`;
-const orderScope = useLocalStorage<OrderScopeType>(ORDER_SCOPE_KEY, "private");
 
 const {
   appliedFilterData,
@@ -184,6 +194,7 @@ const {
   filterChipsItems,
   resetFilters,
   removeFilterChipsItem,
+  toggleStatusFilter,
   setFacetsLocalization,
 } = useUserOrdersFilter();
 
@@ -192,6 +203,11 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const isMobile = breakpoints.smaller("sm");
+
+const statusTerms = computed(() => facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? []);
+
+// Statuses have their own chips above the list.
+const otherFilterChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName !== "statuses"));
 
 const localKeyword = ref("");
 // The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
@@ -264,12 +280,12 @@ function resetFiltersWithKeyword() {
   resetFilters();
 }
 
-function toggleOrdersScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
+// The scope also changes from the account menu, so the page follows the value, not a click of its own.
+watch(orderScope, () => {
   sort.value = new Sort("createdDate", SortDirection.Descending);
 
   resetFiltersWithKeyword();
-}
+});
 
 onMounted(() => {
   if (props.initialKeyword) {
@@ -279,10 +295,6 @@ onMounted(() => {
   }
 
   resetFilters();
-
-  if (!checkPermissions(XApiPermissions.CanViewOrganizationOrders)) {
-    orderScope.value = "private";
-  }
 });
 
 watch(
@@ -337,6 +349,14 @@ watch(
         @apply flex-none;
       }
     }
+
+    @media (width >= theme("screens.md")) {
+      @apply hidden;
+    }
+  }
+
+  &__view-switch {
+    @apply shrink-0;
 
     @media (width >= theme("screens.lg")) {
       @apply order-first;

@@ -29,7 +29,7 @@
           value="organization"
           icon="case"
           :label="$t('common.buttons.all_orders')"
-          @change="changeScope('organization')"
+          @change="setOrderScope('organization')"
         />
 
         <VcTabSwitch
@@ -37,8 +37,12 @@
           value="private"
           icon="user"
           :label="$t('common.buttons.my_orders')"
-          @change="changeScope('private')"
+          @change="setOrderScope('private')"
         />
+      </div>
+
+      <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
+        <slot name="view-switch" />
       </div>
     </div>
 
@@ -169,18 +173,15 @@
 </template>
 
 <script setup lang="ts">
-import { useLocalStorage } from "@vueuse/core";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
-import { XApiPermissions } from "@/core/enums";
 import { getReorderLines } from "@/core/utilities";
+import { useOrderScope } from "../composables/useOrderScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
-import { useUser } from "../composables/useUser";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
-import type { OrderScopeType } from "../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { SortDirectionType } from "@/core/types";
 import type { ReorderLineType } from "@/core/utilities";
@@ -211,12 +212,8 @@ const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
 type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
 
 const { t, n } = useI18n();
-const { user, checkPermissions } = useUser();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
-
-const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
-// The same key as the orders view: the scope picked there applies here too.
-const orderScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 
 const localKeyword = ref("");
 const keyword = ref("");
@@ -360,11 +357,6 @@ function changeQuickFilter(name: QuickFilterType): void {
   page.value = 1;
 }
 
-function changeScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
-  page.value = 1;
-}
-
 function changePage(newPage: number): void {
   page.value = newPage;
   window.scroll({ top: 0, behavior: "smooth" });
@@ -414,10 +406,9 @@ watch([variables, orderScope], () => {
   selectedIds.value = [];
 });
 
-onMounted(() => {
-  if (!canViewOrganizationOrders.value) {
-    orderScope.value = "private";
-  }
+// The scope also changes from the account menu: the list starts again from its first page.
+watch(orderScope, () => {
+  page.value = 1;
 });
 </script>
 
@@ -453,6 +444,14 @@ onMounted(() => {
         @apply flex-none;
       }
     }
+
+    @media (width >= theme("screens.md")) {
+      @apply hidden;
+    }
+  }
+
+  &__view-switch {
+    @apply shrink-0;
 
     @media (width >= theme("screens.lg")) {
       @apply order-first;
