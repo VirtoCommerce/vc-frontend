@@ -36,19 +36,10 @@ function getUnavailableReason(product: ReorderProductType | undefined): ReorderU
     return "configurable";
   }
 
-  const { isActive, isAvailable, isBuyable, isInStock, availableQuantity } = product.availabilityData;
+  const { isActive, isAvailable, isBuyable, isInStock } = product.availabilityData;
   const isPhysical = product.productType !== ProductType.Digital;
-  const isStockBelowMinimum =
-    !!availableQuantity && availableQuantity < Math.max(product.minQuantity ?? 1, product.packSize);
 
-  if (
-    !isActive ||
-    !isAvailable ||
-    !isBuyable ||
-    (isPhysical && !isInStock) ||
-    isStockBelowMinimum ||
-    !product.price.actual.amount
-  ) {
+  if (!isActive || !isAvailable || !isBuyable || (isPhysical && !isInStock) || !product.price.actual.amount) {
     return "unavailable";
   }
 
