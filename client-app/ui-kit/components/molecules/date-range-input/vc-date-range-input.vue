@@ -282,6 +282,8 @@ defineExpose({
   --radius: var(--vc-input-radius, var(--vc-radius, 0.5rem));
   --vc-button-radius: calc(var(--radius) - 2px);
 
+  @include field-label-properties;
+
   // A committed date measures 86px at 16px/Lato; below this the year starts clipping.
   $tight-segments-breakpoint: 15.5rem;
 

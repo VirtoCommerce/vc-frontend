@@ -443,6 +443,19 @@ default step's second part, `--vc-shadow-default-2`; the footer drops the first 
 `--vc-plate-shadow` on `html.dark[data-design="soft"]` in `_custom.scss`; the pinned header
 (`.app-header__sticky--stuck`) keeps its own deeper shadow.
 
+The store logo, `AppLogo` (`shared/layout/components/app-logo/`), picks its image by the colour painted under it: the
+logo for dark backgrounds where that colour is dark (OKLab lightness below 0.6), the main logo elsewhere, in print and
+in a browser without style queries. It reads the colour from `--app-logo-bg-color`, which each surface sets on the
+element that paints behind the logo: `.bottom-header` and `.minimal-header` (`--header-bottom-bg-color`),
+`.secure-header` (`additional-50`) and `.app-footer__top` (`--footer-top-bg-color`). A design that paints the bottom
+header or the footer top in another colour sets that surface's own token in its block file, as soft does for its header
+glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
+`.app-footer__top`. The colour stated is the surface's opaque colour, even where it is painted see-through: the logo reads its lightness and ignores alpha, so `transparent` or a faint dark wash reads as dark. A preset, a Site Builder palette or a token that recolours a surface needs nothing: the logo follows the
+colour. A fork that repaints a surface with a rule of its own states the new colour beside it in `_custom.scss`:
+`.app-footer__top { background-color: …; --app-logo-bg-color: …; }`. To force one image on a surface, set
+`--app-logo-bg-color: black` there (the logo for dark backgrounds) or `white` (the main logo). A store without its own
+logo for dark backgrounds shows its main logo on every surface.
+
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
 
@@ -683,7 +696,11 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-dropdown-menu-radius` | VcDropdownMenu corners | `var(--vc-radius)` |
 | `--vc-file-picker-radius` | VcFilePicker corners | `var(--vc-radius)` |
 | `--vc-file-uploader-radius` | VcFileUploader corners | `var(--vc-radius)` |
+| `--vc-input-label-font-size` | Field caption font size: VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set it as `--vc-label-font-size` on their VcLabel | Not set: the label's own size |
+| `--vc-input-label-line-height` | Field caption line height, as `--vc-label-line-height`, beside `--vc-input-label-font-size` | Not set: the label's own line height |
 | `--vc-input-radius` | VcInput and VcDateRangeInput corners | `var(--vc-radius)` |
+| `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
+| `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |

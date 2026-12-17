@@ -330,6 +330,8 @@ provideButtonContext(() => ({ size: getInputButtonSize(props.size) }));
   --radius: var(--vc-input-radius, var(--vc-radius, 0.5rem));
   --vc-button-radius: calc(var(--radius) - 2px);
 
+  @include field-label-properties;
+
   @apply flex flex-col;
 
   &--size {

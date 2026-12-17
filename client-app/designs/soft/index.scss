@@ -34,6 +34,9 @@
     @include meta.load-css("blocks/category-products");
     @include meta.load-css("blocks/category-selector");
     @include meta.load-css("blocks/facet-filter-widget");
+    @include meta.load-css("blocks/sign-up");
+    @include meta.load-css("blocks/forgot-password");
+    @include meta.load-css("blocks/forgot-password-form");
     @include meta.load-css("blocks/mobile-menu-link");
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
