@@ -1,0 +1,23 @@
+.mobile-menu-link {
+  --vc-badge-soft-neutral-bg: rgb(from var(--mobile-menu-text-color) r g b / 0.12);
+  // The badge clips no background, so the tint shows under a transparent border; a tinted one would double it into a
+  // ring, and in dark, where the kit takes the background from the preset, ring it in another colour.
+  --vc-badge-soft-neutral-border: transparent;
+  --vc-badge-soft-neutral-text: var(--mobile-menu-text-color);
+
+  @apply min-h-10 gap-x-3;
+
+  &--size {
+    &--md {
+      @apply text-base/tight;
+    }
+
+    &--lg {
+      @apply font-heading text-lg/tight font-semibold;
+    }
+  }
+
+  &__icon {
+    --vc-icon-size: 1.375rem;
+  }
+}

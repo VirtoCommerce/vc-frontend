@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, nextTick, ref } from "vue";
 import DefaultMenu from "./default-menu.vue";
 import ExtensionPoint from "@/shared/common/components/extension-point.vue";
@@ -20,8 +20,14 @@ vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", ()
 
 const MobileMenuLinkStub = defineComponent({
   name: "MobileMenuLink",
-  props: { link: { type: Object, required: true }, count: { type: Number, default: undefined } },
-  template: `<a>{{ link.title }}:{{ count }}</a>`,
+
+  props: {
+    link: { type: Object, required: true },
+    count: { type: Number, default: undefined },
+    size: { type: String, default: undefined },
+  },
+
+  template: `<a :data-size="size">{{ link.title }}:{{ count }}</a>`,
 });
 
 function mountMenu() {
@@ -33,6 +39,8 @@ function mountMenu() {
     },
   });
 }
+
+enableAutoUnmount(afterEach);
 
 describe("DefaultMenu", () => {
   it("passes a contributed count to the native link", () => {
@@ -68,5 +76,11 @@ describe("DefaultMenu", () => {
     const text = mountMenu().text();
     expect(text).toContain("my customers:");
     expect(text).not.toMatch(/my customers:\S/);
+  });
+
+  it("leaves its rows in the link's default size", () => {
+    h.entries = {};
+
+    expect(mountMenu().get("a").attributes()).not.toHaveProperty("data-size");
   });
 });

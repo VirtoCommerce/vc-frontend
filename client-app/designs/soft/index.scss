@@ -26,6 +26,8 @@
     @include meta.load-css("blocks/ship-to-selector");
     @include meta.load-css("blocks/bottom-header");
     @include meta.load-css("blocks/bottom-header-link");
+    @include meta.load-css("blocks/mobile-header");
+    @include meta.load-css("blocks/mobile-search-bar");
     @include meta.load-css("blocks/mega-menu");
     @include meta.load-css("blocks/category");
     @include meta.load-css("blocks/category-controls");
@@ -39,10 +41,14 @@
     @include meta.load-css("blocks/sign-up");
     @include meta.load-css("blocks/forgot-password");
     @include meta.load-css("blocks/forgot-password-form");
+    @include meta.load-css("blocks/mobile-menu-link");
+    @include meta.load-css("blocks/main-menu");
+    @include meta.load-css("blocks/mobile-menu");
   }
 
   html.dark[data-design="soft"] {
     @include meta.load-css("dark/app-header");
+    @include meta.load-css("dark/mobile-header");
     @include meta.load-css("dark/preferences-menu");
     @include meta.load-css("dark/account-menu-panel");
     @include meta.load-css("dark/account-menu-footer");
