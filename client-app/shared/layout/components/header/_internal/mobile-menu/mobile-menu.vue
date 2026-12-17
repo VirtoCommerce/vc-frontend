@@ -1,7 +1,7 @@
 <template>
-  <nav ref="root" class="mobile-menu" tabindex="-1">
+  <nav ref="root" class="mobile-menu" tabindex="-1" data-test-id="mobile-menu">
     <div class="mobile-menu__head">
-      <div class="mobile-menu__brand">
+      <div class="mobile-menu__brand" data-test-id="mobile-menu-brand">
         <span v-if="organization" class="mobile-menu__organization">
           {{ organization?.name }}
         </span>
@@ -20,7 +20,13 @@
       <!-- Language block -->
       <LanguageSelector v-if="supportedLanguages.length > 1" />
 
-      <button type="button" class="mobile-menu__close" :aria-label="$t('common.buttons.close')" @click="$emit('close')">
+      <button
+        type="button"
+        class="mobile-menu__close"
+        data-test-id="mobile-menu-close"
+        :aria-label="$t('common.buttons.close')"
+        @click="$emit('close')"
+      >
         <VcIcon name="delete-thin" :size="22" />
       </button>
     </div>
@@ -72,7 +78,7 @@
     <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
 
     <!-- A tap here closes the menu; the keyboard uses Escape or the close button. -->
-    <div ref="overlay" class="mobile-menu__overlay" aria-hidden="true" />
+    <div ref="overlay" class="mobile-menu__overlay" data-test-id="mobile-menu-overlay" aria-hidden="true" />
   </nav>
 </template>
 

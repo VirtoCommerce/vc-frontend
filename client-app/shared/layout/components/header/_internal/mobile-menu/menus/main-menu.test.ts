@@ -110,7 +110,7 @@ describe("MainMenu groups", () => {
   it.each([true, false])("sets the account modifier on the second group only (signed in: %s)", (isAuthenticated) => {
     state.isAuthenticated.value = isAuthenticated;
 
-    const groups = mountMenu().findAll(".main-menu__group");
+    const groups = mountMenu().findAll('[data-test-id="main-menu-group"]');
 
     expect(groups.map((group) => group.classes().includes("main-menu__group--account"))).toEqual([false, true]);
   });

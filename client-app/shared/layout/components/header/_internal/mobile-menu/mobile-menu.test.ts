@@ -112,12 +112,12 @@ describe("MobileMenu", () => {
 
   it("keeps the overlay for the pointer only and names the keyboard's close button", async () => {
     const wrapper = await mountSettled();
-    const overlay = wrapper.get(".mobile-menu__overlay");
+    const overlay = wrapper.get('[data-test-id="mobile-menu-overlay"]');
 
     expect(overlay.attributes("aria-hidden")).toBe("true");
     expect(overlay.attributes()).not.toHaveProperty("tabindex");
     expect(overlay.attributes()).not.toHaveProperty("role");
-    expect(wrapper.get(".mobile-menu__close").attributes("aria-label")).toBe("common.buttons.close");
+    expect(wrapper.get('[data-test-id="mobile-menu-close"]').attributes("aria-label")).toBe("common.buttons.close");
 
     await overlay.trigger("click");
 
@@ -127,11 +127,11 @@ describe("MobileMenu", () => {
   it("closes on a click on the overlay only", async () => {
     const wrapper = await mountSettled();
 
-    await wrapper.get(".mobile-menu__brand").trigger("click");
+    await wrapper.get('[data-test-id="mobile-menu-brand"]').trigger("click");
 
     expect(wrapper.emitted("close")).toBeUndefined();
 
-    await wrapper.get(".mobile-menu__overlay").trigger("click");
+    await wrapper.get('[data-test-id="mobile-menu-overlay"]').trigger("click");
 
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
@@ -139,7 +139,7 @@ describe("MobileMenu", () => {
   it("closes on Escape inside the menu", async () => {
     const wrapper = await mountSettled();
 
-    await wrapper.get(".mobile-menu__brand").trigger("keydown", { key: "Escape" });
+    await wrapper.get('[data-test-id="mobile-menu-brand"]').trigger("keydown", { key: "Escape" });
 
     expect(wrapper.emitted("close")).toHaveLength(1);
   });

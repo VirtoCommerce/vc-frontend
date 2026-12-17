@@ -2,6 +2,7 @@
   <header
     ref="headerElement"
     class="mobile-header"
+    data-test-id="mobile-header"
     :class="{ 'mobile-header--stuck': isStuck, 'mobile-header--search-visible': searchBarVisible }"
   >
     <AnnouncementBar />

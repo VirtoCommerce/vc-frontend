@@ -6,7 +6,7 @@
   </Teleport>
 
   <section class="main-menu">
-    <ul class="main-menu__group">
+    <ul class="main-menu__group" data-test-id="main-menu-group">
       <li>
         <MobileMenuLink :link="menuItem" class="main-menu__link" size="lg" @close="$emit('close')">
           {{ menuItem.title }}
@@ -33,7 +33,7 @@
       </li>
     </ul>
 
-    <div class="main-menu__group main-menu__group--account">
+    <div class="main-menu__group main-menu__group--account" data-test-id="main-menu-group">
       <template v-if="isAuthenticated">
         <!-- Account -->
         <div class="main-menu__profile">

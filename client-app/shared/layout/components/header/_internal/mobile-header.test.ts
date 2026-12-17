@@ -51,7 +51,7 @@ vi.mock("./mobile-menu/mobile-menu.vue", async () => {
     default: defineComponent({
       name: "MobileMenu",
       emits: { close: () => true },
-      setup: () => () => h("nav", { class: "mobile-menu" }),
+      setup: () => () => h("nav", { "data-test-id": "mobile-menu" }),
     }),
   };
 });
@@ -106,12 +106,12 @@ describe("MobileHeader", () => {
     headerHeight.value = height;
     await nextTick();
 
-    expect(wrapper.get(".mobile-header").classes().includes("mobile-header--stuck")).toBe(isStuck);
+    expect(wrapper.get('[data-test-id="mobile-header"]').classes().includes("mobile-header--stuck")).toBe(isStuck);
   });
 
   it("marks the plate while the search panel is open", async () => {
     const wrapper = createWrapper();
-    const header = wrapper.get(".mobile-header");
+    const header = wrapper.get('[data-test-id="mobile-header"]');
 
     expect(header.classes()).not.toContain("mobile-header--search-visible");
 
@@ -124,11 +124,11 @@ describe("MobileHeader", () => {
   it("opens the menu from the menu button and marks it visible", async () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.find(".mobile-menu").exists()).toBe(false);
+    expect(wrapper.find('[data-test-id="mobile-menu"]').exists()).toBe(false);
 
-    await wrapper.get(".mobile-header__menu-button").trigger("click");
+    await wrapper.get('[data-test-id="mobile-menu-button"]').trigger("click");
 
-    expect(wrapper.get(".mobile-menu").classes()).toContain("is-visible");
+    expect(wrapper.get('[data-test-id="mobile-menu"]').classes()).toContain("is-visible");
   });
 
   it("gives the focus back to the menu button when the menu closes", async () => {
