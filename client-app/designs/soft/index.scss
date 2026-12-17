@@ -49,6 +49,7 @@
     @include meta.load-css("dark/color-mode-switch");
     @include meta.load-css("dark/app-footer");
     @include meta.load-css("dark/category");
+    @include meta.load-css("dark/product-card");
     @include meta.load-css("dark/product-skeleton-grid");
     @include meta.load-css("dark/product-skeleton-list");
   }

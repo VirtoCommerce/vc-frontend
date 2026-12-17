@@ -1,9 +1,13 @@
 // Dark: the card is a tinted inset on the plate, edged by a faint line of the light ink. It lifts on the darkest
-// neutral, since the theme's shadow ink is light here and would draw a halo. The maker line takes neutral-700, which
-// keeps 4.5:1 on the tint in every stock dark preset.
+// neutral, since the theme's shadow ink is light here and would draw a halo. The maker line takes neutral-700 and the
+// title link accent-800, which keep 4.5:1 on the tint in every stock dark preset. The link's hover goes halfway to the
+// light ink: as light as accent-900 where the dark scale runs light, and still light where accent-900 is dark.
 .vc-product-card {
   $grid: "";
   $list: "";
+
+  --vc-product-title-link-color: var(--color-accent-800);
+  --vc-product-title-link-hover-color: color-mix(in srgb, var(--color-accent-800) 50%, var(--color-neutral-950));
 
   &--view-mode {
     &--grid {
