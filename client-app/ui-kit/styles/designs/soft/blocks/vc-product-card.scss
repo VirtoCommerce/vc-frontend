@@ -103,13 +103,10 @@
       @apply -mx-2.5;
     }
 
-    // The stacked row places the photo in its own area; under containers.lg the row has none, and the photo goes.
+    // The box stays: quick actions moved into it keep their cell; under containers.lg the photo is hidden by its
+    // consumer.
     #{$list}#{$withStatus} & {
       @apply contents;
-
-      @container (width < theme("containers.lg")) {
-        @apply hidden;
-      }
     }
   }
 
