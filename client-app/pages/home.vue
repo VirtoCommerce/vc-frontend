@@ -1,88 +1,48 @@
 <template>
-  <div ref="homePageAnchor">
+  <div ref="homePageAnchor" class="home-page">
     <LoginFormSection />
 
     <!-- Main content -->
-    <section class="container mx-auto px-6 pb-40 pt-32 md:px-12">
+    <section class="home-page__features">
       <VcTypography tag="h2" text-transform="none" variant="h1" align="center">
         {{ $t("pages.home.feature_descriptions_block.title") }}
       </VcTypography>
 
-      <div class="mx-auto mt-24 flex flex-wrap justify-between">
-        <div class="mb-24 w-full md:mb-0 md:mt-44 md:w-1/2 lg:w-1/4">
-          <div class="flex justify-center">
-            <VcCompositeShape
-              icon="outline-case"
-              img="sign-in.jpg"
-              :alt="$t('pages.home.feature_descriptions_block.feature_1')"
-            />
+      <div class="home-page__feature-list">
+        <div
+          v-for="(feature, index) in FEATURES"
+          :key="feature.icon"
+          class="home-page__feature"
+          :class="{ 'home-page__feature--offset': index % 2 === 0 }"
+        >
+          <div class="home-page__feature-image">
+            <VcCompositeShape :icon="feature.icon" :img="feature.img" :alt="$t(feature.title)" />
           </div>
 
-          <div class="mt-5 px-8 text-center text-2xl font-bold md:text-xl">
-            {{ $t("pages.home.feature_descriptions_block.feature_1") }}
-          </div>
-        </div>
-
-        <div class="mb-24 w-full md:mb-0 md:w-1/2 lg:w-1/4">
-          <div class="flex justify-center">
-            <VcCompositeShape
-              icon="outline-payments"
-              img="boxes.jpg"
-              :alt="$t('pages.home.feature_descriptions_block.feature_1')"
-            />
-          </div>
-
-          <div class="mt-5 px-8 text-center text-2xl font-bold md:text-xl">
-            {{ $t("pages.home.feature_descriptions_block.feature_2") }}
-          </div>
-        </div>
-
-        <div class="mb-24 w-full md:mb-0 md:mt-44 md:w-1/2 lg:w-1/4">
-          <div class="flex justify-center">
-            <VcCompositeShape
-              icon="outline-products"
-              img="statuses.jpg"
-              :alt="$t('pages.home.feature_descriptions_block.feature_1')"
-            />
-          </div>
-
-          <div class="mt-5 px-8 text-center text-2xl font-bold md:text-xl">
-            {{ $t("pages.home.feature_descriptions_block.feature_3") }}
-          </div>
-        </div>
-
-        <div class="mb-24 w-full md:mb-0 md:w-1/2 lg:w-1/4">
-          <div class="flex justify-center">
-            <VcCompositeShape
-              icon="outline-document"
-              img="tax.jpg"
-              :alt="$t('pages.home.feature_descriptions_block.feature_1')"
-            />
-          </div>
-
-          <div class="mt-5 px-8 text-center text-2xl font-bold md:text-xl">
-            {{ $t("pages.home.feature_descriptions_block.feature_4") }}
+          <div class="home-page__feature-title">
+            {{ $t(feature.title) }}
           </div>
         </div>
       </div>
     </section>
 
     <!-- CTA -->
-    <section class="bg-primary py-6 lg:py-10">
-      <div class="container mx-auto flex flex-col items-center space-y-2 px-6 md:px-12 lg:flex-row lg:space-x-10">
-        <h2 class="whitespace-nowrap text-3xl font-black uppercase text-additional-50">
+    <section class="home-page__subscription">
+      <div class="home-page__subscription-container">
+        <h2 class="home-page__subscription-title">
           {{ $t("pages.home.subscription_block.subscribe_now") }}
         </h2>
 
-        <div
-          v-html-safe="$t('pages.home.subscription_block.info_message')"
-          class="max-w-max text-base leading-tight text-additional-50 lg:max-w-min"
-        />
+        <div v-html-safe="$t('pages.home.subscription_block.info_message')" class="home-page__subscription-text" />
 
-        <div class="flex w-full grow space-x-6">
-          <VcInput :placeholder="$t('pages.home.subscription_block.email_placeholder')" class="grow" no-border />
+        <div class="home-page__subscription-form">
+          <VcInput
+            :placeholder="$t('pages.home.subscription_block.email_placeholder')"
+            class="home-page__subscription-input"
+            no-border
+          />
 
-          <VcButton variant="outline" min-width="8rem" class="shadow-md">
+          <VcButton variant="outline" min-width="8rem" class="home-page__subscription-button">
             {{ $t("pages.home.subscription_block.subscribe_button") }}
           </VcButton>
         </div>
@@ -99,6 +59,13 @@ import { useI18n } from "vue-i18n";
 import { usePageTitle } from "@/core/composables/usePageTitle";
 import { useSeoKeywords } from "@/core/composables/useSeoKeywords";
 import { LoginFormSection } from "@/shared/layout";
+
+const FEATURES = [
+  { icon: "outline-case", img: "sign-in.jpg", title: "pages.home.feature_descriptions_block.feature_1" },
+  { icon: "outline-payments", img: "boxes.jpg", title: "pages.home.feature_descriptions_block.feature_2" },
+  { icon: "outline-products", img: "statuses.jpg", title: "pages.home.feature_descriptions_block.feature_3" },
+  { icon: "outline-document", img: "tax.jpg", title: "pages.home.feature_descriptions_block.feature_4" },
+] as const;
 
 const { t } = useI18n();
 
@@ -118,3 +85,93 @@ useSeoMeta({
 
 useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keywords") : undefined));
 </script>
+
+<style lang="scss">
+.home-page {
+  &__features {
+    @apply container mx-auto px-6 pb-40 pt-32;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+  }
+
+  &__feature-list {
+    @apply mx-auto mt-24 flex flex-wrap justify-between;
+  }
+
+  &__feature {
+    @apply mb-24 w-full;
+
+    @media (width >= theme("screens.md")) {
+      @apply mb-0 w-1/2;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-1/4;
+    }
+
+    &--offset {
+      @media (width >= theme("screens.md")) {
+        @apply mt-44;
+      }
+    }
+  }
+
+  &__feature-image {
+    @apply flex justify-center;
+  }
+
+  &__feature-title {
+    @apply mt-5 px-8 text-center text-2xl font-bold;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-xl;
+    }
+  }
+
+  &__subscription {
+    @apply bg-primary py-6;
+
+    @media (width >= theme("screens.lg")) {
+      @apply py-10;
+    }
+  }
+
+  &__subscription-container {
+    @apply container mx-auto flex flex-col items-center gap-y-2 px-6;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row gap-x-10;
+    }
+  }
+
+  &__subscription-title {
+    @apply whitespace-nowrap text-3xl font-black uppercase text-additional-50;
+  }
+
+  &__subscription-text {
+    @apply max-w-max text-base leading-tight text-additional-50;
+
+    @media (width >= theme("screens.lg")) {
+      @apply max-w-min;
+    }
+  }
+
+  &__subscription-form {
+    @apply flex w-full grow gap-x-6;
+  }
+
+  &__subscription-input {
+    @apply grow;
+  }
+
+  &__subscription-button {
+    @apply shadow-md;
+  }
+}
+</style>
