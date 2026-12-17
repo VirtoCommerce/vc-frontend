@@ -1595,14 +1595,6 @@
           "view_items": "Tuotteet",
           "search_placeholder": "Hae tuotteen nimellä, SKU:lla tai brändillä",
           "search_button": "Hae tuotteita",
-          "filters_label": "Pikasuodattimet",
-          "quick_filters": {
-            "all": "Kaikki tuotteet",
-            "reorder_due": "Aika tilata",
-            "price_changed": "Hinta muuttunut",
-            "low_stock": "Vähissä"
-          },
-          "quick_filter_applied": "käytössä",
           "item_label": "Tuote",
           "ordered_label": "Tilattu",
           "last_ordered": "Viimeksi tilattu",

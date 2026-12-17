@@ -6,7 +6,7 @@ query GetPurchasedProducts(
   $cultureName: String
   $keyword: String
   $sort: String
-  $quickFilter: String
+  $orderStatuses: [String!]
   $productIds: [String!]
   $first: Int
   $after: String
@@ -17,15 +17,19 @@ query GetPurchasedProducts(
     cultureName: $cultureName
     keyword: $keyword
     sort: $sort
-    quickFilter: $quickFilter
+    orderStatuses: $orderStatuses
     productIds: $productIds
     first: $first
     after: $after
   ) {
     totalCount
-    quickFilters {
+    term_facets {
       name
-      count
+      terms {
+        term
+        label
+        count
+      }
     }
     items {
       ...purchasedProduct

@@ -1595,14 +1595,6 @@
           "view_items": "Items",
           "search_placeholder": "Search item name, SKU or brand",
           "search_button": "Search items",
-          "filters_label": "Quick filters",
-          "quick_filters": {
-            "all": "All items",
-            "reorder_due": "Reorder due",
-            "price_changed": "Price changed",
-            "low_stock": "Low stock"
-          },
-          "quick_filter_applied": "applied",
           "item_label": "Item",
           "ordered_label": "Ordered",
           "last_ordered": "Last ordered",

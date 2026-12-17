@@ -28,29 +28,12 @@
       </div>
     </div>
 
-    <fieldset class="purchased-products__filters">
-      <legend class="purchased-products__filters-legend">{{ $t("pages.account.orders.by_item.filters_label") }}</legend>
-
-      <VcChip
-        v-for="filter in quickFilters"
-        :key="filter.name"
-        class="purchased-products__filter"
-        clickable
-        rounded
-        :color="quickFilter === filter.name ? 'primary' : 'secondary'"
-        :variant="quickFilter === filter.name ? 'solid' : 'outline'"
-        :data-test-id="`purchased-products-filter-${filter.name}-chip`"
-        @click="changeQuickFilter(filter.name)"
-      >
-        {{ $t(QUICK_FILTER_LABELS[filter.name]) }}
-
-        <span class="purchased-products__filter-count">{{ $n(filter.count) }}</span>
-
-        <span v-if="quickFilter === filter.name" class="purchased-products__filter-state">
-          {{ $t("pages.account.orders.by_item.quick_filter_applied") }}
-        </span>
-      </VcChip>
-    </fieldset>
+    <OrderStatusChips
+      v-if="statusTerms.length"
+      :terms="statusTerms"
+      :selected="orderStatuses"
+      @toggle="toggleOrderStatus"
+    />
 
     <VcAlert
       v-if="availabilityError"
@@ -166,10 +149,12 @@ import { useI18n } from "vue-i18n";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
+import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
+import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
@@ -184,7 +169,6 @@ interface IEmits {
 const emit = defineEmits<IEmits>();
 
 const PAGE_SIZE = 10;
-const QUICK_FILTERS = ["all", "reorderDue", "priceChanged", "lowStock"] as const;
 const SORT_COLUMNS = [
   { id: "name", label: "pages.account.orders.by_item.item_label" },
   { id: "ordersCount", label: "pages.account.orders.by_item.ordered_label" },
@@ -192,14 +176,6 @@ const SORT_COLUMNS = [
   { id: "price", label: "pages.account.orders.by_item.price_label" },
 ] as const;
 
-type QuickFilterType = (typeof QUICK_FILTERS)[number];
-
-const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
-  all: "pages.account.orders.by_item.quick_filters.all",
-  reorderDue: "pages.account.orders.by_item.quick_filters.reorder_due",
-  priceChanged: "pages.account.orders.by_item.quick_filters.price_changed",
-  lowStock: "pages.account.orders.by_item.quick_filters.low_stock",
-};
 type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
 
 const { t, n } = useI18n();
@@ -209,7 +185,7 @@ const { cart } = useShortCart();
 
 const localKeyword = ref("");
 const keyword = ref("");
-const quickFilter = ref<QuickFilterType>("all");
+const orderStatuses = ref<string[]>([]);
 const sort = ref<{ column: SortColumnType; direction: SortDirectionType }>({
   column: "lastOrderedDate",
   direction: "desc",
@@ -219,7 +195,7 @@ const selectedIds = ref<string[]>([]);
 
 const variables = computed(() => ({
   keyword: keyword.value || undefined,
-  quickFilter: quickFilter.value,
+  orderStatuses: orderStatuses.value.length ? orderStatuses.value : undefined,
   sort: `${sort.value.column}:${sort.value.direction}`,
   first: PAGE_SIZE,
   after: String((page.value - 1) * PAGE_SIZE),
@@ -248,13 +224,11 @@ const error = computed(() =>
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
-const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
+const hasSearch = computed(() => !!keyword.value || orderStatuses.value.length > 0);
 
-const quickFilters = computed(() =>
-  QUICK_FILTERS.map((name) => ({
-    name,
-    count: connection.value?.quickFilters.find((filter) => filter.name === name)?.count ?? 0,
-  })),
+// The facet keeps a selected status with no products left, so its chip can still be cleared.
+const statusTerms = computed(
+  () => connection.value?.term_facets.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.terms ?? [],
 );
 
 // Current limits, stock and options of the products on the page decide what Reorder adds.
@@ -337,8 +311,10 @@ function changeSort(column: SortColumnType): void {
   page.value = 1;
 }
 
-function changeQuickFilter(name: QuickFilterType): void {
-  quickFilter.value = name;
+function toggleOrderStatus(status: string): void {
+  orderStatuses.value = orderStatuses.value.includes(status)
+    ? orderStatuses.value.filter((item) => item !== status)
+    : [...orderStatuses.value, status];
   page.value = 1;
 }
 
@@ -358,7 +334,7 @@ function resetKeyword(): void {
 }
 
 function resetSearch(): void {
-  quickFilter.value = "all";
+  orderStatuses.value = [];
   resetKeyword();
 }
 
@@ -438,32 +414,6 @@ watch(orderScope, () => {
   }
 
   // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
-  &__filters {
-    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
-
-    @media (width >= theme("screens.sm")) {
-      @apply mx-0 flex-wrap overflow-visible px-0;
-    }
-  }
-
-  // The chips name their group for screen readers only.
-  &__filters-legend {
-    @apply sr-only;
-  }
-
-  &__filter {
-    @apply shrink-0;
-  }
-
-  &__filter-count {
-    @apply ms-1 font-bold;
-  }
-
-  // The chip colour alone shows the applied filter; screen readers get it as text.
-  &__filter-state {
-    @apply sr-only;
-  }
-
   &__list {
     // The header and each row are separate grids, so every track but the item is fixed to keep them aligned.
     --purchased-products-columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;

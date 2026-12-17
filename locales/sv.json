@@ -1595,14 +1595,6 @@
           "view_items": "Artiklar",
           "search_placeholder": "Sök på artikelnamn, SKU eller varumärke",
           "search_button": "Sök artiklar",
-          "filters_label": "Snabbfilter",
-          "quick_filters": {
-            "all": "Alla artiklar",
-            "reorder_due": "Dags att beställa",
-            "price_changed": "Ändrat pris",
-            "low_stock": "Lågt lager"
-          },
-          "quick_filter_applied": "tillämpat",
           "item_label": "Artikel",
           "ordered_label": "Beställt",
           "last_ordered": "Senast beställd",

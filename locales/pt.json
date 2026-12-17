@@ -1595,14 +1595,6 @@
           "view_items": "Itens",
           "search_placeholder": "Pesquisar por nome, SKU ou marca",
           "search_button": "Pesquisar itens",
-          "filters_label": "Filtros rápidos",
-          "quick_filters": {
-            "all": "Todos os itens",
-            "reorder_due": "Hora de pedir de novo",
-            "price_changed": "Preço alterado",
-            "low_stock": "Estoque baixo"
-          },
-          "quick_filter_applied": "aplicado",
           "item_label": "Item",
           "ordered_label": "Pedido",
           "last_ordered": "Último pedido",

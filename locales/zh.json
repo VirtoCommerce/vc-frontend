@@ -1595,14 +1595,6 @@
           "view_items": "商品",
           "search_placeholder": "按商品名称、SKU 或品牌搜索",
           "search_button": "搜索商品",
-          "filters_label": "快速筛选",
-          "quick_filters": {
-            "all": "全部商品",
-            "reorder_due": "该补货了",
-            "price_changed": "价格有变",
-            "low_stock": "库存不足"
-          },
-          "quick_filter_applied": "已应用",
           "item_label": "商品",
           "ordered_label": "已订购",
           "last_ordered": "最近订购",
