@@ -47,13 +47,20 @@ vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: Empty("ShipToSelec
 // Renders a root, so the classes the header binds on the menu land on an element.
 vi.mock("./mobile-menu/mobile-menu.vue", async () => {
   const { defineComponent, h } = await import("vue");
-  return { default: defineComponent({ name: "MobileMenu", setup: () => () => h("nav", { class: "mobile-menu" }) }) };
+  return {
+    default: defineComponent({
+      name: "MobileMenu",
+      emits: { close: () => true },
+      setup: () => () => h("nav", { class: "mobile-menu" }),
+    }),
+  };
 });
 vi.mock("./mobile-search-bar.vue", () => Empty("MobileSearchBar"));
 vi.mock("@/shared/layout/components/header-badge/header-badge.vue", () => Empty("HeaderBadge"));
 
-const createWrapper = () =>
+const createWrapper = (options: { attachTo?: HTMLElement } = {}) =>
   mount(MobileHeader, {
+    ...options,
     global: {
       stubs: { VcIcon: true, VcImage: true, ExtensionPointList: true, "router-link": true },
       mocks: { $t: (key: string) => key, $context: { settings: {}, storeName: "Store" } },
@@ -122,5 +129,19 @@ describe("MobileHeader", () => {
     await wrapper.get(".mobile-header__menu-button").trigger("click");
 
     expect(wrapper.get(".mobile-menu").classes()).toContain("is-visible");
+  });
+
+  it("gives the focus back to the menu button when the menu closes", async () => {
+    const wrapper = createWrapper({ attachTo: document.body });
+    const button = wrapper.get('[data-test-id="mobile-menu-button"]');
+
+    await button.trigger("click");
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    wrapper.findComponent({ name: "MobileMenu" }).vm.$emit("close");
+    await nextTick();
+    await nextTick();
+
+    expect(document.activeElement).toBe(button.element);
   });
 });

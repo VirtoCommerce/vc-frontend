@@ -38,8 +38,9 @@ enableAutoUnmount(afterEach);
 const toLinkList = (...titles: string[]): MenuLinkType[] =>
   titles.map((title, index) => ({ title, url: `/${title}`, priority: titles.length - index, childItems: [] }));
 
-const mountMenu = () =>
+const mountMenu = (options: { attachTo?: HTMLElement } = {}) =>
   shallowMount(MobileMenu, {
+    ...options,
     global: {
       mocks: { $t: (key: string) => key, $cfg: {}, $context: {} },
       stubs: { VcIcon: true, VcImage: true, RouterLink: true },
@@ -132,5 +133,12 @@ describe("MobileMenu", () => {
     await wrapper.get(".mobile-menu__brand").trigger("keydown", { key: "Escape" });
 
     expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("takes the focus when it opens, so Escape reaches it from the keyboard", async () => {
+    const wrapper = mountMenu({ attachTo: document.body });
+    await nextTick();
+
+    expect(document.activeElement).toBe(wrapper.element);
   });
 });

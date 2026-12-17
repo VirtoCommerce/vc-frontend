@@ -1,5 +1,5 @@
 <template>
-  <nav ref="root" class="mobile-menu">
+  <nav ref="root" class="mobile-menu" tabindex="-1">
     <div class="mobile-menu__head">
       <div class="mobile-menu__brand">
         <span v-if="organization" class="mobile-menu__organization">
@@ -169,6 +169,9 @@ function selectMenuItem(item: ExtendedMenuLinkType) {
 }
 
 onMounted(() => {
+  // Escape needs a key target inside the menu: the burger that opened it is outside.
+  root.value?.focus({ preventScroll: true });
+
   goMainMenu();
 
   if (mobilePreSelectedMenuItem.value) {
@@ -193,6 +196,11 @@ onMounted(() => {
 
   @media print {
     @apply hidden;
+  }
+
+  // A container focused by script: the ring would frame the whole panel.
+  &:focus-visible {
+    outline: none;
   }
 
   &__head {

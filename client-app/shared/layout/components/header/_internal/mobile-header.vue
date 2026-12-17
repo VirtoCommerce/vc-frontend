@@ -23,9 +23,11 @@
 
           <div v-else class="mobile-header__left">
             <button
+              ref="menuButton"
               :aria-label="$t('common.labels.main_menu')"
               type="button"
               class="mobile-header__menu-button"
+              data-test-id="mobile-menu-button"
               @click="mobileMenuVisible = true"
             >
               <VcIcon class="mobile-header__icon" name="menu" :size="24" />
@@ -101,14 +103,14 @@
       v-if="mobileMenuVisible"
       class="mobile-header__menu"
       :class="{ 'is-visible': mobileMenuVisible }"
-      @close="mobileMenuVisible = false"
+      @close="closeMobileMenu"
     />
   </transition>
 </template>
 
 <script setup lang="ts">
 import { syncRefs, useCssVar, useElementBounding, useScrollLock } from "@vueuse/core";
-import { computed, onActivated, onDeactivated, ref, watch } from "vue";
+import { computed, nextTick, onActivated, onDeactivated, ref, useTemplateRef, watch } from "vue";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { ROUTES } from "@/router/routes/constants";
@@ -127,6 +129,14 @@ import HeaderBadge from "@/shared/layout/components/header-badge/header-badge.vu
 
 const mobileMenuVisible = ref(false);
 const headerElement = ref(null);
+const menuButton = useTemplateRef("menuButton");
+
+function closeMobileMenu() {
+  mobileMenuVisible.value = false;
+
+  // The menu held the focus; give it back to the button that opened it.
+  void nextTick(() => menuButton.value?.focus());
+}
 
 const { getSettingValue } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 const support_phone_number = getSettingValue(MODULE_XAPI_KEYS.SUPPORT_PHONE_NUMBER);
