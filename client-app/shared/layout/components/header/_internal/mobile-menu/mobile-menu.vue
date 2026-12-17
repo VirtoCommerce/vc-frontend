@@ -27,7 +27,13 @@
 
     <section v-if="openedItem" class="mobile-menu__submenu">
       <div class="mobile-menu__content">
-        <button type="button" class="mobile-menu__back" @click="goBack">
+        <button
+          type="button"
+          class="mobile-menu__back"
+          data-test-id="mobile-menu-back"
+          :aria-label="$t('common.buttons.back')"
+          @click="goBack"
+        >
           <VcIcon name="arrow-circle-left" size="lg" />
         </button>
 

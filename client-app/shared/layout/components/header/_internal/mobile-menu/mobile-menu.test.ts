@@ -92,6 +92,15 @@ describe("MobileMenu", () => {
     expect(getTitles(menu)).toEqual(["Round", "Square", "Threaded"]);
   });
 
+  it("names the back button of an opened submenu", async () => {
+    state.openedItem.value = { id: "catalog", title: "Catalog", children: [] };
+
+    const wrapper = mountMenu();
+    await nextTick();
+
+    expect(wrapper.get('[data-test-id="mobile-menu-back"]').attributes("aria-label")).toBe("common.buttons.back");
+  });
+
   it("puts the storefront's own items with a lower priority first", async () => {
     const children = [
       { id: "b", title: "B", priority: 20 },
