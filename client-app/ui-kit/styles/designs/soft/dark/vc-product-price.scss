@@ -1,5 +1,5 @@
-// Dark: on the product card's tint "From" and the struck list price take neutral-700, which keeps 4.5:1 in every stock
-// dark preset. A disabled price keeps its grey.
+// Dark: "From" and the struck list price take neutral-700 on every price, which keeps 4.5:1 on the product card's
+// tint in every stock dark preset. A disabled price keeps its grey.
 .vc-product-price {
   $disabled: "";
   $enabled: "";
@@ -14,7 +14,7 @@
 
   &__variations,
   &__list {
-    .vc-product-card #{$enabled} & {
+    #{$enabled} & {
       @apply text-neutral-700;
     }
   }
