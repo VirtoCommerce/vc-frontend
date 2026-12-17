@@ -2674,6 +2674,8 @@ type CustomerOrderType = {
     languageCode?: Maybe<Scalars['String']['output']>;
     modifiedBy?: Maybe<Scalars['String']['output']>;
     modifiedDate?: Maybe<Scalars['DateTime']['output']>;
+    /** Ids of the line items that match the search keyword. Filled by `orders` and `organizationOrders`; empty without a keyword. */
+    matchedLineItemIds: Array<Scalars['String']['output']>;
     number: Scalars['String']['output'];
     objectType: Scalars['String']['output'];
     operationType: Scalars['String']['output'];

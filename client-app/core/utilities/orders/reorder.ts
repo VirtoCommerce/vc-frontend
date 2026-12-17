@@ -1,13 +1,18 @@
 import { ProductType } from "@/core/enums";
-import type { GetProductsAvailabilityQuery, OrderLineItemType } from "@/core/api/graphql/types";
+import type { GetProductsAvailabilityQuery, MoneyFragment, OrderLineItemType } from "@/core/api/graphql/types";
 
 export type ReorderProductType = NonNullable<
   NonNullable<NonNullable<GetProductsAvailabilityQuery["products"]>["items"]>[number]
 >;
 
-type ReorderOrderLineType = Pick<OrderLineItemType, "id" | "productId" | "name" | "sku" | "imageUrl" | "quantity">;
+type ReorderOrderLineType = Pick<
+  OrderLineItemType,
+  "id" | "productId" | "name" | "sku" | "imageUrl" | "quantity" | "showPlacedPrice"
+> & { price?: MoneyFragment; placedPrice?: MoneyFragment };
 
 export type ReorderUnavailableReasonType = "unavailable" | "configurable";
+
+export type ReorderPriceChangeType = "up" | "down";
 
 export type ReorderLineType = {
   id: string;
@@ -24,6 +29,8 @@ export type ReorderLineType = {
   product?: ReorderProductType;
   /** Set when the line cannot be added to the cart from here. */
   unavailableReason?: ReorderUnavailableReasonType;
+  /** Price per item in the order, as the order shows it. */
+  paidPrice?: MoneyFragment;
 };
 
 function getUnavailableReason(product: ReorderProductType | undefined): ReorderUnavailableReasonType | undefined {
@@ -36,19 +43,10 @@ function getUnavailableReason(product: ReorderProductType | undefined): ReorderU
     return "configurable";
   }
 
-  const { isActive, isAvailable, isBuyable, isInStock, availableQuantity } = product.availabilityData;
+  const { isActive, isAvailable, isBuyable, isInStock } = product.availabilityData;
   const isPhysical = product.productType !== ProductType.Digital;
-  const isStockBelowMinimum =
-    !!availableQuantity && availableQuantity < Math.max(product.minQuantity ?? 1, product.packSize);
 
-  if (
-    !isActive ||
-    !isAvailable ||
-    !isBuyable ||
-    (isPhysical && !isInStock) ||
-    isStockBelowMinimum ||
-    !product.price.actual.amount
-  ) {
+  if (!isActive || !isAvailable || !isBuyable || (isPhysical && !isInStock) || !product.price.actual.amount) {
     return "unavailable";
   }
 
@@ -91,6 +89,7 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
       packSize,
       product,
       unavailableReason,
+      paidPrice: line.showPlacedPrice ? line.placedPrice : line.price,
     };
   });
 }
@@ -98,4 +97,19 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
 /** Lines added with fewer units than ordered because of the current stock or quantity limit. */
 export function isReorderLineLimited(line: ReorderLineType): boolean {
   return line.quantity < line.orderedQuantity && !!line.maxQuantity && line.orderedQuantity > line.maxQuantity;
+}
+
+export function getReorderPriceChange(
+  paidPrice: MoneyFragment | undefined,
+  currentPrice: MoneyFragment | undefined,
+): ReorderPriceChangeType | undefined {
+  if (!paidPrice || !currentPrice || paidPrice.currency.code !== currentPrice.currency.code) {
+    return undefined;
+  }
+
+  if (currentPrice.amount > paidPrice.amount) {
+    return "up";
+  }
+
+  return currentPrice.amount < paidPrice.amount ? "down" : undefined;
 }

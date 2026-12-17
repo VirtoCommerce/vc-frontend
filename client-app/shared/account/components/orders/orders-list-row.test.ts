@@ -90,7 +90,7 @@ describe("OrdersListRow", () => {
   });
 
   it('lists the matched lines as "contains" when the keyword matches a product', () => {
-    const text = mountRow({ keyword: "eyebolt" }).text();
+    const text = mountRow({ keyword: "eyebolt", order: createOrder({ matchedLineItemIds: ["2"] }) }).text();
 
     expect(text).toContain("pages.account.orders.quick_list.contains");
     expect(text).toContain("Eyebolt M10");
@@ -105,7 +105,7 @@ describe("OrdersListRow", () => {
   });
 
   it("puts the matched line first in the opened lines", async () => {
-    const preview = await expand(mountRow({ keyword: "eyebolt" }));
+    const preview = await expand(mountRow({ keyword: "eyebolt", order: createOrder({ matchedLineItemIds: ["2"] }) }));
 
     expect(preview.props("items").map((item: OrderLineItemType) => item.id)).toEqual(["2", "1"]);
     expect(preview.props("keyword")).toBe("eyebolt");

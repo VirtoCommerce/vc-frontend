@@ -152,6 +152,7 @@
       class="purchased-products__selection"
       :text="selectionText"
       :count="selectedLines.length"
+      :total="selectionTotal"
       :loading="changing"
       @clear="selectedIds = []"
       @add="addSelected"
@@ -162,6 +163,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
@@ -267,6 +269,8 @@ const linesById = computed<Record<string, ReorderLineType>>(() => {
     sku: product.sku ?? "",
     imageUrl: product.imageUrl ?? undefined,
     quantity: product.lastQuantity,
+    showPlacedPrice: product.showLastPlacedPrice,
+    placedPrice: product.lastPlacedPrice,
   }));
 
   return Object.fromEntries(
@@ -296,6 +300,13 @@ const selectionText = computed(() => {
     units: t("pages.account.orders.quick_list.units", { n: n(units) }, units),
   });
 });
+
+const { result: pricesSumResult, loading: pricesSumLoading } = useGetProductsPricesSumQuery(() =>
+  selectedLines.value.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+);
+const selectionTotal = computed(() =>
+  pricesSumLoading.value ? undefined : pricesSumResult.value?.productsPricesSum?.total,
+);
 
 function getSortIcon(columnId: SortColumnType): string | undefined {
   if (sort.value.column !== columnId) {
