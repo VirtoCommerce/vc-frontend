@@ -1,12 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import {
-  getDisplayTotals,
-  getKeywordWords,
-  isLineItemMatched,
-  sortLineItemsByKeyword,
-  splitTextByKeyword,
-} from "./index";
+import { getDisplayTotals, splitTextByKeyword } from "./index";
 import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 function money(code: string, amount = 100): MoneyType {
@@ -84,58 +78,6 @@ describe("getDisplayTotals", () => {
 
     // The source array must keep its original ordering (sort runs on a filtered copy).
     expect(totals.map((t) => t.total.currency.code)).toEqual(["EUR", "USD"]);
-  });
-});
-
-describe("getKeywordWords", () => {
-  it("splits the keyword into lower-case words", () => {
-    expect(getKeywordWords("  Cola   CRATE ")).toEqual(["cola", "crate"]);
-  });
-
-  it("returns no words for a blank keyword", () => {
-    expect(getKeywordWords("   ")).toEqual([]);
-  });
-});
-
-describe("isLineItemMatched", () => {
-  const item = { name: "Cola Zero crate", sku: "CZ-24" };
-
-  it("matches when every word is in the name", () => {
-    expect(isLineItemMatched(item, ["cola", "crate"])).toBe(true);
-  });
-
-  it("matches a word found in the SKU", () => {
-    expect(isLineItemMatched(item, ["cola", "cz-24"])).toBe(true);
-  });
-
-  it("does not match when one word is missing from the line", () => {
-    expect(isLineItemMatched(item, ["cola", "bottle"])).toBe(false);
-  });
-
-  it("does not match without words", () => {
-    expect(isLineItemMatched(item, [])).toBe(false);
-  });
-});
-
-describe("sortLineItemsByKeyword", () => {
-  const water = { id: "1", name: "Water", sku: "W-1" };
-  const cola = { id: "2", name: "Cola", sku: "C-1" };
-  const colaZero = { id: "3", name: "Cola Zero", sku: "C-2" };
-
-  it("puts matched lines first and keeps the order inside each group", () => {
-    expect(sortLineItemsByKeyword([water, cola, colaZero], "cola")).toEqual([cola, colaZero, water]);
-  });
-
-  it("keeps the lines as they are without a match", () => {
-    const items = [water, cola];
-
-    expect(sortLineItemsByKeyword(items, "juice")).toBe(items);
-  });
-
-  it("keeps the lines as they are without a keyword", () => {
-    const items = [water, cola];
-
-    expect(sortLineItemsByKeyword(items, "")).toBe(items);
   });
 });
 

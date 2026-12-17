@@ -1,5 +1,5 @@
 import { escapeRegExp } from "lodash-es";
-import type { CustomerOrderType, MoneyType, OrderLineItemType, OrderTotalType } from "@/core/api/graphql/types";
+import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 // Totals to show in the Total column/cell: the primary-currency total first, then the rest.
 // Falls back to the order's single total when per-currency totals are unavailable.
@@ -20,34 +20,8 @@ export type TextSegmentType = {
   matched: boolean;
 };
 
-type MatchableLineItemType = Pick<OrderLineItemType, "name" | "sku">;
-
-export function getKeywordWords(keyword: string): string[] {
+function getKeywordWords(keyword: string): string[] {
   return keyword.toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-// Same rule as the order search's matched lines: every word of the keyword is in the line's name or SKU.
-export function isLineItemMatched(item: MatchableLineItemType, words: string[]): boolean {
-  if (!words.length) {
-    return false;
-  }
-
-  const name = item.name.toLowerCase();
-  const sku = item.sku.toLowerCase();
-
-  return words.every((word) => name.includes(word) || sku.includes(word));
-}
-
-export function sortLineItemsByKeyword<T extends MatchableLineItemType>(items: T[], keyword: string): T[] {
-  const words = getKeywordWords(keyword);
-
-  if (!words.length) {
-    return items;
-  }
-
-  const matched = items.filter((item) => isLineItemMatched(item, words));
-
-  return matched.length ? [...matched, ...items.filter((item) => !matched.includes(item))] : items;
 }
 
 export function splitTextByKeyword(text: string, keyword: string): TextSegmentType[] {

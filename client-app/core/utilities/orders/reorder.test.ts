@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReorderLines, getReorderMaxQuantity, isReorderLineLimited } from "./reorder";
+import { getReorderLines, getReorderMaxQuantity, getReorderPriceChange, isReorderLineLimited } from "./reorder";
 import type { ReorderProductType } from "./reorder";
 import type { MoneyType } from "@/core/api/graphql/types";
 
@@ -35,6 +35,9 @@ function orderLine(overrides = {}) {
     sku: "PEP-1",
     imageUrl: "pepsi.png",
     quantity: 5,
+    showPlacedPrice: true,
+    price: money(12),
+    placedPrice: money(10),
     ...overrides,
   };
 }
@@ -127,6 +130,14 @@ describe("getReorderLines", () => {
     expect(line.unavailableReason).toBe("unavailable");
   });
 
+  it("takes the price per item as the order shows it", () => {
+    const [placed] = getReorderLines([orderLine()], [product()]);
+    const [list] = getReorderLines([orderLine({ showPlacedPrice: false })], [product()]);
+
+    expect(placed.paidPrice?.amount).toBe(10);
+    expect(list.paidPrice?.amount).toBe(12);
+  });
+
   it("asks to set up a configurable product on its page", () => {
     const [line] = getReorderLines([orderLine()], [product({ isConfigurable: true })]);
 
@@ -144,5 +155,19 @@ describe("getReorderMaxQuantity", () => {
     const noStock = { ...product().availabilityData, availableQuantity: 0 };
 
     expect(getReorderMaxQuantity(product({ maxQuantity: 0, availabilityData: noStock }))).toBeUndefined();
+  });
+});
+
+describe("getReorderPriceChange", () => {
+  it("compares the price per item now with the one in the order", () => {
+    expect(getReorderPriceChange(money(10), money(11))).toBe("up");
+    expect(getReorderPriceChange(money(10), money(9))).toBe("down");
+    expect(getReorderPriceChange(money(10), money(10))).toBeUndefined();
+  });
+
+  it("does not compare prices in different currencies or a missing price", () => {
+    expect(getReorderPriceChange(money(10), money(11, "EUR"))).toBeUndefined();
+    expect(getReorderPriceChange(undefined, money(11))).toBeUndefined();
+    expect(getReorderPriceChange(money(10), undefined)).toBeUndefined();
   });
 });
