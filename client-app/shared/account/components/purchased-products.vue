@@ -33,7 +33,23 @@
       :terms="statusTerms"
       :selected="orderStatuses"
       @toggle="toggleOrderStatus"
-    />
+    >
+      <template v-if="orderStatuses.length" #append>
+        <VcChip
+          class="purchased-products__reset-filters"
+          color="secondary"
+          variant="outline"
+          clickable
+          rounded
+          data-test-id="purchased-products-reset-filters-button"
+          @click="resetOrderStatuses"
+        >
+          <span>{{ $t("common.buttons.reset_filters") }}</span>
+
+          <VcIcon name="reset" />
+        </VcChip>
+      </template>
+    </OrderStatusChips>
 
     <VcAlert
       v-if="availabilityError"
@@ -318,6 +334,11 @@ function toggleOrderStatus(status: string): void {
   page.value = 1;
 }
 
+function resetOrderStatuses(): void {
+  orderStatuses.value = [];
+  page.value = 1;
+}
+
 function changePage(newPage: number): void {
   page.value = newPage;
   window.scroll({ top: 0, behavior: "smooth" });
@@ -334,7 +355,7 @@ function resetKeyword(): void {
 }
 
 function resetSearch(): void {
-  orderStatuses.value = [];
+  resetOrderStatuses();
   resetKeyword();
 }
 
@@ -414,6 +435,10 @@ watch(orderScope, () => {
   }
 
   // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
+  &__reset-filters {
+    @apply shrink-0;
+  }
+
   &__list {
     // The header and each row are separate grids, so every track but the item is fixed to keep them aligned.
     --purchased-products-columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;
