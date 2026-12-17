@@ -187,7 +187,7 @@
       :single-line="singleLineMessage"
     />
 
-    <span aria-live="polite" class="sr-only">{{ liveRegionMessage }}</span>
+    <span aria-live="polite" class="vc-select__live-region">{{ liveRegionMessage }}</span>
   </div>
 </template>
 
@@ -924,10 +924,14 @@ function onTab(event: KeyboardEvent) {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/field-size" as *;
+
 .vc-select {
   $scroll: "";
 
   --radius: var(--vc-select-radius, var(--vc-radius, 0.5rem));
+
+  @include field-label-properties;
 
   @apply flex flex-col;
 
@@ -995,6 +999,10 @@ function onTab(event: KeyboardEvent) {
   }
 
   &__loading-text {
+    @apply sr-only;
+  }
+
+  &__live-region {
     @apply sr-only;
   }
 }
