@@ -39,6 +39,9 @@
           with-image
           with-properties
           with-price
+          with-total
+          with-subtotal
+          :subtotal-currency-code="currencyCode"
         >
           <template #titles>
             <div class="order-reorder-modal__quantity-title">
@@ -56,7 +59,9 @@
               :properties="item.properties"
               :list-price="item.listPrice"
               :actual-price="item.actualPrice"
-              show-placed-price
+              :total="item.extendedPrice"
+              :list-total="item.listTotal"
+              :show-placed-price="item.showPlacedPrice"
               :disabled="changing"
               :selected="selectedIds.includes(item.id)"
               :data-product-sku="item.sku"
@@ -64,6 +69,7 @@
               with-image
               with-properties
               with-price
+              with-total
               @select="select(item.id, $event)"
             >
               <div class="order-reorder-modal__quantity">
@@ -93,6 +99,24 @@
                   :is-digital="item.line.product?.productType === ProductType.Digital"
                 />
               </div>
+
+              <template v-if="item.priceChange && item.line.paidPrice" #after>
+                <div class="order-reorder-modal__price-change">
+                  <VcBadge :color="item.priceChange === 'up' ? 'warning' : 'success'" variant="soft" size="sm" rounded>
+                    <VcIcon :name="item.priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
+
+                    {{
+                      item.priceChange === "up"
+                        ? $t("pages.account.orders.reorder.price_up")
+                        : $t("pages.account.orders.reorder.price_down")
+                    }}
+                  </VcBadge>
+
+                  <span class="order-reorder-modal__was">
+                    {{ $t("pages.account.orders.reorder.was_price", { price: item.line.paidPrice.formattedAmount }) }}
+                  </span>
+                </div>
+              </template>
             </VcLineItem>
           </template>
         </VcLineItems>
@@ -172,16 +196,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { ProductType, ValidationErrorObjectType } from "@/core/enums";
-import { getProductRoute, getReorderLines, isReorderLineLimited, Logger } from "@/core/utilities";
+import { globals } from "@/core/globals";
+import {
+  getProductRoute,
+  getReorderLines,
+  getReorderPriceChange,
+  isReorderLineLimited,
+  Logger,
+} from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useShortCart } from "@/shared/cart";
 import { InStock } from "@/shared/catalog";
 import { useNotifications } from "@/shared/notification";
 import { useComponentId } from "@/ui-kit/composables";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
-import type { ReorderLineType } from "@/core/utilities";
+import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -198,6 +230,10 @@ interface IReorderItem {
   properties: { name: string; label: string; value: string }[];
   listPrice?: VcMoneyType;
   actualPrice?: VcMoneyType;
+  extendedPrice?: VcMoneyType;
+  listTotal?: VcMoneyType;
+  showPlacedPrice: boolean;
+  priceChange?: ReorderPriceChangeType;
   isConfigurable: boolean;
   line: ReorderLineType;
 }
@@ -211,6 +247,8 @@ const { addItemsToCart, changing } = useShortCart();
 const notifications = useNotifications();
 
 const unavailableTitleId = useComponentId("order-reorder-unavailable-title");
+
+const currencyCode = globals.currencyCode;
 
 // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
 const orderLines = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
@@ -227,6 +265,16 @@ const unavailableLines = computed(() => lines.value.filter((line) => line.unavai
 const quantities = ref<Record<string, number>>({});
 const selectedIds = ref<string[]>([]);
 const invalidIds = ref<string[]>([]);
+
+const pricesSumItems = computed(() =>
+  availableLines.value.map((line) => ({ productId: line.productId, quantity: getQuantity(line) })),
+);
+
+const { result: pricesSumResult } = useGetProductsPricesSumQuery(pricesSumItems);
+
+const pricesByProductId = computed(
+  () => new Map((pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item])),
+);
 
 const availableItems = computed(() => availableLines.value.map(toItem));
 const unavailableItems = computed(() => unavailableLines.value.map(toItem));
@@ -264,6 +312,9 @@ function getQuantity(line: ReorderLineType): number {
 }
 
 function toItem(line: ReorderLineType): IReorderItem {
+  const prices = pricesByProductId.value.get(line.productId);
+  const currentPrice = prices?.showPlacedPrice ? prices.placedPrice : prices?.listPrice;
+
   return {
     id: line.id,
     name: line.name,
@@ -274,8 +325,12 @@ function toItem(line: ReorderLineType): IReorderItem {
       { name: "sku", label: t("common.labels.sku"), value: line.sku },
       { name: "ordered", label: t("pages.account.orders.reorder.ordered_label"), value: n(line.orderedQuantity) },
     ],
-    listPrice: line.product?.price.list,
-    actualPrice: line.product?.price.actual,
+    listPrice: prices?.listPrice,
+    actualPrice: prices?.placedPrice,
+    extendedPrice: prices?.extendedPrice,
+    listTotal: prices?.listTotal,
+    showPlacedPrice: !!prices?.showPlacedPrice,
+    priceChange: getReorderPriceChange(line.paidPrice, currentPrice),
     isConfigurable: line.unavailableReason === "configurable",
     line,
   };
@@ -380,6 +435,14 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
 
   &__stock {
     @apply self-center;
+  }
+
+  &__price-change {
+    @apply flex flex-wrap items-center justify-end gap-2 text-sm;
+  }
+
+  &__was {
+    @apply text-neutral-600;
   }
 
   &__unavailable {
