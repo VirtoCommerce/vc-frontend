@@ -46,6 +46,16 @@ const mountMenu = () =>
     },
   });
 
+/** The element listeners attach once the refs are set, after the first render flush. */
+async function mountSettled() {
+  state.openedItem.value = undefined;
+
+  const wrapper = mountMenu();
+  await nextTick();
+
+  return wrapper;
+}
+
 async function mountOpened(item: ExtendedMenuLinkType) {
   state.openedItem.value = item;
 
@@ -91,9 +101,7 @@ describe("MobileMenu", () => {
   });
 
   it("keeps the overlay for the pointer only and names the keyboard's close button", async () => {
-    state.openedItem.value = undefined;
-
-    const wrapper = mountMenu();
+    const wrapper = await mountSettled();
     const overlay = wrapper.get(".mobile-menu__overlay");
 
     expect(overlay.attributes("aria-hidden")).toBe("true");
@@ -107,9 +115,7 @@ describe("MobileMenu", () => {
   });
 
   it("closes on a click on the overlay only", async () => {
-    state.openedItem.value = undefined;
-
-    const wrapper = mountMenu();
+    const wrapper = await mountSettled();
 
     await wrapper.get(".mobile-menu__brand").trigger("click");
 
@@ -121,9 +127,7 @@ describe("MobileMenu", () => {
   });
 
   it("closes on Escape inside the menu", async () => {
-    state.openedItem.value = undefined;
-
-    const wrapper = mountMenu();
+    const wrapper = await mountSettled();
 
     await wrapper.get(".mobile-menu__brand").trigger("keydown", { key: "Escape" });
 

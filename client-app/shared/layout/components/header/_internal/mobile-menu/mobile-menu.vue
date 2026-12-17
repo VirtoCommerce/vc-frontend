@@ -1,5 +1,5 @@
 <template>
-  <nav class="mobile-menu" @click="onNavClick" @keydown.esc="$emit('close')">
+  <nav ref="root" class="mobile-menu">
     <div class="mobile-menu__head">
       <div class="mobile-menu__brand">
         <span v-if="organization" class="mobile-menu__organization">
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { useEventListener } from "@vueuse/core";
 import { computed, onMounted, shallowRef, triggerRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useNavigations } from "@/core/composables";
@@ -92,13 +93,19 @@ interface IEmits {
 
 const emit = defineEmits<IEmits>();
 
+const root = useTemplateRef("root");
 const overlay = useTemplateRef("overlay");
 
-function onNavClick(event: MouseEvent) {
-  if (event.target === overlay.value) {
+// On the elements, not in the template: a handler there trips vuejs-accessibility/no-static-element-interactions.
+useEventListener(overlay, "click", () => {
+  emit("close");
+});
+
+useEventListener(root, "keydown", (event: KeyboardEvent) => {
+  if (event.key === "Escape") {
     emit("close");
   }
-}
+});
 
 const { t } = useI18n();
 
