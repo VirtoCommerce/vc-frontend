@@ -1,17 +1,10 @@
 // Soft's product properties are chips side by side (vc-property.scss draws them), wrapping when they do not fit. Each
-// names the property in the page's ink and gives its value muted.
+// names the property in the page's ink and gives its value muted. Their display is a token, so soft's card hides them
+// where its row has no place for them (vc-product-card.scss).
 .vc-product-properties {
   --vc-property-font-size: theme("fontSize.xs");
   --vc-property-label-color: var(--color-neutral-950);
   --vc-property-value-color: var(--color-neutral-700);
 
-  @apply flex flex-row flex-wrap content-start gap-[0.3125rem];
-
-  // A list row shows them from containers.4xl, as the kit does: below it only soft's row with a status cell
-  // (vc-product-card.scss) has a place for them.
-  .vc-product-card--view-mode--list:not(.vc-product-card--with-status) & {
-    @container (width < theme("containers.4xl")) {
-      @apply hidden;
-    }
-  }
+  @apply [display:var(--vc-product-properties-display,flex)] flex-row flex-wrap content-start gap-[0.3125rem];
 }

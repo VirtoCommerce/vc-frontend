@@ -316,7 +316,9 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `-warning-text` and `-danger-text` on `.in-stock`. ui-kit's soft blocks set `--vc-property-font-size`,
 `--vc-property-label-color` and `--vc-property-value-color` on `.vc-product-properties`, `--vc-icon-size` on
 `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`, and
-`--vc-button-icon-size` on `.vc-quantity-stepper`. In dark, ui-kit's soft card also sets
+`--vc-button-icon-size` on `.vc-quantity-stepper`. ui-kit's soft card sets `--vc-product-properties-display` to
+`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
+`.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, ui-kit's soft card also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
 (`designs/soft/dark/product-card.scss`) sets the grid title's `--vc-product-title-link-hover-color` on
 `.product-card__title`. A value on `html` doesn't reach them: override them on those blocks and elements under
