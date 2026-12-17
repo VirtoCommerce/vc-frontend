@@ -114,8 +114,7 @@ useEventListener(overlay, "click", () => {
 });
 
 useEventListener(root, "keydown", (event: KeyboardEvent) => {
-  // An open control (the language list) takes its own Escape first.
-  if (event.key === "Escape" && !root.value?.querySelector('[aria-expanded="true"]')) {
+  if (event.key === "Escape") {
     emit("close");
   }
 });

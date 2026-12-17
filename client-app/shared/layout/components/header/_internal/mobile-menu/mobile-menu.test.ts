@@ -144,23 +144,6 @@ describe("MobileMenu", () => {
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
-  it("leaves Escape to an open control inside the menu", async () => {
-    const wrapper = await mountSettled();
-
-    wrapper.element.insertAdjacentHTML(
-      "beforeend",
-      '<button type="button" id="open-control" aria-expanded="true"></button>',
-    );
-    await wrapper.get("#open-control").trigger("keydown", { key: "Escape" });
-
-    expect(wrapper.emitted("close")).toBeUndefined();
-
-    wrapper.get("#open-control").element.setAttribute("aria-expanded", "false");
-    await wrapper.get("#open-control").trigger("keydown", { key: "Escape" });
-
-    expect(wrapper.emitted("close")).toHaveLength(1);
-  });
-
   it("takes the focus when it opens, so Escape reaches it from the keyboard", async () => {
     const wrapper = mountMenu({ attachTo: document.body });
     await nextTick();
