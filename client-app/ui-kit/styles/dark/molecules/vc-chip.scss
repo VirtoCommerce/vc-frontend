@@ -76,7 +76,6 @@
 
     &--tonal--#{$color}:not(.vc-chip--disabled) {
       --bg-color: var(--color-vc-background-tonal-#{$color}, var(--color-#{$color}-100));
-      --text-color: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
       --border-color: var(--color-vc-border-tonal-#{$color}, var(--color-#{$color}-600));
 
       &.vc-chip--clickable:not(.vc-chip--disabled) .vc-chip__content:hover {
