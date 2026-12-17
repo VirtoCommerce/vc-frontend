@@ -99,7 +99,7 @@
     }
 
     @container (min-width: theme("containers.2xl")) {
-      @apply place-items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
+      @apply items-center rounded-[#{$inner-radius}] py-3.5 shadow outline outline-1 outline-offset-0 outline-neutral-200;
 
       grid-template-columns: min-content 1fr 7.875rem $add-to-cart-width;
       grid-template-areas:
