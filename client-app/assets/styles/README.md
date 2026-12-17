@@ -305,6 +305,17 @@ group from a component's own class, doesn't reach them. Override the switch toke
 `html[data-design="soft"] .vc-tab-switch-group` in `_custom.scss`; that rule reaches vertical groups too. For a
 vertical group's own radii, set both `--vc-tab-switch-group-radius` and `--vc-tab-switch-radius` on
 `html[data-design="soft"] .vc-tab-switch-group--direction--vertical`, after that rule.
+
+The mobile menu's rows set `--vc-icon-size` on `.mobile-menu-link__icon` (`2rem`; soft `1.375rem`), and soft sets the
+count badge's `--vc-badge-soft-neutral-bg`, `--vc-badge-soft-neutral-border` and `--vc-badge-soft-neutral-text` on
+`.mobile-menu-link` (the border transparent, so the background shows under it): override them on those blocks. In
+dark the kit takes the badge's background and text from the preset, not from these tokens. A row reads its block padding from `--mobile-menu-link-padding-block` (`0.25rem` when unset); the main
+menu's guest rows set it on `.main-menu__link--guest` (`0.375rem`; soft `0.25rem`).
+
+Soft's mobile menu panel (`designs/soft/blocks/mobile-menu.scss`) paints its glass on `.mobile-menu::before` and the
+page's scrim on `.mobile-menu::after`. The panel sets the default shadow step (`--vc-shadow-default-1`, `-2`) on its
+`::before` from the header's `--app-header-plate-lift`, which dark sets on `.app-header` in `dark/app-header.scss`.
+
 Soft's typography block sets every `--vc-typography-*` size, weight, case, line height and letter
 spacing token on the `h1`–`h6` variant modifiers, so a value on `html` doesn't reach them. Override
 them on `html[data-design="soft"] .vc-typography--variant--h1` (and so on) in `_custom.scss`: your value
@@ -391,11 +402,21 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 
 Soft's desktop header plate (`designs/soft/blocks/app-header.scss`, dark in `designs/soft/dark/app-header.scss`)
 paints its glass on `.app-header__sticky::before`, and the open catalog its own on `.bottom-header__dropdown`. The
-plate sets the default shadow step on itself (`--vc-shadow-default-1` the line under it, `-2` its shadow). To restyle
-the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
+plate sets the default shadow step on itself (`--vc-shadow-default-1` the line under it, `-2` its shadow), and so does
+the mobile plate on `.mobile-header__bottom` (`designs/soft/blocks/mobile-header.scss`). The glass's recipe
+(`--app-header-plate-*`) is set on `.app-header`: the mobile plate reads it too, the mobile menu panel its lift.
+Soft's mobile strip (`.mobile-header__top`, the addresses) is transparent like the desktop's and sits above the plate,
+in the header's top margin, out of the box that pins: it scrolls away and the plate pins flush. The margin and the
+strip's height both read `$strip-height` in that file. Under an announcement, the header's first child, the strip
+follows it in the flow, as on the desktop, and the margin goes. The announcement and the strip then pin with the plate,
+and the pinned plate's glass reaches up behind the strip.
+To restyle the glass, override those rules in `_custom.scss` on `html[data-design="soft"] …`. `_custom.scss` is unlayered and
 beats soft's own variants, so restate each value you change where soft changes it: in dark
-(`html.dark[data-design="soft"]`: the fill, the sheen, the shadow step), pinned (`.app-header__sticky--stuck`: the
-shadow, in dark also the middle stop) and in `@supports not (backdrop-filter: blur(1px))` (the three stops, solid).
+(`html.dark[data-design="soft"]`: on `.app-header` the fill, the sheen, the line, the ring, the lift and the pinned
+middle stop `--app-header-plate-tint-middle-stuck`, which both pinned plates read; the shadow on
+`.app-header__sticky` and `.mobile-header__bottom`), pinned (`.app-header__sticky--stuck` and
+`.mobile-header--stuck .mobile-header__bottom`: the shadow) and in `@supports not (backdrop-filter: blur(1px))` (the
+three stops, solid).
 The glass is on `.app-header__sticky::before`: a backdrop-filter on the plate would make it the Backdrop Root, and the
 fullscreen catalog inside it could blur nothing but the plate. While the catalog is open the plate has
 `app-header__sticky--catalog-menu-visible` and hides its own glass: the catalog's dropdown paints it over the row and
@@ -801,7 +822,7 @@ same way, with `--vc-frame-footer-offset-x`.
 | `--vc-frame-padding-x` | The page's side space: `--vc-container-px` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 24px, `lg` 32px, `2xl` 48px | 12px · `sm` 24px · `lg` 32px |
 | `--vc-frame-max-width` | The content column: `--vc-container-max-width` of every VcContainer in the page | VcFrame's `main` | Not set: the container's own 87.75rem (1404px) | 118.75rem (1900px) |
 | `--vc-frame-gap` | The value of the four vertical spaces below (above and below the header, above and below the footer) when they are not set | VcFrame | Not set: 0 | 13px · `sm` 26px |
-| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | From lg, 6px (a quarter of the gap, kept on a whole pixel); below lg not set: the gap |
+| `--vc-frame-header-offset-top` | The space above the header | VcFrame's `::before` | Not set: `--vc-frame-gap`, else 0 | 6px at every width, a whole pixel: the main layout's transparent strip sits above the plate and adds its own air; the secure header and the main layout's minimal and blank chrome have no strip and get the same 6px |
 | `--vc-frame-header-offset-x` | The header's distance from the window's sides; never wider than the content column (`--vc-frame-max-width`) | VcFrame, into `--vc-frame-header-width`, which the desktop header rows (`app-header.vue`), the mobile header and the secure header read | Not set: `0px` | The side space; from 1964px the header lines up with the 1900px column |
 | `--vc-frame-header-offset-bottom` | The space between the header and the page | VcFrame's `main` | Not set: `--vc-frame-gap`, else 0 | Not set: the gap |
 | `--vc-frame-main-min-height` | The page's minimum height | VcFrame's `main` | `auto`; `main-layout` sets `60vh` on `.main-layout` | As classic |
@@ -824,6 +845,10 @@ same way, with `--vc-frame-footer-offset-x`.
   value: the width falls back to `auto` and the header or footer shrinks to its content.
 - `--vc-frame-main-min-height` is set on the layout's class, not on `:root`: the secure layout has no minimum. A fork
   changes it on `.main-layout`.
+- Soft's 6px above the header reaches the layouts with no strip too: the secure header and the main layout's minimal
+  and blank chrome. A fork that wants the gap there below `lg` sets `--vc-frame-header-offset-top: var(--vc-frame-gap)`
+  on `.secure-layout, .main-layout:not(.main-layout--full)` inside `@media screen and (width < theme("screens.lg"))`;
+  from `lg` they keep 6px, as the desktop header does.
 - Soft closes the page on the footer's side space only below the full footer: `designs/soft/blocks/main-layout.scss`
   sets `--vc-frame-footer-offset-bottom: var(--vc-frame-footer-offset-x)` on `.main-layout--full`, the main layout
   while it draws its header and footer, so a fork that moves the footer's sides moves this space too. The secure

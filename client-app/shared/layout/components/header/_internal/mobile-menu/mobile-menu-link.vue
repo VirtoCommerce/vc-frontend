@@ -4,36 +4,31 @@
       :is="isLink ? 'a' : 'button'"
       :href="getHrefValue(href)"
       :aria-label="getCountAriaLabel(link.title, count)"
-      :class="['flex min-h-9 w-full items-center gap-x-3.5 text-left leading-tight tracking-[0.01em]', $attrs.class]"
+      class="mobile-menu-link"
+      :class="[`mobile-menu-link--size--${size}`, $attrs.class]"
       @click.prevent="click(navigate)"
     >
       <slot name="icon" v-bind="{ isActive, isExactActive }">
         <VcIcon
           v-if="link.icon"
           :name="link.icon"
-          :size="32"
-          :class="[
-            isLink && isHighlighted(isActive, isExactActive)
-              ? 'text-[--mobile-menu-icon-active-color]'
-              : 'text-[--mobile-menu-icon-color]',
-          ]"
+          class="mobile-menu-link__icon"
+          :class="{ 'mobile-menu-link__icon--active': isLink && isHighlighted(isActive, isExactActive) }"
         />
       </slot>
 
       <span
-        :class="[
-          'line-clamp-3 break-words',
-          isLink && !isExternalLink && isHighlighted(isActive, isExactActive)
-            ? 'text-[--mobile-menu-link-active-color]'
-            : 'text-[--mobile-menu-link-color]',
-        ]"
+        class="mobile-menu-link__label"
+        :class="{
+          'mobile-menu-link__label--active': isLink && !isExternalLink && isHighlighted(isActive, isExactActive),
+        }"
       >
         <slot v-bind="{ isActive, isExactActive, formattedText: formatTextFunction(link.title) }" />
       </span>
 
       <HeaderBadge :count="count" variant="soft" color="neutral" />
 
-      <VcIcon v-if="isParent" class="ml-auto text-[--mobile-menu-navigation-color]" name="chevron-right" />
+      <VcIcon v-if="isParent" class="mobile-menu-link__chevron" name="chevron-right" />
     </component>
   </router-link>
 </template>
@@ -56,12 +51,15 @@ interface IProps {
   link: ExtendedMenuLinkType;
   count?: number;
   formatTextFunction?: (text: string | undefined) => string;
+  /** `lg`: the large row of the main menu's outline; `md`: the regular row. */
+  size?: "md" | "lg";
 }
 
 const emit = defineEmits<IEmits>();
 const props = withDefaults(defineProps<IProps>(), {
   count: 0,
   formatTextFunction: (text: string | undefined) => text ?? "",
+  size: "md",
 });
 
 const route = useRoute();
@@ -106,3 +104,48 @@ const toValue = computed(() => {
   return props.link.route ?? "#";
 });
 </script>
+
+<style lang="scss">
+.mobile-menu-link {
+  // A parent's spacing for its rows: the menu's guest rows take more air than the others.
+  --padding-block: var(--mobile-menu-link-padding-block, theme("spacing.1"));
+
+  @apply flex min-h-9 w-full items-center gap-x-3.5 py-[--padding-block] text-start tracking-[0.01em];
+
+  &--size {
+    // The line height after the size, which sets its own.
+    &--md {
+      @apply text-lg leading-tight;
+    }
+
+    &--lg {
+      @apply text-2xl font-bold leading-tight;
+    }
+  }
+
+  &__icon {
+    // The size as a token, not the icon's prop, so a design can set its own.
+    --vc-icon-size: 2rem;
+    --vc-icon-color: var(--mobile-menu-icon-color);
+
+    &--active {
+      --vc-icon-color: var(--mobile-menu-icon-active-color);
+    }
+  }
+
+  // On the label too: a parent's `text-*` utility on the root would set the root's line height.
+  &__label {
+    @apply line-clamp-3 break-words leading-tight text-[--mobile-menu-link-color];
+
+    &--active {
+      @apply text-[--mobile-menu-link-active-color];
+    }
+  }
+
+  &__chevron {
+    --vc-icon-color: var(--mobile-menu-navigation-color);
+
+    @apply ms-auto;
+  }
+}
+</style>

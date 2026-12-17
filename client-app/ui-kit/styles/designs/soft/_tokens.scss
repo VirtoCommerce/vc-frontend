@@ -72,6 +72,11 @@ html[data-design="soft"] {
   // The page column grows with the window up to 1900px, the design's widest.
   --vc-frame-max-width: 118.75rem;
   --vc-frame-gap: 0.8125rem;
+  // Less than the gap above the header at every width: the main layout's transparent strip sits above the plate and
+  // adds its own air. The secure header and the main layout's minimal and blank chrome have no strip and get the same
+  // 6px. A whole pixel, not the desktop gap's exact 6.5px quarter: on a half pixel the header's text snaps 1px up
+  // inside its boxes, and the counters' digits touch the top of their pills.
+  --vc-frame-header-offset-top: 0.375rem;
   --vc-frame-header-offset-x: var(--vc-frame-padding-x);
   --vc-frame-footer-offset-x: var(--vc-frame-padding-x);
 
@@ -84,10 +89,6 @@ html[data-design="soft"] {
     --vc-plate-radius: 1.75rem;
     --vc-plate-padding-x: 2rem;
     --vc-frame-padding-x: 2rem;
-    // About a quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate.
-    // A whole pixel, not the exact 6.5px quarter: on a half pixel the header's text snaps 1px up inside its boxes, and
-    // the counters' digits touch the top of their pills. The mobile header keeps its filled strip and the whole gap.
-    --vc-frame-header-offset-top: 0.375rem;
   }
 
   // Forced colours drop the shadow, so the plate keeps an edge.
