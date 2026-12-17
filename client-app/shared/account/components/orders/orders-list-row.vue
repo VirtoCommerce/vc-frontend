@@ -123,7 +123,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
-import { getDisplayTotals, getKeywordWords, isLineItemMatched, sortLineItemsByKeyword } from "@/core/utilities";
+import { getDisplayTotals } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useModal } from "@/shared/modal";
 import { useComponentId } from "@/ui-kit/composables";
@@ -159,9 +159,12 @@ const expanded = ref(false);
 
 // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
 const items = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
-const keywordWords = computed(() => getKeywordWords(props.keyword ?? ""));
-const matchedItems = computed(() => items.value.filter((item) => isLineItemMatched(item, keywordWords.value)));
-const sortedItems = computed(() => sortLineItemsByKeyword(items.value, props.keyword ?? ""));
+const matchedIds = computed(() => props.order.matchedLineItemIds ?? []);
+const matchedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
+const sortedItems = computed(() => [
+  ...matchedItems.value,
+  ...items.value.filter((item) => !matchedIds.value.includes(item.id)),
+]);
 const quickViewItems = computed(() => sortedItems.value.slice(0, MAX_QUICK_VIEW_ITEMS));
 const hiddenQuickViewCount = computed(() => sortedItems.value.length - quickViewItems.value.length);
 
