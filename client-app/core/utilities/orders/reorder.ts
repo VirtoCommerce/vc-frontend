@@ -103,7 +103,11 @@ export function getReorderPriceChange(
   paidPrice: MoneyFragment | undefined,
   currentPrice: MoneyFragment | undefined,
 ): ReorderPriceChangeType | undefined {
-  if (!currentPrice || paidPrice?.currency.code !== currentPrice.currency.code) {
+  if (!paidPrice || !currentPrice) {
+    return undefined;
+  }
+
+  if (paidPrice.currency.code !== currentPrice.currency.code) {
     return undefined;
   }
 
