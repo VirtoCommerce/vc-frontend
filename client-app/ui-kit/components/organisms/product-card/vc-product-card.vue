@@ -6,8 +6,8 @@
       {
         'vc-product-card--background': background,
         'vc-product-card--border': border,
-        'vc-product-card--with-eyebrow': !!$slots.eyebrow,
-        'vc-product-card--with-status': !!$slots.status,
+        'vc-product-card--with-eyebrow': hasEyebrow(),
+        'vc-product-card--with-status': hasStatus(),
       },
     ]"
   >
@@ -21,13 +21,13 @@
       <div ref="content" class="vc-product-card__content">
         <div v-if="viewMode === 'grid'" class="vc-product-card__expander"></div>
 
-        <div v-if="$slots.eyebrow" class="vc-product-card__eyebrow">
+        <div v-if="hasEyebrow()" class="vc-product-card__eyebrow">
           <slot name="eyebrow" />
         </div>
 
         <slot />
 
-        <div v-if="$slots.status" class="vc-product-card__status">
+        <div v-if="hasStatus()" class="vc-product-card__status">
           <slot name="status" />
         </div>
       </div>
@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import { useTemplateRef, onMounted } from "vue";
+import { hasSlotContent } from "@/ui-kit/utilities";
 
 export interface IProps {
   viewMode?: "grid" | "list" | "item";
@@ -78,7 +79,8 @@ const slots = defineSlots<{
   /**
    * The eyebrow, the short line above the product name: the maker line (the vendor or the brand) and short badges
    * beside it. Laid out in the `grid` and `list` view modes. In the grid, fill it on every card of a row, empty
-   * where a card has nothing to show, so the titles of the row stand on one line.
+   * where a card has nothing to show, so the titles of the row stand on one line. Elsewhere a slot that renders only
+   * comments or blank text, such as content under a `v-if` that is off, does not fill it.
    */
   eyebrow?: () => unknown;
   /**
@@ -86,7 +88,7 @@ const slots = defineSlots<{
    * the `grid` view mode it follows the add-to-cart block. In the `list` view mode it is a cell of the row of its own
    * between the product and the price in a card at least `containers.4xl` wide, and a line under the product's name
    * and vendor in a narrower one. Filling it changes the wide row: the properties go under the name and the quick
-   * actions to the row's end.
+   * actions to the row's end. A slot that renders only comments or blank text does not fill it.
    */
   status?: () => unknown;
   /** Content under the card, e.g. the product's variations. */
@@ -97,12 +99,25 @@ const media = useTemplateRef("media");
 const content = useTemplateRef("content");
 
 /**
+ * Whether the card fills the eyebrow. A slot that renders only comments or blank text does not, except in the grid,
+ * where a passed slot holds its place even when empty. Functions, not computeds: the slots are not reactive, so every
+ * render asks again.
+ */
+function hasEyebrow(): boolean {
+  return props.viewMode === "grid" ? !!slots.eyebrow : hasSlotContent(slots.eyebrow?.());
+}
+
+/** Whether the card fills the status: a slot that renders only comments or blank text does not. */
+function hasStatus(): boolean {
+  return hasSlotContent(slots.status?.());
+}
+
+/**
  * A list row with a line above the title or a status cell renders the `actions` slot after the product's parts, the
- * add-to-cart included; any other card renders it in the media box. A function, not a computed: the slots are not
- * reactive, so every render asks again.
+ * add-to-cart included; any other card renders it in the media box.
  */
 function isActionsAfterContent(): boolean {
-  return props.viewMode === "list" && (!!slots.eyebrow || !!slots.status);
+  return props.viewMode === "list" && (hasEyebrow() || hasStatus());
 }
 
 onMounted(() => {

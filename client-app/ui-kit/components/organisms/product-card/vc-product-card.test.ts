@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { createCommentVNode, createTextVNode, defineComponent, h, nextTick, ref } from "vue";
 import VcProductCard from "./vc-product-card.vue";
 import type { VueWrapper } from "@vue/test-utils";
 
@@ -101,5 +101,30 @@ describe("VcProductCard quick actions", () => {
 
   it("stay in the media box of an item, whatever it fills", () => {
     expect(isInMedia(mountCard("item", ["eyebrow", "status"]))).toBe(true);
+  });
+});
+
+describe("VcProductCard eyebrow and status that render nothing", () => {
+  const emptySlots = {
+    ...cardSlots([]),
+    eyebrow: () => [createTextVNode("  ")],
+    status: () => [createCommentVNode("v-if", true)],
+  };
+
+  it("leave a list row's layout as if they were not passed", () => {
+    const wrapper = mount(VcProductCard, { props: { viewMode: "list" }, slots: emptySlots });
+
+    expect(wrapper.classes()).not.toContain("vc-product-card--with-eyebrow");
+    expect(wrapper.classes()).not.toContain("vc-product-card--with-status");
+    expect(wrapper.find(".vc-product-card__eyebrow").exists()).toBe(false);
+    expect(wrapper.find(".vc-product-card__status").exists()).toBe(false);
+    expect(isInMedia(wrapper)).toBe(true);
+  });
+
+  it("keep the empty eyebrow's place in the grid", () => {
+    const wrapper = mount(VcProductCard, { props: { viewMode: "grid" }, slots: emptySlots });
+
+    expect(wrapper.find(".vc-product-card__eyebrow").exists()).toBe(true);
+    expect(wrapper.find(".vc-product-card__status").exists()).toBe(false);
   });
 });
