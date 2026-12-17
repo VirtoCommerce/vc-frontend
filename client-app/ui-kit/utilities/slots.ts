@@ -1,7 +1,7 @@
 import { Comment, Fragment, isVNode, Text } from "vue";
 import type { VNodeArrayChildren } from "vue";
 
-function isBlank(value: unknown): boolean {
+function isBlank(value: string | number): boolean {
   return String(value).trim() === "";
 }
 
@@ -32,7 +32,7 @@ export function hasSlotContent(nodes: unknown): boolean {
     }
 
     if (node.type === Text) {
-      return !isBlank(node.children);
+      return typeof node.children === "string" && !isBlank(node.children);
     }
 
     return true;
