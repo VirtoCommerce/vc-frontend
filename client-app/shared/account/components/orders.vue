@@ -52,12 +52,13 @@
             :key="item.value"
             color="secondary"
             closable
+            rounded
             @close="removeFilterChipsItem(item)"
           >
             {{ item.label }}
           </VcChip>
 
-          <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
+          <VcChip color="secondary" variant="outline" clickable rounded @click="resetFilters">
             <span>{{ $t("common.buttons.reset_filters") }}</span>
 
             <VcIcon name="reset" />
