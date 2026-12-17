@@ -405,6 +405,8 @@ function onCalendarClear(): void {
 
   --field-height: #{field-height(md)};
 
+  @include field-label-properties;
+
   &--size {
     @each $size in (xs, sm) {
       &--#{$size} {

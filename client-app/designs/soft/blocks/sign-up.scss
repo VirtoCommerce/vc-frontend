@@ -1,0 +1,8 @@
+.sign-up {
+  // The design keeps the form's end padding at 48px on wide screens, the same as its start padding.
+  &__content {
+    @media (width >= theme("screens.lg")) {
+      @apply pe-12;
+    }
+  }
+}
