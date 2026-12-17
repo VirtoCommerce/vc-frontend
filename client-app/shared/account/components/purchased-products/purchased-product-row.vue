@@ -244,7 +244,7 @@ const priceComparison = computed<PriceComparisonType | undefined>(() => {
   const current = props.product.currentPrice?.actual;
   const last = props.product.lastPlacedPrice;
 
-  if (!props.product.showLastPlacedPrice || !current || current.currency.code !== last.currency.code) {
+  if (!props.product.showLastPlacedPrice || current?.currency.code !== last.currency.code) {
     return undefined;
   }
 
