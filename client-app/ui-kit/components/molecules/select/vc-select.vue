@@ -187,7 +187,7 @@
       :single-line="singleLineMessage"
     />
 
-    <span aria-live="polite" class="sr-only">{{ liveRegionMessage }}</span>
+    <span aria-live="polite" class="vc-select__live-region">{{ liveRegionMessage }}</span>
   </div>
 </template>
 
@@ -999,6 +999,10 @@ function onTab(event: KeyboardEvent) {
   }
 
   &__loading-text {
+    @apply sr-only;
+  }
+
+  &__live-region {
     @apply sr-only;
   }
 }
