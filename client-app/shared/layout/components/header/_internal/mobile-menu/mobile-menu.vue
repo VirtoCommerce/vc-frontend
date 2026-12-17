@@ -191,7 +191,7 @@ onMounted(() => {
   &__organization {
     @apply line-clamp-2 text-xl italic leading-[22px] text-[--mobile-menu-text-color];
 
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   &__logo {

@@ -266,7 +266,7 @@ const settingsMenuItem: ExtendedMenuLinkType = {
   &__identity {
     @apply line-clamp-3 flex flex-wrap items-center gap-x-1 text-[--mobile-menu-text-color];
 
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   &__name {
