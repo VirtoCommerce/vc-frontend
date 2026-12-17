@@ -375,12 +375,11 @@ describe("product card structure", () => {
 
     const brandedProduct = createSimpleProduct({
       brandName: "Acme",
-      brand: { id: "brand-id", permalink: "acme", brandPropertyName: "Brand" },
       vendor: { id: "vendor-id", name: "Vendor Ltd" },
       properties: [property("BRAND", "Acme"), property("Color", "Red"), property("Size", "M")],
     } as Partial<Product>);
 
-    it("do not repeat the brand the maker line names, whatever the case of its property name", () => {
+    it("do not repeat the brand the maker line names, whatever the case of its property name or the brand catalog", () => {
       expect(propertyLabels(mountStructure(brandedProduct))).toEqual(["Color", "Size"]);
     });
 

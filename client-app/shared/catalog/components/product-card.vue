@@ -173,7 +173,7 @@ import {
 import { useCatalogBasePath } from "@/shared/catalog/composables/useCatalogBasePath";
 import { useProductVariations } from "@/shared/catalog/composables/useProductVariations";
 import { useProducts } from "@/shared/catalog/composables/useProducts";
-import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
+import { BRAND_PROPERTY_NAME, PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/catalog/utilities/variations";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
 import { AddToList } from "@/shared/wishlists";
@@ -242,9 +242,12 @@ const maker = computed(
   () => (isVendorEnabled.value ? product.value.vendor?.name : product.value.brandName) || undefined,
 );
 
-/** The brand's property, left out of the properties while the maker line names the brand. */
+/**
+ * The brand's property, left out of the properties while the maker line names the brand. The platform takes
+ * `brandName` from it, so it is there even when the store's brand catalog has no such brand.
+ */
 const makerPropertyName = computed(() =>
-  isVendorEnabled.value || !product.value.brandName ? undefined : product.value.brand?.brandPropertyName?.toLowerCase(),
+  isVendorEnabled.value || !product.value.brandName ? undefined : BRAND_PROPERTY_NAME.toLowerCase(),
 );
 
 const properties = computed(() =>
