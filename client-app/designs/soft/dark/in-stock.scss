@@ -1,0 +1,7 @@
+// Dark: the kit's dark tonal chip reads the preset's tonal text keys, not the chip's text tokens, so the stock figure
+// takes the page's ink through those keys (blocks/in-stock.scss).
+.in-stock {
+  --color-vc-text-tonal-success: var(--color-neutral-800);
+  --color-vc-text-tonal-warning: var(--color-neutral-800);
+  --color-vc-text-tonal-danger: var(--color-neutral-800);
+}
