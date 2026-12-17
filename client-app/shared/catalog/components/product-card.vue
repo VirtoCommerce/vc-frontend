@@ -128,7 +128,7 @@
       <ProductStock v-if="viewMode === 'grid'" :product="product" />
     </AddToCartSimple>
 
-    <template v-if="viewMode === 'list'" #stock>
+    <template v-if="viewMode === 'list'" #status>
       <ProductStock :product="product" />
     </template>
 

@@ -7,7 +7,7 @@
         'vc-product-card--background': background,
         'vc-product-card--border': border,
         'vc-product-card--with-eyebrow': !!$slots.eyebrow,
-        'vc-product-card--with-stock': !!$slots.stock,
+        'vc-product-card--with-status': !!$slots.status,
       },
     ]"
   >
@@ -27,8 +27,8 @@
 
         <slot />
 
-        <div v-if="$slots.stock" class="vc-product-card__stock">
-          <slot name="stock" />
+        <div v-if="$slots.status" class="vc-product-card__status">
+          <slot name="status" />
         </div>
       </div>
 
@@ -58,13 +58,13 @@ const props = withDefaults(defineProps<IProps>(), {
 const slots = defineSlots<{
   /**
    * The product image, and the selection radio of an `item`. Quick actions put here come before the product's parts
-   * in focus order. In a `list` row that fills `eyebrow` or `stock`, quick actions put here or in the default
+   * in focus order. In a `list` row that fills `eyebrow` or `status`, quick actions put here or in the default
    * slot are drawn in the `actions` slot's cell from containers.2xl but still focused first: put them in `actions`.
    */
   media?: () => unknown;
   /**
    * The quick actions, with `VcProductActions` at the slot's root, rendered in the media box after `media`. A `list`
-   * row that fills `eyebrow` or `stock` renders them in a cell of its own after the product's parts instead, so
+   * row that fills `eyebrow` or `status` renders them in a cell of its own after the product's parts instead, so
    * focus reaches them after the add-to-cart. A move between the two places remounts them, and focus inside them goes
    * to the page body.
    */
@@ -82,12 +82,13 @@ const slots = defineSlots<{
    */
   eyebrow?: () => unknown;
   /**
-   * The product's stock. In the `grid` view mode it follows the add-to-cart block. In the `list` view mode it is a
-   * cell of the row of its own between the product and the price in a card at least `containers.4xl` wide, and a
-   * line under the product's name and vendor in a narrower one. Filling it changes the wide row: the properties go
-   * under the name and the quick actions to the row's end.
+   * The product's status, such as its stock or a delivery date. Plain content, not an ARIA `status` live region. In
+   * the `grid` view mode it follows the add-to-cart block. In the `list` view mode it is a cell of the row of its own
+   * between the product and the price in a card at least `containers.4xl` wide, and a line under the product's name
+   * and vendor in a narrower one. Filling it changes the wide row: the properties go under the name and the quick
+   * actions to the row's end.
    */
-  stock?: () => unknown;
+  status?: () => unknown;
   /** Content under the card, e.g. the product's variations. */
   "expanded-content"?: () => unknown;
 }>();
@@ -96,12 +97,12 @@ const media = useTemplateRef("media");
 const content = useTemplateRef("content");
 
 /**
- * A list row with a line above the title or a stock cell renders the `actions` slot after the product's parts, the
+ * A list row with a line above the title or a status cell renders the `actions` slot after the product's parts, the
  * add-to-cart included; any other card renders it in the media box. A function, not a computed: the slots are not
  * reactive, so every render asks again.
  */
 function isActionsAfterContent(): boolean {
-  return props.viewMode === "list" && (!!slots.eyebrow || !!slots.stock);
+  return props.viewMode === "list" && (!!slots.eyebrow || !!slots.status);
 }
 
 onMounted(() => {
@@ -124,7 +125,7 @@ onMounted(() => {
   $list: "";
   $item: "";
   $withEyebrow: "";
-  $withStock: "";
+  $withStatus: "";
   $withEyebrowOnly: "";
   $plainList: "";
 
@@ -164,15 +165,15 @@ onMounted(() => {
     $withEyebrow: &;
   }
 
-  &--with-stock {
-    $withStock: &;
+  &--with-status {
+    $withStatus: &;
   }
 
-  &--with-eyebrow:not(#{$withStock}) {
+  &--with-eyebrow:not(#{$withStatus}) {
     $withEyebrowOnly: &;
   }
 
-  &--view-mode--list:not(#{$withEyebrow}, #{$withStock}) {
+  &--view-mode--list:not(#{$withEyebrow}, #{$withStatus}) {
     $plainList: &;
   }
 
@@ -260,7 +261,7 @@ onMounted(() => {
       }
     }
 
-    // The layouts for a row of fewer parts apply only to a row without a line above the title or a stock cell.
+    // The layouts for a row of fewer parts apply only to a row without a line above the title or a status cell.
     #{$plainList} & {
       @container (width < theme("containers.2xl")) {
         &#{$hasTitleOnly} {
@@ -292,11 +293,11 @@ onMounted(() => {
       }
     }
 
-    // A row with a line above the title or a stock cell gets rows for them, and its actions follow __content in
+    // A row with a line above the title or a status cell gets rows for them, and its actions follow __content in
     // __actions. Under containers.2xl the parts stack in __content beside the photo and the actions end the row under
     // the add-to-cart; from containers.2xl empty first and last rows keep the product's lines together mid-row.
     #{$list}#{$withEyebrow} &,
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @container (width < theme("containers.2xl")) {
         grid-template-areas:
           "media   content"
@@ -310,7 +311,7 @@ onMounted(() => {
           "image eyebrow price add-to-cart"
           "image title   price add-to-cart"
           "image vendor  price add-to-cart"
-          "image stock   price add-to-cart"
+          "image status  price add-to-cart"
           "image actions price add-to-cart"
           "image .       price add-to-cart";
         grid-template-rows: 1fr repeat(5, auto) 1fr;
@@ -322,21 +323,21 @@ onMounted(() => {
       }
     }
 
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @container (min-width: theme("containers.4xl")) {
         grid-template-areas:
-          "image .          stock price add-to-cart actions"
-          "image eyebrow    stock price add-to-cart actions"
-          "image title      stock price add-to-cart actions"
-          "image vendor     stock price add-to-cart actions"
-          "image properties stock price add-to-cart actions"
-          "image .          stock price add-to-cart actions";
+          "image .          status price add-to-cart actions"
+          "image eyebrow    status price add-to-cart actions"
+          "image title      status price add-to-cart actions"
+          "image vendor     status price add-to-cart actions"
+          "image properties status price add-to-cart actions"
+          "image .          status price add-to-cart actions";
         grid-template-columns: min-content 1fr repeat(4, min-content);
       }
     }
 
-    // Without a stock cell the row ends with its actions from containers.2xl, after the add-to-cart, as a stock cell's
-    // row does from containers.4xl.
+    // Without a status cell the row ends with its actions from containers.2xl, after the add-to-cart, as a status
+    // cell's row does from containers.4xl.
     #{$list}#{$withEyebrowOnly} & {
       @container (min-width: theme("containers.2xl")) {
         grid-template-areas:
@@ -447,14 +448,14 @@ onMounted(() => {
     @apply contents;
 
     #{$list}#{$withEyebrow} &,
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @container (width < theme("containers.2xl")) {
         grid-area: content;
         grid-template-areas:
           "eyebrow"
           "title"
           "vendor"
-          "stock"
+          "status"
           "price"
           "add-to-cart";
 
@@ -477,7 +478,7 @@ onMounted(() => {
     }
   }
 
-  &__stock {
+  &__status {
     @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5;
 
     #{$grid} & {
@@ -485,7 +486,7 @@ onMounted(() => {
     }
 
     #{$list} & {
-      grid-area: stock;
+      grid-area: status;
 
       @apply mt-1;
 
@@ -495,9 +496,9 @@ onMounted(() => {
     }
   }
 
-  // The actions of a row with a line above the title or a stock cell: under containers.2xl at the row's end under
-  // the add-to-cart. From containers.2xl a row without a stock cell ends with them; a stock cell's row has them under
-  // the product's lines, and from containers.4xl ends with them too.
+  // The actions of a row with a line above the title or a status cell: under containers.2xl at the row's end under
+  // the add-to-cart. From containers.2xl a row without a status cell ends with them; a status cell's row has them
+  // under the product's lines, and from containers.4xl ends with them too.
   &__actions {
     grid-area: actions;
 
@@ -509,7 +510,7 @@ onMounted(() => {
       @apply mt-1;
     }
 
-    #{$withStock} & {
+    #{$withStatus} & {
       @container (min-width: theme("containers.4xl")) {
         @apply mt-0 ms-3;
       }

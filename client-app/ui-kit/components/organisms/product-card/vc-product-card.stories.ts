@@ -569,7 +569,7 @@ export const FullListRecommendedWay: StoryType = {
 
       <VcAddToCart v-bind="availabilityData" />
 
-      <template #stock>
+      <template #status>
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
       </template>
@@ -607,7 +607,7 @@ export const FullListRecommendedWay: StoryType = {
 
   <VcAddToCart v-bind="product.availabilityData" />
 
-  <template #stock>
+  <template #status>
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
     <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>
@@ -815,8 +815,8 @@ export const FullGridQuantityStepper: StoryType = {
   },
 };
 
-/** In the grid the stock slot follows the add-to-cart block. */
-export const StockSlotGrid: StoryType = {
+/** In the grid the status slot follows the add-to-cart block. */
+export const StatusSlotGrid: StoryType = {
   args: {
     viewMode: "grid",
   },
@@ -839,7 +839,7 @@ export const StockSlotGrid: StoryType = {
 
       <VcQuantityStepper :model-value="1" />
 
-      <template #stock>
+      <template #status>
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
       </template>
@@ -849,8 +849,8 @@ export const StockSlotGrid: StoryType = {
     docs: {
       description: {
         story:
-          "The `stock` slot takes the stock and in-cart chips. In the grid they follow the add-to-cart block; a list " +
-          "row at least `containers.4xl` wide gives them a cell of their own, a narrower one a line under the " +
+          "The `status` slot takes the stock and in-cart chips. In the grid they follow the add-to-cart block; a " +
+          "list row at least `containers.4xl` wide gives them a cell of their own, a narrower one a line under the " +
           "product (FullListRecommendedWay).",
       },
       source: {
@@ -873,7 +873,7 @@ export const StockSlotGrid: StoryType = {
 
   <VcQuantityStepper v-model="quantity" />
 
-  <template #stock>
+  <template #status>
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
     <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>

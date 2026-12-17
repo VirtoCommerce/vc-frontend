@@ -47,7 +47,7 @@
     @apply text-neutral-700;
   }
 
-  &__stock {
+  &__status {
     #{$list} & {
       @container (width < theme("containers.4xl")) {
         @apply border-neutral-950/10;

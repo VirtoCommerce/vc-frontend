@@ -45,7 +45,7 @@ provide(vcPropertyGroupedKey, true);
         }
       }
 
-      &--list.vc-product-card--with-stock #{$self} {
+      &--list.vc-product-card--with-status #{$self} {
         @container (min-width: theme("containers.4xl")) {
           @apply mt-1 ms-0 w-full max-w-64;
         }

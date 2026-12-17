@@ -7,7 +7,7 @@ import type { VueWrapper } from "@vue/test-utils";
 enableAutoUnmount(afterEach);
 
 type CardPropsType = InstanceType<typeof VcProductCard>["$props"];
-type RowCellType = "eyebrow" | "stock";
+type RowCellType = "eyebrow" | "status";
 
 function cardSlots(cells: RowCellType[]) {
   return {
@@ -45,7 +45,7 @@ function isAfterAddToCart(wrapper: VueWrapper): boolean {
 }
 
 describe("VcProductCard quick actions", () => {
-  it("stay in the media box of a list row with neither a line above the title nor a stock cell", () => {
+  it("stay in the media box of a list row with neither a line above the title nor a status cell", () => {
     const wrapper = mountCard("list");
 
     expect(isInMedia(wrapper)).toBe(true);
@@ -59,47 +59,47 @@ describe("VcProductCard quick actions", () => {
     expect(isAfterAddToCart(wrapper)).toBe(true);
   });
 
-  it("follow the add-to-cart in a list row with a stock cell", () => {
-    const wrapper = mountCard("list", ["stock"]);
+  it("follow the add-to-cart in a list row with a status cell", () => {
+    const wrapper = mountCard("list", ["status"]);
 
     expect(isInActionsCell(wrapper)).toBe(true);
     expect(isAfterAddToCart(wrapper)).toBe(true);
   });
 
   it("leave out the actions cell of a list row whose actions slot is not filled", () => {
-    const wrapper = mount(VcProductCard, { props: { viewMode: "list" }, slots: { stock: () => h("span", "stock") } });
+    const wrapper = mount(VcProductCard, { props: { viewMode: "list" }, slots: { status: () => h("span", "status") } });
 
     expect(wrapper.find(".vc-product-card__actions").exists()).toBe(false);
   });
 
-  it("follow the add-to-cart once a stock cell appears after mount, and go back when it goes", async () => {
-    const hasStock = ref(false);
+  it("follow the add-to-cart once a status cell appears after mount, and go back when it goes", async () => {
+    const hasStatus = ref(false);
     const wrapper = mount(
       defineComponent({
         setup() {
-          return () => h(VcProductCard, { viewMode: "list" }, cardSlots(hasStock.value ? ["stock"] : []));
+          return () => h(VcProductCard, { viewMode: "list" }, cardSlots(hasStatus.value ? ["status"] : []));
         },
       }),
     );
 
     expect(isInMedia(wrapper)).toBe(true);
 
-    hasStock.value = true;
+    hasStatus.value = true;
     await nextTick();
 
     expect(isAfterAddToCart(wrapper)).toBe(true);
 
-    hasStock.value = false;
+    hasStatus.value = false;
     await nextTick();
 
     expect(isInMedia(wrapper)).toBe(true);
   });
 
   it("stay in the media box of a grid card, whatever it fills", () => {
-    expect(isInMedia(mountCard("grid", ["eyebrow", "stock"]))).toBe(true);
+    expect(isInMedia(mountCard("grid", ["eyebrow", "status"]))).toBe(true);
   });
 
   it("stay in the media box of an item, whatever it fills", () => {
-    expect(isInMedia(mountCard("item", ["eyebrow", "stock"]))).toBe(true);
+    expect(isInMedia(mountCard("item", ["eyebrow", "status"]))).toBe(true);
   });
 });

@@ -4,7 +4,7 @@
   $background: "";
   $grid: "";
   $list: "";
-  $withStock: "";
+  $withStatus: "";
 
   &--view-mode {
     &--grid {
@@ -16,8 +16,8 @@
     }
   }
 
-  &--with-stock {
-    $withStock: &;
+  &--with-status {
+    $withStatus: &;
   }
 
   &--background {
@@ -62,17 +62,17 @@
       @apply px-4 py-3;
     }
 
-    // Under containers.4xl a row with a stock cell stacks: the photo beside the product's lines, the stock on a line
-    // of its own, then the price, the add-to-cart and the actions. Each part sets its own space above it.
-    #{$list}#{$withStock} & {
+    // Under containers.4xl a row with a status cell stacks: the photo beside the product's lines, the status on a
+    // line of its own, then the price, the add-to-cart and the actions. Each part sets its own space above it.
+    #{$list}#{$withStatus} & {
       @container (width < theme("containers.4xl")) {
         grid-template-areas:
-          "image eyebrow    eyebrow     eyebrow"
-          "image title      title       title"
-          "image vendor     vendor      vendor"
-          "image properties properties  properties"
-          "stock stock      stock       stock"
-          "price price      add-to-cart actions";
+          "image  eyebrow    eyebrow     eyebrow"
+          "image  title      title       title"
+          "image  vendor     vendor      vendor"
+          "image  properties properties  properties"
+          "status status     status      status"
+          "price  price      add-to-cart actions";
 
         @apply grid-cols-[min-content_minmax(0,1fr)_auto_auto] grid-rows-[auto] auto-rows-auto gap-x-3.5;
       }
@@ -84,7 +84,7 @@
           "title       title"
           "vendor      vendor"
           "properties  properties"
-          "stock       stock"
+          "status      status"
           "price       price"
           "add-to-cart actions";
 
@@ -99,14 +99,14 @@
     }
 
     // The stacked row places the photo in its own area.
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @apply contents;
     }
   }
 
   // It places the product's parts in its own areas too, where the kit groups them beside the photo.
   &__content {
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @apply contents;
     }
   }
@@ -114,7 +114,7 @@
   // The stacked row keeps the price line's 10px above its actions. Under containers.2xl VcProductActions' own list
   // margin gives it; from containers.2xl the cell does.
   &__actions {
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @container (min-width: theme("containers.2xl")) and (width < theme("containers.4xl")) {
         @apply mt-2.5;
       }
@@ -140,20 +140,20 @@
       @apply leading-[1.125rem] tracking-[0.06em];
     }
 
-    #{$list}#{$withStock} & {
+    #{$list}#{$withStatus} & {
       @container (width < theme("containers.4xl")) {
         @apply mb-2.5 self-end;
       }
     }
   }
 
-  &__stock {
+  &__status {
     #{$list} & {
       @container (width < theme("containers.4xl")) {
         @apply mt-2.5 gap-1.5 border-b border-neutral-200 pb-2.5;
       }
 
-      // In the wide row the stock cell is a column: the stock over the count in the cart.
+      // In the wide row the status cell is a column: the stock over the count in the cart.
       @container (min-width: theme("containers.4xl")) {
         @apply w-[8.25rem] flex-col flex-nowrap items-start gap-1.5;
       }

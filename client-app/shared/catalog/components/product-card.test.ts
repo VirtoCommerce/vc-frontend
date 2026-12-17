@@ -247,7 +247,7 @@ describe("product card actions", () => {
 });
 
 describe("product card structure", () => {
-  /** Renders the eyebrow, default and stock slots; each named one in a box named after it. */
+  /** Renders the eyebrow, default and status slots; each named one in a box named after it. */
   const ProductCardSlotsStub = defineComponent({
     name: "VcProductCard",
 
@@ -256,7 +256,7 @@ describe("product card structure", () => {
         h("div", [
           slots.eyebrow ? h("div", { "data-slot": "eyebrow" }, slots.eyebrow()) : null,
           slots.default?.(),
-          slots.stock ? h("div", { "data-slot": "stock" }, slots.stock()) : null,
+          slots.status ? h("div", { "data-slot": "status" }, slots.status()) : null,
         ]);
     },
   });
@@ -474,7 +474,7 @@ describe("product card structure", () => {
 
     it("is a cell of its own in the list, for a product with variations too", () => {
       const product = createSimpleProduct({ hasVariations: true });
-      const cell = mountStructure(product, "list").get("[data-slot='stock']");
+      const cell = mountStructure(product, "list").get("[data-slot='status']");
 
       expect(cell.findComponent({ name: "InStock" }).exists()).toBe(true);
     });
@@ -482,7 +482,7 @@ describe("product card structure", () => {
     it("stays with the add-to-cart block in the grid", () => {
       const wrapper = mountStructure(createSimpleProduct(), "grid");
 
-      expect(wrapper.find("[data-slot='stock']").exists()).toBe(false);
+      expect(wrapper.find("[data-slot='status']").exists()).toBe(false);
       expect(wrapper.getComponent({ name: "AddToCartSimple" }).findComponent({ name: "InStock" }).exists()).toBe(true);
     });
 
@@ -494,7 +494,7 @@ describe("product card structure", () => {
     });
 
     it("counts a product in the cart, but not a configurable one", () => {
-      const cell = (product: Product) => mountStructure(product, "list").get("[data-slot='stock']");
+      const cell = (product: Product) => mountStructure(product, "list").get("[data-slot='status']");
 
       expect(cell(createSimpleProduct()).findComponent({ name: "CountInCart" }).exists()).toBe(true);
       expect(
