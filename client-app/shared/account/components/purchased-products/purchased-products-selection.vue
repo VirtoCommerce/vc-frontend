@@ -2,8 +2,6 @@
   <section class="purchased-products-selection" :aria-label="text">
     <span class="purchased-products-selection__text">{{ text }}</span>
 
-    <VcPriceDisplay v-if="total" class="purchased-products-selection__total" :value="total" />
-
     <div class="purchased-products-selection__actions">
       <VcButton size="sm" color="secondary" variant="ghost" :disabled="loading" @click="emit('clear')">
         {{ $t("pages.account.orders.by_item.clear_selection") }}
@@ -31,7 +29,6 @@ interface IEmits {
 interface IProps {
   text: string;
   count: number;
-  total?: VcMoneyType;
   loading?: boolean;
 }
 
@@ -46,10 +43,6 @@ defineProps<IProps>();
 
   &__text {
     @apply text-sm font-bold;
-  }
-
-  &__total {
-    @apply text-base font-bold;
   }
 
   &__actions {

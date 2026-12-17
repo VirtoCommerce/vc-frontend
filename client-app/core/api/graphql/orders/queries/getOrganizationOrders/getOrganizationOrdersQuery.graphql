@@ -64,8 +64,11 @@ query GetOrganizationOrders(
         sku
         imageUrl
         isGift
-        showPlacedPrice
         quantity
+        showPlacedPrice
+        price {
+          ...money
+        }
         placedPrice {
           ...money
         }

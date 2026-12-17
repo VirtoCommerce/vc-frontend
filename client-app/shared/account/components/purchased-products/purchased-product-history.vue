@@ -24,8 +24,8 @@
 
         <ul class="purchased-product-history__orders">
           <li
-            v-for="order in orders"
-            :key="order.orderId"
+            v-for="(order, index) in orders"
+            :key="`${order.orderId}-${index}`"
             class="purchased-product-history__order"
             :class="{ 'purchased-product-history__order--cancelled': order.isCancelled }"
           >
@@ -66,7 +66,7 @@
         append-icon="arrow-right"
         @click="emit('showOrders')"
       >
-        {{ $t("pages.account.orders.by_item.show_orders", orders.length) }}
+        {{ $t("pages.account.orders.by_item.show_orders", ordersCount) }}
       </VcButton>
     </template>
   </section>
@@ -111,7 +111,9 @@ const organizationQuery = useGetOrganizationPurchasedProductOrdersQuery(
 );
 
 const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
-const error = computed(() => privateQuery.error.value ?? organizationQuery.error.value);
+const error = computed(() =>
+  props.orderScope === "organization" ? organizationQuery.error.value : privateQuery.error.value,
+);
 
 const orders = computed(() => {
   const connection =
@@ -121,6 +123,9 @@ const orders = computed(() => {
 
   return connection?.items?.[0]?.orders ?? [];
 });
+
+// The history lists order lines, so an order with the product on two lines appears twice.
+const ordersCount = computed(() => new Set(orders.value.map((order) => order.orderId)).size);
 </script>
 
 <style lang="scss">

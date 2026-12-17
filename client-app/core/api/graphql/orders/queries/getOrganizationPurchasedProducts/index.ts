@@ -20,6 +20,11 @@ export function useGetOrganizationPurchasedProductsQuery(
       cultureName: globals.cultureName,
       organizationId: globals.organizationId,
     })),
-    computed(() => ({ enabled: toValue(enabled), context, fetchPolicy: "cache-and-network" })),
+    computed(() => ({
+      enabled: toValue(enabled),
+      context,
+      fetchPolicy: "cache-and-network",
+      keepPreviousResult: true,
+    })),
   );
 }

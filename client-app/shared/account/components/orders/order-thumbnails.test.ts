@@ -14,7 +14,10 @@ function lineItems(count: number): OrderLineItemType[] {
 function mountThumbnails(count: number) {
   return mount(OrderThumbnails, {
     props: { items: lineItems(count) },
-    global: { stubs: { VcImage: true, VcBadge: BadgeStub } },
+    global: {
+      stubs: { VcImage: true, VcBadge: BadgeStub },
+      mocks: { $n: (value: number) => String(value) },
+    },
   });
 }
 

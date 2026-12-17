@@ -35,8 +35,6 @@ function orderLine(overrides = {}) {
     sku: "PEP-1",
     imageUrl: "pepsi.png",
     quantity: 5,
-    showPlacedPrice: true,
-    placedPrice: money(10),
     ...overrides,
   };
 }
@@ -47,7 +45,6 @@ describe("getReorderLines", () => {
 
     expect(line.quantity).toBe(5);
     expect(line.unavailableReason).toBeUndefined();
-    expect(line.priceChange).toBeUndefined();
   });
 
   it("limits the quantity to the stock and the max quantity", () => {
@@ -93,27 +90,47 @@ describe("getReorderLines", () => {
     expect(line.unavailableReason).toBe("unavailable");
   });
 
+  it("marks a product whose stock is below its minimum or pack size as unavailable", () => {
+    const lowStock = { ...product().availabilityData, availableQuantity: 4 };
+    const [belowMin] = getReorderLines([orderLine()], [product({ minQuantity: 10, availabilityData: lowStock })]);
+    const [belowPack] = getReorderLines([orderLine()], [product({ packSize: 6, availabilityData: lowStock })]);
+
+    expect(belowMin.unavailableReason).toBe("unavailable");
+    expect(belowPack.unavailableReason).toBe("unavailable");
+  });
+
+  it("rounds the quantity down to whole packs within the stock", () => {
+    const stock = { ...product().availabilityData, availableQuantity: 45 };
+    const [line] = getReorderLines(
+      [orderLine({ quantity: 100 })],
+      [product({ packSize: 10, availabilityData: stock })],
+    );
+
+    expect(line.quantity).toBe(40);
+    expect(line.unavailableReason).toBeUndefined();
+    expect(isReorderLineLimited(line)).toBe(true);
+  });
+
+  it("raises the quantity to the smallest whole pack that meets the minimum", () => {
+    const [line] = getReorderLines([orderLine({ quantity: 3 })], [product({ minQuantity: 15, packSize: 10 })]);
+
+    expect(line.quantity).toBe(20);
+  });
+
+  it("marks a product as unavailable when no whole pack fits the minimum and the stock", () => {
+    const stock = { ...product().availabilityData, availableQuantity: 18 };
+    const [line] = getReorderLines(
+      [orderLine()],
+      [product({ minQuantity: 15, packSize: 10, availabilityData: stock })],
+    );
+
+    expect(line.unavailableReason).toBe("unavailable");
+  });
+
   it("asks to set up a configurable product on its page", () => {
     const [line] = getReorderLines([orderLine()], [product({ isConfigurable: true })]);
 
     expect(line.unavailableReason).toBe("configurable");
-  });
-
-  it("compares the current price with the price paid", () => {
-    const [up] = getReorderLines([orderLine({ placedPrice: money(8) })], [product()]);
-    const [down] = getReorderLines([orderLine({ placedPrice: money(12) })], [product()]);
-
-    expect(up.priceChange).toBe("up");
-    expect(down.priceChange).toBe("down");
-  });
-
-  it("does not compare prices in different currencies or hidden placed prices", () => {
-    const [otherCurrency] = getReorderLines([orderLine({ placedPrice: money(8, "EUR") })], [product()]);
-    const [hidden] = getReorderLines([orderLine({ placedPrice: money(8), showPlacedPrice: false })], [product()]);
-
-    expect(otherCurrency.priceChange).toBeUndefined();
-    expect(hidden.priceChange).toBeUndefined();
-    expect(hidden.placedPrice).toBeUndefined();
   });
 });
 
