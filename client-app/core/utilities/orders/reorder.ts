@@ -1,5 +1,5 @@
 import { ProductType } from "@/core/enums";
-import type { GetProductsAvailabilityQuery, MoneyType, OrderLineItemType } from "@/core/api/graphql/types";
+import type { GetProductsAvailabilityQuery, MoneyFragment, OrderLineItemType } from "@/core/api/graphql/types";
 
 export type ReorderProductType = NonNullable<
   NonNullable<NonNullable<GetProductsAvailabilityQuery["products"]>["items"]>[number]
@@ -8,7 +8,7 @@ export type ReorderProductType = NonNullable<
 type ReorderOrderLineType = Pick<
   OrderLineItemType,
   "id" | "productId" | "name" | "sku" | "imageUrl" | "quantity" | "showPlacedPrice"
-> & { price?: MoneyType; placedPrice?: MoneyType };
+> & { price?: MoneyFragment; placedPrice?: MoneyFragment };
 
 export type ReorderUnavailableReasonType = "unavailable" | "configurable";
 
@@ -30,7 +30,7 @@ export type ReorderLineType = {
   /** Set when the line cannot be added to the cart from here. */
   unavailableReason?: ReorderUnavailableReasonType;
   /** Price per item in the order, as the order shows it. */
-  paidPrice?: MoneyType;
+  paidPrice?: MoneyFragment;
 };
 
 function getUnavailableReason(product: ReorderProductType | undefined): ReorderUnavailableReasonType | undefined {
@@ -99,11 +99,9 @@ export function isReorderLineLimited(line: ReorderLineType): boolean {
   return line.quantity < line.orderedQuantity && !!line.maxQuantity && line.orderedQuantity > line.maxQuantity;
 }
 
-type ReorderPriceType = Pick<MoneyType, "amount"> & { currency: Pick<MoneyType["currency"], "code"> };
-
 export function getReorderPriceChange(
-  paidPrice: ReorderPriceType | undefined,
-  currentPrice: ReorderPriceType | undefined,
+  paidPrice: MoneyFragment | undefined,
+  currentPrice: MoneyFragment | undefined,
 ): ReorderPriceChangeType | undefined {
   if (!paidPrice || !currentPrice || paidPrice.currency.code !== currentPrice.currency.code) {
     return undefined;
