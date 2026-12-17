@@ -130,7 +130,7 @@
 
   // The eyebrow over the title: bold capitals, spaced out, in a muted ink.
   &__eyebrow {
-    @apply gap-2 uppercase tracking-[0.08em] text-neutral-500;
+    @apply gap-2 uppercase tracking-[0.08em] text-neutral-600;
 
     #{$grid} & {
       @apply mb-0 mt-3 h-[1.05rem] min-h-0 leading-[1.4];
