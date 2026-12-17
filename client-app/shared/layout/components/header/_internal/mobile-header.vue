@@ -1,5 +1,9 @@
 <template>
-  <header ref="headerElement" class="mobile-header">
+  <header
+    ref="headerElement"
+    class="mobile-header"
+    :class="{ 'mobile-header--stuck': isStuck, 'mobile-header--search-visible': searchBarVisible }"
+  >
     <AnnouncementBar />
 
     <div class="mobile-header__top">
@@ -31,11 +35,8 @@
               <VcImage
                 :src="headerLogoUrl"
                 :alt="$context.storeName"
-                :class="
-                  logoWidth
-                    ? 'h-auto max-h-10 w-[--header-logo-width] max-w-[40vw] [--vc-image-object-fit:contain] [--vc-image-object-position:left_center] rtl:[--vc-image-object-position:right_center]'
-                    : 'mobile-header__logo'
-                "
+                class="mobile-header__logo"
+                :class="{ 'mobile-header__logo--sized': !!logoWidth }"
                 lazy
               />
             </router-link>
@@ -106,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { syncRefs, useCssVar, useElementSize, useScrollLock } from "@vueuse/core";
+import { syncRefs, useCssVar, useElementBounding, useScrollLock } from "@vueuse/core";
 import { computed, onActivated, onDeactivated, ref, watch } from "vue";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
@@ -134,7 +135,7 @@ const { customSlots, isAnimated } = useNestedMobileHeader();
 const { searchBarVisible, toggleSearchBar } = useSearchBar();
 const { getCountLabel } = useHeaderCountLabel();
 
-const { height } = useElementSize(headerElement);
+const { top, height } = useElementBounding(headerElement);
 const { cart } = useShortCart();
 const { headerLogoUrl } = useHeaderLogo();
 // The theme's logo width is the desktop header's; in the phone's bar the logo shrinks to fit, keeping its proportions.
@@ -144,6 +145,9 @@ const { logoWidth, logoStyle, siteHeader } = useThemeChrome();
 // header row) can sit flush below this sticky mobile header instead of under it. AppHeader owns
 // this var on desktop (see app-header.vue).
 const appHeaderHeightVar = useCssVar("--vc-app-header-height");
+
+// Pinned to the window's top, read from the geometry as AppHeader does; a design may give the plate its own look then.
+const isStuck = computed(() => height.value > 0 && top.value <= 0.5);
 
 const isShown = ref(true);
 
@@ -224,6 +228,18 @@ syncRefs(isScrollLocked, scrollLock);
 
   &__logo {
     @apply h-8;
+
+    // A theme's logo width wins over the height above; the logo shrinks to fit the bar, keeping its proportions.
+    &--sized {
+      --vc-image-object-fit: contain;
+      --vc-image-object-position: left center;
+
+      @apply h-auto max-h-10 w-[--header-logo-width] max-w-[40vw];
+
+      &:where([dir="rtl"], [dir="rtl"] *) {
+        --vc-image-object-position: right center;
+      }
+    }
   }
 
   &__right {
