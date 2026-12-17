@@ -1,5 +1,5 @@
 <template>
-  <nav class="mobile-menu">
+  <nav class="mobile-menu" @click="onNavClick" @keydown.esc="$emit('close')">
     <div class="mobile-menu__head">
       <div class="mobile-menu__brand">
         <span v-if="organization" class="mobile-menu__organization">
@@ -65,13 +65,13 @@
 
     <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
 
-    <!-- Pointer only: the keyboard closes the menu with the close button above. -->
-    <div class="mobile-menu__overlay" aria-hidden="true" @click="$emit('close')" />
+    <!-- A tap here closes the menu; the keyboard uses Escape or the close button. -->
+    <div ref="overlay" class="mobile-menu__overlay" aria-hidden="true" />
   </nav>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, triggerRef } from "vue";
+import { computed, onMounted, shallowRef, triggerRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useNavigations } from "@/core/composables";
 import { useLanguages } from "@/core/composables/useLanguages";
@@ -90,7 +90,15 @@ interface IEmits {
   (event: "close"): void;
 }
 
-defineEmits<IEmits>();
+const emit = defineEmits<IEmits>();
+
+const overlay = useTemplateRef("overlay");
+
+function onNavClick(event: MouseEvent) {
+  if (event.target === overlay.value) {
+    emit("close");
+  }
+}
 
 const { t } = useI18n();
 

@@ -105,4 +105,28 @@ describe("MobileMenu", () => {
 
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
+
+  it("closes on a click on the overlay only", async () => {
+    state.openedItem.value = undefined;
+
+    const wrapper = mountMenu();
+
+    await wrapper.get(".mobile-menu__brand").trigger("click");
+
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    await wrapper.get(".mobile-menu__overlay").trigger("click");
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("closes on Escape inside the menu", async () => {
+    state.openedItem.value = undefined;
+
+    const wrapper = mountMenu();
+
+    await wrapper.get(".mobile-menu__brand").trigger("keydown", { key: "Escape" });
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
 });
