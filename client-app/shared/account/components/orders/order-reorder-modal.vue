@@ -13,7 +13,7 @@
         {{ $t("pages.account.orders.reorder.note", { date: $d(order.createdDate, "short") }) }}
       </VcAlert>
 
-      <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon role="alert">
+      <VcAlert v-if="hasLoadError" color="danger" size="sm" variant="soft" icon role="alert">
         {{ $t("pages.account.orders.reorder.load_error") }}
       </VcAlert>
 
@@ -158,7 +158,7 @@
         </section>
       </template>
 
-      <VcLoaderOverlay :visible="loading" />
+      <VcLoaderOverlay :visible="loading || isPricesPending" />
     </div>
 
     <template #actions="{ close }">
@@ -177,7 +177,7 @@
 
         <VcButton
           class="order-reorder-modal__add"
-          :disabled="!selectedLines.length || hasInvalidSelected"
+          :disabled="hasLoadError || !selectedLines.length || hasInvalidSelected"
           :loading="changing"
           data-test-id="order-reorder-add-button"
           @click="addToCart(close)"
@@ -270,7 +270,12 @@ const pricesSumItems = computed(() =>
   availableLines.value.map((line) => ({ productId: line.productId, quantity: getQuantity(line) })),
 );
 
-const { result: pricesSumResult } = useGetProductsPricesSumQuery(pricesSumItems);
+const { result: pricesSumResult, error: pricesSumError } = useGetProductsPricesSumQuery(pricesSumItems);
+
+const hasLoadError = computed(() => !!error.value || !!pricesSumError.value);
+const isPricesPending = computed(
+  () => !!pricesSumItems.value.length && !pricesSumResult.value && !pricesSumError.value,
+);
 
 const pricesByProductId = computed(
   () => new Map((pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item])),
