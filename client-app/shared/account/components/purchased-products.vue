@@ -29,7 +29,7 @@
     </div>
 
     <OrderStatusChips
-      v-if="statusTerms.length"
+      v-if="statusTerms.length || orderStatuses.length"
       :terms="statusTerms"
       :selected="orderStatuses"
       @toggle="toggleOrderStatus"
@@ -445,7 +445,6 @@ watch(orderScope, () => {
     }
   }
 
-  // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
   &__reset-filters {
     @apply shrink-0;
   }

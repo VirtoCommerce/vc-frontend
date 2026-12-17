@@ -6499,6 +6499,8 @@ export type PurchasedProductConnection = {
   pageInfo: PageInfo;
   /** Quick filters with the number of products each returns */
   quickFilters: Array<PurchasedProductQuickFilter>;
+  /** Term facets: the order status facet */
+  term_facets: Array<TermFacet>;
   /** A count of the total number of objects in this connection, ignoring pagination. This allows a client to fetch the first five objects by passing "5" as the argument to `first`, then fetch the total count so it could display "5 of 83", for example. In cases where we employ infinite scrolling or don't have an exact count of entries, this field will return `null`. */
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -6507,8 +6509,6 @@ export type PurchasedProductConnection = {
 export type PurchasedProductEdge = {
   /** A cursor for use in pagination */
   cursor: Scalars['String']['output'];
-  /** Term facets: the order status facet */
-  term_facets: Array<TermFacet>;
   /** The item at the end of the edge */
   node?: Maybe<PurchasedProduct>;
 };
@@ -7152,6 +7152,7 @@ export type QueryOrganizationPurchasedProductsArgs = {
   currencyCode?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
   keyword?: InputMaybe<Scalars['String']['input']>;
+  orderStatuses?: InputMaybe<Array<Scalars['String']['input']>>;
   organizationId?: InputMaybe<Scalars['String']['input']>;
   productIds?: InputMaybe<Array<Scalars['String']['input']>>;
   quickFilter?: InputMaybe<Scalars['String']['input']>;
@@ -7165,7 +7166,6 @@ export type QueryOrganizationReturnsArgs = {
   endDate?: InputMaybe<Scalars['DateTime']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
   keyword?: InputMaybe<Scalars['String']['input']>;
-  orderStatuses?: InputMaybe<Array<Scalars['String']['input']>>;
   organizationId: Scalars['String']['input'];
   sort?: InputMaybe<Scalars['String']['input']>;
   startDate?: InputMaybe<Scalars['DateTime']['input']>;
@@ -7359,6 +7359,7 @@ export type QueryPurchasedProductsArgs = {
   currencyCode?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
   keyword?: InputMaybe<Scalars['String']['input']>;
+  orderStatuses?: InputMaybe<Array<Scalars['String']['input']>>;
   productIds?: InputMaybe<Array<Scalars['String']['input']>>;
   quickFilter?: InputMaybe<Scalars['String']['input']>;
   sort?: InputMaybe<Scalars['String']['input']>;
@@ -7372,7 +7373,6 @@ export type QueryPushMessagesArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   keyword?: InputMaybe<Scalars['String']['input']>;
   sort?: InputMaybe<Scalars['String']['input']>;
-  orderStatuses?: InputMaybe<Array<Scalars['String']['input']>>;
   unreadOnly?: InputMaybe<Scalars['Boolean']['input']>;
   withHidden?: InputMaybe<Scalars['Boolean']['input']>;
 };
