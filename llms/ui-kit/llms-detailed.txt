@@ -93,6 +93,7 @@
   - size?: "xs" | "sm" | "md" | "lg" (auto-inherits from inputContext)
 - Slots: default (label text)
 - Features: required indicator (*), error state styling, dynamic size from parent input
+- CSS vars: --vc-label-color (default neutral-950), --vc-label-font-size and --vc-label-line-height (read only without a `size` prop; default the size's own). VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set all three on their caption from --vc-input-label-color, --vc-input-label-font-size and --vc-input-label-line-height (unset by default: the label keeps its own)
 - Storybook: ✓ [View Story](client-app/ui-kit/components/atoms/label/vc-label.stories.ts)
 
 **VcInputDetails** (`atoms/input-details/vc-input-details.vue`)

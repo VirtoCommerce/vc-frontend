@@ -36,6 +36,9 @@
     @include meta.load-css("blocks/in-stock");
     @include meta.load-css("blocks/product-skeleton-grid");
     @include meta.load-css("blocks/product-skeleton-list");
+    @include meta.load-css("blocks/sign-up");
+    @include meta.load-css("blocks/forgot-password");
+    @include meta.load-css("blocks/forgot-password-form");
   }
 
   html.dark[data-design="soft"] {

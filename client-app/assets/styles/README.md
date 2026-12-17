@@ -689,7 +689,11 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-dropdown-menu-radius` | VcDropdownMenu corners | `var(--vc-radius)` |
 | `--vc-file-picker-radius` | VcFilePicker corners | `var(--vc-radius)` |
 | `--vc-file-uploader-radius` | VcFileUploader corners | `var(--vc-radius)` |
+| `--vc-input-label-font-size` | Field caption font size: VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set it as `--vc-label-font-size` on their VcLabel | Not set: the label's own size |
+| `--vc-input-label-line-height` | Field caption line height, as `--vc-label-line-height`, beside `--vc-input-label-font-size` | Not set: the label's own line height |
 | `--vc-input-radius` | VcInput and VcDateRangeInput corners | `var(--vc-radius)` |
+| `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
+| `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
