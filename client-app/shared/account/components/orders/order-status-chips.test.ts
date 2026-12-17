@@ -17,17 +17,29 @@ const ChipStub = defineComponent({
   template: `<button type="button" @click="clickable && !disabled && $emit('click')"><slot /></button>`,
 });
 
+const BadgeStub = defineComponent({
+  name: "VcBadge",
+
+  props: {
+    color: { type: String, default: undefined },
+    variant: { type: String, default: undefined },
+  },
+
+  template: `<span><slot /></span>`,
+});
+
 const TERMS = [
   { term: "New", label: "New", count: 5, isSelected: false },
   { term: "Completed", label: "Completed", count: 12, isSelected: false },
   { term: "Payment required", label: "Payment required", count: 1, isSelected: false },
 ];
 
-function mountChips(selected: string[] = []) {
+function mountChips(selected: string[] = [], slots: Record<string, string> = {}) {
   return mount(OrderStatusChips, {
     props: { terms: TERMS, selected },
+    slots,
     global: {
-      stubs: { VcChip: ChipStub },
+      stubs: { VcChip: ChipStub, VcBadge: BadgeStub },
       mocks: { $t: (key: string) => key, $n: (value: number) => String(value) },
     },
   });
@@ -54,5 +66,20 @@ describe("OrderStatusChips", () => {
     await wrapper.find('[data-test-id="order-status-new-chip"]').trigger("click");
 
     expect(wrapper.emitted("toggle")).toEqual([["New"]]);
+  });
+
+  it("shows each count in a soft badge coloured like its chip", () => {
+    const badges = mountChips(["Completed"]).findAllComponents(BadgeStub);
+
+    expect(badges.map((badge) => badge.text())).toEqual(["5", "12", "1"]);
+    expect(badges.map((badge) => badge.props("color"))).toEqual(["secondary", "primary", "secondary"]);
+    expect(badges.every((badge) => badge.props("variant") === "soft")).toBe(true);
+  });
+
+  it("renders the append slot after the chips", () => {
+    const wrapper = mountChips([], { append: '<button data-test-id="reset-filters-button">Reset</button>' });
+    const children = wrapper.element.children;
+
+    expect(children[children.length - 1].getAttribute("data-test-id")).toBe("reset-filters-button");
   });
 });

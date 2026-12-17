@@ -40,26 +40,31 @@
     </div>
 
     <OrderStatusChips
-      v-if="statusTerms.length"
+      v-if="statusTerms.length || !isFilterEmpty"
       :terms="statusTerms"
       :selected="appliedFilterData.statuses"
       @toggle="toggleStatusFilter"
-    />
+    >
+      <template v-if="!isFilterEmpty" #append>
+        <div class="orders__chips">
+          <VcChip
+            v-for="item in otherFilterChipsItems"
+            :key="item.value"
+            color="secondary"
+            closable
+            @close="removeFilterChipsItem(item)"
+          >
+            {{ item.label }}
+          </VcChip>
 
-    <!-- Filters chips -->
-    <div v-if="!isFilterEmpty" class="orders__chips">
-      <template v-for="item in otherFilterChipsItems" :key="item.value">
-        <VcChip color="secondary" closable @close="removeFilterChipsItem(item)">
-          {{ item.label }}
-        </VcChip>
+          <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
+            <span>{{ $t("common.buttons.reset_filters") }}</span>
+
+            <VcIcon name="reset" />
+          </VcChip>
+        </div>
       </template>
-
-      <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
-        <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-        <VcIcon name="reset" />
-      </VcChip>
-    </div>
+    </OrderStatusChips>
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
@@ -340,11 +345,12 @@ watch(
     }
   }
 
+  // The applied filters continue the row of status chips.
   &__chips {
     @apply hidden;
 
     @media (width >= theme("screens.lg")) {
-      @apply flex flex-wrap mb-4 gap-x-3 gap-y-2;
+      @apply contents;
     }
   }
 

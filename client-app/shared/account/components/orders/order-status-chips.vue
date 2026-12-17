@@ -15,12 +15,22 @@
     >
       {{ term.label || term.term }}
 
-      <span class="order-status-chips__count">{{ $n(term.count) }}</span>
+      <VcBadge
+        class="order-status-chips__count"
+        :color="isSelected(term.term) ? 'primary' : 'secondary'"
+        variant="soft"
+        size="sm"
+        rounded
+      >
+        {{ $n(term.count) }}
+      </VcBadge>
 
       <span v-if="isSelected(term.term)" class="order-status-chips__state">
         {{ $t("shared.account.order_status_chips.applied") }}
       </span>
     </VcChip>
+
+    <slot name="append" />
   </fieldset>
 </template>
 
@@ -68,7 +78,7 @@ function isSelected(status: string): boolean {
   }
 
   &__count {
-    @apply ms-1 font-bold;
+    @apply ms-1.5;
   }
 
   // The chip colour alone shows the applied status; screen readers get it as text.
