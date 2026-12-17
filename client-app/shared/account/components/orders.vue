@@ -32,23 +32,7 @@
         </div>
       </div>
 
-      <div v-if="canViewOrganizationOrders" class="orders__scope-tabs">
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="setOrderScope('organization')"
-        />
-
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="setOrderScope('private')"
-        />
-      </div>
+      <OrdersScopeSwitch class="orders__scope-tabs" />
 
       <div v-if="$slots['view-switch']" class="orders__view-switch">
         <slot name="view-switch" />
@@ -59,12 +43,11 @@
       v-if="statusTerms.length"
       :terms="statusTerms"
       :selected="appliedFilterData.statuses"
-      :disabled="ordersLoading"
       @toggle="toggleStatusFilter"
     />
 
     <!-- Filters chips -->
-    <div v-if="otherFilterChipsItems.length" class="orders__chips">
+    <div v-if="!isFilterEmpty" class="orders__chips">
       <template v-for="item in otherFilterChipsItems" :key="item.value">
         <VcChip color="secondary" closable @close="removeFilterChipsItem(item)">
           {{ item.label }}
@@ -161,6 +144,8 @@ import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
+import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
+import type { FacetTermType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
@@ -182,7 +167,7 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
@@ -204,10 +189,20 @@ const { continue_shopping_link } = getModuleSettings({
 
 const isMobile = breakpoints.smaller("sm");
 
-const statusTerms = computed(() => facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? []);
+const statusChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName === "statuses"));
 
 // Statuses have their own chips above the list.
 const otherFilterChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName !== "statuses"));
+
+// An applied status the current results no longer count keeps its chip, so it can still be cleared.
+const statusTerms = computed<FacetTermType[]>(() => {
+  const terms = facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? [];
+  const missingTerms = statusChipsItems.value
+    .filter((item) => !terms.some((term) => term.term === item.value))
+    .map((item) => ({ term: String(item.value), label: item.label, count: 0, isSelected: true }));
+
+  return [...terms, ...missingTerms];
+});
 
 const localKeyword = ref("");
 // The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
@@ -333,26 +328,6 @@ watch(
 
   &__search-input {
     @apply w-full;
-  }
-
-  &__scope-tabs {
-    @apply flex w-full gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
-
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
-    }
   }
 
   &__view-switch {

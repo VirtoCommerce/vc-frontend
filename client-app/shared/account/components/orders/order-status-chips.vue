@@ -1,5 +1,5 @@
 <template>
-  <fieldset class="order-status-chips" :disabled="disabled">
+  <fieldset class="order-status-chips">
     <legend class="order-status-chips__legend">{{ $t("shared.account.orders_filter.status_label") }}</legend>
 
     <VcChip
@@ -8,10 +8,9 @@
       class="order-status-chips__chip"
       clickable
       rounded
-      :disabled="disabled"
       :color="isSelected(term.term) ? 'primary' : 'secondary'"
       :variant="isSelected(term.term) ? 'solid' : 'outline'"
-      :data-test-id="`order-status-${term.term}-chip`"
+      :data-test-id="`order-status-${toTestId(term.term)}-chip`"
       @click="$emit('toggle', term.term)"
     >
       {{ term.label || term.term }}
@@ -35,12 +34,16 @@ interface IEmits {
 interface IProps {
   terms: FacetTermType[];
   selected: string[];
-  disabled?: boolean;
 }
 
 defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
+
+// Status codes come from the store settings and may hold capitals and spaces.
+function toTestId(status: string): string {
+  return status.trim().toLowerCase().replace(/\s+/g, "-");
+}
 
 function isSelected(status: string): boolean {
   return props.selected.includes(status);
@@ -56,7 +59,6 @@ function isSelected(status: string): boolean {
     @apply mx-0 flex-wrap overflow-visible px-0;
   }
 
-  // The chips name their group for screen readers only.
   &__legend {
     @apply sr-only;
   }

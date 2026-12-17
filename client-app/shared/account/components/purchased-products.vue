@@ -23,23 +23,7 @@
         </template>
       </VcInput>
 
-      <div v-if="canViewOrganizationOrders" class="purchased-products__scope-tabs">
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="setOrderScope('organization')"
-        />
-
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="setOrderScope('private')"
-        />
-      </div>
+      <OrdersScopeSwitch class="purchased-products__scope-tabs" />
 
       <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
         <slot name="view-switch" />
@@ -180,6 +164,7 @@ import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery 
 import { getReorderLines } from "@/core/utilities";
 import { useOrderScope } from "../composables/useOrderScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
+import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
@@ -213,7 +198,7 @@ type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
 
 const { t, n } = useI18n();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 
 const localKeyword = ref("");
 const keyword = ref("");
@@ -427,26 +412,6 @@ watch(orderScope, () => {
 
     @media (width >= theme("screens.lg")) {
       @apply w-auto flex-1;
-    }
-  }
-
-  &__scope-tabs {
-    @apply flex w-full shrink-0 gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
-
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
     }
   }
 
