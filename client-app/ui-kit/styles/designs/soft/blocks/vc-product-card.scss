@@ -77,7 +77,7 @@
         @apply grid-cols-[min-content_minmax(0,1fr)_auto_auto] grid-rows-[auto] auto-rows-auto gap-x-3.5;
       }
 
-      // Under containers.lg the photo goes and the product takes the row.
+      // Under containers.lg the photo goes (vc-product-image.scss) and the product takes the row.
       @container (width < theme("containers.lg")) {
         grid-template-areas:
           "eyebrow     eyebrow"
