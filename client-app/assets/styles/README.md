@@ -316,9 +316,12 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `-warning-text` and `-danger-text` on `.in-stock`. ui-kit's soft blocks set `--vc-property-font-size`,
 `--vc-property-label-color` and `--vc-property-value-color` on `.vc-product-properties`, `--vc-icon-size` on
 `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`, and
-`--vc-button-icon-size` on `.vc-quantity-stepper`. A value on `html` doesn't reach them: override them on those blocks
-and elements under `html[data-design="soft"]` in `_custom.scss`. The card's shadows are the theme's steps, which soft
-reshapes on the card: `--vc-shadow-lg-<n>` on a grid card's hover
+`--vc-button-icon-size` on `.vc-quantity-stepper`. In dark, ui-kit's soft card also sets
+`--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
+(`designs/soft/dark/product-card.scss`) sets the grid title's `--vc-product-title-link-hover-color` on
+`.product-card__title`. A value on `html` doesn't reach them: override them on those blocks and elements under
+`html[data-design="soft"]` in `_custom.scss`, the dark ones under `html.dark[data-design="soft"]`. The card's shadows
+are the theme's steps, which soft reshapes on the card: `--vc-shadow-lg-<n>` on a grid card's hover
 (`.vc-product-card--border.vc-product-card--view-mode--grid:hover`), `--vc-shadow-md-<n>` and, on hover,
 `--vc-shadow-lg-<n>` on a list row (`.vc-product-card--border.vc-product-card--view-mode--list`), and in dark also
 `--vc-shadow-inner-1` on a grid card. The frosted actions pill draws its rim from `--vc-shadow-default-<n>` on
