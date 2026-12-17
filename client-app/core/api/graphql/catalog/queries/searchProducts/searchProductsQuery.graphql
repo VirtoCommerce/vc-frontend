@@ -61,11 +61,6 @@ query SearchProducts(
         name
       }
       brandName
-      brand {
-        id
-        permalink
-        brandPropertyName
-      }
       variations {
         id
         price {
