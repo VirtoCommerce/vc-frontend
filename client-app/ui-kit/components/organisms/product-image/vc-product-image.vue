@@ -1,5 +1,10 @@
 <template>
-  <div class="vc-product-image">
+  <div
+    :class="[
+      'vc-product-image',
+      { [`vc-product-image--hide-bullets-from--${hideBulletsFrom}`]: hideBulletsFrom },
+    ]"
+  >
     <Swiper
       v-if="images?.length > 1"
       :modules="[Pagination, Navigation]"
@@ -92,6 +97,8 @@ interface IProps {
   imgSrc?: string;
   lazy?: boolean;
   to?: RouteLocationRaw;
+  /** Hide the carousel's dots from this breakpoint up; without it they show at every width. */
+  hideBulletsFrom?: BreakpointsType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -179,6 +186,15 @@ function slideChanged(swiper: SwiperInstance) {
 
   &__carousel-bullets {
     @apply absolute bottom-0 left-0 z-[1] flex w-full justify-center gap-1 py-2;
+
+    // One step per name of BREAKPOINTS (`hideBulletsFrom`).
+    @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
+      #{$self}--hide-bullets-from--#{$breakpoint} & {
+        @media (min-width: theme("screens.#{$breakpoint}")) {
+          @apply hidden;
+        }
+      }
+    }
   }
 
   &__carousel-bullet {

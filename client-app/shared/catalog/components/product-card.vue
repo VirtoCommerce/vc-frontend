@@ -18,6 +18,7 @@
         :alt="product.name"
         :lazy="lazy"
         :to="link"
+        hide-bullets-from="lg"
       >
         <BadgesWrapper>
           <PurchasedBeforeBadge v-if="product.isPurchased" :size="badgeSize" square />

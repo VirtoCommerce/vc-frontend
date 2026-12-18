@@ -254,6 +254,7 @@ describe("product card structure", () => {
     setup(_props, { slots }) {
       return () =>
         h("div", [
+          slots.media?.(),
           slots.eyebrow ? h("div", { "data-slot": "eyebrow" }, slots.eyebrow()) : null,
           slots.default?.(),
           slots.status ? h("div", { "data-slot": "status" }, slots.status()) : null,
@@ -437,6 +438,12 @@ describe("product card structure", () => {
     it("is not there for a product bought as it is", () => {
       expect(badgeText(mountStructure(createSimpleProduct()))).toBeUndefined();
     });
+  });
+
+  it("hides the photo's carousel dots from lg up", () => {
+    const image = mountStructure(createSimpleProduct()).getComponent({ name: "VcProductImage" });
+
+    expect(image.props("hideBulletsFrom")).toBe("lg");
   });
 
   describe("stock", () => {
