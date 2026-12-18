@@ -1,8 +1,10 @@
 <template>
   <section class="purchased-products-selection" :aria-label="text">
-    <span class="purchased-products-selection__text">{{ text }}</span>
+    <div class="purchased-products-selection__summary" aria-live="polite">
+      <span class="purchased-products-selection__text">{{ text }}</span>
 
-    <VcPriceDisplay v-if="total" class="purchased-products-selection__total" :value="total" />
+      <VcPriceDisplay v-if="total" class="purchased-products-selection__total" :value="total" />
+    </div>
 
     <div class="purchased-products-selection__actions">
       <VcButton size="sm" color="secondary" variant="ghost" :disabled="loading" @click="emit('clear')">
@@ -43,6 +45,10 @@ defineProps<IProps>();
 <style lang="scss">
 .purchased-products-selection {
   @apply sticky bottom-4 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[--vc-radius] border border-neutral-200 bg-additional-50 px-4 py-3 shadow-lg;
+
+  &__summary {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
 
   &__text {
     @apply text-sm font-bold;

@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Warianty",
+        "configurable": "Konfigurowalny"
+      },
+      "in_stock": {
+        "low_stock": "Niski stan: {quantity}"
+      },
       "branches_modal": {
         "title": "Wybierz oddział",
         "all_branches": "Wszystkie oddziały",
@@ -1424,7 +1431,7 @@
       "meta": {
         "title": "Zapomniałeś hasła"
       },
-      "header": "zresetuj swoje hasło",
+      "header": "Zresetuj swoje hasło",
       "email_will_be_sended_message": "Wyślemy Ci e-mail z instrukcjami resetowania hasła",
       "reset_link_was_sent_message": "Wysłaliśmy Ci link do resetowania hasła na Twój email.",
       "home_button": "@:common.buttons.home"
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
           "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, rosnąco",
-          "sorted_descending": "{column}, malejąco"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Zamów ponownie",
@@ -1606,7 +1611,6 @@
           "orders_count": "Brak zamówień | {n} zamówienie | {n} zamówienia | {n} zamówień",
           "same_price": "Jak ostatnio",
           "select_item": "Wybierz {name}",
-          "select_all_page": "Zaznacz wszystko na tej stronie",
           "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
           "clear_selection": "Wyczyść",
           "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
@@ -1619,7 +1623,8 @@
             "no_data": "Nie zamówiono jeszcze żadnych produktów",
             "no_results": "Nie znaleziono produktów",
             "no_results_description": "Spróbuj innego wyszukiwania lub filtra."
-          }
+          },
+          "table_description": "Zamówione produkty"
         }
       },
       "order_details": {

@@ -44,7 +44,12 @@ const REORDER = '[data-test-id="purchased-product-SB-1-reorder-button"]';
 const HISTORY = '[data-test-id="purchased-product-SB-1-history-button"]';
 
 function money(amount: number) {
-  return { amount, formattedAmount: `$${amount.toFixed(2)}`, currency: { code: "USD" } };
+  return {
+    amount,
+    formattedAmount: `$${amount.toFixed(2)}`,
+    formattedAmountWithoutCurrency: amount.toFixed(2),
+    currency: { code: "USD", symbol: "$" },
+  };
 }
 
 function createProduct(overrides: Partial<PurchasedProductFragment> = {}): PurchasedProductFragment {
@@ -61,6 +66,8 @@ function createProduct(overrides: Partial<PurchasedProductFragment> = {}): Purch
     showLastPlacedPrice: true,
     lastPlacedPrice: money(10),
     currentPrice: { actual: money(10) },
+    lastListPrice: money(10),
+    currentListPrice: money(10),
     availableQuantity: 100,
     isReorderDue: false,
     isPriceChanged: false,
@@ -134,13 +141,20 @@ describe("PurchasedProductRow", () => {
     expect(mountRow().text()).toContain("pages.account.orders.by_item.same_price");
   });
 
-  it("shows which way the price went and the last price paid", () => {
+  it("shows which way the catalog price went and what it was", () => {
     const text = mountRow({
-      product: createProduct({ isPriceChanged: true, currentPrice: { actual: money(12) } } as never),
+      product: createProduct({ isPriceChanged: true, currentListPrice: money(8) }),
     }).text();
 
-    expect(text).toContain("pages.account.orders.reorder.price_up");
+    expect(text).toContain("pages.account.orders.reorder.price_down");
     expect(text).toContain('pages.account.orders.reorder.was_price{"price":"$10.00"}');
+  });
+
+  it("does not compare when the catalog price cannot be compared now", () => {
+    const text = mountRow({ product: createProduct({ currentListPrice: undefined }) }).text();
+
+    expect(text).not.toContain("same_price");
+    expect(text).not.toContain("was_price");
   });
 
   it("hides the comparison when the last price may not be shown", () => {
@@ -180,6 +194,16 @@ describe("PurchasedProductRow", () => {
     await wrapper.find(HISTORY).trigger("click");
 
     expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
+    expect(wrapper.find("td[colspan]").attributes("colspan")).toBe("6");
+  });
+
+  it("opens the order history inside the card in the mobile view", async () => {
+    const wrapper = mountRow({ card: true });
+
+    await wrapper.find(HISTORY).trigger("click");
+
+    expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
+    expect(wrapper.find("td").exists()).toBe(false);
   });
 
   it("swaps Reorder for a stepper with the cart quantity once the product is in the cart", async () => {

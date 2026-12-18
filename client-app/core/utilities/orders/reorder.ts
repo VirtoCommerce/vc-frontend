@@ -21,15 +21,13 @@ export type ReorderLineType = {
   sku: string;
   imageUrl?: string;
   orderedQuantity: number;
-  /** The quantity to add: the ordered one, kept within the product's current limits and stock. */
   quantity: number;
   minQuantity: number;
   maxQuantity?: number;
   packSize: number;
   product?: ReorderProductType;
-  /** Set when the line cannot be added to the cart from here. */
   unavailableReason?: ReorderUnavailableReasonType;
-  /** Price per item in the order, as the order shows it. */
+  /** The per-item price the order showed, to compare with today's price. */
   paidPrice?: MoneyFragment;
 };
 
@@ -61,19 +59,36 @@ export function getReorderMaxQuantity(product: ReorderProductType): number | und
   return limits.length ? Math.min(...limits) : undefined;
 }
 
+// The cart keeps one line per product, so order lines of the same product are reordered as one.
+function mergeLinesByProduct(orderLines: ReorderOrderLineType[]): ReorderOrderLineType[] {
+  const linesByProductId = new Map<string, ReorderOrderLineType>();
+
+  for (const line of orderLines) {
+    const sameProductLine = linesByProductId.get(line.productId);
+
+    linesByProductId.set(
+      line.productId,
+      sameProductLine ? { ...sameProductLine, quantity: sameProductLine.quantity + line.quantity } : line,
+    );
+  }
+
+  return [...linesByProductId.values()];
+}
+
 export function getReorderLines(orderLines: ReorderOrderLineType[], products: ReorderProductType[]): ReorderLineType[] {
   const productsById = new Map(products.map((product) => [product.id, product]));
 
-  return orderLines.map((line) => {
+  return mergeLinesByProduct(orderLines).map((line) => {
     const product = productsById.get(line.productId);
     const minQuantity = Math.max(product?.minQuantity ?? 1, 1);
     const maxQuantity = product ? getReorderMaxQuantity(product) : undefined;
     const packSize = product?.packSize || 1;
-    // The cart accepts only whole packs, so the quantity is rounded down to a pack and never below the smallest valid one.
+    // The cart accepts only whole packs.
     const smallestQuantity = Math.ceil(minQuantity / packSize) * packSize;
     const limitedQuantity = Math.min(line.quantity, maxQuantity ?? line.quantity);
     const quantity = Math.max(Math.floor(limitedQuantity / packSize) * packSize, smallestQuantity);
-    const isQuantityImpossible = maxQuantity !== undefined && smallestQuantity > maxQuantity;
+    const availableQuantity = product?.availabilityData.availableQuantity ?? 0;
+    const isQuantityImpossible = availableQuantity < 0 || (maxQuantity !== undefined && smallestQuantity > maxQuantity);
     const unavailableReason = getUnavailableReason(product) ?? (isQuantityImpossible ? "unavailable" : undefined);
 
     return {
@@ -94,16 +109,25 @@ export function getReorderLines(orderLines: ReorderOrderLineType[], products: Re
   });
 }
 
-/** Lines added with fewer units than ordered because of the current stock or quantity limit. */
+/** Only the stock or quantity limit counts, not pack rounding. */
 export function isReorderLineLimited(line: ReorderLineType): boolean {
-  return line.quantity < line.orderedQuantity && !!line.maxQuantity && line.orderedQuantity > line.maxQuantity;
+  return (
+    !!line.maxQuantity &&
+    line.orderedQuantity > line.maxQuantity &&
+    line.quantity < line.orderedQuantity &&
+    line.quantity + line.packSize > line.maxQuantity
+  );
 }
 
 export function getReorderPriceChange(
   paidPrice: MoneyFragment | undefined,
   currentPrice: MoneyFragment | undefined,
 ): ReorderPriceChangeType | undefined {
-  if (!paidPrice || !currentPrice || paidPrice.currency.code !== currentPrice.currency.code) {
+  if (!paidPrice || !currentPrice) {
+    return undefined;
+  }
+
+  if (paidPrice.currency.code !== currentPrice.currency.code) {
     return undefined;
   }
 

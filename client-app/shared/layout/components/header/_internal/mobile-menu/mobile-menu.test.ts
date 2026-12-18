@@ -38,15 +38,29 @@ enableAutoUnmount(afterEach);
 const toLinkList = (...titles: string[]): MenuLinkType[] =>
   titles.map((title, index) => ({ title, url: `/${title}`, priority: titles.length - index, childItems: [] }));
 
-async function mountOpened(item: ExtendedMenuLinkType) {
-  state.openedItem.value = item;
-
-  const wrapper = shallowMount(MobileMenu, {
+const mountMenu = (options: { attachTo?: HTMLElement } = {}) =>
+  shallowMount(MobileMenu, {
+    ...options,
     global: {
       mocks: { $t: (key: string) => key, $cfg: {}, $context: {} },
       stubs: { VcIcon: true, VcImage: true, RouterLink: true },
     },
   });
+
+/** The element listeners attach once the refs are set, after the first render flush. */
+async function mountSettled() {
+  state.openedItem.value = undefined;
+
+  const wrapper = mountMenu();
+  await nextTick();
+
+  return wrapper;
+}
+
+async function mountOpened(item: ExtendedMenuLinkType) {
+  state.openedItem.value = item;
+
+  const wrapper = mountMenu();
 
   // The preselected item opens once the menu is mounted.
   await nextTick();
@@ -78,6 +92,15 @@ describe("MobileMenu", () => {
     expect(getTitles(menu)).toEqual(["Round", "Square", "Threaded"]);
   });
 
+  it("names the back button of an opened submenu", async () => {
+    state.openedItem.value = { id: "catalog", title: "Catalog", children: [] };
+
+    const wrapper = mountMenu();
+    await nextTick();
+
+    expect(wrapper.get('[data-test-id="mobile-menu-back"]').attributes("aria-label")).toBe("common.buttons.back");
+  });
+
   it("puts the storefront's own items with a lower priority first", async () => {
     const children = [
       { id: "b", title: "B", priority: 20 },
@@ -85,5 +108,46 @@ describe("MobileMenu", () => {
     ];
 
     expect(getTitles(await mountOpened({ id: "user", title: "Account", children }))).toEqual(["A", "B"]);
+  });
+
+  it("keeps the overlay for the pointer only and names the keyboard's close button", async () => {
+    const wrapper = await mountSettled();
+    const overlay = wrapper.get('[data-test-id="mobile-menu-overlay"]');
+
+    expect(overlay.attributes("aria-hidden")).toBe("true");
+    expect(overlay.attributes()).not.toHaveProperty("tabindex");
+    expect(overlay.attributes()).not.toHaveProperty("role");
+    expect(wrapper.get('[data-test-id="mobile-menu-close"]').attributes("aria-label")).toBe("common.buttons.close");
+
+    await overlay.trigger("click");
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("closes on a click on the overlay only", async () => {
+    const wrapper = await mountSettled();
+
+    await wrapper.get('[data-test-id="mobile-menu-brand"]').trigger("click");
+
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    await wrapper.get('[data-test-id="mobile-menu-overlay"]').trigger("click");
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("closes on Escape inside the menu", async () => {
+    const wrapper = await mountSettled();
+
+    await wrapper.get('[data-test-id="mobile-menu-brand"]').trigger("keydown", { key: "Escape" });
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("takes the focus when it opens, so Escape reaches it from the keyboard", async () => {
+    const wrapper = mountMenu({ attachTo: document.body });
+    await nextTick();
+
+    expect(document.activeElement).toBe(wrapper.element);
   });
 });

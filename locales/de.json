@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variationen",
+        "configurable": "Konfigurierbar"
+      },
+      "in_stock": {
+        "low_stock": "Geringer Bestand: {quantity}"
+      },
       "branches_modal": {
         "title": "Filiale auswählen",
         "all_branches": "Alle Filialen",
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} weiterer Artikel | +{n} weitere Artikel",
           "search_summary": "Keine Bestellungen für „{keyword}“ | {n} Bestellung für „{keyword}“ · passende Artikel werden zuerst angezeigt | {n} Bestellungen für „{keyword}“ · passende Artikel werden zuerst angezeigt",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, aufsteigend sortiert",
-          "sorted_descending": "{column}, absteigend sortiert"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Erneut bestellen",
@@ -1606,7 +1611,6 @@
           "orders_count": "Keine Bestellungen | {n} Bestellung | {n} Bestellungen",
           "same_price": "Wie beim letzten Mal",
           "select_item": "{name} auswählen",
-          "select_all_page": "Alle auf dieser Seite auswählen",
           "selected": "Keine Artikel ausgewählt | {n} Artikel ausgewählt | {n} Artikel ausgewählt",
           "clear_selection": "Zurücksetzen",
           "added": "Keine Artikel hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt",
@@ -1619,7 +1623,8 @@
             "no_data": "Noch keine Artikel bestellt",
             "no_results": "Keine Artikel gefunden",
             "no_results_description": "Versuchen Sie eine andere Suche oder einen anderen Filter."
-          }
+          },
+          "table_description": "Bestellte Artikel"
         }
       },
       "order_details": {

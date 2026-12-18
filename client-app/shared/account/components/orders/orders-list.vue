@@ -1,57 +1,38 @@
 <template>
-  <div class="orders-list" :aria-busy="loading">
-    <div class="orders-list__head">
-      <div
-        v-for="column in SORT_COLUMNS"
-        :key="column.id"
-        class="orders-list__head-cell"
-        :class="{ 'orders-list__head-cell--end': column.id === 'total' }"
-      >
-        <VcButton
-          size="xs"
-          color="secondary"
-          variant="ghost"
-          :append-icon="getSortIcon(column.id)"
-          :aria-label="getSortLabel(column)"
-          :data-test-id="`orders-sort-${column.id}-button`"
-          @click="emit('sort', { column: column.id, direction: getNextSortDirection(column.id) })"
-        >
-          {{ $t(column.label) }}
-        </VcButton>
-      </div>
-    </div>
+  <VcTable
+    class="orders-list"
+    :columns="columns"
+    :items="orders"
+    :sort="sort"
+    :pages="pages"
+    :page="page"
+    :loading="loading"
+    :description="$t('pages.account.orders.meta.table_description')"
+    mobile-breakpoint="lg"
+    @header-click="emit('sort', $event)"
+    @page-changed="emit('pageChanged', $event)"
+  >
+    <template #mobile-item="{ item }">
+      <OrdersListRow :order="item" :order-scope="orderScope" :keyword="keyword" mobile card />
+    </template>
 
-    <div class="orders-list__rows">
-      <OrdersListRow
-        v-for="order in orders"
-        :key="order.id"
-        :order="order"
-        :order-scope="orderScope"
-        :keyword="keyword"
-        :mobile="mobile"
-      />
+    <template #desktop-item="{ item }">
+      <OrdersListRow :order="item" :order-scope="orderScope" :keyword="keyword" :mobile="mobile" />
+    </template>
 
-      <VcLoaderOverlay :visible="loading" />
-    </div>
-
-    <div v-if="isPageLimitReached" class="orders-list__page-limit">
+    <template #page-limit-message>
       {{ $t("ui_kit.reach_limit.page_limit_filters") }}
-    </div>
-
-    <div v-if="shownPages > 1" class="orders-list__pagination">
-      <VcPagination :page="page" :pages="shownPages" @update:page="emit('pageChanged', $event)" />
-    </div>
-  </div>
+    </template>
+  </VcTable>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { TABLE_PAGE_LIMIT } from "@/ui-kit/constants";
 import OrdersListRow from "./orders-list-row.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
-import type { ISortInfo, SortDirectionType } from "@/core/types";
+import type { ISortInfo } from "@/core/types";
 
 interface IEmits {
   (event: "sort", sort: ISortInfo): void;
@@ -66,94 +47,20 @@ interface IProps {
   page: number;
   pages: number;
   keyword?: string;
-  /** Phones and touch screens: turns the rows' hover quick view off. */
+  /** True on touch screens: they have no hover to open the quick view. */
   mobile?: boolean;
 }
 
 const emit = defineEmits<IEmits>();
 
-const props = defineProps<IProps>();
-
-const SORT_COLUMNS = [
-  { id: "number", label: "pages.account.orders.quick_list.order_label" },
-  { id: "createdDate", label: "pages.account.orders.date_label" },
-  { id: "total", label: "pages.account.orders.total_label" },
-] as const;
+defineProps<IProps>();
 
 const { t } = useI18n();
 
-const shownPages = computed(() => Math.min(props.pages, TABLE_PAGE_LIMIT));
-const isPageLimitReached = computed(() => props.pages > TABLE_PAGE_LIMIT && props.page >= TABLE_PAGE_LIMIT);
-
-function getSortIcon(columnId: string): string | undefined {
-  if (props.sort?.column !== columnId) {
-    return undefined;
-  }
-
-  return props.sort.direction === "asc" ? "chevron-up" : "chevron-down";
-}
-
-function getSortLabel(column: (typeof SORT_COLUMNS)[number]): string | undefined {
-  if (props.sort?.column !== column.id) {
-    return undefined;
-  }
-
-  return t(
-    props.sort.direction === "asc"
-      ? "pages.account.orders.quick_list.sorted_ascending"
-      : "pages.account.orders.quick_list.sorted_descending",
-    { column: t(column.label) },
-  );
-}
-
-function getNextSortDirection(columnId: string): SortDirectionType {
-  if (props.sort?.column !== columnId) {
-    return "desc";
-  }
-
-  return props.sort.direction === "desc" ? "asc" : "desc";
-}
+const columns = computed<VcTableColumnType[]>(() => [
+  { id: "number", title: t("pages.account.orders.quick_list.order_label"), sortable: true },
+  { id: "createdDate", title: t("pages.account.orders.date_label"), sortable: true, width: "10rem" },
+  { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
+  { id: "actions", width: "13rem", align: "right" },
+]);
 </script>
-
-<style lang="scss">
-.orders-list {
-  // The header and each row are separate grids, so every track but the first is fixed to keep them aligned.
-  --orders-list-columns: minmax(0, 1fr) 9rem 8rem 12rem;
-
-  @apply @container;
-
-  &__head {
-    @apply hidden border-b border-neutral-200 px-5 py-2;
-
-    grid-template-columns: var(--orders-list-columns);
-
-    @container (width >= theme("containers.3xl")) {
-      @apply grid items-center gap-x-5;
-    }
-  }
-
-  &__head-cell {
-    @apply flex min-w-0;
-
-    &--end {
-      @apply justify-end;
-    }
-  }
-
-  &__rows {
-    @apply relative min-h-24;
-  }
-
-  &__page-limit {
-    @apply px-5 pt-6 text-center text-sm text-neutral-600;
-  }
-
-  &__pagination {
-    @apply px-4 py-6;
-
-    @container (width >= theme("containers.xl")) {
-      @apply px-5 pb-5;
-    }
-  }
-}
-</style>

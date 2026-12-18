@@ -69,7 +69,7 @@
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
-        {{ $t("pages.account.orders.quick_list.search_summary", { keyword: appliedKeyword }, totalCount) }}
+        {{ searchSummary }}
       </template>
     </p>
 
@@ -155,13 +155,12 @@ import type { FacetTermType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
-  /** A search to open the orders with, for example the SKU of a product picked in the items view. */
   initialKeyword?: string;
 }
 
 const props = defineProps<IProps>();
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const {
   loading: ordersLoading,
@@ -212,12 +211,20 @@ const statusTerms = computed<FacetTermType[]>(() => {
 });
 
 const localKeyword = ref("");
-// The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
+// The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
 const appliedKeyword = ref("");
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
 // Only a bare search can say the product was never ordered: with a filter on, the filter may be what hid the orders.
 const isNotOrderedSearch = computed(() => !!appliedKeyword.value && isFilterEmpty.value);
+
+const searchSummary = computed(() =>
+  t(
+    "pages.account.orders.quick_list.search_summary",
+    { keyword: appliedKeyword.value, n: n(totalCount.value) },
+    totalCount.value,
+  ),
+);
 
 const emptyTitle = computed(() => {
   if (isNotOrderedSearch.value) {

@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Вариации",
+        "configurable": "Настраиваемый"
+      },
+      "in_stock": {
+        "low_stock": "Мало на складе: {quantity}"
+      },
       "branches_modal": {
         "title": "Выбрать филиал",
         "all_branches": "Все филиалы",
@@ -1424,7 +1431,7 @@
       "meta": {
         "title": "Забыли пароль"
       },
-      "header": "сбросить пароль",
+      "header": "Сбросить пароль",
       "email_will_be_sended_message": "Мы отправим вам письмо с инструкциями по сбросу пароля",
       "reset_link_was_sent_message": "Мы отправили вам ссылку для сброса пароля на ваш почтовый ящик",
       "home_button": "@:common.buttons.home"
@@ -1570,9 +1577,7 @@
           "more_items": "Ещё {n} товар | Ещё {n} товар | Ещё {n} товара | Ещё {n} товаров",
           "search_summary": "Нет заказов по запросу «{keyword}» | {n} заказ по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказа по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказов по запросу «{keyword}» · совпадающие товары показаны первыми",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, по возрастанию",
-          "sorted_descending": "{column}, по убыванию"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Повторить",
@@ -1606,7 +1611,6 @@
           "orders_count": "Нет заказов | {n} заказ | {n} заказа | {n} заказов",
           "same_price": "Как в прошлый раз",
           "select_item": "Выбрать {name}",
-          "select_all_page": "Выбрать все на странице",
           "selected": "Товары не выбраны | Выбран {n} товар | Выбрано {n} товара | Выбрано {n} товаров",
           "clear_selection": "Сбросить",
           "added": "Товары не добавлены | {n} товар добавлен в корзину | {n} товара добавлено в корзину | {n} товаров добавлено в корзину",
@@ -1619,7 +1623,8 @@
             "no_data": "Вы ещё ничего не заказывали",
             "no_results": "Товары не найдены",
             "no_results_description": "Попробуйте другой запрос или фильтр."
-          }
+          },
+          "table_description": "Заказанные товары"
         }
       },
       "order_details": {

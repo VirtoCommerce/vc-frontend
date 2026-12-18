@@ -4,6 +4,7 @@
       'vc-property',
       {
         'vc-property--disabled': disabled,
+        'vc-property--grouped': isGrouped,
       },
     ]"
   >
@@ -18,6 +19,9 @@
 </template>
 
 <script setup lang="ts">
+import { inject } from "vue";
+import { vcPropertyGroupedKey } from "./vc-property-context";
+
 interface IProps {
   label: string;
   value?: string | number | boolean | null;
@@ -25,6 +29,12 @@ interface IProps {
 }
 
 defineProps<IProps>();
+
+/**
+ * Inside a parent that groups properties (VcProductProperties provides it) the root carries `--grouped`, so a design
+ * can draw grouped properties its own way; classic draws them as usual.
+ */
+const isGrouped = inject(vcPropertyGroupedKey, false);
 </script>
 
 <style lang="scss">

@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "变体",
+        "configurable": "可定制"
+      },
+      "in_stock": {
+        "low_stock": "库存紧张：{quantity}"
+      },
       "branches_modal": {
         "title": "选择分支",
         "all_branches": "所有分支",
@@ -1570,9 +1577,7 @@
           "more_items": "还有 {n} 件商品",
           "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示",
           "list_separator": "、",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}，升序",
-          "sorted_descending": "{column}，降序"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "再次订购",
@@ -1606,7 +1611,6 @@
           "orders_count": "无订单 | {n} 个订单 | {n} 个订单",
           "same_price": "与上次相同",
           "select_item": "选择 {name}",
-          "select_all_page": "全选本页",
           "selected": "未选择商品 | 已选择 {n} 件商品 | 已选择 {n} 件商品",
           "clear_selection": "清除",
           "added": "未添加商品 | 已将 {n} 件商品加入购物车 | 已将 {n} 件商品加入购物车",
@@ -1619,7 +1623,8 @@
             "no_data": "您还没有订购任何商品",
             "no_results": "未找到商品",
             "no_results_description": "请尝试其他搜索或筛选条件。"
-          }
+          },
+          "table_description": "已订购商品"
         }
       },
       "order_details": {

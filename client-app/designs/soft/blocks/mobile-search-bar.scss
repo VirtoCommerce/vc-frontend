@@ -1,0 +1,7 @@
+// The panel hangs from the header plate and takes the plate's bottom corners, which the plate gives up while the
+// panel is out (mobile-header.scss).
+.mobile-search-bar {
+  &__content {
+    @apply rounded-es-[--vc-plate-radius] rounded-ee-[--vc-plate-radius];
+  }
+}

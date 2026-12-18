@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Varianter",
+        "configurable": "Konfigurerbar"
+      },
+      "in_stock": {
+        "low_stock": "Lav beholdning: {quantity}"
+      },
       "branches_modal": {
         "title": "Velg filial",
         "all_branches": "Alle filialer",
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} vare til | +{n} varer til",
           "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, stigende",
-          "sorted_descending": "{column}, synkende"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Bestill på nytt",
@@ -1606,7 +1611,6 @@
           "orders_count": "Ingen ordrer | {n} ordre | {n} ordrer",
           "same_price": "Samme som sist",
           "select_item": "Velg {name}",
-          "select_all_page": "Velg alle på denne siden",
           "selected": "Ingen varer valgt | {n} vare valgt | {n} varer valgt",
           "clear_selection": "Tøm",
           "added": "Ingen varer lagt til | {n} vare lagt i handlekurven | {n} varer lagt i handlekurven",
@@ -1619,7 +1623,8 @@
             "no_data": "Du har ikke bestilt noen varer ennå",
             "no_results": "Fant ingen varer",
             "no_results_description": "Prøv et annet søk eller filter."
-          }
+          },
+          "table_description": "Bestilte varer"
         }
       },
       "order_details": {
