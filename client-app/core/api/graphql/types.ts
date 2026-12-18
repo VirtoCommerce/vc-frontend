@@ -4127,8 +4127,10 @@ export type Mutations = {
   confirmTask?: Maybe<WorkTaskType>;
   createCartFromWishlist?: Maybe<CartType>;
   createConfiguredLineItem?: Maybe<ConfigurationLineItemType>;
+  /** @deprecated Not supported. Use the platform customer REST API (/api/members, /api/contacts, /api/organizations) instead. This field will be removed in a future version. */
   createContact?: Maybe<ContactType>;
   createOrderFromCart?: Maybe<CustomerOrderType>;
+  /** @deprecated Not supported. Use the platform customer REST API (/api/members, /api/contacts, /api/organizations) instead. This field will be removed in a future version. */
   createOrganization?: Maybe<Organization>;
   createPasskey?: Maybe<IdentityResultType>;
   createPunchoutRequisition?: Maybe<PunchoutCheckoutType>;
@@ -4137,10 +4139,12 @@ export type Mutations = {
   createReturn?: Maybe<ReturnType>;
   createReview?: Maybe<CreateReviewResult>;
   createSalesRepTask?: Maybe<SalesRepTask>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   createUser?: Maybe<IdentityResultType>;
   createWishlist?: Maybe<WishlistType>;
   deactivateBackInStockSubscription?: Maybe<BackInStockSubscriptionType>;
   declineQuoteRequest?: Maybe<QuoteType>;
+  /** @deprecated Not supported. Use the platform customer REST API (/api/members, /api/contacts, /api/organizations) instead. This field will be removed in a future version. */
   deleteContact?: Maybe<Scalars['Boolean']['output']>;
   deleteFcmToken?: Maybe<Scalars['Boolean']['output']>;
   deleteFile?: Maybe<Scalars['Boolean']['output']>;
@@ -4149,6 +4153,7 @@ export type Mutations = {
   deleteSalesRepTask?: Maybe<Scalars['Boolean']['output']>;
   deleteSignInKey?: Maybe<IdentityResultType>;
   deleteSkyflowCard?: Maybe<Scalars['Boolean']['output']>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   deleteUsers?: Maybe<IdentityResultType>;
   initializeCartPayment?: Maybe<InitializeCartPaymentResultType>;
   initializePayment?: Maybe<InitializePaymentResultType>;
@@ -4230,8 +4235,10 @@ export type Mutations = {
   updateQuoteAttachments?: Maybe<QuoteType>;
   updateQuoteDynamicProperties?: Maybe<QuoteType>;
   updateReturn?: Maybe<ReturnType>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   updateRole?: Maybe<IdentityResultType>;
   updateSalesRepTask?: Maybe<SalesRepTask>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   updateUser?: Maybe<IdentityResultType>;
   updateWishListItems?: Maybe<WishlistType>;
 };
@@ -5940,10 +5947,11 @@ export type PriceType = {
   actualWithTax: MoneyType;
   /** Currency */
   currency: Scalars['String']['output'];
-  /** Discount amount */
+  /** Discount amount: the displayed list price minus the displayed actual price */
   discountAmount: MoneyType;
-  /** Discount amount with tax */
+  /** Discount amount with tax: the displayed list price with tax minus the displayed actual price with tax */
   discountAmountWithTax: MoneyType;
+  /** Discount percent: the displayed discount amount divided by the displayed list price */
   discountPercent: Scalars['Decimal']['output'];
   /** Discounts */
   discounts: Array<CatalogDiscountType>;
@@ -6456,11 +6464,13 @@ export type Query = {
   category?: Maybe<Category>;
   checkDuplicateAddress?: Maybe<AddressDuplicatedResultType>;
   checkEmailUniqueness?: Maybe<Scalars['Boolean']['output']>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   checkUsernameUniqueness?: Maybe<Scalars['Boolean']['output']>;
   childCategories?: Maybe<ChildCategoriesQueryResponseType>;
   compareList?: Maybe<CompareListType>;
   configurationItems?: Maybe<ConfigurationItemsResponseType>;
   contact?: Maybe<ContactType>;
+  /** @deprecated Not supported. Use the platform customer REST API (/api/members, /api/contacts, /api/organizations) instead. This field will be removed in a future version. */
   contacts?: Maybe<ContactConnection>;
   contract?: Maybe<ContractType>;
   countries: Array<CountryType>;
@@ -6497,6 +6507,7 @@ export type Query = {
   organizationContracts?: Maybe<ContractConnection>;
   organizationOrders?: Maybe<CustomerOrderConnection>;
   organizationReturns?: Maybe<ReturnConnection>;
+  /** @deprecated Not supported. Use the platform customer REST API (/api/members, /api/contacts, /api/organizations) instead. This field will be removed in a future version. */
   organizations?: Maybe<OrganizationConnection>;
   page?: Maybe<PageType>;
   pageContext?: Maybe<PageContextResponseType>;
@@ -6531,6 +6542,7 @@ export type Query = {
   returnStatuses?: Maybe<LocalizedSettingResponseType>;
   returnableItems?: Maybe<Array<Maybe<ReturnableItemType>>>;
   returns?: Maybe<ReturnConnection>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   role?: Maybe<RoleType>;
   salesRepActivities?: Maybe<SalesRepActivityConnection>;
   salesRepCartFilterRules?: Maybe<Array<Maybe<SalesRepCartFilterRule>>>;
@@ -6568,6 +6580,7 @@ export type Query = {
   slugInfo?: Maybe<SlugInfoResponseType>;
   store?: Maybe<StoreResponseType>;
   tasks?: Maybe<WorkTaskConnection>;
+  /** @deprecated Not supported. Use the platform security REST API (/api/platform/security) instead. This field will be removed in a future version. */
   user?: Maybe<UserType>;
   validateCoupon?: Maybe<Scalars['Boolean']['output']>;
   validatePassword?: Maybe<CustomIdentityResultType>;
