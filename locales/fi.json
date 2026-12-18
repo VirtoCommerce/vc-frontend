@@ -1566,7 +1566,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Hae numerolla, nimellä tai muilla tiedoilla",
+        "search_placeholder": "Hae tuotetta, SKU:ta tai tilausnumeroa",
         "title": "Tilaukset",
         "order_number_label": "Tilausnumero",
         "purchase_number_label": "Ostotilaus",
@@ -1579,7 +1579,8 @@
         "no_orders_img_alt": "Ei tilauksia",
         "buttons": {
           "no_orders": "Jatka selaamista",
-          "reset_search": "Nollaa haku"
+          "reset_search": "Nollaa haku",
+          "find_in_catalog": "Etsi luettelosta"
         },
         "empty_states": {
           "no_data": {
@@ -1589,7 +1590,25 @@
           "no_results": {
             "title": "Hakuasi vastaavia tilauksia ei löytynyt",
             "description": "Tarkista tilausnumero tai hae tuotteen nimellä tai ostotilauksen numerolla."
+          },
+          "not_ordered": {
+            "title": "Tuotetta ”{keyword}” ei ole vielä tilattu",
+            "description": "Tarkista kirjoitusasu tai etsi tuote luettelosta."
           }
+        },
+        "quick_list": {
+          "order_label": "Tilaus",
+          "purchase_order": "Ostotilaus {number}",
+          "contains": "Sisältää",
+          "quantity": "×{quantity}",
+          "items": "Ei tuotteita | {n} tuote | {n} tuotetta",
+          "items_summary": "Ei tuotteita | {n} tuote: {names} | {n} tuotetta: {names}",
+          "units": "Ei kappaleita | {n} kpl | {n} kpl",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} tuote lisää | +{n} tuotetta lisää",
+          "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {
