@@ -864,7 +864,10 @@ describe("category page heading", () => {
   }
 
   it("shows the category's picture beside the heading, as decoration", async () => {
-    await mountCategory({ name: "Hats", images: [{ url: "https://cdn.test/hats.png" }, { url: "https://cdn.test/2.png" }] });
+    await mountCategory({
+      name: "Hats",
+      images: [{ url: "https://cdn.test/hats.png" }, { url: "https://cdn.test/2.png" }],
+    });
 
     const picture = wrapper!.get(".category__intro--pictured .category__picture .category__image");
 
