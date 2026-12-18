@@ -1616,7 +1616,6 @@
           "orders_count": "Ei tilauksia | {n} tilaus | {n} tilausta",
           "same_price": "Sama kuin viimeksi",
           "select_item": "Valitse {name}",
-          "select_all_page": "Valitse kaikki tältä sivulta",
           "selected": "Ei valittuja tuotteita | {n} tuote valittu | {n} tuotetta valittu",
           "clear_selection": "Tyhjennä",
           "added": "Tuotteita ei lisätty | {n} tuote lisätty ostoskoriin | {n} tuotetta lisätty ostoskoriin",
@@ -1629,7 +1628,8 @@
             "no_data": "Et ole vielä tilannut tuotteita",
             "no_results": "Tuotteita ei löytynyt",
             "no_results_description": "Kokeile toista hakua tai suodatinta."
-          }
+          },
+          "table_description": "Tilatut tuotteet"
         }
       },
       "order_details": {

@@ -1616,7 +1616,6 @@
           "orders_count": "Brak zamówień | {n} zamówienie | {n} zamówienia | {n} zamówień",
           "same_price": "Jak ostatnio",
           "select_item": "Wybierz {name}",
-          "select_all_page": "Zaznacz wszystko na tej stronie",
           "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
           "clear_selection": "Wyczyść",
           "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
@@ -1629,7 +1628,8 @@
             "no_data": "Nie zamówiono jeszcze żadnych produktów",
             "no_results": "Nie znaleziono produktów",
             "no_results_description": "Spróbuj innego wyszukiwania lub filtra."
-          }
+          },
+          "table_description": "Zamówione produkty"
         }
       },
       "order_details": {

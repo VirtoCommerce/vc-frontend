@@ -1616,7 +1616,6 @@
           "orders_count": "Nessun ordine | {n} ordine | {n} ordini",
           "same_price": "Come l'ultima volta",
           "select_item": "Seleziona {name}",
-          "select_all_page": "Seleziona tutto in questa pagina",
           "selected": "Nessun articolo selezionato | {n} articolo selezionato | {n} articoli selezionati",
           "clear_selection": "Cancella",
           "added": "Nessun articolo aggiunto | {n} articolo aggiunto al carrello | {n} articoli aggiunti al carrello",
@@ -1629,7 +1628,8 @@
             "no_data": "Non hai ancora ordinato nessun articolo",
             "no_results": "Nessun articolo trovato",
             "no_results_description": "Prova un'altra ricerca o un altro filtro."
-          }
+          },
+          "table_description": "Articoli ordinati"
         }
       },
       "order_details": {

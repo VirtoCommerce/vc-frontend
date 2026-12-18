@@ -98,65 +98,51 @@
 
     <VcWidget v-else size="lg">
       <template #default-container>
-        <div class="purchased-products__list" :aria-busy="loading">
-          <div class="purchased-products__select-all">
-            <VcCheckbox
-              :model-value="isAllSelected"
-              :indeterminate="isPartlySelected"
-              :disabled="!selectableIds.length || changing"
-              test-id="purchased-products-select-all-checkbox"
-              @change="selectAll"
-            >
-              {{ $t("pages.account.orders.by_item.select_all_page") }}
-            </VcCheckbox>
-          </div>
-
-          <div class="purchased-products__head">
-            <span />
-
-            <div
-              v-for="column in SORT_COLUMNS"
-              :key="column.id"
-              class="purchased-products__head-cell"
-              :class="{ 'purchased-products__head-cell--end': column.id === 'price' }"
-            >
-              <VcButton
-                size="xs"
-                color="secondary"
-                variant="ghost"
-                :append-icon="getSortIcon(column.id)"
-                :aria-label="getSortLabel(column)"
-                :data-test-id="`purchased-products-sort-${column.id}-button`"
-                @click="changeSort(column.id)"
-              >
-                {{ $t(column.label) }}
-              </VcButton>
-            </div>
-
-            <span class="purchased-products__head-label">{{ $t("common.labels.quantity") }}</span>
-          </div>
-
-          <div class="purchased-products__rows">
+        <VcTable
+          class="purchased-products__table"
+          :columns="columns"
+          :items="rows"
+          :sort="sort"
+          :pages="pages"
+          :page="page"
+          :loading="loading"
+          :description="$t('pages.account.orders.by_item.table_description')"
+          selection-mode="multiple"
+          :selection="selectedIds"
+          :is-row-selectable="isRowSelectable"
+          :row-selection-label="getSelectionLabel"
+          mobile-breakpoint="lg"
+          @header-click="changeSort"
+          @page-changed="changePage"
+          @update:selection="selectedIds = $event.map(String)"
+        >
+          <template #mobile-item="{ item, selected, toggle }">
             <PurchasedProductRow
-              v-for="product in products"
-              :key="product.productId"
-              :product="product"
+              :product="item"
               :order-scope="orderScope"
-              :line="linesById[product.productId]"
-              :selected="selectedIds.includes(product.productId)"
+              :line="linesById[item.productId]"
+              :selected="selected"
               :disabled="changing"
-              @select="select(product.productId, $event)"
-              @reorder="reorder(product.productId)"
-              @show-orders="showOrders(product)"
+              card
+              @select="toggle()"
+              @reorder="reorder(item.productId)"
+              @show-orders="showOrders(item)"
             />
+          </template>
 
-            <VcLoaderOverlay :visible="loading" />
-          </div>
-
-          <div v-if="pages > 1" class="purchased-products__pagination">
-            <VcPagination :page="page" :pages="pages" @update:page="changePage" />
-          </div>
-        </div>
+          <template #desktop-item="{ item, selected, toggle }">
+            <PurchasedProductRow
+              :product="item"
+              :order-scope="orderScope"
+              :line="linesById[item.productId]"
+              :selected="selected"
+              :disabled="changing"
+              @select="toggle()"
+              @reorder="reorder(item.productId)"
+              @show-orders="showOrders(item)"
+            />
+          </template>
+        </VcTable>
       </template>
     </VcWidget>
 
@@ -190,7 +176,7 @@ import PurchasedProductRow from "./purchased-products/purchased-product-row.vue"
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
-import type { SortDirectionType } from "@/core/types";
+import type { ISortInfo, SortDirectionType } from "@/core/types";
 import type { ReorderLineType } from "@/core/utilities";
 
 interface IEmits {
@@ -201,12 +187,7 @@ const emit = defineEmits<IEmits>();
 
 const PAGE_SIZE = 10;
 const QUICK_FILTERS = ["all", "reorderDue", "priceChanged", "lowStock"] as const;
-const SORT_COLUMNS = [
-  { id: "name", label: "pages.account.orders.by_item.item_label" },
-  { id: "ordersCount", label: "pages.account.orders.by_item.ordered_label" },
-  { id: "lastOrderedDate", label: "pages.account.orders.by_item.last_ordered" },
-  { id: "price", label: "pages.account.orders.by_item.price_label" },
-] as const;
+const SORT_COLUMNS = ["name", "ordersCount", "lastOrderedDate", "price"] as const;
 
 type QuickFilterType = (typeof QUICK_FILTERS)[number];
 
@@ -216,7 +197,7 @@ const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
   priceChanged: "pages.account.orders.by_item.quick_filters.price_changed",
   lowStock: "pages.account.orders.by_item.quick_filters.low_stock",
 };
-type SortColumnType = (typeof SORT_COLUMNS)[number]["id"];
+type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
 const { user, checkPermissions } = useUser();
@@ -267,6 +248,16 @@ const error = computed(() =>
 );
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
+// VcTable keys rows and their selection by `id`.
+const rows = computed(() => products.value.map((product) => ({ ...product, id: product.productId })));
+
+const columns = computed<VcTableColumnType[]>(() => [
+  { id: "name", title: t("pages.account.orders.by_item.item_label"), sortable: true },
+  { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
+  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8rem" },
+  { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
+  { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
+]);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
 const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
 
@@ -315,10 +306,6 @@ const selectableIds = computed(() =>
 const selectedLines = computed(() =>
   selectedIds.value.map((id) => linesById.value[id]).filter((line): line is ReorderLineType => !!line),
 );
-const isAllSelected = computed(
-  () => !!selectableIds.value.length && selectableIds.value.every((id) => selectedIds.value.includes(id)),
-);
-const isPartlySelected = computed(() => !!selectedIds.value.length && !isAllSelected.value);
 
 const selectionText = computed(() => {
   const units = selectedLines.value.reduce((sum, line) => sum + line.quantity, 0);
@@ -343,34 +330,29 @@ const selectionTotal = computed(() => {
   return isSelectionPriced ? pricesSum?.total : undefined;
 });
 
-function getSortIcon(columnId: SortColumnType): string | undefined {
-  if (sort.value.column !== columnId) {
-    return undefined;
-  }
-
-  return sort.value.direction === "asc" ? "chevron-up" : "chevron-down";
+function isRowSelectable(product: PurchasedProductFragment): boolean {
+  return selectableIds.value.includes(product.productId);
 }
 
-function getSortLabel(column: (typeof SORT_COLUMNS)[number]): string | undefined {
-  if (sort.value.column !== column.id) {
-    return undefined;
-  }
-
-  return t(
-    sort.value.direction === "asc"
-      ? "pages.account.orders.quick_list.sorted_ascending"
-      : "pages.account.orders.quick_list.sorted_descending",
-    { column: t(column.label) },
-  );
+function getSelectionLabel(product: PurchasedProductFragment): string {
+  return t("pages.account.orders.by_item.select_item", { name: product.name });
 }
 
-function changeSort(column: SortColumnType): void {
+function changeSort({ column }: ISortInfo): void {
+  if (!isSortColumn(column)) {
+    return;
+  }
+
   // Names read best A to Z; counts and prices from the highest.
   const firstDirection: SortDirectionType = column === "name" ? "asc" : "desc";
   const flippedDirection: SortDirectionType = sort.value.direction === "asc" ? "desc" : "asc";
 
   sort.value = { column, direction: sort.value.column === column ? flippedDirection : firstDirection };
   page.value = 1;
+}
+
+function isSortColumn(column: string): column is SortColumnType {
+  return (SORT_COLUMNS as readonly string[]).includes(column);
 }
 
 function changeQuickFilter(name: QuickFilterType): void {
@@ -407,14 +389,6 @@ function showOrders(product: PurchasedProductFragment): void {
   const term = product.sku || product.name;
 
   emit("showOrders", term ? toSearchPhraseKeyword(term) : "");
-}
-
-function select(id: string, value: boolean): void {
-  selectedIds.value = value ? [...selectedIds.value, id] : selectedIds.value.filter((itemId) => itemId !== id);
-}
-
-function selectAll(value: boolean): void {
-  selectedIds.value = value ? [...selectableIds.value] : [];
 }
 
 async function reorder(productId: string): Promise<void> {
@@ -517,53 +491,6 @@ onMounted(() => {
   // The chip colour alone shows the applied filter; screen readers get it as text.
   &__filter-state {
     @apply sr-only;
-  }
-
-  &__list {
-    // The header and each row are separate grids, so every track but the item is fixed to keep them aligned.
-    --purchased-products-columns: 1.25rem minmax(0, 1fr) 8rem 8.5rem 9rem 12rem;
-
-    @apply @container;
-  }
-
-  &__select-all {
-    @apply border-b border-neutral-200 px-4 py-3;
-
-    @container (width >= theme("containers.3xl")) {
-      @apply px-5;
-    }
-  }
-
-  &__head {
-    @apply hidden grid-cols-[--purchased-products-columns] border-b border-neutral-200 px-5 py-2;
-
-    @container (width >= theme("containers.3xl")) {
-      @apply grid items-center gap-x-5;
-    }
-  }
-
-  &__head-cell {
-    @apply flex min-w-0;
-
-    &--end {
-      @apply justify-end;
-    }
-  }
-
-  &__head-label {
-    @apply px-2 text-xs font-bold text-neutral-700;
-  }
-
-  &__rows {
-    @apply relative min-h-24;
-  }
-
-  &__pagination {
-    @apply px-4 py-6;
-
-    @media (width >= theme("screens.md")) {
-      @apply px-5 pb-5;
-    }
   }
 }
 </style>

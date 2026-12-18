@@ -1616,7 +1616,6 @@
           "orders_count": "No orders | {n} order | {n} orders",
           "same_price": "Same as last time",
           "select_item": "Select {name}",
-          "select_all_page": "Select all on this page",
           "selected": "No items selected | {n} item selected | {n} items selected",
           "clear_selection": "Clear",
           "added": "No items added | {n} item added to cart | {n} items added to cart",
@@ -1629,7 +1628,8 @@
             "no_data": "You haven't ordered any items yet",
             "no_results": "No items found",
             "no_results_description": "Try another search or quick filter."
-          }
+          },
+          "table_description": "Ordered items"
         }
       },
       "order_details": {

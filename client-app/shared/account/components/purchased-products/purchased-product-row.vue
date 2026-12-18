@@ -1,6 +1,11 @@
 <template>
-  <article class="purchased-product-row" :aria-labelledby="titleId">
-    <div class="purchased-product-row__select">
+  <component
+    :is="card ? 'article' : 'tr'"
+    class="purchased-product-row"
+    :class="{ 'purchased-product-row--card': card, 'purchased-product-row--expanded': expanded }"
+    :aria-labelledby="card ? titleId : undefined"
+  >
+    <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--select">
       <VcCheckbox
         :model-value="selected"
         :disabled="!canReorder || !!cartItem || disabled"
@@ -8,154 +13,175 @@
         :test-id="`purchased-product-${product.sku}-checkbox`"
         @change="emit('select', $event)"
       />
-    </div>
+    </component>
 
-    <div class="purchased-product-row__item">
-      <router-link v-if="productRoute" :to="productRoute" class="purchased-product-row__photo-link" tabindex="-1">
-        <OrderLinePhoto class="purchased-product-row__photo" :src="product.imageUrl ?? undefined" />
-      </router-link>
+    <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--item">
+      <div class="purchased-product-row__item">
+        <router-link v-if="productRoute" :to="productRoute" class="purchased-product-row__photo-link" tabindex="-1">
+          <OrderLinePhoto class="purchased-product-row__photo" :src="product.imageUrl ?? undefined" />
+        </router-link>
 
-      <OrderLinePhoto v-else class="purchased-product-row__photo" :src="product.imageUrl ?? undefined" />
+        <OrderLinePhoto v-else class="purchased-product-row__photo" :src="product.imageUrl ?? undefined" />
 
-      <div class="purchased-product-row__info">
-        <VcLink
-          v-if="productRoute"
-          :id="titleId"
-          class="purchased-product-row__name"
-          :to="productRoute"
-          :data-test-id="`purchased-product-${product.sku}-link`"
-        >
-          {{ product.name }}
-        </VcLink>
+        <div class="purchased-product-row__info">
+          <VcLink
+            v-if="productRoute"
+            :id="titleId"
+            class="purchased-product-row__name"
+            :to="productRoute"
+            :data-test-id="`purchased-product-${product.sku}-link`"
+          >
+            {{ product.name }}
+          </VcLink>
 
-        <span v-else :id="titleId" class="purchased-product-row__name">{{ product.name }}</span>
+          <span v-else :id="titleId" class="purchased-product-row__name">{{ product.name }}</span>
 
-        <span class="purchased-product-row__meta">{{ meta }}</span>
+          <span class="purchased-product-row__meta">{{ meta }}</span>
 
-        <InStock
-          v-if="line?.product"
-          class="purchased-product-row__stock"
-          :is-in-stock="line.product.availabilityData.isInStock"
-          :is-available="line.product.availabilityData.isAvailable"
-          :quantity="line.product.availabilityData.availableQuantity"
-          :is-digital="line.product.productType === ProductType.Digital"
-        />
+          <InStock
+            v-if="line?.product"
+            class="purchased-product-row__stock"
+            :is-in-stock="line.product.availabilityData.isInStock"
+            :is-available="line.product.availabilityData.isAvailable"
+            :quantity="line.product.availabilityData.availableQuantity"
+            :is-digital="line.product.productType === ProductType.Digital"
+          />
+        </div>
       </div>
-    </div>
+    </component>
 
-    <div class="purchased-product-row__ordered">
+    <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--ordered">
       <span class="purchased-product-row__ordered-count">{{ ordersAndUnits }}</span>
 
-      <span class="purchased-product-row__last">
-        <span class="purchased-product-row__label">{{ $t("pages.account.orders.by_item.last_ordered") }}</span>
+      <span v-if="card" class="purchased-product-row__last">
+        {{ $t("pages.account.orders.by_item.last_ordered") }}
         {{ $d(product.lastOrderedDate, "short") }}
       </span>
-    </div>
+    </component>
 
-    <div class="purchased-product-row__price">
-      <VcPriceDisplay
-        v-if="product.currentPrice"
-        class="purchased-product-row__current"
-        :value="product.currentPrice.actual"
+    <component :is="cellTag" v-if="!card" class="purchased-product-row__cell purchased-product-row__cell--last">
+      {{ $d(product.lastOrderedDate, "short") }}
+    </component>
+
+    <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--price">
+      <div class="purchased-product-row__price">
+        <VcPriceDisplay
+          v-if="product.currentPrice"
+          class="purchased-product-row__current"
+          :value="product.currentPrice.actual"
+        />
+
+        <span v-if="priceChange" class="purchased-product-row__price-note">
+          <VcBadge size="sm" variant="soft" rounded :color="priceChange === 'up' ? 'warning' : 'success'">
+            <VcIcon :name="priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
+
+            {{
+              priceChange === "up"
+                ? $t("pages.account.orders.reorder.price_up")
+                : $t("pages.account.orders.reorder.price_down")
+            }}
+          </VcBadge>
+
+          {{ $t("pages.account.orders.reorder.was_price", { price: product.lastPlacedPrice.formattedAmount }) }}
+        </span>
+
+        <span v-else-if="priceComparison === 'same'" class="purchased-product-row__price-note">
+          {{ $t("pages.account.orders.by_item.same_price") }}
+        </span>
+      </div>
+    </component>
+
+    <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--actions">
+      <div ref="actions" class="purchased-product-row__actions">
+        <VcButton
+          v-if="isConfigurable && productRoute"
+          class="purchased-product-row__reorder"
+          size="sm"
+          :min-width="ACTION_MIN_WIDTH"
+          color="secondary"
+          variant="outline"
+          :to="productRoute"
+          :title="$t('pages.account.orders.reorder.configurable')"
+          :aria-label="$t('pages.account.orders.by_item.choose_options')"
+          :aria-describedby="titleId"
+        >
+          {{ $t("pages.account.orders.by_item.choose_options") }}
+        </VcButton>
+
+        <QuantityControl
+          v-else-if="cartItem && line?.product"
+          class="purchased-product-row__quantity"
+          mode="stepper"
+          allow-zero
+          :model-value="cartItem.quantity"
+          :count-in-cart="cartItem.quantity"
+          :name="product.productId"
+          :min-quantity="line.minQuantity"
+          :max-quantity="line.product.maxQuantity ?? undefined"
+          :pack-size="line.packSize"
+          :available-quantity="line.product.availabilityData.availableQuantity"
+          :is-active="line.product.availabilityData.isActive"
+          :is-available="line.product.availabilityData.isAvailable"
+          :is-buyable="line.product.availabilityData.isBuyable"
+          :is-in-stock="line.product.availabilityData.isInStock"
+          :disabled="changeItemQuantityBatchedOverflowed"
+          :timeout="DEFAULT_DEBOUNCE_IN_MS"
+          :aria="{ 'aria-describedby': titleId }"
+          :data-test-id="`purchased-product-${product.sku}-quantity-stepper`"
+          @update:cart-item-quantity="changeCartQuantity"
+        />
+
+        <VcButton
+          v-else
+          class="purchased-product-row__reorder"
+          size="sm"
+          :min-width="ACTION_MIN_WIDTH"
+          color="secondary"
+          variant="outline"
+          :disabled="!canReorder || disabled"
+          :title="unavailableTitle"
+          :aria-label="$t('pages.account.orders.reorder.button')"
+          :aria-describedby="titleId"
+          :data-test-id="`purchased-product-${product.sku}-reorder-button`"
+          @click="requestReorder"
+        >
+          {{ $t("pages.account.orders.reorder.button") }}
+        </VcButton>
+
+        <VcButton
+          size="sm"
+          color="secondary"
+          variant="ghost"
+          :icon="expanded ? 'chevron-up' : 'chevron-down'"
+          :aria-label="$t('pages.account.orders.by_item.history_toggle', { name: product.name })"
+          :aria-expanded="expanded"
+          :aria-controls="expanded ? historyId : undefined"
+          :data-test-id="`purchased-product-${product.sku}-history-button`"
+          @click="expanded = !expanded"
+        />
+      </div>
+    </component>
+
+    <div v-if="card && expanded" class="purchased-product-row__history">
+      <PurchasedProductHistory
+        :id="historyId"
+        :product-id="product.productId"
+        :order-scope="orderScope"
+        @show-orders="emit('showOrders')"
       />
-
-      <span v-if="priceChange" class="purchased-product-row__price-note">
-        <VcBadge size="sm" variant="soft" rounded :color="priceChange === 'up' ? 'warning' : 'success'">
-          <VcIcon :name="priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
-
-          {{
-            priceChange === "up"
-              ? $t("pages.account.orders.reorder.price_up")
-              : $t("pages.account.orders.reorder.price_down")
-          }}
-        </VcBadge>
-
-        {{ $t("pages.account.orders.reorder.was_price", { price: product.lastPlacedPrice.formattedAmount }) }}
-      </span>
-
-      <span v-else-if="priceComparison === 'same'" class="purchased-product-row__price-note">
-        {{ $t("pages.account.orders.by_item.same_price") }}
-      </span>
     </div>
+  </component>
 
-    <div ref="actions" class="purchased-product-row__actions">
-      <VcButton
-        v-if="isConfigurable && productRoute"
-        class="purchased-product-row__reorder"
-        size="sm"
-        :min-width="ACTION_MIN_WIDTH"
-        color="secondary"
-        variant="outline"
-        :to="productRoute"
-        :title="$t('pages.account.orders.reorder.configurable')"
-        :aria-label="$t('pages.account.orders.by_item.choose_options')"
-        :aria-describedby="titleId"
-      >
-        {{ $t("pages.account.orders.by_item.choose_options") }}
-      </VcButton>
-
-      <QuantityControl
-        v-else-if="cartItem && line?.product"
-        class="purchased-product-row__quantity"
-        mode="stepper"
-        allow-zero
-        :model-value="cartItem.quantity"
-        :count-in-cart="cartItem.quantity"
-        :name="product.productId"
-        :min-quantity="line.minQuantity"
-        :max-quantity="line.product.maxQuantity ?? undefined"
-        :pack-size="line.packSize"
-        :available-quantity="line.product.availabilityData.availableQuantity"
-        :is-active="line.product.availabilityData.isActive"
-        :is-available="line.product.availabilityData.isAvailable"
-        :is-buyable="line.product.availabilityData.isBuyable"
-        :is-in-stock="line.product.availabilityData.isInStock"
-        :disabled="changeItemQuantityBatchedOverflowed"
-        :timeout="DEFAULT_DEBOUNCE_IN_MS"
-        :aria="{ 'aria-describedby': titleId }"
-        :data-test-id="`purchased-product-${product.sku}-quantity-stepper`"
-        @update:cart-item-quantity="changeCartQuantity"
+  <tr v-if="!card && expanded" class="purchased-product-row__history-row">
+    <td class="purchased-product-row__history-cell" :colspan="TABLE_COLUMNS_COUNT">
+      <PurchasedProductHistory
+        :id="historyId"
+        :product-id="product.productId"
+        :order-scope="orderScope"
+        @show-orders="emit('showOrders')"
       />
-
-      <VcButton
-        v-else
-        class="purchased-product-row__reorder"
-        size="sm"
-        :min-width="ACTION_MIN_WIDTH"
-        color="secondary"
-        variant="outline"
-        :disabled="!canReorder || disabled"
-        :title="unavailableTitle"
-        :aria-label="$t('pages.account.orders.reorder.button')"
-        :aria-describedby="titleId"
-        :data-test-id="`purchased-product-${product.sku}-reorder-button`"
-        @click="requestReorder"
-      >
-        {{ $t("pages.account.orders.reorder.button") }}
-      </VcButton>
-
-      <VcButton
-        size="sm"
-        color="secondary"
-        variant="ghost"
-        :icon="expanded ? 'chevron-up' : 'chevron-down'"
-        :aria-label="$t('pages.account.orders.by_item.history_toggle', { name: product.name })"
-        :aria-expanded="expanded"
-        :aria-controls="expanded ? historyId : undefined"
-        :data-test-id="`purchased-product-${product.sku}-history-button`"
-        @click="expanded = !expanded"
-      />
-    </div>
-
-    <PurchasedProductHistory
-      v-if="expanded"
-      :id="historyId"
-      class="purchased-product-row__history"
-      :product-id="product.productId"
-      :order-scope="orderScope"
-      @show-orders="emit('showOrders')"
-    />
-  </article>
+    </td>
+  </tr>
 </template>
 
 <script setup lang="ts">
@@ -188,6 +214,8 @@ interface IProps {
   line?: ReorderLineType;
   selected?: boolean;
   disabled?: boolean;
+  /** Renders a card for VcTable's mobile view instead of table rows. */
+  card?: boolean;
 }
 
 const emit = defineEmits<IEmits>();
@@ -196,6 +224,8 @@ const props = defineProps<IProps>();
 
 // The stepper's width, so the row keeps its size when Reorder turns into the stepper.
 const ACTION_MIN_WIDTH = "8rem";
+// The selection cell and the five columns of the items table.
+const TABLE_COLUMNS_COUNT = 6;
 
 const { t, n } = useI18n();
 const { cart, changeItemQuantityBatched, changeItemQuantityBatchedOverflowed } = useShortCart();
@@ -204,6 +234,8 @@ const titleId = useComponentId("purchased-product-row-title");
 const historyId = useComponentId("purchased-product-row-history");
 
 const expanded = ref(false);
+
+const cellTag = computed(() => (props.card ? "div" : "td"));
 const actionsElement = useTemplateRef<HTMLElement>("actions");
 // Reorder and the stepper replace each other: focus moves to the new control only when this row caused the swap.
 const isFocusPending = ref(false);
@@ -291,39 +323,88 @@ watch(
 
 <style lang="scss">
 .purchased-product-row {
-  @apply grid gap-x-4 gap-y-3 border-b border-neutral-200 px-4 py-4;
+  $card: "";
+  $expanded: "";
 
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "select item    item"
-    ".      ordered price"
-    "actions actions actions";
+  @apply border-b border-neutral-200;
 
+  &--card {
+    $card: &;
+
+    @apply grid gap-x-4 gap-y-3 p-4;
+
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "select  item    item"
+      ".       ordered price"
+      "actions actions actions";
+  }
+
+  &--expanded {
+    $expanded: &;
+  }
+
+  &:not(#{$card})#{$expanded},
   &:last-child {
     @apply border-b-0;
   }
 
-  @container (width >= theme("containers.3xl")) {
-    @apply items-center gap-x-5 px-5;
+  &__cell {
+    @apply px-4 py-3 text-sm;
 
-    grid-template-columns: var(--purchased-products-columns);
-    grid-template-areas: "select item ordered last price actions";
-  }
+    #{$card} & {
+      @apply p-0;
+    }
 
-  &__select {
-    @apply flex pt-0.5;
+    &--select {
+      @apply w-px;
 
-    grid-area: select;
+      #{$card} & {
+        @apply w-auto pt-0.5;
 
-    @container (width >= theme("containers.3xl")) {
-      @apply pt-0;
+        grid-area: select;
+      }
+    }
+
+    &--item {
+      #{$card} & {
+        grid-area: item;
+      }
+    }
+
+    &--ordered {
+      #{$card} & {
+        @apply flex flex-col gap-0.5;
+
+        grid-area: ordered;
+      }
+    }
+
+    &--last {
+      @apply text-neutral-600;
+    }
+
+    &--price {
+      #{$card} & {
+        grid-area: price;
+      }
+    }
+
+    &--actions {
+      #{$card} & {
+        @apply border-t border-neutral-200 pt-2;
+
+        grid-area: actions;
+      }
+
+      @media print {
+        @apply hidden;
+      }
     }
   }
 
   &__item {
     @apply flex min-w-0 items-start gap-3;
-
-    grid-area: item;
   }
 
   &__photo-link {
@@ -346,44 +427,16 @@ watch(
     @apply max-w-full truncate text-xs text-neutral-600;
   }
 
-  &__ordered {
-    @apply flex min-w-0 flex-col gap-0.5 text-sm;
-
-    grid-area: ordered;
-
-    // Rows give the date its own column under its own header: the two parts become grid items of the row.
-    @container (width >= theme("containers.3xl")) {
-      @apply contents;
-    }
-  }
-
   &__ordered-count {
     @apply font-bold;
-
-    @container (width >= theme("containers.3xl")) {
-      grid-area: ordered;
-    }
   }
 
   &__last {
     @apply text-neutral-600;
-
-    @container (width >= theme("containers.3xl")) {
-      grid-area: last;
-    }
-  }
-
-  // Rows have a column header for the date; cards say what it is.
-  &__label {
-    @container (width >= theme("containers.3xl")) {
-      @apply sr-only;
-    }
   }
 
   &__price {
     @apply flex min-w-0 flex-col items-end gap-1 text-end;
-
-    grid-area: price;
   }
 
   &__current {
@@ -395,16 +448,10 @@ watch(
   }
 
   &__actions {
-    @apply flex items-center justify-between gap-3 border-t border-neutral-200 pt-2;
+    @apply flex items-center justify-end gap-2;
 
-    grid-area: actions;
-
-    @container (width >= theme("containers.3xl")) {
-      @apply justify-end border-t-0 pt-0;
-    }
-
-    @media print {
-      @apply hidden;
+    #{$card} & {
+      @apply justify-between;
     }
   }
 
@@ -418,6 +465,18 @@ watch(
 
   &__history {
     grid-column: 1 / -1;
+  }
+
+  &__history-row {
+    @apply border-b border-neutral-200;
+
+    &:last-child {
+      @apply border-b-0;
+    }
+  }
+
+  &__history-cell {
+    @apply px-4 pb-4;
   }
 }
 </style>

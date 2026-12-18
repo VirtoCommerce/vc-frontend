@@ -1616,7 +1616,6 @@
           "orders_count": "Keine Bestellungen | {n} Bestellung | {n} Bestellungen",
           "same_price": "Wie beim letzten Mal",
           "select_item": "{name} auswählen",
-          "select_all_page": "Alle auf dieser Seite auswählen",
           "selected": "Keine Artikel ausgewählt | {n} Artikel ausgewählt | {n} Artikel ausgewählt",
           "clear_selection": "Zurücksetzen",
           "added": "Keine Artikel hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt",
@@ -1629,7 +1628,8 @@
             "no_data": "Noch keine Artikel bestellt",
             "no_results": "Keine Artikel gefunden",
             "no_results_description": "Versuchen Sie eine andere Suche oder einen anderen Filter."
-          }
+          },
+          "table_description": "Bestellte Artikel"
         }
       },
       "order_details": {

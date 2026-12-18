@@ -1616,7 +1616,6 @@
           "orders_count": "Inga ordrar | {n} order | {n} ordrar",
           "same_price": "Samma som förra gången",
           "select_item": "Välj {name}",
-          "select_all_page": "Välj alla på den här sidan",
           "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
           "clear_selection": "Rensa",
           "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
@@ -1629,7 +1628,8 @@
             "no_data": "Du har inte beställt några artiklar än",
             "no_results": "Inga artiklar hittades",
             "no_results_description": "Prova en annan sökning eller ett annat filter."
-          }
+          },
+          "table_description": "Beställda artiklar"
         }
       },
       "order_details": {

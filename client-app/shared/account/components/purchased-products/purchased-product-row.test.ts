@@ -180,6 +180,16 @@ describe("PurchasedProductRow", () => {
     await wrapper.find(HISTORY).trigger("click");
 
     expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
+    expect(wrapper.find("td[colspan]").attributes("colspan")).toBe("6");
+  });
+
+  it("opens the order history inside the card in the mobile view", async () => {
+    const wrapper = mountRow({ card: true });
+
+    await wrapper.find(HISTORY).trigger("click");
+
+    expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
+    expect(wrapper.find("td").exists()).toBe(false);
   });
 
   it("swaps Reorder for a stepper with the cart quantity once the product is in the cart", async () => {

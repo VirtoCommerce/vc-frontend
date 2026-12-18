@@ -1616,7 +1616,6 @@
           "orders_count": "Ingen ordrer | {n} ordre | {n} ordrer",
           "same_price": "Samme som sist",
           "select_item": "Velg {name}",
-          "select_all_page": "Velg alle på denne siden",
           "selected": "Ingen varer valgt | {n} vare valgt | {n} varer valgt",
           "clear_selection": "Tøm",
           "added": "Ingen varer lagt til | {n} vare lagt i handlekurven | {n} varer lagt i handlekurven",
@@ -1629,7 +1628,8 @@
             "no_data": "Du har ikke bestilt noen varer ennå",
             "no_results": "Fant ingen varer",
             "no_results_description": "Prøv et annet søk eller filter."
-          }
+          },
+          "table_description": "Bestilte varer"
         }
       },
       "order_details": {
