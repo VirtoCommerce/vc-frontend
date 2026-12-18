@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variações",
+        "configurable": "Configurável"
+      },
+      "in_stock": {
+        "low_stock": "Estoque baixo: {quantity}"
+      },
       "branches_modal": {
         "title": "Selecionar Filial",
         "all_branches": "Todas as filiais",

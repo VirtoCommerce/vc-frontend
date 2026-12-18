@@ -1,14 +1,14 @@
 import { computed } from "vue";
 import { useWhiteLabeling } from "@/core/composables";
-import { useThemeSnapshot } from "@/core/theme-snapshot";
 
+/**
+ * @deprecated Use `AppLogo` (`@/shared/layout`): it picks the image by the colour the footer paints, which a preset or
+ * a design may make light.
+ */
 export function useFooterLogo() {
-  const { logoUrl, darkLogoUrl, secondaryLogoUrl } = useWhiteLabeling();
-  const { isThemeApplied } = useThemeSnapshot();
+  const { logoUrl, darkLogoUrl } = useWhiteLabeling();
 
-  const footerLogoUrl = computed(() =>
-    isThemeApplied() ? (darkLogoUrl.value ?? logoUrl.value) : secondaryLogoUrl.value,
-  );
+  const footerLogoUrl = computed(() => darkLogoUrl.value ?? logoUrl.value);
 
   return { footerLogoUrl };
 }

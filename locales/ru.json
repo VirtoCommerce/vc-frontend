@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Вариации",
+        "configurable": "Настраиваемый"
+      },
+      "in_stock": {
+        "low_stock": "Мало на складе: {quantity}"
+      },
       "branches_modal": {
         "title": "Выбрать филиал",
         "all_branches": "Все филиалы",
@@ -1421,7 +1428,7 @@
       "meta": {
         "title": "Забыли пароль"
       },
-      "header": "сбросить пароль",
+      "header": "Сбросить пароль",
       "email_will_be_sended_message": "Мы отправим вам письмо с инструкциями по сбросу пароля",
       "reset_link_was_sent_message": "Мы отправили вам ссылку для сброса пароля на ваш почтовый ящик",
       "home_button": "@:common.buttons.home"

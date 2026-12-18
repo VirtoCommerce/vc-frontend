@@ -3,6 +3,7 @@
     "user": {
       "title": "Two-factor authentication",
       "not_required": "Signing in needs only your password.",
+      "lockout_disabled": "Signing in needs a code, but this account can't use one.",
       "required_by": {
         "User": "It's on: we send a code to {destination} every time you sign in.",
         "Administrator": "The administrator turned it on for your account: we send a code to {destination} every time you sign in.",
@@ -37,10 +38,11 @@
       "admin_managed": "The store administrator manages two-factor authentication.",
       "locked": "Set by the administrator: you can't turn it off.",
       "organization": "Your company turned it on for all its members, so you can't change it here.",
+      "lockout_disabled": "Two-factor authentication isn't available for your account, so you can't change it here. Contact your administrator.",
       "operator": "You can't change it while you act on behalf of the customer."
     },
     "messages": {
-      "confirm_email": "Confirm your email to turn on two-factor authentication.",
+      "provider_not_available": "We can't send a code to this account. Contact your administrator.",
       "turned_on": "Two-factor authentication is on.",
       "turned_off": "Two-factor authentication is off."
     },
