@@ -30,7 +30,7 @@
       <template v-else-if="!items.length">
         <slot v-if="$slots['mobile-empty']" name="mobile-empty" />
 
-        <VcEmptyView v-else variant="search" :text="$t('ui_kit.table.empty')" />
+        <DefaultEmptyState v-else />
       </template>
 
       <!-- Mobile item view -->
@@ -180,7 +180,7 @@
 
           <tr v-else>
             <td :colspan="stateColspan" class="vc-table__state-cell">
-              <VcEmptyView variant="search" :text="$t('ui_kit.table.empty')" />
+              <DefaultEmptyState />
             </td>
           </tr>
         </tbody>
@@ -819,6 +819,18 @@ const HeaderCellRenderer = defineComponent({
   },
 });
 
+const DefaultEmptyState = defineComponent({
+  setup() {
+    return () =>
+      h(VcEmptyView, {
+        icon: "documents",
+        size: "md",
+        text: t("ui_kit.table.empty_states.no_data.title"),
+        description: t("ui_kit.table.empty_states.no_data.description"),
+      });
+  },
+});
+
 // Default error state, shared between the desktop (table cell) and mobile branches
 // so the markup isn't duplicated. The consumer-provided `#error` slot overrides this in both.
 const DefaultErrorState = defineComponent({
@@ -826,7 +838,7 @@ const DefaultErrorState = defineComponent({
     return () =>
       h(
         VcEmptyView,
-        { variant: "error", text: t("ui_kit.table.error") },
+        { variant: "error", size: "md", text: t("ui_kit.table.error") },
         hasRetryListener.value
           ? {
               button: () =>

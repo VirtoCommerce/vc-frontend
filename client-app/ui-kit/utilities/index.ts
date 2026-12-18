@@ -15,6 +15,7 @@ export * from "./logger";
 export * from "./optional-chunk";
 export * from "./price";
 export * from "./roving-focus";
+export * from "./slots";
 export * from "./string-array";
 export * from "./text-diff";
 export * from "./variant-compat";

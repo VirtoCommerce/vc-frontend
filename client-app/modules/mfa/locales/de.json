@@ -3,6 +3,7 @@
     "user": {
       "title": "Zwei-Faktor-Authentifizierung",
       "not_required": "Für die Anmeldung ist nur Ihr Passwort erforderlich.",
+      "lockout_disabled": "Für die Anmeldung ist ein Code erforderlich, aber dieses Konto kann keinen verwenden.",
       "required_by": {
         "User": "Sie ist aktiviert: Wir senden bei jeder Anmeldung einen Code an {destination}.",
         "Administrator": "Der Administrator hat sie für Ihr Konto aktiviert: Wir senden bei jeder Anmeldung einen Code an {destination}.",
@@ -37,10 +38,11 @@
       "admin_managed": "Die Zwei-Faktor-Authentifizierung wird vom Shop-Administrator verwaltet.",
       "locked": "Vom Administrator festgelegt: Sie können sie nicht deaktivieren.",
       "organization": "Ihr Unternehmen hat sie für alle Mitglieder aktiviert, daher können Sie dies hier nicht ändern.",
+      "lockout_disabled": "Die Zwei-Faktor-Authentifizierung ist für Ihr Konto nicht verfügbar, daher können Sie dies hier nicht ändern. Wenden Sie sich an Ihren Administrator.",
       "operator": "Sie können dies nicht ändern, während Sie im Namen des Kunden handeln."
     },
     "messages": {
-      "confirm_email": "Bestätigen Sie Ihre E-Mail-Adresse, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
+      "provider_not_available": "Wir können für dieses Konto keinen Code senden. Wenden Sie sich an Ihren Administrator.",
       "turned_on": "Die Zwei-Faktor-Authentifizierung ist aktiviert.",
       "turned_off": "Die Zwei-Faktor-Authentifizierung ist deaktiviert."
     },

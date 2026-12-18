@@ -8,7 +8,7 @@
   >
     <div v-if="!compact" class="app-footer__top">
       <div class="app-footer__brand">
-        <VcImage :src="footerLogoUrl" :alt="$context.storeName" class="app-footer__logo" lazy />
+        <AppLogo class="app-footer__logo" />
       </div>
 
       <nav class="app-footer__links">
@@ -63,10 +63,10 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { useNavigations, useWhiteLabeling } from "@/core/composables";
-import { useFooterLogo } from "@/shared/layout/composables/useFooterLogo";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
 import FooterLinks from "./_internal/footer-links.vue";
+import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 
 interface IProps {
   compact?: boolean;
@@ -75,7 +75,6 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const { footerLinks: whiteLabelingFooterLinks } = useWhiteLabeling();
-const { footerLogoUrl } = useFooterLogo();
 const { footerLinks, fetchFooterLinks } = useNavigations();
 const { footerColumns: themeFooterColumns, copyright, isCreditShown, siteFooter } = useThemeChrome();
 
@@ -91,6 +90,9 @@ onMounted(() => {
 <style lang="scss">
 .app-footer {
   &__top {
+    // The colour painted under the logo, for AppLogo; a design that paints another sets --app-footer-logo-bg-color.
+    --app-logo-bg-color: var(--app-footer-logo-bg-color, var(--footer-top-bg-color));
+
     @apply bg-[--footer-top-bg-color] px-10 pb-7 pt-8 text-[--footer-top-text-color];
 
     @media (width >= theme("screens.sm")) {

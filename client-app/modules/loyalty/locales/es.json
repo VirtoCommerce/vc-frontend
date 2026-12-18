@@ -49,9 +49,7 @@
       "missions": {
         "title": "Misiones y desafíos",
         "description": "Completa misiones para ganar puntos extra de Virto Rewards.",
-        "load_error": "No pudimos cargar tus misiones. Inténtalo de nuevo.",
         "retry_button": "Inténtalo de nuevo",
-        "empty_list": "Todavía no tienes misiones. Vuelve pronto para descubrir nuevas formas de ganar puntos.",
         "balance_banner": {
           "label": "Saldo de Virto Rewards",
           "points": "puntos",
@@ -95,6 +93,16 @@
           "count_requirement": "Realiza {target} pedidos separados",
           "close": "Cerrar",
           "redeem_products": "Canjear productos"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "No se pudieron cargar las misiones",
+            "description": "Revisa tu conexión e inténtalo de nuevo."
+          },
+          "no_data": {
+            "title": "Aún no hay misiones",
+            "description": "Aquí aparecerán nuevas formas de ganar puntos. Vuelve pronto."
+          }
         }
       }
     }

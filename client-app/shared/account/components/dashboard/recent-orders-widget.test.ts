@@ -91,8 +91,12 @@ function mountWidget(inLayout = true) {
       stubs: {
         VcWidget: { template: '<div class="widget"><slot name="append" /><slot name="default-container" /></div>' },
         VcEmptyView: {
-          props: ["text", "variant", "icon"],
-          template: '<div class="empty-view" :data-variant="variant">{{ text }}<slot name="button" /></div>',
+          props: ["text", "description", "variant", "icon"],
+          template: `
+            <div class="empty-view" :data-variant="variant" :data-icon="icon" :data-description="description">
+              {{ text }}<slot name="button" />
+            </div>
+          `,
         },
         OrdersTable: true,
         VcLink: true,
@@ -324,7 +328,13 @@ describe("RecentOrdersWidget", () => {
     const wrapper = mountWidget();
     await flushPromises();
 
-    expect(wrapper.find(".empty-view").text()).toContain("shared.account.dashboard.recent_orders.empty");
+    const emptyView = wrapper.find(".empty-view");
+    expect(emptyView.attributes("data-variant")).toBeUndefined();
+    expect(emptyView.attributes("data-icon")).toBe("orders");
+    expect(emptyView.attributes("data-description")).toBe(
+      "shared.account.dashboard.recent_orders.empty_states.no_data.description",
+    );
+    expect(emptyView.text()).toContain("shared.account.dashboard.recent_orders.empty_states.no_data.title");
     expect(wrapper.find(".empty-view .cta").exists()).toBe(true);
     expect(wrapper.findComponent(OrdersTable).exists()).toBe(false);
   });
@@ -338,7 +348,12 @@ describe("RecentOrdersWidget", () => {
     await wrapper.findAll(".recent-orders-widget__filter .vc-tab-switch button")[1].trigger("click");
     await flushPromises();
 
-    expect(wrapper.find(".empty-view").text()).toBe("shared.account.dashboard.recent_orders.no_results");
+    const emptyView = wrapper.find(".empty-view");
+    expect(emptyView.attributes("data-variant")).toBe("search");
+    expect(emptyView.attributes("data-description")).toBe(
+      "shared.account.dashboard.recent_orders.empty_states.no_results.description",
+    );
+    expect(emptyView.text()).toBe("shared.account.dashboard.recent_orders.no_results");
     expect(wrapper.find(".empty-view .cta").exists()).toBe(false);
   });
 
@@ -351,8 +366,36 @@ describe("RecentOrdersWidget", () => {
 
     expect(getOrders).toHaveBeenCalledWith(expect.anything(), SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT);
     expect(wrapper.find(".empty-view").attributes("data-variant")).toBe("error");
-    expect(wrapper.find(".empty-view").text()).toBe("shared.account.dashboard.recent_orders.load_failed");
+    expect(wrapper.find(".empty-view").attributes("data-description")).toBe(
+      "shared.account.dashboard.recent_orders.empty_states.load_failed.description",
+    );
+    expect(wrapper.find(".empty-view").text()).toContain("shared.account.dashboard.recent_orders.load_failed");
     expect(wrapper.findComponent(OrdersTable).exists()).toBe(false);
+  });
+
+  it("retries a failed load from the error view", async () => {
+    getOrders.mockRejectedValueOnce(new Error("network"));
+
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    const retry = wrapper.get(".empty-view .cta");
+    expect(retry.text()).toBe("shared.account.dashboard.recent_orders.retry_button");
+
+    let answer: (value: unknown) => void = () => {};
+    getOrders.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+
+    await retry.trigger("click");
+
+    expect(getOrders).toHaveBeenCalledTimes(2);
+    expect(wrapper.find(".empty-view").exists()).toBe(false);
+    expect(wrapper.find(".cta").exists()).toBe(false);
+
+    answer(response([order("1")]));
+    await flushPromises();
+
+    expect(wrapper.find(".empty-view").exists()).toBe(false);
+    expect(wrapper.findComponent(OrdersTable).props("orders")).toEqual([order("1")]);
   });
 
   // A chip clicked while the previous list is still loading must not be overwritten when that list lands late.

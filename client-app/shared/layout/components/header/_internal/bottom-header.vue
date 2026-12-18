@@ -6,13 +6,7 @@
         :style="logoStyle"
         class="bottom-header__logo-link"
       >
-        <VcImage
-          :src="headerLogoUrl"
-          :alt="$context.storeName"
-          class="bottom-header__logo"
-          :class="{ 'bottom-header__logo--sized': !!logoWidth }"
-          lazy
-        />
+        <AppLogo class="bottom-header__logo" :class="{ 'bottom-header__logo--sized': !!logoWidth }" />
       </router-link>
 
       <!-- Catalog button -->
@@ -51,8 +45,8 @@
     <transition
       enter-from-class="bottom-header__dropdown--closed"
       leave-to-class="bottom-header__dropdown--closed"
-      enter-active-class="will-change-transform"
-      leave-active-class="will-change-transform bottom-header__dropdown--leaving"
+      enter-active-class="bottom-header__dropdown--moving"
+      leave-active-class="bottom-header__dropdown--moving bottom-header__dropdown--leaving"
     >
       <div
         v-if="hasCatalogDropdown && catalogMenuVisible"
@@ -80,7 +74,6 @@ import { computed, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, to
 import { useRoute, useRouter } from "vue-router";
 import { useNavigations } from "@/core/composables";
 import { useUser } from "@/shared/account/composables/useUser";
-import { useHeaderLogo } from "@/shared/layout/composables/useHeaderLogo";
 import { usePreferencesMenu } from "@/shared/layout/composables/usePreferencesMenu";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
@@ -88,6 +81,7 @@ import CatalogMenu from "./catalog-menu.vue";
 import SearchBar from "./search-bar/search-bar.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import type { StyleValue } from "vue";
+import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 import LinkDefault from "@/shared/layout/components/header/_internal/link-components/link-default.vue";
 
 interface IProps {
@@ -104,7 +98,6 @@ const catalogMenuVisible = defineModel<boolean>("catalogMenuVisible", { default:
 const router = useRouter();
 const { isMultiOrganization } = useUser();
 const { hasPreferences } = usePreferencesMenu();
-const { headerLogoUrl } = useHeaderLogo();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
 const { catalogMenuItems, desktopMainMenuItems } = useNavigations();
 
@@ -217,6 +210,9 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .bottom-header {
+  // The colour painted under the logo, for AppLogo; a design that paints another sets --bottom-header-logo-bg-color.
+  --app-logo-bg-color: var(--bottom-header-logo-bg-color, var(--header-bottom-bg-color));
+
   @apply relative bg-[--header-bottom-bg-color] text-[--header-bottom-text-color];
 
   &__row {
@@ -272,6 +268,10 @@ onBeforeUnmount(() => {
     // Where it slides in from and back to, under the row.
     &--closed {
       @apply -translate-y-full;
+    }
+
+    &--moving {
+      @apply will-change-transform;
     }
   }
 

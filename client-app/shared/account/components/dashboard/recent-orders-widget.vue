@@ -55,21 +55,30 @@
           <!-- A failure replaces the table: the previous rows would otherwise read as this filter's result. -->
           <VcEmptyView
             v-if="failed && !loading"
-            :text="$t('shared.account.dashboard.recent_orders.load_failed')"
             variant="error"
-          />
+            :text="$t('shared.account.dashboard.recent_orders.load_failed')"
+            :description="$t('shared.account.dashboard.recent_orders.empty_states.load_failed.description')"
+          >
+            <template #button>
+              <VcButton variant="outline" color="secondary" prepend-icon="refresh-cw" @click="load">
+                {{ $t("shared.account.dashboard.recent_orders.retry_button") }}
+              </VcButton>
+            </template>
+          </VcEmptyView>
 
           <!-- With a status chosen, an empty list means "none in this status", not "never ordered". -->
           <VcEmptyView
             v-else-if="!orders.length && !loading && status"
+            variant="search"
             :text="$t('shared.account.dashboard.recent_orders.no_results')"
-            icon="outline-order"
+            :description="$t('shared.account.dashboard.recent_orders.empty_states.no_results.description')"
           />
 
           <VcEmptyView
             v-else-if="!orders.length && !loading"
-            :text="$t('shared.account.dashboard.recent_orders.empty')"
-            icon="outline-order"
+            icon="orders"
+            :text="$t('shared.account.dashboard.recent_orders.empty_states.no_data.title')"
+            :description="$t('shared.account.dashboard.recent_orders.empty_states.no_data.description')"
           >
             <template #button>
               <VcButton v-if="continue_shopping_link" :external-link="continue_shopping_link">

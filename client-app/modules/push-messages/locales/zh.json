@@ -3,7 +3,6 @@
     "title": "通知",
     "menu_item_name": "通知",
     "alerts": "提醒",
-    "empty_list": "您目前没有新通知",
     "options": {
       "make_all_as_read": "全部标记为已读",
       "make_all_as_unread": "全部标记为未读"
@@ -16,6 +15,12 @@
     "view_all": "查看所有通知",
     "show_unread_only": "仅显示未读",
     "mark_as_read": "标记为已读",
-    "mark_as_unread": "标记为未读"
+    "mark_as_unread": "标记为未读",
+    "empty_states": {
+      "caught_up": {
+        "title": "您已查看所有通知",
+        "description": "有关订单、报价和账户的新动态将显示在这里。"
+      }
+    }
   }
 }

@@ -8,8 +8,6 @@
     "scope": {
       "own": "Mine returer"
     },
-    "no_returns_message": "Det finnes ingen returer ennå",
-    "no_results_message": "Ingen returer samsvarer med søket",
     "search_placeholder": "Søk etter RMA, ordre, referanse eller produkt",
     "search_placeholder_organization": "Søk etter RMA, ordre, referanse, produkt eller kjøper",
     "search_aria": "Søk i returer",
@@ -60,7 +58,12 @@
         "quantity": "Antall"
       },
       "quantity_for": "Returantall for {name}",
-      "continue": "Fortsett"
+      "continue": "Fortsett",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Varene kan være utenfor returfristen eller ikke kvalifisere for retur."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Returer er slått av for denne butikken",
@@ -97,11 +100,20 @@
         "status": "Status",
         "quantity": "Antall"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ingen returer ennå",
+        "description": "Returer du starter fra en bestilling, vises her med status."
+      },
+      "no_results": {
+        "title": "Ingen returer samsvarer med søket",
+        "description": "Prøv et annet søkeord eller fjern status- eller datofilteret."
+      }
     }
   },
   "return_details": {
     "title": "Retur {0}",
-    "not_found_message": "Denne returen ble ikke funnet",
     "summary_section": "Sammendrag",
     "items_section": "Varer",
     "order_number": "Ordrenummer",
@@ -115,7 +127,13 @@
       "requested": "Forespurt",
       "approved": "Godkjent"
     },
-    "table_description": "returnerte varer"
+    "table_description": "returnerte varer",
+    "empty_states": {
+      "not_found": {
+        "title": "Retur ikke funnet",
+        "description": "Den kan være kansellert eller tilhøre en annen konto."
+      }
+    }
   },
   "return_cancel": {
     "title": "Avbryt retur",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Legg til returdetaljer",
     "title_with_number": "Legg til detaljer for retur {number}",
-    "not_editable_message": "Denne returen kan ikke lenger endres",
-    "not_editable_message_with_status": "Denne returen kan ikke lenger endres — statusen er {status}",
     "details_section": "Detaljer",
     "bulk_section": "Bruk på alle linjer",
     "apply_to_all": "Bruk én årsak på alle {count} linjene",
@@ -150,6 +166,13 @@
     "uploads_pending": "Venter på at filene skal lastes opp",
     "uploads_failed": "Noen filer kunne ikke lastes opp. Fjern dem eller prøv igjen før du sender.",
     "quantity_for": "Antall som returneres for {name}",
-    "available": "av {quantity} tilgjengelig"
+    "available": "av {quantity} tilgjengelig",
+    "empty_states": {
+      "not_editable": {
+        "title": "Denne returen kan ikke lenger endres",
+        "description": "Du kan fortsatt se den i returlisten din.",
+        "description_with_status": "Statusen er {status}. Du kan fortsatt se den i returlisten din."
+      }
+    }
   }
 }

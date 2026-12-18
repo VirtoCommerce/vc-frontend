@@ -15,22 +15,26 @@ export function useUserQuotes() {
   const pages: Ref<number> = ref(0);
   const page: Ref<number> = ref(1);
   const keyword: Ref<string> = ref("");
+  // The keyword of the list on screen; `keyword` follows the input as it is typed.
+  const appliedKeyword: Ref<string> = ref("");
   const sort: Ref<ISortInfo> = ref(DEFAULT_SORT);
 
   async function fetchQuotes(): Promise<void> {
     fetching.value = true;
 
     const sortingExpression = getSortingExpression(sort.value);
+    const requestKeyword = keyword.value.trim();
 
     try {
       const response = await getQuotes({
         first: itemsPerPage.value,
         after: String((page.value - 1) * itemsPerPage.value),
-        keyword: keyword.value.trim(),
+        keyword: requestKeyword,
         sort: sortingExpression,
       });
 
       quotes.value = response.items ?? [];
+      appliedKeyword.value = requestKeyword;
       pages.value = Math.ceil((response.totalCount ?? 0) / itemsPerPage.value);
     } catch (e) {
       Logger.error("useUserQuotes.fetchQuotes", e);
@@ -47,6 +51,7 @@ export function useUserQuotes() {
     pages,
     page,
     keyword,
+    appliedKeyword,
     sort,
     fetchQuotes,
   };
