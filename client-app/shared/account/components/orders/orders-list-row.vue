@@ -189,23 +189,18 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "lead   lead"
-    "order  total"
-    "toggle toggle"
-    "lines  lines";
+    "lead  lead"
+    "order total";
 
   &:last-of-type {
     @apply border-b-0;
   }
 
-  // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
   @container (width >= theme("containers.xl")) {
     @apply items-center px-5;
 
     grid-template-columns: var(--orders-list-columns);
-    grid-template-areas:
-      "lead  order total toggle"
-      "lines lines lines lines";
+    grid-template-areas: "lead order total toggle";
   }
 
   &__lead {
@@ -293,10 +288,12 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   &__toggle {
     @apply border-t border-neutral-200 pt-2;
 
-    grid-area: toggle;
+    grid-column: 1 / -1;
 
     @container (width >= theme("containers.xl")) {
       @apply justify-self-end border-t-0 pt-0;
+
+      grid-area: toggle;
     }
 
     @media print {
@@ -304,7 +301,6 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
     }
   }
 
-  // Cards get the labelled button, rows the square icon one: the switch follows the list's width, not the viewport.
   &__toggle-text-button {
     @container (width >= theme("containers.xl")) {
       @apply hidden;
@@ -318,7 +314,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   }
 
   &__lines {
-    grid-area: lines;
+    grid-column: 1 / -1;
   }
 }
 </style>

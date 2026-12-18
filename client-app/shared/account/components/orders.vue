@@ -68,7 +68,7 @@
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
-        {{ $t("pages.account.orders.quick_list.search_summary", { keyword: appliedKeyword }, totalCount) }}
+        {{ searchSummary }}
       </template>
     </p>
 
@@ -150,7 +150,7 @@ import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
 import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const {
   loading: ordersLoading,
@@ -194,6 +194,14 @@ const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterE
 
 // Only a bare search can say the product was never ordered: with a filter on, the filter may be what hid the orders.
 const isNotOrderedSearch = computed(() => !!appliedKeyword.value && isFilterEmpty.value);
+
+const searchSummary = computed(() =>
+  t(
+    "pages.account.orders.quick_list.search_summary",
+    { keyword: appliedKeyword.value, n: n(totalCount.value) },
+    totalCount.value,
+  ),
+);
 
 const emptyTitle = computed(() => {
   if (isNotOrderedSearch.value) {
