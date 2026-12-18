@@ -847,10 +847,8 @@
     },
     "catalog": {
       "product_list": {
-        "product": "Produkt",
         "availability": "Tilgjengelighet",
-        "unit_price": "Enhetspris",
-        "add_to_cart": "Legg i handlekurv"
+        "unit_price": "Enhetspris"
       },
       "view_mode": {
         "grid_label": "Rutenett",

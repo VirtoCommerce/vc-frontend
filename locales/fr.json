@@ -847,10 +847,8 @@
     },
     "catalog": {
       "product_list": {
-        "product": "Produit",
         "availability": "Disponibilité",
-        "unit_price": "Prix unitaire",
-        "add_to_cart": "Ajouter au panier"
+        "unit_price": "Prix unitaire"
       },
       "view_mode": {
         "grid_label": "Grille",

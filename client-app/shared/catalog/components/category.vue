@@ -286,7 +286,6 @@ import { useSearchScore } from "@/shared/layout/composables/useSearchScore.ts";
 import { LOCAL_ID_PREFIX, useShipToLocation } from "@/shared/ship-to-location/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import { useCategory, useProducts } from "../composables";
-import { getRowAlignedPageSize, provideCategoryGridColumns } from "../composables/useCategoryGridColumns";
 import CategorySelector from "./category-selector.vue";
 import ProductsFilters from "./products-filters.vue";
 import ViewMode from "./view-mode.vue";
@@ -452,8 +451,10 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const gridColumns = provideCategoryGridColumns();
-const itemsPerPage = ref(DEFAULT_PAGE_SIZE);
+// Whole rows of the grid at any width, so `?page=N` starts at the same card on every screen: 12 cards are whole
+// rows of 1, 2, 3 and 4 columns, every count the grid shows.
+const GRID_ROWS_MULTIPLE = 12;
+const itemsPerPage = ref(Math.ceil(DEFAULT_PAGE_SIZE / GRID_ROWS_MULTIPLE) * GRID_ROWS_MULTIPLE);
 
 const stickyMobileHeaderAnchor = shallowRef<HTMLElement | null>(null);
 const stickyMobileHeaderAnchorIsVisible = useElementVisibility(stickyMobileHeaderAnchor);
@@ -645,9 +646,6 @@ async function fetchProducts(): Promise<void> {
   const wasNarrowed = NARROWING_QUERY_PARAMS.some((paramName) => !!route.query[paramName]);
   // Taken as the request starts, so a request that fails leaves no report for a later one to send.
   const reportsScan = takeUnreportedScan(requestedBarcode);
-
-  // Whole rows of the grid, set as a new list is asked for and kept for its next pages, so their offsets agree.
-  itemsPerPage.value = getRowAlignedPageSize(DEFAULT_PAGE_SIZE, gridColumns.value);
 
   const result = await _fetchProducts(searchParams.value);
 
@@ -875,11 +873,8 @@ watch(barcodeQueryParam, () => {
   void resetCurrentPage();
 });
 
-// The page size the fetch rounds to the grid's rows is no new query; a fixed count is.
-const productsQuery = computed(() => JSON.stringify({ ...searchParams.value, itemsPerPage: props.fixedProductsCount }));
-
 watchDebounced(
-  productsQuery,
+  computed(() => JSON.stringify(searchParams.value)),
   () => {
     void fetchProducts();
   },
@@ -891,7 +886,7 @@ watchDebounced(
 );
 
 watchDebounced(
-  productsQuery,
+  computed(() => JSON.stringify(searchParams.value)),
   () => {
     if (categoryProductsAnchor.value && (!isHorizontalFilters.value || isMobile.value)) {
       categoryProductsAnchor.value.scrollIntoView({ block: "center" });

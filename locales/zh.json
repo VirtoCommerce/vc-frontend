@@ -847,10 +847,8 @@
     },
     "catalog": {
       "product_list": {
-        "product": "商品",
         "availability": "库存",
-        "unit_price": "单价",
-        "add_to_cart": "加入购物车"
+        "unit_price": "单价"
       },
       "view_mode": {
         "grid_label": "网格",

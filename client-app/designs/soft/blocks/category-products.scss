@@ -8,11 +8,11 @@
       }
 
       @container category-products (min-width: theme("containers.3xl")) {
-        --category-products-columns: var(--props-columns-amount-tablet);
+        --category-products-columns: var(--columnsAmountTablet);
       }
 
       @container category-products (min-width: theme("containers.4xl")) {
-        --category-products-columns: var(--props-columns-amount-desktop);
+        --category-products-columns: var(--columnsAmountDesktop);
       }
     }
 

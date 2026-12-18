@@ -1,7 +1,6 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
-import { provideCategoryGridColumns } from "@/shared/catalog/composables/useCategoryGridColumns";
+import { nextTick } from "vue";
 import CategoryProducts from "./category-products.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
@@ -73,40 +72,34 @@ const PRODUCTS = Array.from({ length: 8 }, (_, index) => ({ id: `product-${index
 type PropsType = Partial<InstanceType<typeof CategoryProducts>["$props"]>;
 
 function mountProducts(props: PropsType = {}) {
-  let columns: Ref<number> | undefined;
-
-  // A category page around the listing: it takes the column count the listing reads.
-  const Page = defineComponent({
-    setup() {
-      columns = provideCategoryGridColumns();
-
-      return () =>
-        h(CategoryProducts, {
-          products: PRODUCTS,
-          fetchingProducts: false,
-          fetchingMoreProducts: false,
-          hasActiveFilters: false,
-          pagesCount: 1,
-          pageHistory: [1],
-          pageNumber: 1,
-          savedViewMode: "grid",
-          ...props,
-        });
+  const wrapper = mount(CategoryProducts, {
+    props: {
+      products: PRODUCTS,
+      fetchingProducts: false,
+      fetchingMoreProducts: false,
+      hasActiveFilters: false,
+      pagesCount: 1,
+      pageHistory: [1],
+      pageNumber: 1,
+      savedViewMode: "grid",
+      ...props,
     },
-  });
-
-  const wrapper = mount(Page, {
     global: {
       stubs: { VcButton: true, VcEmptyView: true, VcInfinityScrollLoader: true, VcScrollTopButton: true },
       mocks: { $t: (key: string) => key },
     },
   });
 
-  return { wrapper, columns: columns! };
+  return { wrapper };
 }
 
 function cards(wrapper: ReturnType<typeof mountProducts>["wrapper"]) {
   return wrapper.findAll('[data-testid="card"]');
+}
+
+// The grid loads the photos of its first two rows at once: twice the column count it read from its styles.
+function eagerCardsCount(wrapper: ReturnType<typeof mountProducts>["wrapper"]) {
+  return cards(wrapper).filter((card) => card.attributes("data-lazy") === "false").length;
 }
 
 enableAutoUnmount(afterEach);
@@ -170,10 +163,10 @@ describe("CategoryProducts", () => {
 
       expect(head.attributes("aria-hidden")).toBe("true");
       expect(head.findAll(".category-products-head__label").map((label) => label.text())).toEqual([
-        "shared.catalog.product_list.product",
+        "common.labels.product",
         "shared.catalog.product_list.availability",
         "shared.catalog.product_list.unit_price",
-        "shared.catalog.product_list.add_to_cart",
+        "common.buttons.add_to_cart",
       ]);
     });
 
@@ -185,71 +178,41 @@ describe("CategoryProducts", () => {
   });
 
   describe("grid columns", () => {
-    it("gives the page the count the styles lay the grid out in", () => {
+    it("reads the new count when the listing's width changes", async () => {
       mocks.columns = "3";
+      const { wrapper } = mountProducts();
 
-      const { columns } = mountProducts();
-
-      expect(columns.value).toBe(3);
-    });
-
-    it("gives the page the new count when the listing's width changes", () => {
-      mocks.columns = "3";
-      const { columns } = mountProducts();
-
-      mocks.columns = "4";
+      mocks.columns = "2";
       mocks.resize!();
+      await nextTick();
 
-      expect(columns.value).toBe(4);
+      expect(eagerCardsCount(wrapper)).toBe(4);
     });
 
     it("reads the count again when the view or the column settings change", async () => {
       mocks.columns = "1";
-      const view = ref<"grid" | "list">("list");
-      const tablet = ref("3");
-      let columns: Ref<number> | undefined;
-
-      mount(
-        defineComponent({
-          setup() {
-            columns = provideCategoryGridColumns();
-
-            return () =>
-              h(CategoryProducts, {
-                products: PRODUCTS,
-                fetchingProducts: false,
-                fetchingMoreProducts: false,
-                hasActiveFilters: false,
-                pagesCount: 1,
-                pageHistory: [1],
-                pageNumber: 1,
-                savedViewMode: view.value,
-                columnsAmountTablet: tablet.value,
-              });
-          },
-        }),
-        { global: { stubs: { VcScrollTopButton: true }, mocks: { $t: (key: string) => key } } },
-      );
+      const { wrapper } = mountProducts({ savedViewMode: "list", columnsAmountTablet: "3" });
 
       mocks.columns = "3";
-      view.value = "grid";
+      await wrapper.setProps({ savedViewMode: "grid" });
       await nextTick();
-      expect(columns!.value).toBe(3);
+      expect(eagerCardsCount(wrapper)).toBe(6);
 
       mocks.columns = "2";
-      tablet.value = "2";
+      await wrapper.setProps({ columnsAmountTablet: "2" });
       await nextTick();
-      expect(columns!.value).toBe(2);
+      expect(eagerCardsCount(wrapper)).toBe(4);
     });
 
-    it("keeps the last count while the styles give none", () => {
+    it("keeps the last count while the styles give none", async () => {
       mocks.columns = "3";
-      const { columns } = mountProducts();
+      const { wrapper } = mountProducts();
 
       mocks.columns = "";
       mocks.resize!();
+      await nextTick();
 
-      expect(columns.value).toBe(3);
+      expect(eagerCardsCount(wrapper)).toBe(6);
     });
 
     it("loads the photos of the grid's first two rows at once and the rest as they near the screen", async () => {
@@ -303,6 +266,21 @@ describe("CategoryProducts", () => {
       await nextTick();
 
       expect(wrapper.find("vc-scroll-top-button-stub").exists()).toBe(isShown);
+    });
+
+    it("leaves the listing unrendered while the page scrolls on past the offset", async () => {
+      stubWindowWidth(true);
+      const { wrapper } = mountProducts();
+      mocks.scrollTop!.value = 500;
+      await nextTick();
+      vi.mocked(mocks.motion.setCard!).mockClear();
+
+      mocks.scrollTop!.value = 900;
+      await nextTick();
+
+      // Each render of the listing sets its cards' refs again.
+      expect(mocks.motion.setCard).not.toHaveBeenCalled();
+      expect(wrapper.find("vc-scroll-top-button-stub").exists()).toBe(true);
     });
   });
 });

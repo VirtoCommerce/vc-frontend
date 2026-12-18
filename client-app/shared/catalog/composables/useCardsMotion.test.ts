@@ -125,7 +125,7 @@ describe("useCardsMotion", () => {
 
     await rerender(wrapper, { keys: ["d", "a", "b", "c"] });
 
-    expect(animatedKeys(animate).sort()).toEqual(["a", "b", "c", "d"]);
+    expect(animatedKeys(animate).sort((a, b) => a.localeCompare(b))).toEqual(["a", "b", "c", "d"]);
     expect(keyframesOf(animate, "d")).toEqual([{ transform: "translate(0px, 100px)" }, { transform: "none" }]);
     expect(keyframesOf(animate, "a")).toEqual([{ transform: "translate(-100px, 0px)" }, { transform: "none" }]);
     expect(keyframesOf(animate, "c")).toEqual([{ transform: "translate(200px, -100px)" }, { transform: "none" }]);

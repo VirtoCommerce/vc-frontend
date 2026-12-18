@@ -1,13 +1,15 @@
-// Soft's list card from containers.4xl: a 5rem photo with a 0.25rem end margin, a price cell that starts at 7.75rem and
-// an add-to-cart of 10.5rem (blocks/product-card.scss), a wider status cell
-// (ui-kit/styles/designs/soft/blocks/vc-product-card.scss) and 20px action glyphs
-// (ui-kit/styles/designs/soft/blocks/vc-product-actions.scss). The heading itself is in spaced, muted capitals.
+// Soft's list card from containers.4xl, its cell widths copied like the component's; the price cell is the kit's
+// unless a long figure widens it (blocks/product-card.scss).
+// The heading itself is in spaced, muted capitals.
 .category-products-head {
+  // The photo's cell less the gap after it: `size-20` and `me-1` (blocks/product-card.scss).
   --photo-width: 4.5rem;
+  // `w-[8.25rem]` (ui-kit/styles/designs/soft/blocks/vc-product-card.scss).
   --status-width: 8.25rem;
-  --price-width: 7.75rem;
+  // `$cart-width` (blocks/product-card.scss).
   --add-to-cart-width: 10.5rem;
-  --actions-width: 2rem;
+  // Two actions of `--vc-icon-size: 1.25rem` (ui-kit/styles/designs/soft/blocks/vc-product-actions.scss).
+  --actions-width: 4rem;
 
   @apply uppercase tracking-widest text-neutral-500;
 }

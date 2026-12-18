@@ -847,10 +847,8 @@
     },
     "catalog": {
       "product_list": {
-        "product": "Товар",
         "availability": "Наличие",
-        "unit_price": "Цена за единицу",
-        "add_to_cart": "В корзину"
+        "unit_price": "Цена за единицу"
       },
       "view_mode": {
         "grid_label": "Карточки",

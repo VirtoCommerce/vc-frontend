@@ -847,10 +847,8 @@
     },
     "catalog": {
       "product_list": {
-        "product": "Produkt",
         "availability": "Verfügbarkeit",
-        "unit_price": "Stückpreis",
-        "add_to_cart": "In den Warenkorb"
+        "unit_price": "Stückpreis"
       },
       "view_mode": {
         "grid_label": "Raster",

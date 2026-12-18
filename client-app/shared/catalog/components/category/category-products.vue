@@ -76,7 +76,7 @@
         </VcButton>
       </div>
 
-      <VcScrollTopButton v-if="isMobile && scrollTop > SCROLL_TOP_OFFSET" />
+      <VcScrollTopButton v-if="showScrollTop" />
     </template>
 
     <!-- Empty view -->
@@ -111,7 +111,6 @@ import { useBrowserTarget } from "@/core/composables";
 import { DEFAULT_PAGE_SIZE, PAGE_LIMIT } from "@/core/constants";
 import { ProductCard, ProductSkeletonGrid, ProductSkeletonList } from "@/shared/catalog/components";
 import { useCardsMotion } from "@/shared/catalog/composables/useCardsMotion";
-import { useCategoryGridColumns } from "@/shared/catalog/composables/useCategoryGridColumns";
 import { CATALOG_PAGINATION_MODES } from "@/shared/catalog/constants/catalog";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import CategoryProductsHead from "./category-products-head.vue";
@@ -192,9 +191,10 @@ const skeletonComponent = computed(() => (viewMode.value === "list" ? ProductSke
 
 const isMobile = breakpoints.smaller("lg");
 const { y: scrollTop } = useWindowScroll();
+// One flag, not the scroll offset, in the render: the listing renders again only when the button comes or goes.
+const showScrollTop = computed(() => isMobile.value && scrollTop.value > SCROLL_TOP_OFFSET);
 
-// The page's, when the listing is on a category page: it asks for pages of whole rows.
-const gridColumns = useCategoryGridColumns() ?? ref(1);
+const gridColumns = ref(1);
 
 // The styles set the columns for the listing's width; the count is read from them, never worked out twice.
 function readGridColumns(): void {
@@ -252,8 +252,8 @@ function sendGASelectItemEvent(product: Product): void {
 <style lang="scss">
 .category-products {
   --vc-product-title-font-size: theme("fontSize.sm");
-  --props-columns-amount-tablet: v-bind(props.columnsAmountTablet);
-  --props-columns-amount-desktop: v-bind(props.columnsAmountDesktop);
+  --columnsAmountTablet: v-bind(props.columnsAmountTablet);
+  --columnsAmountDesktop: v-bind(props.columnsAmountDesktop);
 
   &__view {
     @apply @container/category-products;
@@ -263,7 +263,7 @@ function sendGASelectItemEvent(product: Product): void {
     @apply mb-2;
   }
 
-  // The script reads the column count to ask for pages of whole rows: a list has one.
+  // The script reads the column count to load the photos of the first rows at once: a list has one.
   &__list {
     --category-products-columns: 1;
 
@@ -279,11 +279,11 @@ function sendGASelectItemEvent(product: Product): void {
       }
 
       @container category-products (min-width: theme("containers.2xl")) {
-        --category-products-columns: var(--props-columns-amount-tablet);
+        --category-products-columns: var(--columnsAmountTablet);
       }
 
       @container category-products (min-width: theme("containers.4xl")) {
-        --category-products-columns: var(--props-columns-amount-desktop);
+        --category-products-columns: var(--columnsAmountDesktop);
       }
     }
 
