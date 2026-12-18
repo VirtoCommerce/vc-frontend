@@ -19,10 +19,11 @@
     scroll-padding-top: var(--vc-app-header-height, 0px);
   }
 
-  // Only the overscroll area outside VcFrame (the rubber band); the frame paints its own canvas.
+  // A design with VcFrame paints only the overscroll area outside it (the rubber band); elsewhere pages
+  // without a VcContainer (the home page blocks) sit on the page colour, not on the browser default.
   @media screen {
     body {
-      @apply bg-[var(--vc-frame-bg-color,transparent)];
+      @apply bg-[var(--vc-frame-bg-color,var(--body-bg-color))];
     }
   }
 
