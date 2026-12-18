@@ -48,33 +48,37 @@ describe("slider-filter heading", () => {
     mocks.loyaltyCurrencyCode = undefined;
   });
 
-  it("names the current currency after the price facet's label in the drawer", () => {
-    expect(widgetTitle(createFacet("price", "Price"))).toBe("Price (USD)");
+  it("names the current currency after the price in the drawer", () => {
+    expect(widgetTitle(createFacet("price", "price"))).toBe("Price (USD)");
   });
 
   it("finds the price facet whatever the case of its name", () => {
-    expect(widgetTitle(createFacet("PRICE", "Price"))).toBe("Price (USD)");
+    expect(widgetTitle(createFacet("PRICE", "price"))).toBe("Price (USD)");
   });
 
   it("names the loyalty catalog's currency, the one its search asks for", () => {
     mocks.loyaltyCurrencyCode = "PTS";
 
-    expect(widgetTitle(createFacet("price", "Price"))).toBe("Price (PTS)");
+    expect(widgetTitle(createFacet("price", "price"))).toBe("Price (PTS)");
+  });
+
+  it("keeps a price label the store set", () => {
+    expect(widgetTitle(createFacet("price", "Unit price"))).toBe("Unit price (USD)");
   });
 
   it("keeps the label of a range facet other than the price", () => {
     expect(widgetTitle(createFacet("weight", "Weight"))).toBe("Weight");
   });
 
-  it("keeps the price facet's label when no currency is known", () => {
+  it("names the price in the shopper's language, not by the facet's field name, when no currency is known", () => {
     mocks.currencyCode = "";
 
-    expect(widgetTitle(createFacet("price", "Price"))).toBe("Price");
+    expect(widgetTitle(createFacet("price", "price"))).toBe("Price");
   });
 
   it("names the current currency on the toolbar's trigger", () => {
     const wrapper = mount(SliderFilter, {
-      props: { facet: createFacet("price", "Price"), mode: "dropdown" },
+      props: { facet: createFacet("price", "price"), mode: "dropdown" },
       global: { plugins: [createI18nPlugin(), uiKit], stubs: { VcSlider: true } },
     });
 
