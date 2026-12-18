@@ -151,7 +151,7 @@ function getNextSortDirection(columnId: string): SortDirectionType {
   &__pagination {
     @apply px-4 py-6;
 
-    @container (width >= theme("containers.xl")) {
+    @container (width >= theme("containers.3xl")) {
       @apply px-5 pb-5;
     }
   }
