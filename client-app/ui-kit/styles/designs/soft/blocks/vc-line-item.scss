@@ -1,0 +1,6 @@
+// Soft's line item: the eyebrow over the name is the list card's, bold capitals spaced out in a muted ink.
+.vc-line-item {
+  &__eyebrow {
+    @apply gap-2 uppercase leading-[1.125rem] tracking-[0.06em] text-neutral-600;
+  }
+}

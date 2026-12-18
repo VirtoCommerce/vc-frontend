@@ -1,0 +1,6 @@
+// Dark: the eyebrow takes neutral-700, as the card's does.
+.vc-line-item {
+  &__eyebrow {
+    @apply text-neutral-700;
+  }
+}
