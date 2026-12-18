@@ -819,7 +819,8 @@ wrapper, so a sticky header piece sticks for the whole page. The skip links targ
 `#footer`. In each layout the sticky header's height is published as `--vc-app-header-height` (by AppHeader and
 MobileHeader in the main layout, by the secure header in the secure layout) and read by `html { scroll-padding-top }`
 (`main.scss`), so a jump stops below the header; `main`'s `scroll-margin-block-start` keeps the frame's space above
-the page.
+the page. The catalog's toolbar reads it too: pinned on a phone, it sticks at that offset, flush under the header
+(`shared/catalog/components/category.vue`).
 
 The frame owns the space around the page through the `--vc-frame-*` tokens. Classic sets none: each token falls back
 to its Classic value in the table below; soft sets them in `ui-kit/styles/designs/soft/_tokens.scss`, and its canvas, `--vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)))`,

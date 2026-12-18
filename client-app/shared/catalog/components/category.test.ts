@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp, defineComponent, h, shallowRef } from "vue";
+import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import { createMemoryHistory, createRouter, createWebHistory } from "vue-router";
 import { useBarcodeSearch } from "@/shared/layout/composables/useBarcodeSearch";
 import Category from "./category.vue";
@@ -15,7 +15,10 @@ type ProductsRequestType = { params: Partial<ProductsSearchParamsType>; page: nu
 const mocks = vi.hoisted(() => ({
   analytics: vi.fn(),
   fetchCategory: vi.fn(),
+  hideFiltersSidebar: vi.fn(),
   updateLocalizedUrl: vi.fn(),
+  // The category the page shows.
+  category: undefined as { name: string; images?: { url?: string }[] } | undefined,
   paginationMode: "infinite_scroll",
   // What the next products request resolves with.
   response: { items: [] as Product[], totalCount: 0 },
@@ -104,7 +107,7 @@ vi.mock("@/shared/catalog/composables", async () => {
   const { toFirstString } = await import("@/core/utilities/common");
 
   return {
-    useCategory: () => ({ loading: ref(false), category: ref(undefined), fetchCategory: mocks.fetchCategory }),
+    useCategory: () => ({ loading: ref(false), category: ref(mocks.category), fetchCategory: mocks.fetchCategory }),
     useProducts: (options: { catalogPaginationMode?: string }) => {
       const isLoadMore = options.catalogPaginationMode === "load_more";
       const pageQueryParam = useRouteQueryParam<string>("page", { defaultValue: "" });
@@ -182,7 +185,7 @@ vi.mock("@/shared/catalog/composables", async () => {
         }),
         applyFilters: vi.fn(),
         applyFiltersOnly: vi.fn(),
-        hideFiltersSidebar: vi.fn(),
+        hideFiltersSidebar: mocks.hideFiltersSidebar,
         openBranchesModal: vi.fn(),
         resetFacetFilters: vi.fn(),
         resetFacetAndControlsFilters: vi.fn(() => Promise.resolve()),
@@ -331,6 +334,7 @@ async function mountAt(url: string, props: Record<string, unknown> = {}, slots: 
         VcSelect: true,
         VcLabel: true,
         VcIcon: true,
+        VcImage: true,
       },
     },
   });
@@ -392,6 +396,8 @@ beforeEach(() => {
   router = createTestRouter();
   mocks.analytics.mockClear();
   mocks.fetchCategory.mockReset();
+  mocks.hideFiltersSidebar.mockReset();
+  mocks.category = undefined;
   mocks.updateLocalizedUrl.mockReset();
   mocks.paginationMode = "infinite_scroll";
   mocks.response = { items: [PRODUCT, OTHER_PRODUCT], totalCount: 2 };
@@ -709,6 +715,122 @@ describe("category page view mode", () => {
   });
 });
 
+describe("category page below lg", () => {
+  type ChangeListenerType = (event: { matches: boolean }) => void;
+
+  let screenWidth = 0;
+  let mediaQueries: { media: string; matches: boolean; listeners: ChangeListenerType[] }[] = [];
+
+  function matchesScreen(media: string): boolean {
+    const minWidth = /min-width:\s*([\d.]+)px/.exec(media);
+    const maxWidth = /max-width:\s*([\d.]+)px/.exec(media);
+
+    return (!minWidth || screenWidth >= Number(minWidth[1])) && (!maxWidth || screenWidth <= Number(maxWidth[1]));
+  }
+
+  // Resizes the screen: every query the page asked for gets the change event a real resize fires.
+  async function resizeScreen(width: number) {
+    screenWidth = width;
+
+    for (const mediaQuery of mediaQueries) {
+      mediaQuery.matches = matchesScreen(mediaQuery.media);
+      mediaQuery.listeners.forEach((listener) => listener({ matches: mediaQuery.matches }));
+    }
+
+    await nextTick();
+  }
+
+  beforeEach(() => {
+    mediaQueries = [];
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((media: string) => {
+        const listeners: ChangeListenerType[] = [];
+        const mediaQuery = {
+          media,
+          matches: matchesScreen(media),
+          listeners,
+          addEventListener: (_type: string, listener: ChangeListenerType) => listeners.push(listener),
+          removeEventListener: vi.fn(),
+        };
+
+        mediaQueries.push(mediaQuery);
+
+        return mediaQuery;
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("moves the filters into the popup sidebar between md and lg, opened by the bar's filters button", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="popup-filters"]')).toBe(true);
+    expect(exists(".category__facets-button")).toBe(true);
+    expect(exists('[data-testid="sidebar-filters"]')).toBe(false);
+  });
+
+  // The popup sidebar carries the in-stock, purchased-before and branch switches below lg.
+  it("leaves the bar's switches to the popup sidebar between md and lg, and keeps the sorting", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="category-controls"]')).toBe(false);
+    expect(exists(".category__sort")).toBe(true);
+  });
+
+  it("moves the horizontal layout's filters into the popup sidebar between md and lg", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog", { filtersOrientation: "horizontal" });
+
+    expect(exists('[data-testid="horizontal-filters"]')).toBe(false);
+    expect(exists('[data-testid="popup-filters"]')).toBe(true);
+    expect(exists(".category__sort")).toBe(true);
+  });
+
+  // Control for the three above: the same pages from lg.
+  it("keeps the sidebar and the bar's switches from lg", async () => {
+    await resizeScreen(1024);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="sidebar-filters"]')).toBe(true);
+    expect(exists('[data-testid="category-controls"]')).toBe(true);
+    expect(exists('[data-testid="popup-filters"]')).toBe(false);
+  });
+
+  it("keeps the horizontal filter bar from lg", async () => {
+    await resizeScreen(1024);
+    await mountAt("/catalog", { filtersOrientation: "horizontal" });
+
+    expect(exists('[data-testid="horizontal-filters"]')).toBe(true);
+  });
+
+  it("closes the popup sidebar when the screen grows to lg", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    await resizeScreen(1024);
+
+    expect(mocks.hideFiltersSidebar).toHaveBeenCalledTimes(1);
+  });
+
+  // jsdom has no IntersectionObserver, so the bar's anchor reads as scrolled out of view.
+  it("pins the bar below md only", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(exists(".category__filters--sticky")).toBe(false);
+
+    await resizeScreen(600);
+
+    expect(exists(".category__filters--sticky")).toBe(true);
+  });
+});
+
 describe("category page heading", () => {
   it("leaves the heading out with no crumbs and nothing to title the page", async () => {
     await mountAt("/catalog");
@@ -731,6 +853,34 @@ describe("category page heading", () => {
 
     expect(exists(".category__heading")).toBe(true);
     expect(exists('.category__breadcrumbs [data-testid="crumbs"]')).toBe(true);
+  });
+
+  // The category request answers, so the page is not a 404.
+  async function mountCategory(category: NonNullable<typeof mocks.category>) {
+    mocks.category = category;
+    mocks.fetchCategory.mockResolvedValue({ category: { slug: "hats" } });
+
+    await mountAt("/catalog", { categoryId: "hats" });
+  }
+
+  it("shows the category's picture beside the heading, as decoration", async () => {
+    await mountCategory({ name: "Hats", images: [{ url: "https://cdn.test/hats.png" }, { url: "https://cdn.test/2.png" }] });
+
+    const picture = wrapper!.get(".category__intro--pictured .category__picture .category__image");
+
+    expect(picture.attributes("src")).toBe("https://cdn.test/hats.png");
+    expect(picture.attributes("alt")).toBe("");
+  });
+
+  it.each([
+    ["no images", []],
+    ["an image without a URL", [{}]],
+  ])("leaves the picture out for a category with %s", async (_case, images) => {
+    await mountCategory({ name: "Hats", images });
+
+    expect(exists(".category__heading")).toBe(true);
+    expect(exists(".category__picture")).toBe(false);
+    expect(exists(".category__intro--pictured")).toBe(false);
   });
 });
 
