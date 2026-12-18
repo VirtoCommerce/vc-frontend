@@ -89,8 +89,20 @@
       </div>
     </component>
 
-    <component :is="cellTag" v-if="items.length || !card" class="orders-list-row__cell orders-list-row__cell--toggle">
-      <template v-if="items.length">
+    <component :is="cellTag" v-if="items.length || !card" class="orders-list-row__cell orders-list-row__cell--actions">
+      <div v-if="items.length" class="orders-list-row__actions">
+        <VcButton
+          class="orders-list-row__reorder"
+          size="sm"
+          color="secondary"
+          variant="outline"
+          :aria-describedby="titleId"
+          :data-test-id="`order-${order.number}-reorder-button`"
+          @click="openReorder($event)"
+        >
+          {{ $t("pages.account.orders.reorder.button") }}
+        </VcButton>
+
         <VcButton
           v-if="card"
           size="sm"
@@ -119,7 +131,7 @@
           :data-test-id="`order-${order.number}-items-icon-button`"
           @click="expanded = !expanded"
         />
-      </template>
+      </div>
     </component>
 
     <div v-if="card && expanded" :id="linesId" class="orders-list-row__lines">
@@ -141,10 +153,12 @@ import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
 import { getDisplayTotals } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
+import { useModal } from "@/shared/modal";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderStatus from "../order-status.vue";
 import OrderHighlightedText from "./order-highlighted-text.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
+import OrderReorderModal from "./order-reorder-modal.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -167,6 +181,7 @@ const TABLE_COLUMNS_COUNT = 4;
 
 const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
+const { openModal } = useModal();
 
 const titleId = useComponentId("orders-list-row-title");
 const linesId = useComponentId("orders-list-row-lines");
@@ -214,6 +229,14 @@ const details = computed(() => {
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.order.id } }));
 const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+
+function openReorder(event: MouseEvent): void {
+  openModal({
+    component: OrderReorderModal,
+    props: { order: props.order },
+    triggerElement: event.currentTarget as HTMLElement,
+  });
+}
 </script>
 
 <style lang="scss">
@@ -271,11 +294,9 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
       }
     }
 
-    &--toggle {
-      @apply text-end;
-
+    &--actions {
       #{$card} & {
-        @apply border-t border-neutral-200 pt-2 text-start;
+        @apply border-t border-neutral-200 pt-2;
 
         grid-column: 1 / -1;
       }
@@ -368,6 +389,18 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
   &__units {
     @apply text-sm text-neutral-600;
+  }
+
+  &__actions {
+    @apply flex items-center justify-end gap-2;
+
+    #{$card} & {
+      @apply justify-between;
+    }
+  }
+
+  &__reorder {
+    @apply shrink-0;
   }
 
   &__lines {

@@ -14,6 +14,12 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: translate, n: (value: number) => String(value) }),
 }));
 
+const { openModal } = vi.hoisted(() => ({ openModal: vi.fn() }));
+
+vi.mock("@/shared/modal", () => ({
+  useModal: () => ({ openModal }),
+}));
+
 vi.mock("@/core/composables", () => ({
   useBrowserTarget: () => ({ browserTarget: { value: "_self" } }),
 }));
@@ -34,7 +40,7 @@ const OpenTooltipStub = defineComponent({
 const ButtonStub = defineComponent({
   name: "VcButton",
   emits: ["click"],
-  template: `<button type="button" @click="$emit('click')"><slot /></button>`,
+  template: `<button type="button" @click="$emit('click', $event)"><slot /></button>`,
 });
 
 const TOGGLE = '[data-test-id="order-CO-1-items-button"]';
@@ -182,5 +188,17 @@ describe("OrdersListRow", () => {
 
     expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(2);
     expect(wrapper.text()).not.toContain("more_items");
+  });
+
+  it("opens the reorder popup for the order from the row and from the card", async () => {
+    for (const card of [false, true]) {
+      openModal.mockClear();
+
+      await mountRow({ card }).find('[data-test-id="order-CO-1-reorder-button"]').trigger("click");
+
+      expect(openModal).toHaveBeenCalledWith(
+        expect.objectContaining({ props: { order: expect.objectContaining({ number: "CO-1" }) } }),
+      );
+    }
   });
 });

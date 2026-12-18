@@ -1575,6 +1575,24 @@
           "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Recommander",
+          "title": "Commander à nouveau la commande n° {number}",
+          "note": "Les prix et le stock sont actuels, pas ceux du {date}. Les quantités viennent de la commande : modifiez-les avant d'ajouter.",
+          "load_error": "Impossible de charger les prix et le stock actuels. Réessayez plus tard.",
+          "select_all": "Tout sélectionner",
+          "quantity_label": "Quantité de {name}",
+          "ordered_label": "Commandé",
+          "price_up": "Prix en hausse",
+          "price_down": "Prix en baisse",
+          "was_price": "avant {price}",
+          "unavailable_title": "Aucun article | {n} article ne peut pas être ajouté d'ici | {n} articles ne peuvent pas être ajoutés d'ici",
+          "configurable": "Choisissez ses options sur la page du produit.",
+          "add_items": "Ajouter au panier | Ajouter {n} article au panier | Ajouter {n} articles au panier",
+          "added": "Aucun article ajouté | {n} article de la commande n° {number} ajouté au panier | {n} articles de la commande n° {number} ajoutés au panier",
+          "limited": "Ajouté en quantité inférieure à la commande en raison du stock ou de la quantité maximale : {names}",
+          "skipped": "Non ajoutés au panier : {names}"
         }
       },
       "order_details": {

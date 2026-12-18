@@ -1575,6 +1575,24 @@
           "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Tilaa uudelleen",
+          "title": "Tilaa tilaus #{number} uudelleen",
+          "note": "Hinnat ja saatavuus ovat nykyiset, eivät päivän {date}. Määrät ovat tilauksesta — muuta niitä ennen lisäämistä.",
+          "load_error": "Nykyisiä hintoja ja saatavuutta ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "select_all": "Valitse kaikki",
+          "quantity_label": "Tuotteen {name} määrä",
+          "ordered_label": "Tilattu",
+          "price_up": "Hinta noussut",
+          "price_down": "Hinta laskenut",
+          "was_price": "aiemmin {price}",
+          "unavailable_title": "Ei tuotteita | {n} tuotetta ei voi lisätä täältä | {n} tuotetta ei voi lisätä täältä",
+          "configurable": "Valitse sen vaihtoehdot tuotesivulla.",
+          "add_items": "Lisää ostoskoriin | Lisää {n} tuote ostoskoriin | Lisää {n} tuotetta ostoskoriin",
+          "added": "Tuotteita ei lisätty | {n} tuote tilauksesta #{number} lisättiin ostoskoriin | {n} tuotetta tilauksesta #{number} lisättiin ostoskoriin",
+          "limited": "Lisättiin tilattua vähemmän saatavuuden tai määrärajan vuoksi: {names}",
+          "skipped": "Ei lisätty ostoskoriin: {names}"
         }
       },
       "order_details": {
