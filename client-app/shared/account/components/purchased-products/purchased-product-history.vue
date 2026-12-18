@@ -113,6 +113,7 @@ import { useComponentId } from "@/ui-kit/composables";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductOrderFragment } from "@/core/api/graphql/types";
+import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
   (event: "showOrders"): void;
@@ -159,7 +160,7 @@ const rows = computed(() => orders.value.map((order, index) => ({ ...order, id: 
 
 const ordersCount = computed(() => new Set(orders.value.map((order) => order.orderId)).size);
 
-function getOrderRoute(order: PurchasedProductOrderFragment) {
+function getOrderRoute(order: PurchasedProductOrderFragment): RouteLocationRaw {
   return { name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: order.orderId } };
 }
 
