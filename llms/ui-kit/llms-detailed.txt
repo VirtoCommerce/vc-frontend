@@ -1050,6 +1050,8 @@ Advanced composable for intelligent sticky positioning. Used internally by `VcLa
 
 **focus.ts**
 
+**focus-zone.ts**: `showFocusZone(element, { focusElement? })` scrolls a section or field to the middle of the screen (to its top when taller than the space below the sticky header), focuses it and shows a fading `primary-50` zone behind it (2 s hold, 0.6 s fade; no fade with reduced motion). For "take me there" links such as checklist rows.
+
 ---
 
 ## STYLING SYSTEM

@@ -15,7 +15,6 @@
         :number="index + 1"
         :selected="hasSelectedOption(section.id)"
         :error="validationErrors.get(section.id)"
-        :highlighted="highlightedSectionId === section.id"
         :options-count="optionsCount"
       >
         <template v-if="section.type === CONFIGURABLE_SECTION_TYPES.product">
@@ -67,8 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTimeoutFn } from "@vueuse/core";
-import { computed, nextTick, ref, toRef, watch } from "vue";
+import { computed, nextTick, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from "vue-router";
 import {
@@ -85,6 +83,7 @@ import { getProductOptions } from "@/shared/catalog/utilities/configurationOptio
 import { SaveChangesModal } from "@/shared/common";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
+import { showFocusZone } from "@/ui-kit/utilities";
 import ConfigurationSection from "./configuration-section.vue";
 import OptionFile from "./option-file.vue";
 import OptionsList from "./options-list.vue";
@@ -128,17 +127,6 @@ const { openModal } = useModal();
 const notifications = useNotifications();
 const { onNavigateToSection } = useConfigurationSectionNavigation();
 
-const HIGHLIGHT_DURATION_MS = 1600;
-
-const highlightedSectionId = ref<string>();
-const { start: startHighlightTimer } = useTimeoutFn(
-  () => {
-    highlightedSectionId.value = undefined;
-  },
-  HIGHLIGHT_DURATION_MS,
-  { immediate: false },
-);
-
 const sectionItems = computed(() =>
   props.configuration
     .filter((section) => isSectionVisible(section.id))
@@ -159,11 +147,7 @@ onNavigateToSection(async (sectionId) => {
     return;
   }
 
-  highlightedSectionId.value = sectionId;
-  startHighlightTimer();
-
-  sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
-  sectionElement.focus({ preventScroll: true });
+  showFocusZone(sectionElement, { focusElement: sectionElement });
 });
 
 function selectProduct(section: DeepReadonly<ConfigurationSectionType>, productId?: string) {

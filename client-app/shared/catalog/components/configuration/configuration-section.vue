@@ -4,7 +4,6 @@
     class="configuration-section"
     :class="{
       'configuration-section--selected': selected,
-      'configuration-section--highlighted': highlighted,
     }"
     tabindex="-1"
     :aria-labelledby="titleId"
@@ -65,7 +64,6 @@ interface IProps {
   /** A choice exists: the number circle is filled. */
   selected?: boolean;
   error?: string;
-  highlighted?: boolean;
   /** When set, the head shows how many options the section has. */
   optionsCount?: number;
 }
@@ -101,12 +99,6 @@ const titleId = useComponentId("configuration-section-title");
 
   &--selected {
     $selected: &;
-  }
-
-  &--highlighted {
-    @apply rounded-[--vc-radius] bg-primary-50;
-
-    box-shadow: 0 0 0 theme("spacing.2") var(--color-primary-50);
   }
 
   &__head {
