@@ -28,7 +28,6 @@ const props = defineProps<IProps>();
 
 const MAX_THUMBNAILS = 3;
 
-// Lines beyond the shown photos are counted by the "+N" badge on the last one.
 const shownItems = computed(() => props.items.slice(0, MAX_THUMBNAILS));
 
 const hiddenCount = computed(() => props.items.length - shownItems.value.length);

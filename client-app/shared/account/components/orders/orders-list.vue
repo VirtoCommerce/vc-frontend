@@ -66,7 +66,6 @@ interface IProps {
   page: number;
   pages: number;
   keyword?: string;
-  /** Phones and touch screens: turns the rows' hover quick view off. */
   mobile?: boolean;
 }
 
