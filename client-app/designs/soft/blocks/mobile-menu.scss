@@ -1,0 +1,81 @@
+// A floating glass panel (::before) over the dimmed page (::after); a backdrop-filter on the menu itself would make it
+// the Backdrop Root of both. While the menu slides, its transform confines the scrim to its own box, from md narrower
+// than the window.
+.mobile-menu {
+  // 20px, not the phone's 12px gutter, at which the panel would read as the screen with rounded corners.
+  $inset-x: theme("spacing.5");
+  $inset-top: calc(#{$inset-x} + env(safe-area-inset-top, 0px));
+  $inset-bottom: calc(#{$inset-x} + env(safe-area-inset-bottom, 0px));
+
+  @apply bg-transparent px-5 shadow-none;
+
+  padding-block: $inset-top $inset-bottom;
+
+  // From md the panel keeps classic's 430px, plus its insets.
+  @media (width >= theme("screens.md")) {
+    max-width: calc(26.875rem + 2 * #{$inset-x});
+  }
+
+  // The glass: the menu's own colour, so it stays the dark plate every preset gives it, light and dark.
+  &::before {
+    // The pinned desktop plate's lift (app-header), as the default shadow step.
+    --vc-shadow-default-1: var(--app-header-plate-lift);
+    --vc-shadow-default-2: 0 0 transparent;
+
+    @apply absolute inset-x-5 -z-10 rounded-[--vc-plate-radius] border backdrop-blur-[28px] backdrop-saturate-[1.35] content-[''];
+
+    inset-block: $inset-top $inset-bottom;
+    border-color: rgb(from var(--mobile-menu-text-color) r g b / 0.09);
+    background-color: rgb(from var(--mobile-menu-bg-color) r g b / 0.94);
+    box-shadow:
+      inset 0 1px 0 rgb(from var(--mobile-menu-text-color) r g b / 0.12),
+      theme("boxShadow.DEFAULT");
+
+    // Translucent with nothing blurred behind it reads washed out, so the glass takes the solid colour.
+    @supports not (backdrop-filter: blur(1px)) {
+      @apply bg-[--mobile-menu-bg-color];
+    }
+  }
+
+  // Off the menu's own colour, which is dark in every preset and mode (neutral-950 turns light in dark).
+  &::after {
+    @apply fixed inset-0 -z-30 backdrop-blur-[6px] motion-safe:animate-[mobile-menu-fade-in_0.4s_forwards] content-[''];
+
+    background-color: rgb(from var(--mobile-menu-bg-color) r g b / 0.32);
+  }
+
+  &__head {
+    @apply gap-x-1 pe-3 ps-6;
+  }
+
+  &__brand {
+    @apply min-w-0 pe-1;
+  }
+
+  &__close {
+    @apply me-0 p-2;
+  }
+
+  &__submenu {
+    @apply rounded-es-[--vc-plate-radius] rounded-ee-[--vc-plate-radius];
+  }
+
+  &__content {
+    @apply px-6 pb-6 pt-4;
+  }
+
+  &__title {
+    @apply text-xs font-bold tracking-[0.14em];
+
+    color: rgb(from var(--mobile-menu-text-color) r g b / 0.55);
+  }
+
+  &__view-all {
+    @apply text-base/snug font-semibold;
+  }
+
+  // Over the whole window between the scrim and the glass, so a tap anywhere off the panel closes the menu.
+  &__overlay {
+    @apply -z-20 start-0 block animate-none bg-transparent backdrop-filter-none;
+  }
+}

@@ -6,16 +6,17 @@
       <slot />
     </main>
 
-    <div v-if="hasContent($slots.footer?.())" class="vc-frame__footer">
+    <div v-if="hasSlotContent($slots.footer?.())" class="vc-frame__footer">
       <slot name="footer" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Comment, Fragment, inject, isVNode, provide, Text } from "vue";
+import { inject, provide } from "vue";
+import { hasSlotContent } from "@/ui-kit/utilities";
 import { vcFrameKey } from "./vc-frame-context";
-import type { VNode, VNodeArrayChildren } from "vue";
+import type { VNode } from "vue";
 
 defineSlots<{
   /**
@@ -42,36 +43,6 @@ if (import.meta.env.DEV && inject(vcFrameKey, false)) {
 }
 
 provide(vcFrameKey, true);
-
-function isBlank(value: unknown): boolean {
-  return String(value).trim() === "";
-}
-
-function hasContent(nodes: VNodeArrayChildren | undefined): boolean {
-  return (nodes ?? []).some((node) => {
-    if (Array.isArray(node)) {
-      return hasContent(node);
-    }
-
-    if (!isVNode(node)) {
-      return (typeof node === "string" || typeof node === "number") && !isBlank(node);
-    }
-
-    if (node.type === Comment) {
-      return false;
-    }
-
-    if (node.type === Fragment) {
-      return hasContent(node.children as VNodeArrayChildren);
-    }
-
-    if (node.type === Text) {
-      return !isBlank(node.children);
-    }
-
-    return true;
-  });
-}
 </script>
 
 <style lang="scss">
@@ -119,7 +90,10 @@ function hasContent(nodes: VNodeArrayChildren | undefined): boolean {
     // (by a design or a fork), invalid (the container's own value) when neither.
     --vc-container-px: var(--inherited-container-px, var(--vc-frame-padding-x));
     --vc-container-max-width: var(--inherited-container-max-width, var(--vc-frame-max-width));
-    --vc-container-pt: var(--inherited-container-pt, calc(var(--vc-frame-header-offset-bottom, var(--vc-frame-gap)) * 0));
+    --vc-container-pt: var(
+      --inherited-container-pt,
+      calc(var(--vc-frame-header-offset-bottom, var(--vc-frame-gap)) * 0)
+    );
     --vc-container-pb: var(--inherited-container-pb, calc(var(--vc-frame-footer-offset-top, var(--vc-frame-gap)) * 0));
 
     @apply relative flex grow flex-col min-h-[var(--vc-frame-main-min-height,auto)];

@@ -14,6 +14,12 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: translate, n: (value: number) => String(value) }),
 }));
 
+const { openModal } = vi.hoisted(() => ({ openModal: vi.fn() }));
+
+vi.mock("@/shared/modal", () => ({
+  useModal: () => ({ openModal }),
+}));
+
 vi.mock("@/core/composables", () => ({
   useBrowserTarget: () => ({ browserTarget: { value: "_self" } }),
 }));
@@ -34,7 +40,7 @@ const OpenTooltipStub = defineComponent({
 const ButtonStub = defineComponent({
   name: "VcButton",
   emits: ["click"],
-  template: `<button type="button" @click="$emit('click')"><slot /></button>`,
+  template: `<button type="button" @click="$emit('click', $event)"><slot /></button>`,
 });
 
 const TOGGLE = '[data-test-id="order-CO-1-items-button"]';
@@ -60,7 +66,7 @@ function createOrder(overrides: Partial<CustomerOrderType> = {}): CustomerOrderT
 
 function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> = {}, tooltip = TooltipStub) {
   return mount(OrdersListRow, {
-    props: { order: createOrder(), orderScope: "private", ...props },
+    props: { order: createOrder(), orderScope: "private", card: true, ...props },
     global: {
       stubs: {
         VcTooltip: tooltip,
@@ -68,6 +74,7 @@ function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> =
         VcLink: { template: "<a><slot /></a>" },
         VcImage: true,
         VcBadge: true,
+        VcLineItems: true,
         VcPriceDisplay: true,
         OrderStatus: true,
       },
@@ -108,7 +115,6 @@ describe("OrdersListRow", () => {
     const preview = await expand(mountRow({ keyword: "eyebolt", order: createOrder({ matchedLineItemIds: ["2"] }) }));
 
     expect(preview.props("items").map((item: OrderLineItemType) => item.id)).toEqual(["2", "1"]);
-    expect(preview.props("keyword")).toBe("eyebolt");
   });
 
   it("leaves gift lines out of the counts, the photos and the lines", async () => {
@@ -138,8 +144,8 @@ describe("OrdersListRow", () => {
     expect(wrapper.findComponent(TooltipStub).props("disabled")).toBe(true);
   });
 
-  it("names the square row button by its item count and opens the lines from it", async () => {
-    const wrapper = mountRow();
+  it("names the square row button by its item count and opens the lines in a row of their own", async () => {
+    const wrapper = mountRow({ card: false });
     const iconButton = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]');
 
     expect(iconButton.attributes("aria-label")).toBe("pages.account.orders.quick_list.items2");
@@ -147,6 +153,7 @@ describe("OrdersListRow", () => {
     await iconButton.trigger("click");
 
     expect(wrapper.findComponent(OrderLinesPreview).exists()).toBe(true);
+    expect(wrapper.find("td[colspan]").attributes("colspan")).toBe("4");
     expect(iconButton.attributes("aria-expanded")).toBe("true");
   });
 
@@ -181,5 +188,17 @@ describe("OrdersListRow", () => {
 
     expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(2);
     expect(wrapper.text()).not.toContain("more_items");
+  });
+
+  it("opens the reorder popup for the order from the row and from the card", async () => {
+    for (const card of [false, true]) {
+      openModal.mockClear();
+
+      await mountRow({ card }).find('[data-test-id="order-CO-1-reorder-button"]').trigger("click");
+
+      expect(openModal).toHaveBeenCalledWith(
+        expect.objectContaining({ props: { order: expect.objectContaining({ number: "CO-1" }) } }),
+      );
+    }
   });
 });

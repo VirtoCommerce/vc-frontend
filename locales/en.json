@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variants",
+        "configurable": "Configurable"
+      },
+      "in_stock": {
+        "low_stock": "Low stock: {quantity}"
+      },
       "branches_modal": {
         "title": "Select branch",
         "all_branches": "All branches",
@@ -1424,7 +1431,7 @@
       "meta": {
         "title": "Forgot password"
       },
-      "header": "reset your password",
+      "header": "Reset your password",
       "email_will_be_sended_message": "We will send you an email with reset password instructions.",
       "reset_link_was_sent_message": "We sent you a reset password link to your inbox",
       "home_button": "@:common.buttons.home"
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} more item | +{n} more items",
           "search_summary": "No orders for \"{keyword}\" | {n} order for \"{keyword}\" · matching items are shown first | {n} orders for \"{keyword}\" · matching items are shown first",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, sorted ascending",
-          "sorted_descending": "{column}, sorted descending"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Reorder",
@@ -1614,7 +1619,6 @@
           "orders_count": "No orders | {n} order | {n} orders",
           "same_price": "Same as last time",
           "select_item": "Select {name}",
-          "select_all_page": "Select all on this page",
           "selected": "No items selected | {n} item selected | {n} items selected",
           "clear_selection": "Clear",
           "added": "No items added | {n} item added to cart | {n} items added to cart",
@@ -1627,7 +1631,8 @@
             "no_data": "You haven't ordered any items yet",
             "no_results": "No items found",
             "no_results_description": "Try another search or quick filter."
-          }
+          },
+          "table_description": "Ordered items"
         }
       },
       "order_details": {

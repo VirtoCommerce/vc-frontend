@@ -1,7 +1,8 @@
-// Autofill: browser forces light background; override with dark surface + light text.
+// Autofill: the browser paints the row, and the value's colour yields only to -webkit-text-fill-color. Dark inverts the
+// ramp, so 950 is the light end; 100 matched the additional-50 row VcInput repaints, which hid the value.
 input:autofill,
 textarea:autofill {
-  -webkit-text-fill-color: var(--color-neutral-100);
+  -webkit-text-fill-color: var(--color-neutral-950);
 
   &:disabled {
     -webkit-text-fill-color: var(--color-neutral-500);

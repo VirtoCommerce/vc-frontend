@@ -1,13 +1,13 @@
 <template>
-  <VcEmptyPage icon="outline-security-pc" image="reg.jpg" hide-mobile-side>
-    <div class="w-full sm:pe-12 lg:pe-24 lg:ps-12">
-      <VcTypography tag="h1" class="mb-3">
+  <VcEmptyPage class="confirm-invitation" icon="outline-security-pc" image="reg.jpg" hide-mobile-side>
+    <div class="confirm-invitation__content">
+      <VcTypography tag="h1" class="confirm-invitation__title">
         {{ $t("pages.confirm_invitation.header") }}
       </VcTypography>
 
-      <p v-html-safe="$t('pages.confirm_invitation.text')" class="mb-4 text-sm" />
+      <p v-html-safe="$t('pages.confirm_invitation.text')" class="confirm-invitation__text" />
 
-      <form class="text-start" @submit="onSubmit">
+      <form class="confirm-invitation__form" @submit="onSubmit">
         <VcInput
           v-model="firstName"
           :label="$t('common.labels.first_name')"
@@ -16,7 +16,7 @@
           :error="!!errors.firstName"
           :disabled="loading"
           :maxlength="64"
-          class="mb-4"
+          class="confirm-invitation__field"
           autocomplete="given-name"
           required
         />
@@ -29,7 +29,7 @@
           :error="!!errors.lastName"
           :disabled="loading"
           :maxlength="64"
-          class="mb-4"
+          class="confirm-invitation__field"
           autocomplete="family-name"
           required
         />
@@ -39,14 +39,14 @@
           :label="$t('common.labels.email')"
           :message="errors.email"
           :error="!!errors.email"
-          class="mb-4"
+          class="confirm-invitation__field"
           type="email"
           autocomplete="email"
           required
           disabled
         />
 
-        <div class="flex flex-col gap-x-6 gap-y-4 md:flex-row">
+        <div class="confirm-invitation__passwords">
           <VcInput
             v-model="password"
             :label="$t('common.labels.password')"
@@ -57,7 +57,7 @@
             :maxlength="64"
             type="password"
             autocomplete="new-password"
-            class="md:w-1/2"
+            class="confirm-invitation__password"
             required
           />
 
@@ -71,12 +71,12 @@
             :maxlength="64"
             type="password"
             autocomplete="off"
-            class="md:w-1/2"
+            class="confirm-invitation__password"
             required
           />
         </div>
 
-        <div class="mt-6">
+        <div class="confirm-invitation__footer">
           <PasswordTips v-if="passwordRequirements" :requirements="passwordRequirements" />
 
           <VcAlert
@@ -85,14 +85,20 @@
             color="danger"
             size="sm"
             variant="solid-light"
-            class="my-4 text-xs"
+            class="confirm-invitation__error"
             icon
           >
             {{ error }}
           </VcAlert>
 
-          <div class="max-sm:text-center">
-            <VcButton :loading="loading" :disabled="!meta.valid" type="submit" class="mt-4" min-width="12rem">
+          <div class="confirm-invitation__actions">
+            <VcButton
+              :loading="loading"
+              :disabled="!meta.valid"
+              type="submit"
+              class="confirm-invitation__submit"
+              min-width="12rem"
+            >
               {{ $t("common.buttons.register") }}
             </VcButton>
           </div>
@@ -202,3 +208,67 @@ const onSubmit = handleSubmit(async (data) => {
   }
 });
 </script>
+
+<style lang="scss">
+.confirm-invitation {
+  &__content {
+    @apply w-full;
+
+    @media (width >= theme("screens.sm")) {
+      @apply pe-12;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply pe-24 ps-12;
+    }
+  }
+
+  &__title {
+    @apply mb-3;
+  }
+
+  &__text {
+    @apply mb-4 text-sm;
+  }
+
+  &__form {
+    @apply text-start;
+  }
+
+  &__field {
+    @apply mb-4;
+  }
+
+  &__passwords {
+    @apply flex flex-col gap-x-6 gap-y-4;
+
+    @media (width >= theme("screens.md")) {
+      @apply flex-row;
+    }
+  }
+
+  &__password {
+    @media (width >= theme("screens.md")) {
+      @apply w-1/2;
+    }
+  }
+
+  &__footer {
+    @apply mt-6;
+  }
+
+  &__error {
+    @apply my-4 text-xs;
+  }
+
+  &__actions {
+    @media (width < theme("screens.sm")) {
+      @apply text-center;
+    }
+  }
+
+  &__submit {
+    @apply mt-4;
+  }
+}
+</style>

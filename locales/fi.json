@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Vaihtoehdot",
+        "configurable": "Muokattava"
+      },
+      "in_stock": {
+        "low_stock": "Vähän varastossa: {quantity}"
+      },
       "branches_modal": {
         "title": "Valitse toimipiste",
         "all_branches": "Kaikki toimipisteet",
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} tuote lisää | +{n} tuotetta lisää",
           "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, nouseva järjestys",
-          "sorted_descending": "{column}, laskeva järjestys"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Tilaa uudelleen",
@@ -1614,7 +1619,6 @@
           "orders_count": "Ei tilauksia | {n} tilaus | {n} tilausta",
           "same_price": "Sama kuin viimeksi",
           "select_item": "Valitse {name}",
-          "select_all_page": "Valitse kaikki tältä sivulta",
           "selected": "Ei valittuja tuotteita | {n} tuote valittu | {n} tuotetta valittu",
           "clear_selection": "Tyhjennä",
           "added": "Tuotteita ei lisätty | {n} tuote lisätty ostoskoriin | {n} tuotetta lisätty ostoskoriin",
@@ -1627,7 +1631,8 @@
             "no_data": "Et ole vielä tilannut tuotteita",
             "no_results": "Tuotteita ei löytynyt",
             "no_results_description": "Kokeile toista hakua tai suodatinta."
-          }
+          },
+          "table_description": "Tilatut tuotteet"
         }
       },
       "order_details": {

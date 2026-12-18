@@ -1043,6 +1043,11 @@ html.dark {
   --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
   --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
 
+  // Tonal chip text takes -900 of the inverted scale (light: -800).
+  @each $color in (primary, secondary, neutral, info, success, warning, danger, accent) {
+    --vc-chip-tonal-#{$color}-text: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
+  }
+
   @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
     --vc-empty-view-#{$color}-plate-bg: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
     --vc-empty-view-#{$color}-icon: color-mix(

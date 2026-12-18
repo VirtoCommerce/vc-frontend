@@ -1,122 +1,150 @@
 <template>
-  <article class="orders-list-row" :aria-labelledby="titleId">
-    <div class="orders-list-row__lead">
-      <VcTooltip class="orders-list-row__summary" placement="bottom-start" width="24rem" :disabled="mobile || expanded">
-        <template #trigger>
-          <div class="orders-list-row__summary-content">
-            <span class="orders-list-row__number">
-              <VcLink
-                :id="titleId"
-                :to="orderRoute"
-                :target="linkTarget"
-                :rel="linkRel"
-                :data-test-id="`order-${order.number}-link`"
-              >
-                {{ order.number }}
-              </VcLink>
-            </span>
+  <component
+    :is="card ? 'article' : 'tr'"
+    class="orders-list-row"
+    :class="{ 'orders-list-row--card': card, 'orders-list-row--expanded': expanded }"
+    :aria-labelledby="card ? titleId : undefined"
+  >
+    <component :is="cellTag" class="orders-list-row__cell orders-list-row__cell--lead">
+      <div class="orders-list-row__lead">
+        <VcTooltip
+          class="orders-list-row__summary"
+          placement="bottom-start"
+          width="24rem"
+          :disabled="mobile || expanded"
+        >
+          <template #trigger>
+            <div class="orders-list-row__summary-content">
+              <span class="orders-list-row__number">
+                <VcLink
+                  :id="titleId"
+                  :to="orderRoute"
+                  :target="linkTarget"
+                  :rel="linkRel"
+                  :data-test-id="`order-${order.number}-link`"
+                >
+                  {{ order.number }}
+                </VcLink>
+              </span>
 
-            <span v-if="details" class="orders-list-row__details">{{ details }}</span>
+              <span v-if="details" class="orders-list-row__details">{{ details }}</span>
 
-            <span v-if="matchedItems.length" class="orders-list-row__items">
-              {{ $t("pages.account.orders.quick_list.contains") }}
+              <span v-if="matchedItems.length" class="orders-list-row__items">
+                {{ $t("pages.account.orders.quick_list.contains") }}
 
-              <template v-for="(item, index) in matchedItems" :key="item.id">
-                <template v-if="index">{{ listSeparator }}</template>
+                <template v-for="(item, index) in matchedItems" :key="item.id">
+                  <template v-if="index">{{ listSeparator }}</template>
 
-                <OrderHighlightedText :text="item.name" :keyword="keyword" />
-                {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
-              </template>
-            </span>
+                  <OrderHighlightedText :text="item.name" :keyword="keyword" />
+                  {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
+                </template>
+              </span>
 
-            <span v-else-if="items.length" class="orders-list-row__items">
-              {{ $t("pages.account.orders.quick_list.items_summary", { names: itemNames }, items.length) }}
-            </span>
-          </div>
-        </template>
+              <span v-else-if="items.length" class="orders-list-row__items">
+                {{ $t("pages.account.orders.quick_list.items_summary", { names: itemNames }, items.length) }}
+              </span>
+            </div>
+          </template>
 
-        <template #content>
-          <div class="orders-list-row__quick-view">
-            <span class="orders-list-row__quick-view-title">{{ itemsAndUnits }}</span>
+          <template #content>
+            <div class="orders-list-row__quick-view">
+              <span class="orders-list-row__quick-view-title">{{ itemsAndUnits }}</span>
 
-            <OrderLinesPreview :items="quickViewItems" compact />
+              <OrderLinesPreview :items="quickViewItems" compact />
 
-            <span v-if="hiddenQuickViewCount" class="orders-list-row__quick-view-more">
-              {{
-                $t("pages.account.orders.quick_list.more_items", { n: $n(hiddenQuickViewCount) }, hiddenQuickViewCount)
-              }}
-            </span>
-          </div>
-        </template>
-      </VcTooltip>
+              <span v-if="hiddenQuickViewCount" class="orders-list-row__quick-view-more">
+                {{
+                  $t(
+                    "pages.account.orders.quick_list.more_items",
+                    { n: $n(hiddenQuickViewCount) },
+                    hiddenQuickViewCount,
+                  )
+                }}
+              </span>
+            </div>
+          </template>
+        </VcTooltip>
 
-      <OrderThumbnails v-if="items.length" class="orders-list-row__thumbnails" :items="sortedItems" />
+        <OrderThumbnails v-if="items.length" class="orders-list-row__thumbnails" :items="sortedItems" />
+      </div>
+    </component>
+
+    <component :is="cellTag" class="orders-list-row__cell orders-list-row__cell--order">
+      <div class="orders-list-row__order">
+        <span class="orders-list-row__date">{{ $d(order.createdDate, "short") }}</span>
+
+        <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" />
+      </div>
+    </component>
+
+    <component :is="cellTag" class="orders-list-row__cell orders-list-row__cell--total">
+      <div class="orders-list-row__total">
+        <span v-for="total in totals" :key="total.currency.code" class="orders-list-row__sum">
+          <VcPriceDisplay :value="total" />
+        </span>
+
+        <span v-if="units" class="orders-list-row__units">
+          {{ $t("pages.account.orders.quick_list.units", { n: $n(units) }, units) }}
+        </span>
+      </div>
+    </component>
+
+    <component :is="cellTag" v-if="items.length || !card" class="orders-list-row__cell orders-list-row__cell--actions">
+      <div v-if="items.length" class="orders-list-row__actions">
+        <VcButton
+          class="orders-list-row__reorder"
+          size="sm"
+          min-width="8rem"
+          color="secondary"
+          variant="outline"
+          :aria-describedby="titleId"
+          :data-test-id="`order-${order.number}-reorder-button`"
+          @click="openReorder($event)"
+        >
+          {{ $t("pages.account.orders.reorder.button") }}
+        </VcButton>
+
+        <VcButton
+          v-if="card"
+          size="sm"
+          color="secondary"
+          variant="ghost"
+          :append-icon="toggleIcon"
+          :aria-expanded="expanded"
+          :aria-controls="expanded ? linesId : undefined"
+          :aria-describedby="titleId"
+          :data-test-id="`order-${order.number}-items-button`"
+          @click="expanded = !expanded"
+        >
+          {{ itemsLabel }}
+        </VcButton>
+
+        <VcButton
+          v-else
+          size="sm"
+          color="secondary"
+          variant="ghost"
+          :icon="toggleIcon"
+          :aria-label="itemsLabel"
+          :aria-expanded="expanded"
+          :aria-controls="expanded ? linesId : undefined"
+          :aria-describedby="titleId"
+          :data-test-id="`order-${order.number}-items-icon-button`"
+          @click="expanded = !expanded"
+        />
+      </div>
+    </component>
+
+    <div v-if="card && expanded" :id="linesId" class="orders-list-row__lines">
+      <OrderLinesPreview :items="sortedItems" />
     </div>
+  </component>
 
-    <div class="orders-list-row__order">
-      <span class="orders-list-row__date">{{ $d(order.createdDate, "short") }}</span>
-
-      <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" />
-    </div>
-
-    <div class="orders-list-row__total">
-      <span v-for="total in totals" :key="total.currency.code" class="orders-list-row__sum">
-        <VcPriceDisplay :value="total" />
-      </span>
-
-      <span v-if="units" class="orders-list-row__units">
-        {{ $t("pages.account.orders.quick_list.units", { n: $n(units) }, units) }}
-      </span>
-    </div>
-
-    <div v-if="items.length" class="orders-list-row__actions">
-      <VcButton
-        class="orders-list-row__reorder"
-        size="sm"
-        min-width="8rem"
-        color="secondary"
-        variant="outline"
-        :aria-describedby="titleId"
-        :data-test-id="`order-${order.number}-reorder-button`"
-        @click="openReorder($event)"
-      >
-        {{ $t("pages.account.orders.reorder.button") }}
-      </VcButton>
-
-      <VcButton
-        class="orders-list-row__toggle-text-button"
-        size="sm"
-        color="secondary"
-        variant="ghost"
-        :append-icon="toggleIcon"
-        :aria-expanded="expanded"
-        :aria-controls="expanded ? linesId : undefined"
-        :aria-describedby="titleId"
-        :data-test-id="`order-${order.number}-items-button`"
-        @click="expanded = !expanded"
-      >
-        {{ itemsLabel }}
-      </VcButton>
-
-      <VcButton
-        class="orders-list-row__toggle-icon-button"
-        size="sm"
-        color="secondary"
-        variant="ghost"
-        :icon="toggleIcon"
-        :aria-label="itemsLabel"
-        :aria-expanded="expanded"
-        :aria-controls="expanded ? linesId : undefined"
-        :aria-describedby="titleId"
-        :data-test-id="`order-${order.number}-items-icon-button`"
-        @click="expanded = !expanded"
-      />
-    </div>
-
-    <div v-if="expanded" :id="linesId" class="orders-list-row__lines">
-      <OrderLinesPreview :items="sortedItems" :keyword="matchedItems.length ? keyword : ''" />
-    </div>
-  </article>
+  <tr v-if="!card && expanded" :id="linesId" class="orders-list-row__lines-row">
+    <td class="orders-list-row__lines-cell" :colspan="TABLE_COLUMNS_COUNT">
+      <OrderLinesPreview :items="sortedItems" />
+    </td>
+  </tr>
 </template>
 
 <script setup lang="ts">
@@ -140,14 +168,17 @@ interface IProps {
   order: CustomerOrderType;
   orderScope: OrderScopeType;
   keyword?: string;
-  /** Phones and touch screens: the hover quick view is off, the lines open only from the toggle. */
+  /** Also true on touch screens: they have no hover to open the quick view. */
   mobile?: boolean;
+  /** Renders a card for VcTable's mobile view instead of table rows. */
+  card?: boolean;
 }
 
 const props = defineProps<IProps>();
 
 // A larger order would run the quick view off the screen; the tooltip closes on mouse leave, so it cannot be scrolled.
 const MAX_QUICK_VIEW_ITEMS = 8;
+const TABLE_COLUMNS_COUNT = 4;
 
 const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
@@ -157,6 +188,8 @@ const titleId = useComponentId("orders-list-row-title");
 const linesId = useComponentId("orders-list-row-lines");
 
 const expanded = ref(false);
+
+const cellTag = computed(() => (props.card ? "div" : "td"));
 
 // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
 const items = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
@@ -209,32 +242,80 @@ function openReorder(event: MouseEvent): void {
 
 <style lang="scss">
 .orders-list-row {
-  @apply grid gap-x-5 gap-y-3 border-b border-neutral-200 px-4 py-4;
+  $card: "";
+  $expanded: "";
 
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "lead   lead"
-    "order  total"
-    "actions actions";
+  @apply border-b border-neutral-200;
 
-  &:last-of-type {
+  &--card {
+    $card: &;
+
+    @apply grid gap-x-5 gap-y-3 p-4;
+
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "lead  lead"
+      "order total";
+  }
+
+  &--expanded {
+    $expanded: &;
+  }
+
+  &:not(#{$card})#{$expanded} {
     @apply border-b-0;
   }
 
-  // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
-  @container (width >= theme("containers.3xl")) {
-    @apply items-center px-5;
+  &:last-child {
+    @apply border-b-0;
+  }
 
-    grid-template-columns: var(--orders-list-columns);
-    grid-template-areas: "lead order total actions";
+  &__cell {
+    @apply px-4 py-3;
+
+    #{$card} & {
+      @apply p-0;
+    }
+
+    &--lead {
+      #{$card} & {
+        grid-area: lead;
+      }
+    }
+
+    &--order {
+      #{$card} & {
+        grid-area: order;
+      }
+    }
+
+    &--total {
+      #{$card} & {
+        grid-area: total;
+      }
+    }
+
+    &--actions {
+      #{$card} & {
+        @apply border-t border-neutral-200 pt-2;
+
+        grid-column: 1 / -1;
+      }
+
+      @media print {
+        @apply hidden;
+      }
+    }
   }
 
   &__lead {
     @apply flex min-w-0 flex-col gap-2.5;
 
-    grid-area: lead;
+    #{$card} & {
+      @apply flex-col;
+    }
 
-    @container (width >= theme("containers.3xl")) {
+    @media (width >= theme("screens.lg")) {
       @apply flex-row items-center gap-5;
     }
   }
@@ -256,7 +337,7 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__items {
-    @apply truncate text-sm text-neutral-700;
+    @apply line-clamp-1 text-sm text-neutral-700;
   }
 
   &__quick-view {
@@ -274,21 +355,23 @@ function openReorder(event: MouseEvent): void {
   &__thumbnails {
     @apply shrink-0;
 
-    @container (width >= theme("containers.3xl")) {
-      @apply hidden;
+    #{$card} & {
+      @apply flex;
     }
 
-    @container (width >= theme("containers.4xl")) {
-      @apply flex;
+    @media (width < theme("screens.2xl")) {
+      @apply hidden;
     }
   }
 
   &__order {
     @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
 
-    grid-area: order;
+    #{$card} & {
+      @apply flex-row;
+    }
 
-    @container (width >= theme("containers.3xl")) {
+    @media (width >= theme("screens.lg")) {
       @apply flex-col items-start;
     }
   }
@@ -299,8 +382,6 @@ function openReorder(event: MouseEvent): void {
 
   &__total {
     @apply flex min-w-0 flex-col items-end text-end;
-
-    grid-area: total;
   }
 
   &__sum {
@@ -312,16 +393,10 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__actions {
-    @apply flex items-center justify-between gap-3 border-t border-neutral-200 pt-2;
+    @apply flex items-center justify-end gap-2;
 
-    grid-area: actions;
-
-    @container (width >= theme("containers.3xl")) {
-      @apply justify-end border-t-0 pt-0;
-    }
-
-    @media print {
-      @apply hidden;
+    #{$card} & {
+      @apply justify-between;
     }
   }
 
@@ -329,22 +404,20 @@ function openReorder(event: MouseEvent): void {
     @apply shrink-0;
   }
 
-  // Cards get the labelled button, rows the square icon one: the switch follows the list's width, not the viewport.
-  &__toggle-text-button {
-    @container (width >= theme("containers.3xl")) {
-      @apply hidden;
-    }
-  }
-
-  &__toggle-icon-button {
-    @container (width < theme("containers.3xl")) {
-      @apply hidden;
-    }
-  }
-
-  // Not a named area: an empty template row would still add the row gap under a collapsed row.
   &__lines {
     grid-column: 1 / -1;
+  }
+
+  &__lines-row {
+    @apply border-b border-neutral-200;
+
+    &:last-child {
+      @apply border-b-0;
+    }
+  }
+
+  &__lines-cell {
+    @apply px-4 pb-4;
   }
 }
 </style>

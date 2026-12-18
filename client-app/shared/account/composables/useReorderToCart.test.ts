@@ -30,6 +30,7 @@ function line(productId: string, quantity: number, orderedQuantity = quantity, m
     quantity,
     orderedQuantity,
     maxQuantity,
+    packSize: 1,
   } as ReorderLineType;
 }
 

@@ -62,6 +62,25 @@ describe("getReorderLines", () => {
     expect(byMax.quantity).toBe(2);
   });
 
+  it("does not count a quantity the customer lowered as limited", () => {
+    const [line] = getReorderLines([orderLine({ quantity: 20 })], [product({ maxQuantity: 10 })]);
+
+    expect(isReorderLineLimited(line)).toBe(true);
+    expect(isReorderLineLimited({ ...line, quantity: 5 })).toBe(false);
+  });
+
+  it("merges order lines of the same product", () => {
+    const lines = getReorderLines(
+      [orderLine(), orderLine({ id: "l2", quantity: 3 }), orderLine({ id: "l3", productId: "p2" })],
+      [product(), product({ id: "p2" })],
+    );
+
+    expect(lines.map(({ id, quantity }) => ({ id, quantity }))).toEqual([
+      { id: "l1", quantity: 8 },
+      { id: "l3", quantity: 5 },
+    ]);
+  });
+
   it("raises the quantity to the product minimum", () => {
     const [line] = getReorderLines([orderLine({ quantity: 1 })], [product({ minQuantity: 4 })]);
 
@@ -100,6 +119,13 @@ describe("getReorderLines", () => {
 
     expect(belowMin.unavailableReason).toBe("unavailable");
     expect(belowPack.unavailableReason).toBe("unavailable");
+  });
+
+  it("marks a backordered product with negative stock as unavailable", () => {
+    const backordered = { ...product().availabilityData, availableQuantity: -3 };
+    const [line] = getReorderLines([orderLine()], [product({ availabilityData: backordered })]);
+
+    expect(line.unavailableReason).toBe("unavailable");
   });
 
   it("rounds the quantity down to whole packs within the stock", () => {

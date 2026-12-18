@@ -2,6 +2,8 @@
   $stuck: "";
 
   // The header plate paints; the row is transparent on it.
+  --bottom-header-logo-bg-color: var(--app-header-plate-bg-color);
+
   @apply bg-transparent;
 
   // Pinned: one row, 64 tall. The logo steps down with it, and the links fold their captions and close up around their

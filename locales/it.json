@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variazioni",
+        "configurable": "Configurabile"
+      },
+      "in_stock": {
+        "low_stock": "Scorte limitate: {quantity}"
+      },
       "branches_modal": {
         "title": "Seleziona filiale",
         "all_branches": "Tutte le filiali",
@@ -1424,7 +1431,7 @@
       "meta": {
         "title": "Password dimenticata"
       },
-      "header": "reimposta la tua password",
+      "header": "Reimposta la tua password",
       "email_will_be_sended_message": "Ti invieremo un'email con le istruzioni per reimpostare la password",
       "reset_link_was_sent_message": "Ti abbiamo inviato un link per reimpostare la password nella tua casella di posta.",
       "home_button": "@:common.buttons.home"
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} altro articolo | +{n} altri articoli",
           "search_summary": "Nessun ordine per «{keyword}» | {n} ordine per «{keyword}» · gli articoli corrispondenti sono mostrati per primi | {n} ordini per «{keyword}» · gli articoli corrispondenti sono mostrati per primi",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, ordine crescente",
-          "sorted_descending": "{column}, ordine decrescente"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Riordina",
@@ -1614,7 +1619,6 @@
           "orders_count": "Nessun ordine | {n} ordine | {n} ordini",
           "same_price": "Come l'ultima volta",
           "select_item": "Seleziona {name}",
-          "select_all_page": "Seleziona tutto in questa pagina",
           "selected": "Nessun articolo selezionato | {n} articolo selezionato | {n} articoli selezionati",
           "clear_selection": "Cancella",
           "added": "Nessun articolo aggiunto | {n} articolo aggiunto al carrello | {n} articoli aggiunti al carrello",
@@ -1627,7 +1631,8 @@
             "no_data": "Non hai ancora ordinato nessun articolo",
             "no_results": "Nessun articolo trovato",
             "no_results_description": "Prova un'altra ricerca o un altro filtro."
-          }
+          },
+          "table_description": "Articoli ordinati"
         }
       },
       "order_details": {

@@ -942,6 +942,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Varianter",
+        "configurable": "Konfigurerbar"
+      },
+      "in_stock": {
+        "low_stock": "Lågt lager: {quantity}"
+      },
       "branches_modal": {
         "title": "Välj filial",
         "all_branches": "Alla filialer",
@@ -1570,9 +1577,7 @@
           "more_items": "+{n} artikel till | +{n} artiklar till",
           "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, stigande",
-          "sorted_descending": "{column}, fallande"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Beställ igen",
@@ -1614,7 +1619,6 @@
           "orders_count": "Inga ordrar | {n} order | {n} ordrar",
           "same_price": "Samma som förra gången",
           "select_item": "Välj {name}",
-          "select_all_page": "Välj alla på den här sidan",
           "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
           "clear_selection": "Rensa",
           "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
@@ -1627,7 +1631,8 @@
             "no_data": "Du har inte beställt några artiklar än",
             "no_results": "Inga artiklar hittades",
             "no_results_description": "Prova en annan sökning eller ett annat filter."
-          }
+          },
+          "table_description": "Beställda artiklar"
         }
       },
       "order_details": {

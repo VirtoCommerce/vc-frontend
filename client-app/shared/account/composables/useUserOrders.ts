@@ -12,7 +12,7 @@ export const facets = shallowRef<OrderFacetType[] | undefined>();
 
 export interface IUseUserOrdersOptions {
   itemsPerPage?: MaybeRef<number>;
-  /** Also load each order's line items (name, SKU, image, quantity, price paid). */
+  /** Also load each order's line items. */
   withItems?: boolean;
 }
 
