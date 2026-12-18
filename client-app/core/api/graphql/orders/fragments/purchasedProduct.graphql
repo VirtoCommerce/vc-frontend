@@ -19,5 +19,11 @@ fragment purchasedProduct on PurchasedProduct {
       ...money
     }
   }
+  lastListPrice {
+    ...money
+  }
+  currentListPrice {
+    ...money
+  }
   isPriceChanged
 }

@@ -53,7 +53,10 @@
         </VcTableColumn>
 
         <VcTableColumn id="status" v-slot="{ item }" :title="$t('pages.account.orders.status_label')" width="9rem">
-          <OrderStatus :status="item.status ?? undefined" :display-value="item.statusDisplayValue ?? undefined" />
+          <OrderStatus
+            :status="item.orderStatus ?? undefined"
+            :display-value="item.orderStatusDisplayValue ?? undefined"
+          />
         </VcTableColumn>
 
         <template #mobile-item="{ item }">
@@ -79,8 +82,8 @@
 
             <OrderStatus
               class="purchased-product-history__status"
-              :status="item.status ?? undefined"
-              :display-value="item.statusDisplayValue ?? undefined"
+              :status="item.orderStatus ?? undefined"
+              :display-value="item.orderStatusDisplayValue ?? undefined"
             />
           </div>
         </template>

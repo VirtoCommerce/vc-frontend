@@ -119,7 +119,7 @@
           <template #mobile-item="{ item, selected, toggle }">
             <PurchasedProductRow
               :product="item"
-              :order-scope="orderScope"
+              :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
               :disabled="changing"
@@ -133,7 +133,7 @@
           <template #desktop-item="{ item, selected, toggle }">
             <PurchasedProductRow
               :product="item"
-              :order-scope="orderScope"
+              :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
               :disabled="changing"
@@ -200,13 +200,19 @@ const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
 type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
-const { user, checkPermissions } = useUser();
+const { user, organization, checkPermissions } = useUser();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
 const { cart } = useShortCart();
 
 const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
 // The same key as the orders view: the scope picked there applies here too.
 const orderScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
+// The organization's items need an organization: a buyer outside one sees their own items under either tab.
+const queryScope = computed<OrderScopeType>(() =>
+  orderScope.value === "organization" && canViewOrganizationOrders.value && !!organization.value
+    ? "organization"
+    : "private",
+);
 
 const localKeyword = ref("");
 const keyword = ref("");
@@ -228,23 +234,23 @@ const variables = computed(() => ({
 
 const privateQuery = useGetPurchasedProductsQuery(
   variables,
-  () => orderScope.value === "private",
+  () => queryScope.value === "private",
   SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );
 const organizationQuery = useGetOrganizationPurchasedProductsQuery(
   variables,
-  () => orderScope.value === "organization" && canViewOrganizationOrders.value,
+  () => queryScope.value === "organization",
   SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );
 
 const connection = computed(() =>
-  orderScope.value === "organization"
+  queryScope.value === "organization"
     ? organizationQuery.result.value?.organizationPurchasedProducts
     : privateQuery.result.value?.purchasedProducts,
 );
 const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
 const error = computed(() =>
-  orderScope.value === "organization" ? organizationQuery.error.value : privateQuery.error.value,
+  queryScope.value === "organization" ? organizationQuery.error.value : privateQuery.error.value,
 );
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
@@ -254,7 +260,7 @@ const rows = computed(() => products.value.map((product) => ({ ...product, id: p
 const columns = computed<VcTableColumnType[]>(() => [
   { id: "name", title: t("pages.account.orders.by_item.item_label"), sortable: true },
   { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
-  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8rem" },
+  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "9.5rem" },
   { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
   { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
 ]);

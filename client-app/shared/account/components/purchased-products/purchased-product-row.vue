@@ -82,7 +82,7 @@
             }}
           </VcBadge>
 
-          {{ $t("pages.account.orders.reorder.was_price", { price: product.lastPlacedPrice.formattedAmount }) }}
+          {{ $t("pages.account.orders.reorder.was_price", { price: product.lastListPrice.formattedAmount }) }}
         </span>
 
         <span v-else-if="priceComparison === 'same'" class="purchased-product-row__price-note">
@@ -271,24 +271,19 @@ const ordersAndUnits = computed(() =>
   }),
 );
 
-// Prices in different currencies are not compared: the last order may be in another currency than the store's current one.
+// The server compares catalog prices before discounts at the last ordered quantity, so a discount does not read as a price change.
 const priceComparison = computed<PriceComparisonType | undefined>(() => {
-  const current = props.product.currentPrice?.actual;
-  const last = props.product.lastPlacedPrice;
+  const current = props.product.currentListPrice;
 
-  if (!props.product.showLastPlacedPrice || current?.currency.code !== last.currency.code) {
+  if (!props.product.showLastPlacedPrice || !current) {
     return undefined;
-  }
-
-  if (current.amount === last.amount) {
-    return "same";
   }
 
   if (!props.product.isPriceChanged) {
-    return undefined;
+    return "same";
   }
 
-  return current.amount > last.amount ? "up" : "down";
+  return current.amount > props.product.lastListPrice.amount ? "up" : "down";
 });
 const priceChange = computed(() => (priceComparison.value === "same" ? undefined : priceComparison.value));
 

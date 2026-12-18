@@ -4,8 +4,8 @@ fragment purchasedProductOrder on PurchasedProductOrder {
   orderId
   orderNumber
   orderDate
-  status
-  statusDisplayValue
+  orderStatus
+  orderStatusDisplayValue
   isCancelled
   quantity
   showPlacedPrice
