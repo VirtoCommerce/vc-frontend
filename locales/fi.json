@@ -1574,9 +1574,7 @@
           "more_items": "+{n} tuote lisää | +{n} tuotetta lisää",
           "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, nouseva järjestys",
-          "sorted_descending": "{column}, laskeva järjestys"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Tilaa uudelleen",

@@ -1574,9 +1574,7 @@
           "more_items": "+{n} more item | +{n} more items",
           "search_summary": "No orders for \"{keyword}\" | {n} order for \"{keyword}\" · matching items are shown first | {n} orders for \"{keyword}\" · matching items are shown first",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, sorted ascending",
-          "sorted_descending": "{column}, sorted descending"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Reorder",

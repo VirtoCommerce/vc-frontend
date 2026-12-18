@@ -1574,9 +1574,7 @@
           "more_items": "+{n} vare til | +{n} varer til",
           "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, stigende",
-          "sorted_descending": "{column}, synkende"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Bestill på nytt",

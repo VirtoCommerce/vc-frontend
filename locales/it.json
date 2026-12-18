@@ -1574,9 +1574,7 @@
           "more_items": "+{n} altro articolo | +{n} altri articoli",
           "search_summary": "Nessun ordine per «{keyword}» | {n} ordine per «{keyword}» · gli articoli corrispondenti sono mostrati per primi | {n} ordini per «{keyword}» · gli articoli corrispondenti sono mostrati per primi",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, ordine crescente",
-          "sorted_descending": "{column}, ordine decrescente"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Riordina",

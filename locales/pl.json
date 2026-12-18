@@ -1574,9 +1574,7 @@
           "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
           "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, rosnąco",
-          "sorted_descending": "{column}, malejąco"
+          "details_separator": " · "
         },
         "reorder": {
           "button": "Zamów ponownie",
