@@ -4029,15 +4029,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/jsdom@npm:^28.0.3":
-  version: 28.0.3
-  resolution: "@types/jsdom@npm:28.0.3"
+"@types/jsdom@npm:^30.0.0":
+  version: 30.0.0
+  resolution: "@types/jsdom@npm:30.0.0"
   dependencies:
     "@types/node": "npm:*"
     "@types/tough-cookie": "npm:*"
     parse5: "npm:^8.0.0"
-    undici-types: "npm:^7.21.0"
-  checksum: 10c0/08b1cd61ee3e9610676be3c68a782a94667b86a5f73b8a262095d05f84c9e864fc11b25ae53450cd519a0abd46c202906a735bd61aa176257a981964bc5b1166
+    undici-types: "npm:^8.9.0"
+  checksum: 10c0/5489ff43ccaaaa473c1a0f10f623e6329a57234454203f557d0ff3bff28e51423b20219ff5c1c8f3d3552c862b36576c25340724b6e93d283c759b8db6868422
   languageName: node
   linkType: hard
 
@@ -13748,10 +13748,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici-types@npm:^7.21.0":
-  version: 7.28.0
-  resolution: "undici-types@npm:7.28.0"
-  checksum: 10c0/e1230791cfbaf7fc88a4ebb5282423886a2fb325572234437a3e9c9f7dff970bebe12d5672d6d23a3584119d6d43f8222d06531ed749d8ddeb3551f004fca55d
+"undici-types@npm:^8.9.0":
+  version: 8.13.1
+  resolution: "undici-types@npm:8.13.1"
+  checksum: 10c0/a3a9d9396b52b3ec0c8de31a950cfaeabb6e91783838452abe5055fd8ce020b6eef4212904de3ba0462ed1d33401bd93d7972263b031fea2bf0c18570c4d5d83
   languageName: node
   linkType: hard
 
@@ -14052,7 +14052,7 @@ __metadata:
     "@tsconfig/node22": "npm:^22.0.7"
     "@types/google.maps": "npm:^3.67.0"
     "@types/gtag.js": "npm:^0.0.20"
-    "@types/jsdom": "npm:^28.0.3"
+    "@types/jsdom": "npm:^30.0.0"
     "@types/lodash-es": "npm:^4.17.12"
     "@types/node": "npm:^24.19.2"
     "@types/semver": "npm:^7.8.0"
