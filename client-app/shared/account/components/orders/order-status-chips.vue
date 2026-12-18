@@ -42,7 +42,7 @@ interface IEmits {
 }
 
 interface IProps {
-  terms: FacetTermType[];
+  terms: Pick<FacetTermType, "term" | "label" | "count">[];
   selected: string[];
 }
 

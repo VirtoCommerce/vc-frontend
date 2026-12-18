@@ -1603,14 +1603,6 @@
           "view_items": "Товары",
           "search_placeholder": "Поиск по названию, SKU или бренду",
           "search_button": "Найти товары",
-          "filters_label": "Быстрые фильтры",
-          "quick_filters": {
-            "all": "Все товары",
-            "reorder_due": "Пора заказать",
-            "price_changed": "Цена изменилась",
-            "low_stock": "Мало на складе"
-          },
-          "quick_filter_applied": "применён",
           "item_label": "Товар",
           "ordered_label": "Заказано",
           "last_ordered": "Последний заказ",

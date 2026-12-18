@@ -1603,14 +1603,6 @@
           "view_items": "Artikel",
           "search_placeholder": "Artikelname, SKU oder Marke suchen",
           "search_button": "Artikel suchen",
-          "filters_label": "Schnellfilter",
-          "quick_filters": {
-            "all": "Alle Artikel",
-            "reorder_due": "Nachbestellung fällig",
-            "price_changed": "Preis geändert",
-            "low_stock": "Geringer Bestand"
-          },
-          "quick_filter_applied": "angewendet",
           "item_label": "Artikel",
           "ordered_label": "Bestellt",
           "last_ordered": "Zuletzt bestellt",

@@ -28,29 +28,28 @@
       </div>
     </div>
 
-    <fieldset class="purchased-products__filters">
-      <legend class="purchased-products__filters-legend">{{ $t("pages.account.orders.by_item.filters_label") }}</legend>
+    <OrderStatusChips
+      v-if="statusTerms.length || orderStatuses.length"
+      :terms="statusTerms"
+      :selected="orderStatuses"
+      @toggle="toggleOrderStatus"
+    >
+      <template v-if="orderStatuses.length" #append>
+        <VcChip
+          class="purchased-products__reset-filters"
+          color="secondary"
+          variant="outline"
+          clickable
+          rounded
+          data-test-id="purchased-products-reset-filters-button"
+          @click="resetOrderStatuses"
+        >
+          <span>{{ $t("common.buttons.reset_filters") }}</span>
 
-      <VcChip
-        v-for="filter in quickFilters"
-        :key="filter.name"
-        class="purchased-products__filter"
-        clickable
-        rounded
-        :color="quickFilter === filter.name ? 'primary' : 'secondary'"
-        :variant="quickFilter === filter.name ? 'solid' : 'outline'"
-        :data-test-id="`purchased-products-filter-${filter.name}-chip`"
-        @click="changeQuickFilter(filter.name)"
-      >
-        {{ $t(QUICK_FILTER_LABELS[filter.name]) }}
-
-        <span class="purchased-products__filter-count">{{ $n(filter.count) }}</span>
-
-        <span v-if="quickFilter === filter.name" class="purchased-products__filter-state">
-          {{ $t("pages.account.orders.by_item.quick_filter_applied") }}
-        </span>
-      </VcChip>
-    </fieldset>
+          <VcIcon name="reset" />
+        </VcChip>
+      </template>
+    </OrderStatusChips>
 
     <VcAlert
       v-if="availabilityError"
@@ -154,11 +153,13 @@ import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
+import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
+import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
@@ -174,17 +175,8 @@ interface IEmits {
 const emit = defineEmits<IEmits>();
 
 const PAGE_SIZE = 10;
-const QUICK_FILTERS = ["all", "reorderDue", "priceChanged", "lowStock"] as const;
 const SORT_COLUMNS = ["name", "ordersCount", "lastOrderedDate", "price"] as const;
 
-type QuickFilterType = (typeof QUICK_FILTERS)[number];
-
-const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
-  all: "pages.account.orders.by_item.quick_filters.all",
-  reorderDue: "pages.account.orders.by_item.quick_filters.reorder_due",
-  priceChanged: "pages.account.orders.by_item.quick_filters.price_changed",
-  lowStock: "pages.account.orders.by_item.quick_filters.low_stock",
-};
 type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
@@ -200,7 +192,7 @@ const queryScope = computed<OrderScopeType>(() =>
 
 const localKeyword = ref("");
 const keyword = ref("");
-const quickFilter = ref<QuickFilterType>("all");
+const orderStatuses = ref<string[]>([]);
 const sort = ref<{ column: SortColumnType; direction: SortDirectionType }>({
   column: "lastOrderedDate",
   direction: "desc",
@@ -210,7 +202,7 @@ const selectedIds = ref<string[]>([]);
 
 const variables = computed(() => ({
   keyword: keyword.value || undefined,
-  quickFilter: quickFilter.value,
+  orderStatuses: orderStatuses.value.length ? orderStatuses.value : undefined,
   sort: `${sort.value.column}:${sort.value.direction}`,
   first: PAGE_SIZE,
   after: String((page.value - 1) * PAGE_SIZE),
@@ -249,13 +241,11 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
 ]);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
-const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
+const hasSearch = computed(() => !!keyword.value || orderStatuses.value.length > 0);
 
-const quickFilters = computed(() =>
-  QUICK_FILTERS.map((name) => ({
-    name,
-    count: connection.value?.quickFilters.find((filter) => filter.name === name)?.count ?? 0,
-  })),
+// The facet keeps a selected status with no products left, so its chip can still be cleared.
+const statusTerms = computed(
+  () => connection.value?.term_facets.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.terms ?? [],
 );
 
 // Current limits, stock and options of the products on the page decide what Reorder adds.
@@ -345,8 +335,15 @@ function isSortColumn(column: string): column is SortColumnType {
   return (SORT_COLUMNS as readonly string[]).includes(column);
 }
 
-function changeQuickFilter(name: QuickFilterType): void {
-  quickFilter.value = name;
+function toggleOrderStatus(status: string): void {
+  orderStatuses.value = orderStatuses.value.includes(status)
+    ? orderStatuses.value.filter((item) => item !== status)
+    : [...orderStatuses.value, status];
+  page.value = 1;
+}
+
+function resetOrderStatuses(): void {
+  orderStatuses.value = [];
   page.value = 1;
 }
 
@@ -366,7 +363,7 @@ function resetKeyword(): void {
 }
 
 function resetSearch(): void {
-  quickFilter.value = "all";
+  resetOrderStatuses();
   resetKeyword();
 }
 
@@ -439,30 +436,8 @@ watch(orderScope, () => {
     }
   }
 
-  // Chips scroll sideways on phones instead of widening the page; a fieldset does not shrink below its content by default.
-  &__filters {
-    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
-
-    @media (width >= theme("screens.sm")) {
-      @apply mx-0 flex-wrap overflow-visible px-0;
-    }
-  }
-
-  &__filters-legend {
-    @apply sr-only;
-  }
-
-  &__filter {
+  &__reset-filters {
     @apply shrink-0;
-  }
-
-  &__filter-count {
-    @apply ms-1 font-bold;
-  }
-
-  // The chip colour alone shows the applied filter; screen readers get it as text.
-  &__filter-state {
-    @apply sr-only;
   }
 }
 </style>
