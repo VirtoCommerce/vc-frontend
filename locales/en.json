@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variants",
+        "configurable": "Configurable"
+      },
+      "in_stock": {
+        "low_stock": "Low stock: {quantity}"
+      },
       "branches_modal": {
         "title": "Select branch",
         "all_branches": "All branches",
@@ -1421,7 +1428,7 @@
       "meta": {
         "title": "Forgot password"
       },
-      "header": "reset your password",
+      "header": "Reset your password",
       "email_will_be_sended_message": "We will send you an email with reset password instructions.",
       "reset_link_was_sent_message": "We sent you a reset password link to your inbox",
       "home_button": "@:common.buttons.home"

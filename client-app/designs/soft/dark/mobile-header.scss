@@ -1,0 +1,21 @@
+// The glass, its line, ring and lift and the pinned middle stop come from dark/app-header.
+.mobile-header {
+  $stuck: "";
+
+  &--stuck {
+    $stuck: &;
+  }
+
+  &__bottom {
+    --vc-shadow-default-2: var(--vc-plate-shadow);
+
+    #{$stuck} & {
+      --vc-shadow-default-2: var(--app-header-plate-ring), var(--app-header-plate-lift);
+
+      // Behind @supports, so the solid fallback still wins.
+      @supports (backdrop-filter: blur(1px)) {
+        --mobile-header-plate-tint-middle: var(--app-header-plate-tint-middle-stuck);
+      }
+    }
+  }
+}

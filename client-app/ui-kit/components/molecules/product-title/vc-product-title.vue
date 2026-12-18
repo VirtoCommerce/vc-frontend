@@ -121,7 +121,7 @@ const linkTo = computed(() => (!props.disabled ? props.to : ""));
         }
 
         @container (min-width: theme("containers.xl")) {
-          &:not(:has(.vc-product-vendor, .vc-product-action)) #{$wrapperSelector} {
+          &:not(:has(.vc-product-vendor)) #{$wrapperSelector} {
             @apply self-center;
           }
         }

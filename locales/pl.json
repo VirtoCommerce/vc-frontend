@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Warianty",
+        "configurable": "Konfigurowalny"
+      },
+      "in_stock": {
+        "low_stock": "Niski stan: {quantity}"
+      },
       "branches_modal": {
         "title": "Wybierz oddział",
         "all_branches": "Wszystkie oddziały",
@@ -1421,7 +1428,7 @@
       "meta": {
         "title": "Zapomniałeś hasła"
       },
-      "header": "zresetuj swoje hasło",
+      "header": "Zresetuj swoje hasło",
       "email_will_be_sended_message": "Wyślemy Ci e-mail z instrukcjami resetowania hasła",
       "reset_link_was_sent_message": "Wysłaliśmy Ci link do resetowania hasła na Twój email.",
       "home_button": "@:common.buttons.home"
