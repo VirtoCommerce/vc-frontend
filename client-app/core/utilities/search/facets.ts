@@ -26,15 +26,10 @@ export function escapeFilterSyntaxValue(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll('"', String.raw`\"`);
 }
 
-// Characters the search phrase grammar reads as part of a plain word; anything else (":", brackets, "#", spaces…) is syntax.
+// Characters the search module's phrase grammar reads as part of a plain word; the rest is syntax.
 const PLAIN_SEARCH_WORD = /^[\p{L}\p{N}_\-./@+'&]+$/u;
 const SEARCH_PHRASE_OPERATORS = new Set(["AND", "OR", "TO", "to"]);
 
-/**
- * Turns a value into one keyword of a search phrase: a plain word stays as it is, anything the grammar
- * would read as syntax (a field filter, an operator, several words) is quoted and escaped.
- * {@link https://github.com/VirtoCommerce/vc-module-search/blob/dev/src/VirtoCommerce.SearchModule.Data/SearchPhraseParsing/Antlr/SearchPhrase.g4}
- */
 export function toSearchPhraseKeyword(value: string): string {
   if (PLAIN_SEARCH_WORD.test(value) && !SEARCH_PHRASE_OPERATORS.has(value)) {
     return value;

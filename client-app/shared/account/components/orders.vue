@@ -151,7 +151,6 @@ import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
-  /** A search to open the orders with, for example the SKU of a product picked in the items view. */
   initialKeyword?: string;
 }
 

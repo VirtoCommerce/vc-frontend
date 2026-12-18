@@ -7,7 +7,6 @@ import { useNotifications } from "@/shared/notification";
 import type { ReorderLineType } from "@/core/utilities";
 
 /**
- * Adds reorder lines to the cart in one request and tells the shopper what was added, cut to stock or skipped.
  * @param notificationsGroup - keeps one toast of each kind per screen
  */
 export function useReorderToCart(notificationsGroup: string) {
@@ -16,7 +15,6 @@ export function useReorderToCart(notificationsGroup: string) {
   const notifications = useNotifications();
 
   /**
-   * @param getAddedText - the success text for the number of lines added
    * @returns whether the cart answered, so a dialog can close
    */
   async function addReorderLines(lines: ReorderLineType[], getAddedText: (count: number) => string): Promise<boolean> {

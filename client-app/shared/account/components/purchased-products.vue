@@ -493,7 +493,7 @@ onMounted(() => {
     }
   }
 
-  // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
+  // Chips scroll sideways on phones instead of widening the page; a fieldset does not shrink below its content by default.
   &__filters {
     @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
 
@@ -502,7 +502,6 @@ onMounted(() => {
     }
   }
 
-  // The chips name their group for screen readers only.
   &__filters-legend {
     @apply sr-only;
   }
