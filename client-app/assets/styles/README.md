@@ -567,7 +567,7 @@ too and replaces the dark value: restate the dark value in the same file on that
 | Token | What it changes | Read by | Light | Dark |
 | --- | --- | --- | --- | --- |
 | `--vc-empty-view-<color>-plate-bg` | The medallion circle of a view in that colour (the variant's, the drawing's own, or `color`) | `.vc-empty-view--color--<color>` | `--color-<color>-100` | 22% of `--color-<color>-500` on `--color-additional-50` |
-| `--vc-empty-view-<color>-icon` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-additional-950` |
+| `--vc-empty-view-<color>-icon` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-neutral-950` |
 
 The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
 the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
@@ -588,11 +588,11 @@ too and replaces the dark value: restate the dark value in the same file on that
 | --- | --- | --- | --- |
 | `--vc-drawing-backdrop-color` | The disc behind a drawing | `--color-secondary-200` | Not set: the light value |
 | `--vc-drawing-shadow-color` | The ground shadow under a drawing's object | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |
-| `--vc-drawing-surface-color` | The white parts (paper, labels, screens) | `--color-additional-50` | `--color-additional-950` |
-| `--vc-drawing-highlight-color` | The parts that stay light (card faces, receipt lines, calendar cells, lens glare) | `--color-secondary-200` | 42% of `--color-secondary-500` on `--color-additional-950` |
-| `--vc-drawing-pale-highlight-color` | The lighter ones next to them (catalog slots, lens glass) | `--color-secondary-100` | 22% of `--color-secondary-500` on `--color-additional-950` |
-| `--vc-drawing-tinted-highlight-color` | A light part in the primary hue (box tape) | `--color-primary-100` | 30% of `--color-primary-500` on `--color-additional-950` |
-| `--vc-drawing-tinted-pale-highlight-color` | A lighter one (the missions star) | `--color-primary-50` | 12% of `--color-primary-500` on `--color-additional-950` |
+| `--vc-drawing-surface-color` | The white parts (paper, labels, screens) | `--color-additional-50` | `--color-neutral-950` |
+| `--vc-drawing-highlight-color` | The parts that stay light (card faces, receipt lines, calendar cells, lens glare) | `--color-secondary-200` | 42% of `--color-secondary-500` on `--color-neutral-950` |
+| `--vc-drawing-pale-highlight-color` | The lighter ones next to them (catalog slots, lens glass) | `--color-secondary-100` | 22% of `--color-secondary-500` on `--color-neutral-950` |
+| `--vc-drawing-tinted-highlight-color` | A light part in the primary hue (box tape) | `--color-primary-100` | 30% of `--color-primary-500` on `--color-neutral-950` |
+| `--vc-drawing-tinted-pale-highlight-color` | A lighter one (the missions star) | `--color-primary-50` | 12% of `--color-primary-500` on `--color-neutral-950` |
 | `--vc-drawing-tinted-backdrop-color` | The primary disc (dashboard-hidden, quotes) | `--color-primary-200` | 22% of `--color-primary-500` on `--color-additional-50` |
 | `--vc-drawing-tinted-shadow-color` | Its ground shadow | `--color-primary-400` | 32% of `--color-primary-500` on `--color-additional-50` |
 | `--vc-drawing-error-backdrop-color` | The danger disc (access-denied, account-blocked, error) | `--color-danger-100` | 26% of `--color-danger-500` on `--color-additional-50` |

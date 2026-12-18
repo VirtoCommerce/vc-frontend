@@ -1062,12 +1062,15 @@ html.dark {
     --vc-chip-tonal-#{$color}-text: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
   }
 
+  // Accent-500 stays dark on the dark scales, 3.0-3.6:1 on the panel; 700 is the first step that clears 4.5:1 in all 7.
+  --vc-tab-switch-hover-color: var(--color-accent-700);
+
   @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
     --vc-empty-view-#{$color}-plate-bg: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
     --vc-empty-view-#{$color}-icon: color-mix(
       in srgb,
       var(--color-#{$color}-500) #{$icon-mix},
-      var(--color-additional-950)
+      var(--color-neutral-950)
     );
   }
 
@@ -1075,7 +1078,7 @@ html.dark {
   // parts below. The light values are on `:root` above; the backdrop needs no dark value, the inverted scale gives it.
   // The ground shadow would come out lighter than the object on the inverted scale; the surface stays light.
   --vc-drawing-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
-  --vc-drawing-surface-color: var(--color-additional-950);
+  --vc-drawing-surface-color: var(--color-neutral-950);
 
   // Tinted backdrops: a lifted disc tinted with the scale's 500 step.
   --vc-drawing-tinted-backdrop-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
@@ -1092,14 +1095,14 @@ html.dark {
   );
 
   // Highlights stay light: a light tint of the same hue.
-  --vc-drawing-pale-highlight-color: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-additional-950));
-  --vc-drawing-highlight-color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-additional-950));
+  --vc-drawing-pale-highlight-color: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-neutral-950));
+  --vc-drawing-highlight-color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-950));
   --vc-drawing-tinted-pale-highlight-color: color-mix(
     in srgb,
     var(--color-primary-500) 12%,
-    var(--color-additional-950)
+    var(--color-neutral-950)
   );
-  --vc-drawing-tinted-highlight-color: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-additional-950));
+  --vc-drawing-tinted-highlight-color: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-neutral-950));
 
   --vc-drawing-badge-color: var(--color-success-400);
 }
