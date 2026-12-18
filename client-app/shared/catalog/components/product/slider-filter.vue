@@ -5,7 +5,7 @@
       class="slider-filter-widget"
       size="xs"
       collapsible
-      :title="facet.label"
+      :title="label"
       collapsed
     >
       <div>
@@ -39,7 +39,7 @@
           variant="outline"
           v-bind="triggerProps"
         >
-          {{ facet.label }}
+          {{ label }}
 
           <template #append>
             <span class="slider-filter-dropdown__append">
@@ -71,6 +71,10 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from "vue";
+import { useI18n } from "vue-i18n";
+import { useCurrency } from "@/core/composables/useCurrency";
+import { PRICE_FACET_NAME } from "@/shared/catalog/constants/catalog";
+import { useLoyaltyCatalogCurrency } from "@/shared/catalog/composables/useLoyaltyCatalogCurrency";
 import type { SearchProductFilterRangeValue, SearchProductFilterResult } from "@/core/api/graphql/types.ts";
 import type { FacetItemType } from "@/core/types";
 
@@ -91,6 +95,21 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const { facet, filter } = toRefs(props);
+
+const { t } = useI18n();
+const { currentCurrency } = useCurrency();
+// A loyalty catalog searches in its own currency, so the facet's numbers come in that one.
+const loyaltyCurrencyCode = useLoyaltyCatalogCurrency();
+
+const label = computed(() => {
+  const currencyCode = loyaltyCurrencyCode.value || currentCurrency.value.code;
+
+  if (facet.value.paramName.toLowerCase() !== PRICE_FACET_NAME || !currencyCode) {
+    return facet.value.label;
+  }
+
+  return t("shared.catalog.price_filter.heading", { label: facet.value.label, currency: currencyCode });
+});
 
 const facetMin = computed(() => {
   return typeof facet.value.statistics?.min === "number" ? Math.floor(facet.value.statistics.min) : undefined;

@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "库存紧张：{quantity}"
       },
+      "price_filter": {
+        "heading": "{label}（{currency}）"
+      },
       "branches_modal": {
         "title": "选择分支",
         "all_branches": "所有分支",

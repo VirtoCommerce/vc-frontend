@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "Lågt lager: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Välj filial",
         "all_branches": "Alla filialer",

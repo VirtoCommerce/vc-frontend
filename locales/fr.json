@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "Stock faible : {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Sélectionner une branche",
         "all_branches": "Toutes les branches",

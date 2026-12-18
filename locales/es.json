@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "Pocas existencias: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Seleccionar sucursal",
         "all_branches": "Todas las sucursales",

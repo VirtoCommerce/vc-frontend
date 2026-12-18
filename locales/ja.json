@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "在庫わずか：{quantity}"
       },
+      "price_filter": {
+        "heading": "{label}（{currency}）"
+      },
       "branches_modal": {
         "title": "店舗を選択",
         "all_branches": "全店舗",

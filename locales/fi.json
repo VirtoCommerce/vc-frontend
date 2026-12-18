@@ -946,6 +946,9 @@
       "in_stock": {
         "low_stock": "Vähän varastossa: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Valitse toimipiste",
         "all_branches": "Kaikki toimipisteet",
