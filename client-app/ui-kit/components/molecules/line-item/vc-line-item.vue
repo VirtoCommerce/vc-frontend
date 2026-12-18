@@ -219,6 +219,8 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/line-item-columns" as *;
+
 .vc-line-item {
   $selected: "";
   $removable: "";
@@ -421,7 +423,7 @@ watchEffect(() => {
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply shrink-0 w-[8.25rem];
+      @apply shrink-0 w-[#{line-item-column-width(price, $line-item-price-width)}];
     }
 
     #{$deleted} & {
@@ -489,13 +491,13 @@ watchEffect(() => {
     @container (width > theme("containers.2xl")) {
       --vc-product-price-font-size: theme(fontSize.sm);
 
-      @apply shrink-0 w-[6.5rem];
+      @apply shrink-0 w-[#{line-item-column-width(total, $line-item-total-width)}];
     }
 
     @container (width > theme("containers.4xl")) {
       --vc-product-price-font-size: theme(fontSize.base);
 
-      @apply w-[8.625rem];
+      @apply w-[#{line-item-column-width(total, $line-item-total-width-wide)}];
     }
   }
 

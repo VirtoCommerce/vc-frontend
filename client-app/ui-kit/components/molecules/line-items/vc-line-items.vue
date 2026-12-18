@@ -1,8 +1,8 @@
 <template>
-  <div class="vc-line-items">
+  <div ref="rootElement" class="vc-line-items" :style="fittedColumnWidths">
     <div class="vc-line-items__container">
       <!-- table header -->
-      <div v-if="withHeader" class="vc-line-items__head">
+      <div v-if="withHeader" ref="headElement" class="vc-line-items__head">
         <VcCheckbox
           v-if="selectable"
           :aria-label="$t('ui_kit.accessibility.select_all_items')"
@@ -145,7 +145,8 @@
 
 <script setup lang="ts" generic="T extends VcLineItemType">
 import { intersection, map, sumBy } from "lodash-es";
-import { computed, ref, watchEffect } from "vue";
+import { computed, ref, useTemplateRef, watchEffect } from "vue";
+import { useFittedPriceColumns } from "./useFittedPriceColumns";
 
 export interface IEmits<T extends VcLineItemType> {
   (event: "remove:items", value: string[]): void;
@@ -181,6 +182,10 @@ const props = withDefaults(defineProps<IProps<T>>(), {
 
 const slotElements = ref<HTMLElement[]>([]);
 const slotWidth = ref<string>("");
+
+const rootElement = useTemplateRef<HTMLElement>("rootElement");
+const headElement = useTemplateRef<HTMLElement>("headElement");
+const fittedColumnWidths = useFittedPriceColumns(rootElement, headElement);
 
 const showImage = computed(() => props.withImage && props.items.some((item) => item.imageUrl));
 const showProperties = computed(() => props.withProperties && props.items.some((item) => item.properties?.length));
@@ -233,6 +238,8 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/line-item-columns" as *;
+
 .vc-line-items {
   --subtotal-color: var(--vc-line-items-subtotal-color, theme("colors.neutral.900"));
 
@@ -278,7 +285,7 @@ watchEffect(() => {
     @apply hidden;
 
     @container (width > theme("containers.4xl")) {
-      @apply flex-none block w-[8.25rem] text-end;
+      @apply flex-none block w-[#{line-item-column-width(price, $line-item-price-width)}] text-end;
     }
   }
 
@@ -286,11 +293,11 @@ watchEffect(() => {
     @apply text-end;
 
     @container (width > theme("containers.2xl")) {
-      @apply shrink-0 w-[6.5rem];
+      @apply shrink-0 w-[#{line-item-column-width(total, $line-item-total-width)}];
     }
 
     @container (width > theme("containers.4xl")) {
-      @apply w-[8.625rem];
+      @apply w-[#{line-item-column-width(total, $line-item-total-width-wide)}];
     }
   }
 
