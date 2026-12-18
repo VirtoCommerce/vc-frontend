@@ -153,7 +153,7 @@ describe("OrdersListRow", () => {
     await iconButton.trigger("click");
 
     expect(wrapper.findComponent(OrderLinesPreview).exists()).toBe(true);
-    expect(wrapper.find("tr.orders-list-row__lines-row td").attributes("colspan")).toBe("4");
+    expect(wrapper.find("td[colspan]").attributes("colspan")).toBe("4");
     expect(iconButton.attributes("aria-expanded")).toBe("true");
   });
 
