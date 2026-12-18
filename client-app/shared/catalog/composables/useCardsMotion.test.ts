@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, onBeforeUpdate } from "vue";
+import { defineComponent, h, nextTick, onBeforeUpdate, ref } from "vue";
 import { useCardsMotion } from "./useCardsMotion";
 import type { PropType } from "vue";
 
@@ -20,16 +20,23 @@ const Listing = defineComponent({
   },
 
   setup(props) {
-    const { setCard } = useCardsMotion(
+    const list = ref<HTMLElement>();
+    const { setCard, layout } = useCardsMotion(
       () => props.keys,
       () => props.layout,
+      list,
     );
 
     onBeforeUpdate(() => {
       scroll = scrollOnRender ?? scroll;
     });
 
-    return () => h("div", props.keys.map((key) => h("div", { key, "data-key": key, ref: (el) => setCard(key, el) })));
+    return () =>
+      h(
+        "div",
+        { ref: list, "data-layout": layout.value },
+        props.keys.map((key) => h("div", { key, "data-key": key, ref: (el) => setCard(key, el) })),
+      );
   },
 });
 
@@ -80,6 +87,16 @@ function mountListing(keys: string[]) {
 
 async function rerender(wrapper: ReturnType<typeof mountListing>, props: { keys?: string[]; layout?: string }) {
   await wrapper.setProps(props);
+  await nextTick();
+}
+
+// Asks for a new layout and plays the list's fade out to its end; what moves after it is left on the spy.
+async function switchLayout(wrapper: ReturnType<typeof mountListing>, animate: ReturnType<typeof stubLayout>) {
+  await rerender(wrapper, { layout: "list" });
+  const fade = animate.mock.results[0].value as { onfinish: () => void };
+
+  animate.mockClear();
+  fade.onfinish();
   await nextTick();
 }
 
@@ -141,7 +158,7 @@ describe("useCardsMotion", () => {
     const keys = Array.from({ length: 30 }, (_, index) => `card-${index}`);
     const wrapper = mountListing(keys);
 
-    await rerender(wrapper, { layout: "list" });
+    await switchLayout(wrapper, animate);
 
     // Rows of 100px on a 768px window: eight rows, 24 cards, are on it.
     expect(animatedKeys(animate)).toEqual(keys.slice(0, 24));
@@ -156,9 +173,33 @@ describe("useCardsMotion", () => {
 
     await rerender(wrapper, { keys: ["c", "b", "a"] });
     animate.mockClear();
-    await rerender(wrapper, { layout: "list" });
+    await switchLayout(wrapper, animate);
 
     expect(animatedKeys(animate)).toEqual(["c", "b", "a"]);
+  });
+
+  it("fades the list out of the old layout before the cards take the new one", async () => {
+    const animate = stubLayout();
+    const wrapper = mountListing(["a", "b"]);
+
+    await rerender(wrapper, { layout: "list" });
+
+    expect(animate.mock.contexts).toEqual([wrapper.element]);
+    expect(animate.mock.calls[0]).toEqual([
+      [
+        { opacity: 1, filter: "none" },
+        { opacity: 0, filter: "blur(6px)" },
+      ],
+      expect.objectContaining({ duration: 130, fill: "forwards" }),
+    ]);
+    expect(wrapper.attributes("data-layout")).toBe("grid");
+
+    const fade = animate.mock.results[0].value as { onfinish: () => void; cancel: () => void };
+    fade.onfinish();
+    await nextTick();
+
+    expect(wrapper.attributes("data-layout")).toBe("list");
+    expect(fade.cancel).toHaveBeenCalled();
   });
 
   it("leaves a card that moves off the screen all along where it lands", async () => {
@@ -220,5 +261,6 @@ describe("useCardsMotion", () => {
     await rerender(wrapper, { layout: "list" });
 
     expect(animate).not.toHaveBeenCalled();
+    expect(wrapper.attributes("data-layout")).toBe("list");
   });
 });

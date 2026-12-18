@@ -10,19 +10,28 @@ const mocks = vi.hoisted(() => ({
   // What the listing's styles give its grid, as getComputedStyle reads it.
   columns: "",
   resize: undefined as (() => void) | undefined,
+  scrollTop: undefined as Ref<number> | undefined,
   motion: {
     keys: undefined as (() => readonly string[]) | undefined,
     layout: undefined as (() => unknown) | undefined,
+    // The layout the motion still draws, an old one fading out; by default the asked-for one.
+    shown: undefined as string | undefined,
     setCard: undefined as ((key: string, card: unknown) => void) | undefined,
   },
 }));
 
-vi.mock("@vueuse/core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vueuse/core")>()),
-  useResizeObserver: (_target: unknown, callback: () => void) => {
-    mocks.resize = callback;
-  },
-}));
+vi.mock("@vueuse/core", async (importOriginal) => {
+  const { ref: vueRef } = await import("vue");
+  mocks.scrollTop = vueRef(0);
+
+  return {
+    ...(await importOriginal<typeof import("@vueuse/core")>()),
+    useResizeObserver: (_target: unknown, callback: () => void) => {
+      mocks.resize = callback;
+    },
+    useWindowScroll: () => ({ y: mocks.scrollTop }),
+  };
+});
 
 vi.mock("@/core/composables", async () => {
   const { ref: vueRef } = await import("vue");
@@ -30,15 +39,19 @@ vi.mock("@/core/composables", async () => {
   return { useBrowserTarget: () => ({ browserTarget: vueRef("_self") }) };
 });
 
-vi.mock("@/shared/catalog/composables/useCardsMotion", () => ({
-  useCardsMotion: (keys: () => readonly string[], layout: () => unknown) => {
-    mocks.motion.keys = keys;
-    mocks.motion.layout = layout;
-    mocks.motion.setCard = vi.fn();
+vi.mock("@/shared/catalog/composables/useCardsMotion", async () => {
+  const { computed } = await import("vue");
 
-    return { setCard: mocks.motion.setCard };
-  },
-}));
+  return {
+    useCardsMotion: (keys: () => readonly string[], layout: () => unknown) => {
+      mocks.motion.keys = keys;
+      mocks.motion.layout = layout;
+      mocks.motion.setCard = vi.fn();
+
+      return { setCard: mocks.motion.setCard, layout: computed(() => mocks.motion.shown ?? layout()) };
+    },
+  };
+});
 
 vi.mock("@/shared/catalog/components", async () => {
   const { defineComponent: define, h: render } = await import("vue");
@@ -98,18 +111,24 @@ function cards(wrapper: ReturnType<typeof mountProducts>["wrapper"]) {
 
 enableAutoUnmount(afterEach);
 
-beforeEach(() => {
-  mocks.columns = "";
-  // jsdom has no media queries: the list's lazy count asks the window's width.
+// jsdom has no media queries: the list's lazy count and the scroll-to-top button ask the window's width.
+function stubWindowWidth(isPhone: boolean): void {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: false,
+      matches: isPhone && query.startsWith("(max-width"),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     })),
   );
+}
+
+beforeEach(() => {
+  mocks.columns = "";
+  mocks.scrollTop!.value = 0;
+  mocks.motion.shown = undefined;
+  stubWindowWidth(false);
   vi.stubGlobal("getComputedStyle", (el: Element) => ({
     getPropertyValue: (name: string) =>
       el.classList.contains("category-products__list") && name === "--category-products-columns" ? mocks.columns : "",
@@ -260,6 +279,30 @@ describe("CategoryProducts", () => {
       expect(mocks.motion.layout!()).toBe("list");
       expect(mocks.motion.setCard).toHaveBeenCalledWith("product-0", expect.anything());
       expect(cards(wrapper)).toHaveLength(PRODUCTS.length);
+    });
+
+    it("draws the cards in the view the motion shows while the old one fades out", () => {
+      mocks.motion.shown = "grid";
+      const { wrapper } = mountProducts({ savedViewMode: "list" });
+
+      expect(wrapper.find(".category-products__list--grid").exists()).toBe(true);
+      expect(wrapper.find(".category-products__head").exists()).toBe(false);
+    });
+  });
+
+  describe("scroll-to-top button", () => {
+    it.each([
+      { isPhone: true, scrollTop: 401, isShown: true },
+      { isPhone: true, scrollTop: 400, isShown: false },
+      { isPhone: false, scrollTop: 2000, isShown: false },
+    ])("phone $isPhone, scrolled by $scrollTop: shown $isShown", async ({ isPhone, scrollTop, isShown }) => {
+      stubWindowWidth(isPhone);
+      const { wrapper } = mountProducts();
+
+      mocks.scrollTop!.value = scrollTop;
+      await nextTick();
+
+      expect(wrapper.find("vc-scroll-top-button-stub").exists()).toBe(isShown);
     });
   });
 });

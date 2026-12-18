@@ -20,12 +20,12 @@
       <!-- The listing's width, not the window's, sets the columns. The scroll-to-top button stays out of this
            container: its layout containment would hold the button's fixed position. -->
       <div ref="view" class="category-products__view">
-        <CategoryProductsHead v-if="savedViewMode === 'list'" class="category-products__head" />
+        <CategoryProductsHead v-if="viewMode === 'list'" class="category-products__head" />
 
         <div
           ref="list"
-          :class="`category-products__list category-products__list--${savedViewMode}`"
-          :data-test-id="`products-${savedViewMode}-view`"
+          :class="`category-products__list category-products__list--${viewMode}`"
+          :data-test-id="`products-${viewMode}-view`"
           :aria-busy="fetchingProducts"
         >
           <!-- A new query keeps the cards it replaces until its own arrive: skeletons only stand in for no cards. -->
@@ -39,7 +39,7 @@
               :key="item.id"
               :ref="(card) => setCard(item.id, card)"
               :loading="fetchingProducts"
-              :view-mode="savedViewMode"
+              :view-mode="viewMode"
               :lazy="index >= lazyCardsCount"
               :product="item"
               :browser-target="browserTarget"
@@ -76,7 +76,7 @@
         </VcButton>
       </div>
 
-      <VcScrollTopButton />
+      <VcScrollTopButton v-if="isMobile && scrollTop > SCROLL_TOP_OFFSET" />
     </template>
 
     <!-- Empty view -->
@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useResizeObserver } from "@vueuse/core";
+import { useBreakpoints, useResizeObserver, useWindowScroll } from "@vueuse/core";
 import { computed, onMounted, ref, toRef, useTemplateRef, watch } from "vue";
 import { useBrowserTarget } from "@/core/composables";
 import { DEFAULT_PAGE_SIZE, PAGE_LIMIT } from "@/core/constants";
@@ -172,14 +172,26 @@ const breakpoints = useBreakpoints(BREAKPOINTS);
 
 const hasSearchOrFilters = computed<boolean>(() => props.hasActiveFilters || !!props.keyword);
 
-const skeletonComponent = computed(() => (props.savedViewMode === "list" ? ProductSkeletonList : ProductSkeletonGrid));
-
 // The grid's rows whose photos load at once; the rest load as they near the screen.
 const EAGER_GRID_ROWS = 2;
 const COLUMNS_PROPERTY = "--category-products-columns";
+// The scroll-to-top button is a phone's and a tablet's, past the first screenful.
+const SCROLL_TOP_OFFSET = 400;
 
 const view = useTemplateRef<HTMLElement>("view");
 const list = useTemplateRef<HTMLElement>("list");
+
+// The view the cards are drawn in: a switch fades the old one out first.
+const { setCard, layout: viewMode } = useCardsMotion(
+  () => props.products.map(({ id }) => id),
+  () => props.savedViewMode,
+  list,
+);
+
+const skeletonComponent = computed(() => (viewMode.value === "list" ? ProductSkeletonList : ProductSkeletonGrid));
+
+const isMobile = breakpoints.smaller("lg");
+const { y: scrollTop } = useWindowScroll();
 
 // The page's, when the listing is on a category page: it asks for pages of whole rows.
 const gridColumns = useCategoryGridColumns() ?? ref(1);
@@ -199,20 +211,15 @@ function readGridColumns(): void {
 
 onMounted(readGridColumns);
 useResizeObserver(view, readGridColumns);
-watch(() => [props.savedViewMode, props.columnsAmountTablet, props.columnsAmountDesktop], readGridColumns, {
+watch(() => [viewMode.value, props.columnsAmountTablet, props.columnsAmountDesktop], readGridColumns, {
   flush: "post",
 });
 
-const { setCard } = useCardsMotion(
-  () => props.products.map(({ id }) => id),
-  () => props.savedViewMode,
-);
-
 const lazyCardsCount = computed(() => {
-  if (props.savedViewMode === "grid") {
+  if (viewMode.value === "grid") {
     return gridColumns.value * EAGER_GRID_ROWS;
   }
-  if (props.savedViewMode == "list") {
+  if (viewMode.value == "list") {
     return getListLazyCardsCount();
   }
   return 0;
