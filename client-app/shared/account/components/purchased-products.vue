@@ -329,12 +329,19 @@ const selectionText = computed(() => {
   });
 });
 
-const { result: pricesSumResult, loading: pricesSumLoading } = useGetProductsPricesSumQuery(() =>
+const { result: pricesSumResult, error: pricesSumError } = useGetProductsPricesSumQuery(() =>
   selectedLines.value.map((line) => ({ productId: line.productId, quantity: line.quantity })),
 );
-const selectionTotal = computed(() =>
-  pricesSumLoading.value ? undefined : pricesSumResult.value?.productsPricesSum?.total,
-);
+const selectionTotal = computed(() => {
+  const pricesSum = pricesSumResult.value?.productsPricesSum;
+  const pricedIds = new Set(pricesSum?.items.map((item) => item.productId));
+  const isSelectionPriced =
+    !pricesSumError.value &&
+    pricedIds.size === selectedLines.value.length &&
+    selectedLines.value.every((line) => pricedIds.has(line.productId));
+
+  return isSelectionPriced ? pricesSum?.total : undefined;
+});
 
 function getSortIcon(columnId: SortColumnType): string | undefined {
   if (sort.value.column !== columnId) {
@@ -432,7 +439,9 @@ watch([variables, orderScope], () => {
 });
 
 watch(cartProductIds, (ids) => {
-  selectedIds.value = selectedIds.value.filter((id) => !ids.has(id));
+  if (selectedIds.value.some((id) => ids.has(id))) {
+    selectedIds.value = selectedIds.value.filter((id) => !ids.has(id));
+  }
 });
 
 onMounted(() => {
