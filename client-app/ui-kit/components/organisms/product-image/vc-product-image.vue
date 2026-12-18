@@ -1,9 +1,7 @@
 <template>
   <div
-    :class="[
-      'vc-product-image',
-      { [`vc-product-image--hide-bullets-from--${hideBulletsFrom}`]: hideBulletsFrom },
-    ]"
+    class="vc-product-image"
+    :class="{ [`vc-product-image--hide-pagination-from--${hidePaginationFrom}`]: hidePaginationFrom }"
   >
     <Swiper
       v-if="images?.length > 1"
@@ -98,7 +96,7 @@ interface IProps {
   lazy?: boolean;
   to?: RouteLocationRaw;
   /** Hide the carousel's dots from this breakpoint up; without it they show at every width. */
-  hideBulletsFrom?: BreakpointsType;
+  hidePaginationFrom?: BreakpointsType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -128,16 +126,25 @@ function slideChanged(swiper: SwiperInstance) {
 </script>
 
 <style lang="scss">
+@use "sass:map";
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-product-image {
   $self: &;
   $carouselImg: "";
   $img: "";
+  $hidePaginationFrom: ();
 
   --radius: var(--vc-product-image-radius, var(--vc-radius, 0.5rem));
 
   @apply relative z-0 max-w-full aspect-square border border-neutral-200 rounded-[--radius];
+
+  // One modifier per name of BREAKPOINTS (`hidePaginationFrom`); vc-product-image.test.ts holds the list to it.
+  @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
+    &--hide-pagination-from--#{$breakpoint} {
+      $hidePaginationFrom: map.set($hidePaginationFrom, $breakpoint, &);
+    }
+  }
 
   &__carousel {
     @apply h-full w-full;
@@ -187,9 +194,8 @@ function slideChanged(swiper: SwiperInstance) {
   &__carousel-bullets {
     @apply absolute bottom-0 left-0 z-[1] flex w-full justify-center gap-1 py-2;
 
-    // One step per name of BREAKPOINTS (`hideBulletsFrom`).
-    @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
-      #{$self}--hide-bullets-from--#{$breakpoint} & {
+    @each $breakpoint, $hidden in $hidePaginationFrom {
+      #{$hidden} & {
         @media (min-width: theme("screens.#{$breakpoint}")) {
           @apply hidden;
         }

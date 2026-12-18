@@ -19,6 +19,7 @@ import type { Product } from "@/core/api/graphql/types";
 
 interface IProps {
   product: Product;
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
   textEnabled?: boolean;
 }
 

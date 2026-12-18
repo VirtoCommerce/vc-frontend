@@ -9,7 +9,7 @@ const meta: Meta<typeof VcProductImage> = {
   title: "Components/Organisms/VcProductImage",
   component: VcProductImage,
   argTypes: {
-    hideBulletsFrom: {
+    hidePaginationFrom: {
       control: { type: "select" },
       options: Object.keys(BREAKPOINTS),
     },
@@ -50,15 +50,15 @@ export const Carousel: StoryType = {
   },
 };
 
-export const CarouselBulletsBelowLg: StoryType = {
+export const CarouselPaginationBelowLg: StoryType = {
   args: {
     ...Carousel.args,
-    hideBulletsFrom: "lg",
+    hidePaginationFrom: "lg",
   },
   parameters: {
     docs: {
       description: {
-        story: "`hideBulletsFrom` hides the dots from a breakpoint up; narrow the window below `lg` to see them.",
+        story: "`hidePaginationFrom` hides the dots from a breakpoint up; narrow the window below `lg` to see them.",
       },
     },
   },

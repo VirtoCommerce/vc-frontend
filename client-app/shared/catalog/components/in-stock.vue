@@ -31,7 +31,11 @@
       </template>
 
       <template v-else>
-        {{ inStockQuantityLabel }}
+        <span aria-hidden="true">{{ inStockQuantityLabel }}</span>
+
+        <span class="in-stock__spoken">
+          {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+        </span>
       </template>
     </span>
   </VcChip>
@@ -90,6 +94,11 @@ const inStockQuantityLabel = computed<string>(() =>
 .in-stock {
   &__count {
     @apply inline-block min-w-3 text-center;
+  }
+
+  // A bare count is only a number to the eye; a screen reader hears it named.
+  &__spoken {
+    @apply sr-only;
   }
 }
 </style>

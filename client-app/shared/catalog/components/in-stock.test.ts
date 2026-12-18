@@ -38,8 +38,14 @@ describe("in-stock chip", () => {
   it("leaves the count bare without text, titled In stock", () => {
     const chip = mountChip({ isInStock: true, quantity: 142, textEnabled: false });
 
-    expect(chip.text()).toBe("142");
+    expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe("142");
     expect(chip.attributes("title")).toBe("In stock");
+  });
+
+  it("names the bare count to a screen reader", () => {
+    const chip = mountChip({ isInStock: true, quantity: 142, textEnabled: false });
+
+    expect(chip.get(".in-stock__spoken").text()).toBe("In stock: 142");
   });
 
   it("reads In stock when the count is unknown", () => {

@@ -443,7 +443,7 @@ describe("product card structure", () => {
   it("hides the photo's carousel dots from lg up", () => {
     const image = mountStructure(createSimpleProduct()).getComponent({ name: "VcProductImage" });
 
-    expect(image.props("hideBulletsFrom")).toBe("lg");
+    expect(image.props("hidePaginationFrom")).toBe("lg");
   });
 
   describe("stock", () => {
@@ -483,7 +483,7 @@ describe("product card structure", () => {
       for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
         const chip = stockChip(mountStructure(productWithStock(quantity), "grid"));
 
-        expect(chip.text()).toBe(String(quantity));
+        expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe(String(quantity));
         expect(chip.props("color")).toBe("success");
         expect(chip.attributes("title")).toBe("In stock");
       }
