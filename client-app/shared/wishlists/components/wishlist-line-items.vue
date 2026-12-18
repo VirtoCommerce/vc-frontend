@@ -21,7 +21,7 @@
         :image-url="item.imageUrl"
         :name="item.name"
         :route="navigatable ? item.route : undefined"
-        :properties="withoutMakerProperty(item.properties ?? [], item.product)"
+        :properties="getRowProperties(item)"
         :list-price="item.listPrice"
         :actual-price="item.actualPrice"
         :total="item.extendedPrice"
@@ -127,6 +127,7 @@
 import { computed, ref } from "vue";
 import { useBrowserTarget } from "@/core/composables";
 import { ProductType } from "@/core/enums";
+import { getLineItemProperties } from "@/core/utilities/line-items";
 import { useProductMaker } from "@/shared/catalog/composables/useProductMaker";
 import { getVariationsCount } from "@/shared/catalog/utilities/variations";
 import type { Product, ValidationErrorType } from "@/core/api/graphql/types";
@@ -168,6 +169,11 @@ const itemDefaultSlotWidth = computed<string>(() => {
   const maxSlotWidth = Math.max(...(itemDefaultSlot.value?.map((el) => el.clientWidth) || [0]));
   return maxSlotWidth ? `${maxSlotWidth}px` : "";
 });
+
+/** The row's properties: the brand the eyebrow names is left out before the line item's limit, not after it. */
+function getRowProperties(item: PreparedLineItemType) {
+  return getLineItemProperties(item.product, (properties) => withoutMakerProperty(properties, item.product));
+}
 
 function addToCartDisabled(item: PreparedLineItemType) {
   if (item.actualPrice?.amount === 0 || item.listPrice?.amount === 0) {

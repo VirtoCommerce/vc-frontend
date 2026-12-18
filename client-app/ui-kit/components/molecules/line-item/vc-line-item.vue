@@ -241,6 +241,8 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/eyebrow" as *;
+
 .vc-line-item {
   $selected: "";
   $removable: "";
@@ -390,7 +392,8 @@ watchEffect(() => {
   }
 
   &__eyebrow {
-    @apply flex items-center gap-1.5 min-w-0 mb-1 text-xs font-bold text-neutral-950;
+    @include eyebrow;
+    @apply mb-1;
 
     // A component in the slot that renders nothing still counts as content.
     &:empty {

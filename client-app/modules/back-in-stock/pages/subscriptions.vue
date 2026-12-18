@@ -117,7 +117,7 @@ import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { PAGE_LIMIT } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { ProductType } from "@/core/enums";
-import { prepareLineItemForProduct } from "@/core/utilities";
+import { getLineItemProperties, prepareLineItemForProduct } from "@/core/utilities";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
 import { useShortCart, AddToCart } from "@/shared/cart";
 import { InStock, CountInCart, useProducts } from "@/shared/catalog";
@@ -165,7 +165,10 @@ const preparedLineItems = computed<PreparedLineItemType[]>(() =>
   subscriptionsProducts.value.map((item) => {
     const lineItem = prepareLineItemForProduct(item, cartItemsBySkus.value[item.code]?.quantity);
 
-    return { ...lineItem, properties: withoutMakerProperty(lineItem.properties ?? [], item) };
+    return {
+      ...lineItem,
+      properties: getLineItemProperties(item, (properties) => withoutMakerProperty(properties, item)),
+    };
   }),
 );
 

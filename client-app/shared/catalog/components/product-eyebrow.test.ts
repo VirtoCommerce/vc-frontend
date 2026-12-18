@@ -15,8 +15,10 @@ enableAutoUnmount(afterEach);
 
 const plainProduct = { hasVariations: false, isConfigurable: false, isPurchased: false };
 
-function mountEyebrow(product: InstanceType<typeof ProductEyebrow>["$props"]["product"]) {
-  return shallowMount(ProductEyebrow, { props: { product } });
+type EyebrowPropsType = InstanceType<typeof ProductEyebrow>["$props"];
+
+function mountEyebrow(product: EyebrowPropsType["product"], props: Omit<EyebrowPropsType, "product"> = {}) {
+  return shallowMount(ProductEyebrow, { props: { product, ...props } });
 }
 
 describe("ProductEyebrow", () => {
@@ -55,6 +57,13 @@ describe("ProductEyebrow", () => {
     const wrapper = mountEyebrow({ ...plainProduct, brandName: "Acme" });
 
     expect(wrapper.findComponent(PurchasedBeforeBadge).exists()).toBe(false);
+  });
+
+  it("leaves the bought-before mark out when asked", () => {
+    const wrapper = mountEyebrow({ ...plainProduct, isPurchased: true }, { hidePurchasedBadge: true });
+
+    expect(wrapper.findComponent(PurchasedBeforeBadge).exists()).toBe(false);
+    expect(wrapper.find(".product-eyebrow").exists()).toBe(false);
   });
 
   it("renders nothing with nothing to show", () => {

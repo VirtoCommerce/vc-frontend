@@ -1,11 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, defineComponent, ref } from "vue";
+import { computed, defineComponent } from "vue";
+import { setGlobals } from "@/core/globals";
 import { createWrapperFactory } from "@/core/utilities/tests";
 import { InStock } from "@/shared/catalog";
 import Subscriptions from "./subscriptions.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
+import type { I18n } from "@/i18n";
 import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
 import WishlistProductsSkeleton from "@/shared/wishlists/components/wishlist-products-skeleton.vue";
 
@@ -19,6 +21,12 @@ const product = vi.hoisted(
       name: "Product",
       brandName: "Acme",
       availabilityData: { isInStock: true, availableQuantity: 3 },
+      properties: [
+        { name: "Brand", value: "Acme" },
+        { name: "Color", value: "Red" },
+        { name: "Size", value: "M" },
+        { name: "Weight", value: "1 kg" },
+      ],
     }) as unknown as Product,
 );
 
@@ -42,10 +50,6 @@ vi.mock("@/core/utilities", async (importOriginal) => ({
     name: item.name,
     product: item,
     availabilityData: item.availabilityData,
-    properties: [
-      { name: "Brand", value: "Acme" },
-      { name: "Color", value: "Red" },
-    ],
   }),
 }));
 
@@ -93,6 +97,7 @@ enableAutoUnmount(afterEach);
 const VcLineItemsStub = defineComponent({
   name: "VcLineItems",
   props: { items: { type: Array<PreparedLineItemType>, required: true } },
+
   template: `<div>
     <div v-for="item in items" :key="item.id">
       <slot name="eyebrow" :item="item" />
@@ -123,6 +128,8 @@ async function mountPage() {
 }
 
 describe("Back-in-stock subscriptions page", () => {
+  setGlobals({ i18n: { global: { t: (key: string) => key, d: String, n: String } } as unknown as I18n });
+
   beforeEach(() => {
     state.fetching = false;
   });
@@ -141,12 +148,11 @@ describe("Back-in-stock subscriptions page", () => {
     expect(wrapper.getComponent(ProductEyebrow).props("product")).toEqual(product);
   });
 
-  it("does not repeat the brand the eyebrow names among the properties", async () => {
+  it("lists three properties besides the brand the eyebrow names", async () => {
     const wrapper = await mountPage();
+    const { properties } = wrapper.getComponent(VcLineItemsStub).props("items")[0];
 
-    expect(wrapper.getComponent(VcLineItemsStub).props("items")[0].properties).toEqual([
-      { name: "Color", value: "Red" },
-    ]);
+    expect(properties.map(({ name }: { name: string }) => name)).toEqual(["Color", "Size", "Weight"]);
   });
 
   it("flags a low stock", async () => {

@@ -1,11 +1,13 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { computed, ref } from "vue";
+import { setGlobals } from "@/core/globals";
 import { createWrapperFactory } from "@/core/utilities/tests";
 import { VcLineItem } from "@/ui-kit/components/molecules";
 import WishlistLineItems from "./wishlist-line-items.vue";
 import type { MoneyType, Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
+import type { I18n } from "@/i18n";
 import InStock from "@/shared/catalog/components/in-stock.vue";
 import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
 
@@ -51,16 +53,25 @@ describe("WishlistLineItems price per item", () => {
 });
 
 describe("WishlistLineItems product parts", () => {
-  const product = { id: "product-1", brandName: "Acme", hasVariations: false, isConfigurable: false } as Product;
+  setGlobals({ i18n: { global: { t: (key: string) => key, d: String, n: String } } as unknown as I18n });
+
+  const product = {
+    id: "product-1",
+    brandName: "Acme",
+    hasVariations: false,
+    isConfigurable: false,
+    properties: [
+      { name: "Brand", value: "Acme" },
+      { name: "Color", value: "Red" },
+      { name: "Size", value: "M" },
+      { name: "Weight", value: "1 kg" },
+    ],
+  } as Product;
 
   const item = {
     id: "list-item-1",
     name: "Product",
     product,
-    properties: [
-      { name: "Brand", value: "Acme" },
-      { name: "Color", value: "Red" },
-    ],
     availabilityData: { isActive: true, isAvailable: true, isBuyable: true, isInStock: true, availableQuantity: 3 },
   } as PreparedLineItemType;
 
@@ -88,13 +99,17 @@ describe("WishlistLineItems product parts", () => {
   });
 
   it("shows no eyebrow for a row without a product", () => {
-    expect(mountRows([{ ...item, product: undefined }]).findComponent(ProductEyebrow).exists()).toBe(false);
+    expect(
+      mountRows([{ ...item, product: undefined }])
+        .findComponent(ProductEyebrow)
+        .exists(),
+    ).toBe(false);
   });
 
-  it("does not repeat the brand the eyebrow names among the properties", () => {
+  it("lists three properties besides the brand the eyebrow names", () => {
     const lineItem = mountRows([item]).findComponent({ name: "VcLineItem" });
 
-    expect(lineItem.props("properties")).toEqual([{ name: "Color", value: "Red" }]);
+    expect(lineItem.props("properties").map(({ name }: { name: string }) => name)).toEqual(["Color", "Size", "Weight"]);
   });
 
   it("flags a low stock", () => {

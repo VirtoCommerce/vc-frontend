@@ -41,9 +41,7 @@
 
     <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
     <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #eyebrow>
-      <span v-if="maker" class="product-card__maker">{{ maker }}</span>
-
-      <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
+      <ProductEyebrow :product="product" hide-purchased-badge />
     </template>
 
     <VcProductTitle
@@ -180,7 +178,7 @@ import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
 import DiscountBadge from "./discount-badge.vue";
 import VariationsDefault from "./product/variations-default.vue";
-import ProductOptionsBadge from "./product-options-badge.vue";
+import ProductEyebrow from "./product-eyebrow.vue";
 import ProductStock from "./product-stock.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
@@ -321,10 +319,6 @@ const variationsCount = computed(() =>
 
   &--list {
     $list: &;
-  }
-
-  &__maker {
-    @apply truncate;
   }
 
   &__variations-button {

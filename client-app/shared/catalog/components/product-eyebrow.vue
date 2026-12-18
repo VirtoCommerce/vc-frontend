@@ -4,7 +4,7 @@
 
     <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
 
-    <PurchasedBeforeBadge v-if="product.isPurchased" size="sm" />
+    <PurchasedBeforeBadge v-if="showPurchased" size="sm" />
   </span>
 </template>
 
@@ -17,6 +17,8 @@ import type { Product } from "@/core/api/graphql/types";
 
 interface IProps {
   product: Pick<Product, "brandName" | "vendor" | "hasVariations" | "isConfigurable" | "isPurchased">;
+  /** Leaves the purchased-before badge out, for a card that marks it on the photo. */
+  hidePurchasedBadge?: boolean;
 }
 
 const props = defineProps<IProps>();
@@ -25,8 +27,10 @@ const { getMaker } = useProductMaker();
 
 const maker = computed(() => getMaker(props.product));
 
+const showPurchased = computed(() => props.product.isPurchased && !props.hidePurchasedBadge);
+
 const hasContent = computed(
-  () => !!maker.value || props.product.hasVariations || props.product.isConfigurable || props.product.isPurchased,
+  () => !!maker.value || props.product.hasVariations || props.product.isConfigurable || showPurchased.value,
 );
 </script>
 

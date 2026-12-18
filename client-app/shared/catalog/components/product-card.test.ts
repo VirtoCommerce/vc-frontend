@@ -10,6 +10,8 @@ import { uiKit } from "@/ui-kit";
 import { VcProductVendor, VcProperty } from "@/ui-kit/components";
 import enMessages from "../../../../locales/en.json";
 import ProductCard from "./product-card.vue";
+import ProductEyebrow from "./product-eyebrow.vue";
+import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { VueWrapper } from "@vue/test-utils";
 import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
@@ -291,6 +293,7 @@ describe("product card structure", () => {
         },
         stubs: {
           VcProductCard: ProductCardSlotsStub,
+          ProductEyebrow: false,
           ProductOptionsBadge: false,
           ProductStock: false,
           InStock: false,
@@ -306,7 +309,7 @@ describe("product card structure", () => {
   }
 
   function maker(wrapper: VueWrapper): string | undefined {
-    const element = wrapper.find("[data-slot='eyebrow'] .product-card__maker");
+    const element = wrapper.find("[data-slot='eyebrow'] .product-eyebrow__maker");
 
     return element.exists() ? element.text() : undefined;
   }
@@ -361,6 +364,12 @@ describe("product card structure", () => {
       expect(
         hasLineAboveTitle(mountStructure(createSimpleProduct({ ...nameless, isConfigurable: true }), "list")),
       ).toBe(true);
+    });
+
+    it("leaves the bought-before mark to the photo", () => {
+      const eyebrow = mountStructure(createSimpleProduct({ isPurchased: true })).getComponent(ProductEyebrow);
+
+      expect(eyebrow.findComponent(PurchasedBeforeBadge).exists()).toBe(false);
     });
   });
 
