@@ -33,6 +33,7 @@ function getQueryDocument(maxLevelFooterLinks: number): DocumentNode {
         secondaryLogoUrl
         themePresetName
         isOrganizationLogoUploaded
+        isOrganizationSecondaryLogoUploaded
         favicons {
           rel
           type

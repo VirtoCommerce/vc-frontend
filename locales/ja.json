@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "バリエーション",
+        "configurable": "カスタマイズ可能"
+      },
+      "in_stock": {
+        "low_stock": "在庫わずか：{quantity}"
+      },
       "branches_modal": {
         "title": "店舗を選択",
         "all_branches": "全店舗",

@@ -1,0 +1,41 @@
+.main-menu {
+  // The scroller's corners follow the menu panel's (mobile-menu), or a row scrolling past one shows square.
+  @apply rounded-es-[--vc-plate-radius] rounded-ee-[--vc-plate-radius];
+
+  &__group {
+    @apply gap-y-1 px-6 pb-5 pt-3;
+
+    &--account {
+      @apply py-5;
+
+      // The menu's own ink, not additional-50: that step turns dark in dark presets, on the dark plate.
+      border-top-color: rgb(from var(--mobile-menu-text-color) r g b / 0.2);
+    }
+  }
+
+  &__link {
+    &--guest {
+      --mobile-menu-link-padding-block: theme("spacing.1");
+    }
+  }
+
+  &__profile {
+    @apply mb-2 mt-1 items-center gap-3 font-heading text-base/normal;
+  }
+
+  &__avatar {
+    @apply size-10;
+  }
+
+  &__photo {
+    @apply size-10;
+  }
+
+  &__back-to-operator {
+    @apply gap-1.5 text-sm font-semibold;
+  }
+
+  &__logout {
+    @apply gap-1.5 text-sm font-semibold;
+  }
+}

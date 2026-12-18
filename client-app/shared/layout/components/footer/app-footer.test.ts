@@ -13,7 +13,12 @@ vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ footerLinks: navigationLinks, fetchFooterLinks }),
   useWhiteLabeling: () => ({ footerLinks: whiteLabelingLinks }),
 }));
-vi.mock("@/shared/layout/composables/useFooterLogo", () => ({ useFooterLogo: () => ({ footerLogoUrl: ref("") }) }));
+vi.mock("@/shared/layout/components/app-logo/app-logo.vue", async () => {
+  const vue = await import("vue");
+  return {
+    default: vue.defineComponent({ name: "AppLogo", setup: () => () => vue.h("span", { class: "app-logo" }) }),
+  };
+});
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({
     footerColumns: themeColumns,
@@ -75,6 +80,10 @@ describe("AppFooter", () => {
     expect(root.classes()).not.toContain("app-footer--compact");
     expect(wrapper.find(".app-footer__top").exists()).toBe(true);
     expect(fetchFooterLinks).toHaveBeenCalledTimes(1);
+  });
+
+  it("sizes the store logo in the top band's brand with its logo class", () => {
+    expect(mountFooter().get(".app-footer__top .app-footer__brand .app-logo").classes()).toContain("app-footer__logo");
   });
 
   it("names the footer landmark in the visitor's language", () => {

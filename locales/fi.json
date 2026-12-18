@@ -939,6 +939,13 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Vaihtoehdot",
+        "configurable": "Muokattava"
+      },
+      "in_stock": {
+        "low_stock": "Vähän varastossa: {quantity}"
+      },
       "branches_modal": {
         "title": "Valitse toimipiste",
         "all_branches": "Kaikki toimipisteet",

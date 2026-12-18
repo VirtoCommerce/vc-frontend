@@ -14,6 +14,12 @@ html[data-design="soft"] {
   --vc-chip-radius: 9999px;
   --vc-product-image-radius: 0.625rem;
 
+  // Field captions (the VcLabel of VcInput, VcSelect, VcTextarea and the date range fields): small and muted at every
+  // field size, so the caption gives way to the value under it.
+  --vc-input-label-font-size: theme("fontSize.xs[0]");
+  --vc-input-label-line-height: theme("fontSize.xs[1].lineHeight");
+  --vc-input-label-color: var(--color-neutral-700);
+
   // VcPagination
   --vc-pagination-pages-gap: 0.125rem;
   --vc-pagination-page-radius: 9999px;
@@ -66,6 +72,11 @@ html[data-design="soft"] {
   // The page column grows with the window up to 1900px, the design's widest.
   --vc-frame-max-width: 118.75rem;
   --vc-frame-gap: 0.8125rem;
+  // Less than the gap above the header at every width: the main layout's transparent strip sits above the plate and
+  // adds its own air. The secure header and the main layout's minimal and blank chrome have no strip and get the same
+  // 6px. A whole pixel, not the desktop gap's exact 6.5px quarter: on a half pixel the header's text snaps 1px up
+  // inside its boxes, and the counters' digits touch the top of their pills.
+  --vc-frame-header-offset-top: 0.375rem;
   --vc-frame-header-offset-x: var(--vc-frame-padding-x);
   --vc-frame-footer-offset-x: var(--vc-frame-padding-x);
 
@@ -78,10 +89,6 @@ html[data-design="soft"] {
     --vc-plate-radius: 1.75rem;
     --vc-plate-padding-x: 2rem;
     --vc-frame-padding-x: 2rem;
-    // About a quarter of the gap above the header: the desktop's transparent top strip adds its own air above the plate.
-    // A whole pixel, not the exact 6.5px quarter: on a half pixel the header's text snaps 1px up inside its boxes, and
-    // the counters' digits touch the top of their pills. The mobile header keeps its filled strip and the whole gap.
-    --vc-frame-header-offset-top: 0.375rem;
   }
 
   // Forced colours drop the shadow, so the plate keeps an edge.
@@ -91,6 +98,9 @@ html[data-design="soft"] {
 }
 
 html.dark[data-design="soft"] {
+  // VcProductCard: a tinted inset on the plate rather than a solid card; dark/vc-product-card.scss draws its edge.
+  --vc-product-card-bg-color: rgb(from var(--color-neutral-300) r g b / 0.6);
+
   // The inverted neutral-200 ring can sit at 1.1:1 on a dark surface (paprika), so the ring is the light ink at 16%
   // instead; primary-200 is a dark step in most dark presets, so the hover ring is primary-500.
   --vc-pagination-page-border-color: rgb(from var(--color-additional-950) r g b / 0.16);
