@@ -140,7 +140,7 @@ interface IProps {
   order: CustomerOrderType;
   orderScope: OrderScopeType;
   keyword?: string;
-  /** Phones and touch screens: the hover quick view is off, the lines open only from the toggle. */
+  /** Also true on touch screens: they have no hover to open the quick view. */
   mobile?: boolean;
 }
 

@@ -368,7 +368,7 @@ async function addToCart(close: () => void): Promise<void> {
     @apply self-start;
   }
 
-  // VcLineItems measures the header slot only from its own default rows; the stepper slot is w-32.
+  // The list sizes its titles only from its own rows, so the quantity title copies a line's slot width.
   &__quantity-title {
     @apply w-32 text-center;
   }
