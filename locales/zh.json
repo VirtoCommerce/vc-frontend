@@ -944,6 +944,7 @@
         "configurable": "可定制"
       },
       "in_stock": {
+        "in_stock": "有库存：{quantity}",
         "low_stock": "库存紧张：{quantity}"
       },
       "branches_modal": {

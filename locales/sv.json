@@ -944,6 +944,7 @@
         "configurable": "Konfigurerbar"
       },
       "in_stock": {
+        "in_stock": "I lager: {quantity}",
         "low_stock": "Lågt lager: {quantity}"
       },
       "branches_modal": {

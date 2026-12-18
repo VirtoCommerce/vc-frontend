@@ -12,7 +12,8 @@
     variant="outline-dark"
     :color="isLowStock ? 'warning' : 'success'"
     rounded
-    :title="isLowStock ? undefined : $t('common.labels.in_stock')"
+    :nowrap="false"
+    :title="isLowStock || textEnabled ? undefined : $t('common.labels.in_stock')"
   >
     <VcIcon name="cube" variant="solid" />
 
@@ -21,8 +22,16 @@
         {{ $t("shared.catalog.in_stock.low_stock", { quantity: inStockQuantityLabel }) }}
       </template>
 
+      <template v-else-if="!quantity">
+        {{ $t("common.labels.in_stock") }}
+      </template>
+
+      <template v-else-if="textEnabled">
+        {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+      </template>
+
       <template v-else>
-        {{ quantity ? inStockQuantityLabel : $t("common.labels.in_stock") }}
+        {{ inStockQuantityLabel }}
       </template>
     </span>
   </VcChip>
@@ -55,6 +64,7 @@ interface IProps {
   isDigital?: boolean;
   quantity?: number | null;
   size?: VcChipSizeType;
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
   textEnabled?: boolean;
   /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
   showLowStock?: boolean;

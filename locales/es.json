@@ -944,6 +944,7 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock: {quantity}",
         "low_stock": "Pocas existencias: {quantity}"
       },
       "branches_modal": {

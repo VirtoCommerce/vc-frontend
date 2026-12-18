@@ -2074,6 +2074,7 @@ interface IProps$c {
     isDigital?: boolean;
     quantity?: number | null;
     size?: VcChipSizeType;
+    /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
     textEnabled?: boolean;
     /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
     showLowStock?: boolean;

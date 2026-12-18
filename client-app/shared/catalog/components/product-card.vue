@@ -125,7 +125,7 @@
     </template>
 
     <AddToCartSimple v-else class="product-card__add-to-cart" :product="product" :reserved-space="viewMode === 'grid'">
-      <ProductStock v-if="viewMode === 'grid'" :product="product" />
+      <ProductStock v-if="viewMode === 'grid'" :product="product" :text-enabled="false" />
     </AddToCartSimple>
 
     <template v-if="viewMode === 'list'" #status>
