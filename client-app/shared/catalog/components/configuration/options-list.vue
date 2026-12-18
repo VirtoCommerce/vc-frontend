@@ -67,6 +67,7 @@
           :key="chip.key"
           size="sm"
           color="secondary"
+          variant="soft"
           closable
           :close-button-aria-label="
             $t('shared.catalog.product_details.product_configuration.options_list.remove_filter', { value: chip.label })

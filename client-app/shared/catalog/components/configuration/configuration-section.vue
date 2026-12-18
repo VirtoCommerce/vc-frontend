@@ -117,7 +117,10 @@ const titleId = useComponentId("configuration-section-title");
     @apply flex flex-none items-center justify-center size-[--number-size] rounded-full border-2 border-neutral-500 bg-additional-50 text-xs/none font-bold text-neutral-800;
 
     #{$selected} & {
-      @apply border-secondary-500 bg-secondary-500 text-additional-50;
+      @apply border-secondary-500;
+
+      background-color: var(--color-vc-background-soft-secondary, var(--color-secondary-100));
+      color: var(--color-vc-text-soft-secondary, var(--color-secondary-800));
     }
   }
 
