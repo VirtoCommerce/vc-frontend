@@ -212,15 +212,13 @@ function openReorder(event: MouseEvent): void {
 
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "lead   lead"
-    "order  total"
-    "actions actions";
+    "lead  lead"
+    "order total";
 
   &:last-of-type {
     @apply border-b-0;
   }
 
-  // The list is the container: the account sidebar, not the viewport, decides how much room a row gets.
   @container (width >= theme("containers.3xl")) {
     @apply items-center px-5;
 
@@ -313,10 +311,12 @@ function openReorder(event: MouseEvent): void {
   &__actions {
     @apply flex items-center justify-between gap-3 border-t border-neutral-200 pt-2;
 
-    grid-area: actions;
+    grid-column: 1 / -1;
 
     @container (width >= theme("containers.3xl")) {
       @apply justify-end border-t-0 pt-0;
+
+      grid-area: actions;
     }
 
     @media print {
@@ -328,7 +328,6 @@ function openReorder(event: MouseEvent): void {
     @apply shrink-0;
   }
 
-  // Cards get the labelled button, rows the square icon one: the switch follows the list's width, not the viewport.
   &__toggle-text-button {
     @container (width >= theme("containers.3xl")) {
       @apply hidden;
