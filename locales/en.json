@@ -1593,6 +1593,43 @@
           "added": "No items added | {n} item from order #{number} added to cart | {n} items from order #{number} added to cart",
           "limited": "Added fewer than ordered because of the stock or quantity limit: {names}",
           "skipped": "Not added to the cart: {names}"
+        },
+        "by_item": {
+          "view_label": "Orders view",
+          "view_orders": "Orders",
+          "view_items": "Items",
+          "search_placeholder": "Search item name, SKU or brand",
+          "search_button": "Search items",
+          "filters_label": "Quick filters",
+          "quick_filters": {
+            "all": "All items",
+            "reorder_due": "Reorder due",
+            "price_changed": "Price changed",
+            "low_stock": "Low stock"
+          },
+          "quick_filter_applied": "applied",
+          "item_label": "Item",
+          "ordered_label": "Ordered",
+          "last_ordered": "Last ordered",
+          "price_label": "Price",
+          "quantity_label": "Qty",
+          "orders_count": "No orders | {n} order | {n} orders",
+          "same_price": "Same as last time",
+          "select_item": "Select {name}",
+          "selected": "No items selected | {n} item selected | {n} items selected",
+          "clear_selection": "Clear",
+          "added": "No items added | {n} item added to cart | {n} items added to cart",
+          "choose_options": "Choose options",
+          "history_toggle": "Order history of {name}",
+          "history_title": "Orders with this item",
+          "history_load_error": "The orders with this item could not be loaded. Try again later.",
+          "show_orders": "Show these orders | Show this order | Show these {n} orders",
+          "empty": {
+            "no_data": "You haven't ordered any items yet",
+            "no_results": "No items found",
+            "no_results_description": "Try another search or quick filter."
+          },
+          "table_description": "Ordered items"
         }
       },
       "order_details": {

@@ -150,6 +150,12 @@ import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
 import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
+interface IProps {
+  initialKeyword?: string;
+}
+
+const props = defineProps<IProps>();
+
 const { t, n } = useI18n();
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const {
@@ -276,6 +282,12 @@ function toggleOrdersScope(scope: OrderScopeType): void {
 }
 
 onMounted(() => {
+  if (props.initialKeyword) {
+    localKeyword.value = props.initialKeyword;
+    keyword.value = props.initialKeyword;
+    appliedKeyword.value = props.initialKeyword;
+  }
+
   resetFilters();
 
   if (!checkPermissions(XApiPermissions.CanViewOrganizationOrders)) {

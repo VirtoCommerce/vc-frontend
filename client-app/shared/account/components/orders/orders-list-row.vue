@@ -94,6 +94,7 @@
         <VcButton
           class="orders-list-row__reorder"
           size="sm"
+          min-width="8rem"
           color="secondary"
           variant="outline"
           :aria-describedby="titleId"

@@ -1,0 +1,29 @@
+#import "../../common/fragments/money.graphql"
+
+fragment purchasedProduct on PurchasedProduct {
+  productId
+  name
+  sku
+  imageUrl
+  brandName
+  ordersCount
+  quantity
+  lastOrderedDate
+  lastQuantity
+  showLastPlacedPrice
+  lastPlacedPrice {
+    ...money
+  }
+  currentPrice {
+    actual {
+      ...money
+    }
+  }
+  lastListPrice {
+    ...money
+  }
+  currentListPrice {
+    ...money
+  }
+  isPriceChanged
+}

@@ -1593,6 +1593,43 @@
           "added": "Aucun article ajouté | {n} article de la commande n° {number} ajouté au panier | {n} articles de la commande n° {number} ajoutés au panier",
           "limited": "Ajouté en quantité inférieure à la commande en raison du stock ou de la quantité maximale : {names}",
           "skipped": "Non ajoutés au panier : {names}"
+        },
+        "by_item": {
+          "view_label": "Vue des commandes",
+          "view_orders": "Commandes",
+          "view_items": "Articles",
+          "search_placeholder": "Rechercher par nom, SKU ou marque",
+          "search_button": "Rechercher des articles",
+          "filters_label": "Filtres rapides",
+          "quick_filters": {
+            "all": "Tous les articles",
+            "reorder_due": "À recommander",
+            "price_changed": "Prix modifié",
+            "low_stock": "Stock faible"
+          },
+          "quick_filter_applied": "appliqué",
+          "item_label": "Article",
+          "ordered_label": "Commandé",
+          "last_ordered": "Dernière commande",
+          "price_label": "Prix",
+          "quantity_label": "Qté",
+          "orders_count": "Aucune commande | {n} commande | {n} commandes",
+          "same_price": "Comme la dernière fois",
+          "select_item": "Sélectionner {name}",
+          "selected": "Aucun article sélectionné | {n} article sélectionné | {n} articles sélectionnés",
+          "clear_selection": "Effacer",
+          "added": "Aucun article ajouté | {n} article ajouté au panier | {n} articles ajoutés au panier",
+          "choose_options": "Choisir les options",
+          "history_toggle": "Historique des commandes de {name}",
+          "history_title": "Commandes avec cet article",
+          "history_load_error": "Impossible de charger les commandes avec cet article. Réessayez plus tard.",
+          "show_orders": "Afficher ces commandes | Afficher cette commande | Afficher ces {n} commandes",
+          "empty": {
+            "no_data": "Vous n'avez encore commandé aucun article",
+            "no_results": "Aucun article trouvé",
+            "no_results_description": "Essayez une autre recherche ou un autre filtre."
+          },
+          "table_description": "Articles commandés"
         }
       },
       "order_details": {

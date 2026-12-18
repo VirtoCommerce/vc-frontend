@@ -26,6 +26,18 @@ export function escapeFilterSyntaxValue(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll('"', String.raw`\"`);
 }
 
+// Characters the search module's phrase grammar reads as part of a plain word; the rest is syntax.
+const PLAIN_SEARCH_WORD = /^[\p{L}\p{N}_\-./@+'&]+$/u;
+const SEARCH_PHRASE_OPERATORS = new Set(["AND", "OR", "TO", "to"]);
+
+export function toSearchPhraseKeyword(value: string): string {
+  if (PLAIN_SEARCH_WORD.test(value) && !SEARCH_PHRASE_OPERATORS.has(value)) {
+    return value;
+  }
+
+  return `"${escapeFilterSyntaxValue(value)}"`;
+}
+
 /**
  * Generates a filter expression for category subtree filtering
  * @param payload - Object containing catalogId and optional categoryId

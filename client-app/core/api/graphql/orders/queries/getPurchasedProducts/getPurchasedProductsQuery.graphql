@@ -1,0 +1,34 @@
+#import "../../fragments/purchasedProduct.graphql"
+
+query GetPurchasedProducts(
+  $storeId: String!
+  $currencyCode: String
+  $cultureName: String
+  $keyword: String
+  $sort: String
+  $quickFilter: String
+  $productIds: [String!]
+  $first: Int
+  $after: String
+) {
+  purchasedProducts(
+    storeId: $storeId
+    currencyCode: $currencyCode
+    cultureName: $cultureName
+    keyword: $keyword
+    sort: $sort
+    quickFilter: $quickFilter
+    productIds: $productIds
+    first: $first
+    after: $after
+  ) {
+    totalCount
+    quickFilters {
+      name
+      count
+    }
+    items {
+      ...purchasedProduct
+    }
+  }
+}

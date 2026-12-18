@@ -1593,6 +1593,43 @@
           "added": "No se añadió ningún artículo | {n} artículo del pedido n.º {number} añadido al carrito | {n} artículos del pedido n.º {number} añadidos al carrito",
           "limited": "Se añadió menos de lo pedido por el stock o el límite de cantidad: {names}",
           "skipped": "No se añadieron al carrito: {names}"
+        },
+        "by_item": {
+          "view_label": "Vista de pedidos",
+          "view_orders": "Pedidos",
+          "view_items": "Artículos",
+          "search_placeholder": "Buscar por nombre, SKU o marca",
+          "search_button": "Buscar artículos",
+          "filters_label": "Filtros rápidos",
+          "quick_filters": {
+            "all": "Todos",
+            "reorder_due": "Toca volver a pedir",
+            "price_changed": "Precio cambiado",
+            "low_stock": "Pocas existencias"
+          },
+          "quick_filter_applied": "aplicado",
+          "item_label": "Artículo",
+          "ordered_label": "Pedido",
+          "last_ordered": "Último pedido",
+          "price_label": "Precio",
+          "quantity_label": "Cant.",
+          "orders_count": "Sin pedidos | {n} pedido | {n} pedidos",
+          "same_price": "Igual que la última vez",
+          "select_item": "Seleccionar {name}",
+          "selected": "Ningún artículo seleccionado | {n} artículo seleccionado | {n} artículos seleccionados",
+          "clear_selection": "Borrar",
+          "added": "No se añadió ningún artículo | {n} artículo añadido al carrito | {n} artículos añadidos al carrito",
+          "choose_options": "Elegir opciones",
+          "history_toggle": "Historial de pedidos de {name}",
+          "history_title": "Pedidos con este artículo",
+          "history_load_error": "No se pudieron cargar los pedidos con este artículo. Inténtelo más tarde.",
+          "show_orders": "Mostrar estos pedidos | Mostrar este pedido | Mostrar estos {n} pedidos",
+          "empty": {
+            "no_data": "Aún no ha pedido ningún artículo",
+            "no_results": "No se encontraron artículos",
+            "no_results_description": "Pruebe otra búsqueda u otro filtro."
+          },
+          "table_description": "Artículos pedidos"
         }
       },
       "order_details": {
