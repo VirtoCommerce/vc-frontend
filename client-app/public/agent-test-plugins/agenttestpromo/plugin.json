@@ -1,0 +1,71 @@
+{
+  "id": "agenttestpromo",
+  "remote": {
+    "name": "agenttestpromo",
+    "exposed": "./plugin"
+  },
+  "contributions": {
+    "format": 1,
+    "when": {
+      "not": {
+        "setting": "Return.AttachmentsRequired",
+        "module": "VirtoCommerce.Return"
+      }
+    },
+    "siteBuilderSections": [
+      {
+        "type": "agenttestpromo-banner",
+        "kind": "section",
+        "schema": {
+          "name": {
+            "en-US": "Promo banner",
+            "de-DE": "Werbebanner"
+          },
+          "icon": "lucide-megaphone",
+          "targetTemplates": ["product", "page"],
+          "blocks": ["agenttestpromo-item"],
+          "excludeShared": ["background"],
+          "settings": [
+            {
+              "id": "title",
+              "type": "string",
+              "label": {
+                "en-US": "Title",
+                "de-DE": "Titel"
+              },
+              "default": "Spring promo"
+            },
+            {
+              "id": "text",
+              "type": "text",
+              "label": {
+                "en-US": "Text",
+                "de-DE": "Text"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "agenttestpromo-item",
+        "kind": "block",
+        "schema": {
+          "name": {
+            "en-US": "Promo item",
+            "de-DE": "Werbeeintrag"
+          },
+          "settings": [
+            {
+              "id": "label",
+              "type": "string",
+              "label": {
+                "en-US": "Label",
+                "de-DE": "Beschriftung"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

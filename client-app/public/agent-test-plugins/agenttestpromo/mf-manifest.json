@@ -1,0 +1,61 @@
+{
+  "id": "agenttestpromo",
+  "name": "agenttestpromo",
+  "metaData": {
+    "name": "agenttestpromo",
+    "type": "app",
+    "buildInfo": { "buildVersion": "1.0.0", "buildName": "agenttestpromo" },
+    "remoteEntry": { "name": "remoteEntry.js", "path": "", "type": "module" },
+    "types": { "path": "", "name": "" },
+    "globalName": "agenttestpromo",
+    "pluginVersion": "1.25.1",
+    "publicPath": "/agent-test-plugins/agenttestpromo/",
+    "requiredHostVersion": "^0.2.21"
+  },
+  "shared": [
+    {
+      "id": "agenttestpromo:vue",
+      "name": "vue",
+      "version": "3.5.46",
+      "singleton": true,
+      "requiredVersion": "^3.5.0",
+      "assets": { "js": { "async": [], "sync": [] }, "css": { "async": [], "sync": [] } }
+    },
+    {
+      "id": "agenttestpromo:vue-router",
+      "name": "vue-router",
+      "version": "4.6.5",
+      "singleton": true,
+      "requiredVersion": "^4.6.0",
+      "assets": { "js": { "async": [], "sync": [] }, "css": { "async": [], "sync": [] } }
+    },
+    {
+      "id": "agenttestpromo:@vc-frontend/core",
+      "name": "@vc-frontend/core",
+      "version": "0.2.21",
+      "singleton": true,
+      "requiredVersion": "^0.2.0",
+      "assets": { "js": { "async": [], "sync": [] }, "css": { "async": [], "sync": [] } }
+    }
+  ],
+  "remotes": [],
+  "exposes": [
+    {
+      "id": "agenttestpromo:plugin",
+      "name": "plugin",
+      "assets": {
+        "js": {
+          "async": ["assets/promo-section-BePDBYPP.js"],
+          "sync": [
+            "assets/vite-preload-helper-BOU2Cfz1.js",
+            "assets/index-DibvB_sD.js",
+            "assets/_virtual_mf-localSharedImportMap___mfe_internal__agenttestpromo__mf_owner__1-4thk-2xq.js",
+            "assets/index-BuZnS-lA.js"
+          ]
+        },
+        "css": { "async": [], "sync": [] }
+      },
+      "path": "./plugin"
+    }
+  ]
+}

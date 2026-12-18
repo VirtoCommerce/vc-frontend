@@ -37,6 +37,7 @@ export default defineConfigWithVueTs(
       "storybook-static/",
       "storybook-styles/dist/",
       "client-app/public/fcm-service-worker-*.js",
+      "client-app/public/agent-test-plugins/",
       ".deployment/",
       ".github/",
       ".husky/",
