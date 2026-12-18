@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "order_status_chips": {
+        "applied": "applicato"
       }
     },
     "sign_in": {

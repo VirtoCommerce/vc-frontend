@@ -32,39 +32,40 @@
         </div>
       </div>
 
-      <div v-if="checkPermissions(XApiPermissions.CanViewOrganizationOrders)" class="orders__scope-tabs">
-        <VcTabSwitch
-          v-model="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="toggleOrdersScope('organization')"
-        />
+      <OrdersScopeSwitch class="orders__scope-tabs" />
 
-        <VcTabSwitch
-          v-model="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="toggleOrdersScope('private')"
-        />
+      <div v-if="$slots['view-switch']" class="orders__view-switch">
+        <slot name="view-switch" />
       </div>
     </div>
 
-    <!-- Filters chips -->
-    <div v-if="!isFilterEmpty" class="orders__chips">
-      <template v-for="item in filterChipsItems" :key="item.value">
-        <VcChip color="secondary" closable @close="removeFilterChipsItem(item)">
-          {{ item.label }}
-        </VcChip>
+    <OrderStatusChips
+      v-if="statusTerms.length || !isFilterEmpty"
+      :terms="statusTerms"
+      :selected="appliedFilterData.statuses"
+      @toggle="toggleStatusFilter"
+    >
+      <template v-if="!isFilterEmpty" #append>
+        <div class="orders__chips">
+          <VcChip
+            v-for="item in otherFilterChipsItems"
+            :key="item.value"
+            color="secondary"
+            closable
+            rounded
+            @close="removeFilterChipsItem(item)"
+          >
+            {{ item.label }}
+          </VcChip>
+
+          <VcChip color="secondary" variant="outline" clickable rounded @click="resetFilters">
+            <span>{{ $t("common.buttons.reset_filters") }}</span>
+
+            <VcIcon name="reset" />
+          </VcChip>
+        </div>
       </template>
-
-      <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
-        <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-        <VcIcon name="reset" />
-      </VcChip>
-    </div>
+    </OrderStatusChips>
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
@@ -132,22 +133,25 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useLocalStorage, useMediaQuery } from "@vueuse/core";
+import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { usePageHead } from "@/core/composables/usePageHead";
+import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
-import { QueryParamName, SortDirection, XApiPermissions } from "@/core/enums";
+import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
-import { useUser } from "../composables";
+import { useOrderScope } from "../composables/useOrderScope";
+import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
-import type { OrderScopeType } from "../types";
+import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
+import type { FacetTermType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
@@ -168,14 +172,11 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { user, checkPermissions } = useUser();
+const { orderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
 usePageHead({ title: t("pages.account.orders.meta.title") });
-
-const ORDER_SCOPE_KEY = `order-scope-${user.value.id}`;
-const orderScope = useLocalStorage<OrderScopeType>(ORDER_SCOPE_KEY, "private");
 
 const {
   appliedFilterData,
@@ -183,6 +184,7 @@ const {
   filterChipsItems,
   resetFilters,
   removeFilterChipsItem,
+  toggleStatusFilter,
   setFacetsLocalization,
 } = useUserOrdersFilter();
 
@@ -192,6 +194,21 @@ const { continue_shopping_link } = getModuleSettings({
 
 const isMobile = breakpoints.smaller("sm");
 const isTouchScreen = useMediaQuery("(hover: none)");
+
+const statusChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName === "statuses"));
+
+// Statuses have their own chips above the list.
+const otherFilterChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName !== "statuses"));
+
+// An applied status the current results no longer count keeps its chip, so it can still be cleared.
+const statusTerms = computed<FacetTermType[]>(() => {
+  const terms = facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? [];
+  const missingTerms = statusChipsItems.value
+    .filter((item) => !terms.some((term) => term.term === item.value))
+    .map((item) => ({ term: String(item.value), label: item.label, count: 0, isSelected: true }));
+
+  return [...terms, ...missingTerms];
+});
 
 const localKeyword = ref("");
 // The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
@@ -274,12 +291,12 @@ function resetFiltersWithKeyword() {
   resetFilters();
 }
 
-function toggleOrdersScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
+// The scope also changes from the account menu, so the page follows the value, not a click of its own.
+watch(orderScope, () => {
   sort.value = new Sort("createdDate", SortDirection.Descending);
 
   resetFiltersWithKeyword();
-}
+});
 
 onMounted(() => {
   if (props.initialKeyword) {
@@ -289,10 +306,6 @@ onMounted(() => {
   }
 
   resetFilters();
-
-  if (!checkPermissions(XApiPermissions.CanViewOrganizationOrders)) {
-    orderScope.value = "private";
-  }
 });
 
 watch(
@@ -332,31 +345,20 @@ watch(
     @apply w-full;
   }
 
-  &__scope-tabs {
-    @apply flex w-full gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
+  &__view-switch {
+    @apply shrink-0;
 
     @media (width >= theme("screens.lg")) {
       @apply order-first;
     }
   }
 
+  // The applied filters continue the row of status chips.
   &__chips {
     @apply hidden;
 
     @media (width >= theme("screens.lg")) {
-      @apply flex flex-wrap mb-4 gap-x-3 gap-y-2;
+      @apply contents;
     }
   }
 

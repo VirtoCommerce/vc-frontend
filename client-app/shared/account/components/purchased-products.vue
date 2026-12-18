@@ -21,22 +21,10 @@
         </template>
       </VcInput>
 
-      <div v-if="canViewOrganizationOrders" class="purchased-products__scope-tabs">
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="changeScope('organization')"
-        />
+      <OrdersScopeSwitch class="purchased-products__scope-tabs" />
 
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="changeScope('private')"
-        />
+      <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
+        <slot name="view-switch" />
       </div>
     </div>
 
@@ -160,18 +148,18 @@
 </template>
 
 <script setup lang="ts">
-import { useLocalStorage } from "@vueuse/core";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
-import { XApiPermissions } from "@/core/enums";
 import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
+import { useOrderScope } from "../composables/useOrderScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
+import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
@@ -200,18 +188,14 @@ const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
 type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
-const { user, organization, checkPermissions } = useUser();
+const { organization } = useUser();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
+const { orderScope } = useOrderScope();
 const { cart } = useShortCart();
 
-const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
-// The same key as the orders view: the scope picked there applies here too.
-const orderScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
 // The organization's items need an organization: a buyer outside one sees their own items under either tab.
 const queryScope = computed<OrderScopeType>(() =>
-  orderScope.value === "organization" && canViewOrganizationOrders.value && !!organization.value
-    ? "organization"
-    : "private",
+  orderScope.value === "organization" && !!organization.value ? "organization" : "private",
 );
 
 const localKeyword = ref("");
@@ -366,11 +350,6 @@ function changeQuickFilter(name: QuickFilterType): void {
   page.value = 1;
 }
 
-function changeScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
-  page.value = 1;
-}
-
 function changePage(newPage: number): void {
   page.value = newPage;
   window.scroll({ top: 0, behavior: "smooth" });
@@ -424,10 +403,9 @@ watch(cartProductIds, (ids) => {
   }
 });
 
-onMounted(() => {
-  if (!canViewOrganizationOrders.value) {
-    orderScope.value = "private";
-  }
+// The scope also changes from the account menu: the list starts again from its first page.
+watch(orderScope, () => {
+  page.value = 1;
 });
 </script>
 
@@ -453,20 +431,8 @@ onMounted(() => {
     }
   }
 
-  &__scope-tabs {
-    @apply flex w-full shrink-0 gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
+  &__view-switch {
+    @apply shrink-0;
 
     @media (width >= theme("screens.lg")) {
       @apply order-first;
