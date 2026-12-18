@@ -1,85 +1,60 @@
 <template>
-  <ul class="order-lines-preview" :class="{ 'order-lines-preview--compact': compact }">
-    <li v-for="item in items" :key="item.id" class="order-lines-preview__line">
-      <OrderLinePhoto class="order-lines-preview__photo" :src="item.imageUrl" />
+  <VcLineItems
+    class="order-lines-preview"
+    :items="lines"
+    :with-header="!compact"
+    with-image
+    :with-price="!compact"
+    :browser-target="browserTarget"
+  >
+    <template v-if="!compact" #titles>
+      {{ $t("common.labels.quantity") }}
+    </template>
 
-      <span class="order-lines-preview__name">
-        <OrderHighlightedText :text="item.name" :keyword="keyword" />
-      </span>
-
+    <template #default="{ item }">
       <span class="order-lines-preview__quantity">
         {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
       </span>
-
-      <span v-if="!compact" class="order-lines-preview__price">
-        <VcPriceDisplay :value="item.showPlacedPrice ? item.placedPrice : item.price" />
-      </span>
-    </li>
-  </ul>
+    </template>
+  </VcLineItems>
 </template>
 
 <script setup lang="ts">
-import OrderHighlightedText from "./order-highlighted-text.vue";
-import OrderLinePhoto from "./order-line-photo.vue";
+import { computed } from "vue";
+import { useBrowserTarget } from "@/core/composables";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
   items: OrderLineItemType[];
-  keyword?: string;
   compact?: boolean;
 }
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
+
+const { browserTarget } = useBrowserTarget();
+
+// The orders list loads lines without their products, so the lines carry no product link and are never shown as deleted.
+const lines = computed(() =>
+  props.items.map((item) => {
+    const price = item.showPlacedPrice ? item.placedPrice : item.price;
+
+    return {
+      id: item.id,
+      name: item.name,
+      sku: item.sku,
+      imageUrl: item.imageUrl,
+      listPrice: price,
+      actualPrice: price,
+      quantity: item.quantity,
+    };
+  }),
+);
 </script>
 
 <style lang="scss">
 .order-lines-preview {
-  $compact: "";
-
-  --photo-size: theme("size.10");
-
-  @apply flex flex-col;
-
-  &--compact {
-    $compact: &;
-
-    --photo-size: theme("size.8");
-  }
-
-  &__line {
-    @apply grid items-center gap-3 border-t border-neutral-200 py-2;
-
-    grid-template-columns: var(--photo-size) minmax(0, 1fr) auto auto;
-
-    #{$compact} & {
-      @apply gap-2.5 py-1.5;
-
-      grid-template-columns: var(--photo-size) minmax(0, 1fr) auto;
-    }
-  }
-
-  &__photo {
-    @apply size-[--photo-size];
-  }
-
-  &__name {
-    @apply line-clamp-2 min-w-0 text-sm text-neutral-900;
-
-    #{$compact} & {
-      @apply line-clamp-3 text-xs;
-    }
-  }
-
   &__quantity {
-    @apply text-sm font-bold tabular-nums text-neutral-900;
-
-    #{$compact} & {
-      @apply text-xs;
-    }
-  }
-
-  &__price {
-    @apply min-w-20 text-end text-sm;
+    @apply block text-center text-sm font-bold tabular-nums text-neutral-900;
   }
 }
 </style>

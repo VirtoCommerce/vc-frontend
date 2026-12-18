@@ -1574,9 +1574,7 @@
           "more_items": "+{n} artikel till | +{n} artiklar till",
           "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, stigande",
-          "sorted_descending": "{column}, fallande"
+          "details_separator": " · "
         }
       },
       "order_details": {

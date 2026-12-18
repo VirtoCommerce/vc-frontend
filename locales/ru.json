@@ -1574,9 +1574,7 @@
           "more_items": "Ещё {n} товар | Ещё {n} товар | Ещё {n} товара | Ещё {n} товаров",
           "search_summary": "Нет заказов по запросу «{keyword}» | {n} заказ по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказа по запросу «{keyword}» · совпадающие товары показаны первыми | {n} заказов по запросу «{keyword}» · совпадающие товары показаны первыми",
           "list_separator": ", ",
-          "details_separator": " · ",
-          "sorted_ascending": "{column}, по возрастанию",
-          "sorted_descending": "{column}, по убыванию"
+          "details_separator": " · "
         }
       },
       "order_details": {

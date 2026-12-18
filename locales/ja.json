@@ -1574,9 +1574,7 @@
           "more_items": "他{n}件",
           "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
           "list_separator": "、",
-          "details_separator": "・",
-          "sorted_ascending": "{column}、昇順",
-          "sorted_descending": "{column}、降順"
+          "details_separator": "・"
         }
       },
       "order_details": {
