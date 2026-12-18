@@ -1,0 +1,24 @@
+// Soft's quick actions on a photo are a frosted pill 8px in from its corner, with 16px glyphs; in a row they are
+// 20px.
+.vc-product-actions {
+  &--direction {
+    &--horizontal {
+      --vc-icon-size: 1.25rem;
+    }
+
+    // Physical like the card's own placement it replaces: the actions sit in the photo's right corner.
+    &--vertical {
+      --vc-icon-size: 1rem;
+
+      @apply right-2 top-2;
+    }
+  }
+
+  // The default shadow step, reshaped into the frosted pill's rim and the shade along its bottom.
+  &--background {
+    --vc-shadow-default-1: inset 0 0 0 1px rgb(from var(--color-additional-50) r g b / 0.6);
+    --vc-shadow-default-2: inset 0 -1px 2px rgb(from var(--color-neutral-950) r g b / 0.06);
+
+    @apply gap-1.5 bg-additional-50/90 p-px shadow backdrop-blur-[1.75rem] backdrop-saturate-[1.8];
+  }
+}

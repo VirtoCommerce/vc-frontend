@@ -2075,6 +2075,8 @@ interface IProps$c {
     quantity?: number | null;
     size?: VcChipSizeType;
     textEnabled?: boolean;
+    /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
+    showLowStock?: boolean;
 }
 declare const __VLS_export$c: vue.DefineComponent<IProps$c, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$c> & Readonly<{}>, {
     size: VcChipSizeType;
