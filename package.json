@@ -120,7 +120,7 @@
     "@storybook/addon-docs": "9.1.21",
     "@storybook/addon-links": "9.1.21",
     "@storybook/vue3-vite": "9.1.21",
-    "@testing-library/jest-dom": "^6.10.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/vue": "^8.1.0",
     "@tsconfig/node22": "^22.0.7",
     "@types/google.maps": "^3.67.0",
