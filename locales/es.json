@@ -846,6 +846,12 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "product": "Producto",
+        "availability": "Disponibilidad",
+        "unit_price": "Precio unitario",
+        "add_to_cart": "Añadir al carrito"
+      },
       "view_mode": {
         "grid_label": "Cuadrícula",
         "list_label": "Lista",

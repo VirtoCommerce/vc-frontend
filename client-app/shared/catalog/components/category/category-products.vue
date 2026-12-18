@@ -17,27 +17,37 @@
         </VcButton>
       </div>
 
-      <div
-        :class="`category-products__list category-products__list--${savedViewMode}`"
-        :data-test-id="`products-${savedViewMode}-view`"
-      >
-        <template v-if="fetchingProducts">
-          <component :is="skeletonComponent" v-for="i in itemsPerPage" :key="i" />
-        </template>
+      <!-- The listing's width, not the window's, sets the columns. The scroll-to-top button stays out of this
+           container: its layout containment would hold the button's fixed position. -->
+      <div ref="view" class="category-products__view">
+        <CategoryProductsHead v-if="savedViewMode === 'list'" class="category-products__head" />
 
-        <template v-else>
-          <ProductCard
-            v-for="(item, index) in products"
-            :key="item.id"
-            :loading="fetchingProducts"
-            :view-mode="savedViewMode"
-            :lazy="index >= lazyCardsCount"
-            :product="item"
-            :browser-target="browserTarget"
-            :card-type="cardType"
-            @link-click="sendGASelectItemEvent"
-          />
-        </template>
+        <div
+          ref="list"
+          :class="`category-products__list category-products__list--${savedViewMode}`"
+          :data-test-id="`products-${savedViewMode}-view`"
+          :aria-busy="fetchingProducts"
+        >
+          <!-- A new query keeps the cards it replaces until its own arrive: skeletons only stand in for no cards. -->
+          <template v-if="fetchingProducts && !products.length">
+            <component :is="skeletonComponent" v-for="i in itemsPerPage" :key="i" />
+          </template>
+
+          <template v-else>
+            <ProductCard
+              v-for="(item, index) in products"
+              :key="item.id"
+              :ref="(card) => setCard(item.id, card)"
+              :loading="fetchingProducts"
+              :view-mode="savedViewMode"
+              :lazy="index >= lazyCardsCount"
+              :product="item"
+              :browser-target="browserTarget"
+              :card-type="cardType"
+              @link-click="sendGASelectItemEvent"
+            />
+          </template>
+        </div>
       </div>
 
       <VcInfinityScrollLoader
@@ -95,13 +105,16 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints } from "@vueuse/core";
-import { computed, toRef } from "vue";
+import { useBreakpoints, useResizeObserver } from "@vueuse/core";
+import { computed, onMounted, ref, toRef, useTemplateRef, watch } from "vue";
 import { useBrowserTarget } from "@/core/composables";
 import { DEFAULT_PAGE_SIZE, PAGE_LIMIT } from "@/core/constants";
 import { ProductCard, ProductSkeletonGrid, ProductSkeletonList } from "@/shared/catalog/components";
+import { useCardsMotion } from "@/shared/catalog/composables/useCardsMotion";
+import { useCategoryGridColumns } from "@/shared/catalog/composables/useCategoryGridColumns";
 import { CATALOG_PAGINATION_MODES } from "@/shared/catalog/constants/catalog";
 import { BREAKPOINTS } from "@/ui-kit/constants";
+import CategoryProductsHead from "./category-products-head.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { CatalogPaginationModeType } from "@/shared/catalog/types/catalog";
 
@@ -161,39 +174,49 @@ const hasSearchOrFilters = computed<boolean>(() => props.hasActiveFilters || !!p
 
 const skeletonComponent = computed(() => (props.savedViewMode === "list" ? ProductSkeletonList : ProductSkeletonGrid));
 
-const columns = computed(() => ({
-  null: 1,
-  xs: 2,
-  md: Number(props.columnsAmountTablet),
-  xl: Number(props.columnsAmountDesktop),
-}));
+// The grid's rows whose photos load at once; the rest load as they near the screen.
+const EAGER_GRID_ROWS = 2;
+const COLUMNS_PROPERTY = "--category-products-columns";
+
+const view = useTemplateRef<HTMLElement>("view");
+const list = useTemplateRef<HTMLElement>("list");
+
+// The page's, when the listing is on a category page: it asks for pages of whole rows.
+const gridColumns = useCategoryGridColumns() ?? ref(1);
+
+// The styles set the columns for the listing's width; the count is read from them, never worked out twice.
+function readGridColumns(): void {
+  if (!list.value) {
+    return;
+  }
+
+  const count = Number.parseInt(getComputedStyle(list.value).getPropertyValue(COLUMNS_PROPERTY), 10);
+
+  if (count > 0) {
+    gridColumns.value = count;
+  }
+}
+
+onMounted(readGridColumns);
+useResizeObserver(view, readGridColumns);
+watch(() => [props.savedViewMode, props.columnsAmountTablet, props.columnsAmountDesktop], readGridColumns, {
+  flush: "post",
+});
+
+const { setCard } = useCardsMotion(
+  () => props.products.map(({ id }) => id),
+  () => props.savedViewMode,
+);
 
 const lazyCardsCount = computed(() => {
   if (props.savedViewMode === "grid") {
-    return getGridLazyCardsCount();
+    return gridColumns.value * EAGER_GRID_ROWS;
   }
   if (props.savedViewMode == "list") {
     return getListLazyCardsCount();
   }
   return 0;
 });
-
-function getGridLazyCardsCount() {
-  const rowCount = 2;
-  if (breakpoints.isSmaller("xs")) {
-    return columns.value.null;
-  }
-  if (breakpoints.isInBetween("xs", "md")) {
-    return columns.value.xs * rowCount;
-  }
-  if (breakpoints.isInBetween("md", "xl")) {
-    return columns.value.md * rowCount;
-  }
-  if (breakpoints.isGreaterOrEqual("xl")) {
-    return columns.value.xl * rowCount;
-  }
-  return 0;
-}
 
 function getListLazyCardsCount() {
   if (breakpoints.isSmaller("xs")) {
@@ -222,23 +245,38 @@ function sendGASelectItemEvent(product: Product): void {
 <style lang="scss">
 .category-products {
   --vc-product-title-font-size: theme("fontSize.sm");
-  --columnsAmountTablet: v-bind(props.columnsAmountTablet);
-  --columnsAmountDesktop: v-bind(props.columnsAmountDesktop);
+  --props-columns-amount-tablet: v-bind(props.columnsAmountTablet);
+  --props-columns-amount-desktop: v-bind(props.columnsAmountDesktop);
 
+  &__view {
+    @apply @container/category-products;
+  }
+
+  &__head {
+    @apply mb-2;
+  }
+
+  // The script reads the column count to ask for pages of whole rows: a list has one.
   &__list {
+    --category-products-columns: 1;
+
+    // Two columns from containers.md, the tablet's count from containers.2xl, the desktop's from containers.4xl: with
+    // the default counts no card is narrower than 13rem.
     &--grid {
+      grid-template-columns: repeat(var(--category-products-columns), minmax(0, 1fr));
+
       @apply grid gap-5;
 
-      @media (min-width: theme("screens.xs")) {
-        @apply grid-cols-2;
+      @container category-products (min-width: theme("containers.md")) {
+        --category-products-columns: 2;
       }
 
-      @media (min-width: theme("screens.md")) {
-        grid-template-columns: repeat(var(--columnsAmountTablet), minmax(0, 1fr));
+      @container category-products (min-width: theme("containers.2xl")) {
+        --category-products-columns: var(--props-columns-amount-tablet);
       }
 
-      @media (min-width: theme("screens.xl")) {
-        grid-template-columns: repeat(var(--columnsAmountDesktop), minmax(0, 1fr));
+      @container category-products (min-width: theme("containers.4xl")) {
+        --category-products-columns: var(--props-columns-amount-desktop);
       }
     }
 

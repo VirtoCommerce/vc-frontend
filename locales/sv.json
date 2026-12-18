@@ -846,6 +846,12 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "product": "Produkt",
+        "availability": "Tillgänglighet",
+        "unit_price": "Styckpris",
+        "add_to_cart": "Lägg i varukorgen"
+      },
       "view_mode": {
         "grid_label": "Rutnät",
         "list_label": "Lista",

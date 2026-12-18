@@ -846,6 +846,12 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "product": "Tuote",
+        "availability": "Saatavuus",
+        "unit_price": "Yksikköhinta",
+        "add_to_cart": "Lisää ostoskoriin"
+      },
       "view_mode": {
         "grid_label": "Ruudukko",
         "list_label": "Lista",

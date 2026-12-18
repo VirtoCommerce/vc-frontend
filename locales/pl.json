@@ -846,6 +846,12 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "product": "Produkt",
+        "availability": "Dostępność",
+        "unit_price": "Cena jednostkowa",
+        "add_to_cart": "Dodaj do koszyka"
+      },
       "view_mode": {
         "grid_label": "Siatka",
         "list_label": "Lista",

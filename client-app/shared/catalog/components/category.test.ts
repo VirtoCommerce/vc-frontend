@@ -25,6 +25,13 @@ const mocks = vi.hoisted(() => ({
   stallNextRequest: false,
   // The requests of the page mounted last (a page left by an earlier test may still have a debounced one due).
   requests: [] as ProductsRequestType[],
+  // The params of the page's "load more" requests.
+  moreRequests: [] as Partial<ProductsSearchParamsType>[],
+  // What the page asked of its products composable.
+  productsOptions: {} as Record<string, unknown>,
+  // The grid's column count the listing reports as it mounts, and how to report a new one later.
+  gridColumns: 1,
+  setGridColumns: undefined as ((count: number) => void) | undefined,
 }));
 
 vi.mock("vue-i18n", () => ({
@@ -106,6 +113,8 @@ vi.mock("@/shared/catalog/composables", async () => {
   return {
     useCategory: () => ({ loading: ref(false), category: ref(undefined), fetchCategory: mocks.fetchCategory }),
     useProducts: (options: { catalogPaginationMode?: string }) => {
+      mocks.productsOptions = options;
+
       const isLoadMore = options.catalogPaginationMode === "load_more";
       const pageQueryParam = useRouteQueryParam<string>("page", { defaultValue: "" });
       const products = ref<Product[]>([]);
@@ -172,7 +181,9 @@ vi.mock("@/shared/catalog/composables", async () => {
 
           return Promise.resolve({ items, totalCount });
         }),
-        fetchMoreProducts: vi.fn(() => {
+        fetchMoreProducts: vi.fn((params: Partial<ProductsSearchParamsType>) => {
+          mocks.moreRequests.push(params);
+
           const { items, totalCount } = mocks.moreResponse;
 
           products.value = products.value.concat(items);
@@ -242,24 +253,36 @@ vi.mock("@/shared/catalog/components/active-filter-chips.vue", () => ({
   }),
 }));
 
-vi.mock("@/shared/catalog/components/category/category-products.vue", () => ({
-  default: defineComponent({
-    name: "CategoryProducts",
-    props: ["pageNumber", "pageHistory", "savedViewMode"],
-    emits: { resetFilterKeyword: () => true },
+vi.mock("@/shared/catalog/components/category/category-products.vue", async () => {
+  const { useCategoryGridColumns } = await import("@/shared/catalog/composables/useCategoryGridColumns");
 
-    setup(props, { emit }) {
-      return () =>
-        h("button", {
-          "data-testid": "category-products",
-          "data-view-mode": props.savedViewMode,
-          "data-page-number": props.pageNumber,
-          "data-page-history": JSON.stringify(props.pageHistory),
-          onClick: () => emit("resetFilterKeyword"),
-        });
-    },
-  }),
-}));
+  return {
+    default: defineComponent({
+      name: "CategoryProducts",
+      props: ["pageNumber", "pageHistory", "savedViewMode"],
+      emits: { resetFilterKeyword: () => true },
+
+      setup(props, { emit }) {
+        // As the listing does: it reads its grid as it mounts, before the page's first request.
+        const gridColumns = useCategoryGridColumns();
+
+        mocks.setGridColumns = (count: number) => {
+          gridColumns!.value = count;
+        };
+        mocks.setGridColumns(mocks.gridColumns);
+
+        return () =>
+          h("button", {
+            "data-testid": "category-products",
+            "data-view-mode": props.savedViewMode,
+            "data-page-number": props.pageNumber,
+            "data-page-history": JSON.stringify(props.pageHistory),
+            onClick: () => emit("resetFilterKeyword"),
+          });
+      },
+    }),
+  };
+});
 
 const SlotStub = defineComponent({
   setup(_props, { slots }) {
@@ -398,6 +421,9 @@ beforeEach(() => {
   mocks.moreResponse = { items: [], totalCount: 0 };
   mocks.stallNextRequest = false;
   mocks.requests = [];
+  mocks.moreRequests = [];
+  mocks.productsOptions = {};
+  mocks.gridColumns = 1;
 });
 
 afterEach(() => {
@@ -661,6 +687,61 @@ describe("category page with infinite scroll", () => {
       ["selectItem", OTHER_PRODUCT, expect.objectContaining({ item_list_id: "category_undefined_page_1", index: 1 })],
       ["selectItem", THIRD_PRODUCT, expect.objectContaining({ item_list_id: "category_undefined_page_2", index: 0 })],
     ]);
+  });
+});
+
+describe("category page size", () => {
+  it("keeps the cards it replaces until the new ones arrive", async () => {
+    await mountAt("/catalog");
+
+    expect(mocks.productsOptions).toEqual(expect.objectContaining({ preserveProductsWhileFetching: true }));
+  });
+
+  it("asks for pages of whole rows of the grid the listing shows", async () => {
+    mocks.gridColumns = 3;
+
+    await mountAt("/catalog");
+
+    expect(lastRequest().params.itemsPerPage).toBe(18);
+  });
+
+  it("keeps the page size of a list for its next pages when the grid gets other columns", async () => {
+    mocks.gridColumns = 3;
+
+    await mountAt("/catalog");
+
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    mocks.setGridColumns!(5);
+    await flushPromises();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(mocks.requests).toHaveLength(1);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    wrapper!.findComponent({ name: "CategoryProducts" }).vm.$emit("changePage", 2);
+    await flushPromises();
+
+    expect(mocks.moreRequests).toEqual([expect.objectContaining({ itemsPerPage: 18, page: 2 })]);
+  });
+
+  it("rounds a new query's page size to the grid's columns at that time", async () => {
+    mocks.gridColumns = 3;
+
+    await mountAt("/catalog");
+
+    mocks.setGridColumns!(5);
+    await router.push("/catalog?sort=name-ascending");
+    await waitForRequests(2);
+
+    expect(lastRequest().params.itemsPerPage).toBe(20);
+  });
+
+  it("asks for the fixed count it is given whatever the grid", async () => {
+    mocks.gridColumns = 3;
+
+    await mountAt("/catalog", { fixedProductsCount: 8 });
+
+    expect(lastRequest().params.itemsPerPage).toBe(8);
   });
 });
 
