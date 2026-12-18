@@ -26,7 +26,6 @@ import type { OrderLineItemType } from "@/core/api/graphql/types";
 interface IProps {
   items: OrderLineItemType[];
   keyword?: string;
-  /** Smaller photos and no prices, for the quick view tooltip. */
   compact?: boolean;
 }
 

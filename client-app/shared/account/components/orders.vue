@@ -188,7 +188,7 @@ const isMobile = breakpoints.smaller("sm");
 const isTouchScreen = useMediaQuery("(hover: none)");
 
 const localKeyword = ref("");
-// The keyword of the orders on screen: a new search sets it once its orders are back; a reset clears it at once.
+// The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
 const appliedKeyword = ref("");
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
 
