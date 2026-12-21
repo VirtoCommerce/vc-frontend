@@ -555,8 +555,8 @@ ${kitLayer}${layer("app")}`;
     });
 
     it.each([
-      [":root { --x: 1; }", TOKENS_ONLY],
-      [`${SOFT} .x { --x: 1; }`, TOKENS_ONLY],
+      [":root { --vc-x: 1; }", TOKENS_ONLY],
+      [`${SOFT} .x { --vc-x: 1; }`, TOKENS_ONLY],
       [`${SOFT} { margin: 0; }`, "margin: _tokens.scss sets custom properties only"],
     ])("rejects %s in _tokens.scss", async (tokens, message) => {
       expect(await check({ "soft/_tokens.scss": tokens })).toEqual([expect.stringContaining(message)]);
@@ -615,6 +615,21 @@ ${kitLayer}${layer("app")}`;
     ])("reports a private variable that carries a colour, whatever its name: %s", async (declaration, prop) => {
       expect(await check({ "soft/blocks/vc-button.scss": `.vc-button { ${declaration}; }` })).toEqual([
         expect.stringContaining(`${prop}: a private variable; set the component's public --vc-* token`),
+      ]);
+    });
+
+    it("reports a private variable in _tokens.scss, colour or not, but passes a block's own token without one", async () => {
+      expect(
+        await check({
+          "soft/_tokens.scss": `${SOFT} {
+            --size: 1rem;
+            --footer-links-gap: 1rem;
+            --color-primary-500: var(--color-primary-600);
+          }`,
+        }),
+      ).toEqual([
+        expect.stringContaining(`_tokens.scss:2  --size: a private variable; set the component's public --vc-* token`),
+        expect.stringContaining(`_tokens.scss:4  --color-primary-500: a private variable; set the component's public`),
       ]);
     });
 

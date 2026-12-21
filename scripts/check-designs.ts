@@ -868,27 +868,29 @@ function presetProblem(prop: string, text: string): string {
 /** Where a declaration stands, for `colorProblem`. */
 interface IColorPlace {
   isPreset?: boolean;
-  /** No private variable at all, colour or not: in a preset stylesheet. */
+  /** No private variable at all, colour or not: in a preset stylesheet and a design's `_tokens.scss`. */
   noPrivate?: boolean;
   /** In an app block's own file, that block (`ownBlockOf`): its own tokens are no private variables. */
   ownBlock?: string;
+  /** In `_tokens.scss`, the blocks whose own tokens it may set, but for a colour (`--app-header-transition`). */
+  tokenBlocks?: ReadonlySet<string>;
 }
 
 /** Where a design file's declarations stand. */
-function colorPlaceOf(source: SourceType): IColorPlace {
-  return { ownBlock: ownBlockOf(source) };
+function colorPlaceOf(source: SourceType, blocks: ReadonlySet<string>): IColorPlace {
+  return source.kind === "tokens" ? { noPrivate: true, tokenBlocks: blocks } : { ownBlock: ownBlockOf(source) };
 }
 
 /**
  * Why a declaration breaks the colour rules, or `undefined`. A colour (`isDesignColor`) comes only from preset
  * variables, and no private variable carries one, whatever its name; in an app block's own file, the block's own
  * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`) and no
- * private variable at all.
+ * private variable at all; nor does a design's `_tokens.scss`, but for a block's own token that holds no colour.
  */
 function colorProblem(
   { prop, value }: Declaration,
   semantics: ReadonlySet<string>,
-  { isPreset = false, noPrivate = isPreset, ownBlock }: IColorPlace = {},
+  { isPreset = false, noPrivate = isPreset, ownBlock, tokenBlocks = new Set() }: IColorPlace = {},
 ): string | undefined {
   const name = unescapeIdent(prop);
   const text = value.replaceAll(QUOTED_OR_URL, " ");
@@ -904,7 +906,7 @@ function colorProblem(
   const valueProblem = isColor ? checkColorValue(colors, semantics) : null;
   const privateProblem = "a private variable; set the component's public --vc-* token, or the property itself";
 
-  if (isPrivate && noPrivate) {
+  if (isPrivate && noPrivate && ![...tokenBlocks].some((block) => isOwnToken(name, block))) {
     return privateProblem;
   }
 
@@ -948,7 +950,7 @@ function checkCompiledFile(
   semantics: ReadonlySet<string>,
 ): { errors: string[]; keys: Set<string> } {
   const { file, kind } = source;
-  const place = colorPlaceOf(source);
+  const place = colorPlaceOf(source, blocks);
   const errors: string[] = [];
   const keys = new Set<string>();
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
@@ -1437,7 +1439,11 @@ async function main(): Promise<void> {
     errors: [...kitPresets.errors, ...appPresets.errors],
     fileCount: kitPresets.fileCount + appPresets.fileCount,
   };
-  const errors = [...designs.errors, ...presets.errors];
+  // ui-kit holds no design: nothing loads a file left in its old design folder.
+  const kitDesignErrors = globSync("client-app/ui-kit/styles/designs/**", { posix: true, nodir: true }).map(
+    (file) => `${file}  ui-kit holds no design: move it into client-app/designs/<name>/`,
+  );
+  const errors = [...kitDesignErrors, ...designs.errors, ...presets.errors];
 
   if (errors.length) {
     console.error(`Design check failed (${errors.length}):\n  ${errors.join("\n  ")}`);
