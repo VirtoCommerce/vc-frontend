@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Zamówienie",
           "purchase_order": "Zamówienie zakupu {number}",
+          "invoice": "Faktura {number}",
           "contains": "Zawiera",
           "quantity": "×{quantity}",
           "items": "Brak produktów | {n} produkt | {n} produkty | {n} produktów",
