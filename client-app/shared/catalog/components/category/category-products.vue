@@ -215,15 +215,9 @@ watch(() => [viewMode.value, props.columnsAmountTablet, props.columnsAmountDeskt
   flush: "post",
 });
 
-const lazyCardsCount = computed(() => {
-  if (viewMode.value === "grid") {
-    return gridColumns.value * EAGER_GRID_ROWS;
-  }
-  if (viewMode.value == "list") {
-    return getListLazyCardsCount();
-  }
-  return 0;
-});
+const lazyCardsCount = computed(() =>
+  viewMode.value === "grid" ? gridColumns.value * EAGER_GRID_ROWS : getListLazyCardsCount(),
+);
 
 function getListLazyCardsCount() {
   if (breakpoints.isSmaller("xs")) {
