@@ -16,7 +16,7 @@
           :class="{ 'home__feature--offset': index % 2 === 0 }"
         >
           <div class="home__feature-image">
-            <VcCompositeShape :icon="feature.icon" :img="feature.img" :alt="$t(feature.title)" />
+            <VcCompositeShape :icon="feature.icon" :img="feature.img" />
           </div>
 
           <div class="home__feature-title">
