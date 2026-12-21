@@ -24,12 +24,19 @@
           @apply bg-[--color-#{$color}-50];
         }
 
+        // Lift from -100 like button and chip hovers: -200 is a light tint in some dark presets.
         &:hover {
-          background-color: var(--vc-menu-item-hover-bg-color, var(--color-#{$color}-100));
+          background-color: var(
+            --vc-menu-item-hover-bg-color,
+            color-mix(in srgb, var(--color-#{$color}-100), white 10%)
+          );
         }
 
         &#{$active} {
-          background-color: var(--vc-menu-item-active-bg-color, var(--color-#{$color}-100));
+          background-color: var(
+            --vc-menu-item-active-bg-color,
+            color-mix(in srgb, var(--color-#{$color}-100), white 10%)
+          );
         }
       }
     }

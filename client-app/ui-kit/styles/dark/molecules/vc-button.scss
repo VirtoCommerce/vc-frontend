@@ -10,16 +10,6 @@
     info: 400,
     warning: 400,
   );
-  $solid-hover: (
-    primary: 300,
-    secondary: 400,
-    accent: 400,
-    neutral: 400,
-    success: 500,
-    danger: 500,
-    info: 500,
-    warning: 500,
-  );
   $loading: "";
   $disabled: "";
 
@@ -51,14 +41,14 @@
     }
   }
 
-  @each $color, $shade in $solid-hover {
+  @each $color, $shade in $solid-bg {
     &--solid--#{$color}:hover:not(#{$loading}, #{$disabled}) {
-      // Darken the rest colour. Fallback stays the `$solid-hover` shade: presets without
-      // the override key have hover shades brighter than their dark rest fill.
+      // Presets with dark labels set --color-vc-solid-hover-mix to white (a lift); the default
+      // darkens, which keeps light labels readable.
       --bg-color: color-mix(
         in srgb,
         var(--color-vc-background-solid-#{$color}, var(--color-#{$color}-#{$shade})),
-        black 8%
+        var(--color-vc-solid-hover-mix, black) 14%
       );
       --border-color: var(--bg-color);
     }
@@ -103,29 +93,19 @@
 
   @each $color in $colors {
     &--tonal--#{$color}:hover:not(#{$loading}, #{$disabled}) {
-      // Derive from the rest colour (white, not black): dark ramps are not monotonic.
+      // Lift the rest colour toward white (dark ramps are not monotonic, so never step to -200).
       --bg-color: color-mix(
         in srgb,
-        var(--color-vc-background-tonal-#{$color}, var(--color-#{$color}-200)),
-        white 8%
+        var(--color-vc-background-tonal-#{$color}, var(--color-#{$color}-100)),
+        white 10%
       );
     }
   }
 
   @each $color in $colors {
-    &--soft--#{$color} {
-      --bg-color: var(--color-vc-background-soft-#{$color}, var(--color-#{$color}-100));
-      --border-color: var(--color-vc-border-soft-#{$color}, var(--color-#{$color}-100));
-      --text-color: var(--color-vc-text-soft-#{$color}, var(--color-#{$color}-900));
-
-      &:hover:not(#{$loading}, #{$disabled}) {
-        --bg-color: color-mix(
-          in srgb,
-          var(--color-vc-background-soft-#{$color}, var(--color-#{$color}-200)),
-          white 8%
-        );
-        --border-color: var(--bg-color);
-      }
+    &--soft--#{$color}:hover:not(#{$loading}, #{$disabled}) {
+      --bg-color: color-mix(in srgb, var(--vc-button-soft-#{$color}-bg), white 10%);
+      --border-color: var(--bg-color);
     }
   }
 
@@ -147,13 +127,9 @@
   // selector is (0,3,0), higher than the (0,2,1) dark rest rules.
   @each $color in $colors {
     &--soft--#{$color}:active:not(#{$loading}, #{$disabled}) {
-      --bg-color: color-mix(
-        in srgb,
-        var(--color-vc-background-soft-#{$color}, var(--color-#{$color}-100)),
-        black 20%
-      );
+      --bg-color: color-mix(in srgb, var(--vc-button-soft-#{$color}-bg), black 20%);
       --border-color: var(--bg-color);
-      --text-color: var(--color-vc-text-soft-#{$color}, var(--color-#{$color}-900));
+      --text-color: var(--vc-button-soft-#{$color}-text);
     }
 
     &--tonal--#{$color}:active:not(#{$loading}, #{$disabled}) {

@@ -1,0 +1,5 @@
+.product-configuration {
+  &__required {
+    @apply text-danger-700;
+  }
+}
