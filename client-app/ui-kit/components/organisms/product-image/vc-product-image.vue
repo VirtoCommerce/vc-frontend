@@ -126,14 +126,12 @@ function slideChanged(swiper: SwiperInstance) {
 </script>
 
 <style lang="scss">
-@use "sass:map";
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-product-image {
   $self: &;
   $carouselImg: "";
   $img: "";
-  $hidePaginationFrom: ();
 
   --radius: var(--vc-product-image-radius, var(--vc-radius, 0.5rem));
 
@@ -141,8 +139,10 @@ function slideChanged(swiper: SwiperInstance) {
 
   // One modifier per name of BREAKPOINTS (`hidePaginationFrom`); vc-product-image.test.ts holds the list to it.
   @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
-    &--hide-pagination-from--#{$breakpoint} {
-      $hidePaginationFrom: map.set($hidePaginationFrom, $breakpoint, &);
+    &--hide-pagination-from--#{$breakpoint} #{$self}__carousel-bullets {
+      @media (min-width: theme("screens.#{$breakpoint}")) {
+        @apply hidden;
+      }
     }
   }
 
@@ -193,14 +193,6 @@ function slideChanged(swiper: SwiperInstance) {
 
   &__carousel-bullets {
     @apply absolute bottom-0 left-0 z-[1] flex w-full justify-center gap-1 py-2;
-
-    @each $breakpoint, $hidden in $hidePaginationFrom {
-      #{$hidden} & {
-        @media (min-width: theme("screens.#{$breakpoint}")) {
-          @apply hidden;
-        }
-      }
-    }
   }
 
   &__carousel-bullet {
