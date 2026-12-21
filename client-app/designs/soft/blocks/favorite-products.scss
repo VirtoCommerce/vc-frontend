@@ -1,11 +1,15 @@
 .favorite-products {
-  // Among a page's own sections it is one more plate: the sections already keep the frame's gutters, so its container
-  // adds none, and it stands a frame gap below the plate before it.
-  &:where(:not(.page-builder-sections--spaced > *)) {
+  // Among a page's own sections its widget is one more plate, edge to edge with the others: the sections already keep
+  // the frame's gutters and width, so its container adds no padding and no narrower cap. Below md a widget stands 6px
+  // in from its container's edge whatever the container's padding, so the container reaches 6px out.
+  &:where(:not(.page-builder-sections--spaced > *, .builder-io *, .vp-builder-io *)) {
+    --vc-container-max-width: var(--vc-frame-max-width);
     --vc-container-px: 0px;
+    --vc-container-pt: 0px;
+    --vc-container-pb: 0px;
 
-    &:where(:not(:first-child)) {
-      @apply mt-[--vc-frame-gap];
+    @media (width < theme("screens.md")) {
+      @apply -mx-1.5;
     }
   }
 }

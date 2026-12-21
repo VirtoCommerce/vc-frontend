@@ -6,9 +6,8 @@
     $image-right: &;
   }
 
-  // A page's own section is a plate, drawn as a soft widget is. A product or category page's template sections (the
-  // spaced group, in that page's VcContainer) keep their band.
-  &:where(:not(.page-builder-sections--spaced > *)) {
+  // A page's own section is a plate, drawn as a soft widget is; page-builder-sections.scss says which sections are not.
+  &:where(:not(.page-builder-sections--spaced > *, .builder-io *, .vp-builder-io *)) {
     $plate: &;
 
     @apply rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
@@ -16,10 +15,6 @@
     border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
     background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
     box-shadow: var(--vc-widget-shadow);
-
-    &:where(:not(:first-child)) {
-      @apply mt-[--vc-frame-gap];
-    }
   }
 
   // The plate is the column: the band's centred width and side padding go.

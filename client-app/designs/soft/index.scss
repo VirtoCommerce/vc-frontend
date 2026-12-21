@@ -45,6 +45,7 @@
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
     @include meta.load-css("blocks/home");
+    @include meta.load-css("blocks/page-builder-page");
     @include meta.load-css("blocks/page-builder-sections");
     @include meta.load-css("blocks/slider-block");
     @include meta.load-css("blocks/call-to-action-block");
