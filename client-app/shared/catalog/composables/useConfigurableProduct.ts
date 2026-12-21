@@ -155,15 +155,16 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
 
   function changeSelectionValue(payload: SectionValueType) {
     const index = selectedConfigurationValue.value?.findIndex((section) => section.sectionId === payload.sectionId);
+    const isEmpty = isEmptyValue(payload.sectionId, payload);
     if (index !== -1) {
       const newValue = [...selectedConfigurationValue.value];
-      if (isEmptyValue(payload.sectionId, payload)) {
+      if (isEmpty) {
         newValue.splice(index, 1);
       } else {
         newValue.splice(index, 1, payload);
       }
       selectedConfigurationValue.value = newValue;
-    } else {
+    } else if (!isEmpty) {
       selectedConfigurationValue.value = [...selectedConfigurationValue.value, payload];
     }
   }
@@ -220,7 +221,7 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
           : { isValid, error: t("shared.catalog.product_details.product_configuration.required_section") };
       }
       case CONFIGURABLE_SECTION_TYPES.text: {
-        const isValid = !section.isRequired || !!value?.customText?.trim();
+        const isValid = !section.isRequired || !isEmptyValue(sectionId, value);
         return isValid
           ? { isValid }
           : { isValid, error: t("shared.catalog.product_details.product_configuration.required_section") };
@@ -238,6 +239,14 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
 
   function isValidValue(sectionId: string, value?: SectionValueType) {
     return validateValue(sectionId, value).isValid;
+  }
+
+  /** Whether the section's current value passes the same check that enables adding to the cart. */
+  function isSectionValueValid(sectionId: string): boolean {
+    return isValidValue(
+      sectionId,
+      selectedConfigurationValue.value.find((value) => value.sectionId === sectionId),
+    );
   }
 
   function validateSection(sectionId: string) {
@@ -282,7 +291,7 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
       case CONFIGURABLE_SECTION_TYPES.product:
         return !value?.productId;
       case CONFIGURABLE_SECTION_TYPES.text:
-        return !value?.customText;
+        return !value?.customText?.trim();
       case CONFIGURABLE_SECTION_TYPES.file:
         return !value?.files?.length;
       default:
@@ -564,6 +573,7 @@ function _useConfigurableProduct(configurableProductId: MaybeRef<string>) {
     validateSections,
     updateWithPreselectedValues,
     isSectionVisible,
+    isSectionValueValid,
     markConfigurationAsSaved,
 
     loading: readonly(loading),

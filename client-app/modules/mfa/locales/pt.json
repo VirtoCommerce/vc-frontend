@@ -3,6 +3,7 @@
     "user": {
       "title": "Autenticação de dois fatores",
       "not_required": "Para entrar, basta a sua senha.",
+      "lockout_disabled": "Para entrar, é preciso um código, mas esta conta não pode usá-lo.",
       "required_by": {
         "User": "Está ativada: enviamos um código para {destination} sempre que você entra.",
         "Administrator": "O administrador a ativou para sua conta: enviamos um código para {destination} sempre que você entra.",
@@ -37,10 +38,11 @@
       "admin_managed": "O administrador da loja gerencia a autenticação de dois fatores.",
       "locked": "Definida pelo administrador: você não pode desativá-la.",
       "organization": "Sua empresa a ativou para todos os membros, então você não pode alterá-la aqui.",
+      "lockout_disabled": "A autenticação de dois fatores não está disponível para sua conta, então você não pode alterá-la aqui. Entre em contato com o administrador.",
       "operator": "Não pode alterar isto enquanto age em nome do cliente."
     },
     "messages": {
-      "confirm_email": "Confirme seu e-mail para ativar a autenticação de dois fatores.",
+      "provider_not_available": "Não podemos enviar um código para esta conta. Entre em contato com o administrador.",
       "turned_on": "A autenticação de dois fatores está ativada.",
       "turned_off": "A autenticação de dois fatores está desativada."
     },

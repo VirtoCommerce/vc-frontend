@@ -1,0 +1,7 @@
+// Rows lift from -100 toward the text colour: -50 sits within a step of the widget in dark.
+.category-selector {
+  &__parent:hover,
+  &__child:hover {
+    background-color: color-mix(in srgb, var(--color-neutral-100), var(--color-neutral-950) 10%);
+  }
+}
