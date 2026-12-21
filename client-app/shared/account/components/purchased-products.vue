@@ -21,7 +21,12 @@
         </template>
       </VcInput>
 
-      <OrdersScopeSwitch class="purchased-products__scope-tabs" />
+      <OrderScopeTabs
+        v-if="canViewOrganizationOrders"
+        class="purchased-products__scope-tabs"
+        :model-value="orderScope"
+        @update:model-value="setOrderScope"
+      />
 
       <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
         <slot name="view-switch" />
@@ -52,7 +57,7 @@
     </OrderStatusChips>
 
     <VcAlert
-      v-if="availabilityError"
+      v-if="productIds.length && availabilityError"
       class="purchased-products__alert"
       color="danger"
       size="sm"
@@ -103,12 +108,13 @@
           @page-changed="changePage"
           @update:selection="selectedIds = $event.map(String)"
         >
-          <template #mobile-item="{ item, selected, toggle }">
+          <template #mobile-item="{ item, selected, selectable, toggle }">
             <PurchasedProductRow
               :product="item"
               :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
+              :selectable="selectable"
               :disabled="changing"
               card
               @select="toggle()"
@@ -117,12 +123,13 @@
             />
           </template>
 
-          <template #desktop-item="{ item, selected, toggle }">
+          <template #desktop-item="{ item, selected, selectable, toggle }">
             <PurchasedProductRow
               :product="item"
               :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
+              :selectable="selectable"
               :disabled="changing"
               @select="toggle()"
               @reorder="reorder(item.productId)"
@@ -151,16 +158,15 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
-import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
-import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
 import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
+import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
+import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrderStatusChips from "./orders/order-status-chips.vue";
-import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
@@ -181,8 +187,8 @@ type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
 const { organization } = useUser();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
-const { orderScope } = useOrderScope();
 const { cart } = useShortCart();
 
 // The organization's items need an organization: a buyer outside one sees their own items under either tab.
@@ -208,26 +214,7 @@ const variables = computed(() => ({
   after: String((page.value - 1) * PAGE_SIZE),
 }));
 
-const privateQuery = useGetPurchasedProductsQuery(
-  variables,
-  () => queryScope.value === "private",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
-);
-const organizationQuery = useGetOrganizationPurchasedProductsQuery(
-  variables,
-  () => queryScope.value === "organization",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
-);
-
-const connection = computed(() =>
-  queryScope.value === "organization"
-    ? organizationQuery.result.value?.organizationPurchasedProducts
-    : privateQuery.result.value?.purchasedProducts,
-);
-const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
-const error = computed(() =>
-  queryScope.value === "organization" ? organizationQuery.error.value : privateQuery.error.value,
-);
+const { connection, loading, error } = usePurchasedProductsByScope(queryScope, variables);
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
 // VcTable keys rows and their selection by `id`.
@@ -427,6 +414,15 @@ watch(orderScope, () => {
 
     @media (width >= theme("screens.lg")) {
       @apply w-auto flex-1;
+    }
+  }
+
+  // From md the account menu shows the scope.
+  &__scope-tabs {
+    @apply shrink-0;
+
+    @media (width >= theme("screens.md")) {
+      @apply hidden;
     }
   }
 

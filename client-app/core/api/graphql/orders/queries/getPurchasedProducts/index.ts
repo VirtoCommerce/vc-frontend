@@ -1,9 +1,9 @@
 import { useQuery } from "@vue/apollo-composable";
 import { computed, toValue } from "vue";
+import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { GetPurchasedProductsDocument } from "@/core/api/graphql/types";
 import { globals } from "@/core/globals";
 import type { GetPurchasedProductsQueryVariables } from "@/core/api/graphql/types";
-import type { DefaultContext } from "@apollo/client/core";
 import type { MaybeRefOrGetter } from "vue";
 
 export type PurchasedProductsVariablesType = Omit<
@@ -13,8 +13,7 @@ export type PurchasedProductsVariablesType = Omit<
 
 export function useGetPurchasedProductsQuery(
   variables: MaybeRefOrGetter<PurchasedProductsVariablesType>,
-  enabled: MaybeRefOrGetter<boolean> = true,
-  context?: DefaultContext,
+  isEnabled: MaybeRefOrGetter<boolean>,
 ) {
   return useQuery(
     GetPurchasedProductsDocument,
@@ -25,8 +24,8 @@ export function useGetPurchasedProductsQuery(
       cultureName: globals.cultureName,
     })),
     computed(() => ({
-      enabled: toValue(enabled),
-      context,
+      enabled: toValue(isEnabled),
+      context: SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
       fetchPolicy: "cache-and-network",
       keepPreviousResult: true,
     })),
