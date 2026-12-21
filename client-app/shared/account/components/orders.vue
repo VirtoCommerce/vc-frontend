@@ -32,23 +32,12 @@
         </div>
       </div>
 
-      <div v-if="checkPermissions(XApiPermissions.CanViewOrganizationOrders)" class="orders__scope-tabs">
-        <VcTabSwitch
-          v-model="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="toggleOrdersScope('organization')"
-        />
-
-        <VcTabSwitch
-          v-model="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="toggleOrdersScope('private')"
-        />
-      </div>
+      <OrderScopeTabs
+        v-if="canViewOrganizationOrders"
+        class="orders__scope-tabs"
+        :model-value="orderScope"
+        @update:model-value="toggleOrdersScope"
+      />
     </div>
 
     <!-- Filters chips -->
@@ -132,19 +121,19 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useLocalStorage, useMediaQuery } from "@vueuse/core";
+import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { usePageHead } from "@/core/composables/usePageHead";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
-import { QueryParamName, SortDirection, XApiPermissions } from "@/core/enums";
+import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
 import { getKeywordText } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
-import { useUser } from "../composables";
+import { useOrderScope } from "../composables";
+import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
@@ -169,14 +158,9 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { user, checkPermissions } = useUser();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
-
-usePageHead({ title: t("pages.account.orders.meta.title") });
-
-const ORDER_SCOPE_KEY = `order-scope-${user.value.id}`;
-const orderScope = useLocalStorage<OrderScopeType>(ORDER_SCOPE_KEY, "private");
 
 const {
   appliedFilterData,
@@ -276,7 +260,7 @@ function resetFiltersWithKeyword() {
 }
 
 function toggleOrdersScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
+  setOrderScope(scope);
   sort.value = new Sort("createdDate", SortDirection.Descending);
 
   resetFiltersWithKeyword();
@@ -290,10 +274,6 @@ onMounted(() => {
   }
 
   resetFilters();
-
-  if (!checkPermissions(XApiPermissions.CanViewOrganizationOrders)) {
-    orderScope.value = "private";
-  }
 });
 
 watch(
@@ -334,20 +314,6 @@ watch(
   }
 
   &__scope-tabs {
-    @apply flex w-full gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
-
     @media (width >= theme("screens.lg")) {
       @apply order-first;
     }

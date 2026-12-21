@@ -113,15 +113,11 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
-import {
-  useGetOrganizationPurchasedProductOrdersQuery,
-  useGetPurchasedProductOrdersQuery,
-} from "@/core/api/graphql/orders";
 import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
 import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
+import { usePurchasedProductOrdersByScope } from "../../composables/usePurchasedProductsByScope";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductOrderFragment } from "@/core/api/graphql/types";
@@ -144,30 +140,12 @@ const { browserTarget } = useBrowserTarget();
 
 const titleId = useComponentId("purchased-product-history-title");
 
-const privateQuery = useGetPurchasedProductOrdersQuery(
+const { connection, loading, error } = usePurchasedProductOrdersByScope(
+  () => props.orderScope,
   () => props.productId,
-  () => props.orderScope === "private",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
-);
-const organizationQuery = useGetOrganizationPurchasedProductOrdersQuery(
-  () => props.productId,
-  () => props.orderScope === "organization",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
 );
 
-const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
-const error = computed(() =>
-  props.orderScope === "organization" ? organizationQuery.error.value : privateQuery.error.value,
-);
-
-const orders = computed(() => {
-  const connection =
-    props.orderScope === "organization"
-      ? organizationQuery.result.value?.organizationPurchasedProducts
-      : privateQuery.result.value?.purchasedProducts;
-
-  return connection?.items?.[0]?.orders ?? [];
-});
+const orders = computed(() => connection.value?.items?.[0]?.orders ?? []);
 
 // The history lists order lines, so an order with the product on two lines appears twice: the row key adds the index.
 const rows = computed(() => orders.value.map((order, index) => ({ ...order, id: `${order.orderId}-${index}` })));

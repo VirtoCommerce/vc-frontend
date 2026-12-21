@@ -9,7 +9,7 @@
       <VcCheckbox
         size="sm"
         :model-value="selected"
-        :disabled="!canReorder || !!cartItem || disabled"
+        :disabled="!selectable || disabled"
         :aria-label="$t('pages.account.orders.by_item.select_item', { name: product.name })"
         :test-id="`purchased-product-${product.sku}-checkbox`"
         @change="emit('select', $event)"
@@ -77,12 +77,8 @@
           :value="product.currentListPrice"
         />
 
-        <span v-if="priceBadge" class="purchased-product-row__price-note">
-          <VcBadge size="sm" variant="soft" rounded :color="priceBadge.color">
-            <VcIcon :name="priceBadge.icon" />
-
-            {{ priceBadge.label }}
-          </VcBadge>
+        <span v-if="priceChange" class="purchased-product-row__price-note">
+          <OrderPriceChangeBadge :change="priceChange" />
 
           {{ $t("pages.account.orders.reorder.was_price", { price: product.lastListPrice.formattedAmount }) }}
         </span>
@@ -175,7 +171,11 @@
   </component>
 
   <tr v-if="!card && expanded" class="purchased-product-row__history-row">
-    <td class="purchased-product-row__history-cell" :colspan="TABLE_COLUMNS_COUNT">
+    <td
+      class="purchased-product-row__history-cell"
+      :colspan="TABLE_COLUMNS_COUNT"
+      :data-test-id="`purchased-product-${product.sku}-history-cell`"
+    >
       <PurchasedProductHistory
         :id="historyId"
         :product-id="product.productId"
@@ -190,11 +190,12 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { ProductType } from "@/core/enums";
-import { getProductRoute } from "@/core/utilities";
+import { getProductRoute, getReorderPriceChange } from "@/core/utilities";
 import { DEFAULT_DEBOUNCE_IN_MS, useShortCart } from "@/shared/cart";
 import { InStock } from "@/shared/catalog";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderLinePhoto from "../orders/order-line-photo.vue";
+import OrderPriceChangeBadge from "../orders/order-price-change-badge.vue";
 import PurchasedProductHistory from "./purchased-product-history.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
@@ -207,18 +208,14 @@ interface IEmits {
   (event: "showOrders"): void;
 }
 
-interface IPriceBadge {
-  color: "warning" | "success";
-  icon: string;
-  label: string;
-}
-
 interface IProps {
   product: PurchasedProductFragment;
   orderScope: OrderScopeType;
   /** Current limits and stock of the product; absent until they are loaded. */
   line?: ReorderLineType;
   selected?: boolean;
+  /** Whether the table lets this row be selected; the table owns the rule so "Select all" agrees with the row. */
+  selectable?: boolean;
   disabled?: boolean;
   /** Renders a card for VcTable's mobile view instead of table rows. */
   card?: boolean;
@@ -280,17 +277,11 @@ const ordersAndUnits = computed(() =>
 // Catalog prices before discounts on both sides, as the server compares them for "Price changed": a discount does
 // not read as a price change. The discounted price shows in the Reorder popup and the cart.
 const isSamePrice = computed(() => !!props.product.currentListPrice && !props.product.isPriceChanged);
-const priceBadge = computed<IPriceBadge | undefined>(() => {
-  const current = props.product.currentListPrice;
-
-  if (!current || !props.product.isPriceChanged) {
-    return undefined;
-  }
-
-  return current.amount > props.product.lastListPrice.amount
-    ? { color: "warning", icon: "arrow-up", label: t("pages.account.orders.reorder.price_up") }
-    : { color: "success", icon: "arrow-down", label: t("pages.account.orders.reorder.price_down") };
-});
+const priceChange = computed(() =>
+  props.product.isPriceChanged
+    ? getReorderPriceChange(props.product.lastListPrice, props.product.currentListPrice ?? undefined)
+    : undefined,
+);
 
 function requestReorder(): void {
   isFocusPending.value = true;

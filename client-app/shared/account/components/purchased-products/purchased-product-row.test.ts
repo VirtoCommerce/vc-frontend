@@ -42,6 +42,7 @@ const ButtonStub = defineComponent({
 
 const REORDER = '[data-test-id="purchased-product-SB-1-reorder-button"]';
 const HISTORY = '[data-test-id="purchased-product-SB-1-history-button"]';
+const HISTORY_CELL = '[data-test-id="purchased-product-SB-1-history-cell"]';
 
 function money(amount: number) {
   return {
@@ -178,6 +179,15 @@ describe("PurchasedProductRow", () => {
     ).toHaveProperty("disabled");
   });
 
+  it("lets the row be selected only when the table allows it", () => {
+    const checkbox = (props: Parameters<typeof mountRow>[0]) =>
+      mountRow(props).findComponent({ name: "VcCheckbox" }).attributes("disabled");
+
+    expect(checkbox({ selectable: true })).toBe("false");
+    expect(checkbox({ selectable: false })).toBe("true");
+    expect(checkbox({ selectable: true, disabled: true })).toBe("true");
+  });
+
   it("sends a configurable product to its page instead of reordering", () => {
     const wrapper = mountRow({ line: createLine({ unavailableReason: "configurable" }) });
 
@@ -193,7 +203,7 @@ describe("PurchasedProductRow", () => {
     await wrapper.find(HISTORY).trigger("click");
 
     expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
-    expect(wrapper.find("td[colspan]").attributes("colspan")).toBe("6");
+    expect(wrapper.find(HISTORY_CELL).exists()).toBe(true);
   });
 
   it("opens the order history inside the card in the mobile view", async () => {
@@ -202,7 +212,7 @@ describe("PurchasedProductRow", () => {
     await wrapper.find(HISTORY).trigger("click");
 
     expect(wrapper.findComponent({ name: "PurchasedProductHistory" }).exists()).toBe(true);
-    expect(wrapper.find("td").exists()).toBe(false);
+    expect(wrapper.find(HISTORY_CELL).exists()).toBe(false);
   });
 
   it("swaps Reorder for a stepper with the cart quantity once the product is in the cart", async () => {

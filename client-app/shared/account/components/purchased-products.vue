@@ -21,23 +21,12 @@
         </template>
       </VcInput>
 
-      <div v-if="canViewOrganizationOrders" class="purchased-products__scope-tabs">
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="organization"
-          icon="case"
-          :label="$t('common.buttons.all_orders')"
-          @change="changeScope('organization')"
-        />
-
-        <VcTabSwitch
-          :model-value="orderScope"
-          value="private"
-          icon="user"
-          :label="$t('common.buttons.my_orders')"
-          @change="changeScope('private')"
-        />
-      </div>
+      <OrderScopeTabs
+        v-if="canViewOrganizationOrders"
+        class="purchased-products__scope-tabs"
+        :model-value="orderScope"
+        @update:model-value="changeScope"
+      />
     </div>
 
     <fieldset class="purchased-products__filters">
@@ -65,7 +54,7 @@
     </fieldset>
 
     <VcAlert
-      v-if="availabilityError"
+      v-if="productIds.length && availabilityError"
       class="purchased-products__alert"
       color="danger"
       size="sm"
@@ -116,12 +105,13 @@
           @page-changed="changePage"
           @update:selection="selectedIds = $event.map(String)"
         >
-          <template #mobile-item="{ item, selected, toggle }">
+          <template #mobile-item="{ item, selected, selectable, toggle }">
             <PurchasedProductRow
               :product="item"
               :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
+              :selectable="selectable"
               :disabled="changing"
               card
               @select="toggle()"
@@ -130,12 +120,13 @@
             />
           </template>
 
-          <template #desktop-item="{ item, selected, toggle }">
+          <template #desktop-item="{ item, selected, selectable, toggle }">
             <PurchasedProductRow
               :product="item"
               :order-scope="queryScope"
               :line="linesById[item.productId]"
               :selected="selected"
+              :selectable="selectable"
               :disabled="changing"
               @select="toggle()"
               @reorder="reorder(item.productId)"
@@ -160,18 +151,17 @@
 </template>
 
 <script setup lang="ts">
-import { useLocalStorage } from "@vueuse/core";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
-import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
-import { useGetOrganizationPurchasedProductsQuery, useGetPurchasedProductsQuery } from "@/core/api/graphql/orders";
-import { XApiPermissions } from "@/core/enums";
 import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
+import { useOrderScope } from "../composables/useOrderScope";
+import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
+import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
@@ -200,18 +190,14 @@ const QUICK_FILTER_LABELS: Record<QuickFilterType, string> = {
 type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
-const { user, organization, checkPermissions } = useUser();
+const { organization } = useUser();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
 const { cart } = useShortCart();
 
-const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
-// The same key as the orders view: the scope picked there applies here too.
-const orderScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
 // The organization's items need an organization: a buyer outside one sees their own items under either tab.
 const queryScope = computed<OrderScopeType>(() =>
-  orderScope.value === "organization" && canViewOrganizationOrders.value && !!organization.value
-    ? "organization"
-    : "private",
+  orderScope.value === "organization" && !!organization.value ? "organization" : "private",
 );
 
 const localKeyword = ref("");
@@ -232,26 +218,7 @@ const variables = computed(() => ({
   after: String((page.value - 1) * PAGE_SIZE),
 }));
 
-const privateQuery = useGetPurchasedProductsQuery(
-  variables,
-  () => queryScope.value === "private",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
-);
-const organizationQuery = useGetOrganizationPurchasedProductsQuery(
-  variables,
-  () => queryScope.value === "organization",
-  SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
-);
-
-const connection = computed(() =>
-  queryScope.value === "organization"
-    ? organizationQuery.result.value?.organizationPurchasedProducts
-    : privateQuery.result.value?.purchasedProducts,
-);
-const loading = computed(() => privateQuery.loading.value || organizationQuery.loading.value);
-const error = computed(() =>
-  queryScope.value === "organization" ? organizationQuery.error.value : privateQuery.error.value,
-);
+const { connection, loading, error } = usePurchasedProductsByScope(queryScope, variables);
 
 const products = computed<PurchasedProductFragment[]>(() => connection.value?.items ?? []);
 // VcTable keys rows and their selection by `id`.
@@ -367,7 +334,7 @@ function changeQuickFilter(name: QuickFilterType): void {
 }
 
 function changeScope(scope: OrderScopeType): void {
-  orderScope.value = scope;
+  setOrderScope(scope);
   page.value = 1;
 }
 
@@ -425,12 +392,6 @@ watch(cartProductIds, (ids) => {
     selectedIds.value = selectedIds.value.filter((id) => !ids.has(id));
   }
 });
-
-onMounted(() => {
-  if (!canViewOrganizationOrders.value) {
-    orderScope.value = "private";
-  }
-});
 </script>
 
 <style lang="scss">
@@ -456,19 +417,7 @@ onMounted(() => {
   }
 
   &__scope-tabs {
-    @apply flex w-full shrink-0 gap-2;
-
-    > * {
-      @apply flex-1;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply w-auto;
-
-      > * {
-        @apply flex-none;
-      }
-    }
+    @apply shrink-0;
 
     @media (width >= theme("screens.lg")) {
       @apply order-first;
