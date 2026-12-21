@@ -13,11 +13,15 @@
         {{ $t("pages.account.orders.reorder.note", { date: $d(order.createdDate, "short") }) }}
       </VcAlert>
 
-      <VcAlert v-if="hasLoadError" color="danger" size="sm" variant="soft" icon role="alert">
+      <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon role="alert">
         {{ $t("pages.account.orders.reorder.load_error") }}
       </VcAlert>
 
       <template v-else>
+        <VcAlert v-if="pricesSumError" color="warning" size="sm" variant="soft" icon role="alert">
+          {{ $t("pages.account.orders.reorder.prices_error") }}
+        </VcAlert>
+
         <VcCheckbox
           v-if="availableLines.length"
           class="order-reorder-modal__select-all"
@@ -87,7 +91,7 @@
                   :disabled="changing"
                   :emit-update-on-stepper-change="false"
                   validate-on-mount
-                  :aria="{ 'aria-label': $t('pages.account.orders.reorder.quantity_label', { name: item.name }) }"
+                  :aria-label="$t('pages.account.orders.reorder.quantity_label', { name: item.name })"
                   @update:model-value="quantities[item.id] = $event"
                   @update:validation="setValidation(item.id, $event.isValid)"
                 />
@@ -100,16 +104,12 @@
                 />
               </div>
 
-              <template v-if="item.priceChange && item.line.paidPrice" #after>
+              <template v-if="item.priceBadge && item.line.paidPrice" #after>
                 <div class="order-reorder-modal__price-change">
-                  <VcBadge :color="item.priceChange === 'up' ? 'warning' : 'success'" variant="soft" size="sm" rounded>
-                    <VcIcon :name="item.priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
+                  <VcBadge :color="item.priceBadge.color" variant="soft" size="sm" rounded>
+                    <VcIcon :name="item.priceBadge.icon" />
 
-                    {{
-                      item.priceChange === "up"
-                        ? $t("pages.account.orders.reorder.price_up")
-                        : $t("pages.account.orders.reorder.price_down")
-                    }}
+                    {{ item.priceBadge.label }}
                   </VcBadge>
 
                   <span class="order-reorder-modal__was">
@@ -177,7 +177,7 @@
 
         <VcButton
           class="order-reorder-modal__add"
-          :disabled="hasLoadError || !selectedLines.length || hasInvalidSelected"
+          :disabled="!!error || !selectedLines.length || hasInvalidSelected"
           :loading="changing"
           data-test-id="order-reorder-add-button"
           @click="addToCart(close)"
@@ -221,6 +221,12 @@ interface IProps {
   order: CustomerOrderType;
 }
 
+interface IPriceBadge {
+  color: "warning" | "success";
+  icon: string;
+  label: string;
+}
+
 interface IReorderItem {
   id: string;
   name: string;
@@ -233,7 +239,7 @@ interface IReorderItem {
   extendedPrice?: VcMoneyType;
   listTotal?: VcMoneyType;
   showPlacedPrice: boolean;
-  priceChange?: ReorderPriceChangeType;
+  priceBadge?: IPriceBadge;
   isConfigurable: boolean;
   line: ReorderLineType;
 }
@@ -272,7 +278,6 @@ const pricesSumItems = computed(() =>
 
 const { result: pricesSumResult, error: pricesSumError } = useGetProductsPricesSumQuery(pricesSumItems);
 
-const hasLoadError = computed(() => !!error.value || !!pricesSumError.value);
 const isPricesPending = computed(
   () => !!pricesSumItems.value.length && !pricesSumResult.value && !pricesSumError.value,
 );
@@ -335,10 +340,20 @@ function toItem(line: ReorderLineType): IReorderItem {
     extendedPrice: prices?.extendedPrice,
     listTotal: prices?.listTotal,
     showPlacedPrice: !!prices?.showPlacedPrice,
-    priceChange: getReorderPriceChange(line.paidPrice, currentPrice),
+    priceBadge: getPriceBadge(getReorderPriceChange(line.paidPrice, currentPrice)),
     isConfigurable: line.unavailableReason === "configurable",
     line,
   };
+}
+
+function getPriceBadge(change?: ReorderPriceChangeType): IPriceBadge | undefined {
+  if (!change) {
+    return undefined;
+  }
+
+  return change === "up"
+    ? { color: "warning", icon: "arrow-up", label: t("pages.account.orders.reorder.price_up") }
+    : { color: "success", icon: "arrow-down", label: t("pages.account.orders.reorder.price_down") };
 }
 
 function select(id: string, value: boolean): void {

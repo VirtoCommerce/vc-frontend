@@ -1581,6 +1581,7 @@
           "title": "Commander à nouveau la commande n° {number}",
           "note": "Les prix et le stock sont actuels, pas ceux du {date}. Les quantités viennent de la commande : modifiez-les avant d'ajouter.",
           "load_error": "Impossible de charger les prix et le stock actuels. Réessayez plus tard.",
+          "prices_error": "Impossible de charger les prix actuels. Modifiez une quantité pour réessayer, ou ajoutez les articles : le panier affiche leurs prix.",
           "select_all": "Tout sélectionner",
           "quantity_label": "Quantité de {name}",
           "ordered_label": "Commandé",
