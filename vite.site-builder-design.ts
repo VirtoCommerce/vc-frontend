@@ -140,13 +140,10 @@ function collectBrowsers(): string[] {
     .filter(Boolean);
 }
 
-/**
- * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
- * (ui-kit's apart too) and the browsers autoprefixer writes for.
- */
-/** The keys of the app's Tailwind config that the theme compiler's own config follows: the kit's preset and `theme.extend`. */
+/** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */
 const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
 
+/** The config's `theme.extend`; a warning names the keys the theme compiler does not follow, and the build goes on. */
 function readTailwindExtend(): Record<string, unknown> {
   const config = loadConfig(path.join(ROOT, "tailwind.config.ts"));
   const unmirrored = [
@@ -157,15 +154,20 @@ function readTailwindExtend(): Record<string, unknown> {
   ];
 
   if (unmirrored.length) {
-    throw new Error(
-      `tailwind.config.ts sets ${unmirrored.join(", ")}, which the Site Builder theme compiler does not follow: ` +
-        "set it in client-app/plugins/builder-preview/theme-compiler/tailwind.ts too, then list it here",
+    console.warn(
+      `tailwind.config.ts sets ${unmirrored.join(", ")}, which the Site Builder theme compiler does not follow, ` +
+        "so a theme's preview can differ from the storefront. To match, set it in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts too.",
     );
   }
 
   return config.theme?.extend ?? {};
 }
 
+/**
+ * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
+ * (ui-kit's apart too) and the browsers autoprefixer writes for.
+ */
 export function themeFactsDefine(): Record<string, string> {
   const extend = readTailwindExtend();
   const { blocks, kitBlocks } = collectBlocks(ROOT);
