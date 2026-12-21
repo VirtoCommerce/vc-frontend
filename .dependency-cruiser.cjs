@@ -148,7 +148,8 @@ module.exports = {
         path: "^(client-app)",
         pathNot: [
           "[.](spec|test|test-d|mock)[.](js|mjs|cjs|ts|ls|coffee|litcoffee|coffee[.]md)$",
-          "^client-app/ui-kit/tailwind-preset[.]ts$", // build-time Tailwind config, never bundled
+          // Tailwind config: the build reads it, and only the Site Builder theme compiler's chunk bundles it
+          "^client-app/ui-kit/tailwind-preset[.]ts$",
         ],
       },
       to: {
@@ -244,7 +245,13 @@ module.exports = {
       severity: "error",
       from: {
         path: "^client-app/",
-        pathNot: ["^client-app/ui-kit/", "[.](test|test-d|stories)[.]ts$", "/__tests__/"],
+        pathNot: [
+          "^client-app/ui-kit/",
+          "[.](test|test-d|stories)[.]ts$",
+          "/__tests__/",
+          // builds a theme with the storefront's Tailwind config: ui-kit's preset, which no public entry exports
+          "^client-app/plugins/builder-preview/theme-compiler/tailwind[.]ts$",
+        ],
       },
       to: {
         path: "^client-app/ui-kit/",
