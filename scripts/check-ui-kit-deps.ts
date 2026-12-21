@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -22,29 +22,45 @@ const KIT = "client-app/ui-kit";
 const KIT_PACKAGE_JSON = "https://raw.githubusercontent.com/VirtoCommerce/vc-frontend-ui-kit/main/package.json";
 // Stories are checked by the Storybook setup of the kit's repository, which doesn't exist yet.
 const IGNORE = [`${KIT}/**/*.stories.ts`];
-const STYLE_IMPORT = /^\s*@(?:use|forward|import)\s+["']([^"']+)["']/gm;
+const STYLE_IMPORT = /^[ \t]*@(?:use|forward|import)[ \t]+["']([^"']+)["']/gm;
 /** Relative paths, the `@/` alias, subpath imports and `node:`, `sass:`, `virtual:` schemes. */
 const NOT_A_PACKAGE = /^(?:[./#~]|@\/|[a-z]+:)/i;
 
-function styleImports(source: string): string[] {
-  return [...source.matchAll(STYLE_IMPORT)].map(([, specifier]) => specifier);
+/** Sass resolves a bare URL to a file next to the importer first: `@use "swiper"` can be `_swiper.scss`. */
+function isLocalStyle(dir: string, specifier: string): boolean {
+  const file = path.resolve(dir, specifier);
+  const partial = path.join(path.dirname(file), `_${path.basename(file)}`);
+  return [
+    file,
+    `${file}.scss`,
+    `${partial}.scss`,
+    `${file}.css`,
+    path.join(file, "_index.scss"),
+    path.join(file, "index.scss"),
+  ].some((candidate) => existsSync(candidate));
 }
 
+function styleImports(file: string, source: string): string[] {
+  return [...source.matchAll(STYLE_IMPORT)]
+    .map(([, specifier]) => specifier)
+    .filter((specifier) => !isLocalStyle(path.dirname(file), specifier));
+}
+
+// Not `/// <reference types>`: its name is a package or an `@types/*` one, whichever TypeScript finds first.
 function scriptImports(source: string): string[] {
-  const { importedFiles, typeReferenceDirectives } = ts.preProcessFile(source, true, true);
-  return [...importedFiles, ...typeReferenceDirectives].map(({ fileName }) => fileName);
+  return ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName);
 }
 
 export function importsOf(file: string, source: string): string[] {
   if (file.endsWith(".scss")) {
-    return styleImports(source);
+    return styleImports(file, source);
   }
 
   if (file.endsWith(".vue")) {
     const { descriptor } = parseSfc(source, { filename: file });
     return [
       ...[descriptor.script, descriptor.scriptSetup].flatMap((block) => (block ? scriptImports(block.content) : [])),
-      ...descriptor.styles.flatMap((block) => styleImports(block.content)),
+      ...descriptor.styles.flatMap((block) => styleImports(file, block.content)),
     ];
   }
 
@@ -82,7 +98,8 @@ export function missingDependencies(
   const files = globSync(`${KIT}/**/*.{ts,mts,js,mjs,vue,scss}`, { cwd: root, ignore: IGNORE });
 
   for (const file of files.sort((a, b) => a.localeCompare(b))) {
-    const packages = importsOf(file, readFileSync(path.join(root, file), "utf-8"))
+    const fullPath = path.join(root, file);
+    const packages = importsOf(fullPath, readFileSync(fullPath, "utf-8"))
       .map(packageName)
       .filter((name): name is string => !!name);
 
@@ -96,25 +113,19 @@ export function missingDependencies(
   return [...missing].map(([name, file]) => ({ name, file }));
 }
 
-async function readKitPackage(source: string): Promise<PackageJsonType> {
-  if (!source.startsWith("https://")) {
-    return JSON.parse(readFileSync(source, "utf-8")) as PackageJsonType;
-  }
-
-  const response = await fetch(source);
+async function readKitPackage(): Promise<PackageJsonType> {
+  const response = await fetch(KIT_PACKAGE_JSON);
 
   if (!response.ok) {
-    throw new Error(`Could not read ${source}: HTTP ${response.status}`);
+    throw new Error(`Could not read ${KIT_PACKAGE_JSON}: HTTP ${response.status}`);
   }
 
   return (await response.json()) as PackageJsonType;
 }
 
 async function main(): Promise<void> {
-  // An optional path to a local copy of the kit repository's package.json, to check a change before it is merged.
-  const source = process.argv[2] ?? KIT_PACKAGE_JSON;
   const appPackage = JSON.parse(readFileSync("package.json", "utf-8")) as PackageJsonType;
-  const missing = missingDependencies(process.cwd(), await readKitPackage(source), appPackage);
+  const missing = missingDependencies(process.cwd(), await readKitPackage(), appPackage);
 
   if (missing.length) {
     const width = Math.max(...missing.map(({ name }) => name.length));
@@ -131,7 +142,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`ui-kit dependency check passed against ${source}.`);
+  console.log(`ui-kit dependency check passed against ${KIT_PACKAGE_JSON}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

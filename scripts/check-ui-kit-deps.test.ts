@@ -45,6 +45,7 @@ describe("missingDependencies", () => {
   it("reports packages the kit's package.json doesn't list, with the app's @types for them", () => {
     writeKit({
       "composables/useSortable.ts": [
+        '/// <reference types="node" />',
         "// Not an import: from 'layers'",
         'import Sortable from "sortablejs";',
         'import { debounce } from "lodash-es";',
@@ -59,6 +60,8 @@ describe("missingDependencies", () => {
         "</style>",
       ].join("\n"),
       "styles/_a.scss": '@use "./b";',
+      "styles/index.scss": '@use "field-size";',
+      "styles/_field-size.scss": "",
       "components/vc-x.stories.ts": 'import type { Meta } from "@storybook/vue3-vite";',
     });
 
