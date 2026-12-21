@@ -115,8 +115,16 @@ function mountModal() {
         VcModal: { template: '<div><slot /><slot name="actions" :close="() => {}" /></div>' },
         VcAlert: { name: "VcAlert", props: ["color"], template: "<div><slot /></div>" },
         VcCheckbox: true,
-        VcLineItems: { template: '<div><slot name="line-items" /></div>' },
-        VcLineItem: { template: '<div><slot /><slot name="after" /></div>' },
+        VcLineItems: {
+          props: ["withSubtotal"],
+          template:
+            '<div><slot name="line-items" /><span v-if="withSubtotal" data-test-id="subtotal">subtotal</span></div>',
+        },
+        VcLineItem: {
+          props: ["total"],
+          template:
+            '<div><slot /><span v-if="total" data-test-id="line-total">{{ total.formattedAmount }}</span><slot name="after" /></div>',
+        },
         VcLoaderOverlay: true,
         VcButton: { props: ["disabled"], template: '<button :disabled="disabled"><slot /></button>' },
         VcTypography: SlotStub,
@@ -159,6 +167,34 @@ describe("OrderReorderModal", () => {
     expect(alerts.some((text) => text.startsWith("pages.account.orders.reorder.load_error"))).toBe(false);
     expect(wrapper.find("input").exists()).toBe(true);
     expect(wrapper.get('[data-test-id="order-reorder-add-button"]').attributes("disabled")).toBeUndefined();
+  });
+
+  it("hides line totals and the subtotal when a price request fails after a result", async () => {
+    mocks.prices.result.value = {
+      productsPricesSum: {
+        items: [
+          {
+            productId: "p1",
+            showPlacedPrice: true,
+            placedPrice: money(10),
+            listPrice: money(10),
+            extendedPrice: money(20),
+            listTotal: money(20),
+          },
+        ],
+      },
+    };
+    const wrapper = mountModal();
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="line-total"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(true);
+
+    mocks.prices.error.value = new Error("prices");
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="line-total"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(false);
   });
 
   it("replaces the lines with an error when the products fail to load", async () => {
