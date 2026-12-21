@@ -24,6 +24,7 @@
   @include meta.load-css("print/atoms/vc-label");
   @include meta.load-css("print/atoms/vc-link");
   @include meta.load-css("print/atoms/vc-load-more");
+  @include meta.load-css("print/atoms/vc-markdown-render");
   @include meta.load-css("print/atoms/vc-radio-button");
   @include meta.load-css("print/atoms/vc-scroll-top-button");
   @include meta.load-css("print/atoms/vc-scrollbar");

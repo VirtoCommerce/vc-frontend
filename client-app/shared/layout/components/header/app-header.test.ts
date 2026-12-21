@@ -10,7 +10,6 @@ vi.mock("@vueuse/core", async (importOriginal) => {
 
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ isCatalogMenuShown: ref(true) }),
-  useWhiteLabeling: () => ({ logoUrl: ref("") }),
   useThemeContext: () => ({
     themeContext: ref({
       settings: { desktop_menu_mode: "horizontal" },
@@ -21,7 +20,7 @@ vi.mock("@/core/composables", () => ({
 vi.mock("@/shared/account", () => ({ useUser: () => ({ isAuthenticated: ref(true) }) }));
 
 vi.mock("../announcement-bar/announcement-bar.vue", () => ({ default: { render: () => null } }));
-vi.mock("../print/created.vue", () => ({ default: { render: () => null } }));
+vi.mock("../print/print-page-head.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/mobile-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/top-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/bottom-header.vue", () => ({
