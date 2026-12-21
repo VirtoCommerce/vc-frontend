@@ -44,7 +44,7 @@
           with-properties
           with-price
           with-total
-          :with-subtotal="!pricesSumError"
+          :with-subtotal="arePricesCurrent"
           :subtotal-currency-code="currencyCode"
         >
           <template #titles>
@@ -183,7 +183,7 @@
           @click="addToCart(close)"
         >
           <span class="order-reorder-modal__add-text">
-            {{ $t("pages.account.orders.reorder.add_items", selectedLines.length) }}
+            {{ $t("pages.account.orders.reorder.add_items", { n: $n(selectedLines.length) }, selectedLines.length) }}
           </span>
 
           <span class="order-reorder-modal__add-text-short">{{ $t("common.buttons.add_to_cart") }}</span>
@@ -212,7 +212,7 @@ import { useShortCart } from "@/shared/cart";
 import { InStock } from "@/shared/catalog";
 import { useNotifications } from "@/shared/notification";
 import { useComponentId } from "@/ui-kit/composables";
-import type { CustomerOrderType } from "@/core/api/graphql/types";
+import type { CustomerOrderType, GetProductsPricesSumQuery } from "@/core/api/graphql/types";
 import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
@@ -245,6 +245,8 @@ interface IReorderItem {
 }
 
 const props = defineProps<IProps>();
+
+type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
 
 const NOTIFICATIONS_GROUP = "order-reorder";
 
@@ -282,9 +284,17 @@ const isPricesPending = computed(
   () => !!pricesSumItems.value.length && !pricesSumResult.value && !pricesSumError.value,
 );
 
+// A failed refetch keeps the previous response, whose prices no longer match the quantities.
 const pricesByProductId = computed(
-  () => new Map((pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item])),
+  () =>
+    new Map(
+      pricesSumError.value
+        ? []
+        : (pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item]),
+    ),
 );
+// Until a quantity change is priced, the kept response holds the totals of the previous quantity.
+const arePricesCurrent = computed(() => availableLines.value.every((line) => !!getCurrentPrices(line)));
 
 const availableItems = computed(() => availableLines.value.map(toItem));
 const unavailableItems = computed(() => unavailableLines.value.map(toItem));
@@ -299,7 +309,7 @@ const hasInvalidSelected = computed(() => selectedLines.value.some((line) => inv
 
 const selectedSummary = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", {
-    items: t("pages.account.orders.quick_list.items", selectedLines.value.length),
+    items: t("pages.account.orders.quick_list.items", { n: n(selectedLines.value.length) }, selectedLines.value.length),
     units: t("pages.account.orders.quick_list.units", { n: n(selectedUnits.value) }, selectedUnits.value),
   }),
 );
@@ -321,9 +331,14 @@ function getQuantity(line: ReorderLineType): number {
   return quantities.value[line.id] ?? line.quantity;
 }
 
+function getCurrentPrices(line: ReorderLineType): ProductPricesType | undefined {
+  const prices = pricesByProductId.value.get(line.productId);
+
+  return prices?.quantity === getQuantity(line) ? prices : undefined;
+}
+
 function toItem(line: ReorderLineType): IReorderItem {
-  // A failed refetch keeps the previous response, whose prices no longer match the quantities.
-  const prices = pricesSumError.value ? undefined : pricesByProductId.value.get(line.productId);
+  const prices = getCurrentPrices(line);
   const currentPrice = prices?.showPlacedPrice ? prices.placedPrice : prices?.listPrice;
 
   return {
@@ -405,7 +420,7 @@ function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skip
 
   if (added.length) {
     notifications.success({
-      text: t("pages.account.orders.reorder.added", { number: props.order.number }, added.length),
+      text: t("pages.account.orders.reorder.added", { number: props.order.number, n: n(added.length) }, added.length),
       group: NOTIFICATIONS_GROUP,
       singleInGroup: true,
       button: { text: t("common.buttons.view_cart"), to: { name: ROUTES.CART.NAME } },
