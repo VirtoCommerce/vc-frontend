@@ -14,7 +14,7 @@
   &:where(:not(#{$spaced})) {
     $plain: &;
 
-    @apply mx-auto max-w-[--vc-frame-max-width] px-[--vc-frame-padding-x];
+    @apply mx-auto max-w-[calc(var(--vc-frame-max-width)+var(--vc-frame-padding-x)*2)] px-[--vc-frame-padding-x];
   }
 
   // A template's groups before and after the page's own stand a frame gap apart, as the sections in a group do.
