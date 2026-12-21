@@ -127,8 +127,8 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
 /**
  * Shows the theme's design in place of `bundledDesign`: its name on `html[data-design]`, and on `html[data-preset]`
  * unless white-labeling sets the preset; its fonts; its CSS. A design whose CSS fails to load gives way to the
- * bundled one. Its preset applies once its CSS is shown. The promise settles once the first design's CSS has loaded
- * or failed, or after 1.5 s with the bundled design and the theme's palette still shown, and never rejects.
+ * bundled one. Its preset replaces the theme's palette and styles only once its CSS is shown. The promise settles
+ * once the first design's CSS has loaded or failed, or after 1.5 s with the bundled design still shown; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
   const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();

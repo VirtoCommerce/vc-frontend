@@ -41,9 +41,9 @@ function _useThemeSnapshot() {
       header: parts?.header ?? snapshot?.header,
       footer: parts?.footer ?? snapshot?.footer,
       brand: parts?.brand ?? snapshot?.brand ?? {},
-      // A design brings its own preset, once its CSS is shown; and its own styles.
+      // A design brings its own preset and styles, once its CSS is shown.
       palette: shownDesign.value ? undefined : palette,
-      styles: design ? undefined : styles,
+      styles: shownDesign.value ? undefined : styles,
       design,
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},
       assetsBaseUrl: toNonEmptyString(snapshot?.assetsBaseUrl) ?? toNonEmptyString(parts?.assetsBaseUrl),
