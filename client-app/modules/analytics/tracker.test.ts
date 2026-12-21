@@ -7,13 +7,18 @@ import type { CartType, CustomerOrderType, Product } from "@/core/api/graphql/ty
 import type { TrackerType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
 
-const hoisted = vi.hoisted(() => ({
-  captureMock: vi.fn(),
-  flushMock: vi.fn(),
-  queueOptionsMock: vi.fn(),
-  addTrackerMock: vi.fn(),
-  trackPageViewsMock: vi.fn(),
-}));
+const hoisted = vi.hoisted(() => {
+  const sendPendingPageViewMock = vi.fn();
+
+  return {
+    captureMock: vi.fn(),
+    flushMock: vi.fn(),
+    queueOptionsMock: vi.fn(),
+    addTrackerMock: vi.fn(),
+    sendPendingPageViewMock,
+    trackPageViewsMock: vi.fn(() => sendPendingPageViewMock),
+  };
+});
 
 const isAuthenticated = ref(false);
 const organization = ref<{ id: string } | null>(null);
@@ -216,18 +221,21 @@ describe("startTracker", () => {
     });
   });
 
-  it("sends what is queued with keepalive when the page is hidden or left", () => {
+  it("sends what is queued with keepalive when the page is hidden or left, a view waiting for its type first", () => {
     startTracker(buildRouter());
 
     window.dispatchEvent(new Event("pagehide"));
 
     expect(hoisted.flushMock).toHaveBeenCalledExactlyOnceWith({ keepalive: true });
+    expect(hoisted.sendPendingPageViewMock).toHaveBeenCalledOnce();
+    expect(hoisted.sendPendingPageViewMock).toHaveBeenCalledBefore(hoisted.flushMock);
 
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
 
     expect(hoisted.flushMock).toHaveBeenCalledTimes(2);
     expect(hoisted.flushMock).toHaveBeenLastCalledWith({ keepalive: true });
+    expect(hoisted.sendPendingPageViewMock).toHaveBeenCalledTimes(2);
 
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));

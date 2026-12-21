@@ -117,6 +117,23 @@ describe("trackPageViews", () => {
     expect(pageViews()).toHaveLength(2);
   });
 
+  it("sends a slug page's view untyped when asked before its type came back, and not again once it comes", async () => {
+    const answerSlugLookup = deferSlugLookup();
+    const router = buildRouter();
+    await router.push("/bolts/carriage-bolt");
+    const sendPendingView = trackPageViews(router, hoisted.captureMock, () => true);
+
+    sendPendingView();
+
+    expect(pageViews()).toMatchObject([{ properties: { route_name: "Matcher" }, path: "/bolts/carriage-bolt" }]);
+    expect(pageViews()[0].properties.page_type).toBeUndefined();
+
+    await answerSlugLookup("CatalogProduct");
+    sendPendingView();
+
+    expect(pageViews()).toHaveLength(1);
+  });
+
   it("sends a slug page untyped when the lookup fails", async () => {
     hoisted.queryMock.mockRejectedValueOnce(new Error("network"));
 

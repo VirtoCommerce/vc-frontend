@@ -45,13 +45,18 @@ export function startTracker(
     events: addExtraEvents(createAnalyticsEvents(capture), acceptedEvents, capture),
   });
 
-  trackPageViews(router, capture, isCollecting);
+  const sendPendingPageView = trackPageViews(router, capture, isCollecting);
+
+  function flushOnPageHide(): void {
+    sendPendingPageView();
+    flush({ keepalive: true });
+  }
 
   // `visibilitychange` is the last event a mobile browser reliably fires; `pagehide` covers a desktop tab being closed.
-  useEventListener(window, "pagehide", () => flush({ keepalive: true }));
+  useEventListener(window, "pagehide", flushOnPageHide);
   useEventListener(document, "visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      flush({ keepalive: true });
+      flushOnPageHide();
     }
   });
 }

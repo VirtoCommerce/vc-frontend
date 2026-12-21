@@ -30,7 +30,7 @@ vi.mock("./api/graphql/mutations/pushAnalyticsEvents", () => ({
 }));
 
 vi.mock("./page-views", () => ({
-  trackPageViews: vi.fn(),
+  trackPageViews: () => vi.fn(),
 }));
 
 vi.mock("@/core/composables/useAnalytics", () => ({

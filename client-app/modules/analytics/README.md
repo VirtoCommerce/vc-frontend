@@ -41,7 +41,8 @@ results a search really gave is `results_count` of `view_search_results` with `r
 `page_type` ([`page-type.ts`](./page-type.ts)) is the route name in snake_case for a named route, `home` for the root,
 and for a URL served by the slug matcher what its slug resolves to (`product`, `category`, `catalog`, `brand`, …). That
 lookup uses the matcher's own cached query, so it is usually the request the page sends anyway. A page the slug does
-not describe — a page-builder or an internal page, or a URL that leads nowhere — is sent without a `page_type`.
+not describe — a page-builder or an internal page, or a URL that leads nowhere — is sent without a `page_type`, and so
+is a slug page left, or hidden, before the lookup answers: its view does not wait, or it would be lost with the tab.
 
 A page view is sent for every navigation, a change of the query string included, so paging or filtering a list
 counts as a view.

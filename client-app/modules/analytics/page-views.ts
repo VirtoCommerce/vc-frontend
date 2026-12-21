@@ -4,8 +4,11 @@ import { getRoutePageType, resolveSlugPageType } from "./page-type";
 import type { CaptureOptionsType, CaptureType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
-/** Sent after the navigation: only then is the route resolved, and the view can say which page it was. */
-export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): void {
+/**
+ * Sent after the navigation: only then is the route resolved, and the view can say which page it was.
+ * Returns what sends a view still waiting for its type at once, untyped, for a page about to be left.
+ */
+export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): () => void {
   let sendPendingView: (() => void) | undefined;
 
   function sendPageView(route: RouteLocationNormalizedGeneric): void {
@@ -41,8 +44,12 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
       capturePageView(pageType);
     }
 
+    async function sendWhenTyped(slug: string): Promise<void> {
+      send(await resolveSlugPageType(slug));
+    }
+
     sendPendingView = () => send();
-    void resolveSlugPageType(permalink).then(send);
+    void sendWhenTyped(permalink);
   }
 
   // Started after the first navigation, which `afterEach` no longer reports.
@@ -53,4 +60,6 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
       sendPageView(to);
     }
   });
+
+  return () => sendPendingView?.();
 }
