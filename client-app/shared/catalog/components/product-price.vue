@@ -1,5 +1,5 @@
 <template>
-  <div class="product-price">
+  <div class="product-price" :class="{ 'product-price--compact': compact }">
     <template v-if="product.hasVariations && templateLayout === PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES.b2c">
       <div class="product-price__header">
         <div class="product-price__label">
@@ -88,9 +88,17 @@
     </template>
 
     <template v-else>
+      <ConfigurationPriceBreakdown
+        v-if="isBreakdownShown"
+        class="product-price__breakdown"
+        :base-price="product.price"
+        :options-price="configuredLineItem?.optionsPrice"
+        :loading="configuredLineItemLoading"
+      />
+
       <div class="product-price__header">
-        <div class="product-price__label">
-          {{ $t("pages.product.price_label") }}
+        <div class="product-price__label" data-test-id="product-price-label">
+          {{ isBreakdownShown ? $t("common.labels.total") : $t("pages.product.price_label") }}
         </div>
 
         <Price class="product-price__value" :loading="configuredLineItemLoading" :value="price" />
@@ -132,6 +140,7 @@ import { useConfigurableLineItemId, useConfigurableProduct } from "@/shared/cata
 import { useProductVariationProperties } from "@/shared/catalog/composables/useProductVariationProperties";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES } from "@/shared/catalog/constants/product";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
+import ConfigurationPriceBreakdown from "./configuration/configuration-price-breakdown.vue";
 import CountInCart from "./count-in-cart.vue";
 import InStock from "./in-stock.vue";
 import Price from "./price.vue";
@@ -142,6 +151,10 @@ interface IProps {
   product: Product;
   variations?: Product[];
   templateLayout?: string;
+  /** Layout for the floating mobile bar: a tighter gap above the add-to-cart button and no price breakdown unless `withBreakdown` is set. */
+  compact?: boolean;
+  /** Shows a configurable product's price breakdown in the compact layout too. */
+  withBreakdown?: boolean;
 }
 
 const props = defineProps<IProps>();
@@ -155,6 +168,15 @@ const { variationResult } = useProductVariationProperties(computed(() => variati
 const { configurableLineItemId } = useConfigurableLineItemId();
 
 const isDigital = computed<boolean>(() => props.product.productType === ProductType.Digital);
+
+// The label says "Total" only when the rows it totals are on screen; the breakdown needs both prices.
+const isBreakdownShown = computed<boolean>(
+  () =>
+    !!props.product.isConfigurable &&
+    (!props.compact || props.withBreakdown) &&
+    !!props.product.price?.actual &&
+    !!configuredLineItem.value?.optionsPrice,
+);
 
 const variationsInCartQty = computed<number>(() => {
   if (!props.product) {
@@ -180,6 +202,12 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
 
 <style lang="scss" scoped>
 .product-price {
+  $compact: "";
+
+  &--compact {
+    $compact: &;
+  }
+
   &__header {
     @apply flex items-center justify-between gap-x-2;
   }
@@ -192,8 +220,16 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
     @apply flex items-center gap-1 text-primary-500;
   }
 
+  &__breakdown {
+    @apply mb-3;
+  }
+
   &__actions {
     @apply mt-4 print:hidden;
+
+    #{$compact} & {
+      @apply mt-2;
+    }
   }
 
   &__disabled-button {

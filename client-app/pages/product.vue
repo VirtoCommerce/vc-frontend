@@ -115,7 +115,14 @@
     </VcContainer>
 
     <FloatingBar v-if="isMobile">
-      <ProductPrice :product="product" :variations="variations" :template-layout="templateLayout" />
+      <ConfigurationMobileBar
+        v-if="product.isConfigurable"
+        :product="product"
+        :variations="variations"
+        :template-layout="templateLayout"
+      />
+
+      <ProductPrice v-else :product="product" :variations="variations" :template-layout="templateLayout" />
     </FloatingBar>
   </template>
 
@@ -176,6 +183,7 @@ import type { ISortInfo } from "@/core/types";
 import type { FiltersDisplayOrderType, ProductsFiltersType } from "@/shared/catalog";
 import ProductRating from "@/modules/customer-reviews/components/product-rating.vue";
 import FiltersPopupSidebar from "@/shared/catalog/components/category/filters-popup-sidebar.vue";
+import ConfigurationMobileBar from "@/shared/catalog/components/configuration/configuration-mobile-bar.vue";
 import ProductPickupLocations from "@/shared/catalog/components/product-pickup-locations.vue";
 import ProductPriceBlock from "@/shared/catalog/components/product-price-block.vue";
 

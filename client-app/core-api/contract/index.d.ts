@@ -2571,6 +2571,8 @@ type ConfigurationLineItemType = {
     isDefault: Scalars['Boolean']['output'];
     /** List price */
     listPrice?: Maybe<MoneyType>;
+    /** Price of the selected options for one configured item, without the configurable product's own price */
+    optionsPrice?: Maybe<MoneyType>;
     product?: Maybe<Product>;
     /** The quantity of the option */
     quantity: Scalars['Int']['output'];
@@ -3675,10 +3677,11 @@ type PriceType = {
     actualWithTax: MoneyType;
     /** Currency */
     currency: Scalars['String']['output'];
-    /** Discount amount */
+    /** Discount amount: the displayed list price minus the displayed actual price */
     discountAmount: MoneyType;
-    /** Discount amount with tax */
+    /** Discount amount with tax: the displayed list price with tax minus the displayed actual price with tax */
     discountAmountWithTax: MoneyType;
+    /** Discount percent: the displayed discount amount divided by the displayed list price */
     discountPercent: Scalars['Decimal']['output'];
     /** Discounts */
     discounts: Array<CatalogDiscountType>;
@@ -4890,6 +4893,11 @@ interface IThemeConfigPreset {
     color_additional_50: string;
     color_additional_950: string;
     color_vc_focus_ring?: string;
+    color_vc_popover_border?: string;
+    color_search_chip_bg?: string;
+    color_vc_solid_hover_mix?: string;
+    color_vc_table_row_stripe?: string;
+    color_vc_table_row_hover?: string;
     color_vc_background_solid_primary?: string;
     color_vc_background_solid_secondary?: string;
     color_vc_background_solid_accent?: string;
