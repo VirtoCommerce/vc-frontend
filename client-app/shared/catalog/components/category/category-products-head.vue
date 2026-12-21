@@ -1,17 +1,28 @@
 <template>
   <!-- Each card says what its parts are; the heading only lines the columns up for the eye. -->
-  <div class="category-products-head" aria-hidden="true">
-    <span class="category-products-head__label category-products-head__label--product">
+  <div class="category-products-head" data-test-id="products-list-head" aria-hidden="true">
+    <span
+      class="category-products-head__label category-products-head__label--product"
+      data-test-id="products-list-head-label"
+    >
       {{ $t("common.labels.product") }}
     </span>
 
-    <span class="category-products-head__label">{{ $t("shared.catalog.product_list.availability") }}</span>
+    <span class="category-products-head__label" data-test-id="products-list-head-label">
+      {{ $t("shared.catalog.product_list.availability") }}
+    </span>
 
-    <span class="category-products-head__label category-products-head__label--unit-price">
+    <span
+      class="category-products-head__label category-products-head__label--unit-price"
+      data-test-id="products-list-head-label"
+    >
       {{ $t("shared.catalog.product_list.unit_price") }}
     </span>
 
-    <span class="category-products-head__label category-products-head__label--add-to-cart">
+    <span
+      class="category-products-head__label category-products-head__label--add-to-cart"
+      data-test-id="products-list-head-label"
+    >
       {{ $t("common.buttons.add_to_cart") }}
     </span>
   </div>

@@ -178,10 +178,10 @@ describe("CategoryProducts", () => {
   describe("list heading", () => {
     it("heads the list view's columns for the eye only", () => {
       const { wrapper } = mountProducts({ savedViewMode: "list" });
-      const head = wrapper.get(".category-products-head");
+      const head = wrapper.get('[data-test-id="products-list-head"]');
 
       expect(head.attributes("aria-hidden")).toBe("true");
-      expect(head.findAll(".category-products-head__label").map((label) => label.text())).toEqual([
+      expect(head.findAll('[data-test-id="products-list-head-label"]').map((label) => label.text())).toEqual([
         "common.labels.product",
         "shared.catalog.product_list.availability",
         "shared.catalog.product_list.unit_price",
@@ -192,7 +192,7 @@ describe("CategoryProducts", () => {
     it("leaves the grid view without one", () => {
       const { wrapper } = mountProducts();
 
-      expect(wrapper.find(".category-products-head").exists()).toBe(false);
+      expect(wrapper.find('[data-test-id="products-list-head"]').exists()).toBe(false);
     });
   });
 
@@ -267,8 +267,8 @@ describe("CategoryProducts", () => {
       mocks.motion.shown = "grid";
       const { wrapper } = mountProducts({ savedViewMode: "list" });
 
-      expect(wrapper.find(".category-products__list--grid").exists()).toBe(true);
-      expect(wrapper.find(".category-products__head").exists()).toBe(false);
+      expect(wrapper.find('[data-test-id="products-grid-view"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test-id="products-list-head"]').exists()).toBe(false);
     });
   });
 
@@ -284,7 +284,7 @@ describe("CategoryProducts", () => {
       mocks.scrollTop!.value = scrollTop;
       await nextTick();
 
-      expect(wrapper.find("vc-scroll-top-button-stub").exists()).toBe(isShown);
+      expect(wrapper.findComponent({ name: "VcScrollTopButton" }).exists()).toBe(isShown);
     });
 
     it("leaves the listing unrendered while the page scrolls on past the offset", async () => {
@@ -299,7 +299,7 @@ describe("CategoryProducts", () => {
 
       // Each render of the listing sets its cards' refs again.
       expect(mocks.motion.setCard).not.toHaveBeenCalled();
-      expect(wrapper.find("vc-scroll-top-button-stub").exists()).toBe(true);
+      expect(wrapper.findComponent({ name: "VcScrollTopButton" }).exists()).toBe(true);
     });
   });
 });
