@@ -533,7 +533,8 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
     padding of the section plates only: home's features and CTA, and each block that draws a plate in a page builder
     group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced group, nor in Builder.io
     content). Widgets and the header and footer plates do not read it.
-  - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
+  - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included (padding-y:
+    the section plates only).
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
   (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
   paprika does: its dark header colour is its canvas colour. The glass's own tokens are internal: a preset does not

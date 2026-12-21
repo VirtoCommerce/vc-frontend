@@ -23,9 +23,12 @@
   }
 
   // A frame gap between a group's sections, plated or not. An empty item (the designer preview's scroll anchor, a
-  // section not drawn yet) neither takes nor makes one.
+  // section not drawn yet) neither takes nor makes one, and the section right under the breadcrumbs keeps their
+  // spacing, as a page heading does there.
   &__item {
-    #{$plain} > &:where(:not(:empty)) ~ &:where(:not(:empty)) {
+    $under-breadcrumbs: ".page-breadcrumbs + *, .page-breadcrumbs + .empty-block-for-scroll-to + *";
+
+    #{$plain} > &:where(:not(:empty)) ~ &:where(:not(:empty, #{$under-breadcrumbs})) {
       @apply mt-[--vc-frame-gap];
     }
   }
