@@ -25,6 +25,7 @@ import {
   useStaticPage,
   useThemeTemplates,
 } from "@/shared/static-content";
+import { getThemeCatalog } from "@/shared/static-content/custom-sections/kit/theme-catalog";
 import { withPreviewId } from "./builder-preview.protocol";
 import { findEditableTexts, InlineTextEditor } from "./inline-text-editor";
 import { SectionOverlay } from "./section-overlay";
@@ -53,7 +54,10 @@ interface ITemplateSchema {
   previewMessage?: { templateKey?: string };
 }
 
-/** `kit`: the tags and behaviors custom section templates may use, so the agent and the server learn them. */
+/**
+ * `kit`: the tags and behaviors custom section templates may use, so the agent and the server learn them. `theme`:
+ * what a Site Builder theme folder is built against; a storefront without it gets no `themeSources`.
+ */
 export function buildPreviewCatalog(
   schemas: PageBuilderSchemaType,
   kit: ICustomSectionKitCatalog,
@@ -64,6 +68,7 @@ export function buildPreviewCatalog(
     paletteTokens: { light: tokensOf(presets), dark: tokensOf(darkPresets) },
     styleTokens: STYLE_TOKENS,
     kit,
+    theme: getThemeCatalog(),
   };
 
   return {

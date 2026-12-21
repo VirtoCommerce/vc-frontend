@@ -1,10 +1,8 @@
 import guide from "../guide.md?raw";
 import { DEFAULT_TAG_COST } from "../limits";
 import { getCustomSectionBehaviors, getCustomSectionTags } from "./registry";
-import { getThemeCatalog } from "./theme-catalog";
 import type { IDesignFacts } from "../design-facts";
 import type { ICustomSectionBehavior, ICustomSectionTag } from "../types";
-import type { IThemeCatalog } from "./theme-catalog";
 
 /** What the designer's catalog says of the kit, for the agent and the server: no components, no loaders. */
 export interface ICustomSectionKitCatalog {
@@ -23,8 +21,6 @@ export interface ICustomSectionKitCatalog {
   masks: string[];
   /** How to write a section that fits the storefront, in Markdown, for the agent that writes them. */
   guide: string;
-  /** What a Site Builder theme folder is built against; a storefront without it gets no `themeSources`. */
-  theme?: IThemeCatalog;
 }
 
 /** The name `.sb-section` in `sb-section.vue` gives its container. */
@@ -51,7 +47,6 @@ export function getKitCatalog(): ICustomSectionKitCatalog {
     icons: __SB_ICON_NAMES__,
     masks: __SB_MASK_NAMES__,
     guide,
-    theme: getThemeCatalog(),
   };
 
   return JSON.parse(JSON.stringify(catalog)) as ICustomSectionKitCatalog;

@@ -508,7 +508,7 @@ designs/<theme>/dark/*.scss
   `data:` URI. Site Builder refuses a theme that does not. The [design rules](#checks) come as hints.
 - A theme is built against one storefront version (breakpoints and Tailwind are baked in): after an upgrade the
   designer builds it again before it is published.
-- The designer's catalog lists what a theme may use (`theme` in `getKitCatalog()`): the layers, blocks and tokens
+- The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers, blocks and tokens
   and soft as an example folder, `sb-example`.
 
 ---
