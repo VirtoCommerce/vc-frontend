@@ -275,7 +275,7 @@ const ordersAndUnits = computed(() =>
 const priceComparison = computed<PriceComparisonType | undefined>(() => {
   const current = props.product.currentListPrice;
 
-  if (!props.product.showLastPlacedPrice || !current) {
+  if (!current) {
     return undefined;
   }
 
