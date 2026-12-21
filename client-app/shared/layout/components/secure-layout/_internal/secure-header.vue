@@ -49,7 +49,7 @@ watch(
   @media print {
     @apply relative px-0 shadow-none;
 
-    // A business document prints the seller in its own head.
+    // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
     [data-print-document] & {
       @apply hidden;
     }

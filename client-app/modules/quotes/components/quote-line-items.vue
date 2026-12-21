@@ -64,11 +64,11 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
 import { useBrowserTarget } from "@/core/composables";
 import { getProductRoute, getPropertiesGroupedByName } from "@/core/utilities";
 import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { ConfigurationItems } from "@/shared/common";
+import { useQuoteItemTotal } from "../composables/useQuoteItemTotal";
 import type { QuoteItemType } from "../api/graphql/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -86,31 +86,18 @@ interface IProps {
   items?: QuoteItemType[];
 }
 
-const { n } = useI18n();
+const { getQuoteItemTotal } = useQuoteItemTotal();
 const { browserTarget } = useBrowserTarget();
 
 const normalizedItems = computed(() => {
   return props.items?.map((item) => ({
     ...item,
-    extendedPrice: getTotalPrice(item),
+    extendedPrice: getQuoteItemTotal(item),
   }));
 });
 
 function getRoute(item: QuoteItemType) {
   return getProductRoute(item.productId || item.product?.id || "", item.product?.slug);
-}
-
-function getTotalPrice(item: QuoteItemType) {
-  const price = item?.selectedTierPrice?.price;
-  const quantity = item?.selectedTierPrice?.quantity || 0;
-  const priceTotal = (price && price.amount * quantity) || 0;
-  return (
-    price && {
-      ...price,
-      amount: priceTotal,
-      formattedAmount: n(priceTotal, "currency"),
-    }
-  );
 }
 
 function getProperties(item: QuoteItemType) {

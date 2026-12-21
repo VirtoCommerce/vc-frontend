@@ -118,6 +118,14 @@ describe("PrintDocument", () => {
     expect(rows[1].classes()).toContain("print-document__total--grand");
   });
 
+  it("prints a deducted total with a minus sign", () => {
+    const wrapper = mountDocument({
+      totals: [{ id: "discount", label: "Discount", value: money(5), deducted: true }],
+    });
+
+    expect(wrapper.find("[data-test-id=print-document-total-section]").text()).toContain("\u2212$5");
+  });
+
   it("puts the store, the document and the print date in the sheet's footer", () => {
     mountDocument();
 

@@ -65,9 +65,14 @@
 
       <tbody v-for="group in rowGroups" :key="group.id">
         <tr v-if="group.title" class="print-document__group">
-          <td colspan="5" class="print-document__group-title" data-test-id="print-document-group-title-label">
+          <th
+            scope="rowgroup"
+            colspan="5"
+            class="print-document__group-title"
+            data-test-id="print-document-group-title-label"
+          >
             {{ group.title }}
-          </td>
+          </th>
         </tr>
 
         <tr v-for="row in group.rows" :key="row.item.id" class="print-document__row">
@@ -149,12 +154,12 @@
 
 <script setup lang="ts">
 import { useHead } from "@unhead/vue";
-import { useNow } from "@vueuse/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { PRINT_DOCUMENT_ATTRIBUTE, useBrandProfile, usePrintPageFooter, useWhiteLabeling } from "@/core/composables";
 import { getPropertyValue } from "@/core/utilities";
 import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configurableProducts";
+import { usePrintDate } from "../composables/usePrintDocumentGroups";
 import PrintDocumentParties from "./print-document-parties.vue";
 import type {
   PrintDocumentFieldType,
@@ -190,14 +195,12 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 const DETAILS_SEPARATOR = " · ";
-// A tab left open overnight still prints today's date.
-const NOW_INTERVAL = 60_000;
 
 const { t, d } = useI18n();
 const { storeName, contactPhone } = useBrandProfile();
 // The same logo the page header prints, so a document matches the rest of the store's printouts.
 const { logoUrl } = useWhiteLabeling();
-const now = useNow({ interval: NOW_INTERVAL });
+const now = usePrintDate();
 
 const filledFields = computed(() => props.fields.filter((field) => !!field.value));
 

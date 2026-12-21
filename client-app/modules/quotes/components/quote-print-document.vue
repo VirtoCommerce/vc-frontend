@@ -18,6 +18,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getLineItemProperties } from "@/core/utilities";
 import { PrintDocument, usePrintDocumentTotals } from "@/shared/common";
+import { useQuoteItemTotal } from "../composables/useQuoteItemTotal";
 import type { QuoteAddressType, QuoteItemType, QuoteType } from "../api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { PrintDocumentNoteType } from "@/shared/common";
@@ -30,7 +31,8 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { t, d, n } = useI18n();
+const { t, d } = useI18n();
+const { getQuoteItemTotal } = useQuoteItemTotal();
 const { getTotals } = usePrintDocumentTotals();
 
 const fields = computed(() => [
@@ -61,21 +63,16 @@ const notes = computed<PrintDocumentNoteType[]>(() => [
 
 // The quoted tier is the item's price and quantity; the list price stays to show the difference.
 function toPrintItem(item: QuoteItemType): PreparedLineItemType {
-  const price = item.selectedTierPrice?.price;
-  const quantity = item.selectedTierPrice?.quantity ?? 0;
-  const amount = price ? price.amount * quantity : undefined;
-
   return {
     id: item.id,
     name: item.name,
     sku: item.sku,
-    quantity,
+    quantity: item.selectedTierPrice?.quantity,
     properties: getLineItemProperties(item.product),
     configurationItems: item.configurationItems ?? undefined,
     listPrice: item.listPrice,
-    actualPrice: price ?? item.listPrice,
-    extendedPrice:
-      price && amount !== undefined ? { ...price, amount, formattedAmount: n(amount, "currency") } : undefined,
+    actualPrice: item.selectedTierPrice?.price,
+    extendedPrice: getQuoteItemTotal(item),
   };
 }
 </script>
