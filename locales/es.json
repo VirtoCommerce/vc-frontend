@@ -1602,6 +1602,7 @@
         "quick_list": {
           "order_label": "Pedido",
           "purchase_order": "OC {number}",
+          "invoice": "Factura {number}",
           "contains": "Contiene",
           "quantity": "×{quantity}",
           "items": "Sin artículos | {n} artículo | {n} artículos",
@@ -1649,6 +1650,7 @@
           "item_label": "Artículo",
           "ordered_label": "Pedido",
           "last_ordered": "Último pedido",
+          "last_ordered_on": "Último pedido: {date}",
           "price_label": "Precio",
           "quantity_label": "Cant.",
           "orders_count": "Sin pedidos | {n} pedido | {n} pedidos",

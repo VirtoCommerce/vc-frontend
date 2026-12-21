@@ -380,12 +380,14 @@ async function reorder(productId: string): Promise<void> {
   const line = linesById.value[productId];
 
   if (line) {
-    await addReorderLines([line], (count) => t("pages.account.orders.by_item.added", count));
+    await addReorderLines([line], (count) => t("pages.account.orders.by_item.added", { n: n(count) }, count));
   }
 }
 
 async function addSelected(): Promise<void> {
-  const isAdded = await addReorderLines(selectedLines.value, (count) => t("pages.account.orders.by_item.added", count));
+  const isAdded = await addReorderLines(selectedLines.value, (count) =>
+    t("pages.account.orders.by_item.added", { n: n(count) }, count),
+  );
 
   if (isAdded) {
     selectedIds.value = [];

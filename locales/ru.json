@@ -1602,6 +1602,7 @@
         "quick_list": {
           "order_label": "Заказ",
           "purchase_order": "Закупка № {number}",
+          "invoice": "Счет {number}",
           "contains": "Содержит",
           "quantity": "×{quantity}",
           "items": "Нет товаров | {n} товар | {n} товара | {n} товаров",
@@ -1649,6 +1650,7 @@
           "item_label": "Товар",
           "ordered_label": "Заказано",
           "last_ordered": "Последний заказ",
+          "last_ordered_on": "Последний заказ {date}",
           "price_label": "Цена",
           "quantity_label": "Кол-во",
           "orders_count": "Нет заказов | {n} заказ | {n} заказа | {n} заказов",
