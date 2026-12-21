@@ -1454,19 +1454,6 @@
         "key_feature_1": "Orientado a resultados",
         "key_feature_2": "Confiable",
         "key_feature_3": "Fiable"
-      },
-      "feature_descriptions_block": {
-        "title": "La gestión comercial nunca ha sido tan fácil",
-        "feature_1": "Gestión de cuentas corporativas",
-        "feature_2": "Gestión de cotizaciones y negociación de precios",
-        "feature_3": "Múltiples tiendas, canales y ubicaciones",
-        "feature_4": "Personalización B2B y gestión de precios"
-      },
-      "subscription_block": {
-        "subscribe_now": "¡Suscríbete ahora!",
-        "info_message": "¡Mantente&nbsp;conectado&nbsp;con&nbsp;las&nbsp;noticias&nbsp;de&nbsp;la&nbsp;tienda&nbsp;B2B!",
-        "email_placeholder": "Tu correo electrónico",
-        "subscribe_button": "Suscribirse"
       }
     },
     "demo_home": {

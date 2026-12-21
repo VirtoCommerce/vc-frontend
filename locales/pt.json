@@ -1454,19 +1454,6 @@
         "key_feature_1": "Orientado a resultados",
         "key_feature_2": "Confiável",
         "key_feature_3": "Fiável"
-      },
-      "feature_descriptions_block": {
-        "title": "Gerenciamento comercial nunca foi tão fácil",
-        "feature_1": "Gerenciamento de conta corporativa",
-        "feature_2": "Gerenciamento de cotações e negociação de preços",
-        "feature_3": "Múltiplas lojas, canais e localizações",
-        "feature_4": "Personalização B2B e gerenciamento de preços"
-      },
-      "subscription_block": {
-        "subscribe_now": "Inscreva-se agora!",
-        "info_message": "Mantenha-se&nbsp;conectado&nbsp;às&nbsp;notícias&nbsp;do&nbsp;loja B2B!",
-        "email_placeholder": "Seu email",
-        "subscribe_button": "Inscreva-se"
       }
     },
     "demo_home": {

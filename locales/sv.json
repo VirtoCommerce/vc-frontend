@@ -1454,19 +1454,6 @@
         "key_feature_1": "Resultatinriktad",
         "key_feature_2": "Pålitlig",
         "key_feature_3": "Tillförlitlig"
-      },
-      "feature_descriptions_block": {
-        "title": "Företagsledning har aldrig varit så enkelt",
-        "feature_1": "Hantering av företagskonton",
-        "feature_2": "Offertshantering och prisförhandling",
-        "feature_3": "Flera butiker, kanaler och platser",
-        "feature_4": "B2B-anpassning och prishantering"
-      },
-      "subscription_block": {
-        "subscribe_now": "Prenumerera nu!",
-        "info_message": "Håll dig&nbsp;uppkopplad&nbsp;till&nbsp;B2B-butiksnyheter!",
-        "email_placeholder": "Din e-post",
-        "subscribe_button": "Prenumerera"
       }
     },
     "demo_home": {

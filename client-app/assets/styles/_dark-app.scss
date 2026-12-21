@@ -3,7 +3,6 @@
 html.dark {
   @include meta.load-css("dark/modules/customer-reviews/product-reviews");
   @include meta.load-css("dark/pages/brands");
-  @include meta.load-css("dark/pages/home");
   @include meta.load-css("dark/shared/account/coupon-item");
   @include meta.load-css("dark/shared/cart/coupon-card");
   @include meta.load-css("dark/shared/catalog/category-selector");

@@ -1454,19 +1454,6 @@
         "key_feature_1": "Ergebnisorientiert",
         "key_feature_2": "Vertrauenswürdig",
         "key_feature_3": "Zuverlässig"
-      },
-      "feature_descriptions_block": {
-        "title": "Das kommerzielle Management war noch nie so einfach",
-        "feature_1": "Verwaltung von Unternehmenskonten",
-        "feature_2": "Angebotsmanagement und Preisverhandlung",
-        "feature_3": "Mehrere Geschäfte, Kanäle und Standorte",
-        "feature_4": "B2B-Anpassung und Preismanagement"
-      },
-      "subscription_block": {
-        "subscribe_now": "Jetzt abonnieren!",
-        "info_message": "Bleiben Sie&nbsp;verbunden&nbsp;mit&nbsp;den&nbsp;Neuigkeiten&nbsp;des&nbsp;B2B&nbsp;Stores!",
-        "email_placeholder": "Ihre E-Mail",
-        "subscribe_button": "Abonnieren"
       }
     },
     "demo_home": {

@@ -1454,19 +1454,6 @@
         "key_feature_1": "Resultatorientert",
         "key_feature_2": "Pålitelig",
         "key_feature_3": "Funksjonell"
-      },
-      "feature_descriptions_block": {
-        "title": "Bedriftsadministrasjon har aldri vært enklere",
-        "feature_1": "Administrasjon av bedriftskontoer",
-        "feature_2": "Administrasjon av tilbud og prisforhandlinger",
-        "feature_3": "Flere butikker, kanaler og lokasjoner",
-        "feature_4": "B2B-tilpasning og prisadministrasjon"
-      },
-      "subscription_block": {
-        "subscribe_now": "Abonner nå!",
-        "info_message": "Hold deg&nbsp;oppdatert&nbsp;med nyheter om B2B-handel!",
-        "email_placeholder": "Din e-postadresse",
-        "subscribe_button": "Abonner"
       }
     },
     "demo_home": {
