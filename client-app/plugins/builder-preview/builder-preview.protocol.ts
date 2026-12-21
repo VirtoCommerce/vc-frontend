@@ -49,7 +49,26 @@ export type PreviewV2MessageType =
   | IRenderMessage
   | { type: "draft"; theme: IThemeDraft }
   | { type: "inspector"; enabled: boolean }
-  | { type: "colorScheme"; scheme: "light" | "dark" };
+  | { type: "colorScheme"; scheme: "light" | "dark" }
+  | { type: "themeSources"; theme: string; files: Record<string, string> };
+
+/** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
+export interface IThemeViolation {
+  file: string;
+  line: number;
+  rule: string;
+  message: string;
+}
+
+/** Sent after every `themeSources`: the theme's CSS, empty when Sass or Tailwind failed, with `error` set. */
+export interface IThemeBuiltData {
+  theme: string;
+  css: string;
+  sourcesHash: string;
+  builtWith: string;
+  violations: IThemeViolation[];
+  error?: string;
+}
 
 /** Sent after every render and whenever the page's data changes the template choice. */
 export interface IResolvedData {
@@ -64,7 +83,7 @@ export interface IResolvedData {
   overriddenByWhiteLabeling: string[];
 }
 
-const PREVIEW_V2_TYPES = new Set(["render", "draft", "inspector", "colorScheme"]);
+const PREVIEW_V2_TYPES = new Set(["render", "draft", "inspector", "colorScheme", "themeSources"]);
 
 export function isPreviewV2Type(type: string): boolean {
   return PREVIEW_V2_TYPES.has(type);
@@ -91,6 +110,12 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
       return isRecord(value.theme);
     case "inspector":
       return typeof value.enabled === "boolean";
+    case "themeSources":
+      return (
+        typeof value.theme === "string" &&
+        isRecord(value.files) &&
+        Object.values(value.files).every((text) => typeof text === "string")
+      );
     default:
       return value.scheme === "light" || value.scheme === "dark";
   }

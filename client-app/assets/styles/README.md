@@ -478,6 +478,37 @@ logo for dark backgrounds shows its main logo on every surface.
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
 
+### Site Builder themes
+
+A Site Builder theme is a design kept in Site Builder instead of the repository, in the same format, under a name
+that starts with `sb-` so it never meets a bundled design:
+
+```text
+assets/presets/<theme>.json        # the light palette, as in client-app/ui-kit/presets/
+assets/presets/<theme>.dark.json   # the dark palette
+assets/presets/<theme>.scss        # optional preset styles, in @layer vc.preset
+designs/<theme>/index.scss         # the wiring, as above; ui-kit's and the app's blocks in one folder
+designs/<theme>/design.json        # { "fonts": [<Google Fonts or asset library URL>, …] }
+designs/<theme>/_tokens.scss
+designs/<theme>/blocks/*.scss
+designs/<theme>/dark/*.scss
+```
+
+- The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
+  loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
+  storefront's config, autoprefixer for `.browserslistrc`, ui-kit icons inlined. It shows the CSS at once and
+  answers with `themeBuilt`: the CSS, the sources' hash, the storefront version and the violations.
+- Site Builder publishes the CSS; the theme snapshot names it in `design` (`format: 2`). The storefront loads it
+  before mounting, with the theme's fonts and palette, in place of the bundled design and its preset; a white
+  labeling preset still wins. When the CSS does not load, the bundled design stays.
+- A theme's CSS keeps to the [layers](#the-order) and to its `html[data-design="<theme>"]` (or
+  `html[data-preset="<theme>"]` in `vc.preset`), and loads `url()`s only from the asset library or as an image
+  `data:` URI. Site Builder refuses a theme that does not. The [design rules](#checks) come as hints.
+- A theme is built against one storefront version (breakpoints and Tailwind are baked in): after an upgrade the
+  designer builds it again before it is published.
+- The designer's catalog lists what a theme may use (`theme` in `getKitCatalog()`): the layers, blocks and tokens
+  and soft as an example folder, `sb-example`.
+
 ---
 
 ## Recolour with a preset stylesheet
@@ -953,6 +984,9 @@ Preset stylesheets (`client-app/ui-kit/presets/<name>.scss`, then `client-app/as
 | On the preset's `html` alone, only public `--vc-*` tokens | `color: var(--color-primary-500)`, `--color-primary-500: …` on `html[data-preset="mercury"]` |
 | Colours only, by the value rule above: a colour property (`border-color`) or a colour token; a shorthand (`border`, `outline`, `background`, `box-shadow`) and a shadow token set geometry too, so a preset sets none; set the shorthand's colour longhand instead (`border-color` for `border`; a shadow or filter has none) | `margin: 0`, `--vc-button-radius: 0`, `--vc-widget-shadow: …`, `border: 2px dashed var(--color-neutral-300)`, `color: #fff` |
 | No private variable | `--bg-color: var(--color-primary-500)` |
+
+The selector and colour rules live in `client-app/core/utilities/design/rules.ts`, which the preview's theme
+compiler shares ([Site Builder themes](#site-builder-themes)).
 
 `check:designs` knows only host components' blocks, in designs and presets alike. A removed, renamed or
 remote block fails as a block file's name, and when a selector's last compound is left with no class of a

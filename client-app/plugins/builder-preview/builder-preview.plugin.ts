@@ -354,6 +354,10 @@ async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2M
     case "colorScheme":
       previewV2.setColorScheme(data.scheme);
       break;
+    case "themeSources":
+      // Off the queue: renders do not wait for a build.
+      void previewV2.buildTheme(data.theme, data.files);
+      break;
   }
 }
 

@@ -29,7 +29,7 @@ import { withPreviewId } from "./builder-preview.protocol";
 import { findEditableTexts, InlineTextEditor } from "./inline-text-editor";
 import { SectionOverlay } from "./section-overlay";
 import { installLeavingLinkGuard } from "./utils";
-import type { IRenderMessage, IResolvedData } from "./builder-preview.protocol";
+import type { IRenderMessage, IResolvedData, IThemeBuiltData } from "./builder-preview.protocol";
 import type { IEditableText, IEndedEdit } from "./inline-text-editor";
 import type { PageBuilderSchemaItemType, PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { SharedComponentOverlay } from "./shared-component-overlay";
@@ -133,7 +133,7 @@ interface IPreviewV2Options {
 
 export function createPreviewV2(options: IPreviewV2Options) {
   const { router, body, blocker, post } = options;
-  const { setDraft, published, setPublished, theme: renderedTheme } = useThemeSnapshot();
+  const { setDraft, published, setPublished, setBuiltDesign, theme: renderedTheme } = useThemeSnapshot();
   const { setOpenTemplate, lastResolution, setLastResolution } = useThemeTemplates();
   const { staticPagePreview, staticPagePreviewSubject } = useStaticPage();
   const { setColorModeOverride } = useDarkMode();
@@ -147,6 +147,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
   let heldDraft: IThemeDraft | undefined;
   /** The message that answers an edit of the item: the render for the page, the draft for the header and footer. */
   let awaitedAnswer: AnswerKindType | undefined;
+  /** Only the newest `themeSources` is answered and shown. */
+  let lastThemeBuild = 0;
   /** An ended edit keeps its text until the designer answers it. */
   let endedEdit: (IEndedEdit & { answer: AnswerKindType }) | undefined;
 
@@ -408,6 +410,49 @@ export function createPreviewV2(options: IPreviewV2Options) {
     await showRender(render.selection ? { ...render, selection: { ...render.selection, scroll: true } } : render);
   }
 
+  /**
+   * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless Site
+   * Builder would refuse it; then the last safe build stays.
+   */
+  async function buildTheme(theme: string, files: Record<string, string>): Promise<void> {
+    lastThemeBuild += 1;
+
+    const build = lastThemeBuild;
+    const builtWith = import.meta.env.APP_VERSION;
+    let data: IThemeBuiltData;
+
+    try {
+      const { compileTheme } = await import("./theme-compiler");
+      const { css, sourcesHash, violations, error, folder, isSafe } = await compileTheme(
+        theme,
+        files,
+        renderedTheme.value?.assetsBaseUrl,
+      );
+
+      if (build !== lastThemeBuild) {
+        return;
+      }
+
+      if (isSafe) {
+        setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset });
+      }
+
+      data = { theme, css, sourcesHash, builtWith, violations, ...(error === undefined ? {} : { error }) };
+    } catch (error) {
+      Logger.error(`${LOG_SCOPE} The theme "${theme}" was not built`, error);
+
+      if (build !== lastThemeBuild) {
+        return;
+      }
+
+      const message = error instanceof Error ? error.message : String(error);
+
+      data = { theme, css: "", sourcesHash: "", builtWith, violations: [], error: message };
+    }
+
+    post("themeBuilt", data);
+  }
+
   installLeavingLinkGuard(blocker);
 
   applyInteraction();
@@ -421,6 +466,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
     hover: (sectionId: string | null) => overlay.hover(sectionId),
     refreshInteraction: applyInteraction,
     isPageInputAllowed,
+    buildTheme,
   };
 }
 
