@@ -18,6 +18,8 @@
         :row-class="getRowClass"
         mobile-breakpoint="md"
         hide-default-footer
+        bordered
+        mobile-bordered
       >
         <VcTableColumn
           id="orderNumber"
