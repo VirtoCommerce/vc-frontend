@@ -104,13 +104,9 @@
                 />
               </div>
 
-              <template v-if="item.priceBadge && item.line.paidPrice" #after>
+              <template v-if="item.priceChange && item.line.paidPrice" #after>
                 <div class="order-reorder-modal__price-change">
-                  <VcBadge :color="item.priceBadge.color" variant="soft" size="sm" rounded>
-                    <VcIcon :name="item.priceBadge.icon" />
-
-                    {{ item.priceBadge.label }}
-                  </VcBadge>
+                  <OrderPriceChangeBadge :change="item.priceChange" />
 
                   <span class="order-reorder-modal__was">
                     {{ $t("pages.account.orders.reorder.was_price", { price: item.line.paidPrice.formattedAmount }) }}
@@ -210,6 +206,7 @@ import { getProductRoute, getReorderLines, getReorderPriceChange } from "@/core/
 import { InStock } from "@/shared/catalog";
 import { useComponentId } from "@/ui-kit/composables";
 import { useReorderToCart } from "../../composables/useReorderToCart";
+import OrderPriceChangeBadge from "./order-price-change-badge.vue";
 import type { CustomerOrderType, GetProductsPricesSumQuery } from "@/core/api/graphql/types";
 import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
@@ -220,12 +217,6 @@ interface IProps {
 }
 
 type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
-
-interface IPriceBadge {
-  color: "warning" | "success";
-  icon: string;
-  label: string;
-}
 
 interface IReorderItem {
   id: string;
@@ -239,7 +230,7 @@ interface IReorderItem {
   extendedPrice?: VcMoneyType;
   listTotal?: VcMoneyType;
   showPlacedPrice: boolean;
-  priceBadge?: IPriceBadge;
+  priceChange?: ReorderPriceChangeType;
   isConfigurable: boolean;
   line: ReorderLineType;
 }
@@ -363,20 +354,10 @@ function toItem(line: ReorderLineType): IReorderItem {
     extendedPrice: prices?.extendedPrice,
     listTotal: prices?.listTotal,
     showPlacedPrice: !!prices?.showPlacedPrice,
-    priceBadge: getPriceBadge(getReorderPriceChange(line.paidPrice, currentPrice)),
+    priceChange: getReorderPriceChange(line.paidPrice, currentPrice),
     isConfigurable: line.unavailableReason === "configurable",
     line,
   };
-}
-
-function getPriceBadge(change?: ReorderPriceChangeType): IPriceBadge | undefined {
-  if (!change) {
-    return undefined;
-  }
-
-  return change === "up"
-    ? { color: "warning", icon: "arrow-up", label: t("pages.account.orders.reorder.price_up") }
-    : { color: "success", icon: "arrow-down", label: t("pages.account.orders.reorder.price_down") };
 }
 
 function select(id: string, value: boolean): void {

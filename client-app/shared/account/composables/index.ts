@@ -6,6 +6,7 @@ export * from "./useOrderView";
 export * from "./useOrganizationSwitcher";
 export * from "./usePasswordRequirements";
 export * from "./usePromotionCoupons";
+export * from "./usePurchasedProductsByScope";
 export * from "./useSignInMethods";
 export * from "./useSignMeIn";
 export * from "./useSignMeOut";

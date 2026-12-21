@@ -32,7 +32,12 @@
         </div>
       </div>
 
-      <OrdersScopeSwitch class="orders__scope-tabs" />
+      <OrderScopeTabs
+        v-if="canViewOrganizationOrders"
+        class="orders__scope-tabs"
+        :model-value="orderScope"
+        @update:model-value="setOrderScope"
+      />
 
       <div v-if="$slots['view-switch']" class="orders__view-switch">
         <slot name="view-switch" />
@@ -137,7 +142,6 @@ import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { usePageHead } from "@/core/composables/usePageHead";
 import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName, SortDirection } from "@/core/enums";
@@ -146,12 +150,12 @@ import { getKeywordText } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
-import { useOrderScope } from "../composables/useOrderScope";
+import { useOrderScope } from "../composables";
+import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
-import OrdersScopeSwitch from "./orders/orders-scope-switch.vue";
 import type { FacetTermType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
 
@@ -173,11 +177,9 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { orderScope } = useOrderScope();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
-
-usePageHead({ title: t("pages.account.orders.meta.title") });
 
 const {
   appliedFilterData,
@@ -344,6 +346,13 @@ watch(
 
   &__search-input {
     @apply w-full;
+  }
+
+  // From md the account menu shows the scope.
+  &__scope-tabs {
+    @media (width >= theme("screens.md")) {
+      @apply hidden;
+    }
   }
 
   &__view-switch {

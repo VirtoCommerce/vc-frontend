@@ -1,15 +1,14 @@
 import { useQuery } from "@vue/apollo-composable";
 import { computed, toValue } from "vue";
+import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { GetOrganizationPurchasedProductsDocument } from "@/core/api/graphql/types";
 import { globals } from "@/core/globals";
 import type { PurchasedProductsVariablesType } from "../getPurchasedProducts";
-import type { DefaultContext } from "@apollo/client/core";
 import type { MaybeRefOrGetter } from "vue";
 
 export function useGetOrganizationPurchasedProductsQuery(
   variables: MaybeRefOrGetter<PurchasedProductsVariablesType>,
-  enabled: MaybeRefOrGetter<boolean> = true,
-  context?: DefaultContext,
+  isEnabled: MaybeRefOrGetter<boolean>,
 ) {
   return useQuery(
     GetOrganizationPurchasedProductsDocument,
@@ -21,8 +20,8 @@ export function useGetOrganizationPurchasedProductsQuery(
       organizationId: globals.organizationId,
     })),
     computed(() => ({
-      enabled: toValue(enabled),
-      context,
+      enabled: toValue(isEnabled),
+      context: SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT,
       fetchPolicy: "cache-and-network",
       keepPreviousResult: true,
     })),
