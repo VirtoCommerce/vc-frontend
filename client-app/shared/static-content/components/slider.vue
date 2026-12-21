@@ -1,51 +1,55 @@
 <template>
   <div class="slider-block" :data-component-id="componentId" :class="wrapperClasses">
-    <div class="relative mx-auto w-full max-w-screen-xl px-5 md:px-12">
-      <div v-if="title" class="mb-6 text-center text-2xl font-bold lg:text-5xl">
+    <div class="slider-block__container">
+      <div v-if="title" class="slider-block__title">
         {{ title }}
       </div>
 
-      <div v-if="subtitle" class="mb-7 text-center text-base">{{ subtitle }}</div>
+      <div v-if="subtitle" class="slider-block__subtitle">{{ subtitle }}</div>
 
-      <div class="relative">
+      <div class="slider-block__body">
         <Swiper
           :slides-per-view="1"
           :space-between="1"
-          class="w-full"
+          class="slider-block__swiper"
           :modules="modules"
           :navigation="navigationOptions"
         >
-          <SwiperSlide v-for="(item, index) in slides" :key="index" class="text-center">
-            <component :is="getLinkTag(item)" class="vc-slider__image-wrap" v-bind="getLinkAttr(item)">
+          <SwiperSlide v-for="(item, index) in slides" :key="index" class="slider-block__slide">
+            <component :is="getLinkTag(item)" class="slider-block__image-wrap" v-bind="getLinkAttr(item)">
               <VcImage
                 :src="item.image"
                 :aria-label="item.title ?? $t('common.labels.slider_image')"
                 :lazy="index > 0"
-                class="vc-slider__image"
+                class="slider-block__image"
               />
             </component>
 
             <div
               v-if="item.title"
-              class="my-3 text-2xl font-bold uppercase"
+              class="slider-block__slide-title"
               v-bind="getPreviewFieldAttrs(`slides.${index}.title`)"
             >
               {{ item.title }}
             </div>
 
-            <div v-if="item.text" class="text-sm" v-bind="getPreviewFieldAttrs(`slides.${index}.text`)">
+            <div
+              v-if="item.text"
+              class="slider-block__slide-text"
+              v-bind="getPreviewFieldAttrs(`slides.${index}.text`)"
+            >
               {{ item.text }}
             </div>
           </SwiperSlide>
         </Swiper>
 
-        <div class="vc-slider__navigation">
-          <div class="vc-slider__btn vc-slider__btn--prev">
-            <VcIcon class="-ml-px" name="chevron-left" />
+        <div class="slider-block__navigation">
+          <div class="slider-block__btn slider-block__btn--prev">
+            <VcIcon class="slider-block__prev-icon" name="chevron-left" />
           </div>
 
-          <div class="vc-slider__btn vc-slider__btn--next">
-            <VcIcon class="-mr-px" name="chevron-right" />
+          <div class="slider-block__btn slider-block__btn--next">
+            <VcIcon class="slider-block__next-icon" name="chevron-right" />
           </div>
         </div>
       </div>
@@ -108,11 +112,11 @@ const componentId = computed(() => {
 
 const navigationOptions = computed(() => {
   return {
-    prevEl: `[data-component-id="${componentId.value}"] .vc-slider__btn--prev`,
-    nextEl: `[data-component-id="${componentId.value}"] .vc-slider__btn--next`,
-    lockClass: "vc-slider__btn--lock",
-    hiddenClass: "vc-slider__btn--hidden",
-    disabledClass: "vc-slider__btn--disabled",
+    prevEl: `[data-component-id="${componentId.value}"] .slider-block__btn--prev`,
+    nextEl: `[data-component-id="${componentId.value}"] .slider-block__btn--next`,
+    lockClass: "slider-block__btn--lock",
+    hiddenClass: "slider-block__btn--hidden",
+    disabledClass: "slider-block__btn--disabled",
   };
 });
 
@@ -121,7 +125,7 @@ const modules = [Navigation];
 const wrapperClasses = computed(() => {
   return {
     [props.background]: !props.isTransparent,
-    "py-10 lg:py-24": props.title || props.subtitle,
+    "slider-block--with-heading": props.title || props.subtitle,
   };
 });
 
@@ -155,33 +159,51 @@ function getLinkAttr(item: SlideType) {
 }
 </script>
 
-<style lang="scss" scoped>
-.vc-slider {
-  $self: &;
+<style lang="scss">
+.slider-block {
+  &--with-heading {
+    @apply py-10;
 
-  --navigation-size: 36px;
-  --navigation-offset: 0px;
-
-  &__btn {
-    @apply absolute top-1/2 z-10 w-[var(--navigation-size)] h-[var(--navigation-size)] flex items-center justify-center text-primary cursor-pointer;
-
-    margin-top: calc(0px - (var(--navigation-size) / 2) - var(--navigation-offset));
-
-    &--prev {
-      @apply -left-5 md:-left-10 -translate-y-1/2;
+    @media (width >= theme("screens.lg")) {
+      @apply py-24;
     }
+  }
 
-    &--next {
-      @apply -right-5 md:-right-10 -translate-y-1/2;
-    }
+  // The background is a class name that comes from page builder content.
+  &.bg-neutral-800 {
+    @apply text-additional-50;
+  }
 
-    &--disabled {
-      @apply cursor-auto pointer-events-none opacity-30;
-    }
+  &__container {
+    @apply relative mx-auto w-full max-w-screen-xl px-5;
 
-    &--lock {
-      @apply hidden;
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
     }
+  }
+
+  &__title {
+    @apply mb-6 text-center text-2xl font-bold;
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-5xl;
+    }
+  }
+
+  &__subtitle {
+    @apply mb-7 text-center text-base;
+  }
+
+  &__body {
+    @apply relative;
+  }
+
+  &__swiper {
+    @apply w-full;
+  }
+
+  &__slide {
+    @apply text-center;
   }
 
   &__image-wrap {
@@ -192,13 +214,52 @@ function getLinkAttr(item: SlideType) {
     --vc-image-object-fit: cover;
     --vc-image-object-position: left;
 
-    @apply w-full h-full;
+    @apply size-full;
   }
-}
 
-.slider-block {
-  &.bg-neutral-800 {
-    @apply text-additional-50;
+  &__slide-title {
+    @apply my-3 text-2xl font-bold uppercase;
+  }
+
+  &__slide-text {
+    @apply text-sm;
+  }
+
+  // Physical sides: the chevrons point left and right whatever the direction.
+  &__btn {
+    @apply absolute top-1/2 z-10 flex -translate-y-1/2 cursor-pointer items-center justify-center text-primary;
+
+    &--prev {
+      @apply -left-5;
+
+      @media (width >= theme("screens.md")) {
+        @apply -left-10;
+      }
+    }
+
+    &--next {
+      @apply -right-5;
+
+      @media (width >= theme("screens.md")) {
+        @apply -right-10;
+      }
+    }
+
+    &--disabled {
+      @apply pointer-events-none cursor-auto opacity-30;
+    }
+
+    &--lock {
+      @apply hidden;
+    }
+  }
+
+  &__prev-icon {
+    @apply -ml-px;
+  }
+
+  &__next-icon {
+    @apply -mr-px;
   }
 }
 </style>

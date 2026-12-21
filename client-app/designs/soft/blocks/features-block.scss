@@ -1,0 +1,30 @@
+.features-block {
+  $plate: "";
+
+  // A page's own section is a plate, drawn as a soft widget is; page-builder-sections.scss says which sections are not.
+  &:where(:not(.page-builder-sections--spaced > *, .builder-io *, .vp-builder-io *)) {
+    $plate: &;
+
+    @apply rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+  }
+
+  // The plate is the column: the band's centred width and side padding go.
+  &__container {
+    #{$plate} & {
+      @apply max-w-none px-0;
+    }
+  }
+
+  // The design's why-buy tile type.
+  &__item-title {
+    @apply font-heading text-[1.625rem] font-semibold normal-case leading-[1.2] tracking-[-0.02em];
+  }
+
+  &__item-text {
+    @apply text-[0.9375rem] leading-normal;
+  }
+}

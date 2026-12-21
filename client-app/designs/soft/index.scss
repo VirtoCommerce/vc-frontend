@@ -71,6 +71,24 @@
     @include meta.load-css("blocks/mobile-menu-link");
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
+    @include meta.load-css("blocks/home");
+    @include meta.load-css("blocks/page-builder-page");
+    @include meta.load-css("blocks/page-builder-sections");
+    @include meta.load-css("blocks/page-heading");
+    @include meta.load-css("blocks/page-breadcrumbs");
+    @include meta.load-css("blocks/slider-block");
+    @include meta.load-css("blocks/call-to-action-block");
+    @include meta.load-css("blocks/call-to-action-with-image-block");
+    @include meta.load-css("blocks/features-block");
+    @include meta.load-css("blocks/products-block");
+    @include meta.load-css("blocks/products-carousel");
+    @include meta.load-css("blocks/block-subscribe-form");
+    @include meta.load-css("blocks/text-block");
+    @include meta.load-css("blocks/title-block");
+    @include meta.load-css("blocks/image-block");
+    @include meta.load-css("blocks/promo-text");
+    @include meta.load-css("blocks/demo-product-list-block");
+    @include meta.load-css("blocks/favorite-products");
   }
 
   html.dark[data-design="soft"] {
