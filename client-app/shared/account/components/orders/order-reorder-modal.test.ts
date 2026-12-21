@@ -133,7 +133,7 @@ function mountModal() {
         VcAddToCart: true,
         VcQuantityStepper: QuantityStepperStub,
       },
-      mocks: { $t: translate, $d: (value: string) => value },
+      mocks: { $t: translate, $d: (value: string) => value, $n: (value: number) => String(value) },
     },
   });
 }
@@ -169,21 +169,41 @@ describe("OrderReorderModal", () => {
     expect(wrapper.get('[data-test-id="order-reorder-add-button"]').attributes("disabled")).toBeUndefined();
   });
 
-  it("hides line totals and the subtotal when a price request fails after a result", async () => {
+  function setPrices(quantity: number): void {
     mocks.prices.result.value = {
       productsPricesSum: {
         items: [
           {
             productId: "p1",
+            quantity,
             showPlacedPrice: true,
             placedPrice: money(10),
             listPrice: money(10),
-            extendedPrice: money(20),
-            listTotal: money(20),
+            extendedPrice: money(10 * quantity),
+            listTotal: money(10 * quantity),
           },
         ],
       },
     };
+  }
+
+  it("hides line totals and the subtotal until the prices match the quantities", async () => {
+    setPrices(3);
+    const wrapper = mountModal();
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="line-total"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(false);
+
+    setPrices(2);
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="line-total"]').text()).toBe("$20.00");
+    expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(true);
+  });
+
+  it("hides line totals and the subtotal when a price request fails after a result", async () => {
+    setPrices(2);
     const wrapper = mountModal();
     await nextTick();
 

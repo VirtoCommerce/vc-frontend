@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Tilaus",
           "purchase_order": "Ostotilaus {number}",
+          "invoice": "Lasku {number}",
           "contains": "Sisältää",
           "quantity": "×{quantity}",
           "items": "Ei tuotteita | {n} tuote | {n} tuotetta",

@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Заказ",
           "purchase_order": "Закупка № {number}",
+          "invoice": "Счет {number}",
           "contains": "Содержит",
           "quantity": "×{quantity}",
           "items": "Нет товаров | {n} товар | {n} товара | {n} товаров",
