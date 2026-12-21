@@ -125,17 +125,16 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
 /**
  * Shows the theme's design in place of `bundledDesign`: its name on `html[data-design]`, and on `html[data-preset]`
  * unless white-labeling sets the preset; its fonts; its CSS. A design whose CSS fails to load gives way to the
- * bundled one. The promise settles once the first design's CSS has loaded or failed, or after 1.5 s with the
- * bundled design still shown, and never rejects.
+ * bundled one. Its preset applies once its CSS is shown. The promise settles once the first design's CSS has loaded
+ * or failed, or after 1.5 s with the bundled design and the theme's palette still shown, and never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
-  const { theme, rejectDesign } = useThemeSnapshot();
+  const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();
   const { themeContext } = useThemeContext();
   let wanted: IThemeViewDesign | undefined;
-  let isShown = false;
 
   function showDesign(design: IThemeViewDesign): void {
-    isShown = true;
+    setShownDesign(design);
     setDesignAttribute(design.name);
 
     if (!hasWhiteLabelingPreset()) {
@@ -146,11 +145,11 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
   }
 
   function showBundledDesign(): void {
-    if (!isShown) {
+    if (!shownDesign.value) {
       return;
     }
 
-    isShown = false;
+    setShownDesign(undefined);
     setDesignAttribute(bundledDesign);
     setPresetAttribute(themeContext.value.activePresetName ?? "");
     loadDesignFonts(bundledDesign);

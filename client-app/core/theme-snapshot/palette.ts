@@ -7,7 +7,7 @@ import type { IThemePalette } from "./types";
 import type { IThemeConfigPreset } from "@/core/types";
 
 export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
-  const { theme } = useThemeSnapshot();
+  const { theme, shownDesign } = useThemeSnapshot();
   const { themeContext } = useThemeContext();
   const { setActivePreset } = useDarkMode();
   const presetPalette = { light: themeContext.value.preset, dark: themeContext.value.darkPreset };
@@ -29,8 +29,8 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
     themeContext.value.darkPreset = source.dark;
   }
 
-  // A theme's design brings its own preset; white-labeling still wins over it.
-  const getPalette = () => theme.value?.design?.preset ?? theme.value?.palette;
+  // A theme's design brings its own preset once its CSS is shown; white-labeling still wins over it.
+  const getPalette = () => shownDesign.value?.preset ?? theme.value?.palette;
 
   if (!hasWhiteLabelingPreset()) {
     applyPalette(getPalette());

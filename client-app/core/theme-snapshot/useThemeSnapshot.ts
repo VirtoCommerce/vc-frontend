@@ -19,6 +19,8 @@ function _useThemeSnapshot() {
   const builtDesign = shallowRef<IThemeViewDesign>();
   /** A published design whose CSS failed to load: the bundled design shows instead. */
   const rejectedCssUrl = ref<string>();
+  /** The theme's design the page shows: set once its CSS is in, cleared when the bundled design is back. */
+  const shownDesign = shallowRef<IThemeViewDesign>();
 
   const theme = computed<IThemeView | undefined>(() => {
     const snapshot = published.value?.snapshot;
@@ -39,8 +41,8 @@ function _useThemeSnapshot() {
       header: parts?.header ?? snapshot?.header,
       footer: parts?.footer ?? snapshot?.footer,
       brand: parts?.brand ?? snapshot?.brand ?? {},
-      // A design brings its own preset and styles.
-      palette: design ? undefined : palette,
+      // A design brings its own preset, once its CSS is shown; and its own styles.
+      palette: shownDesign.value ? undefined : palette,
       styles: design ? undefined : styles,
       design,
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},
@@ -93,6 +95,10 @@ function _useThemeSnapshot() {
     builtDesign.value = value;
   }
 
+  function setShownDesign(value: IThemeViewDesign | undefined): void {
+    shownDesign.value = value;
+  }
+
   function rejectDesign(cssUrl: string): void {
     rejectedCssUrl.value = cssUrl;
   }
@@ -121,6 +127,8 @@ function _useThemeSnapshot() {
     setFailed,
     setDraft,
     setBuiltDesign,
+    shownDesign: readonly(shownDesign),
+    setShownDesign,
     rejectDesign,
   };
 }
