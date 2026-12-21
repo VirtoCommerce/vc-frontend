@@ -51,6 +51,7 @@ describe("missingDependencies", () => {
         'import { debounce } from "lodash-es";',
         'import { useId } from "@/ui-kit/composables";',
         'const lazy = () => import("dompurify");',
+        'export * as http from "axios";',
       ].join("\n"),
       "components/vc-x.vue": [
         '<script setup lang="ts">import type { ComponentProps } from "vue-component-type-helpers";</script>',
@@ -62,6 +63,7 @@ describe("missingDependencies", () => {
       "styles/_a.scss": '@use "./b";',
       "styles/index.scss": '@use "field-size";',
       "styles/_field-size.scss": "",
+      "components/slider.layer.css": '@import "nouislider/dist/nouislider.css";',
       "components/vc-x.stories.ts": 'import type { Meta } from "@storybook/vue3-vite";',
     });
 
@@ -69,10 +71,12 @@ describe("missingDependencies", () => {
     const app = { devDependencies: { "@types/sortablejs": "1", "@types/lodash-es": "1" } };
 
     expect(missingDependencies(root, kit, app)).toEqual([
+      { name: "nouislider", file: "client-app/ui-kit/components/slider.layer.css" },
       { name: "vue-component-type-helpers", file: "client-app/ui-kit/components/vc-x.vue" },
       { name: "some-styles", file: "client-app/ui-kit/components/vc-x.vue" },
       { name: "sortablejs", file: "client-app/ui-kit/composables/useSortable.ts" },
       { name: "@types/sortablejs", file: "client-app/ui-kit/composables/useSortable.ts" },
+      { name: "axios", file: "client-app/ui-kit/composables/useSortable.ts" },
     ]);
   });
 });

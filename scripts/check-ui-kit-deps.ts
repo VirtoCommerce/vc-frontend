@@ -48,11 +48,19 @@ function styleImports(file: string, source: string): string[] {
 
 // Not `/// <reference types>`: its name is a package or an `@types/*` one, whichever TypeScript finds first.
 function scriptImports(source: string): string[] {
-  return ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName);
+  // preProcessFile drops `export * as x from "pkg"`, so export declarations come from the syntax tree.
+  const reexports = ts
+    .createSourceFile("source.ts", source, ts.ScriptTarget.Latest)
+    .statements.filter(ts.isExportDeclaration)
+    .flatMap(({ moduleSpecifier }) =>
+      moduleSpecifier && ts.isStringLiteral(moduleSpecifier) ? [moduleSpecifier.text] : [],
+    );
+
+  return [...ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName), ...reexports];
 }
 
 export function importsOf(file: string, source: string): string[] {
-  if (file.endsWith(".scss")) {
+  if (/\.s?css$/.test(file)) {
     return styleImports(file, source);
   }
 
@@ -95,7 +103,7 @@ export function missingDependencies(
   const listed = new Set(names(kitPackage));
   const appTypes = new Set(names(appPackage).filter((name) => name.startsWith("@types/")));
   const missing = new Map<string, string>();
-  const files = globSync(`${KIT}/**/*.{ts,mts,js,mjs,vue,scss}`, { cwd: root, ignore: IGNORE });
+  const files = globSync(`${KIT}/**/*.{ts,mts,js,mjs,vue,scss,css}`, { cwd: root, ignore: IGNORE });
 
   for (const file of files.sort((a, b) => a.localeCompare(b))) {
     const fullPath = path.join(root, file);
