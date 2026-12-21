@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { isRecord, Logger } from "@/core/utilities";
+import { isRecord, isStringRecord, Logger } from "@/core/utilities";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { IThemeDraft, IThemePageDocument, ThemePageType } from "@/core/theme-snapshot";
 import type { IThemeConfig } from "@/core/types";
@@ -111,11 +111,7 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
     case "inspector":
       return typeof value.enabled === "boolean";
     case "themeSources":
-      return (
-        typeof value.theme === "string" &&
-        isRecord(value.files) &&
-        Object.values(value.files).every((text) => typeof text === "string")
-      );
+      return typeof value.theme === "string" && isStringRecord(value.files);
     default:
       return value.scheme === "light" || value.scheme === "dark";
   }
