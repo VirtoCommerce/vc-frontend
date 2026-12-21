@@ -4,8 +4,8 @@ import { useI18n } from "vue-i18n";
 import { useBrandProfile } from "./useBrandProfile";
 import type { MaybeRefOrGetter } from "vue";
 
-/** One `useHead` key, so a page that prints as a document can put its own text in the same footer. */
-export const PRINT_PAGE_FOOTER_KEY = "print-page-footer";
+// One `useHead` key, so a later call replaces the footer instead of adding a second one.
+const PRINT_PAGE_FOOTER_KEY = "print-page-footer";
 
 /** Set on `<html>` while a page prints as a business document, so the page's own header and footer step aside. */
 export const PRINT_DOCUMENT_ATTRIBUTE = "data-print-document";

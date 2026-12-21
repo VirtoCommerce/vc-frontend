@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { BREAKPOINTS } from "@/ui-kit/constants";
-import { useBreakpoints } from "./useBreakpoints";
 import type { EffectScope } from "vue";
 
 const MIN_WIDTH = /\(min-width:\s*([\d.]+)px\)/;
@@ -39,8 +38,22 @@ function resizeTo(value: number): void {
 
 describe("useBreakpoints", () => {
   let scope: EffectScope;
+  let useBreakpoints: typeof import("./useBreakpoints").useBreakpoints;
 
-  beforeEach(() => {
+  function runInScope<T>(fn: () => T): T {
+    const result = scope.run(fn);
+
+    if (result === undefined) {
+      throw new Error("The effect scope is not active");
+    }
+
+    return result;
+  }
+
+  beforeEach(async () => {
+    // The print state and the saved screen answers are module-wide: every test starts from a fresh module.
+    vi.resetModules();
+    ({ useBreakpoints } = await import("./useBreakpoints"));
     vi.useFakeTimers();
     width = 1280;
     lists.clear();
@@ -58,7 +71,7 @@ describe("useBreakpoints", () => {
   });
 
   it("follows the window width on screen", async () => {
-    const isMobile = scope.run(() => useBreakpoints(BREAKPOINTS).smaller("lg"))!;
+    const isMobile = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
     expect(isMobile.value).toBe(false);
 
     resizeTo(700);
@@ -68,8 +81,8 @@ describe("useBreakpoints", () => {
   });
 
   it("keeps the screen layout while printing at the paper's width", async () => {
-    const breakpoints = scope.run(() => useBreakpoints(BREAKPOINTS))!;
-    const isMobile = scope.run(() => breakpoints.smaller("lg"))!;
+    const breakpoints = runInScope(() => useBreakpoints(BREAKPOINTS));
+    const isMobile = runInScope(() => breakpoints.smaller("lg"));
 
     window.dispatchEvent(new Event("beforeprint"));
     resizeTo(720);
@@ -80,7 +93,7 @@ describe("useBreakpoints", () => {
   });
 
   it("follows the width again after printing", async () => {
-    const isMobile = scope.run(() => useBreakpoints(BREAKPOINTS).smaller("lg"))!;
+    const isMobile = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
 
     window.dispatchEvent(new Event("beforeprint"));
     resizeTo(720);
@@ -95,7 +108,7 @@ describe("useBreakpoints", () => {
   it("returns to the screen answer for a query first asked while printing", async () => {
     window.dispatchEvent(new Event("beforeprint"));
     resizeTo(720);
-    const isNarrow = scope.run(() => useBreakpoints(BREAKPOINTS).smaller("xl"))!;
+    const isNarrow = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
     expect(isNarrow.value).toBe(true);
 
     window.dispatchEvent(new Event("afterprint"));
@@ -104,5 +117,31 @@ describe("useBreakpoints", () => {
     await nextTick();
 
     expect(isNarrow.value).toBe(false);
+  });
+
+  it("ignores the paper's answer that arrives right after printing", async () => {
+    const isMobile = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
+
+    window.dispatchEvent(new Event("beforeprint"));
+    resizeTo(720);
+    window.dispatchEvent(new Event("afterprint"));
+    resizeTo(720);
+    await nextTick();
+
+    expect(isMobile.value).toBe(false);
+  });
+
+  it("uses the current screen answer for a query asked again while printing", async () => {
+    const firstScope = effectScope();
+    firstScope.run(() => useBreakpoints(BREAKPOINTS).smaller("lg").value);
+    firstScope.stop();
+
+    width = 700;
+    window.dispatchEvent(new Event("beforeprint"));
+    resizeTo(720);
+    const isMobile = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
+    await nextTick();
+
+    expect(isMobile.value).toBe(true);
   });
 });

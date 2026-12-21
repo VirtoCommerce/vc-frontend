@@ -11,7 +11,7 @@
 
   @each $variant in $variants {
     &--#{$variant}--danger {
-      --text-color: theme("colors.danger.700");
+      --text-color: var(--vc-badge-outline-danger-text);
     }
   }
 }
