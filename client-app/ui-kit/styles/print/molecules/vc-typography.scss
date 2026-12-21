@@ -1,0 +1,9 @@
+.vc-typography {
+  &--variant--h1 {
+    @apply mb-4;
+
+    // Through the variable, so a `fontSize` prop or `--vc-typography-*` token still wins on paper.
+    font-size: var(--font-size, theme("fontSize.2xl"));
+    line-height: var(--line-height, theme("lineHeight.tight"));
+  }
+}

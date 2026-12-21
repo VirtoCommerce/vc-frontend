@@ -1,0 +1,43 @@
+.vc-layout {
+  $left: "";
+  $right: "";
+
+  &--sidebar-position {
+    &--left {
+      $left: &;
+    }
+
+    &--right {
+      $right: &;
+    }
+  }
+
+  &__container {
+    @apply flex-col gap-1 p-0 m-0 max-w-none;
+  }
+
+  &__content-container {
+    @apply flex w-full p-0 m-0;
+  }
+
+  &__content {
+    @apply block w-full p-0 m-0;
+  }
+
+  // Filters and account navigation are screen tools; the side column of a document reads under its items.
+  &__sidebar-container {
+    #{$left} & {
+      @apply hidden;
+    }
+
+    #{$right} & {
+      @apply block w-full max-w-none flex-none p-0 m-0;
+    }
+  }
+
+  &__sidebar {
+    #{$right} & {
+      @apply grid grid-cols-3 grid-flow-row-dense gap-x-6 gap-y-5 items-start w-full break-inside-auto;
+    }
+  }
+}

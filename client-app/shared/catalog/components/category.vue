@@ -981,6 +981,10 @@ onMounted(() => {
       @apply gap-x-6;
     }
 
+    @media print {
+      @apply hidden;
+    }
+
     &--sticky {
       @apply z-40 sticky top-[2.1rem] -mx-6 bg-additional-50 px-5 py-3 shadow-lg;
     }
@@ -1047,6 +1051,10 @@ onMounted(() => {
 
   &__products-bottom {
     @apply my-8 text-center;
+
+    @media print {
+      @apply hidden;
+    }
   }
 }
 </style>

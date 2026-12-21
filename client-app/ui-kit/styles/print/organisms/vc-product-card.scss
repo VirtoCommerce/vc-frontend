@@ -1,0 +1,27 @@
+.vc-product-card {
+  $grid: "";
+
+  @apply rounded-[--radius] border border-neutral-200 bg-transparent shadow-none break-inside-avoid;
+
+  &--view-mode--grid {
+    $grid: &;
+
+    @apply p-2;
+  }
+
+  &__wrapper {
+    #{$grid} & {
+      @apply p-0 gap-1;
+    }
+  }
+
+  &__media {
+    #{$grid} & {
+      @apply w-full aspect-square mb-1;
+    }
+  }
+
+  &__actions {
+    @apply hidden;
+  }
+}

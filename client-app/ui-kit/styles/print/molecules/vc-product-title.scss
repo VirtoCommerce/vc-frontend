@@ -1,0 +1,11 @@
+.vc-product-title {
+  @apply text-xs;
+
+  &--fix-height {
+    @apply h-auto min-h-0;
+  }
+
+  &__text {
+    @apply line-clamp-2 leading-tight text-neutral-950;
+  }
+}

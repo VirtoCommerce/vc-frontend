@@ -1,7 +1,7 @@
 <template>
   <aside
     v-if="!isIgnored"
-    :class="`fixed top-0 z-[21] flex h-1 w-full justify-center bg-[--color-${badgeColor}-500]`"
+    :class="`fixed top-0 z-[21] flex h-1 w-full print:hidden justify-center bg-[--color-${badgeColor}-500]`"
     :aria-label="`Environment indicator: ${environmentName}`"
   >
     <VcBadge

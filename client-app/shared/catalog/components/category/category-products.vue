@@ -240,6 +240,10 @@ function sendGASelectItemEvent(product: Product): void {
       @media (min-width: theme("screens.xl")) {
         grid-template-columns: repeat(var(--columnsAmountDesktop), minmax(0, 1fr));
       }
+
+      @media print {
+        @apply grid-cols-4 gap-3;
+      }
     }
 
     &--list {

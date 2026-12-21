@@ -1,9 +1,18 @@
 .vc-product-image {
+  @apply aspect-square mb-0 p-0 border-none;
+
   &__carousel-btn {
     @apply hidden;
   }
 
   &__carousel-bullets {
     @apply hidden;
+  }
+
+  &__img,
+  &__carousel-img {
+    --vc-image-object-fit: cover;
+
+    @apply aspect-square;
   }
 }

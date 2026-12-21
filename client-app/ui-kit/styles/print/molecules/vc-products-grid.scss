@@ -1,0 +1,5 @@
+.vc-products-grid {
+  &__wrapper {
+    @apply grid-cols-4 gap-3;
+  }
+}

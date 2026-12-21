@@ -1,0 +1,7 @@
+// The label can carry the option itself (configurator rows), so only the control goes.
+.vc-radio-button {
+  &__indicator,
+  &__details {
+    @apply hidden;
+  }
+}

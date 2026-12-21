@@ -371,6 +371,12 @@ const variationsCount = computed(() =>
     }
   }
 
+  &__add-to-cart {
+    @media print {
+      @apply hidden;
+    }
+  }
+
   &__variants-loader {
     @apply flex justify-center py-8;
   }

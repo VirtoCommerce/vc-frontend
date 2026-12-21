@@ -1,0 +1,67 @@
+.vc-table {
+  $selectionCell: "";
+
+  @apply overflow-visible;
+
+  &__scrollbar {
+    @apply overflow-visible max-h-none border-0;
+  }
+
+  &__caption {
+    @apply hidden;
+  }
+
+  &__desktop {
+    @apply w-full text-xs text-neutral-950;
+  }
+
+  &__head {
+    @apply static bg-transparent;
+
+    &::after {
+      @apply hidden;
+    }
+  }
+
+  &__title {
+    @apply h-auto px-1.5 py-1 bg-transparent border-0 border-b border-neutral-950 text-xxs font-bold uppercase tracking-wider text-neutral-600 whitespace-nowrap;
+
+    &::before,
+    &::after {
+      @apply hidden;
+    }
+  }
+
+  &__sort-button {
+    @apply p-0 m-0 [font:inherit] text-inherit;
+  }
+
+  &__sort-icon {
+    @apply hidden;
+  }
+
+  // Checkboxes and radios are screen-only, so the selection column would print empty.
+  &__selection-cell {
+    $selectionCell: &;
+
+    @apply hidden;
+  }
+
+  &__row {
+    @apply bg-transparent break-inside-avoid;
+  }
+
+  &__cell {
+    @apply p-1.5 bg-transparent border-0 border-b border-neutral-200 text-xs text-neutral-950;
+
+    &:first-child,
+    #{$selectionCell} + & {
+      @apply whitespace-nowrap font-bold;
+    }
+
+    &::before,
+    &::after {
+      @apply hidden;
+    }
+  }
+}
