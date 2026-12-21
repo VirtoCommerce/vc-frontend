@@ -14,6 +14,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { formatDiscountPercent } from "../utilities/discount";
 import type { PriceType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -28,9 +29,7 @@ const props = withDefaults(defineProps<IProps>(), {
   size: "md",
 });
 
-const discount = computed<string | null>(() =>
-  props.price.discountPercent >= 0.05 ? `${Math.round(props.price.discountPercent * 100)}%` : null,
-);
+const discount = computed(() => formatDiscountPercent(props.price.discountPercent));
 </script>
 
 <style lang="scss">

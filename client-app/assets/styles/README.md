@@ -27,7 +27,7 @@ preset, `ui-kit/tailwind-preset.ts`; the root `tailwind.config.ts` only extends 
 | Colour, one block | one preset | a kit block in a stock preset: `ui-kit/presets/<preset>.scss`; an app block, or the theme's own preset: `assets/presets/<preset>.scss` | `vc.preset` | the public colour token on `html[data-preset="<preset>"]`, dark: `html.dark[data-preset="<preset>"]`, same file; a block or BEM part below it only for a part with no token | `check:designs` |
 | Colour, one block | one design | the design's `_tokens.scss` or `blocks/` | `theme` / `vc.design.*` | the public colour token first; preset variables only | `check:designs` |
 | Colour, one kit block with a `--vc-<component>-*` colour token | every preset and design | `ui-kit/styles/_ui-kit-tokens.scss`: the token's default on `:root`, its dark default on `html.dark` | `theme` | the token, preset key first: `var(--color-vc-<key>, var(--color-<colour>-<step>))`; never the variable it feeds, set on the block in `ui-kit/styles/dark/**` | two presets, light and dark |
-| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit, a part with no token), `assets/styles/dark/shared/**` (app) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
+| Colour, one block | every preset and design | the component; dark: `ui-kit/styles/dark/**` (kit, a part with no token), `assets/styles/dark/{shared,pages,modules}/**` (app, the component's own path) | `vc.kit` / `vc.app` | palette or semantic tokens, never a literal | two presets, light and dark |
 | An in-tree module or app block | one design / one preset | `blocks/` / `assets/presets/<preset>.scss` | `vc.design.app` / `vc.preset` | as above; the file leaves with the module | `check:designs` |
 | A Module Federation remote | anything | the remote's own repository (the pilot, sales-rep: `VirtoCommerce/vc-module-sales-rep`) | — | host kit components, `--vc-*` tokens and preset variables (`--color-*`) only | the remote's docs |
 | Anything | a fork | `assets/styles/_custom.scss` | unlayered | `:root`, `html[data-design]`, `html[data-preset]`, `html.dark` | — |
@@ -494,7 +494,9 @@ and loads after ui-kit's. A preset fetched at runtime from the platform (`/asset
 cannot have a stylesheet.
 
 The dark JSON already flips the `--color-*` values (neutral included), so the same `var(--color-*)`
-in the light block is right in dark too. Add an `html.dark[data-preset]` rule only for a
+in the light block is right in dark too. One exception: the Default and Mercury dark presets, and dark presets built
+on them, do not swap `additional` (`additional-50` is the raised panel, `additional-950` stays black), so a light
+colour in dark is `neutral-950`, never `additional-950`. Add an `html.dark[data-preset]` rule only for a
 deliberately different choice, like the title colour below; the light rules match in dark too, and
 the dark rule overrides them. Dark rules live in the same `<name>.scss`, never in a `<name>.dark.scss`.
 
@@ -565,7 +567,7 @@ too and replaces the dark value: restate the dark value in the same file on that
 | Token | What it changes | Read by | Light | Dark |
 | --- | --- | --- | --- | --- |
 | `--vc-empty-view-<color>-plate-bg` | The medallion circle of a view in that colour (the variant's, the drawing's own, or `color`) | `.vc-empty-view--color--<color>` | `--color-<color>-100` | 22% of `--color-<color>-500` on `--color-additional-50` |
-| `--vc-empty-view-<color>-icon` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-additional-950` |
+| `--vc-empty-view-<color>-icon` | The glyph in that medallion | `.vc-empty-view--color--<color>`, into VcIcon's `--vc-icon-color` | `--color-<color>-600`; danger `-500` | 40–45% of `--color-<color>-500` on `--color-neutral-950` |
 
 The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
 the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
@@ -586,11 +588,11 @@ too and replaces the dark value: restate the dark value in the same file on that
 | --- | --- | --- | --- |
 | `--vc-drawing-backdrop-color` | The disc behind a drawing | `--color-secondary-200` | Not set: the light value |
 | `--vc-drawing-shadow-color` | The ground shadow under a drawing's object | `--color-secondary-400` | 30% of `--color-secondary-500` on `--color-secondary-200` |
-| `--vc-drawing-surface-color` | The white parts (paper, labels, screens) | `--color-additional-50` | `--color-additional-950` |
-| `--vc-drawing-highlight-color` | The parts that stay light (card faces, receipt lines, calendar cells, lens glare) | `--color-secondary-200` | 42% of `--color-secondary-500` on `--color-additional-950` |
-| `--vc-drawing-pale-highlight-color` | The lighter ones next to them (catalog slots, lens glass) | `--color-secondary-100` | 22% of `--color-secondary-500` on `--color-additional-950` |
-| `--vc-drawing-tinted-highlight-color` | A light part in the primary hue (box tape) | `--color-primary-100` | 30% of `--color-primary-500` on `--color-additional-950` |
-| `--vc-drawing-tinted-pale-highlight-color` | A lighter one (the missions star) | `--color-primary-50` | 12% of `--color-primary-500` on `--color-additional-950` |
+| `--vc-drawing-surface-color` | The white parts (paper, labels, screens) | `--color-additional-50` | `--color-neutral-950` |
+| `--vc-drawing-highlight-color` | The parts that stay light (card faces, receipt lines, calendar cells, lens glare) | `--color-secondary-200` | 42% of `--color-secondary-500` on `--color-neutral-950` |
+| `--vc-drawing-pale-highlight-color` | The lighter ones next to them (catalog slots, lens glass) | `--color-secondary-100` | 22% of `--color-secondary-500` on `--color-neutral-950` |
+| `--vc-drawing-tinted-highlight-color` | A light part in the primary hue (box tape) | `--color-primary-100` | 30% of `--color-primary-500` on `--color-neutral-950` |
+| `--vc-drawing-tinted-pale-highlight-color` | A lighter one (the missions star) | `--color-primary-50` | 12% of `--color-primary-500` on `--color-neutral-950` |
 | `--vc-drawing-tinted-backdrop-color` | The primary disc (dashboard-hidden, quotes) | `--color-primary-200` | 22% of `--color-primary-500` on `--color-additional-50` |
 | `--vc-drawing-tinted-shadow-color` | Its ground shadow | `--color-primary-400` | 32% of `--color-primary-500` on `--color-additional-50` |
 | `--vc-drawing-error-backdrop-color` | The danger disc (access-denied, account-blocked, error) | `--color-danger-100` | 26% of `--color-danger-500` on `--color-additional-50` |
@@ -754,7 +756,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-typography-text-transform` | VcTypography letter case | Not set: `uppercase` for `h1`–`h6`, `none` for `base` |
 | `--vc-variant-picker-radius` | VcVariantPicker corners | `var(--vc-radius)` |
 | `--vc-widget-radius` | VcWidget corners | `var(--vc-radius)` |
-| `--vc-widget-shadow` | VcWidget shadow | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)` |
+| `--vc-widget-shadow` | VcWidget shadow | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)`; none in dark mode |
 | `--vc-widget-title-font-weight` | VcWidget title weight | `var(--vc-heading-font-weight, var(--vc-font-weight-bold))`, 700 |
 | `--vc-widget-title-letter-spacing` | VcWidget title letter spacing | `var(--vc-heading-letter-spacing)`, else inherited |
 | `--vc-widget-title-text-transform` | VcWidget title letter case | `var(--vc-heading-text-transform, uppercase)` |
@@ -1001,7 +1003,7 @@ A fork that edited one of these merges its change into the new place, in the new
 
 | Before | Now |
 | --- | --- |
-| `_dark.scss` | `ui-kit/styles/_dark-kit.scss` (`html.dark` rules, kit dark files; `vc.kit`) and `_dark-app.scss` (`dark/shared/**`; `vc.app`) |
+| `_dark.scss` | `ui-kit/styles/_dark-kit.scss` (`html.dark` rules, kit dark files; `vc.kit`) and `_dark-app.scss` (`dark/{shared,pages,modules}/**`; `vc.app`) |
 | `@import … layer(nouislider)` in `nouislider.layer.css` | `layer(vc.vendor)` |
 | `@use "swiper/css…"` in `vendors/_swiper.scss` | `@import "swiper/css…" layer(vc.vendor);` |
 | `assets/styles/vendors/_swiper-base.scss`, `vendors/_swiper.scss` (`--swiper-theme-color`), `storybook-styles/swiper.scss` | `ui-kit/styles/_swiper.scss` (`vc.vendor`), loaded by `ui-kit/styles/index.scss`; `vendors.scss` keeps Builder.io only |

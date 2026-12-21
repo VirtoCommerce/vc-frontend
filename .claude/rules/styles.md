@@ -58,7 +58,8 @@ catches anything, so everything else below is review-only. Severity guide: break
      `--vc-radius`.
    - Dark-mode fixes for a component: a kit one in `ui-kit/styles/dark/<atoms|molecules|organisms>/<name>.scss`,
      registered in `ui-kit/styles/_dark-kit.scss` (layer `vc.kit`); an app one in
-     `assets/styles/dark/shared/.../<name>.scss`, registered in `_dark-app.scss` (layer `vc.app`). Print fixes for
+     `assets/styles/dark/` under the component's own path (`shared/...`, `pages/...`, `modules/<module>/...`),
+     registered in `_dark-app.scss` (layer `vc.app`); deleting a module deletes its `dark/modules/<module>/` folder and lines. Print fixes for
      the kit: files in `ui-kit/styles/print/...`, registered in `ui-kit/styles/_print-kit.scss` (layer `vc.print`); a component's top-level print-only `@media` lands in
      `vc.print` automatically. A new file that is not registered is dead; one registered in the wrong file lands
      in the wrong cascade layer.
@@ -183,7 +184,10 @@ listed before the kit's, so the kit's scales win.
     links `--link-color` / `--link-hover-color`, prices `--price-color`, page `--body-bg-color` / `--body-text-color`,
     header/footer/mobile-menu `--header-*` / `--footer-*` / `--mobile-menu-*`, empty-state icon `--empty-list-icon`.
     A link styled `text-accent-600` instead of `text-[--link-color]` ignores the client's link colour.
-28. **Dark mode is a palette swap** under `html.dark` (shade numbers invert: 50↔950, 100↔900…). Consequences:
+28. **Dark mode is a palette swap** under `html.dark` (shade numbers invert: 50↔950, 100↔900…). Exception: every
+    stock dark preset but Paprika keeps `additional` unswapped: `additional-50` is the raised panel and
+    `additional-950` stays black. So in dark rules light text takes `neutral-950`, never `additional-950`; a label on
+    a light solid fill keeps its `--color-vc-text-solid-*` key with the black `additional-950` fallback. Consequences:
     - no `dark:` utilities and no dark branches in components;
     - `additional-50` surfaces and `neutral-*` text flip correctly; a hardcoded literal colour does not;
     - when a component genuinely needs a dark-specific remap, it goes to `ui-kit/styles/dark/<atoms|molecules|organisms>/` for a kit one, `assets/styles/dark/**` for an app one (§1.4);
@@ -195,7 +199,8 @@ listed before the kit's, so the kit's scales win.
 30. **Radius**: `rounded-[--vc-radius]` / `var(--vc-radius)` (buttons `--vc-button-radius`), `rounded-full` for
     pills and circles, `rounded-[inherit]` for clipped children. Plain `rounded`, `rounded-sm/md/lg/xl/2xl`
     ignore the theme radius → finding. Logical corners only (`rounded-s-*`, `rounded-e-*`, `rounded-ss-*`).
-31. **Shadows**: theme `shadow-sm|md|lg|xl|2xl|inner` only (built on `additional-950`, flip in dark).
+31. **Shadows**: theme `shadow-sm|md|lg|xl|2xl|inner` only (built on `additional-950`: they flip in Paprika dark and
+    stay black in the other dark presets, where `VcWidget` and `VcProductCard --border` drop their default shadow).
     No arbitrary `shadow-[0px_2px_10px_rgba(...)]` or raw `box-shadow` with literal colours.
 32. Don't restate what the component already provides (a white background on `VcWidget`, a border it already
     draws): duplicated styling hides intent and breaks when the token changes.

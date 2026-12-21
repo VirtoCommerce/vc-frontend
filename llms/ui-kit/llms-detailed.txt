@@ -316,6 +316,7 @@
 - Props: variants (array), modelValue
 - Emits: update:modelValue
 - Features: groups multiple variant pickers, label display
+- Tokens: --vc-variant-picker-group-gap (space between pickers, default 0.5rem), --vc-variant-picker-group-columns (column count while `columns` is set, default the `columns` value)
 - Storybook: ✓ [View Story](client-app/ui-kit/components/atoms/variant-picker-group/vc-variant-picker-group.stories.ts)
 
 ---
