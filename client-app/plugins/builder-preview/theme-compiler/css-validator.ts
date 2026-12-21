@@ -1,4 +1,5 @@
 import { THEME_LAYERS } from "@/core/utilities/design/theme-folder";
+import { IMAGE_FUNCTIONS, isDynamicFunction } from "@/shared/static-content/custom-sections/css-values";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { tokenizeCss } from "./css-tokens";
 import type { CssTokenKindType, ICssToken } from "./css-tokens";
@@ -22,18 +23,6 @@ const DATA_IMAGE_REGEX = /^data:image\/(?:svg\+xml|png|webp|gif|jpeg)[;,]/i;
 /** What a URL parser drops: whitespace and control characters. */
 const SCRIPT_TEXT_NOISE_REGEX = /[\p{Zs}\p{Zl}\p{Zp}\p{Cc}]/gu;
 const SCRIPT_PROPERTIES: ReadonlySet<string> = new Set(["-moz-binding", "behavior"]);
-/** Functions whose argument names what the browser loads. */
-const IMAGE_FUNCTIONS: ReadonlySet<string> = new Set([
-  "url",
-  "src",
-  "image",
-  "image-set",
-  "-webkit-image-set",
-  "cross-fade",
-  "-webkit-cross-fade",
-]);
-/** Whatever would decide an image's address only when the page renders. */
-const LATE_VALUE_FUNCTIONS: ReadonlySet<string> = new Set(["var", "attr", "env", "if", "inherit"]);
 const CONDITIONAL_RULES: ReadonlySet<string> = new Set(["media", "supports", "container"]);
 const COMBINATORS: ReadonlySet<string> = new Set([">", "+", "~", "|"]);
 
@@ -291,10 +280,7 @@ function checkFunction(tokens: ICssToken[], index: number, open: string[], error
     errors.push({ offset, rule: RULE.forbidden, message: "expression() runs script" });
   }
 
-  // A custom function, --x(), is resolved late too.
-  const isLate = LATE_VALUE_FUNCTIONS.has(name) || name.startsWith("--");
-
-  if (isLate && open.some((item) => IMAGE_FUNCTIONS.has(item))) {
+  if (isDynamicFunction(name) && open.some((item) => IMAGE_FUNCTIONS.has(item))) {
     const message = `${name}() inside an image function, whose URL is then not known on save`;
 
     errors.push({ offset, rule: RULE.url, message });
