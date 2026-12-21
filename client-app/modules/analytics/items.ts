@@ -1,5 +1,7 @@
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { toCSV } from "@/core/utilities/common";
+import { Logger } from "@/core/utilities/logger";
+import { DEBUG_PREFIX } from "./constants";
 import type {
   Breadcrumb,
   DiscountType,
@@ -108,7 +110,8 @@ function getStoreNameAffiliation(): string | undefined {
   try {
     const { themeContext } = useThemeContext();
     return themeContext.value.storeName || undefined;
-  } catch {
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "store name not read", e);
     return undefined;
   }
 }

@@ -45,7 +45,8 @@ export function getSession(landing: LandingType): SessionType {
   try {
     // nosemgrep: vc-token-in-web-storage -- an analytics visit id and its landing data, no credential
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch {
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "session kept in memory only", e);
     sessionWithoutStorage = session;
   }
 
@@ -59,7 +60,8 @@ export function isSessionStartedFor(identityKey: string): boolean {
 
   try {
     return sessionStorage.getItem(SESSION_IDENTITY_STORAGE_KEY) === identityKey;
-  } catch {
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "session identity not read", e);
     return false;
   }
 }
@@ -84,7 +86,8 @@ function readSession(): SessionType | undefined {
     }
 
     return undefined;
-  } catch {
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "stored session not read", e);
     return undefined;
   }
 }
@@ -121,6 +124,10 @@ function readUtmValue(value: LocationQuery[string] | undefined): string | undefi
 
 /** Origin and path only: a query string of another site is not ours to store. */
 function getExternalReferrer(): string | undefined {
+  if (!document.referrer) {
+    return undefined;
+  }
+
   try {
     const referrer = new URL(document.referrer);
 
@@ -129,7 +136,8 @@ function getExternalReferrer(): string | undefined {
     }
 
     return `${referrer.origin}${referrer.pathname}`.slice(0, MAX_PATH_LENGTH);
-  } catch {
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "referrer not read", e);
     return undefined;
   }
 }
