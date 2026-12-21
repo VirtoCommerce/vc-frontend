@@ -26,7 +26,7 @@ Event and property names are the GA4 ones of the mapping in [`events.ts`](./even
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `session_start`       | A tab's session begins, and again whenever who is signed in changes: sign-in, sign-out, organization switch |
 | `$pageview`           | After every router navigation, with `route_name` and `page_type`                                            |
-| `search`              | A search submitted from the search bar                                                                      |
+| `search`              | A search submitted from the search bar, or a barcode scanned                                                |
 | `view_search_results` | A page of search results loaded, with `results_count` and `results_page`                                    |
 | `view_item`           | A product page shown                                                                                        |
 | `add_to_cart`         | Products added to the cart                                                                                  |
@@ -35,8 +35,10 @@ Event and property names are the GA4 ones of the mapping in [`events.ts`](./even
 `login` is not sent: the platform records sign-ins of storefront accounts itself, failed ones with their reason, and
 sees what the browser cannot (a sign-in on someone's behalf).
 
-`search` reports the count of the search bar's dropdown, which may belong to an earlier keystroke. The number of
-results a search really gave is `results_count` of `view_search_results` with `results_page` 1.
+From the search bar, `search` reports the count of the bar's dropdown, which may belong to an earlier keystroke; the
+number of results such a search really gave is `results_count` of `view_search_results` with `results_page` 1. A
+barcode scan looked up by exact match (a store with barcode search fields set) sends `search` from the results page,
+with the scanned code and the number of products it found; without those fields, a scan is a search bar search.
 
 `page_type` ([`page-type.ts`](./page-type.ts)) is the route name in snake_case for a named route, `home` for the root,
 and for a URL served by the slug matcher what its slug resolves to (`product`, `category`, `catalog`, `brand`, …). That
@@ -52,9 +54,12 @@ counts as a view.
 - The user, the organization and the operator are **not** sent as identity: the backend takes them from the token.
   Each event only states who the browser believed was signed in when the action happened, and the backend drops an
   event whose user or organization differs from the token (the session changed before the batch left).
-- A signed-out visitor's events carry, as `anonymousId`, the guest id the theme already keeps in local storage
-  (`user-id`), so with `Analytics.CollectAnonymous` on, a guest's visits from one browser can be linked. The backend
-  stores it as reported and never takes it as an identity.
+- A signed-out visitor's events carry, as `anonymousId`, the id the theme keeps in local storage (`user-id`). For a
+  guest it is a guest id, so with `Analytics.CollectAnonymous` on, a guest's visits from one browser can be linked.
+  The theme also keeps a signed-in user's id there, until an explicit sign-out or the next sign-in clears it, so after
+  a session that ended without a sign-out (an expired refresh token), a signed-out visitor's `anonymousId` is the id
+  of the account last signed in on this browser, and their events can be linked to that account. The backend stores
+  it as reported and never takes it as an identity.
 - Events are queued ([`composables/useAnalyticsQueue.ts`](./composables/useAnalyticsQueue.ts)) and sent in one
   request a second later, or at once when the page is hidden or left. Every event carries its own id, so a retried
   request is stored once. A failed request is offered once more and then dropped.
@@ -67,10 +72,10 @@ counts as a view.
   of every event, together with the page path, the language and the screen size. The tracker starts after the first
   navigation, so the landing page resolves against every route, those of modules and plugins included; a guard that
   redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
-- `session_start` is sent when the tracker starts and whenever who is signed in changes: a sign-in, a sign-out, a switch
-  of organization. The session id stays the same, so one visit can hold several `session_start` events. While their
-  events are not collected (a closed gate, a signed-out visitor in a store that does not collect them), it goes with
-  the first event that is.
+- `session_start` is sent when a tab's session begins and whenever who is signed in changes: a sign-in, a sign-out, a
+  switch of organization; a reload of the page by the same visitor sends none. The session id stays the same, so one
+  visit can hold several `session_start` events. While their events are not collected (a closed gate, a signed-out
+  visitor in a store that does not collect them), it goes with the first event that is.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
   characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
   A route with parameters of
@@ -82,7 +87,7 @@ counts as a view.
   the context stays within the backend's limit; of a repeated parameter, the first value left with any text counts.
 - The backend drops an event whose properties are over 16 KB, so a longer one is sent without its `items` and
   `visible_items` lists and keeps its totals; one still over the limit is dropped.
-- `search_term` is what the visitor typed, as it was typed.
+- `search_term` is what the visitor typed, as it was typed, or the code scanned.
 
 ## Adding an event
 
