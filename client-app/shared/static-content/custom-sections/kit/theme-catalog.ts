@@ -1,7 +1,6 @@
 import { getDesignFonts } from "@/core/utilities/design";
 import { getThemeFiles, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
-import defaultDarkPreset from "@/ui-kit/presets/default.dark.json?raw";
-import defaultPreset from "@/ui-kit/presets/default.json?raw";
+import { darkPresets, presets } from "@/ui-kit/presets";
 
 /** What a Site Builder theme is built against: the designer sends its sources only to a storefront that has this. */
 export interface IThemeCatalog {
@@ -48,6 +47,10 @@ function toExample(text: string): string {
   return text.replaceAll(`data-design="${SOFT}"`, `data-design="${EXAMPLE}"`);
 }
 
+function toJsonFile(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
 function loadsOf(index: string | undefined, folder: FolderType): string[] {
   return [...(index ?? "").matchAll(LOAD)].filter(([, kind]) => kind === folder).map(([, , name]) => name);
 }
@@ -86,9 +89,9 @@ function getThemeExample(): Record<string, string> {
   });
   const example: Record<string, string> = {
     ...Object.fromEntries(blocks),
-    [files.preset]: defaultPreset,
-    [files.darkPreset]: defaultDarkPreset,
-    [files.config]: `${JSON.stringify({ fonts: getDesignFonts(SOFT) }, null, 2)}\n`,
+    [files.preset]: toJsonFile(presets.default),
+    [files.darkPreset]: toJsonFile(darkPresets.default),
+    [files.config]: toJsonFile({ fonts: getDesignFonts(SOFT) }),
     [files.index]: `${index}\n`,
     [files.tokens]: toExample([kit["_tokens.scss"], app["_tokens.scss"]].filter(Boolean).join("\n")),
   };
