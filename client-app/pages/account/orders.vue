@@ -40,6 +40,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@/core/composables";
 import { Orders, PurchasedProducts, useUser } from "@/shared/account";
+import type { VcTypography } from "@/ui-kit/components";
 
 type OrdersViewType = "orders" | "items";
 
@@ -51,7 +52,7 @@ usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
 
 const ordersKeyword = ref("");
-const title = useTemplateRef<{ $el: HTMLElement }>("title");
+const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");
 
 // The button that asked for the orders goes away with the items view: focus moves to the page heading instead.
 async function showOrders(keyword: string): Promise<void> {
