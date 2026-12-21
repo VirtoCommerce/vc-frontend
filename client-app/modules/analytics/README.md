@@ -51,6 +51,9 @@ counts as a view.
 - The user, the organization and the operator are **not** sent as identity: the backend takes them from the token.
   Each event only states who the browser believed was signed in when the action happened, and the backend drops an
   event whose user or organization differs from the token (the session changed before the batch left).
+- A signed-out visitor's events carry, as `anonymousId`, the guest id the theme already keeps in local storage
+  (`user-id`), so with `Analytics.CollectAnonymous` on, a guest's visits from one browser can be linked. The backend
+  stores it as reported and never takes it as an identity.
 - Events are queued ([`composables/useAnalyticsQueue.ts`](./composables/useAnalyticsQueue.ts)) and sent in one
   request a second later, or at once when the page is hidden or left. Every event carries its own id, so a retried
   request is stored once. A failed request is offered once more and then dropped.
@@ -89,8 +92,8 @@ counts as a view.
 ## Extending: `init` options
 
 `init(router, options)` takes what to collect besides the module's own events, and when to collect nothing.
-`app-runner.ts` calls it, so the options are passed there, by the product or by a fork that edits that call. Both are
-read once, when `init` runs.
+`app-runner.ts` calls it, so the options are passed there, by the product or by a fork that edits that call. The
+tracker takes both when it starts, after the first navigation.
 
 ```ts
 initAnalytics(router, {
@@ -113,10 +116,12 @@ event's properties. A name the mapping already sends (`view_item_list`, `begin_c
 send several events: the module's own and every extra one listed for it are all sent, and one whose handler throws does
 not stop the others.
 
-A name is left out, with a warning in the console, when the backend would drop it: one that does not match
-`^\$?[a-z][a-z0-9_]{0,62}$`, one the module collects itself (`COLLECTED_EVENTS`), and one the platform records itself
-(`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs, registrations, order and payment
-changes), with or without a leading `$`.
+A name is left out, with a warning in the console, when it is not the module's to send: one that does not match
+`^\$?[a-z][a-z0-9_]{0,62}$`, which the backend refuses; one the module collects itself (`COLLECTED_EVENTS`); and one
+the platform records itself (`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs,
+registrations, order and payment changes), with or without a leading `$`. The backend refuses those names as well, by
+exact name. A name another backend module declares as its own is unknown here: it gets no warning, and the backend
+drops it.
 
 An event whose properties are over the size limit is dropped, unless leaving out `items` and `visible_items` brings it
 under the limit: no other property is shortened.
