@@ -44,7 +44,7 @@
           with-properties
           with-price
           with-total
-          with-subtotal
+          :with-subtotal="!pricesSumError"
           :subtotal-currency-code="currencyCode"
         >
           <template #titles>
@@ -313,7 +313,8 @@ function getQuantity(line: ReorderLineType): number {
 }
 
 function toItem(line: ReorderLineType): IReorderItem {
-  const prices = pricesByProductId.value.get(line.productId);
+  // A failed refetch keeps the previous response, whose prices no longer match the quantities.
+  const prices = pricesSumError.value ? undefined : pricesByProductId.value.get(line.productId);
   const currentPrice = prices?.showPlacedPrice ? prices.placedPrice : prices?.listPrice;
 
   return {
