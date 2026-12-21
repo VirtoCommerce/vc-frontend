@@ -15,6 +15,8 @@ export async function registerAccount(
     MutationsRequestRegistrationArgs
   >({
     mutation: mutationDocument,
+    // The forms show a closed or failed security check themselves
+    context: { handlesCaptchaErrors: true },
     variables: {
       command: registrationData,
     },

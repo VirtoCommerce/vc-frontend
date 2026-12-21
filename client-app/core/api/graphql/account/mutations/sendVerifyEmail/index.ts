@@ -11,6 +11,8 @@ export async function sendVerifyEmail(userId: string): Promise<boolean | undefin
     MutationsSendVerifyEmailArgs
   >({
     mutation: mutationDocument,
+    // The forms show a closed or failed security check themselves
+    context: { handlesCaptchaErrors: true },
     variables: {
       command: {
         userId,

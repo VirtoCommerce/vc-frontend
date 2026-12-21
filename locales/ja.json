@@ -255,7 +255,9 @@
           "title": "保存された住所はまだありません",
           "description": "このページまたはご注文手続きの際に追加した住所がここに表示されます。"
         }
-      }
+      },
+      "captcha_failed": "セキュリティチェックに合格しませんでした。もう一度お試しください。",
+      "captcha_unavailable": "セキュリティチェックは一時的に利用できません。数分後にもう一度お試しください。"
     },
     "placeholders": {
       "enter_value": "入力してください",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "誤ったコードの入力が多すぎます。数分待ってから、もう一度サインインしてください。",
           "mfa_provider_not_available": "このアカウントにはサインインコードを送信できません。管理者にお問い合わせください。",
           "two_factor_unavailable": "このアカウントには 2 段階目のサインインが必要ですが、利用できません。管理者にお問い合わせください。",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "続行するにはセキュリティチェックを完了してください。",
+          "captcha_invalid": "セキュリティチェックに合格しませんでした。もう一度お試しください。",
+          "captcha_unavailable": "セキュリティチェックは一時的に利用できません。数分後にもう一度お試しください。"
         }
       },
       "impersonate_form": {
@@ -1388,6 +1393,19 @@
           "title": "レポートを読み込めませんでした",
           "description": "接続を確認して、もう一度お試しください。"
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "簡単なセキュリティチェック",
+        "text": "アカウントを保護するため、ロボットではないことを確認してください。すぐに終わります。"
+      },
+      "widget": {
+        "loading": "チェックを読み込んでいます…",
+        "load_error": "チェックを読み込めませんでした。接続を確認して、もう一度お試しください。",
+        "retry": "再試行",
+        "simulator_button": "私はロボットではありません",
+        "simulator_note": "テスト用チェック: このストアは captcha シミュレーターを使用しています。"
       }
     }
   },

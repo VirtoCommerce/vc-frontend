@@ -51,10 +51,21 @@
         {{ $t("pages.confirm_email.email_confirmation_failed_text") }}
       </span>
 
-      <span v-if="linkSentSuccessfully === false">
+      <span v-if="linkSentSuccessfully === false && !captchaError">
         {{ $t("pages.confirm_email.link_sent_error_text") }}
       </span>
     </div>
+
+    <VcAlert
+      v-if="captchaError"
+      class="confirm-email__captcha-error"
+      color="danger"
+      size="sm"
+      variant="solid-light"
+      icon
+    >
+      {{ captchaError }}
+    </VcAlert>
 
     <VcButton :loading="loading" min-width="12rem" @click="resendLink">
       {{ $t("common.buttons.resend_link") }}
@@ -69,6 +80,7 @@
 import { invoke } from "@vueuse/core";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { CaptchaErrorCode, getCaptchaErrorCode } from "@/core/captcha";
 import { usePageHead, useRouteQueryParam } from "@/core/composables";
 import { useUser } from "@/shared/account";
 import type { CustomIdentityResultType } from "@/core/api/graphql/types";
@@ -88,8 +100,27 @@ const loaded = ref(false);
 const emailConfirmed = ref(false);
 const linkSentSuccessfully = ref<boolean | undefined>();
 
+const captchaError = ref<string>();
+
 async function resendLink(): Promise<void> {
-  linkSentSuccessfully.value = await sendVerifyEmail(userId.value);
+  captchaError.value = undefined;
+
+  try {
+    linkSentSuccessfully.value = await sendVerifyEmail(userId.value);
+  } catch (error) {
+    // The security check was closed, failed or is down: say so on the page, the button sends again
+    const captchaCode = getCaptchaErrorCode(error);
+    if (!captchaCode) {
+      throw error;
+    }
+
+    captchaError.value = t(
+      captchaCode === CaptchaErrorCode.Unavailable
+        ? "common.messages.captcha_unavailable"
+        : "common.messages.captcha_failed",
+    );
+    linkSentSuccessfully.value = false;
+  }
 
   emailConfirmed.value = false;
 }
@@ -114,6 +145,10 @@ void invoke(async () => {
 
   &__text {
     @apply mb-10 max-w-md;
+  }
+
+  &__captcha-error {
+    @apply -mt-4 mb-6 max-w-md;
   }
 
   &__subtitle {

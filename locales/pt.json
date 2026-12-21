@@ -255,7 +255,9 @@
           "title": "Ainda não há endereços salvos",
           "description": "Os endereços que você adicionar aqui ou no checkout aparecerão aqui."
         }
-      }
+      },
+      "captcha_failed": "A verificação de segurança não foi concluída. Tente novamente.",
+      "captcha_unavailable": "A verificação de segurança está temporariamente indisponível. Tente novamente em alguns minutos."
     },
     "placeholders": {
       "enter_value": "Por favor, insira um valor",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Muitos códigos incorretos. Aguarde alguns minutos e faça login novamente.",
           "mfa_provider_not_available": "Não é possível enviar um código de acesso para esta conta. Entre em contato com o administrador.",
           "two_factor_unavailable": "Esta conta exige uma segunda etapa de login, mas ela não está disponível. Entre em contato com o administrador.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Conclua a verificação de segurança para continuar.",
+          "captcha_invalid": "A verificação de segurança não foi concluída. Tente novamente.",
+          "captcha_unavailable": "A verificação de segurança está temporariamente indisponível. Tente novamente em alguns minutos."
         }
       },
       "impersonate_form": {
@@ -1388,6 +1393,19 @@
           "title": "Não foi possível carregar o relatório",
           "description": "Verifique sua conexão e tente novamente."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Verificação de segurança rápida",
+        "text": "Para proteger sua conta, confirme que você não é um robô. Leva só um instante."
+      },
+      "widget": {
+        "loading": "Carregando a verificação…",
+        "load_error": "Não foi possível carregar a verificação. Verifique sua conexão e tente novamente.",
+        "retry": "Tentar novamente",
+        "simulator_button": "Não sou um robô",
+        "simulator_note": "Verificação de teste: esta loja usa o simulador de captcha."
       }
     }
   },

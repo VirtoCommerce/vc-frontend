@@ -154,6 +154,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { object, ref as yupRef, string } from "yup";
 import { checkEmailUniqueness } from "@/core/api/graphql/account";
+import { CaptchaErrorCode, getCaptchaErrorCode } from "@/core/captcha";
 import { usePageHead, useErrorsTranslator, useAnalytics } from "@/core/composables";
 import { PasswordTips, RegistrationKind, usePasswordRequirements, useUser } from "@/shared/account";
 import type { AccountCreationResultType, RegistrationErrorType } from "@/core/api/graphql/types";
@@ -245,23 +246,40 @@ const onSubmit = handleSubmit(async (data) => {
 
   commonErrors.value = [];
 
-  if (registrationKind.value === RegistrationKind.personal) {
-    result = await registerUser({
-      email: data.email.trim(),
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      userName: data.email.trim(),
-      password: data.password,
-    });
-  } else {
-    result = await registerOrganization({
-      organizationName: data.organizationName?.trim(),
-      email: data.email.trim(),
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      userName: data.email.trim(),
-      password: data.password,
-    });
+  try {
+    if (registrationKind.value === RegistrationKind.personal) {
+      result = await registerUser({
+        email: data.email.trim(),
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        userName: data.email.trim(),
+        password: data.password,
+      });
+    } else {
+      result = await registerOrganization({
+        organizationName: data.organizationName?.trim(),
+        email: data.email.trim(),
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        userName: data.email.trim(),
+        password: data.password,
+      });
+    }
+  } catch (error) {
+    // The security check was closed, failed or is down: say so at the form, the user can submit again
+    const captchaCode = getCaptchaErrorCode(error);
+    if (captchaCode) {
+      commonErrors.value = [
+        t(
+          captchaCode === CaptchaErrorCode.Unavailable
+            ? "common.messages.captcha_unavailable"
+            : "common.messages.captcha_failed",
+        ),
+      ];
+      return;
+    }
+
+    throw error;
   }
 
   if (result.succeeded) {

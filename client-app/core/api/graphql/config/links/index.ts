@@ -5,6 +5,7 @@ import settingsData from "@/config/settings_data.json";
 import { cartLink } from "@/core/api/graphql/cart/links";
 import { errorHandlerLink } from "@/core/api/graphql/config/error-handler";
 import { applyGatesLink } from "./apply-gates";
+import { captchaLink } from "./captcha";
 import { httpLink } from "./http";
 import { operationTypeLink } from "./operation-type-link";
 import { queuedMutationsLink } from "./queued-mutations/queued-mutations";
@@ -18,6 +19,8 @@ const sharedLink = from([
   ...(settingsData.settings.graphql_operation_marking_enabled ? [operationTypeLink] : []),
   timeoutLink,
   errorHandlerLink,
+  // After the error handler: a captcha refusal is answered (check shown, operation repeated) before it can become an error toast
+  captchaLink,
 ]);
 
 // https://www.apollographql.com/docs/react/api/link/introduction/#composing-a-link-chain
@@ -27,6 +30,8 @@ const sharedLink = from([
 // applyGatesLink
 // ↓
 // errorHandlerLink
+// ↓
+// captchaLink
 // ↓
 // (conditional links)
 // ↓
