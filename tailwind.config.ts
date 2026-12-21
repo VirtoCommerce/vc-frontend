@@ -17,7 +17,9 @@ module.exports = {
     "./node_modules/tw-elements/dist/js/**/*.js",
   ],
 
-  safelist: ["lg:inline"],
+  // Section backgrounds come from page builder content as class names
+  // (`client-app/plugins/builder-preview/schemas/shared/_sections.json`).
+  safelist: ["lg:inline", "bg-additional-50", "bg-neutral-100", "bg-neutral-800"],
 
   // Only `extend`: a key set directly under `theme` replaces the preset's whole scale. A design-system
   // scale goes into the ui-kit preset (`client-app/ui-kit/tailwind-preset.ts`).

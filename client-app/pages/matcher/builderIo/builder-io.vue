@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isVisible && canShowContent" ref="builderIoAnchor">
+  <div v-if="isVisible && canShowContent" ref="builderIoAnchor" class="builder-io">
     <Content model="page" :content="content" :api-key="apiKey" :custom-components="getRegisteredComponents()" />
   </div>
 </template>
