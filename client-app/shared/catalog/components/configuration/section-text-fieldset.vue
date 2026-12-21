@@ -2,7 +2,7 @@
   <fieldset :aria-label="section.name" class="section-text-fieldset">
     <div v-if="section.allowCustomText" class="section-text-fieldset__option">
       <VcRadioButton
-        v-if="!isCustomInputRadioButtonHidden"
+        v-if="!isInputOnly"
         v-model="selectedInput"
         :value="CUSTOM_VALUE"
         :aria-label="
@@ -43,7 +43,7 @@
       </div>
     </template>
 
-    <div v-if="!section.isRequired" class="section-text-fieldset__option">
+    <div v-if="!section.isRequired && !isInputOnly" class="section-text-fieldset__option">
       <VcRadioButton
         v-model="selectedInput"
         :value="NOT_SELECTED_VALUE"
@@ -94,9 +94,8 @@ const PREDEFINED_PREFIX = computed(() => t(constructLocaleKey("predefined_prefix
 const customInput = ref("");
 const selectedInput = ref(NOT_SELECTED_VALUE.value);
 
-const isCustomInputRadioButtonHidden = computed(() => {
-  return props.section.isRequired && props.section.allowCustomText && !props.section.allowTextOptions;
-});
+// Without predefined texts the input is the whole field: an empty input means no selection, so no radios.
+const isInputOnly = computed(() => props.section.allowCustomText && !props.section.allowTextOptions);
 
 watch(selectedInput, (newValue) => {
   if (newValue === CUSTOM_VALUE.value) {
@@ -174,10 +173,10 @@ onMounted(() => {
 
 <style lang="scss">
 .section-text-fieldset {
-  @apply border-none p-0 m-0;
+  @apply flex flex-col gap-3 border-none p-0 m-0;
 
   &__option {
-    @apply flex gap-3 p-4 items-center odd:bg-neutral-50 w-full;
+    @apply flex gap-3 items-center w-full;
   }
 
   &__input {

@@ -907,8 +907,6 @@
           "changed_confirmation": "商品の設定が変更されました。保存しますか？",
           "check_your_configuration": "製品構成を確認してください",
           "required_section": "セクションは必須です",
-          "optional_no_selected": "さらに選択をパーソナライズ（任意）",
-          "required_no_selected": "すべての必須オプションを選択して、完了してください",
           "checklist": {
             "title": "構成チェックリスト",
             "done": "(完了)",
@@ -918,7 +916,31 @@
             "fill_it_in": "入力する",
             "upload_file": "ファイルをアップロード",
             "check_it_out": "オプションを見る",
-            "review": "見直す"
+            "review": "見直す",
+            "before_you_add": "カートに追加する前に:"
+          },
+          "section": {
+            "required": "必須",
+            "options_count": "オプションなし | オプション {count} 件 | オプション {count} 件"
+          },
+          "option_price": {
+            "included": "含まれる",
+            "extra_price": "+{price}",
+            "quantity": "· {count} 個"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} 個"
+          },
+          "options_list": {
+            "search_placeholder": "名前、ブランド、サイズで検索",
+            "search_aria_label": "オプションを検索",
+            "no_results": "検索条件またはフィルターに一致するオプションはありません。",
+            "remove_filter": "フィルターを削除: {value}",
+            "select_column": "選択",
+            "image_column": "画像",
+            "name_column": "名前",
+            "price": "価格",
+            "extra_cost": "追加料金"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "カスタムオプション：{0}",
@@ -929,6 +951,18 @@
             "custom_input": "カスタム入力",
             "predefined_prefix": "定義済み",
             "option_label": "オプション{0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "基本価格",
+            "options": "オプション"
+          },
+          "details": {
+            "title": "詳細",
+            "button": "詳細"
+          },
+          "status": {
+            "ready": "準備完了 · 必須オプションはすべて設定済み",
+            "required_left": "必須オプションは残っていません | 必須オプションあと {count} 件 | 必須オプションあと {count} 件"
           }
         },
         "options": {

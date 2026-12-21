@@ -8,6 +8,7 @@ const LOCALE_KEY_PREFIX = "shared.catalog.product_details.product_configuration.
 
 const translations: Record<string, string> = {
   [`${LOCALE_KEY_PREFIX}.title`]: "Configuration checklist",
+  [`${LOCALE_KEY_PREFIX}.before_you_add`]: "Before you add to cart:",
   [`${LOCALE_KEY_PREFIX}.done`]: "(completed)",
   [`${LOCALE_KEY_PREFIX}.selected`]: "{name} — {value}",
   [`${LOCALE_KEY_PREFIX}.required`]: "{name} — required",
@@ -58,9 +59,9 @@ function createSection(section: Partial<ConfigurationSectionType>): Partial<Conf
   return { isRequired: false, type: "Product", ...section };
 }
 
-function mountChecklist() {
+function mountChecklist(props: { onlyUnset?: boolean } = {}) {
   return mount(ProductConfigurationChecklist, {
-    props: { productId: "configurable-product" },
+    props: { productId: "configurable-product", ...props },
     global: {
       stubs: { VcIcon: true },
       mocks: { $t: mockTranslate },
@@ -201,5 +202,65 @@ describe("ProductConfigurationChecklist", () => {
     await link.trigger("click");
 
     expect(mocks.navigateToSection).toHaveBeenCalledWith("text");
+  });
+  describe("only unset", () => {
+    it("lists just the required sections that are not set, under the heading", () => {
+      mocks.configuration.value = [
+        createSection({ id: "layers", name: "Layers", isRequired: true }),
+        createSection({ id: "filling", name: "Filling", isRequired: true }),
+        createSection({ id: "icing", name: "Icing" }),
+      ];
+      mocks.selectedConfiguration.value = { layers: { selectedOptionTextValue: "Chocolate" } };
+
+      const wrapper = mountChecklist({ onlyUnset: true });
+
+      expect(wrapper.get('[data-test-id="configuration-checklist-heading"]').text()).toBe("Before you add to cart:");
+      expect(getRows(wrapper)).toEqual([{ status: "required", label: "Filling — required", action: "Check it out" }]);
+    });
+
+    it("names the list by its visible heading", () => {
+      mocks.configuration.value = [createSection({ id: "layers", name: "Layers", isRequired: true })];
+
+      const wrapper = mountChecklist({ onlyUnset: true });
+      const list = wrapper.get('[data-test-id="configuration-checklist"]');
+
+      expect(list.attributes("aria-labelledby")).toBe(
+        wrapper.get('[data-test-id="configuration-checklist-heading"]').attributes("id"),
+      );
+      expect(list.attributes("aria-label")).toBeUndefined();
+    });
+
+    it("renders nothing when every required section is set", () => {
+      mocks.configuration.value = [
+        createSection({ id: "layers", name: "Layers", isRequired: true }),
+        createSection({ id: "icing", name: "Icing" }),
+      ];
+      mocks.selectedConfiguration.value = { layers: { selectedOptionTextValue: "Chocolate" } };
+
+      const wrapper = mountChecklist({ onlyUnset: true });
+
+      expect(wrapper.find('[data-test-id="configuration-checklist-heading"]').exists()).toBe(false);
+      expect(wrapper.find('[data-test-id="configuration-checklist"]').exists()).toBe(false);
+    });
+
+    it("has no heading when it lists everything, and labels the list itself", () => {
+      mocks.configuration.value = [createSection({ id: "layers", name: "Layers", isRequired: true })];
+
+      const wrapper = mountChecklist();
+      const list = wrapper.get('[data-test-id="configuration-checklist"]');
+
+      expect(wrapper.find('[data-test-id="configuration-checklist-heading"]').exists()).toBe(false);
+      expect(list.attributes("aria-label")).toBe("Configuration checklist");
+      expect(list.attributes("aria-labelledby")).toBeUndefined();
+    });
+  });
+
+  it("tells the parent which section a link opened", async () => {
+    mocks.configuration.value = [createSection({ id: "text", name: "Text", type: "Text", isRequired: true })];
+
+    const wrapper = mountChecklist();
+    await wrapper.get('[data-test-id="configuration-checklist-link"]').trigger("click");
+
+    expect(wrapper.emitted("navigate")).toEqual([["text"]]);
   });
 });
