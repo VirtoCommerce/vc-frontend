@@ -72,6 +72,9 @@ counts as a view.
   its own is stored as its pattern ([`page-path.ts`](./page-path.ts)): `/shared-list/:sharingKey` carries a key that
   opens the list, `/punchout/:sessionToken` a sign-in. A URL only the catch-all route matches — catalog, content, a
   page that does not exist — is stored as it is.
+- A `utm_*` value is stored without control characters, invisible formatting characters (bidi marks, zero-width
+  spaces) and surrounding spaces, so `google` stays one source; of a repeated parameter, the first value left with
+  any text counts.
 - The backend drops an event whose properties are over 16 KB, so a longer one is sent without its `items` and
   `visible_items` lists and keeps its totals; one still over the limit is dropped.
 - `search_term` is what the visitor typed, as it was typed.

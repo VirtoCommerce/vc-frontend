@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_PATH_LENGTH, SESSION_STORAGE_KEY } from "./constants";
-import type { LandingType } from "./session";
+import { MAX_PATH_LENGTH, MAX_UTM_VALUE_LENGTH, SESSION_STORAGE_KEY } from "./constants";
+import type { LandingType, SessionType } from "./session";
 
 // Loaded anew for every test: the module remembers what it could not store.
 let session: typeof import("./session");
@@ -50,6 +50,58 @@ describe("getSession", () => {
       referrer: "https://partner.example/deals",
       utm_source: "newsletter",
       utm_campaign: "spring",
+      utm_medium: "a",
+    });
+  });
+
+  describe("a campaign value", () => {
+    function startWith(query: LandingType["query"]): SessionType {
+      return session.getSession({ path: "/catalog", query });
+    }
+
+    it("is stored without NUL and the other control characters", () => {
+      expect(startWith({ utm_source: "\u0000news\u0007let\u007Fter\u0085\u009F" }).utm_source).toBe("newsletter");
+    });
+
+    it("is stored without bidi marks, zero-width characters and a byte order mark", () => {
+      const started = startWith({
+        utm_source: "\uFEFFgo\u200Bog\u200Dle",
+        utm_campaign: "\u202Espring\u202C\u2066\u200E",
+      });
+
+      expect(started).toMatchObject({ utm_source: "google", utm_campaign: "spring" });
+    });
+
+    it("is cleaned before it is trimmed", () => {
+      expect(startWith({ utm_source: "\u200B google \u200B" }).utm_source).toBe("google");
+    });
+
+    it("is cut at its limit after cleaning, without a space left at the cut", () => {
+      const started = startWith({
+        utm_source: `${"\u200B".repeat(MAX_UTM_VALUE_LENGTH)}${"n".repeat(MAX_UTM_VALUE_LENGTH + 1)}`,
+        utm_campaign: `${"a".repeat(MAX_UTM_VALUE_LENGTH - 1)} b`,
+      });
+
+      expect(started.utm_source).toBe("n".repeat(MAX_UTM_VALUE_LENGTH));
+      expect(started.utm_campaign).toBe("a".repeat(MAX_UTM_VALUE_LENGTH - 1));
+    });
+
+    it("is the first one with any text when the parameter is repeated", () => {
+      const started = startWith({ utm_source: [null, "", " \u200B ", "\u0000", "newsletter", "other"] });
+
+      expect(started.utm_source).toBe("newsletter");
+    });
+
+    it("is trimmed, and not stored when nothing but spaces and invisible characters is left", () => {
+      const started = startWith({
+        utm_source: "  newsletter\t",
+        utm_campaign: " \u00A0\u200B\u3000 ",
+        utm_term: [null],
+      });
+
+      expect(started.utm_source).toBe("newsletter");
+      expect(started).not.toHaveProperty("utm_campaign");
+      expect(started).not.toHaveProperty("utm_term");
     });
   });
 

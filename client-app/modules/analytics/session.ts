@@ -1,5 +1,11 @@
 import { Logger } from "@/core/utilities/logger";
-import { DEBUG_PREFIX, MAX_PATH_LENGTH, SESSION_IDENTITY_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
+import {
+  DEBUG_PREFIX,
+  MAX_PATH_LENGTH,
+  MAX_UTM_VALUE_LENGTH,
+  SESSION_IDENTITY_STORAGE_KEY,
+  SESSION_STORAGE_KEY,
+} from "./constants";
 import { createId } from "./utils";
 import type { LocationQuery } from "vue-router";
 
@@ -22,6 +28,9 @@ let sessionWithoutStorage: SessionType | undefined;
 let startedIdentityKey: string | undefined;
 
 const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+
+// Format characters too: a bidi mark or a zero-width space would make `google` a second source.
+const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}]/gu;
 
 /** One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes. */
 export function getSession(landing: LandingType): SessionType {
@@ -88,14 +97,26 @@ function startSession({ path, query }: LandingType): SessionType {
   };
 
   for (const name of UTM_NAMES) {
-    const value = query[name];
+    const value = readUtmValue(query[name]);
 
-    if (typeof value === "string" && value) {
-      session[name] = value.slice(0, 128);
+    if (value) {
+      session[name] = value;
     }
   }
 
   return session;
+}
+
+function readUtmValue(value: LocationQuery[string] | undefined): string | undefined {
+  for (const candidate of Array.isArray(value) ? value : [value]) {
+    const cleaned = (candidate ?? "").replace(UNPRINTABLE_CHARACTERS, "").trim();
+
+    if (cleaned) {
+      return cleaned.slice(0, MAX_UTM_VALUE_LENGTH).trimEnd();
+    }
+  }
+
+  return undefined;
 }
 
 /** Origin and path only: a query string of another site is not ours to store. */

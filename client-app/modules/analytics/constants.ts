@@ -42,6 +42,7 @@ export const SERVER_EVENT_NAMES: ReadonlySet<string> = new Set([
 
 /** The backend drops an event whose context is over 4 KB. */
 export const MAX_PATH_LENGTH = 512;
+export const MAX_UTM_VALUE_LENGTH = 128;
 
 /** Half of the 64 KB a page's keepalive requests share, so one batch leaves room for the others in flight. */
 export const MAX_KEEPALIVE_BATCH_BYTES = 32 * 1024;
