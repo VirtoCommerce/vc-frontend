@@ -8,7 +8,9 @@ import {
   colorProblem,
   dropShadowSteps,
   isCustomProperty,
-  isRootSelector,
+  isOnPresetRoot,
+  OS_COLOR_SCHEME,
+  readColorSemantics,
   stripPrefix,
   unescapeIdent,
 } from "@/core/utilities/design/rules";
@@ -23,12 +25,10 @@ import type { AnyNode, AtRule, Declaration, Root, Rule } from "postcss";
 // `scripts/check-designs.ts` applies to the bundled designs.
 
 const HINT = "style/";
-const OS_COLOR_SCHEME = /prefers-color-scheme/i;
-const COLOR_SEMANTIC = /^\s*(--[\w-]+)\s*:/gm;
 
 const BLOCKS = new Set(__SB_THEME_FACTS__.blocks);
 const KIT_BLOCKS = new Set(__SB_THEME_FACTS__.kitBlocks);
-const SEMANTICS: ReadonlySet<string> = new Set([...colorsSource.matchAll(COLOR_SEMANTIC)].map(([, name]) => name));
+const SEMANTICS: ReadonlySet<string> = readColorSemantics(colorsSource);
 // ui-kit renders without the app, so a kit block's file reads no app colour.
 const NO_SEMANTICS: ReadonlySet<string> = new Set();
 const DROPS = dropShadowSteps(getDropShadows());
@@ -153,16 +153,6 @@ function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType)
     if (problem) {
       report(rule, `${HINT}selector`, problem);
     }
-  }
-}
-
-function isOnPresetRoot(node: Declaration, theme: string): boolean {
-  const rule = node.parent;
-
-  try {
-    return rule?.type === "rule" && rule.selectors.some((item) => isRootSelector(item, theme, "data-preset"));
-  } catch {
-    return false;
   }
 }
 

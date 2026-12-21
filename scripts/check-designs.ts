@@ -3,7 +3,6 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import postcss from "postcss";
-import postcssScss from "postcss-scss";
 import { compileString } from "sass";
 import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
@@ -18,8 +17,10 @@ import {
   dropShadowSteps,
   hasCompoundBeforePrefix,
   isCustomProperty,
+  isOnPresetRoot,
   isOwnToken,
-  isRootSelector,
+  OS_COLOR_SCHEME,
+  readColorSemantics,
   stripPrefix,
   unescapeIdent,
 } from "../client-app/core/utilities/design/rules.js";
@@ -115,7 +116,6 @@ const LOAD_CSS = /load-css\(\s*(?:\$url\s*:\s*)?["']([^"']+)["']/g;
 
 /** At-rules a design file may emit; any other one, `@layer` or `@keyframes`, ships CSS out of its place. */
 const ALLOWED_AT_RULES = new Set(["media", "supports", "container", "starting-style"]);
-const OS_COLOR_SCHEME = /prefers-color-scheme/i;
 /** The query Tailwind's `dark:` writes, as `darkMode` stays `media`. */
 const DARK_VARIANT_QUERY = "(prefers-color-scheme: dark)";
 
@@ -237,17 +237,7 @@ function where(node: ChildNode, fallback: string): string {
 
 /** The semantic colours `_colors.scss` derives from the preset's keys, `--link-color` and the like. */
 export function colorSemantics(file = COLORS_FILE): Set<string> {
-  const names = new Set<string>();
-
-  if (existsSync(file)) {
-    postcssScss.parse(readFileSync(file, "utf-8")).walkDecls((node) => {
-      if (isCustomProperty(node.prop)) {
-        names.add(unescapeIdent(node.prop));
-      }
-    });
-  }
-
-  return names;
+  return existsSync(file) ? readColorSemantics(readFileSync(file, "utf-8")) : new Set();
 }
 
 /** The at-rules around a rule, outermost first: `@layer vc.design > @media (width >= 1px)`. */
@@ -904,13 +894,6 @@ function presetRuleProblems(rule: Rule, preset: string, blocks: Set<string>): st
   }
 
   return problems.filter((problem): problem is string => problem !== null);
-}
-
-/** A declaration on the preset's html alone, where a token is inherited, so a block's own setting wins. */
-function isOnPresetRoot(node: Declaration, preset: string): boolean {
-  const rule = node.parent;
-
-  return rule?.type === "rule" && rule.selectors.some((selector) => isRootSelector(selector, preset, "data-preset"));
 }
 
 function checkPresetFile(

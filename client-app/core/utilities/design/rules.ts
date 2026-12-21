@@ -1,4 +1,5 @@
 import selectorParser from "postcss-selector-parser";
+import type { Declaration } from "postcss";
 
 // The design rules scripts/check-designs.ts and the Site Builder theme compiler share; the compiler runs in the
 // browser, so this file imports no Node module. The rules are in client-app/assets/styles/README.md.
@@ -6,6 +7,10 @@ import selectorParser from "postcss-selector-parser";
 export type FileKindType = "tokens" | "blocks" | "dark";
 
 /** The kit names its public colour tokens `…color…`, `…bg…`, `…-text`, `…-border` or `…-icon`. */
+/** A media query on the OS colour scheme. */
+export const OS_COLOR_SCHEME = /prefers-color-scheme/i;
+const COLOR_SEMANTIC = /^\s*(--[\w-]+)\s*:/gm;
+
 const COLOR_TOKEN = /(?:color|bg)|(?:-(?:text|border|icon)$)/i;
 /** A shadow token holds its shadow's colour: `--vc-widget-shadow`, `--vc-shadow-md-1`. */
 const SHADOW_TOKEN = /^--vc-(?:[a-z\d]+-)*shadow(?:-[a-z\d]+)*$/i;
@@ -517,4 +522,20 @@ export function colorProblem(
 /** `--tw-drop-shadow` as the theme's `drop-shadow-*` steps write it; an arbitrary `drop-shadow-[…]` is none of them. */
 export function dropShadowSteps(dropShadow: Record<string, string | string[]>): Set<string> {
   return new Set(Object.values(dropShadow).map((step) => `drop-shadow(${[step].flat().join(") drop-shadow(")})`));
+}
+
+/** The semantic colours `_colors.scss` derives from the preset's keys, `--link-color` and the like. */
+export function readColorSemantics(colorsScss: string): Set<string> {
+  return new Set([...colorsScss.matchAll(COLOR_SEMANTIC)].map(([, name]) => name));
+}
+
+/** A declaration on the preset's html alone, where a token is inherited, so a block's own setting wins. */
+export function isOnPresetRoot(node: Declaration, preset: string): boolean {
+  const rule = node.parent;
+
+  try {
+    return rule?.type === "rule" && rule.selectors.some((selector) => isRootSelector(selector, preset, "data-preset"));
+  } catch {
+    return false;
+  }
 }
