@@ -144,7 +144,7 @@ export async function compileTheme(
   files: Record<string, string>,
   assetsBaseUrl: string | undefined,
 ): Promise<IThemeBuild> {
-  const { violations: folderViolations, folder } = checkThemeFolder(theme, files, assetsBaseUrl);
+  const { violations: folderViolations, folder } = checkThemeFolder(theme, files);
   const sourcesHash = await hashSources(files);
   const { index } = getThemeFiles(theme);
   const build = (css: string, violations: IThemeViolation[], error?: string): IThemeBuild => ({

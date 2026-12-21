@@ -2,6 +2,10 @@
 
 const THEME_NAME = /^sb-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THEME_NAME_MAX_LENGTH = 40;
+const GOOGLE_FONTS_HOST = "fonts.googleapis.com";
+/** Site Builder's font rule: Google Fonts only; an asset library font goes in an `@font-face` of the design. */
+export const THEME_FONTS_PREFIX = `https://${GOOGLE_FONTS_HOST}/`;
+const URL_NOISE = /[\p{Cc}\\]/u;
 
 /** The layers a theme's rules may sit in; the storefront's own stylesheet declares their order. */
 export const THEME_LAYERS: readonly string[] = ["theme", "vc.design.kit", "vc.design.app", "vc.preset"];
@@ -12,7 +16,7 @@ export interface IThemeFiles {
   /** Optional: the preset's own rules, in `vc.preset`. */
   presetStyles: string;
   index: string;
-  /** `{ "fonts": [...] }` */
+  /** `design.json`: `{ "fonts": [...] }` */
   config: string;
   tokens: string;
   /** The folder of the block files, `*.scss` only. */
@@ -24,6 +28,21 @@ export interface IThemeFiles {
 /** `sb-` and lowercase words joined by `-`: a theme never takes a bundled design's name. */
 export function isThemeName(value: unknown): value is string {
   return typeof value === "string" && value.length <= THEME_NAME_MAX_LENGTH && THEME_NAME.test(value);
+}
+
+/** A stylesheet URL a theme's `design.json` may list, as Site Builder admits it. */
+export function isThemeFontUrl(value: unknown): value is string {
+  if (typeof value !== "string" || URL_NOISE.test(value) || !value.toLowerCase().startsWith(THEME_FONTS_PREFIX)) {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+
+    return url.protocol === "https:" && url.hostname === GOOGLE_FONTS_HOST && !url.port && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 /** The paths of a theme's files in its folder, which mirrors `client-app/`. */

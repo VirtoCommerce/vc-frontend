@@ -1,10 +1,10 @@
-import { getThemeFiles, isThemeName } from "@/core/utilities/design/theme-folder";
+import { isRecord, isStringRecord } from "@/core/utilities";
+import { getThemeFiles, isThemeFontUrl, isThemeName, THEME_FONTS_PREFIX } from "@/core/utilities/design/theme-folder";
 import type { IThemeViolation } from "../builder-preview.protocol";
 import type { IThemePalette } from "@/core/theme-snapshot";
 
 const FILE_MAX_BYTES = 256 * 1024;
 const FOLDER_MAX_BYTES = 2 * 1024 * 1024;
-const GOOGLE_FONTS = "https://fonts.googleapis.com/";
 const BLOCK_FILE = /^[\w-]+\.scss$/;
 
 export interface IThemeFolder {
@@ -38,24 +38,13 @@ function parseJson(text: string | undefined): unknown {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function readPalette(text: string | undefined): Record<string, string> | undefined {
   const value = parseJson(text);
 
-  return isRecord(value) && Object.values(value).every((entry) => typeof entry === "string")
-    ? (value as Record<string, string>)
-    : undefined;
+  return isStringRecord(value) ? value : undefined;
 }
 
-function readFonts(
-  file: string,
-  text: string | undefined,
-  assetsBaseUrl: string | undefined,
-  violations: IThemeViolation[],
-): string[] {
+function readFonts(file: string, text: string | undefined, violations: IThemeViolation[]): string[] {
   if (text === undefined) {
     return [];
   }
@@ -69,10 +58,12 @@ function readFonts(
   }
 
   return fonts.filter((font) => {
-    const isAllowed = font.startsWith(GOOGLE_FONTS) || (!!assetsBaseUrl && font.startsWith(assetsBaseUrl));
+    const isAllowed = isThemeFontUrl(font);
 
     if (!isAllowed) {
-      violations.push(violation(file, "font", `${font}: fonts come from ${GOOGLE_FONTS} or the asset library only`));
+      violations.push(
+        violation(file, "font", `${font}: fonts come from ${THEME_FONTS_PREFIX} only; an asset library font goes in an @font-face`),
+      );
     }
 
     return isAllowed;
@@ -83,7 +74,6 @@ function readFonts(
 export function checkThemeFolder(
   theme: string,
   files: Record<string, string>,
-  assetsBaseUrl: string | undefined,
 ): { violations: IThemeViolation[]; folder: IThemeFolder } {
   const violations: IThemeViolation[] = [];
   const names = getThemeFiles(theme);
@@ -126,7 +116,7 @@ export function checkThemeFolder(
     }
   }
 
-  const fonts = readFonts(names.config, files[names.config], assetsBaseUrl, violations);
+  const fonts = readFonts(names.config, files[names.config], violations);
 
   return { violations, folder: { fonts, preset: { light: light ?? {}, dark } } };
 }
