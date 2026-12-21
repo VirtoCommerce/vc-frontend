@@ -296,9 +296,7 @@ function openReorder(event: MouseEvent): void {
 
     &--actions {
       #{$card} & {
-        @apply border-t border-neutral-200 pt-2;
-
-        grid-column: 1 / -1;
+        @apply col-span-full border-t border-neutral-200 pt-2;
       }
 
       @media print {
@@ -404,7 +402,7 @@ function openReorder(event: MouseEvent): void {
   }
 
   &__lines {
-    grid-column: 1 / -1;
+    @apply col-span-full;
   }
 
   &__lines-row {

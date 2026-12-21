@@ -121,7 +121,7 @@
             :page="page"
             :order-scope="orderScope"
             :keyword="appliedKeyword"
-            :mobile="isMobile || isTouchScreen"
+            :mobile="isTouchScreen"
             @sort="applySorting"
             @page-changed="changePage"
           />
