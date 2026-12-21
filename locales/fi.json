@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Saatavuus",
+        "unit_price": "Yksikköhinta"
+      },
       "view_mode": {
         "grid_label": "Ruudukko",
         "list_label": "Lista",

@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "在庫状況",
+        "unit_price": "単価"
+      },
       "view_mode": {
         "grid_label": "グリッド表示",
         "list_label": "リスト表示",

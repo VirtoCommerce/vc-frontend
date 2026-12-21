@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => ({
   stallNextRequest: false,
   // The requests of the page mounted last (a page left by an earlier test may still have a debounced one due).
   requests: [] as ProductsRequestType[],
+  // What the page asked of its products composable.
+  productsOptions: {},
 }));
 
 vi.mock("vue-i18n", () => ({
@@ -111,6 +113,8 @@ vi.mock("@/shared/catalog/composables", async () => {
   return {
     useCategory: () => ({ loading: ref(false), category: ref(mocks.category), fetchCategory: mocks.fetchCategory }),
     useProducts: (options: { catalogPaginationMode?: string }) => {
+      mocks.productsOptions = options;
+
       const isLoadMore = options.catalogPaginationMode === "load_more";
       const pageQueryParam = useRouteQueryParam<string>("page", { defaultValue: "" });
       const products = ref<Product[]>([]);
@@ -128,6 +132,7 @@ vi.mock("@/shared/catalog/composables", async () => {
       const rawBarcodeQueryParam = useRouteQueryParam<string>("barcode", { defaultValue: "" });
       const barcodeQueryParam = computed(() => toFirstString(rawBarcodeQueryParam.value));
       const requests: ProductsRequestType[] = [];
+      const fetchingProducts = ref(false);
 
       mocks.requests = requests;
 
@@ -139,7 +144,7 @@ vi.mock("@/shared/catalog/composables", async () => {
         barcodeQueryParam,
         isBarcodeLookup: computed(() => !!barcodeQueryParam.value),
         fetchingMoreProducts: ref(false),
-        fetchingProducts: ref(false),
+        fetchingProducts,
         fetchingFacets: ref(false),
         hasSelectedFacets: ref(false),
         hasSelectedFilters: computed(() => productsFilters.value.filters.length > 0),
@@ -159,6 +164,7 @@ vi.mock("@/shared/catalog/composables", async () => {
           const page = isLoadMore && params.page === undefined ? currentPage.value : params.page;
 
           requests.push({ params, page });
+          fetchingProducts.value = true;
 
           if (mocks.stallNextRequest) {
             mocks.stallNextRequest = false;
@@ -170,6 +176,7 @@ vi.mock("@/shared/catalog/composables", async () => {
 
           products.value = items;
           totalProductsCount.value = totalCount;
+          fetchingProducts.value = false;
 
           if (!pageHistory.value.includes(page ?? 1)) {
             pageHistory.value.push(page ?? 1);
@@ -412,6 +419,7 @@ beforeEach(() => {
   mocks.moreResponse = { items: [], totalCount: 0 };
   mocks.stallNextRequest = false;
   mocks.requests = [];
+  mocks.productsOptions = {};
 });
 
 afterEach(() => {
@@ -658,6 +666,23 @@ describe("category page with infinite scroll", () => {
     expect(calls[1][2]).toEqual(expect.objectContaining({ item_list_id: "category_undefined_page_2" }));
   });
 
+  // The kept cards and page count answer the old query: a page of the new one would be added to them.
+  it("loads no other page while a new query is still on its way", async () => {
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
+
+    await mountAt("/catalog");
+    mocks.stallNextRequest = true;
+    await router.push("/catalog?sort=price");
+    await waitForRequests(2);
+    mocks.analytics.mockClear();
+
+    wrapper!.findComponent({ name: "CategoryProducts" }).vm.$emit("changePage", 2);
+    await flushPromises();
+
+    expect(wrapper!.get('[data-testid="category-products"]').attributes("data-page-number")).toBe("1");
+    expect(viewItemListCalls()).toEqual([]);
+  });
+
   it("reports a selected product with the page list and the position it was reported at", async () => {
     mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
 
@@ -675,6 +700,26 @@ describe("category page with infinite scroll", () => {
       ["selectItem", OTHER_PRODUCT, expect.objectContaining({ item_list_id: "category_undefined_page_1", index: 1 })],
       ["selectItem", THIRD_PRODUCT, expect.objectContaining({ item_list_id: "category_undefined_page_2", index: 0 })],
     ]);
+  });
+});
+
+describe("category page size", () => {
+  it("keeps the cards it replaces until the new ones arrive", async () => {
+    await mountAt("/catalog");
+
+    expect(mocks.productsOptions).toEqual(expect.objectContaining({ preserveProductsWhileFetching: true }));
+  });
+
+  it("asks for pages of whole rows of every column count the grid shows, whatever the width", async () => {
+    await mountAt("/catalog");
+
+    expect(lastRequest().params.itemsPerPage).toBe(24);
+  });
+
+  it("asks for the fixed count it is given", async () => {
+    await mountAt("/catalog", { fixedProductsCount: 8 });
+
+    expect(lastRequest().params.itemsPerPage).toBe(8);
   });
 });
 

@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Availability",
+        "unit_price": "Unit price"
+      },
       "view_mode": {
         "grid_label": "Grid",
         "list_label": "List",

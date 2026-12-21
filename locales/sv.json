@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Tillgänglighet",
+        "unit_price": "Styckpris"
+      },
       "view_mode": {
         "grid_label": "Rutnät",
         "list_label": "Lista",

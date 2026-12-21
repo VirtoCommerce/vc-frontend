@@ -450,6 +450,7 @@ const {
   catalogPaginationMode: catalogPaginationMode.value,
   facetsToHide: normalizedFacetsToHide.value,
   currencyCodeOverride: () => props.currencyCodeOverride,
+  preserveProductsWhileFetching: true,
 });
 const {
   loading: loadingCategory,
@@ -465,7 +466,10 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const itemsPerPage = ref(DEFAULT_PAGE_SIZE);
+// Whole rows of the grid at any width, so `?page=N` starts at the same card on every screen: 12 cards are whole
+// rows of 1, 2, 3 and 4 columns, every count the grid shows.
+const GRID_ROWS_MULTIPLE = 12;
+const itemsPerPage = ref(Math.ceil(DEFAULT_PAGE_SIZE / GRID_ROWS_MULTIPLE) * GRID_ROWS_MULTIPLE);
 
 const stickyMobileHeaderAnchor = shallowRef<HTMLElement | null>(null);
 const stickyMobileHeaderAnchorIsVisible = useElementVisibility(stickyMobileHeaderAnchor);
@@ -638,7 +642,8 @@ function applyFilters(newFilters: ProductsFiltersType): void {
 }
 
 async function changeProductsPage(pageNumber: number): Promise<void> {
-  if (pageNumber > pagesCount.value) {
+  // While a new query loads, the kept cards and page count still answer the old one.
+  if (fetchingProducts.value || pageNumber > pagesCount.value) {
     return;
   }
 

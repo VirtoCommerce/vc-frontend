@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Tilgjengelighet",
+        "unit_price": "Enhetspris"
+      },
       "view_mode": {
         "grid_label": "Rutenett",
         "list_label": "Liste",

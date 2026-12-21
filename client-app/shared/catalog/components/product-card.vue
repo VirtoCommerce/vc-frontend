@@ -378,5 +378,15 @@ const variationsCount = computed(() =>
   &__variants-title {
     @apply pb-3 leading-5;
   }
+
+  // A wide row keeps room for two quick actions, the wishlist's and the compare's, also when it shows fewer: the list's
+  // heading lines up with every row (category-products-head.vue).
+  &__actions {
+    #{$list} & {
+      @container (min-width: theme("containers.4xl")) {
+        @apply min-w-[calc((var(--vc-icon-size)+0.75rem)*2)];
+      }
+    }
+  }
 }
 </style>
