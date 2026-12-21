@@ -39,7 +39,9 @@ export function isThemeFontUrl(value: unknown): value is string {
   try {
     const url = new URL(value);
 
-    return url.protocol === "https:" && url.hostname === GOOGLE_FONTS_HOST && !url.port && !url.username && !url.password;
+    return (
+      url.protocol === "https:" && url.hostname === GOOGLE_FONTS_HOST && !url.port && !url.username && !url.password
+    );
   } catch {
     return false;
   }

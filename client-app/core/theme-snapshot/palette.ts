@@ -38,21 +38,18 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
 
   activatePreset();
 
-  watch(
-    getPalette,
-    (palette) => {
-      if (hasWhiteLabelingPreset()) {
-        return;
-      }
+  watch(getPalette, (palette) => {
+    if (hasWhiteLabelingPreset()) {
+      return;
+    }
 
-      applyPalette(palette);
+    applyPalette(palette);
 
-      const { preset, darkPreset } = themeContext.value;
+    const { preset, darkPreset } = themeContext.value;
 
-      if (preset) {
-        writeThemeVariables(preset, darkPreset);
-        activatePreset();
-      }
-    },
-  );
+    if (preset) {
+      writeThemeVariables(preset, darkPreset);
+      activatePreset();
+    }
+  });
 }

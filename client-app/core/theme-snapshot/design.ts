@@ -1,7 +1,12 @@
 import { watch } from "vue";
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { isRecord, isStringRecord, Logger, withTimeout } from "@/core/utilities";
-import { loadDesignFonts, replaceStylesheetLinks, setDesignAttribute, setPresetAttribute } from "@/core/utilities/design";
+import {
+  loadDesignFonts,
+  replaceStylesheetLinks,
+  setDesignAttribute,
+  setPresetAttribute,
+} from "@/core/utilities/design";
 import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";

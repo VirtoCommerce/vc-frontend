@@ -62,7 +62,11 @@ function readFonts(file: string, text: string | undefined, violations: IThemeVio
 
     if (!isAllowed) {
       violations.push(
-        violation(file, "font", `${font}: fonts come from ${THEME_FONTS_PREFIX} only; an asset library font goes in an @font-face`),
+        violation(
+          file,
+          "font",
+          `${font}: fonts come from ${THEME_FONTS_PREFIX} only; an asset library font goes in an @font-face`,
+        ),
       );
     }
 
