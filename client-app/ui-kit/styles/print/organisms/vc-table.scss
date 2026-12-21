@@ -41,7 +41,7 @@
     @apply hidden;
   }
 
-  // Checkboxes and radios are screen-only, so the selection column would print empty.
+  // Checkboxes are screen-only and a chosen row is not a printable fact, so the selection column does not print.
   &__selection-cell {
     $selectionCell: &;
 
@@ -57,7 +57,7 @@
 
     &:first-child,
     #{$selectionCell} + & {
-      @apply whitespace-nowrap font-bold;
+      @apply font-bold;
     }
 
     &::before,

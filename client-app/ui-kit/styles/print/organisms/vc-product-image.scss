@@ -11,8 +11,6 @@
 
   &__img,
   &__carousel-img {
-    --vc-image-object-fit: cover;
-
     @apply aspect-square;
   }
 }
