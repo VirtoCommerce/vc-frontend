@@ -9,7 +9,8 @@
 </template>
 
 <script lang="ts" setup>
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
+import { useBreakpoints } from "@/ui-kit/composables";
 import ProductSkeletonGrid from "@/shared/catalog/components/product-skeleton-grid.vue";
 import WishlistProductItemSkeleton from "@/shared/wishlists/components/wishlist-product-item-skeleton.vue";
 

@@ -127,13 +127,14 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
 import { NAV_INDEX_ITEMS } from "@/core/constants/brands";
 import { getGroupByLetter } from "@/core/utilities/brands";
 import { useBrands } from "@/shared/catalog";
+import { useBreakpoints } from "@/ui-kit/composables";
 
 const ITEMS_PER_PAGE = 1000;
 const MIN_ITEMS_TO_SHOW_FULL_WIDTH = 10;

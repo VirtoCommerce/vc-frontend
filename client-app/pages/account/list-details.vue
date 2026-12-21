@@ -130,7 +130,7 @@
 </template>
 
 <script lang="ts" setup>
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { cloneDeep, isEqual, keyBy, pick } from "lodash-es";
 import { computed, ref, watchEffect, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
@@ -157,6 +157,7 @@ import {
   WishlistLineItems,
   WishlistProductsSkeleton,
 } from "@/shared/wishlists";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type {
   InputUpdateWishlistItemsType,
   InputUpdateWishlistLineItemType,

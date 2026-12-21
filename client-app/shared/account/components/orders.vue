@@ -125,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useLocalStorage } from "@vueuse/core";
+import { breakpointsTailwind, useLocalStorage } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -136,6 +136,7 @@ import { Sort } from "@/core/types";
 import { useOrderNavigation } from "@/shared/account/composables/useOrderNavigation";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { useUser } from "../composables";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";

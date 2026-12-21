@@ -151,9 +151,10 @@
 </template>
 
 <script lang="ts" setup>
-import { breakpointsTailwind, useBreakpoints, useElementVisibility } from "@vueuse/core";
+import { breakpointsTailwind, useElementVisibility } from "@vueuse/core";
 import { computed, ref, shallowRef, toRef, watch } from "vue";
 import { areStringOrNumberEqual } from "@/core/utilities";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type {
   SearchProductFilterRangeValue,
   SearchProductFilterResult,

@@ -34,9 +34,10 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useElementBounding, useEventListener, useMediaQuery } from "@vueuse/core";
+import { useElementBounding, useEventListener, useMediaQuery } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import { useSmartSticky } from "../../../composables/useSmartSticky";
 

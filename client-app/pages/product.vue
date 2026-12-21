@@ -131,7 +131,7 @@
 
 <script setup lang="ts">
 import { useSeoMeta } from "@unhead/vue";
-import { useBreakpoints, useElementVisibility } from "@vueuse/core";
+import { useElementVisibility } from "@vueuse/core";
 import { computed, defineAsyncComponent, ref, shallowRef, toRef, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useBreadcrumbs, usePageTitle, useSeoKeywords } from "@/core/composables";
@@ -178,6 +178,7 @@ import {
   useProductTemplate,
 } from "@/shared/static-content";
 import { useXPickup } from "@/shared/x-pickup/composables/useXPickup";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { ISortInfo } from "@/core/types";
 import type { FiltersDisplayOrderType, ProductsFiltersType } from "@/shared/catalog";

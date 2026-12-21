@@ -31,9 +31,10 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed } from "vue";
 import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { facets } from "../composables/useUserOrders";
 import { useUserOrdersFilter } from "../composables/useUserOrdersFilter";
 

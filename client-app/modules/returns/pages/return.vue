@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs } from "@/core/composables";
@@ -153,6 +153,7 @@ import { useUser } from "@/shared/account/composables/useUser";
 import { downloadFile } from "@/shared/files";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
+import { useBreakpoints } from "@/ui-kit/composables";
 import CancelReturnModal from "@/modules/returns/components/cancel-return-modal.vue";
 import ReturnItemSummary from "@/modules/returns/components/return-item-summary.vue";
 

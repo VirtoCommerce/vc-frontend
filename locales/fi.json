@@ -126,6 +126,7 @@
       "status": "Tila",
       "date": "Päivämäärä",
       "created_date": "Luontipäivämäärä",
+      "print_page_number": "Sivu {page}/{pages}",
       "sort_by": "Järjestä:",
       "sku": "SKU",
       "true_property": "Kyllä",

@@ -105,13 +105,13 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useClipboard } from "@vueuse/core";
+import { useClipboard } from "@vueuse/core";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { WishlistScopeType } from "@/core/api/graphql/types";
 import { Logger } from "@/core/utilities";
 import { useNotifications } from "@/shared/notification";
-import { useComponentId } from "@/ui-kit/composables";
+import { useBreakpoints, useComponentId } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import { useWishlistSharingScopes } from "../composables/useWishlistSharingScopes";
 import { useWishlists } from "../composables/useWishlists";

@@ -15,8 +15,9 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref } from "vue";
+import { useBreakpoints } from "@/ui-kit/composables";
 import CatalogMenuItem from "./catalog-menu-item.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 

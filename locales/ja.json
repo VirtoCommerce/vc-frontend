@@ -126,6 +126,7 @@
       "status": "状態",
       "date": "日付",
       "created_date": "作成日",
+      "print_page_number": "{page} / {pages} ページ",
       "sort_by": "並び替え:",
       "sku": "SKU",
       "true_property": "はい",

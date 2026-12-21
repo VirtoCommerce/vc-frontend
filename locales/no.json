@@ -126,6 +126,7 @@
       "status": "Status",
       "date": "Dato",
       "created_date": "Opprettelsesdato",
+      "print_page_number": "Side {page} av {pages}",
       "sort_by": "Sorter etter:",
       "sku": "SKU",
       "true_property": "Ja",

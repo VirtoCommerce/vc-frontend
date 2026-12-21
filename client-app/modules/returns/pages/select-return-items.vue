@@ -152,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -162,6 +162,7 @@ import { useReturnErrors } from "@/modules/returns/composables/useReturnErrors";
 import { useReturnPolicy } from "@/modules/returns/composables/useReturnPolicy";
 import { useReturnableItems } from "@/modules/returns/composables/useReturnableItems";
 import { BackButtonInHeader } from "@/shared/layout";
+import { useBreakpoints } from "@/ui-kit/composables";
 import ReturnQuantityInput from "@/modules/returns/components/return-quantity-input.vue";
 
 interface IProps {

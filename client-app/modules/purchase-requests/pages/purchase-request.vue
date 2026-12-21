@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { onMounted, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs } from "@/core/composables";
@@ -63,6 +63,7 @@ import { usePurchaseRequest } from "@/modules/purchase-requests/composables/useP
 import { ProceedTo } from "@/shared/checkout/components";
 import { downloadFile } from "@/shared/files/utils";
 import { BackButtonInHeader } from "@/shared/layout";
+import { useBreakpoints } from "@/ui-kit/composables";
 import QuoteLineItems from "@/modules/quotes/components/quote-line-items.vue";
 import QuoteSummary from "@/modules/quotes/components/quote-summary.vue";
 

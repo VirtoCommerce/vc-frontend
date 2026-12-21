@@ -247,10 +247,11 @@
 </template>
 
 <script setup lang="ts">
-import { onKeyStroke, useBreakpoints, useEventListener, usePreferredReducedMotion } from "@vueuse/core";
+import { onKeyStroke, useEventListener, usePreferredReducedMotion } from "@vueuse/core";
 import { cloneDeep } from "lodash-es";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import {
   filterOptions,

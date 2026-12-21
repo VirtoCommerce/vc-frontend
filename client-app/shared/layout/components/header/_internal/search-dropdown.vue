@@ -163,7 +163,7 @@
 </template>
 
 <script setup lang="ts">
-import { useDebounceFn, useBreakpoints } from "@vueuse/core";
+import { useDebounceFn } from "@vueuse/core";
 import { pickBy } from "lodash-es";
 import { computed, onMounted, ref, toRefs, toValue, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -174,6 +174,7 @@ import { getProductListIndex } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useSearchBar } from "@/shared/layout/composables/useSearchBar";
 import { highlightSearchText } from "@/shared/layout/utils";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import nothingFoundImgRaw from "@/ui-kit/images/nothing-found.svg?raw";
 import SearchBarProductCard from "./search-bar/_internal/search-bar-product-card.vue";

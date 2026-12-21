@@ -126,6 +126,7 @@
       "status": "Stato",
       "date": "Data",
       "created_date": "Data di creazione",
+      "print_page_number": "Pagina {page} di {pages}",
       "sort_by": "Ordina per:",
       "sku": "SKU",
       "true_property": "Sì",

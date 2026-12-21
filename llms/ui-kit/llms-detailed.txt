@@ -982,6 +982,10 @@ Base container component for displaying product cards with three adaptive layout
 
 **useComponentId** (`composables/useComponentId.ts`)
 
+**useBreakpoints** (`composables/useBreakpoints.ts`)
+
+VueUse `useBreakpoints` with the same API, but the answers hold the screen layout while the page is printed (between `beforeprint` and `afterprint`), so printing never switches to the mobile layout. Import it instead of VueUse's (enforced by ESLint).
+
 **useSmartSticky** (`composables/useSmartSticky.ts`)
 
 Advanced composable for intelligent sticky positioning. Used internally by `VcLayout`.

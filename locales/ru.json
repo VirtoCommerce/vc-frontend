@@ -126,6 +126,7 @@
       "status": "Статус",
       "date": "Дата",
       "created_date": "Дата создания",
+      "print_page_number": "Страница {page} из {pages}",
       "sort_by": "Сортировать по:",
       "sku": "SKU",
       "true_property": "Да",
