@@ -127,6 +127,27 @@ describe("OrdersListRow", () => {
     expect(goToOrderDetails).toHaveBeenCalledWith(expect.objectContaining({ id: "order-1" }));
   });
 
+  it("leaves a button to itself when its handler replaces the clicked icon", () => {
+    const wrapper = mountRow({ card: false });
+    const button = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]').element;
+    const icon = document.createElement("span");
+
+    button.append(icon);
+    button.addEventListener("click", () => icon.remove());
+    icon.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(goToOrderDetails).not.toHaveBeenCalled();
+  });
+
+  it("leaves clicks inside the opened lines of a card to the lines", async () => {
+    const wrapper = mountRow();
+
+    await wrapper.find(TOGGLE).trigger("click");
+    await wrapper.findComponent(OrderLinesPreview).trigger("click");
+
+    expect(goToOrderDetails).not.toHaveBeenCalled();
+  });
+
   it("leaves the row's own links and buttons to themselves", async () => {
     const wrapper = mountRow();
 

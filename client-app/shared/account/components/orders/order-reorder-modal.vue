@@ -127,7 +127,13 @@
           :aria-labelledby="unavailableTitleId"
         >
           <VcTypography :id="unavailableTitleId" tag="h3" variant="h5">
-            {{ $t("pages.account.orders.reorder.unavailable_title", unavailableLines.length) }}
+            {{
+              $t(
+                "pages.account.orders.reorder.unavailable_title",
+                { n: $n(unavailableLines.length) },
+                unavailableLines.length,
+              )
+            }}
           </VcTypography>
 
           <VcLineItems :items="unavailableItems" :with-header="false" with-image with-properties>
@@ -213,6 +219,8 @@ interface IProps {
   order: CustomerOrderType;
 }
 
+type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
+
 interface IPriceBadge {
   color: "warning" | "success";
   icon: string;
@@ -237,8 +245,6 @@ interface IReorderItem {
 }
 
 const props = defineProps<IProps>();
-
-type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
 
 const NOTIFICATIONS_GROUP = "order-reorder";
 
@@ -284,8 +290,18 @@ const pricesByProductId = computed(
         : (pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item]),
     ),
 );
-// Until a quantity change is priced, the kept response holds the totals of the previous quantity.
-const arePricesCurrent = computed(() => availableLines.value.every((line) => !!getCurrentPrices(line)));
+// Until a quantity change is priced, the kept response holds the totals of the previous quantity. A product the
+// response leaves out has no price rather than an old one, so it does not hold the subtotal back.
+const arePricesCurrent = computed(
+  () =>
+    !!pricesSumResult.value &&
+    !pricesSumError.value &&
+    availableLines.value.every((line) => {
+      const prices = pricesByProductId.value.get(line.productId);
+
+      return !prices || prices.quantity === getQuantity(line);
+    }),
+);
 
 const availableItems = computed(() => availableLines.value.map(toItem));
 const unavailableItems = computed(() => unavailableLines.value.map(toItem));
