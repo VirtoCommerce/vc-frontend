@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
@@ -24,6 +24,12 @@ vi.mock("@/shared/modal", () => ({
 
 vi.mock("@/core/composables", () => ({
   useBrowserTarget: () => ({ browserTarget: { value: "_self" } }),
+}));
+
+const goToOrderDetails = vi.hoisted(() => vi.fn());
+
+vi.mock("../../composables/useOrderNavigation", () => ({
+  useOrderNavigation: () => ({ goToOrderDetails }),
 }));
 
 // The real tooltip mounts its content only while it is open, so the stub never renders it.
@@ -59,6 +65,7 @@ function createOrder(overrides: Partial<CustomerOrderType> = {}): CustomerOrderT
     status: "New",
     customerName: "Jane Buyer",
     purchaseOrderNumber: "PO-77",
+    inPayments: [{ number: "IN-5" }],
     currency: { code: "USD" },
     total: { amount: 3, formattedAmount: "$3.00", currency: { code: "USD" } },
     items: [lineItem("1", "Steel bolt", "SB-1", 2), lineItem("2", "Eyebolt M10", "EB-10", 5)],
@@ -92,11 +99,62 @@ async function expand(wrapper: ReturnType<typeof mountRow>) {
   return wrapper.findComponent(OrderLinesPreview);
 }
 
+const PO = 'pages.account.orders.quick_list.purchase_order{"number":"PO-77"}';
+const INVOICE = 'pages.account.orders.quick_list.invoice{"number":"IN-5"}';
+
 describe("OrdersListRow", () => {
-  it("shows the PO number under the order number, and the buyer only for all orders", () => {
-    expect(mountRow().text()).not.toContain("Jane Buyer");
-    expect(mountRow().text()).toContain('pages.account.orders.quick_list.purchase_order{"number":"PO-77"}');
-    expect(mountRow({ orderScope: "organization" }).text()).toContain("Jane Buyer");
+  beforeEach(() => {
+    goToOrderDetails.mockClear();
+  });
+
+  it("shows the PO number in my orders and the buyer instead of it in all orders, with the invoice in both", () => {
+    const myOrders = mountRow().text();
+    const allOrders = mountRow({ orderScope: "organization" }).text();
+
+    expect(myOrders).not.toContain("Jane Buyer");
+    expect(myOrders).toContain(PO);
+    expect(myOrders).toContain(INVOICE);
+    expect(allOrders).toContain("Jane Buyer");
+    expect(allOrders).not.toContain(PO);
+    expect(allOrders).toContain(INVOICE);
+  });
+
+  it("opens the order on a click anywhere in the row", async () => {
+    const wrapper = mountRow({ card: false });
+
+    await wrapper.find("td").trigger("click");
+
+    expect(goToOrderDetails).toHaveBeenCalledWith(expect.objectContaining({ id: "order-1" }));
+  });
+
+  it("leaves a button to itself when its handler replaces the clicked icon", () => {
+    const wrapper = mountRow({ card: false });
+    const button = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]').element;
+    const icon = document.createElement("span");
+
+    button.append(icon);
+    button.addEventListener("click", () => icon.remove());
+    icon.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(goToOrderDetails).not.toHaveBeenCalled();
+  });
+
+  it("leaves clicks inside the opened lines of a card to the lines", async () => {
+    const wrapper = mountRow();
+
+    await wrapper.find(TOGGLE).trigger("click");
+    await wrapper.findComponent(OrderLinesPreview).trigger("click");
+
+    expect(goToOrderDetails).not.toHaveBeenCalled();
+  });
+
+  it("leaves the row's own links and buttons to themselves", async () => {
+    const wrapper = mountRow();
+
+    await wrapper.find("a").trigger("click");
+    await wrapper.find(TOGGLE).trigger("click");
+
+    expect(goToOrderDetails).not.toHaveBeenCalled();
   });
 
   it('lists the matched lines as "contains" when the keyword matches a product', () => {
@@ -126,7 +184,7 @@ describe("OrdersListRow", () => {
     });
     const wrapper = mountRow({ order });
 
-    expect(wrapper.text()).toContain("pages.account.orders.quick_list.items1");
+    expect(wrapper.text()).toContain('pages.account.orders.quick_list.items{"n":"1"}');
     expect(wrapper.text()).toContain('pages.account.orders.quick_list.units{"n":"2"}');
     expect(wrapper.findComponent(OrderThumbnails).props("items")).toHaveLength(1);
     expect((await expand(wrapper)).props("items").map((item: OrderLineItemType) => item.id)).toEqual(["1"]);
@@ -152,7 +210,7 @@ describe("OrdersListRow", () => {
     const wrapper = mountRow({ card: false });
     const iconButton = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]');
 
-    expect(iconButton.attributes("aria-label")).toBe("pages.account.orders.quick_list.items2");
+    expect(iconButton.attributes("aria-label")).toBe('pages.account.orders.quick_list.items{"n":"2"}');
 
     await iconButton.trigger("click");
 

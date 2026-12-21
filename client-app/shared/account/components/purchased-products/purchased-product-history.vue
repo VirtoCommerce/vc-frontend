@@ -1,8 +1,8 @@
 <template>
   <section class="purchased-product-history" :aria-labelledby="titleId">
-    <h3 :id="titleId" class="purchased-product-history__title">
+    <VcTypography :id="titleId" tag="h3" variant="h6" font-size="0.875rem" text-transform="none">
       {{ $t("pages.account.orders.by_item.history_title") }}
-    </h3>
+    </VcTypography>
 
     <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon role="alert">
       {{ $t("pages.account.orders.by_item.history_load_error") }}
@@ -27,7 +27,7 @@
           :title="$t('pages.account.orders.quick_list.order_label')"
           row-header
         >
-          <VcLink :to="getOrderRoute(item)">{{ item.orderNumber }}</VcLink>
+          <VcLink :to="getOrderRoute(item)" :target="linkTarget" :rel="linkRel">{{ item.orderNumber }}</VcLink>
         </VcTableColumn>
 
         <VcTableColumn id="orderDate" v-slot="{ item }" :title="$t('pages.account.orders.date_label')" width="8rem">
@@ -66,7 +66,12 @@
             class="purchased-product-history__card"
             :class="{ 'purchased-product-history__card--cancelled': item.isCancelled }"
           >
-            <VcLink class="purchased-product-history__number" :to="getOrderRoute(item)">
+            <VcLink
+              class="purchased-product-history__number"
+              :to="getOrderRoute(item)"
+              :target="linkTarget"
+              :rel="linkRel"
+            >
               {{ item.orderNumber }}
             </VcLink>
 
@@ -100,7 +105,7 @@
         append-icon="arrow-right"
         @click="emit('showOrders')"
       >
-        {{ $t("pages.account.orders.by_item.show_orders", ordersCount) }}
+        {{ $t("pages.account.orders.by_item.show_orders", { n: $n(ordersCount) }, ordersCount) }}
       </VcButton>
     </template>
   </section>
@@ -113,6 +118,8 @@ import {
   useGetOrganizationPurchasedProductOrdersQuery,
   useGetPurchasedProductOrdersQuery,
 } from "@/core/api/graphql/orders";
+import { useBrowserTarget } from "@/core/composables";
+import { BrowserTargetType } from "@/core/enums";
 import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderStatus from "../order-status.vue";
@@ -132,6 +139,8 @@ interface IProps {
 const emit = defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
+
+const { browserTarget } = useBrowserTarget();
 
 const titleId = useComponentId("purchased-product-history-title");
 
@@ -165,6 +174,9 @@ const rows = computed(() => orders.value.map((order, index) => ({ ...order, id: 
 
 const ordersCount = computed(() => new Set(orders.value.map((order) => order.orderId)).size);
 
+const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
+const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+
 function getOrderRoute(order: PurchasedProductOrderFragment): RouteLocationRaw {
   return { name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: order.orderId } };
 }
@@ -178,10 +190,6 @@ function getRowClass(order: PurchasedProductOrderFragment): Record<string, boole
 .purchased-product-history {
   @apply flex flex-col items-start gap-2;
 
-  &__title {
-    @apply text-sm font-bold;
-  }
-
   &__table {
     @apply w-full;
   }
@@ -193,9 +201,7 @@ function getRowClass(order: PurchasedProductOrderFragment): Record<string, boole
   }
 
   &__card {
-    @apply grid gap-x-3 gap-y-1 border-b border-neutral-200 px-3 py-2 text-sm;
-
-    grid-template-columns: minmax(0, 1fr) auto;
+    @apply grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-b border-neutral-200 px-3 py-2 text-sm;
 
     &:last-child {
       @apply border-b-0;

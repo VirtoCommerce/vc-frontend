@@ -1602,6 +1602,7 @@
         "quick_list": {
           "order_label": "Order",
           "purchase_order": "Inköpsorder {number}",
+          "invoice": "Faktura {number}",
           "contains": "Innehåller",
           "quantity": "×{quantity}",
           "items": "Inga artiklar | {n} artikel | {n} artiklar",
@@ -1641,6 +1642,7 @@
           "item_label": "Artikel",
           "ordered_label": "Beställt",
           "last_ordered": "Senast beställd",
+          "last_ordered_on": "Senast beställd {date}",
           "price_label": "Pris",
           "quantity_label": "Antal",
           "orders_count": "Inga ordrar | {n} order | {n} ordrar",

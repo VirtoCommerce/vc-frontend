@@ -1602,6 +1602,7 @@
         "quick_list": {
           "order_label": "订单",
           "purchase_order": "采购单 {number}",
+          "invoice": "发票 {number}",
           "contains": "包含",
           "quantity": "×{quantity}",
           "items": "无商品 | {n} 件商品 | {n} 件商品",
@@ -1641,6 +1642,7 @@
           "item_label": "商品",
           "ordered_label": "已订购",
           "last_ordered": "最近订购",
+          "last_ordered_on": "最近订购 {date}",
           "price_label": "价格",
           "quantity_label": "数量",
           "orders_count": "无订单 | {n} 个订单 | {n} 个订单",

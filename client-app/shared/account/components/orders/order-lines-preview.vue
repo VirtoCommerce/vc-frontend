@@ -3,7 +3,7 @@
     class="order-lines-preview"
     :class="{ 'order-lines-preview--compact': compact }"
     :items="lines"
-    :description="$t('pages.account.orders.quick_list.items', lines.length)"
+    :description="$t('pages.account.orders.quick_list.items', { n: $n(lines.length) }, lines.length)"
     :hide-default-header="compact"
     :bordered="!compact"
     :mobile-bordered="!compact"
@@ -114,9 +114,7 @@ const lines = computed(() =>
   }
 
   &__card {
-    @apply grid items-center gap-x-3 border-b border-neutral-200 px-3 py-2 text-sm;
-
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-neutral-200 px-3 py-2 text-sm;
 
     &:last-child {
       @apply border-b-0;

@@ -1602,6 +1602,7 @@
         "quick_list": {
           "order_label": "Ordre",
           "purchase_order": "Innkjøpsordre {number}",
+          "invoice": "Faktura {number}",
           "contains": "Inneholder",
           "quantity": "×{quantity}",
           "items": "Ingen varer | {n} vare | {n} varer",
@@ -1641,6 +1642,7 @@
           "item_label": "Vare",
           "ordered_label": "Bestilt",
           "last_ordered": "Sist bestilt",
+          "last_ordered_on": "Sist bestilt {date}",
           "price_label": "Pris",
           "quantity_label": "Antall",
           "orders_count": "Ingen ordrer | {n} ordre | {n} ordrer",

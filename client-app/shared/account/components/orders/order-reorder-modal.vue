@@ -44,7 +44,7 @@
           with-properties
           with-price
           with-total
-          :with-subtotal="!pricesSumError"
+          :with-subtotal="arePricesCurrent"
           :subtotal-currency-code="currencyCode"
         >
           <template #titles>
@@ -127,7 +127,13 @@
           :aria-labelledby="unavailableTitleId"
         >
           <VcTypography :id="unavailableTitleId" tag="h3" variant="h5">
-            {{ $t("pages.account.orders.reorder.unavailable_title", unavailableLines.length) }}
+            {{
+              $t(
+                "pages.account.orders.reorder.unavailable_title",
+                { n: $n(unavailableLines.length) },
+                unavailableLines.length,
+              )
+            }}
           </VcTypography>
 
           <VcLineItems :items="unavailableItems" :with-header="false" with-image with-properties>
@@ -183,7 +189,7 @@
           @click="addToCart(close)"
         >
           <span class="order-reorder-modal__add-text">
-            {{ $t("pages.account.orders.reorder.add_items", selectedLines.length) }}
+            {{ $t("pages.account.orders.reorder.add_items", { n: $n(selectedLines.length) }, selectedLines.length) }}
           </span>
 
           <span class="order-reorder-modal__add-text-short">{{ $t("common.buttons.add_to_cart") }}</span>
@@ -204,7 +210,7 @@ import { getProductRoute, getReorderLines, getReorderPriceChange } from "@/core/
 import { InStock } from "@/shared/catalog";
 import { useComponentId } from "@/ui-kit/composables";
 import { useReorderToCart } from "../../composables/useReorderToCart";
-import type { CustomerOrderType } from "@/core/api/graphql/types";
+import type { CustomerOrderType, GetProductsPricesSumQuery } from "@/core/api/graphql/types";
 import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
@@ -212,6 +218,8 @@ import QuantityControl from "@/shared/common/components/quantity-control.vue";
 interface IProps {
   order: CustomerOrderType;
 }
+
+type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
 
 interface IPriceBadge {
   color: "warning" | "success";
@@ -273,8 +281,26 @@ const isPricesPending = computed(
   () => !!pricesSumItems.value.length && !pricesSumResult.value && !pricesSumError.value,
 );
 
+// A failed refetch keeps the previous response, whose prices no longer match the quantities.
 const pricesByProductId = computed(
-  () => new Map((pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item])),
+  () =>
+    new Map(
+      pricesSumError.value
+        ? []
+        : (pricesSumResult.value?.productsPricesSum?.items ?? []).map((item) => [item.productId, item]),
+    ),
+);
+// Until a quantity change is priced, the kept response holds the totals of the previous quantity. A product the
+// response leaves out has no price rather than an old one, so it does not hold the subtotal back.
+const arePricesCurrent = computed(
+  () =>
+    !!pricesSumResult.value &&
+    !pricesSumError.value &&
+    availableLines.value.every((line) => {
+      const prices = pricesByProductId.value.get(line.productId);
+
+      return !prices || prices.quantity === getQuantity(line);
+    }),
 );
 
 const availableItems = computed(() => availableLines.value.map(toItem));
@@ -290,7 +316,7 @@ const hasInvalidSelected = computed(() => selectedLines.value.some((line) => inv
 
 const selectedSummary = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", {
-    items: t("pages.account.orders.quick_list.items", selectedLines.value.length),
+    items: t("pages.account.orders.quick_list.items", { n: n(selectedLines.value.length) }, selectedLines.value.length),
     units: t("pages.account.orders.quick_list.units", { n: n(selectedUnits.value) }, selectedUnits.value),
   }),
 );
@@ -312,9 +338,14 @@ function getQuantity(line: ReorderLineType): number {
   return quantities.value[line.id] ?? line.quantity;
 }
 
+function getCurrentPrices(line: ReorderLineType): ProductPricesType | undefined {
+  const prices = pricesByProductId.value.get(line.productId);
+
+  return prices?.quantity === getQuantity(line) ? prices : undefined;
+}
+
 function toItem(line: ReorderLineType): IReorderItem {
-  // A failed refetch keeps the previous response, whose prices no longer match the quantities.
-  const prices = pricesSumError.value ? undefined : pricesByProductId.value.get(line.productId);
+  const prices = getCurrentPrices(line);
   const currentPrice = prices?.showPlacedPrice ? prices.placedPrice : prices?.listPrice;
 
   return {
@@ -365,7 +396,7 @@ function selectAll(value: boolean): void {
 async function addToCart(close: () => void): Promise<void> {
   const linesToAdd = selectedLines.value.map((line) => ({ ...line, quantity: getQuantity(line) }));
   const isAdded = await addReorderLines(linesToAdd, (count) =>
-    t("pages.account.orders.reorder.added", { number: props.order.number }, count),
+    t("pages.account.orders.reorder.added", { number: props.order.number, n: n(count) }, count),
   );
 
   if (isAdded) {

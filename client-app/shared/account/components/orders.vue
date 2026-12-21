@@ -142,6 +142,7 @@ import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
+import { getKeywordText } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
@@ -221,14 +222,14 @@ const isNotOrderedSearch = computed(() => !!appliedKeyword.value && isFilterEmpt
 const searchSummary = computed(() =>
   t(
     "pages.account.orders.quick_list.search_summary",
-    { keyword: appliedKeyword.value, n: n(totalCount.value) },
+    { keyword: getKeywordText(appliedKeyword.value), n: n(totalCount.value) },
     totalCount.value,
   ),
 );
 
 const emptyTitle = computed(() => {
   if (isNotOrderedSearch.value) {
-    return t("pages.account.orders.empty_states.not_ordered.title", { keyword: appliedKeyword.value });
+    return t("pages.account.orders.empty_states.not_ordered.title", { keyword: getKeywordText(appliedKeyword.value) });
   }
 
   return hasSearchOrFilters.value

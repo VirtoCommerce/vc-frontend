@@ -18,7 +18,7 @@
         data-test-id="purchased-products-add-selected-button"
         @click="emit('add')"
       >
-        {{ $t("pages.account.orders.reorder.add_items", count) }}
+        {{ $t("pages.account.orders.reorder.add_items", { n: $n(count) }, count) }}
       </VcButton>
     </div>
   </section>
