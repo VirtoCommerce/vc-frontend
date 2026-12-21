@@ -1,29 +1,66 @@
 <template>
-  <VcLineItems
+  <VcTable
     class="order-lines-preview"
+    :class="{ 'order-lines-preview--compact': compact }"
     :items="lines"
-    :with-header="!compact"
-    with-image
-    :with-price="!compact"
-    :browser-target="browserTarget"
+    :description="$t('pages.account.orders.quick_list.items', lines.length)"
+    :hide-default-header="compact"
+    :bordered="!compact"
+    :mobile-bordered="!compact"
+    mobile-breakpoint="md"
+    hide-default-footer
   >
-    <template v-if="!compact" #titles>
-      <div class="order-lines-preview__quantity-title">
-        {{ $t("common.labels.quantity") }}
-      </div>
-    </template>
+    <VcTableColumn id="name" v-slot="{ item }" :title="$t('common.labels.product')" row-header>
+      <span class="order-lines-preview__product">
+        <VcImage class="order-lines-preview__image" :src="item.imageUrl" size-suffix="sm" lazy alt="" />
 
-    <template #default="{ item }">
+        <span class="order-lines-preview__name">{{ item.name }}</span>
+      </span>
+    </VcTableColumn>
+
+    <VcTableColumn
+      v-if="!compact"
+      id="price"
+      v-slot="{ item }"
+      :title="$t('common.labels.price_per_item')"
+      align="right"
+      width="9rem"
+    >
+      <VcPriceDisplay :value="item.price" />
+    </VcTableColumn>
+
+    <VcTableColumn
+      id="quantity"
+      v-slot="{ item }"
+      :title="$t('common.labels.quantity')"
+      align="right"
+      :width="compact ? '4rem' : '6rem'"
+    >
       <span class="order-lines-preview__quantity">
         {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
       </span>
+    </VcTableColumn>
+
+    <template #mobile-item="{ item }">
+      <div class="order-lines-preview__card">
+        <VcImage class="order-lines-preview__image" :src="item.imageUrl" size-suffix="sm" lazy alt="" />
+
+        <span class="order-lines-preview__name">{{ item.name }}</span>
+
+        <span class="order-lines-preview__card-numbers">
+          <VcPriceDisplay v-if="!compact" :value="item.price" />
+
+          <span class="order-lines-preview__quantity">
+            {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
+          </span>
+        </span>
+      </div>
     </template>
-  </VcLineItems>
+  </VcTable>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useBrowserTarget } from "@/core/composables";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -33,35 +70,61 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { browserTarget } = useBrowserTarget();
-
-// The orders list loads lines without their products, so the lines carry no product link and are never shown as deleted.
+// The orders list loads lines without their products, so the names are plain text, not product links.
 const lines = computed(() =>
-  props.items.map((item) => {
-    const price = item.showPlacedPrice ? item.placedPrice : item.price;
-
-    return {
-      id: item.id,
-      name: item.name,
-      sku: item.sku,
-      imageUrl: item.imageUrl,
-      listPrice: price,
-      actualPrice: price,
-      quantity: item.quantity,
-    };
-  }),
+  props.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    imageUrl: item.imageUrl ?? undefined,
+    price: item.showPlacedPrice ? item.placedPrice : item.price,
+    quantity: item.quantity,
+  })),
 );
 </script>
 
 <style lang="scss">
 .order-lines-preview {
-  &__quantity-title {
-    @apply text-center;
+  $compact: "";
+
+  &--compact {
+    $compact: &;
   }
 
-  // VcLineItems sizes its header column by this cell, so the cell must fit the "Quantity" title.
+  &__product {
+    @apply flex items-center gap-3;
+  }
+
+  &__image {
+    --vc-image-object-fit: contain;
+
+    @apply size-10 shrink-0 rounded-[--vc-radius] border border-neutral-200;
+  }
+
+  &__name {
+    @apply min-w-0 font-bold;
+
+    // The quick view is a narrow tooltip; the opened lines show the full names.
+    #{$compact} & {
+      @apply line-clamp-2;
+    }
+  }
+
   &__quantity {
-    @apply block min-w-20 text-center text-sm font-bold tabular-nums text-neutral-900;
+    @apply font-bold tabular-nums;
+  }
+
+  &__card {
+    @apply grid items-center gap-x-3 border-b border-neutral-200 px-3 py-2 text-sm;
+
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    &:last-child {
+      @apply border-b-0;
+    }
+  }
+
+  &__card-numbers {
+    @apply flex flex-col items-end;
   }
 }
 </style>
