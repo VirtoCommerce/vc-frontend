@@ -129,7 +129,8 @@ fails on one ([Checks](#checks)).
 ### Component styles are layered for you
 
 `postcss.sfc-layers.cjs` (registered in `postcss.config.cjs`, after `tailwindcss`) wraps every
-Vue SFC `<style>` module: `client-app/ui-kit/**` → `vc.kit`, every other component → `vc.app`.
+Vue SFC `<style>` module, a kit component's `vc-<name>.scss` loaded by `<style src>` included:
+`client-app/ui-kit/**` → `vc.kit`, every other component → `vc.app`.
 A top-level `@media` whose every comma-separated query starts with `print` or `only print` goes to
 `vc.print` instead, so it beats every design rule in print; `@media screen, print` stays put. The
 plugin hoists `@charset`/`@import`, restates the `_layers.scss` order in front of each module (a
@@ -346,7 +347,7 @@ picker size: `0.625rem` at `xxs`, then `0.75rem`, `0.875rem`, `1rem`, `1.125rem`
 the picker, on its VcVariantPickerGroup or on `html`; `0` lets content such as an image run to the
 card's edge.
 
-A block file is written exactly like the component's own `<style>`: the same BEM nesting and `$x: &`
+A block file is written exactly like the component's own `vc-<name>.scss`: the same BEM nesting and `$x: &`
 captures (rule 13 of `.claude/rules/styles.md`), `@apply` allowed, no prefix. One difference: it loads
 nothing outside its own design folder (a component may `@use "@/ui-kit/styles/focus-ring"`, a design
 file may not). `index.scss` puts `html[data-design="…"]` (`html.dark[data-design="…"]` for `dark/`) in
@@ -384,7 +385,7 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 3. Edit `_tokens.scss` (already loaded in `index.scss`, see [Wiring](#wiring)): replace soft's
    values with yours and set only the tokens that differ from classic: those from the
    [token table](#token-table) or, like soft's `--vc-widget-padding-x`, another `--vc-*` property a
-   component reads in its `<style>`. Point the font-family tokens at your fonts, or delete both to
+   component reads in its `vc-<name>.scss`. Point the font-family tokens at your fonts, or delete both to
    keep classic's Lato:
    ```scss
    html[data-design="mybrand"] {
@@ -406,8 +407,8 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 ### Customise a design
 
 1. Find the token for what you want to change in the [token table](#token-table). Not there? Look
-   for a `--vc-*` custom property the component reads in its `<style>`, such as
-   `var(--vc-button-icon-size, …)` in `vc-button.vue`.
+   for a `--vc-*` custom property the component reads in its `vc-<name>.scss`, such as
+   `var(--vc-button-icon-size, …)` in `vc-button.scss`.
 2. Set it in `client-app/assets/styles/_custom.scss`:
    - every design: `:root { --vc-button-radius: 4px; }`
    - one design: `html[data-design="soft"] { --vc-button-radius: 4px; }`

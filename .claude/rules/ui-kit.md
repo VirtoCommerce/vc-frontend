@@ -10,7 +10,7 @@ tokens, target its BEM classes in their own `_custom.scss`, and merge every upst
 This file covers how the rest of the app **uses** it; how the kit itself changes is in `ui-kit-internals.md`.
 
 Before claiming a component lacks a prop, slot, event or token, open its source:
-`client-app/ui-kit/components/{atoms,molecules,organisms,templates}/<name>/vc-<name>.vue` (+ `vc-<name>.types.d.ts`,
+`client-app/ui-kit/components/{atoms,molecules,organisms,templates}/<name>/vc-<name>.vue` (+ `vc-<name>.scss`, `vc-<name>.types.d.ts`,
 `vc-<name>.stories.ts`). `llms/ui-kit/*` is an outdated summary — the source wins.
 
 ## Using the kit (shared/, modules/, pages/)

@@ -10,6 +10,8 @@ module.exports = {
   content: [
     "./index.html",
     "./client-app/**/*.{vue,js,ts,jsx,tsx}",
+    // Kit component styles live in their own files; utilities named in their `@apply` are generated too.
+    "./client-app/ui-kit/components/**/*.scss",
     // Generated GraphQL types (1+ MiB, 25k-char lines) trigger catastrophic backtracking in the
     // Tailwind class extractor regex, adding tens of seconds to every cold dev start and build.
     // Codegen output cannot contain real class names.

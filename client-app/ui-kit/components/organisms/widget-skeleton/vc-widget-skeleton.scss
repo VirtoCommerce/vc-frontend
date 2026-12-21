@@ -1,0 +1,76 @@
+.vc-widget-skeleton {
+  @apply animate-pulse;
+
+  &--size {
+    &--xs {
+      --placeholder-h: 1.125rem;
+    }
+
+    &--sm {
+      --placeholder-h: 1.375rem;
+    }
+
+    &--md {
+      --placeholder-h: 1.625rem;
+    }
+
+    &--lg {
+      --placeholder-h: 2.625rem;
+    }
+  }
+
+  &__header-container,
+  &__header {
+    *:not(:has(*)) {
+      @apply h-[--placeholder-h] rounded bg-neutral-100;
+
+      &:not([class*="w-"]) {
+        @apply w-2/3;
+      }
+    }
+  }
+
+  &__header {
+    @apply flex grow items-center gap-2;
+  }
+
+  &__slot-container,
+  &__slot {
+    *:not(:has(*)) {
+      @apply mb-2 h-4 rounded bg-neutral-100 last:mb-0;
+
+      &:not([class*="w-"]) {
+        &:nth-child(even) {
+          @apply w-4/5;
+        }
+
+        &:nth-child(odd) {
+          @apply w-2/5;
+        }
+
+        &:nth-child(3n + 3) {
+          @apply w-3/5;
+        }
+
+        &:nth-child(4n + 4) {
+          @apply w-full;
+        }
+
+        &:nth-child(5n + 5) {
+          @apply w-1/5;
+        }
+      }
+    }
+  }
+
+  &__footer-container,
+  &__footer {
+    *:not(:has(*)) {
+      @apply h-5 rounded bg-neutral-100;
+
+      &:not([class*="w-"]) {
+        @apply w-1/3;
+      }
+    }
+  }
+}

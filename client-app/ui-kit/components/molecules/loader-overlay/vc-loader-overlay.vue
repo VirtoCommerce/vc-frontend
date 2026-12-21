@@ -28,28 +28,4 @@ withDefaults(defineProps<IProps>(), {
 });
 </script>
 
-<style lang="scss">
-.vc-loader-overlay {
-  @apply absolute inset-0 z-[996];
-
-  &--with-bg {
-    @apply bg-additional-50/60;
-  }
-
-  &__spinner {
-    @apply absolute top-1/2 left-1/2 flex flex-col items-center -translate-y-1/2 -translate-x-1/2 text-primary;
-
-    &--fixed {
-      @apply fixed;
-    }
-  }
-
-  &__loader {
-    @apply h-6 w-6;
-  }
-
-  &__content {
-    @apply mt-3 max-w-[60ch] text-center text-sm text-additional-950;
-  }
-}
-</style>
+<style lang="scss" src="./vc-loader-overlay.scss"></style>
