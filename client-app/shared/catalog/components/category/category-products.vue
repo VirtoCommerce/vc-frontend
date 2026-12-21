@@ -284,7 +284,9 @@ function sendGASelectItemEvent(product: Product): void {
       }
 
       @media print {
-        @apply grid-cols-4 gap-3;
+        --category-products-columns: 4;
+
+        @apply gap-3;
       }
     }
 

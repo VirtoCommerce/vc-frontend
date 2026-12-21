@@ -13,15 +13,15 @@
   }
 
   &__container {
-    @apply flex-col gap-1 p-0 m-0 max-w-none;
+    @apply flex-col gap-1;
   }
 
   &__content-container {
-    @apply flex w-full p-0 m-0;
+    @apply flex w-full;
   }
 
   &__content {
-    @apply block w-full p-0 m-0;
+    @apply block w-full;
   }
 
   // Filters and account navigation are screen tools; the side column of a document reads under its items.
@@ -31,13 +31,13 @@
     }
 
     #{$right} & {
-      @apply block w-full max-w-none flex-none p-0 m-0;
+      @apply block w-full flex-none;
     }
   }
 
   &__sidebar {
     #{$right} & {
-      @apply grid grid-cols-3 grid-flow-row-dense gap-x-6 gap-y-5 items-start w-full break-inside-auto;
+      @apply grid grid-cols-3 grid-flow-row-dense gap-x-6 gap-y-5 items-start w-full;
     }
   }
 }

@@ -26,8 +26,8 @@
   @include meta.load-css("print/atoms/vc-load-more");
   @include meta.load-css("print/atoms/vc-radio-button");
   @include meta.load-css("print/atoms/vc-scroll-top-button");
+  @include meta.load-css("print/atoms/vc-scrollbar");
   @include meta.load-css("print/atoms/vc-switch");
-  @include meta.load-css("print/atoms/vc-tooltip");
   @include meta.load-css("print/molecules/vc-file-picker");
   @include meta.load-css("print/molecules/vc-nav-button");
   @include meta.load-css("print/molecules/vc-popover");

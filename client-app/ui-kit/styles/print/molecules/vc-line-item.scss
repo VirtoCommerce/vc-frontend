@@ -7,8 +7,7 @@
     }
   }
 
-  &__before,
-  &__after {
+  &__before {
     @apply hidden;
   }
 
@@ -16,12 +15,8 @@
     @apply items-center gap-3;
   }
 
-  &__checkbox {
-    @apply static top-auto left-auto -me-2;
-  }
-
   &__img-container {
-    @apply flex flex-none size-10;
+    @apply flex-none size-10;
   }
 
   &__img {
@@ -42,8 +37,6 @@
 
   &__name {
     --vc-product-title-font-size: theme("fontSize.xs");
-    --vc-product-title-text-color: theme("colors.neutral.950");
-    --vc-product-title-link-color: theme("colors.neutral.950");
 
     @apply mt-0 min-h-0;
   }

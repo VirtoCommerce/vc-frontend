@@ -1,3 +1,6 @@
 .vc-file-picker {
-  @apply hidden;
+  &__drop,
+  &__requirements {
+    @apply hidden;
+  }
 }

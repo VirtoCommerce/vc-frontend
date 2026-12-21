@@ -1,5 +1,5 @@
 .vc-widget {
-  @apply mb-5 p-0 border-none divide-none rounded-none bg-transparent shadow-none break-inside-avoid;
+  @apply mb-5 p-0 border-none divide-none rounded-none bg-transparent shadow-none;
 
   @media (max-width: theme("screens.md")) {
     .vc-container & {
@@ -8,7 +8,7 @@
   }
 
   &__header-container {
-    @apply block mb-1 p-0 border-none;
+    @apply block mb-1 p-0 border-none break-after-avoid;
   }
 
   &__header {
@@ -21,10 +21,6 @@
 
   &__title {
     @apply text-xxs leading-tight font-bold uppercase tracking-wider text-neutral-600;
-  }
-
-  &__slot-container {
-    @apply p-0;
   }
 
   &__slot {

@@ -1,5 +1,16 @@
 .vc-products-grid {
+  $short: "";
+
+  &--short {
+    $short: &;
+  }
+
   &__wrapper {
-    @apply grid-cols-4 gap-3;
+    @apply gap-3;
+
+    // A short grid keeps the one row it was cut to; a full grid prints four cards a row.
+    &:not(#{$short} &) {
+      --cols: 4;
+    }
   }
 }

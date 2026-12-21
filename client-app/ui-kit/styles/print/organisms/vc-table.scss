@@ -1,10 +1,8 @@
 .vc-table {
   $selectionCell: "";
 
-  @apply overflow-visible;
-
   &__scrollbar {
-    @apply overflow-visible max-h-none border-0;
+    @apply max-h-none border-0;
   }
 
   &__caption {

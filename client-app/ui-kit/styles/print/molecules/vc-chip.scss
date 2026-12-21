@@ -17,7 +17,6 @@
     // One size down on paper: md takes sm's values, sm one step below.
     &--sm {
       --icon-size: 0.5rem;
-      --close-button-icon-size: 0.4rem;
       --padding-x: 0.313rem;
       --min-h: 1.125rem;
 
@@ -26,7 +25,6 @@
 
     &--md {
       --icon-size: 0.625rem;
-      --close-button-icon-size: 0.5rem;
       --padding-x: 0.438rem;
       --min-h: 1.5rem;
 
@@ -51,7 +49,6 @@
   &--size--lg {
     $lg: &;
 
-    --border-color: transparent;
     --text-color: theme("colors.neutral.600");
     --min-h: 0;
 

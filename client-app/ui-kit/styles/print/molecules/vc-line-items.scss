@@ -7,10 +7,6 @@
     @apply break-inside-avoid break-after-avoid flex items-center gap-3 py-1 px-0 min-h-0 border-b border-neutral-950 text-xxs font-bold uppercase tracking-wider text-neutral-600;
   }
 
-  &__checkbox {
-    @apply p-2 -me-2;
-  }
-
   &__product {
     @apply flex-grow w-auto;
   }
