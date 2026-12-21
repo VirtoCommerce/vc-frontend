@@ -68,6 +68,9 @@ vi.mock("@/shared/catalog/components", async () => {
   };
 });
 
+// The list root, in either view.
+const LIST_SELECTOR = '[data-test-id="products-grid-view"], [data-test-id="products-list-view"]';
+
 const PRODUCTS = Array.from({ length: 8 }, (_, index) => ({ id: `product-${index}` }) as Product);
 
 type PropsType = Partial<InstanceType<typeof CategoryProducts>["$props"]>;
@@ -125,7 +128,7 @@ beforeEach(() => {
   stubWindowWidth(false);
   vi.stubGlobal("getComputedStyle", (el: Element) => ({
     getPropertyValue: (name: string) =>
-      el.classList.contains("category-products__list") && name === "--category-products-columns" ? mocks.columns : "",
+      el.matches(LIST_SELECTOR) && name === "--category-products-columns" ? mocks.columns : "",
   }));
 });
 
