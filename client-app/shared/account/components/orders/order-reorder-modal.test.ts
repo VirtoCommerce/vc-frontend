@@ -202,6 +202,15 @@ describe("OrderReorderModal", () => {
     expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(true);
   });
 
+  it("keeps the subtotal for a product the price answer leaves out, with no line total", async () => {
+    mocks.prices.result.value = { productsPricesSum: { items: [] } };
+    const wrapper = mountModal();
+    await nextTick();
+
+    expect(wrapper.find('[data-test-id="line-total"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test-id="subtotal"]').exists()).toBe(true);
+  });
+
   it("hides line totals and the subtotal when a price request fails after a result", async () => {
     setPrices(2);
     const wrapper = mountModal();
