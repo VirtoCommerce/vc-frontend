@@ -1584,6 +1584,7 @@
           "title": "Volver a pedir el pedido n.º {number}",
           "note": "Los precios y el stock son los actuales, no los del {date}. Las cantidades son las del pedido: cámbielas antes de añadir.",
           "load_error": "No se pudieron cargar los precios y el stock actuales. Inténtelo más tarde.",
+          "prices_error": "No se pudieron cargar los precios actuales. Cambie una cantidad para volver a intentarlo o añada los artículos: el carrito muestra sus precios.",
           "select_all": "Seleccionar todo",
           "quantity_label": "Cantidad de {name}",
           "ordered_label": "Pedido",
