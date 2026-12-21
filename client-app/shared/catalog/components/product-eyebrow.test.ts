@@ -29,7 +29,7 @@ describe("ProductEyebrow", () => {
   it("names the product's maker", () => {
     const wrapper = mountEyebrow({ ...plainProduct, brandName: "Acme" });
 
-    expect(wrapper.find(".product-eyebrow__maker").text()).toBe("Acme");
+    expect(wrapper.find("[data-test-id='product-eyebrow-maker']").text()).toBe("Acme");
   });
 
   it("names the vendor in a store that shows vendors", () => {
@@ -37,14 +37,14 @@ describe("ProductEyebrow", () => {
 
     const wrapper = mountEyebrow({ ...plainProduct, brandName: "Acme", vendor: { id: "1", name: "Vendor Ltd" } });
 
-    expect(wrapper.find(".product-eyebrow__maker").text()).toBe("Vendor Ltd");
+    expect(wrapper.find("[data-test-id='product-eyebrow-maker']").text()).toBe("Vendor Ltd");
   });
 
   it("passes the product's options to the options badge", () => {
     const wrapper = mountEyebrow({ ...plainProduct, hasVariations: true });
 
     expect(wrapper.getComponent(ProductOptionsBadge).props()).toEqual({ hasVariations: true, isConfigurable: false });
-    expect(wrapper.find(".product-eyebrow__maker").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='product-eyebrow-maker']").exists()).toBe(false);
   });
 
   it("marks a product bought before", () => {
@@ -63,13 +63,13 @@ describe("ProductEyebrow", () => {
     const wrapper = mountEyebrow({ ...plainProduct, isPurchased: true }, { hidePurchasedBadge: true });
 
     expect(wrapper.findComponent(PurchasedBeforeBadge).exists()).toBe(false);
-    expect(wrapper.find(".product-eyebrow").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='product-eyebrow']").exists()).toBe(false);
   });
 
   it("renders nothing with nothing to show", () => {
     const wrapper = mountEyebrow(plainProduct);
 
-    expect(wrapper.find(".product-eyebrow").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='product-eyebrow']").exists()).toBe(false);
   });
 
   it.each([
@@ -79,6 +79,6 @@ describe("ProductEyebrow", () => {
   ])("renders for %s without a maker", (_, flags) => {
     const wrapper = mountEyebrow({ ...plainProduct, ...flags });
 
-    expect(wrapper.find(".product-eyebrow").exists()).toBe(true);
+    expect(wrapper.find("[data-test-id='product-eyebrow']").exists()).toBe(true);
   });
 });

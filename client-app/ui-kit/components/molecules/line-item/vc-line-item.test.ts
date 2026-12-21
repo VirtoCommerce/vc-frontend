@@ -78,16 +78,16 @@ describe("VcLineItem eyebrow", () => {
       slots: { eyebrow: "<span>Acme</span>" },
     });
 
-    const nameContainer = wrapper.find(".vc-line-item__name-container").element;
+    const eyebrow = wrapper.get("[data-test-id='line-item-eyebrow']");
 
-    expect(nameContainer.firstElementChild?.classList.contains("vc-line-item__eyebrow")).toBe(true);
-    expect(nameContainer.firstElementChild?.textContent).toBe("Acme");
+    expect(eyebrow.text()).toBe("Acme");
+    expect(eyebrow.element.nextElementSibling).toBe(wrapper.getComponent({ name: "VcProductTitle" }).element);
   });
 
   it("renders no eyebrow without the slot", () => {
     const wrapper = createWrapper({ props: { name: "Product" } });
 
-    expect(wrapper.find(".vc-line-item__eyebrow").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='line-item-eyebrow']").exists()).toBe(false);
   });
 
   it("renders no eyebrow when the slot's content is off", () => {
@@ -96,6 +96,6 @@ describe("VcLineItem eyebrow", () => {
       slots: { eyebrow: '<span v-if="false">Acme</span>' },
     });
 
-    expect(wrapper.find(".vc-line-item__eyebrow").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='line-item-eyebrow']").exists()).toBe(false);
   });
 });

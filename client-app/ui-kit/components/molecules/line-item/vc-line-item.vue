@@ -45,7 +45,7 @@
         ]"
       >
         <div class="vc-line-item__name-container">
-          <div v-if="hasSlotContent(slots.eyebrow?.())" class="vc-line-item__eyebrow">
+          <div v-if="hasSlotContent(slots.eyebrow?.())" class="vc-line-item__eyebrow" data-test-id="line-item-eyebrow">
             <slot name="eyebrow" />
           </div>
 

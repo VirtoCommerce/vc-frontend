@@ -16,9 +16,9 @@ describe("WishlistProductsSkeleton", () => {
 
   it("stands every row in the list's own box, the one that lays the rows out", () => {
     const wrapper = mount(WishlistProductsSkeleton, { props: { itemsCount: 2 } });
-    const rows = wrapper.findAll(".wishlist-products-skeleton > .wishlist-products-skeleton__item");
+    const rows = wrapper.findAllComponents(WishlistProductItemSkeleton);
 
     expect(rows).toHaveLength(2);
-    expect(rows.every((row) => row.classes("wishlist-product-item-skeleton"))).toBe(true);
+    expect(rows.every((row) => row.element.parentElement === wrapper.element)).toBe(true);
   });
 });

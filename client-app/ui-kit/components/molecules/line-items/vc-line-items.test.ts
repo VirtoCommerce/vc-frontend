@@ -46,16 +46,19 @@ describe("VcLineItems eyebrow", () => {
   it("renders the eyebrow slot in each row with that row's item", () => {
     const wrapper = mount(VcLineItems, {
       props: { items },
-      slots: { eyebrow: "<template #eyebrow=\"{ item }\">{{ item.id }}</template>" },
+      slots: { eyebrow: '<template #eyebrow="{ item }">{{ item.id }}</template>' },
       global,
     });
 
-    expect(wrapper.findAll(".vc-line-item__eyebrow").map((eyebrow) => eyebrow.text())).toEqual(["line-1", "line-2"]);
+    expect(wrapper.findAll("[data-test-id='line-item-eyebrow']").map((eyebrow) => eyebrow.text())).toEqual([
+      "line-1",
+      "line-2",
+    ]);
   });
 
   it("renders no eyebrow without the slot", () => {
     const wrapper = mount(VcLineItems, { props: { items }, global });
 
-    expect(wrapper.find(".vc-line-item__eyebrow").exists()).toBe(false);
+    expect(wrapper.find("[data-test-id='line-item-eyebrow']").exists()).toBe(false);
   });
 });

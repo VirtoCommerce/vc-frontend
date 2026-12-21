@@ -309,7 +309,7 @@ describe("product card structure", () => {
   }
 
   function maker(wrapper: VueWrapper): string | undefined {
-    const element = wrapper.find("[data-slot='eyebrow'] .product-eyebrow__maker");
+    const element = wrapper.find("[data-slot='eyebrow'] [data-test-id='product-eyebrow-maker']");
 
     return element.exists() ? element.text() : undefined;
   }

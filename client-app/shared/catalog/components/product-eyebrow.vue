@@ -1,6 +1,6 @@
 <template>
-  <span v-if="hasContent" class="product-eyebrow">
-    <span v-if="maker" class="product-eyebrow__maker">{{ maker }}</span>
+  <span v-if="hasContent" class="product-eyebrow" data-test-id="product-eyebrow">
+    <span v-if="maker" class="product-eyebrow__maker" data-test-id="product-eyebrow-maker">{{ maker }}</span>
 
     <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
 
