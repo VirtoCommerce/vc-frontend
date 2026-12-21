@@ -72,6 +72,10 @@ describe("getSession", () => {
       expect(started).toMatchObject({ utm_source: "google", utm_campaign: "spring" });
     });
 
+    it("is stored without line and paragraph separators", () => {
+      expect(startWith({ utm_source: "news\u2028let\u2029ter" }).utm_source).toBe("newsletter");
+    });
+
     it("is cleaned before it is trimmed", () => {
       expect(startWith({ utm_source: "\u200B google \u200B" }).utm_source).toBe("google");
     });

@@ -29,8 +29,8 @@ let startedIdentityKey: string | undefined;
 
 const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
 
-// Format characters too: a bidi mark or a zero-width space would make `google` a second source.
-const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}]/gu;
+// A bidi mark or a zero-width space would make `google` a second source; the backend stores U+2028/U+2029 as six characters.
+const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 /** One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes. */
 export function getSession(landing: LandingType): SessionType {
