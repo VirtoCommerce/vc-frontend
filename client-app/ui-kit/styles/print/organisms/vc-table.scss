@@ -34,6 +34,9 @@
 
   &__sort-button {
     @apply p-0 m-0 [font:inherit] text-inherit;
+
+    // Preflight sets `text-transform: none` on buttons, which would drop the title's uppercase.
+    text-transform: inherit;
   }
 
   &__sort-icon {
