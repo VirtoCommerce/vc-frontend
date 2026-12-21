@@ -170,6 +170,28 @@ describe("SectionTextFieldset", () => {
       expect(wrapper.find('[data-test-id="custom-input-radio"]').exists()).toBe(false);
     });
 
+    it("renders only the input for an optional section that allows custom text alone", () => {
+      const wrapper = createComponent({
+        section: { isRequired: false, allowCustomText: true, allowTextOptions: false },
+      });
+
+      expect(wrapper.find('[data-test-id="custom-input"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test-id="custom-input-radio"]').exists()).toBe(false);
+      expect(wrapper.find('[data-test-id="none-option"]').exists()).toBe(false);
+    });
+
+    it("clears the selection when the input of an input-only section is emptied", async () => {
+      const wrapper = createComponent({
+        section: { isRequired: false, allowCustomText: true, allowTextOptions: false },
+      });
+      const input = wrapper.find('[data-test-id="custom-input"]');
+
+      await input.setValue("some text");
+      await input.setValue("");
+
+      expect(wrapper.emitted("update")?.at(-1)).toEqual([undefined]);
+    });
+
     it("renders only text options when custom text is not allowed", () => {
       const wrapper = createComponent({
         section: {

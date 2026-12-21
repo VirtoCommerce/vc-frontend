@@ -903,8 +903,6 @@
           "changed_confirmation": "Конфигурация товара была изменена. Вы хотите ее сохранить?",
           "check_your_configuration": "Проверьте конфигурацию товара",
           "required_section": "Раздел обязателен",
-          "optional_no_selected": "Персонализируйте свой выбор (необязательно)",
-          "required_no_selected": "Завершите выбор, указав все необходимые параметры",
           "checklist": {
             "title": "Чек-лист конфигурации",
             "done": "(выполнено)",
@@ -914,7 +912,31 @@
             "fill_it_in": "Заполнить",
             "upload_file": "Загрузить файл",
             "check_it_out": "Посмотреть",
-            "review": "Проверить"
+            "review": "Проверить",
+            "before_you_add": "Перед добавлением в корзину:"
+          },
+          "section": {
+            "required": "Обязательно",
+            "options_count": "Нет опций | {count} опция | {count} опции | {count} опций"
+          },
+          "option_price": {
+            "included": "Включено",
+            "extra_price": "+{price}",
+            "quantity": "· {count} шт."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} шт."
+          },
+          "options_list": {
+            "search_placeholder": "Поиск по названию, бренду или размеру",
+            "search_aria_label": "Поиск по опциям",
+            "no_results": "Нет опций, подходящих под поиск или фильтры.",
+            "remove_filter": "Убрать фильтр: {value}",
+            "select_column": "Выбор",
+            "image_column": "Изображение",
+            "name_column": "Название",
+            "price": "Цена",
+            "extra_cost": "За доплату"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Настраиваемый параметр: {0}",
@@ -925,6 +947,18 @@
             "custom_input": "Пользовательский ввод",
             "predefined_prefix": "Предопределенный",
             "option_label": "Опция {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Базовая цена",
+            "options": "Опции"
+          },
+          "details": {
+            "title": "Подробности",
+            "button": "Подробности"
+          },
+          "status": {
+            "ready": "Готово · все обязательные опции выбраны",
+            "required_left": "Обязательных опций не осталось | Осталась {count} обязательная опция | Осталось {count} обязательные опции | Осталось {count} обязательных опций"
           }
         },
         "options": {
