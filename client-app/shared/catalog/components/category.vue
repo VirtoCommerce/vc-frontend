@@ -48,6 +48,7 @@
           "
           class="category__intro"
           :class="{ 'category__intro--pictured': categoryImageUrl }"
+          data-test-id="category-intro"
         >
           <div class="category__heading">
             <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
@@ -119,11 +120,16 @@
 
           <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
           <template v-if="!hideAllControls">
-            <div class="category__filters" :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }">
+            <div
+              class="category__filters"
+              :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }"
+              data-test-id="category-toolbar"
+            >
               <!-- Popup sidebar filters toggler -->
               <VcButton
                 v-if="!hideSidebar && !isBarcodeLookup"
                 class="category__facets-button"
+                data-test-id="category-filters-button"
                 icon="filter"
                 size="sm"
                 :aria-label="$t('common.accessibility.open_filters')"

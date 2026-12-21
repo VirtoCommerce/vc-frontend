@@ -9,6 +9,7 @@ import type { ProductsSearchParamsType } from "@/shared/catalog";
 import type { VueWrapper } from "@vue/test-utils";
 import type { VNode } from "vue";
 import type { Router, RouterHistory } from "vue-router";
+import CategorySort from "@/shared/catalog/components/category/category-sort.vue";
 
 type ProductsRequestType = { params: Partial<ProductsSearchParamsType>; page: number | undefined };
 
@@ -284,7 +285,12 @@ const VcButtonStub = defineComponent({
   inheritAttrs: false,
 
   setup(_props, { attrs, slots }) {
-    return () => h("button", { class: attrs.class, onClick: attrs.onClick }, slots.default?.());
+    return () =>
+      h(
+        "button",
+        { class: attrs.class, "data-test-id": attrs["data-test-id"], onClick: attrs.onClick },
+        slots.default?.(),
+      );
   },
 });
 
@@ -774,7 +780,7 @@ describe("category page below lg", () => {
     expect(exists('[data-testid="popup-filters"]')).toBe(true);
     expect(exists('[data-testid="sidebar-filters"]')).toBe(false);
 
-    await wrapper!.find(".category__facets-button").trigger("click");
+    await wrapper!.get('[data-test-id="category-filters-button"]').trigger("click");
 
     expect(mocks.showFiltersSidebar).toHaveBeenCalledTimes(1);
   });
@@ -785,7 +791,7 @@ describe("category page below lg", () => {
     await mountAt("/catalog");
 
     expect(exists('[data-testid="category-controls"]')).toBe(false);
-    expect(exists(".category__sort")).toBe(true);
+    expect(wrapper!.findComponent(CategorySort).exists()).toBe(true);
   });
 
   // With no popup sidebar to carry them, the bar keeps the switches from md; below md they stay hidden.
@@ -807,7 +813,7 @@ describe("category page below lg", () => {
 
     expect(exists('[data-testid="horizontal-filters"]')).toBe(false);
     expect(exists('[data-testid="popup-filters"]')).toBe(true);
-    expect(exists(".category__sort")).toBe(true);
+    expect(wrapper!.findComponent(CategorySort).exists()).toBe(true);
   });
 
   // Control for the three above: the same pages from lg.
@@ -841,11 +847,11 @@ describe("category page below lg", () => {
     await resizeScreen(900);
     await mountAt("/catalog");
 
-    expect(exists(".category__filters--sticky")).toBe(false);
+    expect(wrapper!.get('[data-test-id="category-toolbar"]').classes()).not.toContain("category__filters--sticky");
 
     await resizeScreen(600);
 
-    expect(exists(".category__filters--sticky")).toBe(true);
+    expect(wrapper!.get('[data-test-id="category-toolbar"]').classes()).toContain("category__filters--sticky");
   });
 });
 
@@ -887,8 +893,10 @@ describe("category page heading", () => {
       images: [{ url: "https://cdn.test/hats.png" }, { url: "https://cdn.test/2.png" }],
     });
 
-    const picture = wrapper!.get(".category__intro--pictured .category__picture .category__image");
+    const intro = wrapper!.get('[data-test-id="category-intro"]');
+    const picture = intro.findComponent({ name: "VcImage" });
 
+    expect(intro.classes()).toContain("category__intro--pictured");
     expect(picture.attributes("src")).toBe("https://cdn.test/hats.png");
     expect(picture.attributes("alt")).toBe("");
   });
@@ -899,9 +907,8 @@ describe("category page heading", () => {
   ])("leaves the picture out for a category with %s", async (_case, images) => {
     await mountCategory({ name: "Hats", images });
 
-    expect(exists(".category__heading")).toBe(true);
-    expect(exists(".category__picture")).toBe(false);
-    expect(exists(".category__intro--pictured")).toBe(false);
+    expect(wrapper!.get('[data-test-id="category-intro"]').classes()).not.toContain("category__intro--pictured");
+    expect(wrapper!.findComponent({ name: "VcImage" }).exists()).toBe(false);
   });
 });
 
