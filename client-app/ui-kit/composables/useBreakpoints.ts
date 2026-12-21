@@ -14,9 +14,12 @@ function addPrintListeners(win: Window): void {
   isPrintListenerAdded = true;
 
   win.addEventListener("beforeprint", () => {
+    // A query nobody listens to any more kept its answer from when it was last read; the page is still laid out
+    // at screen width here, so refresh it before the print layout starts.
+    screenMatches.forEach((_, media) => screenMatches.set(media, win.matchMedia(media).matches));
     isPrinting = true;
   });
-  // The browser may send the width queries' change events back to screen size right after `afterprint`.
+  // The browser may still send change events with the paper's answer right after `afterprint`.
   win.addEventListener("afterprint", () => {
     win.setTimeout(() => {
       isPrinting = false;
