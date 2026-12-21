@@ -1,0 +1,81 @@
+.vc-file {
+  --link-color: var(--vc-file-link-color, theme("colors.accent.600"));
+  --link-hover-color: var(--vc-file-link-hover-color, theme("colors.accent.700"));
+
+  @apply flex items-center gap-2 min-h-[2.275rem];
+
+  &__icon {
+    @apply flex-none w-8 h-8 self-start;
+
+    &--loading {
+      @apply opacity-50;
+    }
+  }
+
+  &__content {
+    @apply flex flex-col gap-1 grow min-w-0;
+  }
+
+  &__main {
+    @apply grow flex items-center gap-2;
+  }
+
+  &__details {
+    @apply grow flex flex-col gap-1;
+  }
+
+  &__row {
+    @apply flex gap-2 justify-between items-center;
+
+    &--pending {
+      @apply opacity-60;
+    }
+  }
+
+  &__link {
+    @apply text-[--link-color] cursor-pointer;
+
+    &:hover {
+      @apply text-[--link-hover-color];
+    }
+  }
+
+  &__name,
+  &__link {
+    @apply grow line-clamp-2 text-sm/4 font-bold [word-break:break-word];
+  }
+
+  &__progress {
+    @apply overflow-hidden h-1 rounded-xl bg-neutral-200;
+  }
+
+  &__progress-value {
+    @apply h-full rounded-xl bg-accent-400 transition-all;
+  }
+
+  &__message {
+    @apply text-xxs text-neutral-600 [word-break:break-word];
+
+    &--error {
+      @apply text-danger;
+    }
+  }
+
+  &__text {
+    @apply [word-break:break-all];
+  }
+
+  &__size {
+    @apply flex-none inline-block text-neutral-600;
+
+    &:not(:first-child) {
+      @apply ml-1;
+    }
+  }
+
+  &__buttons {
+    --vc-icon-color: theme("colors.neutral.400");
+
+    @apply flex-none flex self-center;
+  }
+}

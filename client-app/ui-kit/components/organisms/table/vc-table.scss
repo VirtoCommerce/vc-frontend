@@ -1,0 +1,304 @@
+.vc-table {
+  $headSticky: "";
+
+  @mixin column-align {
+    &--align {
+      &--left {
+        @apply text-start;
+      }
+
+      &--center {
+        @apply text-center;
+      }
+
+      &--right {
+        @apply text-end;
+      }
+    }
+  }
+
+  @mixin fixed-column-separators {
+    &--start {
+      &::after {
+        @apply pointer-events-none absolute inset-y-0 right-0 w-0.5 bg-neutral-300;
+
+        content: "";
+      }
+    }
+
+    &--end {
+      &::before {
+        @apply pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-neutral-300;
+
+        content: "";
+      }
+    }
+  }
+  $row: "";
+  $skeleton: "";
+
+  --radius: var(--vc-table-radius, var(--vc-radius, 0.5rem));
+  // Selected-row highlight, declared once — the dark layer varies only the alpha.
+  // `--vc-table-selected-bg` is the previous public name, still honored for forks.
+  --selected-bg-alpha: 0.08;
+  --selected-bg-color: var(
+    --vc-table-selected-bg-color,
+    var(--vc-table-selected-bg, rgb(from var(--color-primary-500) r g b / var(--selected-bg-alpha)))
+  );
+  // Row hover fill, declared once — the dark layer varies only the shade.
+  --row-hover-shade: theme("colors.neutral.200");
+  --row-hover-bg-color: var(--vc-table-row-hover-bg-color, var(--row-hover-shade));
+
+  &__mobile {
+    @apply border-neutral-200;
+
+    word-break: break-word;
+    border-style: solid;
+    border-width: var(--mobile-border-width);
+    border-radius: var(--mobile-radius);
+  }
+
+  &__mobile-skeleton {
+    @apply grid grid-cols-2 gap-4 border-b border-neutral-200 p-6;
+  }
+
+  &__mobile-skeleton-block {
+    @apply flex flex-col gap-1;
+  }
+
+  &__mobile-skeleton-label {
+    @apply h-3.5 w-20 animate-pulse bg-neutral-200;
+  }
+
+  &__mobile-skeleton-item {
+    @apply h-5 animate-pulse bg-neutral-200;
+  }
+
+  &__scrollbar {
+    @apply w-full border-neutral-200;
+
+    max-height: var(--vc-table-max-height, none);
+    border-style: solid;
+    border-width: var(--desktop-border-width);
+    border-radius: var(--desktop-radius);
+  }
+
+  &__desktop {
+    @apply w-full text-left text-sm;
+
+    &--scrollable {
+      @apply w-auto min-w-full;
+    }
+  }
+
+  &__caption {
+    @apply sr-only;
+  }
+
+  &__selection-label {
+    @apply sr-only;
+  }
+
+  &__head {
+    @apply border-b border-neutral-200;
+
+    &--sticky {
+      $headSticky: &;
+
+      @apply sticky z-20 bg-additional-50;
+
+      top: var(--vc-table-sticky-offset, 0px);
+
+      &::after {
+        @apply pointer-events-none absolute inset-x-0 bottom-0 border-b border-neutral-200;
+
+        content: "";
+      }
+    }
+  }
+
+  &__title {
+    --font-size: var(--vc-table-title-font-size, theme("fontSize.sm[0]"));
+
+    @apply px-4 py-1 h-10 font-bold text-[length:var(--font-size)] text-[color:var(--vc-table-title-color,currentColor)];
+
+    @include column-align;
+
+    &--fixed {
+      @apply bg-additional-50;
+
+      #{$headSticky} & {
+        z-index: 30;
+      }
+
+      @include fixed-column-separators;
+    }
+  }
+
+  &__body {
+    word-break: break-word;
+    // On the body rather than the cells, so rows rendered by `#desktop-item` / `#desktop-body` take it too and a
+    // colour set on a row still reaches its cells.
+    @apply text-[color:var(--vc-table-body-color,currentColor)];
+
+    &:first-child {
+      tr:first-child {
+        td:first-child {
+          @apply rounded-tl-[--desktop-radius];
+        }
+
+        td:last-child {
+          @apply rounded-tr-[--desktop-radius];
+        }
+      }
+    }
+
+    tr:last-child {
+      td:first-child {
+        @apply rounded-bl-[--desktop-radius];
+      }
+
+      td:last-child {
+        @apply rounded-br-[--desktop-radius];
+      }
+    }
+  }
+
+  &__row {
+    $row: &;
+    $selected: "";
+
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+
+    &:hover {
+      background-color: var(--row-hover-bg-color);
+    }
+
+    &--selected {
+      $selected: &;
+
+      // Compound selectors so the highlight wins over the zebra/hover backgrounds.
+      &,
+      &:nth-child(even),
+      &:hover {
+        background-color: var(--selected-bg-color);
+      }
+    }
+
+    &--clickable {
+      @apply cursor-pointer;
+    }
+  }
+
+  &__skeleton {
+    $skeleton: &;
+
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__skeleton-cell {
+    @apply px-4 py-3;
+
+    @include column-align;
+
+    &--fixed {
+      @apply bg-additional-50;
+
+      #{$skeleton}:nth-child(even) & {
+        @apply bg-neutral-50;
+      }
+
+      @include fixed-column-separators;
+    }
+  }
+
+  &__cell {
+    @apply px-4 py-3;
+
+    @include column-align;
+
+    &--row-header {
+      // Keeps the row's colour by default; a design that mutes the body lifts the identifying cell back with this token.
+      @apply font-bold text-[color:var(--vc-table-row-header-color,currentColor)];
+    }
+
+    &--fixed {
+      @apply bg-additional-50;
+
+      #{$row}:nth-child(even) & {
+        @apply bg-neutral-50;
+      }
+
+      #{$row}:hover & {
+        background-color: var(--row-hover-bg-color);
+      }
+
+      // Keep the highlight on sticky (opaque) cells of a selected row.
+      .vc-table__row--selected & {
+        background-color: var(--selected-bg-color);
+      }
+
+      @include fixed-column-separators;
+    }
+  }
+
+  &__selection-cell {
+    @apply px-3;
+
+    // Center the control and collapse its box so it doesn't stretch the row height.
+    > .vc-checkbox,
+    > .vc-radio-button {
+      @apply mx-auto flex w-fit items-center justify-center;
+
+      // line-height:0 removes the control's phantom baseline descent that would stretch the row.
+      line-height: 0;
+
+      // Empty label span must not reserve vertical space.
+      .vc-checkbox__label,
+      .vc-radio-button__label {
+        @apply min-h-0 leading-none;
+      }
+    }
+
+    > .vc-checkbox > .vc-checkbox__container,
+    > .vc-radio-button > .vc-radio-button__container {
+      @apply items-center leading-none;
+    }
+  }
+
+  &__selection-skeleton {
+    @apply mx-auto size-[1.125rem] animate-pulse rounded bg-neutral-200;
+  }
+
+  &__skeleton-item {
+    @apply h-6 animate-pulse bg-neutral-200;
+  }
+
+  &__sort-button {
+    @apply inline-flex cursor-pointer items-center gap-2 p-1 -m-1 rounded;
+  }
+
+  &__sort-icon {
+    @apply size-2.5;
+
+    &--asc {
+      @apply rotate-180;
+    }
+  }
+
+  &__state-cell {
+    @apply p-0;
+  }
+
+  &__footer {
+    @apply px-3 py-10 empty:hidden md:px-5 md:pb-5;
+  }
+
+  &__page-limit-message {
+    @apply mb-3 text-center;
+  }
+}
