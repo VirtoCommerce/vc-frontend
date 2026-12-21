@@ -278,8 +278,9 @@ export default async () => {
   await addPresetToThemeContext(themePresetName.value ?? themeContext.value.defaultPresetName);
   setupThemePalette(() => !!themePresetName.value);
   setupThemeStyles(toAssetUrl);
-  // A published theme's design outranks `design`; awaited with its styles, and falls back to it on a load failure.
-  const themeDesignReady = setupThemeDesign(design, () => !!themePresetName.value, toAssetUrl);
+  // A published theme's design outranks `design`; awaited with its styles for 1.5 s at most, and falls back to it on a
+  // load failure.
+  const themeDesignReady = setupThemeDesign(design, () => !!themePresetName.value);
   // Awaited before mount with the design styles, so a preset's stylesheet never paints late.
   const presetStylesReady = loadPresetStyles(themeContext.value.activePresetName ?? "");
 

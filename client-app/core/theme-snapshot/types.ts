@@ -87,12 +87,9 @@ export interface IThemeStyles {
 export interface IThemeDesign {
   /** `sb-…`, the value of `html[data-design]` and of `html[data-preset]`. */
   name: string;
-  /** The compiled CSS, on the origin of `assetsBaseUrl`. */
+  /** The compiled CSS: Site Builder's `/api/site-builder/theme/css/…` path, on the storefront's own origin. */
   cssUrl: string;
-  /** Of the sources the CSS was built from. */
-  sourcesHash: string;
-  /** The storefront version the CSS was built with. */
-  builtWith: string;
+  /** Google Fonts stylesheets. */
   fonts: string[];
   preset: IThemePalette;
 }
@@ -136,8 +133,7 @@ export interface ICustomSectionDefinition {
 }
 
 export interface IThemeSnapshot {
-  /** `2` with a `design` only. */
-  format: 1 | 2;
+  format: 1;
   publication: number;
   publishedDate?: string;
   theme?: string;

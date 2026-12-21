@@ -488,7 +488,7 @@ assets/presets/<theme>.json        # the light palette, as in client-app/ui-kit/
 assets/presets/<theme>.dark.json   # the dark palette
 assets/presets/<theme>.scss        # optional preset styles, in @layer vc.preset
 designs/<theme>/index.scss         # the wiring, as above; ui-kit's and the app's blocks in one folder
-designs/<theme>/design.json        # { "fonts": [<Google Fonts or asset library URL>, …] }
+designs/<theme>/design.json        # { "fonts": [<Google Fonts stylesheet URL>, …] }
 designs/<theme>/_tokens.scss
 designs/<theme>/blocks/*.scss
 designs/<theme>/dark/*.scss
@@ -498,9 +498,11 @@ designs/<theme>/dark/*.scss
   loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
   storefront's config, autoprefixer for `.browserslistrc`, ui-kit icons inlined. It shows the CSS at once and
   answers with `themeBuilt`: the CSS, the sources' hash, the storefront version and the violations.
-- Site Builder publishes the CSS; the theme snapshot names it in `design` (`format: 2`). The storefront loads it
-  before mounting, with the theme's fonts and palette, in place of the bundled design and its preset; a white
-  labeling preset still wins. When the CSS does not load, the bundled design stays.
+- Site Builder publishes the CSS; the theme snapshot names it in `design`, as a path of its endpoint on the
+  storefront's own origin (`/api/site-builder/theme/css/…`). The storefront waits up to 1.5 s for it before
+  mounting, with the theme's fonts and palette, in place of the bundled design and its preset; a white labeling
+  preset still wins. When the CSS does not load, the bundled design stays; when it loads later, the theme's design
+  takes over then. A font from the asset library goes in an `@font-face` of the design.
 - A theme's CSS keeps to the [layers](#the-order) and to its `html[data-design="<theme>"]` (or
   `html[data-preset="<theme>"]` in `vc.preset`), and loads `url()`s only from the asset library or as an image
   `data:` URI. Site Builder refuses a theme that does not. The [design rules](#checks) come as hints.
