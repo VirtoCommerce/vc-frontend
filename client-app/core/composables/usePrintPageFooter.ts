@@ -2,8 +2,8 @@ import { useHead } from "@unhead/vue";
 import { useI18n } from "vue-i18n";
 import { useBrandProfile } from "./useBrandProfile";
 
-/** One `useHead` key, so a page that prints as a document can put its own text in the same footer. */
-export const PRINT_PAGE_FOOTER_KEY = "print-page-footer";
+// One `useHead` key, so a later call replaces the footer instead of adding a second one.
+const PRINT_PAGE_FOOTER_KEY = "print-page-footer";
 
 const PAGE_PLACEHOLDER = "\u0000page\u0000";
 const PAGES_PLACEHOLDER = "\u0000pages\u0000";
