@@ -4,7 +4,7 @@ import { useLanguages } from "@/core/composables/useLanguages";
 import { toNonEmptyString } from "@/core/utilities/common";
 import { isSiteBuilderEnabled } from "./enabled";
 import { resolveTranslatableValues } from "./translatable";
-import type { IPublishedTheme, IThemeDraft, IThemeView } from "./types";
+import type { IPublishedTheme, IThemeDraft, IThemeView, IThemeViewDesign } from "./types";
 
 /** `theme` is `undefined` while the storefront renders its built-in templates. */
 function _useThemeSnapshot() {
@@ -15,6 +15,10 @@ function _useThemeSnapshot() {
   const hasFailed = ref(false);
   const isRejected = ref(false);
   const isNull = ref(false);
+  /** In the preview: the design built from the designer's sources, in place of the published one. */
+  const builtDesign = shallowRef<IThemeViewDesign>();
+  /** A published design whose CSS failed to load: the bundled design shows instead. */
+  const rejectedCssUrl = ref<string>();
 
   const theme = computed<IThemeView | undefined>(() => {
     const snapshot = published.value?.snapshot;
@@ -24,14 +28,21 @@ function _useThemeSnapshot() {
       return undefined;
     }
 
+    const publishedDesign = snapshot?.design?.cssUrl === rejectedCssUrl.value ? undefined : snapshot?.design;
+    const design = builtDesign.value ?? publishedDesign;
+    const palette = parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined);
+    const styles = parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined);
+
     return {
       rules: parts?.rules ?? snapshot?.rules,
       templates: parts?.templates ?? snapshot?.templates ?? {},
       header: parts?.header ?? snapshot?.header,
       footer: parts?.footer ?? snapshot?.footer,
       brand: parts?.brand ?? snapshot?.brand ?? {},
-      palette: parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined),
-      styles: parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined),
+      // A design brings its own preset and styles.
+      palette: design ? undefined : palette,
+      styles: design ? undefined : styles,
+      design,
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},
       assetsBaseUrl: toNonEmptyString(snapshot?.assetsBaseUrl) ?? toNonEmptyString(parts?.assetsBaseUrl),
       menus: published.value?.menus ?? [],
@@ -78,6 +89,14 @@ function _useThemeSnapshot() {
     draft.value = value;
   }
 
+  function setBuiltDesign(value: IThemeViewDesign | undefined): void {
+    builtDesign.value = value;
+  }
+
+  function rejectDesign(cssUrl: string): void {
+    rejectedCssUrl.value = cssUrl;
+  }
+
   const hasNoTheme = computed(() => isNull.value && !draft.value);
 
   /** Off for a store without a theme too: its storefront looks as without Site Builder. */
@@ -101,6 +120,8 @@ function _useThemeSnapshot() {
     promoteLate,
     setFailed,
     setDraft,
+    setBuiltDesign,
+    rejectDesign,
   };
 }
 

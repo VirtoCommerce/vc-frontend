@@ -29,14 +29,17 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
     themeContext.value.darkPreset = source.dark;
   }
 
+  // A theme's design brings its own preset; white-labeling still wins over it.
+  const getPalette = () => theme.value?.design?.preset ?? theme.value?.palette;
+
   if (!hasWhiteLabelingPreset()) {
-    applyPalette(theme.value?.palette);
+    applyPalette(getPalette());
   }
 
   activatePreset();
 
   watch(
-    () => theme.value?.palette,
+    getPalette,
     (palette) => {
       if (hasWhiteLabelingPreset()) {
         return;

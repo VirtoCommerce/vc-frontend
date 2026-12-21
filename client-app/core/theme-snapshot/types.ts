@@ -83,6 +83,29 @@ export interface IThemeStyles {
   shadow?: "none" | "strong";
 }
 
+/** A theme Site Builder compiled from its sources: it replaces the bundled design and its palette. */
+export interface IThemeDesign {
+  /** `sb-…`, the value of `html[data-design]` and of `html[data-preset]`. */
+  name: string;
+  /** The compiled CSS, on the origin of `assetsBaseUrl`. */
+  cssUrl: string;
+  /** Of the sources the CSS was built from. */
+  sourcesHash: string;
+  /** The storefront version the CSS was built with. */
+  builtWith: string;
+  fonts: string[];
+  preset: IThemePalette;
+}
+
+/** The published theme's design, or in the preview the one built from the designer's sources, with its CSS inline. */
+export interface IThemeViewDesign {
+  name: string;
+  cssUrl?: string;
+  css?: string;
+  fonts: string[];
+  preset: IThemePalette;
+}
+
 /** A setting of a section schema, as the designer builds its form from it. */
 export interface IThemeSchemaField {
   id?: string;
@@ -113,7 +136,8 @@ export interface ICustomSectionDefinition {
 }
 
 export interface IThemeSnapshot {
-  format: 1;
+  /** `2` with a `design` only. */
+  format: 1 | 2;
   publication: number;
   publishedDate?: string;
   theme?: string;
@@ -124,8 +148,12 @@ export interface IThemeSnapshot {
   header?: IThemeSectionGroup;
   footer?: IThemeSectionGroup;
   brand?: IThemeBrand;
+  /** Ignored with a `design`. */
   palette?: IThemePalette;
+  /** Ignored with a `design`. */
   styles?: IThemeStyles;
+  /** Kept only when valid; outranks the bundled design. */
+  design?: IThemeDesign;
   /** Keyed by section type. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's public base URL: a custom section's images come only from under it. */
@@ -199,6 +227,8 @@ export interface IThemeView {
   brand: IThemeBrand;
   palette?: IThemePalette;
   styles?: IThemeStyles;
+  /** With it, `palette` and `styles` are left out. */
+  design?: IThemeViewDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;

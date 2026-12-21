@@ -1,4 +1,5 @@
 import { getLanguageCode, isRecord, Logger } from "@/core/utilities";
+import { readThemeDesign } from "./design";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_SNAPSHOT_GLOBAL,
@@ -21,7 +22,8 @@ export interface IThemeSnapshotRequest {
   response: Promise<unknown>;
 }
 
-const SUPPORTED_FORMAT = 1;
+/** `2` adds a design Site Builder compiled. */
+const SUPPORTED_FORMATS: readonly unknown[] = [1, 2];
 
 const REJECTED_REQUEST_MESSAGE = `${HTTP_ERROR_MESSAGE_PREFIX}400`;
 
@@ -144,7 +146,7 @@ function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {
   try {
     const value: unknown = JSON.parse(content);
 
-    if (!isRecord(value) || value.format !== SUPPORTED_FORMAT) {
+    if (!isRecord(value) || !SUPPORTED_FORMATS.includes(value.format)) {
       Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored a snapshot in a format this storefront does not read`, {
         format: isRecord(value) ? value.format : undefined,
       });
@@ -154,6 +156,7 @@ function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {
     return {
       ...(value as unknown as IThemeSnapshot),
       templates: isRecord(value.templates) ? (value.templates as IThemeSnapshot["templates"]) : {},
+      design: value.format === 2 ? readThemeDesign(value.design, value.assetsBaseUrl) : undefined,
     };
   } catch (error) {
     Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored a snapshot that is not valid JSON`, error);

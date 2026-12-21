@@ -137,16 +137,48 @@ export function getDesignFonts(
   return ownValue(custom, design) ?? ownValue(configs, design)?.fonts ?? [];
 }
 
-/** Replaces the stylesheet links tagged with `attribute` and logs a link that fails to load. */
-export function replaceStylesheetLinks(attribute: string, hrefs: string[], warning: string): void {
-  document.head.querySelectorAll(`link[${attribute}]`).forEach((link) => link.remove());
+/** A link removed before it loads fires no event, so it settles on removal. */
+const pendingLinks = new WeakMap<Element, () => void>();
+
+/**
+ * Replaces the stylesheet links tagged with `attribute` and logs a link that fails to load. `onSettled` runs once
+ * per link: when it loads, fails or is replaced before either.
+ */
+export function replaceStylesheetLinks(
+  attribute: string,
+  hrefs: string[],
+  warning: string,
+  onSettled?: (isLoaded: boolean) => void,
+): void {
+  document.head.querySelectorAll(`link[${attribute}]`).forEach((link) => {
+    pendingLinks.get(link)?.();
+    link.remove();
+  });
 
   for (const href of hrefs) {
     const link = document.createElement("link");
+    let isSettled = false;
+    const settle = (isLoaded: boolean) => {
+      if (!isSettled) {
+        isSettled = true;
+        pendingLinks.delete(link);
+        onSettled?.(isLoaded);
+      }
+    };
+
     link.rel = "stylesheet";
     link.href = href;
     link.setAttribute(attribute, "");
-    link.addEventListener("error", () => Logger.warn(warning, link.href), { once: true });
+    link.addEventListener("load", () => settle(true), { once: true });
+    link.addEventListener(
+      "error",
+      () => {
+        Logger.warn(warning, link.href);
+        settle(false);
+      },
+      { once: true },
+    );
+    pendingLinks.set(link, () => settle(false));
     document.head.append(link);
   }
 }
