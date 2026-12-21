@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Commande",
           "purchase_order": "BC {number}",
+          "invoice": "Facture {number}",
           "contains": "Contient",
           "quantity": "×{quantity}",
           "items": "Aucun article | {n} article | {n} articles",

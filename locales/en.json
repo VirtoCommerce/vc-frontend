@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Order",
           "purchase_order": "PO {number}",
+          "invoice": "Invoice {number}",
           "contains": "Contains",
           "quantity": "×{quantity}",
           "items": "No items | {n} item | {n} items",

@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "注文",
           "purchase_order": "発注番号 {number}",
+          "invoice": "請求書 {number}",
           "contains": "含む商品",
           "quantity": "×{quantity}",
           "items": "商品なし | {n} 点 | {n} 点",

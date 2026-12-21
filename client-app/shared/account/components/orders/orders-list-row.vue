@@ -4,6 +4,7 @@
     class="orders-list-row"
     :class="{ 'orders-list-row--card': card, 'orders-list-row--expanded': expanded }"
     :aria-labelledby="card ? titleId : undefined"
+    @click="openOrder"
   >
     <component :is="cellTag" class="orders-list-row__cell orders-list-row__cell--lead">
       <div class="orders-list-row__lead">
@@ -142,6 +143,7 @@ import { BrowserTargetType } from "@/core/enums";
 import { getDisplayTotals } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
+import { useOrderNavigation } from "../../composables/useOrderNavigation";
 import OrderStatus from "../order-status.vue";
 import OrderHighlightedText from "./order-highlighted-text.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
@@ -164,9 +166,11 @@ const props = defineProps<IProps>();
 // A larger order would run the quick view off the screen; the tooltip closes on mouse leave, so it cannot be scrolled.
 const MAX_QUICK_VIEW_ITEMS = 8;
 const TABLE_COLUMNS_COUNT = 4;
+const INTERACTIVE_SELECTOR = "a, button, input, label, [role='button']";
 
 const { t, n } = useI18n();
 const { browserTarget } = useBrowserTarget();
+const { goToOrderDetails } = useOrderNavigation();
 
 const titleId = useComponentId("orders-list-row-title");
 const linesId = useComponentId("orders-list-row-lines");
@@ -188,7 +192,9 @@ const hiddenQuickViewCount = computed(() => sortedItems.value.length - quickView
 
 const listSeparator = computed(() => t("pages.account.orders.quick_list.list_separator"));
 const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(listSeparator.value));
-const itemsLabel = computed(() => t("pages.account.orders.quick_list.items", items.value.length));
+const itemsLabel = computed(() =>
+  t("pages.account.orders.quick_list.items", { n: n(items.value.length) }, items.value.length),
+);
 const toggleIcon = computed(() => (expanded.value ? "chevron-up" : "chevron-down"));
 const units = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
 const totals = computed(() => getDisplayTotals(props.order));
@@ -200,12 +206,15 @@ const itemsAndUnits = computed(() =>
   }),
 );
 
+// All orders names the buyer where My orders names the PO, as the orders table does.
 const details = computed(() => {
+  const invoiceNumber = props.order.inPayments?.[0]?.number;
   const parts = [
     props.orderScope === "organization" ? props.order.customerName : undefined,
-    props.order.purchaseOrderNumber
+    props.orderScope === "private" && props.order.purchaseOrderNumber
       ? t("pages.account.orders.quick_list.purchase_order", { number: props.order.purchaseOrderNumber })
       : undefined,
+    invoiceNumber ? t("pages.account.orders.quick_list.invoice", { number: invoiceNumber }) : undefined,
   ];
 
   return parts.filter(Boolean).join(t("pages.account.orders.quick_list.details_separator"));
@@ -214,31 +223,36 @@ const details = computed(() => {
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.order.id } }));
 const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+
+// The whole row opens the order, as the orders table does; its own controls and a text selection keep their click.
+function openOrder(event: MouseEvent): void {
+  const isInteractive = event.target instanceof Element && !!event.target.closest(INTERACTIVE_SELECTOR);
+
+  if (isInteractive || globalThis.getSelection()?.toString()) {
+    return;
+  }
+
+  goToOrderDetails(props.order);
+}
 </script>
 
 <style lang="scss">
 .orders-list-row {
   $card: "";
-  $expanded: "";
 
-  @apply border-b border-neutral-200;
+  @apply cursor-pointer border-b border-neutral-200;
 
   &--card {
     $card: &;
 
-    @apply grid gap-x-5 gap-y-3 p-4;
+    @apply grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-3 p-4;
 
-    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "lead  lead"
       "order total";
   }
 
-  &--expanded {
-    $expanded: &;
-  }
-
-  &:not(#{$card})#{$expanded} {
+  &--expanded:not(#{$card}) {
     @apply border-b-0;
   }
 

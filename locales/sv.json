@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "Order",
           "purchase_order": "Inköpsorder {number}",
+          "invoice": "Faktura {number}",
           "contains": "Innehåller",
           "quantity": "×{quantity}",
           "items": "Inga artiklar | {n} artikel | {n} artiklar",

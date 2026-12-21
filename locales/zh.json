@@ -1599,6 +1599,7 @@
         "quick_list": {
           "order_label": "订单",
           "purchase_order": "采购单 {number}",
+          "invoice": "发票 {number}",
           "contains": "包含",
           "quantity": "×{quantity}",
           "items": "无商品 | {n} 件商品 | {n} 件商品",
