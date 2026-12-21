@@ -235,6 +235,44 @@ describe("useAnalyticsQueue", () => {
       ]);
     });
 
+    it("sends with keepalive what is queued behind an event too big for it, and that one later without", async () => {
+      const { capture, flush } = await createQueue();
+      // Within the properties limit, but over the keepalive budget in UTF-8: three bytes a character.
+      const items = Array.from({ length: 70 }, (_, i) => ({ item_id: `SKU-${i}`, item_name: "六角ボルト".repeat(30) }));
+      expect(JSON.stringify({ items }).length).toBeLessThanOrEqual(MAX_PROPERTIES_LENGTH);
+
+      capture("add_to_cart", { items });
+      capture("search", { search_term: "bolt" });
+      capture("$pageview", { page_type: "cart" });
+      flush({ keepalive: true });
+
+      expect(hoisted.pushMock.mock.calls.map(([command, keepalive]) => [command.events.length, keepalive])).toEqual([
+        [2, true],
+      ]);
+      expect(sentNames()).toEqual(["search", "$pageview"]);
+
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ events: [expect.objectContaining({ name: "add_to_cart" })] }),
+        false,
+      );
+    });
+
+    it("sends with keepalive no more events than the backend reads, a failed batch waiting for its retry included", async () => {
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture, flush } = await createQueue();
+
+      for (let i = 0; i < MAX_BATCH_SIZE + 5; i++) {
+        capture("search", { search_term: `term ${i}` });
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      flush({ keepalive: true });
+
+      expect(sentCommands().map((command) => command.events.length)).toEqual([MAX_BATCH_SIZE, MAX_BATCH_SIZE]);
+      expect(hoisted.pushMock).toHaveBeenLastCalledWith(expect.anything(), true);
+    });
+
     it("counts the bytes of a page being left, not its characters", async () => {
       const { capture, flush } = await createQueue();
       // Three bytes a character: two of these are over the budget although their characters are not.

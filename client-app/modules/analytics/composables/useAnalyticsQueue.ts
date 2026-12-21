@@ -152,22 +152,30 @@ export function useAnalyticsQueue({
 
   // A browser refuses a keepalive request over its size limit, so the batch of a page being left is cut by size.
   function takeBatch(keepalive: boolean): QueuedEventType[] {
-    const limit = Math.min(queue.length, MAX_BATCH_SIZE);
-    let count = 0;
-    let bytes = 0;
+    if (!keepalive) {
+      const batch = queue.slice(0, MAX_BATCH_SIZE);
+      queue = queue.slice(MAX_BATCH_SIZE);
 
-    while (count < limit) {
-      bytes += keepalive ? encoder.encode(JSON.stringify(queue[count].event)).length : 0;
-
-      if (bytes > MAX_KEEPALIVE_BATCH_BYTES) {
-        break;
-      }
-
-      count++;
+      return batch;
     }
 
-    const batch = queue.slice(0, count);
-    queue = queue.slice(count);
+    const batch: QueuedEventType[] = [];
+    const rest: QueuedEventType[] = [];
+    let bytes = 0;
+
+    // One that does not fit stays queued without holding back the smaller ones behind it.
+    for (const queued of queue) {
+      const size = encoder.encode(JSON.stringify(queued.event)).length;
+
+      if (batch.length < MAX_BATCH_SIZE && bytes + size <= MAX_KEEPALIVE_BATCH_BYTES) {
+        batch.push(queued);
+        bytes += size;
+      } else {
+        rest.push(queued);
+      }
+    }
+
+    queue = rest;
 
     return batch;
   }

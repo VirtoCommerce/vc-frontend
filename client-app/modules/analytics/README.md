@@ -58,8 +58,8 @@ counts as a view.
   request a second later, or at once when the page is hidden or left. Every event carries its own id, so a retried
   request is stored once. A failed request is offered once more and then dropped.
 - Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
-  a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries what fits in 32 KB;
-  the rest leaves in the next requests if the page stays open.
+  a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
+  that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
 - A session ([`session.ts`](./session.ts)) lives in the tab's session storage, so it survives the reload a sign-in
   makes; with storage blocked it lives as long as the page. How the visit started — landing page, external referrer
   (origin and path only), `utm_*` — is read once, from the address the visit landed on, and travels in the `context`
