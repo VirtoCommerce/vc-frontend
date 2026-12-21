@@ -1581,6 +1581,7 @@
           "title": "Riordina l'ordine n. {number}",
           "note": "Prezzi e disponibilità sono attuali, non quelli del {date}. Le quantità vengono dall'ordine: modificale prima di aggiungere.",
           "load_error": "Impossibile caricare prezzi e disponibilità attuali. Riprova più tardi.",
+          "prices_error": "Impossibile caricare i prezzi attuali. Modifica una quantità per riprovare oppure aggiungi gli articoli: il carrello ne mostra i prezzi.",
           "select_all": "Seleziona tutto",
           "quantity_label": "Quantità di {name}",
           "ordered_label": "Ordinato",

@@ -1581,6 +1581,7 @@
           "title": "Bestill ordre #{number} på nytt",
           "note": "Priser og lager er gjeldende, ikke fra {date}. Antallene kommer fra ordren — endre dem før du legger til.",
           "load_error": "Kunne ikke laste gjeldende priser og lager. Prøv igjen senere.",
+          "prices_error": "Kunne ikke laste inn gjeldende priser. Endre et antall for å prøve igjen, eller legg til varene: handlekurven viser prisene.",
           "select_all": "Velg alle",
           "quantity_label": "Antall av {name}",
           "ordered_label": "Bestilt",
