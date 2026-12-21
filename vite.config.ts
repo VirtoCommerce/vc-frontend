@@ -9,7 +9,7 @@ import { checker } from "vite-plugin-checker";
 import mkcert from "vite-plugin-mkcert";
 // Module Federation host config lives in vite.federation.ts.
 import { federatedHostPlugin, federatedAlias, federatedDefine, isFederatedHost } from "./vite.federation.js";
-import { designFactsDefine } from "./vite.site-builder-design.js";
+import { designFactsDefine, themeFactsDefine } from "./vite.site-builder-design.js";
 import { themeSnapshotPlugin } from "./vite.site-builder.js";
 import type { ProxyOptions, UserConfig, PluginOption } from "vite";
 
@@ -19,11 +19,49 @@ const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, 
 
 const graphql = graphqlImport.default ?? graphqlImport;
 
+// The preview's theme compiler (plugins/builder-preview/theme-compiler) and everything it imports: Sass, Tailwind,
+// autoprefixer. Only the Site Builder preview loads it, on its first theme build.
+const THEME_COMPILER_LIBS = [
+  "sass",
+  "immutable",
+  "tailwindcss",
+  "@tailwindcss",
+  "@alloc/quick-lru",
+  "autoprefixer",
+  "postcss",
+  "postcss-js",
+  "postcss-nested",
+  "postcss-selector-parser",
+  "postcss-value-parser",
+  "browserslist",
+  "baseline-browser-mapping",
+  "caniuse-lite",
+  "electron-to-chromium",
+  "node-releases",
+  "fraction.js",
+  "picocolors",
+  "nanoid",
+  "source-map-js",
+  "cssesc",
+  "camelcase-css",
+  "didyoumean",
+  "dlv",
+  "util-deprecate",
+];
+
 // Libraries imported only via dynamic import()/defineAsyncComponent; kept out of the eager
 // `vendor` chunk so they stay in their own lazy chunks. `@module-federation/*` is reached
 // only through the switch-gated dynamic import in app-runner, so deferring it keeps the MF
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.
-const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "sortablejs", "@module-federation"];
+const DEFERRED_LIBS = [
+  "skyflow-js",
+  "barcode-detector",
+  "marked",
+  "nouislider",
+  "sortablejs",
+  "@module-federation",
+  ...THEME_COMPILER_LIBS,
+];
 
 // Everything else from node_modules goes to a single shared eager `vendor` chunk.
 function getVendorChunk(id = ""): string | undefined {
@@ -149,6 +187,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
       __VUE_I18N_LEGACY_API__: false,
       ...federatedDefine(),
       ...designFactsDefine(),
+      ...themeFactsDefine(),
     },
     build: {
       target: browserslistToEsbuild(),

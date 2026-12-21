@@ -5,6 +5,7 @@ import loadConfig from "tailwindcss/loadConfig.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
 import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
+import { collectBlocks } from "./scripts/design-blocks.js";
 import type { IDesignFacts, IDesignToken } from "./client-app/shared/static-content/custom-sections/design-facts.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -129,4 +130,26 @@ export function designFactsDefine(): Record<string, string> {
     __SB_MASK_NAMES__: JSON.stringify(collectMaskNames()),
     __SB_ICON_ELEMENTS__: JSON.stringify(collectIconElements()),
   };
+}
+
+/** `.browserslistrc`'s queries, which autoprefixer reads in the storefront's own build. */
+function collectBrowsers(): string[] {
+  return readFileSync(path.join(ROOT, ".browserslistrc"), "utf-8")
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim())
+    .filter(Boolean);
+}
+
+/**
+ * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
+ * (ui-kit's apart too) and the browsers autoprefixer writes for.
+ */
+export function themeFactsDefine(): Record<string, string> {
+  const extend = (loadConfig(path.join(ROOT, "tailwind.config.ts")).theme?.extend ?? {}) as Record<string, unknown>;
+  const { blocks, kitBlocks } = collectBlocks(ROOT);
+  const sorted = (names: Set<string>) => [...names].sort((a, b) => a.localeCompare(b));
+  const browsers = collectBrowsers();
+  const facts = { tailwindExtend: extend, blocks: sorted(blocks), kitBlocks: sorted(kitBlocks), browsers };
+
+  return { __SB_THEME_FACTS__: JSON.stringify(facts) };
 }
