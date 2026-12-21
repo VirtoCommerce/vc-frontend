@@ -140,7 +140,8 @@ function entrySource(theme: string, files: Record<string, string>): string {
 
 /**
  * Builds a theme folder as the storefront's build would: Sass, then Tailwind's `@apply` and functions, then
- * autoprefixer, the kit's icons inlined. Every violation and hint is at its source line.
+ * autoprefixer, the kit's icons inlined. A violation or hint names its source file and line where the build knows
+ * them; one about a whole file is at line 0 of that file, and one with no known source at line 0 of the index file.
  */
 export async function compileTheme(
   theme: string,
