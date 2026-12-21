@@ -127,6 +127,7 @@ vi.mock("@/shared/catalog/composables", async () => {
       const rawBarcodeQueryParam = useRouteQueryParam<string>("barcode", { defaultValue: "" });
       const barcodeQueryParam = computed(() => toFirstString(rawBarcodeQueryParam.value));
       const requests: ProductsRequestType[] = [];
+      const fetchingProducts = ref(false);
 
       mocks.requests = requests;
 
@@ -138,7 +139,7 @@ vi.mock("@/shared/catalog/composables", async () => {
         barcodeQueryParam,
         isBarcodeLookup: computed(() => !!barcodeQueryParam.value),
         fetchingMoreProducts: ref(false),
-        fetchingProducts: ref(false),
+        fetchingProducts,
         fetchingFacets: ref(false),
         hasSelectedFacets: ref(false),
         hasSelectedFilters: computed(() => productsFilters.value.filters.length > 0),
@@ -158,6 +159,7 @@ vi.mock("@/shared/catalog/composables", async () => {
           const page = isLoadMore && params.page === undefined ? currentPage.value : params.page;
 
           requests.push({ params, page });
+          fetchingProducts.value = true;
 
           if (mocks.stallNextRequest) {
             mocks.stallNextRequest = false;
@@ -169,6 +171,7 @@ vi.mock("@/shared/catalog/composables", async () => {
 
           products.value = items;
           totalProductsCount.value = totalCount;
+          fetchingProducts.value = false;
 
           if (!pageHistory.value.includes(page ?? 1)) {
             pageHistory.value.push(page ?? 1);
@@ -647,6 +650,23 @@ describe("category page with infinite scroll", () => {
     expect(calls[0][1]).toEqual([PRODUCT, OTHER_PRODUCT]);
     expect(calls[1][1]).toEqual([THIRD_PRODUCT]);
     expect(calls[1][2]).toEqual(expect.objectContaining({ item_list_id: "category_undefined_page_2" }));
+  });
+
+  // The kept cards and page count answer the old query: a page of the new one would be added to them.
+  it("loads no other page while a new query is still on its way", async () => {
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
+
+    await mountAt("/catalog");
+    mocks.stallNextRequest = true;
+    await router.push("/catalog?sort=price");
+    await waitForRequests(2);
+    mocks.analytics.mockClear();
+
+    wrapper!.findComponent({ name: "CategoryProducts" }).vm.$emit("changePage", 2);
+    await flushPromises();
+
+    expect(wrapper!.get('[data-testid="category-products"]').attributes("data-page-number")).toBe("1");
+    expect(viewItemListCalls()).toEqual([]);
   });
 
   it("reports a selected product with the page list and the position it was reported at", async () => {

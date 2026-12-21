@@ -9,6 +9,7 @@
           v-if="products.length"
           class="category-products__load-button"
           size="sm"
+          :disabled="fetchingProducts"
           :loading="fetchingMoreProducts && pageNumber < minVisitedPage"
           prepend-icon="arrow-left"
           @click="loadPreviousPage"
@@ -67,6 +68,7 @@
         class="category-products__pagination category-products__pagination--next"
       >
         <VcButton
+          :disabled="fetchingProducts"
           :loading="fetchingMoreProducts && pageNumber > maxVisitedPage"
           append-icon="arrow-right"
           size="sm"

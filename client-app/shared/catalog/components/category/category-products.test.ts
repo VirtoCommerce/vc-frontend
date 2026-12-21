@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
+import { CATALOG_PAGINATION_MODES } from "@/shared/catalog/constants/catalog";
 import CategoryProducts from "./category-products.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
@@ -153,6 +154,24 @@ describe("CategoryProducts", () => {
       const { wrapper } = mountProducts();
 
       expect(wrapper.get('[data-test-id="products-grid-view"]').attributes("aria-busy")).toBe("false");
+    });
+
+    // The kept cards and page count answer the old query: a page of the new one would be added to them.
+    it.each([
+      { fetchingProducts: true, isDisabled: true },
+      { fetchingProducts: false, isDisabled: false },
+    ])("loading $fetchingProducts: page buttons disabled $isDisabled", ({ fetchingProducts, isDisabled }) => {
+      const { wrapper } = mountProducts({
+        fetchingProducts,
+        mode: CATALOG_PAGINATION_MODES.loadMore,
+        pagesCount: 3,
+        pageHistory: [2],
+        pageNumber: 2,
+      });
+      const buttons = wrapper.findAllComponents({ name: "VcButton" });
+
+      expect(buttons).toHaveLength(2);
+      expect(buttons.map((button) => button.attributes("disabled"))).toEqual([String(isDisabled), String(isDisabled)]);
     });
   });
 

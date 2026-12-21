@@ -620,7 +620,8 @@ function applyFilters(newFilters: ProductsFiltersType): void {
 }
 
 async function changeProductsPage(pageNumber: number): Promise<void> {
-  if (pageNumber > pagesCount.value) {
+  // While a new query loads, the kept cards and page count still answer the old one.
+  if (fetchingProducts.value || pageNumber > pagesCount.value) {
     return;
   }
 
