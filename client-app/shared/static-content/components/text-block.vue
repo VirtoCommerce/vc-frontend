@@ -1,10 +1,10 @@
 <template>
-  <div class="text-block pb-16 pt-6" :class="background">
-    <div class="mx-auto w-full max-w-screen-2xl px-5 md:px-12">
-      <component v-if="title?.trim()" :is="headingTag" class="mb-3 text-2xl">{{ title }}</component>
+  <div class="text-block" :class="background">
+    <div class="text-block__container">
+      <component v-if="title?.trim()" :is="headingTag" class="text-block__title">{{ title }}</component>
 
       <!-- eslint-disable-next-line vue/no-v-html -- the value is sanitized -->
-      <div v-html="contentValue" class="block-content text-lg"></div>
+      <div v-html="contentValue" class="text-block__content"></div>
     </div>
   </div>
 </template>
@@ -31,7 +31,28 @@ const contentValue = computed(() => {
 
 <style lang="scss">
 .text-block {
-  .block-content {
+  @apply pb-16 pt-6;
+
+  // The background is a class name that comes from page builder content.
+  &.bg-neutral-800 {
+    @apply text-additional-50;
+  }
+
+  &__container {
+    @apply mx-auto w-full max-w-screen-2xl px-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+  }
+
+  &__title {
+    @apply mb-3 text-2xl;
+  }
+
+  &__content {
+    @apply text-lg;
+
     p {
       margin-bottom: 1.5rem;
     }
@@ -44,10 +65,6 @@ const contentValue = computed(() => {
     a {
       font-weight: bold;
     }
-  }
-
-  &.bg-neutral-800 {
-    @apply text-additional-50;
   }
 }
 </style>

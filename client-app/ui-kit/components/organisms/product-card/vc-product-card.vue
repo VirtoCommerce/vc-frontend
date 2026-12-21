@@ -134,6 +134,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/eyebrow" as *;
+
 .vc-product-card {
   $background: "";
   $grid: "";
@@ -480,7 +482,7 @@ onMounted(() => {
   }
 
   &__eyebrow {
-    @apply flex items-center gap-1.5 min-w-0 text-xs font-bold text-neutral-950;
+    @include eyebrow;
 
     #{$grid} & {
       @apply order-1 mb-1 min-h-[1.125rem];

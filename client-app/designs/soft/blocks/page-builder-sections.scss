@@ -1,0 +1,35 @@
+.page-builder-sections {
+  $spaced: "";
+  $plain: "";
+
+  &--spaced {
+    $spaced: &;
+  }
+
+  // A page's own sections sit in the frame's gutters and width, as a VcContainer's content does; the spaced group of a
+  // product or category page is already inside that page's VcContainer. Each block this design knows draws its own
+  // plate (its file in this folder), so a section it does not know keeps its band instead of a plate around a band.
+  // No plate in the spaced group, which keeps its bands, nor in Builder.io content (.builder-io, .vp-builder-io): it
+  // never comes through here, and its author owns its layout.
+  &:where(:not(#{$spaced})) {
+    $plain: &;
+
+    @apply mx-auto max-w-[calc(var(--vc-frame-max-width)+var(--vc-frame-padding-x)*2)] px-[--vc-frame-padding-x];
+  }
+
+  // A template's groups before and after the page's own stand a frame gap apart, as the sections in a group do.
+  #{$plain}:where(:not(:empty)) + & {
+    @apply mt-[--vc-frame-gap];
+  }
+
+  // A frame gap between a group's sections, plated or not. An empty item (the designer preview's scroll anchor, a
+  // section not drawn yet) neither takes nor makes one, and the section right under the breadcrumbs keeps their
+  // spacing, as a page heading does there.
+  &__item {
+    $under-breadcrumbs: ".page-breadcrumbs + *, .page-breadcrumbs + .empty-block-for-scroll-to + *";
+
+    #{$plain} > &:where(:not(:empty)) ~ &:where(:not(:empty, #{$under-breadcrumbs})) {
+      @apply mt-[--vc-frame-gap];
+    }
+  }
+}

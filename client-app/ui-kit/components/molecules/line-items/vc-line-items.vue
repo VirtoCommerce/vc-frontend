@@ -95,6 +95,10 @@
             <template #after-title>
               <slot name="after-title" v-bind="{ item }" />
             </template>
+
+            <template #eyebrow>
+              <slot name="eyebrow" v-bind="{ item }" />
+            </template>
           </VcLineItem>
         </slot>
       </div>
