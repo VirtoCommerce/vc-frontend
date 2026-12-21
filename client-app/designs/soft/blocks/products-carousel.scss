@@ -1,0 +1,39 @@
+.products-carousel {
+  $plate: "";
+
+  // A page's own section is a plate, drawn as a soft widget is. A product or category page's template sections (the
+  // spaced group, in that page's VcContainer) keep their band.
+  &:where(:not(.page-builder-sections--spaced > *)) {
+    $plate: &;
+
+    @apply rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+
+    &:where(:not(:first-child)) {
+      @apply mt-[--vc-frame-gap];
+    }
+  }
+
+  // The plate is the column: the band's centred width and side padding go.
+  &__wrapper {
+    #{$plate} & {
+      @apply max-w-none px-0;
+    }
+  }
+
+  // The design's plate head: the heading and its line at the start, a head's gap above the products.
+  &__title {
+    @apply text-start;
+  }
+
+  &__subtitle {
+    @apply mb-5 text-start;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mb-6;
+    }
+  }
+}

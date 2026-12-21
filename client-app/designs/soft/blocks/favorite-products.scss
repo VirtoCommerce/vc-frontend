@@ -1,0 +1,11 @@
+.favorite-products {
+  // Among a page's own sections it is one more plate: the sections already keep the frame's gutters, so its container
+  // adds none, and it stands a frame gap below the plate before it.
+  &:where(:not(.page-builder-sections--spaced > *)) {
+    --vc-container-px: 0px;
+
+    &:where(:not(:first-child)) {
+      @apply mt-[--vc-frame-gap];
+    }
+  }
+}

@@ -1,7 +1,7 @@
 <template>
   <div class="image-block" :class="background">
     <div class="image-block__container">
-      <img v-if="image" :src="image" :alt="alttext" />
+      <img v-if="image" :src="image" :alt="alttext" class="image-block__image" />
     </div>
   </div>
 </template>
