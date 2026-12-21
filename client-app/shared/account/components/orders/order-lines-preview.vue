@@ -1,6 +1,7 @@
 <template>
   <VcTable
     class="order-lines-preview"
+    :class="{ 'order-lines-preview--compact': compact }"
     :items="lines"
     :description="$t('pages.account.orders.quick_list.items', lines.length)"
     :hide-default-header="compact"
@@ -28,7 +29,13 @@
       <VcPriceDisplay :value="item.price" />
     </VcTableColumn>
 
-    <VcTableColumn id="quantity" v-slot="{ item }" :title="$t('common.labels.quantity')" align="right" width="6rem">
+    <VcTableColumn
+      id="quantity"
+      v-slot="{ item }"
+      :title="$t('common.labels.quantity')"
+      align="right"
+      :width="compact ? '4rem' : '6rem'"
+    >
       <span class="order-lines-preview__quantity">
         {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
       </span>
@@ -77,6 +84,12 @@ const lines = computed(() =>
 
 <style lang="scss">
 .order-lines-preview {
+  $compact: "";
+
+  &--compact {
+    $compact: &;
+  }
+
   &__product {
     @apply flex items-center gap-3;
   }
@@ -89,6 +102,11 @@ const lines = computed(() =>
 
   &__name {
     @apply min-w-0 font-bold;
+
+    // The quick view is a narrow tooltip; the opened lines show the full names.
+    #{$compact} & {
+      @apply line-clamp-2;
+    }
   }
 
   &__quantity {
