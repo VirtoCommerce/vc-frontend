@@ -64,10 +64,7 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from "vue";
-import { useI18n } from "vue-i18n";
-import { useCurrency } from "@/core/composables/useCurrency";
-import { useLoyaltyCatalogCurrency } from "@/shared/catalog/composables/useLoyaltyCatalogCurrency";
-import { PRICE_FACET_NAME } from "@/shared/catalog/constants/catalog";
+import { useFacetLabel } from "@/shared/catalog/composables/useFacetLabel";
 import type { SearchProductFilterRangeValue, SearchProductFilterResult } from "@/core/api/graphql/types.ts";
 import type { FacetItemType } from "@/core/types";
 
@@ -89,28 +86,7 @@ const props = defineProps<IProps>();
 
 const { facet, filter } = toRefs(props);
 
-const { t } = useI18n();
-const { currentCurrency } = useCurrency();
-// A loyalty catalog searches in its own currency, so the facet's numbers come in that one.
-const loyaltyCurrencyCode = useLoyaltyCatalogCurrency();
-
-/**
- * A price facet with no label set comes labelled with its field name, "price": the heading then names the price in the
- * shopper's language. A label the store set stays.
- */
-const label = computed(() => {
-  if (facet.value.paramName.toLowerCase() !== PRICE_FACET_NAME) {
-    return facet.value.label;
-  }
-
-  const priceLabel =
-    facet.value.label.toLowerCase() === PRICE_FACET_NAME ? t("common.labels.price") : facet.value.label;
-  const currencyCode = loyaltyCurrencyCode.value || currentCurrency.value.code;
-
-  return currencyCode
-    ? t("shared.catalog.price_filter.heading", { label: priceLabel, currency: currencyCode })
-    : priceLabel;
-});
+const label = useFacetLabel(facet);
 
 const facetMin = computed(() => {
   return typeof facet.value.statistics?.min === "number" ? Math.floor(facet.value.statistics.min) : undefined;
