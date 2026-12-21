@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp, defineComponent, h, shallowRef } from "vue";
+import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import { createMemoryHistory, createRouter, createWebHistory } from "vue-router";
 import { useBarcodeSearch } from "@/shared/layout/composables/useBarcodeSearch";
 import Category from "./category.vue";
@@ -9,13 +9,18 @@ import type { ProductsSearchParamsType } from "@/shared/catalog";
 import type { VueWrapper } from "@vue/test-utils";
 import type { VNode } from "vue";
 import type { Router, RouterHistory } from "vue-router";
+import CategorySort from "@/shared/catalog/components/category/category-sort.vue";
 
 type ProductsRequestType = { params: Partial<ProductsSearchParamsType>; page: number | undefined };
 
 const mocks = vi.hoisted(() => ({
   analytics: vi.fn(),
   fetchCategory: vi.fn(),
+  hideFiltersSidebar: vi.fn(),
+  showFiltersSidebar: vi.fn(),
   updateLocalizedUrl: vi.fn(),
+  // The category the page shows.
+  category: undefined as { name: string; images?: { url?: string }[] } | undefined,
   paginationMode: "infinite_scroll",
   // What the next products request resolves with.
   response: { items: [] as Product[], totalCount: 0 },
@@ -104,7 +109,7 @@ vi.mock("@/shared/catalog/composables", async () => {
   const { toFirstString } = await import("@/core/utilities/common");
 
   return {
-    useCategory: () => ({ loading: ref(false), category: ref(undefined), fetchCategory: mocks.fetchCategory }),
+    useCategory: () => ({ loading: ref(false), category: ref(mocks.category), fetchCategory: mocks.fetchCategory }),
     useProducts: (options: { catalogPaginationMode?: string }) => {
       const isLoadMore = options.catalogPaginationMode === "load_more";
       const pageQueryParam = useRouteQueryParam<string>("page", { defaultValue: "" });
@@ -182,14 +187,14 @@ vi.mock("@/shared/catalog/composables", async () => {
         }),
         applyFilters: vi.fn(),
         applyFiltersOnly: vi.fn(),
-        hideFiltersSidebar: vi.fn(),
+        hideFiltersSidebar: mocks.hideFiltersSidebar,
         openBranchesModal: vi.fn(),
         resetFacetFilters: vi.fn(),
         resetFacetAndControlsFilters: vi.fn(() => Promise.resolve()),
         resetSearchKeyword: () => {
           searchQueryParam.value = "";
         },
-        showFiltersSidebar: vi.fn(),
+        showFiltersSidebar: mocks.showFiltersSidebar,
         updateCurrentPage: (page: number) => {
           currentPage.value = page;
         },
@@ -280,7 +285,12 @@ const VcButtonStub = defineComponent({
   inheritAttrs: false,
 
   setup(_props, { attrs, slots }) {
-    return () => h("button", { class: attrs.class }, slots.default?.());
+    return () =>
+      h(
+        "button",
+        { class: attrs.class, "data-test-id": attrs["data-test-id"], onClick: attrs.onClick },
+        slots.default?.(),
+      );
   },
 });
 
@@ -331,6 +341,7 @@ async function mountAt(url: string, props: Record<string, unknown> = {}, slots: 
         VcSelect: true,
         VcLabel: true,
         VcIcon: true,
+        VcImage: true,
       },
     },
   });
@@ -392,6 +403,9 @@ beforeEach(() => {
   router = createTestRouter();
   mocks.analytics.mockClear();
   mocks.fetchCategory.mockReset();
+  mocks.hideFiltersSidebar.mockReset();
+  mocks.showFiltersSidebar.mockReset();
+  mocks.category = undefined;
   mocks.updateLocalizedUrl.mockReset();
   mocks.paginationMode = "infinite_scroll";
   mocks.response = { items: [PRODUCT, OTHER_PRODUCT], totalCount: 2 };
@@ -709,6 +723,138 @@ describe("category page view mode", () => {
   });
 });
 
+describe("category page below lg", () => {
+  type ChangeListenerType = (event: { matches: boolean }) => void;
+
+  let screenWidth = 0;
+  let mediaQueries: { media: string; matches: boolean; listeners: ChangeListenerType[] }[] = [];
+
+  function matchesScreen(media: string): boolean {
+    const minWidth = /min-width:\s*([\d.]+)px/.exec(media);
+    const maxWidth = /max-width:\s*([\d.]+)px/.exec(media);
+
+    return (!minWidth || screenWidth >= Number(minWidth[1])) && (!maxWidth || screenWidth <= Number(maxWidth[1]));
+  }
+
+  // Resizes the screen: every query the page asked for gets the change event a real resize fires.
+  async function resizeScreen(width: number) {
+    screenWidth = width;
+
+    for (const mediaQuery of mediaQueries) {
+      mediaQuery.matches = matchesScreen(mediaQuery.media);
+      mediaQuery.listeners.forEach((listener) => listener({ matches: mediaQuery.matches }));
+    }
+
+    await nextTick();
+  }
+
+  beforeEach(() => {
+    mediaQueries = [];
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((media: string) => {
+        const listeners: ChangeListenerType[] = [];
+        const mediaQuery = {
+          media,
+          matches: matchesScreen(media),
+          listeners,
+          addEventListener: (_type: string, listener: ChangeListenerType) => listeners.push(listener),
+          removeEventListener: vi.fn(),
+        };
+
+        mediaQueries.push(mediaQuery);
+
+        return mediaQuery;
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("moves the filters into the popup sidebar between md and lg, opened by the bar's filters button", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="popup-filters"]')).toBe(true);
+    expect(exists('[data-testid="sidebar-filters"]')).toBe(false);
+
+    await wrapper!.get('[data-test-id="category-filters-button"]').trigger("click");
+
+    expect(mocks.showFiltersSidebar).toHaveBeenCalledTimes(1);
+  });
+
+  // The popup sidebar carries the in-stock, purchased-before and branch switches below lg.
+  it("leaves the bar's switches to the popup sidebar between md and lg, and keeps the sorting", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="category-controls"]')).toBe(false);
+    expect(wrapper!.findComponent(CategorySort).exists()).toBe(true);
+  });
+
+  // With no popup sidebar to carry them, the bar keeps the switches from md; below md they stay hidden.
+  it("keeps the bar's switches from md when the page hides the sidebar", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog", { hideSidebar: true });
+
+    expect(exists('[data-testid="popup-filters"]')).toBe(false);
+    expect(exists('[data-testid="category-controls"]')).toBe(true);
+
+    await resizeScreen(600);
+
+    expect(exists('[data-testid="category-controls"]')).toBe(false);
+  });
+
+  it("moves the horizontal layout's filters into the popup sidebar between md and lg", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog", { filtersOrientation: "horizontal" });
+
+    expect(exists('[data-testid="horizontal-filters"]')).toBe(false);
+    expect(exists('[data-testid="popup-filters"]')).toBe(true);
+    expect(wrapper!.findComponent(CategorySort).exists()).toBe(true);
+  });
+
+  // Control for the three above: the same pages from lg.
+  it("keeps the sidebar and the bar's switches from lg", async () => {
+    await resizeScreen(1024);
+    await mountAt("/catalog");
+
+    expect(exists('[data-testid="sidebar-filters"]')).toBe(true);
+    expect(exists('[data-testid="category-controls"]')).toBe(true);
+    expect(exists('[data-testid="popup-filters"]')).toBe(false);
+  });
+
+  it("keeps the horizontal filter bar from lg", async () => {
+    await resizeScreen(1024);
+    await mountAt("/catalog", { filtersOrientation: "horizontal" });
+
+    expect(exists('[data-testid="horizontal-filters"]')).toBe(true);
+  });
+
+  it("closes the popup sidebar when the screen grows to lg", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    await resizeScreen(1024);
+
+    expect(mocks.hideFiltersSidebar).toHaveBeenCalledTimes(1);
+  });
+
+  // jsdom has no IntersectionObserver, so the bar's anchor reads as scrolled out of view.
+  it("pins the bar below md only", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog");
+
+    expect(wrapper!.get('[data-test-id="category-toolbar"]').classes()).not.toContain("category__filters--sticky");
+
+    await resizeScreen(600);
+
+    expect(wrapper!.get('[data-test-id="category-toolbar"]').classes()).toContain("category__filters--sticky");
+  });
+});
+
 describe("category page heading", () => {
   it("leaves the heading out with no crumbs and nothing to title the page", async () => {
     await mountAt("/catalog");
@@ -731,6 +877,38 @@ describe("category page heading", () => {
 
     expect(exists(".category__heading")).toBe(true);
     expect(exists('.category__breadcrumbs [data-testid="crumbs"]')).toBe(true);
+  });
+
+  // The category request answers, so the page is not a 404.
+  async function mountCategory(category: NonNullable<typeof mocks.category>) {
+    mocks.category = category;
+    mocks.fetchCategory.mockResolvedValue({ category: { slug: "hats" } });
+
+    await mountAt("/catalog", { categoryId: "hats" });
+  }
+
+  it("shows the category's picture beside the heading, as decoration", async () => {
+    await mountCategory({
+      name: "Hats",
+      images: [{ url: "https://cdn.test/hats.png" }, { url: "https://cdn.test/2.png" }],
+    });
+
+    const intro = wrapper!.get('[data-test-id="category-intro"]');
+    const picture = intro.findComponent({ name: "VcImage" });
+
+    expect(intro.classes()).toContain("category__intro--pictured");
+    expect(picture.attributes("src")).toBe("https://cdn.test/hats.png");
+    expect(picture.attributes("alt")).toBe("");
+  });
+
+  it.each([
+    ["no images", []],
+    ["an image without a URL", [{}]],
+  ])("leaves the picture out for a category with %s", async (_case, images) => {
+    await mountCategory({ name: "Hats", images });
+
+    expect(wrapper!.get('[data-test-id="category-intro"]').classes()).not.toContain("category__intro--pictured");
+    expect(wrapper!.findComponent({ name: "VcImage" }).exists()).toBe(false);
   });
 });
 
