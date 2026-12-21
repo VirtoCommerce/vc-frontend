@@ -275,9 +275,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
       @apply text-end;
 
       #{$card} & {
-        @apply border-t border-neutral-200 pt-2 text-start;
-
-        grid-column: 1 / -1;
+        @apply col-span-full border-t border-neutral-200 pt-2 text-start;
       }
 
       @media print {
@@ -371,7 +369,7 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
   }
 
   &__lines {
-    grid-column: 1 / -1;
+    @apply col-span-full;
   }
 
   &__lines-row {

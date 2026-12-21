@@ -1,10 +1,12 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
 import OrdersListRow from "./orders-list-row.vue";
 import type { CustomerOrderType, OrderLineItemType } from "@/core/api/graphql/types";
+
+enableAutoUnmount(afterEach);
 
 function translate(key: string, params?: unknown): string {
   return `${key}${JSON.stringify(params ?? {})}`;
@@ -117,6 +119,7 @@ describe("OrdersListRow", () => {
     });
     const wrapper = mountRow({ order });
 
+    expect(wrapper.text()).toContain("pages.account.orders.quick_list.items1");
     expect(wrapper.text()).toContain('pages.account.orders.quick_list.units{"n":"2"}');
     expect(wrapper.findComponent(OrderThumbnails).props("items")).toHaveLength(1);
     expect((await expand(wrapper)).props("items").map((item: OrderLineItemType) => item.id)).toEqual(["1"]);
