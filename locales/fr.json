@@ -906,8 +906,6 @@
           "changed_confirmation": "La configuration du produit a été modifiée. Vous souhaitez-vous enregistrer les modifications ?",
           "check_your_configuration": "Vérifiez la configuration de votre produit",
           "required_section": "La section est obligatoire",
-          "optional_no_selected": "Personnalisez davantage votre sélection (facultatif)",
-          "required_no_selected": "Veuillez compléter toutes les options requises pour finaliser votre sélection.",
           "checklist": {
             "title": "Liste de contrôle de la configuration",
             "done": "(terminé)",
@@ -917,7 +915,31 @@
             "fill_it_in": "Remplir",
             "upload_file": "Téléverser un fichier",
             "check_it_out": "Voir les options",
-            "review": "Vérifier"
+            "review": "Vérifier",
+            "before_you_add": "Avant d'ajouter au panier :"
+          },
+          "section": {
+            "required": "Obligatoire",
+            "options_count": "Aucune option | {count} option | {count} options"
+          },
+          "option_price": {
+            "included": "Inclus",
+            "extra_price": "+{price}",
+            "quantity": "· {count} pcs"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} pcs"
+          },
+          "options_list": {
+            "search_placeholder": "Rechercher par nom, marque ou taille",
+            "search_aria_label": "Rechercher des options",
+            "no_results": "Aucune option ne correspond à votre recherche ou à vos filtres.",
+            "remove_filter": "Supprimer le filtre : {value}",
+            "select_column": "Sélectionner",
+            "image_column": "Image",
+            "name_column": "Nom",
+            "price": "Prix",
+            "extra_cost": "Supplément"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Option personnalisée : {0}",
@@ -928,6 +950,18 @@
             "custom_input": "Saisie personnalisée",
             "predefined_prefix": "Prédéfini",
             "option_label": "Option {0} : {1}"
+          },
+          "price_breakdown": {
+            "base": "Prix de base",
+            "options": "Options"
+          },
+          "details": {
+            "title": "Détails",
+            "button": "Détails"
+          },
+          "status": {
+            "ready": "Prêt · toutes les options obligatoires sont choisies",
+            "required_left": "Aucune option obligatoire restante | {count} option obligatoire restante | {count} options obligatoires restantes"
           }
         },
         "options": {

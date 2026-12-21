@@ -4,6 +4,7 @@ export * from "./useCategory";
 export * from "./useConfigurableLineItemId";
 export * from "./useConfigurableProduct";
 export * from "./useConfigurationSectionNavigation";
+export * from "./useConfigurationStatus";
 export * from "./useLoyaltyCatalogCurrency";
 export * from "./useProduct";
 export * from "./useProductConfigurationSources";

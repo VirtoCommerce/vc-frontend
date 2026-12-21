@@ -906,8 +906,6 @@
           "changed_confirmation": "Produktkonfigurationen har ändrats. Vill du spara den?",
           "check_your_configuration": "Kontrollera din produktkonfiguration",
           "required_section": "Sektionen är obligatorisk",
-          "optional_no_selected": "Anpassa ditt val ytterligare (valfritt)",
-          "required_no_selected": "Slutför alla obligatoriska alternativ för att slutföra ditt val",
           "checklist": {
             "title": "Checklista för konfiguration",
             "done": "(klar)",
@@ -917,7 +915,31 @@
             "fill_it_in": "Fyll i",
             "upload_file": "Ladda upp en fil",
             "check_it_out": "Se alternativ",
-            "review": "Granska"
+            "review": "Granska",
+            "before_you_add": "Innan du lägger i varukorgen:"
+          },
+          "section": {
+            "required": "Obligatoriskt",
+            "options_count": "Inga val | {count} val | {count} val"
+          },
+          "option_price": {
+            "included": "Ingår",
+            "extra_price": "+{price}",
+            "quantity": "· {count} st."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} st."
+          },
+          "options_list": {
+            "search_placeholder": "Sök på namn, märke eller storlek",
+            "search_aria_label": "Sök bland val",
+            "no_results": "Inga val matchar din sökning eller dina filter.",
+            "remove_filter": "Ta bort filter: {value}",
+            "select_column": "Välj",
+            "image_column": "Bild",
+            "name_column": "Namn",
+            "price": "Pris",
+            "extra_cost": "Tillägg i pris"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Anpassat alternativ: {0}",
@@ -928,6 +950,18 @@
             "custom_input": "Anpassad inmatning",
             "predefined_prefix": "Fördefinierad",
             "option_label": "Alternativ {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Grundpris",
+            "options": "Tillval"
+          },
+          "details": {
+            "title": "Detaljer",
+            "button": "Detaljer"
+          },
+          "status": {
+            "ready": "Klart · alla obligatoriska val är gjorda",
+            "required_left": "Inga obligatoriska val kvar | {count} obligatoriskt val kvar | {count} obligatoriska val kvar"
           }
         },
         "options": {

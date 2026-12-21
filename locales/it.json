@@ -906,8 +906,6 @@
           "changed_confirmation": "La configurazione del prodotto è stata modificata. Vuoi salvarla?",
           "check_your_configuration": "Verifica la configurazione del prodotto",
           "required_section": "Sezione obbligatoria",
-          "optional_no_selected": "Personalizza ulteriormente la tua selezione (opzionale)",
-          "required_no_selected": "Completa tutte le opzioni obbligatorie per finalizzare la selezione",
           "checklist": {
             "title": "Checklist della configurazione",
             "done": "(completato)",
@@ -917,7 +915,31 @@
             "fill_it_in": "Compila",
             "upload_file": "Carica un file",
             "check_it_out": "Scopri",
-            "review": "Controlla"
+            "review": "Controlla",
+            "before_you_add": "Prima di aggiungere al carrello:"
+          },
+          "section": {
+            "required": "Obbligatorio",
+            "options_count": "Nessuna opzione | {count} opzione | {count} opzioni"
+          },
+          "option_price": {
+            "included": "Incluso",
+            "extra_price": "+{price}",
+            "quantity": "· {count} pz."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} pz."
+          },
+          "options_list": {
+            "search_placeholder": "Cerca per nome, marca o taglia",
+            "search_aria_label": "Cerca opzioni",
+            "no_results": "Nessuna opzione corrisponde alla ricerca o ai filtri.",
+            "remove_filter": "Rimuovi filtro: {value}",
+            "select_column": "Seleziona",
+            "image_column": "Immagine",
+            "name_column": "Nome",
+            "price": "Prezzo",
+            "extra_cost": "Costo aggiuntivo"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opzione personalizzata: {0}",
@@ -928,6 +950,18 @@
             "custom_input": "Input personalizzato",
             "predefined_prefix": "Predefinito",
             "option_label": "Opzione {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Prezzo base",
+            "options": "Opzioni"
+          },
+          "details": {
+            "title": "Dettagli",
+            "button": "Dettagli"
+          },
+          "status": {
+            "ready": "Pronto · tutte le opzioni obbligatorie selezionate",
+            "required_left": "Nessuna opzione obbligatoria rimasta | {count} opzione obbligatoria rimasta | {count} opzioni obbligatorie rimaste"
           }
         },
         "options": {

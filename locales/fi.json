@@ -906,8 +906,6 @@
           "changed_confirmation": "Tuotteen kokoonpano on muuttunut. Haluatko tallentaa sen?",
           "check_your_configuration": "Tarkista tuotteen kokoonpano",
           "required_section": "Osio on pakollinen",
-          "optional_no_selected": "Mukauta valintaasi lisää (valinnainen)",
-          "required_no_selected": "Täytä kaikki pakolliset vaihtoehdot viimeistelläksesi valintasi",
           "checklist": {
             "title": "Määritysten tarkistuslista",
             "done": "(valmis)",
@@ -917,7 +915,31 @@
             "fill_it_in": "Täytä",
             "upload_file": "Lataa tiedosto",
             "check_it_out": "Tutustu",
-            "review": "Tarkista"
+            "review": "Tarkista",
+            "before_you_add": "Ennen kuin lisäät ostoskoriin:"
+          },
+          "section": {
+            "required": "Pakollinen",
+            "options_count": "Ei valintoja | {count} valinta | {count} valintaa"
+          },
+          "option_price": {
+            "included": "Sisältyy",
+            "extra_price": "+{price}",
+            "quantity": "· {count} kpl"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} kpl"
+          },
+          "options_list": {
+            "search_placeholder": "Hae nimellä, merkillä tai koolla",
+            "search_aria_label": "Hae valintoja",
+            "no_results": "Mikään valinta ei vastaa hakuasi tai suodattimia.",
+            "remove_filter": "Poista suodatin: {value}",
+            "select_column": "Valitse",
+            "image_column": "Kuva",
+            "name_column": "Nimi",
+            "price": "Hinta",
+            "extra_cost": "Lisähinta"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Mukautettu vaihtoehto: {0}",
@@ -928,6 +950,18 @@
             "custom_input": "Mukautettu syöte",
             "predefined_prefix": "Esivalittu",
             "option_label": "Vaihtoehto {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Perushinta",
+            "options": "Valinnat"
+          },
+          "details": {
+            "title": "Tiedot",
+            "button": "Tiedot"
+          },
+          "status": {
+            "ready": "Valmis · kaikki pakolliset valinnat tehty",
+            "required_left": "Ei pakollisia valintoja jäljellä | {count} pakollinen valinta jäljellä | {count} pakollista valintaa jäljellä"
           }
         },
         "options": {
