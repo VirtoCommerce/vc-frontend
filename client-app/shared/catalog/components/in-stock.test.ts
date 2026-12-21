@@ -35,11 +35,11 @@ describe("in-stock chip", () => {
     expect(chip.props("nowrap")).toBe(false);
   });
 
-  it("leaves the count bare without text, titled In stock", () => {
+  it("leaves the count bare without text, titled In stock: N", () => {
     const chip = mountChip({ isInStock: true, quantity: 142, textEnabled: false });
 
     expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe("142");
-    expect(chip.attributes("title")).toBe("In stock");
+    expect(chip.attributes("title")).toBe("In stock: 142");
   });
 
   it("names the bare count to a screen reader", () => {

@@ -13,7 +13,11 @@
     :color="isLowStock ? 'warning' : 'success'"
     rounded
     :nowrap="false"
-    :title="isLowStock || textEnabled ? undefined : $t('common.labels.in_stock')"
+    :title="
+      isLowStock || textEnabled || !quantity
+        ? undefined
+        : $t('shared.catalog.in_stock.in_stock', { quantity: inStockQuantityLabel })
+    "
   >
     <VcIcon name="cube" variant="solid" />
 
@@ -68,7 +72,7 @@ interface IProps {
   isDigital?: boolean;
   quantity?: number | null;
   size?: VcChipSizeType;
-  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock: N". */
   textEnabled?: boolean;
   /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
   showLowStock?: boolean;
