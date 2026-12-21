@@ -91,4 +91,18 @@ describe("useBreakpoints", () => {
 
     expect(isMobile.value).toBe(true);
   });
+
+  it("returns to the screen answer for a query first asked while printing", async () => {
+    window.dispatchEvent(new Event("beforeprint"));
+    resizeTo(720);
+    const isNarrow = scope.run(() => useBreakpoints(BREAKPOINTS).smaller("xl"))!;
+    expect(isNarrow.value).toBe(true);
+
+    window.dispatchEvent(new Event("afterprint"));
+    resizeTo(1280);
+    vi.runAllTimers();
+    await nextTick();
+
+    expect(isNarrow.value).toBe(false);
+  });
 });

@@ -13,7 +13,7 @@
   @apply flex items-center gap-x-1.5 text-neutral;
 
   @media print {
-    @apply -me-px border px-2;
+    @apply border px-2;
   }
 
   &__label {

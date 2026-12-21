@@ -48,7 +48,8 @@ function createPrintStableMediaQueryList(mediaQueryList: MediaQueryList): MediaQ
 
     if (!wrapped) {
       wrapped = (event: Event) => {
-        if (isPrinting) {
+        // A query first asked while printing has no screen answer to keep, so it takes every event.
+        if (isPrinting && screenMatches.has(mediaQueryList.media)) {
           return;
         }
         readMatches(mediaQueryList);

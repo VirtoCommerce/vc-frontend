@@ -22,7 +22,7 @@ paths:
 13. Child → parent communication via emits, not function props (`:on-save="fn"` / `callback?: () => void`
     in `IProps`). Exception: `useModal` props such as `onResult`, which is the modal API.
 14. Reach for VueUse before hand-rolling (`useDebounceFn`, `useThrottleFn`, `useEventListener`,
-    `useResizeObserver`, `useIntersectionObserver`, `onClickOutside`, `useScriptTag`, `useBreakpoints`).
+    `useResizeObserver`, `useIntersectionObserver`, `onClickOutside`, `useScriptTag`); `useBreakpoints` comes from `@/ui-kit/composables`, which keeps the screen layout while printing.
 15. Composables don't hand out writable refs for state they own: return `readonly(x)` + named setters/actions.
 16. Names say what a thing is: `isQueryEnabled`, not `enabled`; booleans `is/has/can/should*` for state
     (props excepted, see 6); a function with side effects isn't named like a predicate. Short names only for
