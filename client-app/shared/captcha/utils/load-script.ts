@@ -1,4 +1,5 @@
 import { useScriptTag } from "@vueuse/core";
+import { effectScope } from "vue";
 
 const scripts = new Map<string, Promise<void>>();
 
@@ -12,15 +13,22 @@ export function loadScript(src: string): Promise<void> {
     return existing;
   }
 
-  const { load, unload } = useScriptTag(src, undefined, { manual: true, async: true, defer: true });
-  const promise = load(true).then(
-    () => undefined,
-    (error: unknown) => {
-      scripts.delete(src);
-      unload();
-      throw error;
-    },
-  );
+  // Own scope: in the widget's scope the load listeners would be removed when the check is closed, and the promise would hang
+  const scope = effectScope(true);
+  const { loaded, unload } = scope.run(() => {
+    const scriptTag = useScriptTag(src, undefined, { manual: true, async: true, defer: true });
+    return { loaded: scriptTag.load(true), unload: scriptTag.unload };
+  })!;
+  const promise = loaded
+    .then(
+      () => undefined,
+      (error: unknown) => {
+        scripts.delete(src);
+        unload();
+        throw error;
+      },
+    )
+    .finally(() => scope.stop());
 
   scripts.set(src, promise);
   return promise;
