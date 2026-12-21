@@ -1584,6 +1584,7 @@
           "title": "Bestellung #{number} erneut bestellen",
           "note": "Preise und Bestand sind aktuell, nicht vom {date}. Die Mengen stammen aus der Bestellung — ändern Sie sie vor dem Hinzufügen.",
           "load_error": "Aktuelle Preise und Bestände konnten nicht geladen werden. Versuchen Sie es später erneut.",
+          "prices_error": "Die aktuellen Preise konnten nicht geladen werden. Ändern Sie eine Menge, um es erneut zu versuchen, oder fügen Sie die Artikel hinzu: Der Warenkorb zeigt ihre Preise.",
           "select_all": "Alle auswählen",
           "quantity_label": "Menge von {name}",
           "ordered_label": "Bestellt",

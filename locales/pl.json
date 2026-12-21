@@ -1584,6 +1584,7 @@
           "title": "Zamów ponownie zamówienie nr {number}",
           "note": "Ceny i stany magazynowe są aktualne, a nie z {date}. Ilości pochodzą z zamówienia — zmień je przed dodaniem.",
           "load_error": "Nie udało się wczytać aktualnych cen i stanów magazynowych. Spróbuj ponownie później.",
+          "prices_error": "Nie udało się wczytać aktualnych cen. Zmień ilość, aby spróbować ponownie, lub dodaj produkty: koszyk pokaże ich ceny.",
           "select_all": "Zaznacz wszystko",
           "quantity_label": "Ilość: {name}",
           "ordered_label": "Zamówiono",

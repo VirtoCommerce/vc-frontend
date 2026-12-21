@@ -1584,6 +1584,7 @@
           "title": "Tilaa tilaus #{number} uudelleen",
           "note": "Hinnat ja saatavuus ovat nykyiset, eivät päivän {date}. Määrät ovat tilauksesta — muuta niitä ennen lisäämistä.",
           "load_error": "Nykyisiä hintoja ja saatavuutta ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "prices_error": "Nykyisiä hintoja ei voitu ladata. Muuta määrää yrittääksesi uudelleen tai lisää tuotteet: ostoskori näyttää niiden hinnat.",
           "select_all": "Valitse kaikki",
           "quantity_label": "Tuotteen {name} määrä",
           "ordered_label": "Tilattu",

@@ -1584,6 +1584,7 @@
           "title": "Beställ order #{number} igen",
           "note": "Priser och lager är aktuella, inte från {date}. Antalen kommer från ordern — ändra dem innan du lägger till.",
           "load_error": "Det gick inte att läsa in aktuella priser och lager. Försök igen senare.",
+          "prices_error": "Det gick inte att läsa in aktuella priser. Ändra ett antal för att försöka igen, eller lägg till artiklarna: varukorgen visar deras priser.",
           "select_all": "Markera alla",
           "quantity_label": "Antal av {name}",
           "ordered_label": "Beställt",

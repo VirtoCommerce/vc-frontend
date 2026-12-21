@@ -1584,6 +1584,7 @@
           "title": "再次订购订单 #{number}",
           "note": "价格和库存为当前数据，而非 {date} 的数据。数量来自原订单，添加前可以修改。",
           "load_error": "无法加载当前价格和库存，请稍后重试。",
+          "prices_error": "无法加载当前价格。请更改数量后重试，或直接添加商品：购物车会显示其价格。",
           "select_all": "全选",
           "quantity_label": "{name} 的数量",
           "ordered_label": "已订购",
