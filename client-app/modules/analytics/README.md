@@ -113,16 +113,18 @@ initAnalytics(router, {
 ### `extraEvents`
 
 Each key is an event name to collect. Under it are the bus events that send it, each turning its arguments into the
-event's properties. A name the mapping already sends (`view_item_list`, `begin_checkout`, …) needs none. A bus event can
-send several events: the module's own and every extra one listed for it are all sent, and one whose handler throws does
-not stop the others.
+event's properties. A name the mapping already sends (`view_item_list`, `begin_checkout`, …) needs none. Its handler
+for a bus event the mapping sends it on is ignored, with a warning, so that bus event sends it once, with the mapping's
+properties; a handler for another bus event is kept (`begin_checkout` under `placeOrder` is sent next to
+`place_order`). A bus event can send several events: the module's own and every extra one kept for it are all sent,
+and one whose handler throws does not stop the others.
 
-A name is left out, with a warning in the console, when it is not the module's to send: one that does not match
+A name is left out, with a warning, when it is not the module's to send: one that does not match
 `^\$?[a-z][a-z0-9_]{0,62}$`, which the backend refuses; one the module collects itself (`COLLECTED_EVENTS`); and one
 the platform records itself (`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs,
 registrations, order and payment changes), with or without a leading `$`. The backend refuses those names as well, by
 exact name. A name another backend module declares as its own is unknown here: it gets no warning, and the backend
-drops it.
+drops it. The warnings go to the theme's `Logger`, which a production build silences.
 
 An event whose properties are over the size limit is dropped, unless leaving out `items` and `visible_items` brings it
 under the limit: no other property is shortened.

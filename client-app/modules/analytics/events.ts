@@ -7,7 +7,7 @@ import { DEBUG_PREFIX } from "./constants";
 import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
-import type { TrackerEventsType } from "@/core/types/analytics";
+import type { IBasicAnalyticsEventMap, TrackerEventsType } from "@/core/types/analytics";
 
 /** GA4's own names where they exist: `add_to_wishlist`, not `add_item_to_wish_list`. */
 export type AnalyticsEventSnakeNameType =
@@ -35,6 +35,30 @@ export type AnalyticsEventSenderType = (
   params?: Record<string, unknown>,
 ) => void;
 
+/** The event each handler below sends for its bus event; `acceptExtraEvents` checks extra handlers against it. */
+export const MAPPED_EVENT_NAMES: Record<keyof IBasicAnalyticsEventMap, AnalyticsEventSnakeNameType> = {
+  viewItemList: "view_item_list",
+  selectItem: "select_item",
+  viewItem: "view_item",
+  addItemToWishList: "add_to_wishlist",
+  addItemToCart: "add_to_cart",
+  addItemsToCart: "add_to_cart",
+  addBulkItemsToCart: "add_to_cart",
+  updateCartItem: "update_cart_item",
+  removeItemsFromCart: "remove_from_cart",
+  viewCart: "view_cart",
+  clearCart: "clear_cart",
+  beginCheckout: "begin_checkout",
+  addShippingInfo: "add_shipping_info",
+  addPaymentInfo: "add_payment_info",
+  purchase: "purchase",
+  placeOrder: "place_order",
+  search: "search",
+  viewSearchResults: "view_search_results",
+  login: "login",
+  signUp: "sign_up",
+};
+
 /** Every bus event, collected or not: an extra event under one of these names needs no handler of its own. */
 export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEventsType {
   const { currencyCode } = globals;
@@ -56,7 +80,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       const restParams: Record<string, unknown> = { ...params };
       delete restParams.currency;
 
-      send("view_item_list", {
+      send(MAPPED_EVENT_NAMES.viewItemList, {
         ...restParams,
         items: analyticsItems,
         items_count: analyticsItems.length,
@@ -78,14 +102,14 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
               currency: currentCurrency.value?.code,
             });
 
-      send("select_item", {
+      send(MAPPED_EVENT_NAMES.selectItem, {
         ...restParams,
         items: [analyticsItem],
       });
     },
 
     viewItem(item, params) {
-      send("view_item", {
+      send(MAPPED_EVENT_NAMES.viewItem, {
         ...params,
         currency: currencyCode,
         value: item.price?.actual?.amount,
@@ -94,7 +118,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     addItemToWishList(item, params) {
-      send("add_to_wishlist", {
+      send(MAPPED_EVENT_NAMES.addItemToWishList, {
         ...params,
         currency: currencyCode,
         value: item.price?.actual?.amount,
@@ -113,7 +137,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       const unitPrice = configuredPrice?.actual ?? item.price?.actual?.amount ?? 0;
 
-      send("add_to_cart", {
+      send(MAPPED_EVENT_NAMES.addItemToCart, {
         ...eventParams,
         currency: currencyCode,
         value: unitPrice * (quantity ?? 1),
@@ -125,7 +149,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       const subtotal: number = sumBy(items, (item) => item?.price?.actual?.amount);
       const inputItems = items.filter(Boolean).map((item) => productToAnalyticsItem(item));
 
-      send("add_to_cart", {
+      send(MAPPED_EVENT_NAMES.addItemsToCart, {
         ...params,
         currency: currencyCode,
         value: subtotal,
@@ -152,7 +176,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
         quantity: item.quantity,
       }));
 
-      send("add_to_cart", {
+      send(MAPPED_EVENT_NAMES.addBulkItemsToCart, {
         ...params,
         currency: currencyCode,
         value: subtotalRound,
@@ -162,7 +186,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     updateCartItem(itemId, newQuantity, previousQuantity, params) {
-      send("update_cart_item", {
+      send(MAPPED_EVENT_NAMES.updateCartItem, {
         ...params,
         item_id: itemId,
         new_quantity: newQuantity,
@@ -174,7 +198,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       const subtotal: number = sumBy(items, (item) => item.extendedPrice?.amount);
       const inputItems = items.map((item, index) => lineItemToAnalyticsItem(item, index));
 
-      send("remove_from_cart", {
+      send(MAPPED_EVENT_NAMES.removeItemsFromCart, {
         ...params,
         currency: currencyCode,
         value: subtotal,
@@ -184,7 +208,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     viewCart(cart, params) {
-      send("view_cart", {
+      send(MAPPED_EVENT_NAMES.viewCart, {
         ...params,
         currency: currencyCode,
         value: cart.total.amount,
@@ -194,7 +218,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     clearCart(cart, params) {
-      send("clear_cart", {
+      send(MAPPED_EVENT_NAMES.clearCart, {
         ...params,
         currency: currencyCode,
         value: cart.total.amount,
@@ -205,7 +229,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     beginCheckout(cart, params) {
       try {
-        send("begin_checkout", {
+        send(MAPPED_EVENT_NAMES.beginCheckout, {
           ...params,
           currency: cart.currency.code,
           value: cart.total.amount,
@@ -220,7 +244,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     addShippingInfo(cart, params, shipmentMethodOption) {
       try {
-        send("add_shipping_info", {
+        send(MAPPED_EVENT_NAMES.addShippingInfo, {
           ...params,
           shipping_tier: shipmentMethodOption,
           currency: cart?.shippingPrice.currency.code,
@@ -236,7 +260,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     addPaymentInfo(cart, params, paymentGatewayCode) {
       try {
-        send("add_payment_info", {
+        send(MAPPED_EVENT_NAMES.addPaymentInfo, {
           ...params,
           payment_type: paymentGatewayCode,
           currency: cart?.currency?.code,
@@ -252,7 +276,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     purchase(order, params) {
       try {
-        send("purchase", {
+        send(MAPPED_EVENT_NAMES.purchase, {
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
@@ -270,7 +294,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     placeOrder(order, params) {
       try {
-        send("place_order", {
+        send(MAPPED_EVENT_NAMES.placeOrder, {
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
@@ -287,7 +311,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     search(searchTerm, visibleItems = [], itemsCount = 0) {
-      send("search", {
+      send(MAPPED_EVENT_NAMES.search, {
         search_term: searchTerm,
         items_count: itemsCount,
         visible_items: toCSV(visibleItems.map((el) => el.code)),
@@ -295,7 +319,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     viewSearchResults(searchTerm, params) {
-      send("view_search_results", {
+      send(MAPPED_EVENT_NAMES.viewSearchResults, {
         ...params,
         search_term: searchTerm,
         visible_items: toCSV(params?.visible_items?.map((el) => el.code) ?? []),
@@ -305,14 +329,14 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     login(method, params) {
-      send("login", {
+      send(MAPPED_EVENT_NAMES.login, {
         ...params,
         method,
       });
     },
 
     signUp(method, params) {
-      send("sign_up", {
+      send(MAPPED_EVENT_NAMES.signUp, {
         ...params,
         method,
       });

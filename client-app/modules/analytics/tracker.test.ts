@@ -3,7 +3,7 @@ import { effectScope, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { COLLECTED_EVENTS, SESSION_START_EVENT, SESSION_STORAGE_KEY, TRACKER_NAME } from "./constants";
 import type { InitOptionsType } from "./types";
-import type { Product } from "@/core/api/graphql/types";
+import type { CartType, CustomerOrderType, Product } from "@/core/api/graphql/types";
 import type { TrackerType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
 
@@ -171,6 +171,35 @@ describe("startTracker", () => {
     expect(hoisted.captureMock.mock.calls).toEqual([
       ["add_to_wishlist", expect.objectContaining({ items: [expect.objectContaining({ item_id: "SKU-1" })] })],
       ["wishlist_added", { item_id: "SKU-1" }],
+    ]);
+  });
+
+  it("sends an event the mapping sends on a bus event once, and on another bus event its extra handler sends it too", async () => {
+    startTracker(buildRouter(), {
+      extraEvents: {
+        begin_checkout: {
+          beginCheckout: (cart) => ({ cart_id: cart.id }),
+          placeOrder: (order) => ({ order_id: order.id }),
+        },
+      },
+    });
+    hoisted.captureMock.mockReset();
+
+    await registeredTracker().events.beginCheckout?.({
+      id: "cart-1",
+      currency: { code: "USD" },
+      total: { amount: 1 },
+      items: [],
+    } as unknown as CartType);
+
+    expect(hoisted.captureMock.mock.calls).toEqual([["begin_checkout", expect.objectContaining({ value: 1 })]]);
+
+    hoisted.captureMock.mockReset();
+    await registeredTracker().events.placeOrder?.({ id: "order-1", items: [] } as unknown as CustomerOrderType);
+
+    expect(hoisted.captureMock.mock.calls).toEqual([
+      ["place_order", expect.objectContaining({ transaction_id: "order-1" })],
+      ["begin_checkout", { order_id: "order-1" }],
     ]);
   });
 

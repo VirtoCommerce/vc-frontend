@@ -1,21 +1,41 @@
 import { Logger } from "@/core/utilities/logger";
 import { COLLECTED_EVENTS, DEBUG_PREFIX, EVENT_NAME_PATTERN, SERVER_EVENT_NAMES } from "./constants";
-import type { CaptureType, CollectionGateType, ExtraEventsType } from "./types";
+import { MAPPED_EVENT_NAMES } from "./events";
+import type { BusEventPropertiesType, CaptureType, CollectionGateType, ExtraEventsType } from "./types";
 import type { TrackerEventsType } from "@/core/types/analytics";
 
 type HandlerType = (...args: unknown[]) => void | Promise<void>;
 type PropertiesMapperType = (...args: unknown[]) => Record<string, unknown> | undefined;
 
 export function acceptExtraEvents(extraEvents: ExtraEventsType = {}): ExtraEventsType {
-  return Object.fromEntries(
-    Object.entries(extraEvents).filter(([name]) => {
-      const refusal = getRefusal(name);
+  const accepted: ExtraEventsType = {};
 
-      if (refusal) {
-        Logger.warn(DEBUG_PREFIX, `"${name}" is not collected: ${refusal}`);
+  for (const [name, busEvents] of Object.entries(extraEvents)) {
+    const refusal = getRefusal(name);
+
+    if (refusal) {
+      Logger.warn(DEBUG_PREFIX, `"${name}" is not collected: ${refusal}`);
+    } else {
+      accepted[name] = withoutMappedHandlers(name, busEvents);
+    }
+  }
+
+  return accepted;
+}
+
+// The mapping already sends the name on that bus event: a handler of its own would send it twice.
+function withoutMappedHandlers(name: string, busEvents: BusEventPropertiesType): BusEventPropertiesType {
+  const mappedNames: Record<string, string | undefined> = MAPPED_EVENT_NAMES;
+
+  return Object.fromEntries(
+    Object.entries(busEvents).filter(([busEvent]) => {
+      const isMapped = mappedNames[busEvent] === name;
+
+      if (isMapped) {
+        Logger.warn(DEBUG_PREFIX, `"${name}" on "${busEvent}" is sent by the module already: the handler is ignored`);
       }
 
-      return !refusal;
+      return !isMapped;
     }),
   );
 }

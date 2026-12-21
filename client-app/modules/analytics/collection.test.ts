@@ -48,6 +48,15 @@ describe("acceptExtraEvents", () => {
     expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
   });
 
+  it("ignores, with a warning, a handler for a name the mapping already sends on that bus event, and keeps the name", () => {
+    const placeOrder = () => ({});
+
+    const accepted = acceptExtraEvents({ begin_checkout: { beginCheckout: () => ({}), placeOrder } });
+
+    expect(accepted).toEqual({ begin_checkout: { placeOrder } });
+    expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
+  });
+
   it.each([...SERVER_EVENT_NAMES].flatMap((name) => [name, `$${name}`]))(
     "leaves out %s, which the platform records itself, with a warning",
     (name) => {
