@@ -1,7 +1,8 @@
 import { computed } from "vue";
 import { useThemeContext } from "@/core/composables/useThemeContext";
+import { getLineItemProperties } from "@/core/utilities/line-items";
 import { BRAND_PROPERTY_NAME } from "@/shared/catalog/constants/product";
-import type { Product } from "@/core/api/graphql/types";
+import type { Product, Property } from "@/core/api/graphql/types";
 
 export type MakerProductType = Pick<Product, "brandName" | "vendor">;
 
@@ -33,6 +34,11 @@ export function useProductMaker() {
     return properties.filter((property) => property.name.toLowerCase() !== brandPropertyName);
   }
 
+  /** The properties a line item lists: the brand its eyebrow names is left out before the limit, not after it. */
+  function getLineItemPropertiesWithoutMaker(product?: Product): Property[] {
+    return getLineItemProperties(product, (properties) => withoutMakerProperty(properties, product));
+  }
+
   /** Whether the product's eyebrow has anything to show. `withPurchased: false` leaves out the bought-before mark. */
   function hasEyebrow(product: EyebrowProductType, options: { withPurchased?: boolean } = {}): boolean {
     const { withPurchased = true } = options;
@@ -45,6 +51,7 @@ export function useProductMaker() {
   return {
     getMaker,
     withoutMakerProperty,
+    getLineItemPropertiesWithoutMaker,
     hasEyebrow,
   };
 }

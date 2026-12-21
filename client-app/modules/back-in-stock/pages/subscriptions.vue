@@ -117,7 +117,7 @@ import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { PAGE_LIMIT } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { ProductType } from "@/core/enums";
-import { getLineItemProperties, prepareLineItemForProduct } from "@/core/utilities";
+import { prepareLineItemForProduct } from "@/core/utilities";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
 import { useShortCart, AddToCart } from "@/shared/cart";
 import { InStock, CountInCart, useProducts } from "@/shared/catalog";
@@ -147,7 +147,7 @@ usePageHead({
 const { fetchProducts, products, fetchingProducts } = useProducts();
 const { loading: cartLoading, cart } = useShortCart();
 const broadcast = useBroadcast();
-const { withoutMakerProperty } = useProductMaker();
+const { getLineItemPropertiesWithoutMaker } = useProductMaker();
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
 const { continue_shopping_link } = getModuleSettings({
@@ -167,7 +167,7 @@ const preparedLineItems = computed<PreparedLineItemType[]>(() =>
 
     return {
       ...lineItem,
-      properties: getLineItemProperties(item, (properties) => withoutMakerProperty(properties, item)),
+      properties: getLineItemPropertiesWithoutMaker(item),
     };
   }),
 );

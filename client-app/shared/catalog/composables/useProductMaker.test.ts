@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
+import { setGlobals } from "@/core/globals";
 import { useProductMaker } from "./useProductMaker";
 import type { MakerProductType } from "./useProductMaker";
+import type { Product, Property } from "@/core/api/graphql/types";
+import type { I18n } from "@/i18n";
 
 const themeSettings = vi.hoisted(() => ({ vendor_enabled: false }));
 
@@ -55,6 +58,46 @@ describe("useProductMaker", () => {
 
     it("keeps every property without a product", () => {
       expect(useProductMaker().withoutMakerProperty(properties)).toEqual(properties);
+    });
+  });
+
+  describe("getLineItemPropertiesWithoutMaker", () => {
+    setGlobals({ i18n: { global: { t: (key: string) => key, d: String, n: String } } as unknown as I18n });
+
+    const listedProduct = {
+      ...product,
+      properties: [
+        { name: "Brand", value: "Acme" },
+        { name: "Color", value: "Red" },
+        { name: "Size", value: "M" },
+        { name: "Weight", value: "1 kg" },
+      ],
+    } as Product;
+
+    function names(properties: Property[]): string[] {
+      return properties.map(({ name }) => name);
+    }
+
+    it("lists three properties besides the brand the maker line names", () => {
+      expect(names(useProductMaker().getLineItemPropertiesWithoutMaker(listedProduct))).toEqual([
+        "Color",
+        "Size",
+        "Weight",
+      ]);
+    });
+
+    it("keeps the brand when the maker line names the vendor", () => {
+      themeSettings.vendor_enabled = true;
+
+      expect(names(useProductMaker().getLineItemPropertiesWithoutMaker(listedProduct))).toEqual([
+        "Brand",
+        "Color",
+        "Size",
+      ]);
+    });
+
+    it("lists nothing without a product", () => {
+      expect(useProductMaker().getLineItemPropertiesWithoutMaker()).toEqual([]);
     });
   });
 

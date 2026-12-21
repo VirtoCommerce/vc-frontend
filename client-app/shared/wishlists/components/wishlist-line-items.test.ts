@@ -112,6 +112,15 @@ describe("WishlistLineItems product parts", () => {
     expect(lineItem.props("properties").map(({ name }: { name: string }) => name)).toEqual(["Color", "Size", "Weight"]);
   });
 
+  it("hands a row the same properties when the list renders again", async () => {
+    const wrapper = mountRows([item]);
+    const properties: unknown = wrapper.getComponent({ name: "VcLineItem" }).props("properties");
+
+    await wrapper.setProps({ pendingItems: { [item.id]: true } });
+
+    expect(wrapper.getComponent({ name: "VcLineItem" }).props("properties")).toBe(properties);
+  });
+
   it("flags a low stock", () => {
     expect(mountRows([item]).getComponent(InStock).props("showLowStock")).toBe(true);
   });
