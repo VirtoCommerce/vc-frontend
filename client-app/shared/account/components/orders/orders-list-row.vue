@@ -135,7 +135,7 @@
       </div>
     </component>
 
-    <div v-if="card && expanded" :id="linesId" class="orders-list-row__lines" @click.stop>
+    <div v-if="card && expanded" :id="linesId" ref="lines" class="orders-list-row__lines">
       <OrderLinesPreview :items="sortedItems" />
     </div>
   </component>
@@ -148,7 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
@@ -189,6 +189,7 @@ const { goToOrderDetails } = useOrderNavigation();
 
 const titleId = useComponentId("orders-list-row-title");
 const linesId = useComponentId("orders-list-row-lines");
+const linesElement = useTemplateRef<HTMLElement>("lines");
 
 const expanded = ref(false);
 
@@ -255,8 +256,10 @@ function openOrder(event: MouseEvent): void {
   const isInteractive = path
     .slice(0, path.indexOf(event.currentTarget as EventTarget))
     .some((node) => node instanceof Element && node.matches(INTERACTIVE_SELECTOR));
+  // A card's opened lines are content of their own, as the desktop lines row is: a click there stays there.
+  const isInLines = !!linesElement.value && path.includes(linesElement.value);
 
-  if (isInteractive || globalThis.getSelection()?.toString()) {
+  if (isInteractive || isInLines || globalThis.getSelection()?.toString()) {
     return;
   }
 
