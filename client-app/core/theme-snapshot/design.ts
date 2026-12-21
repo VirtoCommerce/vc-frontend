@@ -16,12 +16,14 @@ const THEME_DESIGN_ATTRIBUTE = "data-theme-design";
 const CSS_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme's design styles.`;
 /** Site Builder's endpoint for a published design's CSS, on the storefront's own origin. */
 const THEME_CSS_PATH = "/api/site-builder/theme/css/";
+/** A `\` the URL parser reads as `/`, or an encoded dot or slash it keeps and a proxy may decode into a path step. */
+const PATH_ESCAPE_REGEX = /\\|%(?:2e|2f|5c)/i;
 /** As long as the boot waits for a refetched snapshot; a design's CSS that loads later still shows. */
 const THEME_CSS_TIMEOUT_MS = 1500;
 
-/** A path that starts with one `/` and names Site Builder's endpoint, resolved against this origin. */
+/** A path that starts with one `/` and, resolved against this origin, still names Site Builder's endpoint. */
 function toCssUrl(value: unknown): string | undefined {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || PATH_ESCAPE_REGEX.test(value)) {
     return undefined;
   }
 
