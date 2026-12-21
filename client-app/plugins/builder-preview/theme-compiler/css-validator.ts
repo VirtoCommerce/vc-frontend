@@ -17,6 +17,8 @@ const MAX_CSS_BYTES = 1024 * 1024;
 const MAX_DEPTH = 16;
 const PRESET_LAYER = "vc.preset";
 const BOM = "\uFEFF";
+/** A lone surrogate: no UTF-8 text holds it. */
+const LONE_SURROGATE_REGEX = /\p{Cs}/u;
 const FORBIDDEN_TEXT_REGEX = /(?<![\w-])(?:expression\(|behavior:|-moz-binding|javascript:)/gi;
 const CONTROL_REGEX = /\p{Cc}/u;
 const DATA_IMAGE_REGEX = /^data:image\/(?:svg\+xml|png|webp|gif|jpeg)[;,]/i;
@@ -702,8 +704,14 @@ export function validateThemeCss(css: string, theme: string, assetsBaseUrl: stri
   const bom = css.startsWith(BOM) ? BOM.length : 0;
   const text = css.slice(bom);
 
-  if (new TextEncoder().encode(text).length > MAX_CSS_BYTES) {
-    return [{ rule: RULE.size, message: `the CSS is over ${MAX_CSS_BYTES / 1024 / 1024} MiB` }];
+  if (LONE_SURROGATE_REGEX.test(text)) {
+    return [{ rule: RULE.size, message: "the CSS is not UTF-8 text" }];
+  }
+
+  const size = new TextEncoder().encode(text).length;
+
+  if (size > MAX_CSS_BYTES) {
+    return [{ rule: RULE.size, message: `the CSS is ${size} bytes, more than ${MAX_CSS_BYTES}` }];
   }
 
   const errors: IThemeCssError[] = [...text.matchAll(FORBIDDEN_TEXT_REGEX)].map((match) => ({
