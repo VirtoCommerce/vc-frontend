@@ -18,7 +18,7 @@ export function toCssString(value: string): string {
     if (char === "\\" || char === '"') {
       return `\\${char}`;
     }
-    return char === "<" ? "\\3C " : "\\A ";
+    return char === "<" ? String.raw`\3C ` : String.raw`\A `;
   });
 
   return `"${escaped}"`;

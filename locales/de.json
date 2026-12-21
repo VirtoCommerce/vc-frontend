@@ -847,6 +847,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Verfügbarkeit",
+        "unit_price": "Stückpreis"
+      },
       "view_mode": {
         "grid_label": "Raster",
         "list_label": "Liste",
@@ -980,6 +984,9 @@
       },
       "in_stock": {
         "low_stock": "Geringer Bestand: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Filiale auswählen",

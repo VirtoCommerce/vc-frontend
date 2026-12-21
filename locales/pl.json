@@ -847,6 +847,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Dostępność",
+        "unit_price": "Cena jednostkowa"
+      },
       "view_mode": {
         "grid_label": "Siatka",
         "list_label": "Lista",
@@ -980,6 +984,9 @@
       },
       "in_stock": {
         "low_stock": "Niski stan: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Wybierz oddział",

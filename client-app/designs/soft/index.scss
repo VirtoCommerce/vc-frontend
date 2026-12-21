@@ -32,6 +32,7 @@
     @include meta.load-css("blocks/category");
     @include meta.load-css("blocks/category-controls");
     @include meta.load-css("blocks/category-products");
+    @include meta.load-css("blocks/category-products-head");
     @include meta.load-css("blocks/category-selector");
     @include meta.load-css("blocks/facet-filter-widget");
     @include meta.load-css("blocks/product-card");
