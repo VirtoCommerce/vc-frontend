@@ -980,6 +980,9 @@
       "in_stock": {
         "low_stock": "Scorte limitate: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Seleziona filiale",
         "all_branches": "Tutte le filiali",

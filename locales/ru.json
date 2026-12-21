@@ -980,6 +980,9 @@
       "in_stock": {
         "low_stock": "Мало на складе: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Выбрать филиал",
         "all_branches": "Все филиалы",

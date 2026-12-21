@@ -980,6 +980,9 @@
       "in_stock": {
         "low_stock": "Lav beholdning: {quantity}"
       },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Velg filial",
         "all_branches": "Alle filialer",
