@@ -76,6 +76,13 @@
     "error": {
       "approve": "The quote cannot be approved",
       "decline": "The quote cannot be declined"
+    },
+    "print": {
+      "title": "Quote",
+      "number": "Quote no.",
+      "date": "Quote date",
+      "total": "Quote total ({currency})",
+      "note": "Quoted prices are subject to the seller's acceptance of the order. This quote is not an invoice."
     }
   }
 }

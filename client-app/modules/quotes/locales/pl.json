@@ -76,6 +76,13 @@
     "error": {
       "approve": "Oferty nie można zatwierdzić",
       "decline": "Oferty nie można odrzucić"
+    },
+    "print": {
+      "title": "Oferta",
+      "number": "Nr oferty",
+      "date": "Data oferty",
+      "total": "Suma oferty ({currency})",
+      "note": "Ceny w ofercie obowiązują pod warunkiem przyjęcia zamówienia przez sprzedawcę. Ta oferta nie jest fakturą."
     }
   }
 }

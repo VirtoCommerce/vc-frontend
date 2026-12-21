@@ -76,6 +76,13 @@
     "error": {
       "approve": "Das Angebot kann nicht genehmigt werden",
       "decline": "Das Angebot kann nicht abgelehnt werden"
+    },
+    "print": {
+      "title": "Angebot",
+      "number": "Angebots-Nr.",
+      "date": "Angebotsdatum",
+      "total": "Angebotssumme ({currency})",
+      "note": "Die angebotenen Preise gelten vorbehaltlich der Annahme der Bestellung durch den Verkäufer. Dieses Angebot ist keine Rechnung."
     }
   }
 }

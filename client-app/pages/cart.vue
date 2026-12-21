@@ -14,73 +14,20 @@
   </template>
 
   <VcContainer v-else class="relative max-lg:pb-12">
-    <VcLoaderOverlay :visible="isCartLocked" fixed-spinner />
+    <CartPrintDocument v-if="hasPrintDocument" />
 
-    <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="max-lg:hidden" />
+    <!-- On paper a cart with items to check out prints as the document above -->
+    <div :class="{ 'print:hidden': hasPrintDocument }">
+      <VcLoaderOverlay :visible="isCartLocked" fixed-spinner />
 
-    <VcTypography tag="h1" class="mb-5">
-      {{ title ?? $t("pages.cart.title") }}
-    </VcTypography>
+      <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="max-lg:hidden" />
 
-    <template v-if="!cart?.items?.length">
-      <EmptyCart size="lg" />
+      <VcTypography tag="h1" class="mb-5">
+        {{ title ?? $t("pages.cart.title") }}
+      </VcTypography>
 
-      <CartForLater
-        v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
-        :saved-for-later-list="savedForLaterList"
-        :loading="moveFromSavedForLaterOverflowed"
-        class="mt-5"
-        @select-item="selectSavedForLaterItem"
-        @add-to-cart="(lineItemId) => handleMoveToCart([lineItemId])"
-      />
-
-      <RecentlyBrowsedProducts
-        v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
-        :products="recentlyBrowsedProducts"
-        class="mt-5"
-      />
-    </template>
-
-    <template v-else>
-      <VcLayout sidebar-position="right" sticky>
-        <ProductsSection
-          :grouped="!!$cfg.line_items_group_by_vendor_enabled"
-          :items="mainCurrencyLineItems"
-          :items-grouped-by-vendor="lineItemsGroupedByVendor"
-          :other-currency-groups="otherCurrencyLineItemGroups"
-          :selected-item-ids="selectedItemIds"
-          :validation-errors="cart.validationErrors"
-          :disabled="
-            changeItemQuantityBatchedOverflowed ||
-            moveToSavedForLaterOverflowed ||
-            selectionOverflowed ||
-            cartMutationsLocked
-          "
-          data-test-id="cart.products-section"
-          :hide-controls="hideControls"
-          @change:item-quantity="changeItemQuantityBatched($event.itemId, $event.quantity)"
-          @select:items="handleSelectItems"
-          @remove:items="handleRemoveItems"
-          @save-for-later="handleSaveForLater"
-          @clear:cart="openClearCartModal"
-          @link-click="selectItemEvent"
-        />
-
-        <GiftsSection
-          v-if="$cfg.checkout_gifts_enabled && availableExtendedGifts.length"
-          :gifts="availableExtendedGifts"
-          class="mt-5"
-          @toggle:gift="toggleGift"
-        />
-
-        <!-- Sections for single page checkout -->
-        <template v-if="isSinglePageCheckout">
-          <ShippingDetailsSection v-if="isShippingSectionVisible" class="mt-5" />
-
-          <BillingDetailsSection v-if="isPaymentSectionVisible" :cart="cart" />
-
-          <OrderCommentSection v-if="isCommentSectionVisible" v-model:comment="comment" class="mt-5" />
-        </template>
+      <template v-if="!cart?.items?.length">
+        <EmptyCart size="lg" />
 
         <CartForLater
           v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
@@ -96,103 +43,161 @@
           :products="recentlyBrowsedProducts"
           class="mt-5"
         />
+      </template>
 
-        <template #sidebar>
-          <OrderSummary :cart="cart" :selected-items="selectedLineItems" :no-shipping="allItemsAreDigital" footnote>
-            <template #footer>
-              <LoyaltyValidationAlert class="mt-4" />
+      <template v-else>
+        <VcLayout sidebar-position="right" sticky>
+          <ProductsSection
+            :grouped="!!$cfg.line_items_group_by_vendor_enabled"
+            :items="mainCurrencyLineItems"
+            :items-grouped-by-vendor="lineItemsGroupedByVendor"
+            :other-currency-groups="otherCurrencyLineItemGroups"
+            :selected-item-ids="selectedItemIds"
+            :validation-errors="cart.validationErrors"
+            :disabled="
+              changeItemQuantityBatchedOverflowed ||
+              moveToSavedForLaterOverflowed ||
+              selectionOverflowed ||
+              cartMutationsLocked
+            "
+            data-test-id="cart.products-section"
+            :hide-controls="hideControls"
+            @change:item-quantity="changeItemQuantityBatched($event.itemId, $event.quantity)"
+            @select:items="handleSelectItems"
+            @remove:items="handleRemoveItems"
+            @save-for-later="handleSaveForLater"
+            @clear:cart="openClearCartModal"
+            @link-click="selectItemEvent"
+          />
 
-              <ProceedTo
-                v-if="!isSinglePageCheckout"
-                :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
-                :disabled="hasOnlyUnselectedLineItems"
-                test-id="checkout-button"
-                class="mt-4"
-              >
-                {{ $t("common.buttons.go_to_checkout") }}
-              </ProceedTo>
+          <GiftsSection
+            v-if="$cfg.checkout_gifts_enabled && availableExtendedGifts.length"
+            :gifts="availableExtendedGifts"
+            class="mt-5"
+            @toggle:gift="toggleGift"
+          />
 
-              <PlaceOrder data-test-id="place-order-button" v-else class="mt-4" />
+          <!-- Sections for single page checkout -->
+          <template v-if="isSinglePageCheckout">
+            <ShippingDetailsSection v-if="isShippingSectionVisible" class="mt-5" />
 
-              <template v-if="isSinglePageCheckout">
+            <BillingDetailsSection v-if="isPaymentSectionVisible" :cart="cart" />
+
+            <OrderCommentSection v-if="isCommentSectionVisible" v-model:comment="comment" class="mt-5" />
+          </template>
+
+          <CartForLater
+            v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
+            :saved-for-later-list="savedForLaterList"
+            :loading="moveFromSavedForLaterOverflowed"
+            class="mt-5"
+            @select-item="selectSavedForLaterItem"
+            @add-to-cart="(lineItemId) => handleMoveToCart([lineItemId])"
+          />
+
+          <RecentlyBrowsedProducts
+            v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
+            :products="recentlyBrowsedProducts"
+            class="mt-5"
+          />
+
+          <template #sidebar>
+            <OrderSummary :cart="cart" :selected-items="selectedLineItems" :no-shipping="allItemsAreDigital" footnote>
+              <template #footer>
+                <LoyaltyValidationAlert class="mt-4" />
+
+                <ProceedTo
+                  v-if="!isSinglePageCheckout"
+                  :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
+                  :disabled="hasOnlyUnselectedLineItems"
+                  test-id="checkout-button"
+                  class="mt-4"
+                >
+                  {{ $t("common.buttons.go_to_checkout") }}
+                </ProceedTo>
+
+                <PlaceOrder data-test-id="place-order-button" v-else class="mt-4" />
+
+                <template v-if="isSinglePageCheckout">
+                  <transition name="slide-fade-top" mode="out-in" appear>
+                    <VcAlert
+                      v-show="isShowIncompleteDataWarning"
+                      color="warning"
+                      size="sm"
+                      variant="solid-light"
+                      class="mt-4"
+                      icon
+                    >
+                      {{ $t("common.messages.fill_all_required") }}
+                    </VcAlert>
+                  </transition>
+                </template>
+
                 <transition name="slide-fade-top" mode="out-in" appear>
                   <VcAlert
-                    v-show="isShowIncompleteDataWarning"
+                    v-show="hasValidationErrors && !hasOnlyUnselectedValidationError"
                     color="warning"
                     size="sm"
                     variant="solid-light"
                     class="mt-4"
                     icon
                   >
-                    {{ $t("common.messages.fill_all_required") }}
+                    {{ $t("common.messages.something_went_wrong") }}
                   </VcAlert>
                 </transition>
               </template>
+            </OrderSummary>
 
-              <transition name="slide-fade-top" mode="out-in" appear>
-                <VcAlert
-                  v-show="hasValidationErrors && !hasOnlyUnselectedValidationError"
-                  color="warning"
-                  size="sm"
-                  variant="solid-light"
-                  class="mt-4"
-                  icon
-                >
-                  {{ $t("common.messages.something_went_wrong") }}
-                </VcAlert>
-              </transition>
-            </template>
-          </OrderSummary>
+            <CouponsSection class="mt-5" />
 
-          <CouponsSection class="mt-5" />
+            <component
+              :is="item.element"
+              v-for="item in sidebarWidgets.filter((item) => !shouldHide(item.id))"
+              :key="item.id"
+              class="mt-5"
+              @lock-cart="isCartLocked = true"
+              @unlock-cart="isCartLocked = false"
+            />
+          </template>
+        </VcLayout>
 
-          <component
-            :is="item.element"
-            v-for="item in sidebarWidgets.filter((item) => !shouldHide(item.id))"
-            :key="item.id"
-            class="mt-5"
-            @lock-cart="isCartLocked = true"
-            @unlock-cart="isCartLocked = false"
-          />
-        </template>
-      </VcLayout>
-
-      <transition name="slide-fade-bottom">
-        <div
-          v-if="!loading && cart?.items?.length"
-          class="fixed bottom-0 left-0 z-10 w-full bg-additional-50 px-6 pb-5 pt-3 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.1),0px_0px_25px_-5px_rgba(0,0,0,0.2)] md:hidden print:hidden"
-        >
-          <div class="text-end text-base font-bold text-neutral-950">
-            <span class="me-1">{{ $t("common.labels.total") }}:</span>
-
-            <VcPriceDisplay v-if="cart.total" :value="cart.total" />
-          </div>
-
+        <transition name="slide-fade-bottom">
           <div
-            v-for="cartTotal in otherCartTotals"
-            :key="cartTotal.total.currency.code"
-            class="text-end text-base font-bold text-neutral-950"
+            v-if="!loading && cart?.items?.length"
+            class="fixed bottom-0 left-0 z-10 w-full bg-additional-50 px-6 pb-5 pt-3 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.1),0px_0px_25px_-5px_rgba(0,0,0,0.2)] md:hidden print:hidden"
           >
-            <span class="me-1">
-              {{ $t("common.labels.total_in_currency", { currency: cartTotal.total.currency.code }) }}:
-            </span>
+            <div class="text-end text-base font-bold text-neutral-950">
+              <span class="me-1">{{ $t("common.labels.total") }}:</span>
 
-            <VcPriceDisplay :value="cartTotal.total" />
+              <VcPriceDisplay v-if="cart.total" :value="cart.total" />
+            </div>
+
+            <div
+              v-for="cartTotal in otherCartTotals"
+              :key="cartTotal.total.currency.code"
+              class="text-end text-base font-bold text-neutral-950"
+            >
+              <span class="me-1">
+                {{ $t("common.labels.total_in_currency", { currency: cartTotal.total.currency.code }) }}:
+              </span>
+
+              <VcPriceDisplay :value="cartTotal.total" />
+            </div>
+
+            <ProceedTo
+              v-if="!isSinglePageCheckout"
+              :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
+              :disabled="hasOnlyUnselectedLineItems"
+              class="mt-2"
+            >
+              {{ $t("common.buttons.go_to_checkout") }}
+            </ProceedTo>
+
+            <PlaceOrder data-test-id="sticked-place-order-button" v-else class="mt-2" />
           </div>
-
-          <ProceedTo
-            v-if="!isSinglePageCheckout"
-            :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
-            :disabled="hasOnlyUnselectedLineItems"
-            class="mt-2"
-          >
-            {{ $t("common.buttons.go_to_checkout") }}
-          </ProceedTo>
-
-          <PlaceOrder data-test-id="sticked-place-order-button" v-else class="mt-2" />
-        </div>
-      </transition>
-    </template>
+        </transition>
+      </template>
+    </div>
   </VcContainer>
 </template>
 
@@ -222,6 +227,7 @@ import {
 } from "@/shared/checkout";
 import type { CartTotalType, LineItemType, Product } from "@/core/api/graphql/types";
 import CartForLater from "@/shared/cart/components/cart-for-later.vue";
+import CartPrintDocument from "@/shared/cart/components/cart-print-document.vue";
 import CouponsSection from "@/shared/cart/components/coupons-section.vue";
 import EmptyCart from "@/shared/cart/components/empty-cart.vue";
 import GiftsSection from "@/shared/cart/components/gifts-section.vue";
@@ -311,6 +317,8 @@ const recentlyBrowsedProducts = ref<Product[]>([]);
 let reportedLines: { id: string }[] = [];
 
 const loading = computed(() => loadingCart.value || loadingCheckout.value || saveForLaterLoading.value);
+
+const hasPrintDocument = computed(() => selectedLineItems.value.length > 0);
 
 const otherCartTotals = computed(
   () =>
