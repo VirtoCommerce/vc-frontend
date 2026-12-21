@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Saatavuus",
+        "unit_price": "Yksikköhinta"
+      },
       "view_mode": {
         "grid_label": "Ruudukko",
         "list_label": "Lista",
@@ -979,6 +983,9 @@
       },
       "in_stock": {
         "low_stock": "Vähän varastossa: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Valitse toimipiste",

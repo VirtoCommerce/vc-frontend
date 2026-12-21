@@ -142,7 +142,8 @@
     }
   }
 
-  // The eyebrow over the title: bold capitals, spaced out, in a muted ink.
+  // The eyebrow over the title: bold capitals, spaced out, in a muted ink. vc-line-item.scss repeats the list row's
+  // values: a design file shares no Sass with another block, so a change here goes there as well.
   &__eyebrow {
     @apply gap-2 uppercase tracking-[0.08em] text-neutral-600;
 

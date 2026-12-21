@@ -1,16 +1,10 @@
 <template>
-  <div v-if="isMobile" class="wishlist-products-skeleton wishlist-products-skeleton--mobile">
-    <ProductSkeletonGrid v-for="i in itemsCount" :key="i" class="wishlist-products-skeleton__item" />
-  </div>
-
-  <div v-else class="wishlist-products-skeleton wishlist-products-skeleton--desktop">
+  <div class="wishlist-products-skeleton">
     <WishlistProductItemSkeleton v-for="i in itemsCount" :key="i" class="wishlist-products-skeleton__item" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
-import ProductSkeletonGrid from "@/shared/catalog/components/product-skeleton-grid.vue";
 import WishlistProductItemSkeleton from "@/shared/wishlists/components/wishlist-product-item-skeleton.vue";
 
 interface IProps {
@@ -18,28 +12,23 @@ interface IProps {
 }
 
 defineProps<IProps>();
-
-const breakpoints = useBreakpoints(breakpointsTailwind);
-
-const isMobile = breakpoints.smaller("lg");
 </script>
 
 <style lang="scss">
+// Under lg one loading card a line, as the loaded rows stand there. From lg the rows of the list's table.
 .wishlist-products-skeleton {
-  $desktop: "";
+  @apply flex flex-col;
 
-  &--mobile {
-    @apply grid grid-cols-2 gap-x-4 gap-y-6;
+  @media (width < theme("screens.lg")) {
+    @apply gap-4;
   }
 
-  &--desktop {
-    @apply flex flex-col rounded border bg-additional-50 shadow-sm;
-
-    $desktop: &;
+  @media (width >= theme("screens.lg")) {
+    @apply rounded border bg-additional-50 shadow-sm;
   }
 
   &__item {
-    #{$desktop} & {
+    @media (width >= theme("screens.lg")) {
       @apply even:bg-neutral-50;
     }
   }

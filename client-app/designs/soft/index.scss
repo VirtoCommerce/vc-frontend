@@ -7,6 +7,7 @@
 @layer vc.design.kit {
   html[data-design="soft"] {
     @include meta.load-css("blocks/vc-container");
+    @include meta.load-css("blocks/vc-line-item");
     @include meta.load-css("blocks/vc-product-actions");
     @include meta.load-css("blocks/vc-product-button");
     @include meta.load-css("blocks/vc-product-card");
@@ -16,12 +17,14 @@
     @include meta.load-css("blocks/vc-product-title");
     @include meta.load-css("blocks/vc-property");
     @include meta.load-css("blocks/vc-quantity-stepper");
+    @include meta.load-css("blocks/vc-slider");
     @include meta.load-css("blocks/vc-tab-switch-group");
     @include meta.load-css("blocks/vc-typography");
     @include meta.load-css("blocks/vc-widget");
   }
 
   html.dark[data-design="soft"] {
+    @include meta.load-css("dark/vc-line-item");
     @include meta.load-css("dark/vc-product-card");
     @include meta.load-css("dark/vc-product-price");
     @include meta.load-css("dark/vc-property");
@@ -55,6 +58,7 @@
     @include meta.load-css("blocks/category");
     @include meta.load-css("blocks/category-controls");
     @include meta.load-css("blocks/category-products");
+    @include meta.load-css("blocks/category-products-head");
     @include meta.load-css("blocks/category-selector");
     @include meta.load-css("blocks/facet-filter-widget");
     @include meta.load-css("blocks/product-card");

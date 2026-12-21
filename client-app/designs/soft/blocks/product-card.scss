@@ -81,9 +81,10 @@
         @apply ms-0 mt-2.5 w-full self-center;
       }
 
-      // The wide row's price cell grows with a long figure instead of breaking it.
+      // The wide row's price cell grows with a long figure instead of breaking it; a short one keeps the kit's width,
+      // the list heading's column.
       @container (min-width: theme("containers.4xl")) {
-        @apply w-max min-w-[7.75rem];
+        @apply w-max min-w-[10.5rem];
       }
     }
   }

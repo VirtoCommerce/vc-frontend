@@ -45,6 +45,10 @@
         ]"
       >
         <div class="vc-line-item__name-container">
+          <div v-if="hasSlotContent(slots.eyebrow?.())" class="vc-line-item__eyebrow" data-test-id="line-item-eyebrow">
+            <slot name="eyebrow" />
+          </div>
+
           <VcProductTitle
             class="vc-line-item__name"
             :disabled="disabled || deleted"
@@ -147,7 +151,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
+import { hasSlotContent } from "@/ui-kit/utilities";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
@@ -186,7 +191,24 @@ const props = withDefaults(defineProps<IProps>(), {
   browserTarget: "_blank",
 });
 
-const slots = useSlots();
+const slots = defineSlots<{
+  /** Content above the row, e.g. a notice about the item. */
+  before?: () => unknown;
+  /** The item's controls, e.g. an add-to-cart or a quantity input. */
+  default?: () => unknown;
+  /** Content under the row, e.g. validation messages. */
+  after?: () => unknown;
+  /** Content under the image in a row up to `containers.2xl` wide. */
+  "after-image"?: () => unknown;
+  /** Content under the name in a row wider than `containers.2xl`. */
+  "after-title"?: () => unknown;
+  /**
+   * The eyebrow, the short line above the product name: the maker line (the vendor or the brand) and short badges
+   * beside it, as in `VcProductCard`. A slot that renders only comments or blank text, such as content under a
+   * `v-if` that is off, does not fill it.
+   */
+  eyebrow?: () => unknown;
+}>();
 
 const hasImageContainer = computed(() => !!slots["after-image"] || props.withImage);
 
@@ -219,6 +241,8 @@ watchEffect(() => {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/eyebrow" as *;
+
 .vc-line-item {
   $selected: "";
   $removable: "";
@@ -364,6 +388,21 @@ watchEffect(() => {
       @container (width > theme("containers.2xl")) {
         @apply pr-0;
       }
+    }
+  }
+
+  &__eyebrow {
+    @include eyebrow;
+    @apply mb-1;
+
+    // A component in the slot that renders nothing still counts as content.
+    &:empty {
+      @apply hidden;
+    }
+
+    #{$disabled} &,
+    #{$deleted} & {
+      @apply opacity-50;
     }
   }
 
