@@ -4,6 +4,13 @@
   </div>
 </template>
 
+<script setup lang="ts">
+import { provide } from "vue";
+import { vcPropertyGroupedKey } from "@/ui-kit/components/atoms/property/vc-property-context";
+
+provide(vcPropertyGroupedKey, true);
+</script>
+
 <style lang="scss">
 .vc-product-properties {
   $self: &;
@@ -35,6 +42,12 @@
           @container (min-width: theme("containers.5xl")) {
             @apply w-64;
           }
+        }
+      }
+
+      &--list.vc-product-card--with-status #{$self} {
+        @container (min-width: theme("containers.4xl")) {
+          @apply mt-1 ms-0 w-full max-w-64;
         }
       }
 

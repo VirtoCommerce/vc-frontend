@@ -903,8 +903,6 @@
           "changed_confirmation": "Produktkonfigurasjonen er endret. Vil du lagre den?",
           "check_your_configuration": "Sjekk produktkonfigurasjonen",
           "required_section": "Seksjonen er obligatorisk",
-          "optional_no_selected": "Tilpass valget ditt ytterligere (valgfritt)",
-          "required_no_selected": "Fyll ut alle obligatoriske alternativer for å fullføre valget ditt",
           "checklist": {
             "title": "Sjekkliste for konfigurasjon",
             "done": "(fullført)",
@@ -914,7 +912,31 @@
             "fill_it_in": "Fyll ut",
             "upload_file": "Last opp en fil",
             "check_it_out": "Se alternativer",
-            "review": "Gå gjennom"
+            "review": "Gå gjennom",
+            "before_you_add": "Før du legger i handlekurven:"
+          },
+          "section": {
+            "required": "Påkrevd",
+            "options_count": "Ingen valg | {count} valg | {count} valg"
+          },
+          "option_price": {
+            "included": "Inkludert",
+            "extra_price": "+{price}",
+            "quantity": "· {count} stk."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} stk."
+          },
+          "options_list": {
+            "search_placeholder": "Søk etter navn, merke eller størrelse",
+            "search_aria_label": "Søk i valg",
+            "no_results": "Ingen valg samsvarer med søket eller filtrene.",
+            "remove_filter": "Fjern filter: {value}",
+            "select_column": "Velg",
+            "image_column": "Bilde",
+            "name_column": "Navn",
+            "price": "Pris",
+            "extra_cost": "Tillegg i pris"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Tilpasset alternativ: {0}",
@@ -925,6 +947,18 @@
             "custom_input": "Tilpasset inndata",
             "predefined_prefix": "Forhåndsvalgt",
             "option_label": "Alternativ {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Grunnpris",
+            "options": "Valg"
+          },
+          "details": {
+            "title": "Detaljer",
+            "button": "Detaljer"
+          },
+          "status": {
+            "ready": "Klar · alle obligatoriske valg er gjort",
+            "required_left": "Ingen obligatoriske valg igjen | {count} obligatorisk valg igjen | {count} obligatoriske valg igjen"
           }
         },
         "options": {
@@ -938,6 +972,13 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Varianter",
+        "configurable": "Konfigurerbar"
+      },
+      "in_stock": {
+        "low_stock": "Lav beholdning: {quantity}"
       },
       "branches_modal": {
         "title": "Velg filial",

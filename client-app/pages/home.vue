@@ -1,25 +1,25 @@
 <template>
-  <div ref="homePageAnchor" class="home-page">
+  <div ref="homePageAnchor" class="home">
     <LoginFormSection />
 
     <!-- Main content -->
-    <section class="home-page__features">
+    <section class="home__features">
       <VcTypography tag="h2" text-transform="none" variant="h1" align="center">
         {{ $t("pages.home.feature_descriptions_block.title") }}
       </VcTypography>
 
-      <div class="home-page__feature-list">
+      <div class="home__feature-list">
         <div
           v-for="(feature, index) in FEATURES"
           :key="feature.icon"
-          class="home-page__feature"
-          :class="{ 'home-page__feature--offset': index % 2 === 0 }"
+          class="home__feature"
+          :class="{ 'home__feature--offset': index % 2 === 0 }"
         >
-          <div class="home-page__feature-image">
+          <div class="home__feature-image">
             <VcCompositeShape :icon="feature.icon" :img="feature.img" :alt="$t(feature.title)" />
           </div>
 
-          <div class="home-page__feature-title">
+          <div class="home__feature-title">
             {{ $t(feature.title) }}
           </div>
         </div>
@@ -27,22 +27,22 @@
     </section>
 
     <!-- CTA -->
-    <section class="home-page__subscription">
-      <div class="home-page__subscription-container">
-        <h2 class="home-page__subscription-title">
+    <section class="home__cta">
+      <div class="home__cta-container">
+        <h2 class="home__cta-title">
           {{ $t("pages.home.subscription_block.subscribe_now") }}
         </h2>
 
-        <div v-html-safe="$t('pages.home.subscription_block.info_message')" class="home-page__subscription-text" />
+        <div v-html-safe="$t('pages.home.subscription_block.info_message')" class="home__cta-text" />
 
-        <div class="home-page__subscription-form">
+        <div class="home__cta-form">
           <VcInput
             :placeholder="$t('pages.home.subscription_block.email_placeholder')"
-            class="home-page__subscription-input"
+            class="home__cta-input"
             no-border
           />
 
-          <VcButton variant="outline" min-width="8rem" class="home-page__subscription-button">
+          <VcButton variant="outline" min-width="8rem" class="home__cta-button">
             {{ $t("pages.home.subscription_block.subscribe_button") }}
           </VcButton>
         </div>
@@ -87,7 +87,8 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
 </script>
 
 <style lang="scss">
-.home-page {
+// Colours stay out of the template: a utility would beat the dark rules in dark/pages/home.scss.
+.home {
   &__features {
     @apply container mx-auto px-6 pb-40 pt-32;
 
@@ -130,7 +131,7 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
     }
   }
 
-  &__subscription {
+  &__cta {
     @apply bg-primary py-6;
 
     @media (width >= theme("screens.lg")) {
@@ -138,7 +139,7 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
     }
   }
 
-  &__subscription-container {
+  &__cta-container {
     @apply container mx-auto flex flex-col items-center gap-y-2 px-6;
 
     @media (width >= theme("screens.md")) {
@@ -150,11 +151,11 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
     }
   }
 
-  &__subscription-title {
+  &__cta-title {
     @apply whitespace-nowrap text-3xl font-black uppercase text-additional-50;
   }
 
-  &__subscription-text {
+  &__cta-text {
     @apply max-w-max text-base leading-tight text-additional-50;
 
     @media (width >= theme("screens.lg")) {
@@ -162,15 +163,15 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
     }
   }
 
-  &__subscription-form {
+  &__cta-form {
     @apply flex w-full grow gap-x-6;
   }
 
-  &__subscription-input {
+  &__cta-input {
     @apply grow;
   }
 
-  &__subscription-button {
+  &__cta-button {
     @apply shadow-md;
   }
 }

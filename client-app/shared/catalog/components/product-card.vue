@@ -6,10 +6,12 @@
     :data-product-sku="product.code"
     border
     ref="productCard"
-    :class="['product-card', `product-card--${viewMode}`]"
+    class="product-card"
+    :class="`product-card--${viewMode}`"
   >
     <template #media>
       <VcProductImage
+        class="product-card__image"
         :data-vc-track="hasImageCarousel ? undefined : 'product-link'"
         :images="viewMode === 'grid' ? product.images : []"
         :img-src="product.imgSrc"
@@ -23,8 +25,11 @@
           <DiscountBadge v-if="product.price" static :price="product.price" :size="badgeSize" />
         </BadgesWrapper>
       </VcProductImage>
+    </template>
 
+    <template #actions>
       <VcProductActions
+        class="product-card__actions"
         :direction="viewMode === 'grid' ? 'vertical' : 'horizontal'"
         :with-background="viewMode === 'grid'"
       >
@@ -34,7 +39,15 @@
       </VcProductActions>
     </template>
 
+    <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
+    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #eyebrow>
+      <span v-if="maker" class="product-card__maker">{{ maker }}</span>
+
+      <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
+    </template>
+
     <VcProductTitle
+      class="product-card__title"
       data-vc-track="product-link"
       :title="product.name"
       :to="link"
@@ -43,11 +56,7 @@
       @click="$emit('linkClick', product, $event)"
     />
 
-    <VcProductVendor v-if="$cfg.vendor_enabled">
-      {{ product.vendor?.name }}
-    </VcProductVendor>
-
-    <VcProductProperties v-if="cardType !== 'short'">
+    <VcProductProperties v-if="cardType !== 'short'" class="product-card__properties">
       <VcProperty v-for="(property, i) in properties" :key="i" :label="property.label">
         {{ property.value }}
       </VcProperty>
@@ -61,6 +70,7 @@
     </VcProductProperties>
 
     <VcProductPrice
+      class="product-card__price"
       :actual-price="actualPrice"
       :list-price="listPrice"
       :with-from-label="product.hasVariations"
@@ -77,6 +87,7 @@
 
     <VcProductButton
       v-else-if="product.isConfigurable"
+      class="product-card__button"
       data-test-id="product-card-configurations-button"
       data-vc-track="product-link"
       :to="link"
@@ -90,7 +101,7 @@
 
     <template v-else-if="product.hasVariations">
       <VcProductButton
-        class="product-card__variations-button"
+        class="product-card__button product-card__variations-button"
         :data-test-id="`variations-${product.code}-button`"
         :link-text="$t('pages.catalog.show_on_a_separate_page')"
         :link-to="link"
@@ -101,7 +112,7 @@
       />
 
       <VcProductButton
-        class="product-card__variations-link-button"
+        class="product-card__button product-card__variations-link-button"
         data-vc-track="product-link"
         :data-test-id="`variations-${product.code}-button`"
         :to="link"
@@ -113,15 +124,13 @@
       />
     </template>
 
-    <AddToCartSimple v-else :product="product" :reserved-space="viewMode === 'grid'">
-      <InStock
-        :is-in-stock="product.availabilityData?.isInStock"
-        :is-digital="product.productType === ProductType.Digital"
-        :quantity="product.availabilityData?.availableQuantity"
-      />
-
-      <CountInCart :product-id="product.id" :currency="product.price.currency" />
+    <AddToCartSimple v-else class="product-card__add-to-cart" :product="product" :reserved-space="viewMode === 'grid'">
+      <ProductStock v-if="viewMode === 'grid'" :product="product" />
     </AddToCartSimple>
+
+    <template v-if="viewMode === 'list'" #status>
+      <ProductStock :product="product" />
+    </template>
 
     <template v-if="viewMode === 'list'" #expanded-content>
       <div v-show="isExpanded" class="product-card__variants-wrapper">
@@ -154,7 +163,8 @@ import { computed, nextTick, ref, toRef, useTemplateRef } from "vue";
 import { PropertyType } from "@/core/api/graphql/types";
 import { useBrowserTarget } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { BrowserTargetType, ProductType } from "@/core/enums";
+import { useThemeContext } from "@/core/composables/useThemeContext";
+import { BrowserTargetType } from "@/core/enums";
 import { getProductRoute, getPropertiesGroupedByName } from "@/core/utilities";
 import {
   ENABLED_KEY as CUSTOMER_REVIEWS_ENABLED_KEY,
@@ -163,15 +173,15 @@ import {
 import { useCatalogBasePath } from "@/shared/catalog/composables/useCatalogBasePath";
 import { useProductVariations } from "@/shared/catalog/composables/useProductVariations";
 import { useProducts } from "@/shared/catalog/composables/useProducts";
-import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
+import { BRAND_PROPERTY_NAME, PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/catalog/utilities/variations";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
 import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
-import CountInCart from "./count-in-cart.vue";
 import DiscountBadge from "./discount-badge.vue";
-import InStock from "./in-stock.vue";
 import VariationsDefault from "./product/variations-default.vue";
+import ProductOptionsBadge from "./product-options-badge.vue";
+import ProductStock from "./product-stock.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
 import AddToCartSimple from "@/shared/cart/components/add-to-cart-simple.vue";
@@ -201,6 +211,7 @@ const isExpanded = ref(false);
 const productCard = useTemplateRef("productCard");
 
 const { browserTarget: browserTargetFromSetting } = useBrowserTarget();
+const { themeContext } = useThemeContext();
 
 const { isEnabled } = useModuleSettings(CUSTOMER_REVIEWS_MODULE_ID);
 const productReviewsEnabled = isEnabled(CUSTOMER_REVIEWS_ENABLED_KEY);
@@ -224,10 +235,29 @@ const listPrice = computed(() =>
     : product.value.price.list,
 );
 
+const isVendorEnabled = computed(() => !!themeContext.value?.settings?.vendor_enabled);
+
+/** Who makes the product, shown above its name: the vendor in a store that shows vendors, the brand otherwise. */
+const maker = computed(
+  () => (isVendorEnabled.value ? product.value.vendor?.name : product.value.brandName) || undefined,
+);
+
+/**
+ * The brand's property, left out of the properties while the maker line names the brand. The platform takes
+ * `brandName` from it, so it is there even when the store's brand catalog has no such brand.
+ */
+const makerPropertyName = computed(() =>
+  isVendorEnabled.value || !product.value.brandName ? undefined : BRAND_PROPERTY_NAME.toLowerCase(),
+);
+
 const properties = computed(() =>
   Object.values(getPropertiesGroupedByName(props.product.properties ?? [], PropertyType.Product))
-    .filter((property) => property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME)
-    .slice(0, 3),
+    .filter(
+      (property) =>
+        property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME &&
+        property.name.toLowerCase() !== makerPropertyName.value,
+    )
+    .slice(0, 2),
 );
 
 const badgeSize = computed(() => {
@@ -305,6 +335,10 @@ const variationsCount = computed(() =>
 
   &--list {
     $list: &;
+  }
+
+  &__maker {
+    @apply truncate;
   }
 
   &__variations-button {

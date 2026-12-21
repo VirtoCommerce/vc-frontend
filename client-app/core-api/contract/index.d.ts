@@ -2075,6 +2075,8 @@ interface IProps$c {
     quantity?: number | null;
     size?: VcChipSizeType;
     textEnabled?: boolean;
+    /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
+    showLowStock?: boolean;
 }
 declare const __VLS_export$c: vue.DefineComponent<IProps$c, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$c> & Readonly<{}>, {
     size: VcChipSizeType;
@@ -4886,6 +4888,11 @@ interface IThemeConfigPreset {
     color_additional_50: string;
     color_additional_950: string;
     color_vc_focus_ring?: string;
+    color_vc_popover_border?: string;
+    color_search_chip_bg?: string;
+    color_vc_solid_hover_mix?: string;
+    color_vc_table_row_stripe?: string;
+    color_vc_table_row_hover?: string;
     color_vc_background_solid_primary?: string;
     color_vc_background_solid_secondary?: string;
     color_vc_background_solid_accent?: string;

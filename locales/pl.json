@@ -903,8 +903,6 @@
           "changed_confirmation": "Konfiguracja produktu została zmieniona. Chcesz ją zapisać?",
           "check_your_configuration": "Sprawdź konfigurację produktu",
           "required_section": "Sekcja jest wymagana",
-          "optional_no_selected": "Spersonalizuj swój wybór (opcjonalne)",
-          "required_no_selected": "Uzupełnij wszystkie wymagane opcje, aby sfinalizować wybór",
           "checklist": {
             "title": "Lista kontrolna konfiguracji",
             "done": "(ukończono)",
@@ -914,7 +912,31 @@
             "fill_it_in": "Wypełnij",
             "upload_file": "Prześlij plik",
             "check_it_out": "Zobacz",
-            "review": "Sprawdź"
+            "review": "Sprawdź",
+            "before_you_add": "Zanim dodasz do koszyka:"
+          },
+          "section": {
+            "required": "Wymagane",
+            "options_count": "Brak opcji | {count} opcja | {count} opcje | {count} opcji"
+          },
+          "option_price": {
+            "included": "Wliczone",
+            "extra_price": "+{price}",
+            "quantity": "· {count} szt."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} szt."
+          },
+          "options_list": {
+            "search_placeholder": "Szukaj według nazwy, marki lub rozmiaru",
+            "search_aria_label": "Szukaj opcji",
+            "no_results": "Żadna opcja nie pasuje do wyszukiwania ani filtrów.",
+            "remove_filter": "Usuń filtr: {value}",
+            "select_column": "Wybierz",
+            "image_column": "Zdjęcie",
+            "name_column": "Nazwa",
+            "price": "Cena",
+            "extra_cost": "Dopłata"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opcja niestandardowa: {0}",
@@ -925,6 +947,18 @@
             "custom_input": "Własne dane",
             "predefined_prefix": "Predefiniowane",
             "option_label": "Opcja {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Cena bazowa",
+            "options": "Opcje"
+          },
+          "details": {
+            "title": "Szczegóły",
+            "button": "Szczegóły"
+          },
+          "status": {
+            "ready": "Gotowe · wybrano wszystkie wymagane opcje",
+            "required_left": "Brak wymaganych opcji do wybrania | Pozostała {count} wymagana opcja | Pozostały {count} wymagane opcje | Pozostało {count} wymaganych opcji"
           }
         },
         "options": {
@@ -938,6 +972,13 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Warianty",
+        "configurable": "Konfigurowalny"
+      },
+      "in_stock": {
+        "low_stock": "Niski stan: {quantity}"
       },
       "branches_modal": {
         "title": "Wybierz oddział",
