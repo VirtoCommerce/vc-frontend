@@ -144,8 +144,30 @@ function collectBrowsers(): string[] {
  * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
  * (ui-kit's apart too) and the browsers autoprefixer writes for.
  */
+/** The keys of the app's Tailwind config that the theme compiler's own config follows: the kit's preset and `theme.extend`. */
+const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
+
+function readTailwindExtend(): Record<string, unknown> {
+  const config = loadConfig(path.join(ROOT, "tailwind.config.ts"));
+  const unmirrored = [
+    ...Object.keys(config).filter((key) => !MIRRORED_TAILWIND_KEYS.has(key)),
+    ...Object.keys(config.theme ?? {})
+      .filter((key) => key !== "extend")
+      .map((key) => `theme.${key}`),
+  ];
+
+  if (unmirrored.length) {
+    throw new Error(
+      `tailwind.config.ts sets ${unmirrored.join(", ")}, which the Site Builder theme compiler does not follow: ` +
+        "set it in client-app/plugins/builder-preview/theme-compiler/tailwind.ts too, then list it here",
+    );
+  }
+
+  return config.theme?.extend ?? {};
+}
+
 export function themeFactsDefine(): Record<string, string> {
-  const extend = (loadConfig(path.join(ROOT, "tailwind.config.ts")).theme?.extend ?? {}) as Record<string, unknown>;
+  const extend = readTailwindExtend();
   const { blocks, kitBlocks } = collectBlocks(ROOT);
   const sorted = (names: Set<string>) => [...names].sort((a, b) => a.localeCompare(b));
   const browsers = collectBrowsers();
