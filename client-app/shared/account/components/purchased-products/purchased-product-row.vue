@@ -459,7 +459,7 @@ watch(
   }
 
   &__history {
-    grid-column: 1 / -1;
+    @apply col-span-full;
   }
 
   &__history-row {

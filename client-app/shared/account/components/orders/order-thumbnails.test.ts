@@ -1,9 +1,11 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
 import OrderLinePhoto from "./order-line-photo.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
+
+enableAutoUnmount(afterEach);
 
 const BadgeStub = defineComponent({ name: "VcBadge", template: "<span><slot /></span>" });
 

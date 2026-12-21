@@ -8,7 +8,7 @@
     :browser-target="browserTarget"
   >
     <template v-if="!compact" #titles>
-      <div class="text-center">
+      <div class="order-lines-preview__quantity-title">
         {{ $t("common.labels.quantity") }}
       </div>
     </template>
@@ -55,6 +55,10 @@ const lines = computed(() =>
 
 <style lang="scss">
 .order-lines-preview {
+  &__quantity-title {
+    @apply text-center;
+  }
+
   // VcLineItems sizes its header column by this cell, so the cell must fit the "Quantity" title.
   &__quantity {
     @apply block min-w-20 text-center text-sm font-bold tabular-nums text-neutral-900;
