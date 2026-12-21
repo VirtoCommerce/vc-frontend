@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   analytics: vi.fn(),
   fetchCategory: vi.fn(),
   hideFiltersSidebar: vi.fn(),
+  showFiltersSidebar: vi.fn(),
   updateLocalizedUrl: vi.fn(),
   // The category the page shows.
   category: undefined as { name: string; images?: { url?: string }[] } | undefined,
@@ -192,7 +193,7 @@ vi.mock("@/shared/catalog/composables", async () => {
         resetSearchKeyword: () => {
           searchQueryParam.value = "";
         },
-        showFiltersSidebar: vi.fn(),
+        showFiltersSidebar: mocks.showFiltersSidebar,
         updateCurrentPage: (page: number) => {
           currentPage.value = page;
         },
@@ -283,7 +284,7 @@ const VcButtonStub = defineComponent({
   inheritAttrs: false,
 
   setup(_props, { attrs, slots }) {
-    return () => h("button", { class: attrs.class }, slots.default?.());
+    return () => h("button", { class: attrs.class, onClick: attrs.onClick }, slots.default?.());
   },
 });
 
@@ -397,6 +398,7 @@ beforeEach(() => {
   mocks.analytics.mockClear();
   mocks.fetchCategory.mockReset();
   mocks.hideFiltersSidebar.mockReset();
+  mocks.showFiltersSidebar.mockReset();
   mocks.category = undefined;
   mocks.updateLocalizedUrl.mockReset();
   mocks.paginationMode = "infinite_scroll";
@@ -770,8 +772,11 @@ describe("category page below lg", () => {
     await mountAt("/catalog");
 
     expect(exists('[data-testid="popup-filters"]')).toBe(true);
-    expect(exists(".category__facets-button")).toBe(true);
     expect(exists('[data-testid="sidebar-filters"]')).toBe(false);
+
+    await wrapper!.find(".category__facets-button").trigger("click");
+
+    expect(mocks.showFiltersSidebar).toHaveBeenCalledTimes(1);
   });
 
   // The popup sidebar carries the in-stock, purchased-before and branch switches below lg.
