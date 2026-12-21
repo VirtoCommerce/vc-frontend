@@ -18,6 +18,7 @@ import {
 } from "@/core/theme-snapshot";
 import { DESIGNER_PREVIEW_PATH } from "@/core/theme-snapshot/query";
 import { Logger } from "@/core/utilities";
+import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import {
   BUILT_IN_TEMPLATES,
   getTemplateConditionDescriptors,
@@ -445,6 +446,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
 
       data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };
     } catch (error) {
+      // A theme compiler chunk that fails to load answers with an error; the preview does not reload for it.
+      ignoreChunkLoadFailure(error);
       Logger.error(`${LOG_SCOPE} The theme "${theme}" was not built`, error);
 
       if (build !== lastThemeBuild) {
