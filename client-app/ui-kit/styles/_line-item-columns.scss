@@ -1,0 +1,15 @@
+// Kit widths of the Price per item and Total columns, shared by VcLineItem and VcLineItems' head. Each one is both
+// the fallback and the cap of the width VcLineItems fits to its own prices (`--line-items-fitted-<column>-width`),
+// so a list never gives the title less room than these. Variables and a function only — a rule here would be
+// emitted once per consumer.
+
+$line-item-price-width: 8.25rem;
+$line-item-total-width: 6.5rem;
+$line-item-total-width-wide: 8.625rem;
+
+// `$column`: price | total. No spaces in the result: it goes into an `@apply w-[...]` arbitrary value.
+@function line-item-column-width($column, $kit-width) {
+  @return unquote(
+    "var(--vc-line-item-#{$column}-width,min(var(--line-items-fitted-#{$column}-width,#{$kit-width}),#{$kit-width}))"
+  );
+}
