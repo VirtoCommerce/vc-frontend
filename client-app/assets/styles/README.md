@@ -523,11 +523,14 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
-- Soft's plates take their shape from two more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
-  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog and
-    the footer plates read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
-  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates read it, and soft's
-    `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
+- Soft's plates take their shape from three more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
+  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog, the
+    footer plates and the home page's and page builder's section plates read it, and soft's `--vc-widget-radius` is
+    `var(--vc-plate-radius)`.
+  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates and the section plates read
+    it, and soft's `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
+  - `--vc-plate-padding-y` (1.5rem, from `sm` 1.75rem, from `lg` 2.25rem, from `2xl` 2.5rem), the top and bottom
+    padding: the home page's and page builder's section plates read it (`designs/soft/blocks/`).
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
   (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
