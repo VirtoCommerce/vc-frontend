@@ -152,7 +152,7 @@ describe("Back-in-stock subscriptions page", () => {
     const wrapper = await mountPage();
     const { properties } = wrapper.getComponent(VcLineItemsStub).props("items")[0];
 
-    expect(properties.map(({ name }: { name: string }) => name)).toEqual(["Color", "Size", "Weight"]);
+    expect(properties?.map(({ name }: { name: string }) => name)).toEqual(["Color", "Size", "Weight"]);
   });
 
   it("flags a low stock", async () => {
