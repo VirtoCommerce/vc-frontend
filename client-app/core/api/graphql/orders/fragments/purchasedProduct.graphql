@@ -14,11 +14,6 @@ fragment purchasedProduct on PurchasedProduct {
   lastPlacedPrice {
     ...money
   }
-  currentPrice {
-    actual {
-      ...money
-    }
-  }
   lastListPrice {
     ...money
   }

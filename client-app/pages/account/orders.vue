@@ -1,7 +1,7 @@
 <template>
   <div class="orders-page">
     <div class="orders-page__header">
-      <VcTypography tag="h1">
+      <VcTypography ref="title" tag="h1" tabindex="-1">
         {{ $t("pages.account.orders.title") }}
       </VcTypography>
 
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import { useLocalStorage } from "@vueuse/core";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@/core/composables";
 import { Orders, PurchasedProducts, useUser } from "@/shared/account";
@@ -51,10 +51,14 @@ usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
 
 const ordersKeyword = ref("");
+const title = useTemplateRef<{ $el: HTMLElement }>("title");
 
-function showOrders(keyword: string): void {
+// The button that asked for the orders goes away with the items view: focus moves to the page heading instead.
+async function showOrders(keyword: string): Promise<void> {
   ordersKeyword.value = keyword;
   view.value = "orders";
+  await nextTick();
+  title.value?.$el.focus();
 }
 
 // The product search is a one-off: back on the items view, the orders view starts without it again.

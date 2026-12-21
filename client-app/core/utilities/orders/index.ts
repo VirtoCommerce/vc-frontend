@@ -20,8 +20,20 @@ export type TextSegmentType = {
   matched: boolean;
 };
 
+const QUOTED_PHRASE = /^"(.*)"$/s;
+
+/** The keyword as the shopper reads it: a quoted phrase (`toSearchPhraseKeyword`) without its quotes and escapes. */
+export function getKeywordText(keyword: string): string {
+  const phrase = QUOTED_PHRASE.exec(keyword.trim())?.[1];
+
+  return phrase === undefined ? keyword : phrase.replaceAll(/\\(.)/g, "$1");
+}
+
+// A quoted phrase is one term, as the search reads it; a plain keyword matches word by word.
 function getKeywordWords(keyword: string): string[] {
-  return keyword.toLowerCase().split(/\s+/).filter(Boolean);
+  const text = getKeywordText(keyword).toLowerCase();
+
+  return text === keyword.toLowerCase() ? text.split(/\s+/).filter(Boolean) : [text].filter(Boolean);
 }
 
 export function splitTextByKeyword(text: string, keyword: string): TextSegmentType[] {

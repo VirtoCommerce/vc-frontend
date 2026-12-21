@@ -65,7 +65,6 @@ function createProduct(overrides: Partial<PurchasedProductFragment> = {}): Purch
     lastQuantity: 4,
     showLastPlacedPrice: true,
     lastPlacedPrice: money(10),
-    currentPrice: { actual: money(10) },
     lastListPrice: money(10),
     currentListPrice: money(10),
     availableQuantity: 100,

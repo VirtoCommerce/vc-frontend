@@ -1647,6 +1647,7 @@
           "item_label": "Artikel",
           "ordered_label": "Bestellt",
           "last_ordered": "Zuletzt bestellt",
+          "last_ordered_on": "Zuletzt bestellt am {date}",
           "price_label": "Preis",
           "quantity_label": "Menge",
           "orders_count": "Keine Bestellungen | {n} Bestellung | {n} Bestellungen",

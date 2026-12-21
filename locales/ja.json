@@ -1647,6 +1647,7 @@
           "item_label": "商品",
           "ordered_label": "注文",
           "last_ordered": "最終注文日",
+          "last_ordered_on": "最終注文日 {date}",
           "price_label": "価格",
           "quantity_label": "数量",
           "orders_count": "注文なし | {n}件の注文 | {n}件の注文",

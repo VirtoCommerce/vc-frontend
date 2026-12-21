@@ -1647,6 +1647,7 @@
           "item_label": "Vare",
           "ordered_label": "Bestilt",
           "last_ordered": "Sist bestilt",
+          "last_ordered_on": "Sist bestilt {date}",
           "price_label": "Pris",
           "quantity_label": "Antall",
           "orders_count": "Ingen ordrer | {n} ordre | {n} ordrer",

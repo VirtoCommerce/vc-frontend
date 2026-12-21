@@ -1647,6 +1647,7 @@
           "item_label": "Artikel",
           "ordered_label": "Beställt",
           "last_ordered": "Senast beställd",
+          "last_ordered_on": "Senast beställd {date}",
           "price_label": "Pris",
           "quantity_label": "Antal",
           "orders_count": "Inga ordrar | {n} order | {n} ordrar",

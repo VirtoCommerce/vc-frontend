@@ -1647,6 +1647,7 @@
           "item_label": "Товар",
           "ordered_label": "Заказано",
           "last_ordered": "Последний заказ",
+          "last_ordered_on": "Последний заказ {date}",
           "price_label": "Цена",
           "quantity_label": "Кол-во",
           "orders_count": "Нет заказов | {n} заказ | {n} заказа | {n} заказов",

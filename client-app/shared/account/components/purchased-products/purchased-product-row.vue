@@ -7,6 +7,7 @@
   >
     <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--select">
       <VcCheckbox
+        size="sm"
         :model-value="selected"
         :disabled="!canReorder || !!cartItem || disabled"
         :aria-label="$t('pages.account.orders.by_item.select_item', { name: product.name })"
@@ -17,7 +18,13 @@
 
     <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--item">
       <div class="purchased-product-row__item">
-        <router-link v-if="productRoute" :to="productRoute" class="purchased-product-row__photo-link" tabindex="-1">
+        <router-link
+          v-if="productRoute"
+          :to="productRoute"
+          class="purchased-product-row__photo-link"
+          tabindex="-1"
+          aria-hidden="true"
+        >
           <OrderLinePhoto class="purchased-product-row__photo" :src="product.imageUrl ?? undefined" />
         </router-link>
 
@@ -54,8 +61,7 @@
       <span class="purchased-product-row__ordered-count">{{ ordersAndUnits }}</span>
 
       <span v-if="card" class="purchased-product-row__last">
-        {{ $t("pages.account.orders.by_item.last_ordered") }}
-        {{ $d(product.lastOrderedDate, "short") }}
+        {{ $t("pages.account.orders.by_item.last_ordered_on", { date: $d(product.lastOrderedDate, "short") }) }}
       </span>
     </component>
 
@@ -66,26 +72,22 @@
     <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--price">
       <div class="purchased-product-row__price">
         <VcPriceDisplay
-          v-if="product.currentPrice"
+          v-if="product.currentListPrice"
           class="purchased-product-row__current"
-          :value="product.currentPrice.actual"
+          :value="product.currentListPrice"
         />
 
-        <span v-if="priceChange" class="purchased-product-row__price-note">
-          <VcBadge size="sm" variant="soft" rounded :color="priceChange === 'up' ? 'warning' : 'success'">
-            <VcIcon :name="priceChange === 'up' ? 'arrow-up' : 'arrow-down'" />
+        <span v-if="priceBadge" class="purchased-product-row__price-note">
+          <VcBadge size="sm" variant="soft" rounded :color="priceBadge.color">
+            <VcIcon :name="priceBadge.icon" />
 
-            {{
-              priceChange === "up"
-                ? $t("pages.account.orders.reorder.price_up")
-                : $t("pages.account.orders.reorder.price_down")
-            }}
+            {{ priceBadge.label }}
           </VcBadge>
 
           {{ $t("pages.account.orders.reorder.was_price", { price: product.lastListPrice.formattedAmount }) }}
         </span>
 
-        <span v-else-if="priceComparison === 'same'" class="purchased-product-row__price-note">
+        <span v-else-if="isSamePrice" class="purchased-product-row__price-note">
           {{ $t("pages.account.orders.by_item.same_price") }}
         </span>
       </div>
@@ -205,7 +207,11 @@ interface IEmits {
   (event: "showOrders"): void;
 }
 
-type PriceComparisonType = "up" | "down" | "same";
+interface IPriceBadge {
+  color: "warning" | "success";
+  icon: string;
+  label: string;
+}
 
 interface IProps {
   product: PurchasedProductFragment;
@@ -271,21 +277,20 @@ const ordersAndUnits = computed(() =>
   }),
 );
 
-// The server compares catalog prices before discounts at the last ordered quantity, so a discount does not read as a price change.
-const priceComparison = computed<PriceComparisonType | undefined>(() => {
+// Catalog prices before discounts on both sides, as the server compares them for "Price changed": a discount does
+// not read as a price change. The discounted price shows in the Reorder popup and the cart.
+const isSamePrice = computed(() => !!props.product.currentListPrice && !props.product.isPriceChanged);
+const priceBadge = computed<IPriceBadge | undefined>(() => {
   const current = props.product.currentListPrice;
 
-  if (!current) {
+  if (!current || !props.product.isPriceChanged) {
     return undefined;
   }
 
-  if (!props.product.isPriceChanged) {
-    return "same";
-  }
-
-  return current.amount > props.product.lastListPrice.amount ? "up" : "down";
+  return current.amount > props.product.lastListPrice.amount
+    ? { color: "warning", icon: "arrow-up", label: t("pages.account.orders.reorder.price_up") }
+    : { color: "success", icon: "arrow-down", label: t("pages.account.orders.reorder.price_down") };
 });
-const priceChange = computed(() => (priceComparison.value === "same" ? undefined : priceComparison.value));
 
 function requestReorder(): void {
   isFocusPending.value = true;
@@ -308,6 +313,7 @@ watch(
 
     isFocusPending.value = false;
     await nextTick();
+    // The stepper and the button are kit components with no focus API: their own control is found in the cell.
     (
       actionsElement.value?.querySelector<HTMLElement>("input:not(:disabled)") ??
       actionsElement.value?.querySelector<HTMLElement>("button:not(:disabled)")
@@ -319,27 +325,21 @@ watch(
 <style lang="scss">
 .purchased-product-row {
   $card: "";
-  $expanded: "";
 
   @apply border-b border-neutral-200;
 
   &--card {
     $card: &;
 
-    @apply grid gap-x-4 gap-y-3 p-4;
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-3 p-4;
 
-    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "select  item    item"
       ".       ordered price"
       "actions actions actions";
   }
 
-  &--expanded {
-    $expanded: &;
-  }
-
-  &:not(#{$card})#{$expanded},
+  &--expanded:not(#{$card}),
   &:last-child {
     @apply border-b-0;
   }

@@ -1647,6 +1647,7 @@
           "item_label": "Tuote",
           "ordered_label": "Tilattu",
           "last_ordered": "Viimeksi tilattu",
+          "last_ordered_on": "Viimeksi tilattu {date}",
           "price_label": "Hinta",
           "quantity_label": "Määrä",
           "orders_count": "Ei tilauksia | {n} tilaus | {n} tilausta",
