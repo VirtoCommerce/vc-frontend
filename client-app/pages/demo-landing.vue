@@ -277,11 +277,6 @@ onMounted(async () => {
     &--narrow {
       @apply px-14;
 
-      // Restates the padding over the base container's `md` step.
-      @media (width >= theme("screens.md")) {
-        @apply px-14;
-      }
-
       @media (width >= theme("screens.lg")) {
         @apply px-32;
       }

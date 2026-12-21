@@ -155,16 +155,21 @@ useSeoKeywords(() => (homePageAnchorIsVisible.value ? t("pages.home.meta.keyword
     @apply whitespace-nowrap text-3xl font-black uppercase text-additional-50;
   }
 
+  // In the row the text and the form keep the column's 0.5rem offset from the top.
   &__cta-text {
     @apply max-w-max text-base leading-tight text-additional-50;
 
     @media (width >= theme("screens.lg")) {
-      @apply max-w-min;
+      @apply mt-2 max-w-min;
     }
   }
 
   &__cta-form {
     @apply flex w-full grow gap-x-6;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mt-2;
+    }
   }
 
   &__cta-input {

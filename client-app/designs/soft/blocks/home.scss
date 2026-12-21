@@ -30,11 +30,20 @@
     }
   }
 
+  // The design's row centres the text and the form, with no offset from the top.
   &__cta-text {
     @apply max-w-[44ch];
+
+    @media (width >= theme("screens.lg")) {
+      @apply mt-0;
+    }
   }
 
   &__cta-form {
     @apply gap-x-3;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mt-0;
+    }
   }
 }
