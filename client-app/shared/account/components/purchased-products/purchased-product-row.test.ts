@@ -157,13 +157,13 @@ describe("PurchasedProductRow", () => {
     expect(text).not.toContain("was_price");
   });
 
-  it("hides the comparison when the last price may not be shown", () => {
+  it("compares the catalog prices also when the price paid may not be shown", () => {
     const text = mountRow({
-      product: createProduct({ isPriceChanged: true, showLastPlacedPrice: false }),
+      product: createProduct({ isPriceChanged: true, showLastPlacedPrice: false, currentListPrice: money(12) }),
     }).text();
 
-    expect(text).not.toContain("was_price");
-    expect(text).not.toContain("same_price");
+    expect(text).toContain("pages.account.orders.reorder.price_up");
+    expect(text).toContain('pages.account.orders.reorder.was_price{"price":"$10.00"}');
   });
 
   it("emits reorder, and blocks it for a product that can no longer be bought", async () => {
