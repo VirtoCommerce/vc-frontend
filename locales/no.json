@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Frakt og betaling",
       "ship_via": "Fraktmåte",
       "payment": "Betaling",
+      "index": "Nr.",
       "item": "Vare",
       "unit_price": "Enhetspris",
       "quantity": "Ant.",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Merverdiavgift",
       "calculated_at_checkout": "Beregnes i kassen",
       "printed": "Skrevet ut {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Ordrebekreftelse",

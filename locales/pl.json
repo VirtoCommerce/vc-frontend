@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Dostawa i płatność",
       "ship_via": "Sposób dostawy",
       "payment": "Płatność",
+      "index": "Lp.",
       "item": "Produkt",
       "unit_price": "Cena jedn.",
       "quantity": "Ilość",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Podatek od sprzedaży",
       "calculated_at_checkout": "Obliczane przy składaniu zamówienia",
       "printed": "Wydrukowano {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Potwierdzenie zamówienia",

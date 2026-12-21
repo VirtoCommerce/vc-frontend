@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Toimitus ja maksu",
       "ship_via": "Toimitustapa",
       "payment": "Maksu",
+      "index": "Nro",
       "item": "Tuote",
       "unit_price": "Yksikköhinta",
       "quantity": "Määrä",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Myyntivero",
       "calculated_at_checkout": "Lasketaan kassalla",
       "printed": "Tulostettu {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Tilausvahvistus",

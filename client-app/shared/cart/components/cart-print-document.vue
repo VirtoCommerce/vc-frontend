@@ -4,7 +4,8 @@
     :title="$t('shared.print_document.cart.title')"
     :fields="fields"
     :billing-address="billingAddress"
-    :shipping-address="allItemsAreDigital ? undefined : deliveryAddress"
+    :shipping-address="shippingAddress"
+    :shipping-address-label="shippingAddressLabel"
     :shipping-method="shippingMethodName"
     :payment-method="paymentMethod?.name"
     :groups="groups"
@@ -14,10 +15,12 @@
 </template>
 
 <script setup lang="ts">
+import { useNow } from "@vueuse/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useThemeContext } from "@/core/composables";
 import { prepareLineItems, splitLineItemsByCurrency, groupByVendor } from "@/core/utilities";
+import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis";
 import { useCheckout } from "@/shared/checkout/composables/useCheckout";
 import { PENDING_AMOUNT, usePrintDocumentTotals } from "@/shared/common/composables/usePrintDocumentTotals";
 import { useFullCart } from "../composables";
@@ -26,11 +29,23 @@ import type { PrintDocumentSumsType } from "@/shared/common/composables/usePrint
 import type { PrintDocumentItemGroupType } from "@/shared/common/types";
 import PrintDocument from "@/shared/common/components/print-document.vue";
 
-const { t, d } = useI18n();
+// A tab left open overnight still prints today's date.
+const NOW_INTERVAL = 60_000;
+
+const { t, d, n } = useI18n();
 const { themeContext } = useThemeContext();
 const { getTotals } = usePrintDocumentTotals();
 const { cart, selectedLineItems, allItemsAreDigital, shipment } = useFullCart();
 const { deliveryAddress, billingAddress, shipmentMethod, paymentMethod } = useCheckout();
+const now = useNow({ interval: NOW_INTERVAL });
+
+const shippingAddress = computed(() => (allItemsAreDigital.value ? undefined : deliveryAddress.value));
+
+const shippingAddressLabel = computed(() =>
+  shipment.value?.shipmentMethodCode === BOPIS_CODE
+    ? t("shared.checkout.shipping_details_section.labels.pickup_point")
+    : undefined,
+);
 
 const shippingMethodName = computed(() =>
   shipmentMethod.value && !allItemsAreDigital.value
@@ -41,8 +56,8 @@ const shippingMethodName = computed(() =>
 const itemsByCurrency = computed(() => splitLineItemsByCurrency(selectedLineItems.value, cart.value?.currency.code));
 
 const fields = computed(() => [
-  { label: t("shared.print_document.cart.prepared"), value: d(new Date(), "short") },
-  { label: t("shared.print_document.cart.items"), value: String(selectedLineItems.value.length) },
+  { label: t("shared.print_document.cart.prepared"), value: d(now.value, "short") },
+  { label: t("shared.print_document.cart.items"), value: n(selectedLineItems.value.length) },
   { label: t("shared.print_document.cart.currency"), value: cart.value?.currency.code ?? "" },
 ]);
 
@@ -52,7 +67,7 @@ const groups = computed<PrintDocumentItemGroupType[]>(() => {
   const mainGroups: PrintDocumentItemGroupType[] = themeContext.value?.settings?.line_items_group_by_vendor_enabled
     ? groupByVendor(mainCurrencyItems).map((group, index) => ({
         id: group.vendor?.id ?? `no-vendor-${index}`,
-        title: group.vendor?.name ? t("common.labels.vendor_name", { name: group.vendor.name }) : undefined,
+        title: t("common.labels.vendor_name", { name: group.vendor?.name ?? t("common.labels.not_available") }),
         items: prepareLineItems(group.items),
       }))
     : [{ id: "main", items: prepareLineItems(mainCurrencyItems) }];
@@ -69,7 +84,7 @@ const groups = computed<PrintDocumentItemGroupType[]>(() => {
 
 const cartTotals = computed(() => (cart.value?.cartTotals ?? []).filter((total): total is CartTotalType => !!total));
 
-// Until a method and an address are chosen, a zero means "not known yet", not "free".
+// Until a method is chosen, a zero means "not known yet", not "free".
 const shipping = computed<PrintDocumentSumsType["shipping"]>(() => {
   if (allItemsAreDigital.value) {
     return undefined;

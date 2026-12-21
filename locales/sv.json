@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Frakt och betalning",
       "ship_via": "Fraktsätt",
       "payment": "Betalning",
+      "index": "Nr",
       "item": "Artikel",
       "unit_price": "Styckpris",
       "quantity": "Antal",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Moms",
       "calculated_at_checkout": "Beräknas i kassan",
       "printed": "Utskriven {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Orderbekräftelse",

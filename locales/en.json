@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Shipping & payment",
       "ship_via": "Ship via",
       "payment": "Payment",
+      "index": "#",
       "item": "Item",
       "unit_price": "Unit price",
       "quantity": "Qty",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Sales tax",
       "calculated_at_checkout": "Calculated at checkout",
       "printed": "Printed {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Order confirmation",

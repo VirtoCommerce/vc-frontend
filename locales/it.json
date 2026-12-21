@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Spedizione e pagamento",
       "ship_via": "Metodo di spedizione",
       "payment": "Pagamento",
+      "index": "N.",
       "item": "Articolo",
       "unit_price": "Prezzo unitario",
       "quantity": "Qtà",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Imposta sulle vendite",
       "calculated_at_checkout": "Calcolato al checkout",
       "printed": "Stampato il {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Conferma d'ordine",

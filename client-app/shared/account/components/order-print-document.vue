@@ -5,9 +5,9 @@
     :number="order.number"
     :fields="fields"
     :billing-address="billingAddress"
-    :shipping-address="allItemsAreDigital ? undefined : (deliveryAddress ?? pickupLocation?.address)"
-    :shipping-address-label="isPickup ? shipToTitle : undefined"
-    :shipping-method="allItemsAreDigital || !shipment ? undefined : shipmentMethodName"
+    :shipping-address="shippingAddress"
+    :shipping-address-label="shippingAddressLabel"
+    :shipping-method="shippingMethod"
     :payment-method="paymentMethodName"
     :groups="groups"
     :totals="totals"
@@ -51,7 +51,17 @@ const {
   shipToTitle,
 } = useOrderView(toRef(props, "order"));
 
-const isPickup = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
+const shippingAddress = computed(() =>
+  allItemsAreDigital.value ? undefined : (deliveryAddress.value ?? pickupLocation.value?.address),
+);
+
+const shippingAddressLabel = computed(() =>
+  shipment.value?.shipmentMethodCode === BOPIS_CODE ? shipToTitle.value : undefined,
+);
+
+const shippingMethod = computed(() =>
+  allItemsAreDigital.value || !shipment.value ? undefined : shipmentMethodName.value,
+);
 
 const fields = computed(() => [
   { label: t("shared.print_document.order.number"), value: props.order.number },
@@ -67,7 +77,7 @@ const groups = computed<PrintDocumentItemGroupType[]>(() => {
   const mainGroups: PrintDocumentItemGroupType[] = themeContext.value?.settings?.line_items_group_by_vendor_enabled
     ? orderItemsGroupedByVendor.value.map((group, index) => ({
         id: group.vendor?.id ?? `no-vendor-${index}`,
-        title: group.vendor?.name ? t("common.labels.vendor_name", { name: group.vendor.name }) : undefined,
+        title: t("common.labels.vendor_name", { name: group.vendor?.name ?? t("common.labels.not_available") }),
         items: prepareLineItems(group.items),
       }))
     : [{ id: "main", items: prepareLineItems(mainCurrencyOrderItems.value) }];

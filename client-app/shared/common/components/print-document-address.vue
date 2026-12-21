@@ -1,8 +1,11 @@
 <template>
   <p class="print-document-address">
-    <span v-for="line in lines" :key="line" class="print-document-address__line">{{ line }}</span>
+    <!-- Address lines are positional and may repeat, such as a name that equals the street line -->
+    <span v-for="(line, index) in lines" :key="index" class="print-document-address__line">{{ line }}</span>
 
-    <span v-for="contact in contacts" :key="contact" class="print-document-address__contact">{{ contact }}</span>
+    <span v-for="(contact, index) in contacts" :key="index" class="print-document-address__contact">
+      {{ contact }}
+    </span>
   </p>
 </template>
 

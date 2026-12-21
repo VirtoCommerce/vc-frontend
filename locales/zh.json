@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "配送和付款",
       "ship_via": "配送方式",
       "payment": "付款",
+      "index": "序号",
       "item": "商品",
       "unit_price": "单价",
       "quantity": "数量",
@@ -1411,6 +1412,7 @@
       "sales_tax": "销售税",
       "calculated_at_checkout": "结账时计算",
       "printed": "打印于 {date}",
+      "document": "{title} {number}",
       "detail": "{label}：{value}",
       "order": {
         "title": "订单确认",

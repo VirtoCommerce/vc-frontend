@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Versand & Zahlung",
       "ship_via": "Versandart",
       "payment": "Zahlung",
+      "index": "Nr.",
       "item": "Artikel",
       "unit_price": "Einzelpreis",
       "quantity": "Menge",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Umsatzsteuer",
       "calculated_at_checkout": "Wird an der Kasse berechnet",
       "printed": "Gedruckt am {date}",
+      "document": "{title} {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Auftragsbestätigung",

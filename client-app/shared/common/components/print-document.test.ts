@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
 import PrintDocument from "./print-document.vue";
 import type { MoneyType } from "@/core/api/graphql/types";
@@ -47,6 +47,7 @@ function mountDocument(props: Partial<InstanceType<typeof PrintDocument>["$props
       mocks: { $t: (key: string) => key, $n: (value: number) => String(value) },
       stubs: {
         VcImage: true,
+        VcTypography: { template: "<div><slot /></div>" },
         VcPriceDisplay: { props: ["value"], template: "<span>{{ value.formattedAmount }}</span>" },
       },
     },
@@ -54,6 +55,10 @@ function mountDocument(props: Partial<InstanceType<typeof PrintDocument>["$props
 }
 
 describe("PrintDocument", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("numbers the items across groups and prints the quantity as text", () => {
     const wrapper = mountDocument({
       groups: [
@@ -63,13 +68,16 @@ describe("PrintDocument", () => {
       ],
     });
 
-    const indexes = wrapper.findAll("[data-test-id=print-document-index-cell]").map((cell) => cell.text());
+    const indexes = wrapper.findAll("[data-test-id=print-document-item-index-label]").map((cell) => cell.text());
     expect(indexes).toEqual(["1", "2"]);
-    expect(wrapper.findAll("[data-test-id=print-document-group-title-cell]").map((cell) => cell.text())).toEqual([
+    expect(wrapper.findAll("[data-test-id=print-document-group-title-label]").map((cell) => cell.text())).toEqual([
       "Vendor: A",
       "Vendor: B",
     ]);
-    expect(wrapper.findAll("[data-test-id=print-document-item-row]")[1].text()).toContain("5");
+    expect(wrapper.findAll("[data-test-id=print-document-item-quantity-label]").map((cell) => cell.text())).toEqual([
+      "2",
+      "5",
+    ]);
   });
 
   it("leaves out fields and parties that have no data", () => {
@@ -105,7 +113,7 @@ describe("PrintDocument", () => {
       ],
     });
 
-    const rows = wrapper.findAll("[data-test-id=print-document-total-row]");
+    const rows = wrapper.findAll("[data-test-id=print-document-total-section]");
     expect(rows[0].text()).toContain("Calculated at checkout");
     expect(rows[1].classes()).toContain("print-document__total--grand");
   });
@@ -115,7 +123,7 @@ describe("PrintDocument", () => {
 
     const footerText = usePrintPageFooterMock.mock.calls.at(-1)?.[0] as { value: string };
     expect(footerText.value).toBe(
-      'Acme Supply · Order confirmation CO-1 · shared.print_document.printed {"date":"Dec 21, 2026"}',
+      'Acme Supply · shared.print_document.document {"title":"Order confirmation","number":"CO-1"} · shared.print_document.printed {"date":"Dec 21, 2026"}',
     );
     expect(useHeadMock).toHaveBeenCalledWith({ htmlAttrs: { "data-print-document": "" } });
   });

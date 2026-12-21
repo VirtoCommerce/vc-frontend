@@ -14,7 +14,7 @@
           {{ $t("pages.account.order_details.title", [order?.number]) }}
         </VcTypography>
 
-        <div class="flex flex-wrap gap-3 print:hidden">
+        <div class="flex flex-wrap gap-3">
           <VcButton variant="outline" prepend-icon="printer" @click="print()">
             {{ $t("common.buttons.print_order") }}
           </VcButton>
@@ -33,7 +33,7 @@
       </div>
 
       <VcLayout sidebar-position="right" sticky>
-        <VcWidget id="line-items-widget" size="lg" class="print:break-inside-auto">
+        <VcWidget id="line-items-widget" size="lg">
           <!-- Items grouped by Vendor -->
           <div v-if="$cfg.line_items_group_by_vendor_enabled" class="space-y-5 md:space-y-7">
             <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
@@ -107,11 +107,7 @@
 
           <div class="space-y-5">
             <!-- Order summary -->
-            <OrderSummary
-              :cart="order"
-              :no-shipping="allItemsAreDigital"
-              class="order-last print:order-none print:break-after-page"
-            >
+            <OrderSummary :cart="order" :no-shipping="allItemsAreDigital" class="order-last">
               <template #footer>
                 <VcButton
                   v-if="showPaymentButton"
@@ -132,12 +128,7 @@
             <!-- Shipping Method Card -->
             <VcWidget v-if="!allItemsAreDigital && shipment" :title="$t('common.titles.shipping_method')">
               <div class="flex items-center gap-4 text-base">
-                <VcImage
-                  :alt="shipmentMethodName"
-                  :src="shipment.shippingMethod?.logoUrl"
-                  class="size-12 print:hidden"
-                  lazy
-                />
+                <VcImage :alt="shipmentMethodName" :src="shipment.shippingMethod?.logoUrl" class="size-12" lazy />
 
                 <span class="min-w-0 break-words">
                   {{ shipmentMethodName }}
@@ -162,12 +153,7 @@
             <!-- Payment Method section -->
             <VcWidget v-if="payment?.paymentMethod" :title="$t('common.titles.payment_method')">
               <div class="flex items-center gap-4 text-base">
-                <VcImage
-                  :alt="paymentMethodName"
-                  :src="payment.paymentMethod.logoUrl"
-                  class="size-12 print:hidden"
-                  lazy
-                />
+                <VcImage :alt="paymentMethodName" :src="payment.paymentMethod.logoUrl" class="size-12" lazy />
 
                 <span class="min-w-0 break-words">
                   {{ paymentMethodName }}
@@ -309,14 +295,3 @@ watchEffect(() => {
   void fetchFullOrder({ id: props.orderId });
 });
 </script>
-
-<style scoped lang="scss">
-@media print {
-  #order-data-widget,
-  #line-items-widget {
-    :deep(.vc-widget__header-container) {
-      @apply hidden;
-    }
-  }
-}
-</style>

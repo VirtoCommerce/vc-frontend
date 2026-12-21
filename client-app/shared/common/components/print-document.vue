@@ -6,11 +6,11 @@
 
         <p v-if="storeName" class="print-document__store">{{ storeName }}</p>
 
-        <p v-if="contactPhone" class="print-document__muted">{{ contactPhone }}</p>
+        <p v-if="contactPhone" class="print-document__phone">{{ contactPhone }}</p>
       </div>
 
       <div class="print-document__id">
-        <h1 class="print-document__title">{{ title }}</h1>
+        <VcTypography tag="h1" class="print-document__title">{{ title }}</VcTypography>
 
         <dl class="print-document__fields">
           <template v-for="field in filledFields" :key="field.label">
@@ -22,29 +22,13 @@
       </div>
     </header>
 
-    <section v-if="hasParties" class="print-document__parties" data-test-id="print-document-parties-section">
-      <div v-if="billingAddress" class="print-document__party">
-        <h2 class="print-document__label">{{ $t("shared.print_document.bill_to") }}</h2>
-
-        <PrintDocumentAddress :address="billingAddress" />
-      </div>
-
-      <div v-if="shippingAddress" class="print-document__party">
-        <h2 class="print-document__label">{{ shippingAddressLabel ?? $t("shared.print_document.ship_to") }}</h2>
-
-        <PrintDocumentAddress :address="shippingAddress" />
-      </div>
-
-      <div v-if="terms.length" class="print-document__party">
-        <h2 class="print-document__label">{{ $t("shared.print_document.shipping_and_payment") }}</h2>
-
-        <p v-for="term in terms" :key="term.label" class="print-document__term">
-          <span class="print-document__muted">{{ term.label }}</span>
-
-          <span>{{ term.value }}</span>
-        </p>
-      </div>
-    </section>
+    <PrintDocumentParties
+      :billing-address="billingAddress"
+      :shipping-address="shippingAddress"
+      :shipping-address-label="shippingAddressLabel"
+      :shipping-method="shippingMethod"
+      :payment-method="paymentMethod"
+    />
 
     <table class="print-document__items">
       <colgroup>
@@ -59,9 +43,9 @@
         <col class="print-document__col print-document__col--price" />
       </colgroup>
 
-      <thead class="print-document__items-head">
+      <thead>
         <tr>
-          <th scope="col" class="print-document__heading print-document__heading--index">#</th>
+          <th scope="col" class="print-document__heading">{{ $t("shared.print_document.index") }}</th>
 
           <th scope="col" class="print-document__heading">{{ $t("shared.print_document.item") }}</th>
 
@@ -81,18 +65,13 @@
 
       <tbody v-for="group in rowGroups" :key="group.id">
         <tr v-if="group.title" class="print-document__group">
-          <td colspan="5" class="print-document__group-title" data-test-id="print-document-group-title-cell">
+          <td colspan="5" class="print-document__group-title" data-test-id="print-document-group-title-label">
             {{ group.title }}
           </td>
         </tr>
 
-        <tr
-          v-for="row in group.rows"
-          :key="row.item.id"
-          class="print-document__row"
-          data-test-id="print-document-item-row"
-        >
-          <td class="print-document__cell print-document__cell--index" data-test-id="print-document-index-cell">
+        <tr v-for="row in group.rows" :key="row.item.id" class="print-document__row">
+          <td class="print-document__cell print-document__cell--index" data-test-id="print-document-item-index-label">
             {{ row.index }}
           </td>
 
@@ -116,7 +95,10 @@
             </span>
           </td>
 
-          <td class="print-document__cell print-document__cell--number">
+          <td
+            class="print-document__cell print-document__cell--number"
+            data-test-id="print-document-item-quantity-label"
+          >
             <template v-if="row.item.quantity !== undefined">{{ $n(row.item.quantity) }}</template>
           </td>
 
@@ -130,9 +112,11 @@
     <section class="print-document__end">
       <div class="print-document__notes">
         <div v-for="note in notes" :key="note.text" class="print-document__note">
-          <h2 v-if="note.label" class="print-document__label">{{ note.label }}</h2>
+          <VcTypography v-if="note.label" tag="h2" class="print-document__note-label">{{ note.label }}</VcTypography>
 
-          <p :class="{ 'print-document__muted': !note.label }">{{ note.text }}</p>
+          <p class="print-document__note-text" :class="{ 'print-document__note-text--plain': !note.label }">
+            {{ note.text }}
+          </p>
         </div>
       </div>
 
@@ -142,12 +126,12 @@
             v-for="total in totals"
             :key="total.id"
             class="print-document__total"
-            data-test-id="print-document-total-row"
+            data-test-id="print-document-total-section"
             :class="{ 'print-document__total--grand': total.grand }"
           >
-            <th scope="row" class="print-document__total-label">{{ total.label }}</th>
+            <th scope="row" class="print-document__total-cell print-document__total-cell--label">{{ total.label }}</th>
 
-            <td class="print-document__total-value">
+            <td class="print-document__total-cell print-document__total-cell--value">
               <template v-if="total.value">
                 <template v-if="total.deducted">&minus;</template>
 
@@ -165,12 +149,13 @@
 
 <script setup lang="ts">
 import { useHead } from "@unhead/vue";
+import { useNow } from "@vueuse/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { PRINT_DOCUMENT_ATTRIBUTE, useBrandProfile, usePrintPageFooter, useWhiteLabeling } from "@/core/composables";
 import { getPropertyValue } from "@/core/utilities";
 import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configurableProducts";
-import PrintDocumentAddress from "./print-document-address.vue";
+import PrintDocumentParties from "./print-document-parties.vue";
 import type {
   PrintDocumentFieldType,
   PrintDocumentItemGroupType,
@@ -205,22 +190,16 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 const DETAILS_SEPARATOR = " · ";
+// A tab left open overnight still prints today's date.
+const NOW_INTERVAL = 60_000;
 
 const { t, d } = useI18n();
 const { storeName, contactPhone } = useBrandProfile();
 // The same logo the page header prints, so a document matches the rest of the store's printouts.
 const { logoUrl } = useWhiteLabeling();
+const now = useNow({ interval: NOW_INTERVAL });
 
 const filledFields = computed(() => props.fields.filter((field) => !!field.value));
-
-const terms = computed(() =>
-  [
-    { label: t("shared.print_document.ship_via"), value: props.shippingMethod },
-    { label: t("shared.print_document.payment"), value: props.paymentMethod },
-  ].filter((term): term is PrintDocumentFieldType => !!term.value),
-);
-
-const hasParties = computed(() => !!props.billingAddress || !!props.shippingAddress || terms.value.length > 0);
 
 const rowGroups = computed(() => {
   let index = 0;
@@ -242,8 +221,8 @@ const rowGroups = computed(() => {
 const footerText = computed(() =>
   [
     storeName.value,
-    [props.title, props.number].filter(Boolean).join(" "),
-    t("shared.print_document.printed", { date: d(new Date(), "short") }),
+    props.number ? t("shared.print_document.document", { title: props.title, number: props.number }) : props.title,
+    t("shared.print_document.printed", { date: d(now.value, "short") }),
   ]
     .filter(Boolean)
     .join(DETAILS_SEPARATOR),
@@ -302,9 +281,7 @@ function getListPrice(item: PreparedLineItemType) {
 .print-document {
   $grand: "";
 
-  @apply hidden text-xs text-neutral-950;
-
-  font-variant-numeric: tabular-nums;
+  @apply hidden text-xs text-neutral-950 tabular-nums;
 
   @media print {
     @apply block;
@@ -322,7 +299,7 @@ function getListPrice(item: PreparedLineItemType) {
     @apply mt-1.5 font-bold;
   }
 
-  &__muted {
+  &__phone {
     @apply text-neutral-600;
   }
 
@@ -331,7 +308,10 @@ function getListPrice(item: PreparedLineItemType) {
   }
 
   &__title {
-    @apply mb-1.5 text-2xl font-black uppercase tracking-wide;
+    --vc-typography-font-size: theme("fontSize.2xl");
+    --vc-typography-font-weight: theme("fontWeight.black");
+
+    @apply mb-1.5;
   }
 
   &__fields {
@@ -346,28 +326,8 @@ function getListPrice(item: PreparedLineItemType) {
     @apply font-bold;
   }
 
-  &__parties {
-    @apply grid grid-cols-3 gap-x-5 mb-5 break-inside-avoid;
-  }
-
-  &__party {
-    @apply pt-1.5 border-t border-neutral-950;
-  }
-
-  &__label {
-    @apply mb-1 text-xxs font-bold uppercase tracking-wider text-neutral-600;
-  }
-
-  &__term {
-    @apply flex flex-col;
-
-    & + & {
-      @apply mt-1;
-    }
-  }
-
   &__items {
-    @apply w-full table-fixed border-collapse;
+    @apply w-full table-fixed;
   }
 
   &__col {
@@ -384,20 +344,11 @@ function getListPrice(item: PreparedLineItemType) {
     }
   }
 
-  // Repeats the column titles on every sheet a long table runs onto.
-  &__items-head {
-    display: table-header-group;
-  }
-
   &__heading {
     @apply pb-1 border-b border-neutral-950 text-start text-xxs font-bold uppercase tracking-wider;
 
     & + & {
       @apply ps-2;
-    }
-
-    &--index {
-      @apply text-neutral-600;
     }
 
     &--number {
@@ -446,40 +397,52 @@ function getListPrice(item: PreparedLineItemType) {
   }
 
   &__notes {
-    @apply flex-1 max-w-sm text-xs;
+    @apply flex flex-1 flex-col gap-1.5 max-w-sm;
   }
 
-  &__note {
-    & + & {
-      @apply mt-1.5;
+  &__note-label {
+    --vc-typography-font-size: theme("fontSize.xxs");
+    --vc-typography-font-weight: theme("fontWeight.bold");
+    --vc-typography-color: theme("colors.neutral.600");
+    --vc-typography-letter-spacing: theme("letterSpacing.wider");
+
+    @apply mb-1;
+  }
+
+  &__note-text {
+    &--plain {
+      @apply text-neutral-600;
     }
   }
 
   &__totals {
-    @apply min-w-64 border-collapse;
+    @apply min-w-64;
   }
 
   &__total {
     &--grand {
       $grand: &;
+
+      @apply border-t border-b-[3px] border-double border-neutral-950 text-sm font-black;
     }
   }
 
-  &__total-label,
-  &__total-value {
-    @apply py-0.5;
+  &__total-cell {
+    @apply py-0.5 whitespace-nowrap;
 
     #{$grand} & {
-      @apply pt-1.5 pb-1 border-t border-b-[3px] border-double border-neutral-950 text-sm font-black;
+      @apply pt-1.5 pb-1;
     }
-  }
 
-  &__total-label {
-    @apply pe-4 text-start font-normal whitespace-nowrap;
-  }
+    &--label {
+      @apply pe-4 text-start;
 
-  &__total-value {
-    @apply text-end whitespace-nowrap;
+      font-weight: inherit;
+    }
+
+    &--value {
+      @apply text-end;
+    }
   }
 }
 </style>

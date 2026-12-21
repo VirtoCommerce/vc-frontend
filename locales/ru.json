@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Доставка и оплата",
       "ship_via": "Способ доставки",
       "payment": "Оплата",
+      "index": "№",
       "item": "Товар",
       "unit_price": "Цена за ед.",
       "quantity": "Кол-во",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Налог с продаж",
       "calculated_at_checkout": "Рассчитывается при оформлении",
       "printed": "Напечатано {date}",
+      "document": "{title} № {number}",
       "detail": "{label}: {value}",
       "order": {
         "title": "Подтверждение заказа",

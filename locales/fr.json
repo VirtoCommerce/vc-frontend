@@ -1404,6 +1404,7 @@
       "shipping_and_payment": "Livraison et paiement",
       "ship_via": "Mode de livraison",
       "payment": "Paiement",
+      "index": "N°",
       "item": "Article",
       "unit_price": "Prix unitaire",
       "quantity": "Qté",
@@ -1411,6 +1412,7 @@
       "sales_tax": "Taxe de vente",
       "calculated_at_checkout": "Calculé lors du paiement",
       "printed": "Imprimé le {date}",
+      "document": "{title} {number}",
       "detail": "{label} : {value}",
       "order": {
         "title": "Confirmation de commande",
