@@ -22,18 +22,18 @@ Nothing runs in development mode (`IS_DEVELOPMENT`), the same rule as the analyt
 Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends
 ([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
 
-| Event                 | When                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `session_start`       | A tab's session begins, and again once the visitor signs in or switches organization |
-| `$pageview`           | After every router navigation, with `route_name` and `page_type`                     |
-| `search`              | A search submitted from the search bar                                               |
-| `view_search_results` | A page of search results loaded, with `results_count` and `results_page`             |
-| `view_item`           | A product page shown                                                                 |
-| `add_to_cart`         | Products added to the cart                                                           |
-| `update_cart_item`    | The quantity of a cart line changed                                                  |
+| Event                 | When                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `session_start`       | A tab's session begins, and again whenever who is signed in changes: sign-in, sign-out, organization switch |
+| `$pageview`           | After every router navigation, with `route_name` and `page_type`                                            |
+| `search`              | A search submitted from the search bar                                                                      |
+| `view_search_results` | A page of search results loaded, with `results_count` and `results_page`                                    |
+| `view_item`           | A product page shown                                                                                        |
+| `add_to_cart`         | Products added to the cart                                                                                  |
+| `update_cart_item`    | The quantity of a cart line changed                                                                         |
 
-`login` is not sent: the platform records every sign-in attempt itself, failed ones with their reason, and sees what
-the browser cannot (a sign-in on someone's behalf).
+`login` is not sent: the platform records sign-ins of storefront accounts itself, failed ones with their reason, and
+sees what the browser cannot (a sign-in on someone's behalf).
 
 `search` reports the count of the search bar's dropdown, which may belong to an earlier keystroke. The number of
 results a search really gave is `results_count` of `view_search_results` with `results_page` 1.
@@ -66,7 +66,8 @@ counts as a view.
   of every event, together with the page path, the language and the screen size. The tracker starts after the first
   navigation, so the landing page resolves against every route, those of modules and plugins included; a guard that
   redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
-- `session_start` is sent when the tracker starts and when the visitor signs in or switches organization. While their
+- `session_start` is sent when the tracker starts and whenever who is signed in changes: a sign-in, a sign-out, a switch
+  of organization. The session id stays the same, so one visit can hold several `session_start` events. While their
   events are not collected (a closed gate, a signed-out visitor in a store that does not collect them), it goes with
   the first event that is.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
