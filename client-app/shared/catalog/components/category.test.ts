@@ -788,6 +788,19 @@ describe("category page below lg", () => {
     expect(exists(".category__sort")).toBe(true);
   });
 
+  // With no popup sidebar to carry them, the bar keeps the switches from md; below md they stay hidden.
+  it("keeps the bar's switches from md when the page hides the sidebar", async () => {
+    await resizeScreen(900);
+    await mountAt("/catalog", { hideSidebar: true });
+
+    expect(exists('[data-testid="popup-filters"]')).toBe(false);
+    expect(exists('[data-testid="category-controls"]')).toBe(true);
+
+    await resizeScreen(600);
+
+    expect(exists('[data-testid="category-controls"]')).toBe(false);
+  });
+
   it("moves the horizontal layout's filters into the popup sidebar between md and lg", async () => {
     await resizeScreen(900);
     await mountAt("/catalog", { filtersOrientation: "horizontal" });

@@ -491,7 +491,12 @@ const hideAllControls = computed(() => {
   return emptyViewSearchOnly.value;
 });
 const shouldShowControls = computed(() => {
-  return !props.hideControls && !isBarcodeLookup.value && !isMobileLg.value && !isHorizontalFilters.value;
+  // Below lg the popup sidebar carries them; when the page hides it, the bar does from md.
+  const controlsInPopup = isMobileLg.value && !props.hideSidebar;
+
+  return (
+    !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !controlsInPopup && !isHorizontalFilters.value
+  );
 });
 const shouldShowSorting = computed(() => {
   return !props.hideSorting && (!isHorizontalFilters.value || isBarcodeLookup.value);
