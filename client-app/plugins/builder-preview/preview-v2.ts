@@ -416,8 +416,9 @@ export function createPreviewV2(options: IPreviewV2Options) {
   }
 
   /**
-   * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless Site
-   * Builder would refuse it; then the last safe build stays.
+   * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless it
+   * breaks a rule Site Builder refuses CSS for, or does not compile; then the last safe build stays. A folder's
+   * violations alone do not hold it back.
    */
   async function buildTheme(theme: string, files: Record<string, string>): Promise<void> {
     lastThemeBuild += 1;
@@ -428,7 +429,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
 
     try {
       const { compileTheme } = await import("./theme-compiler");
-      const { css, sourcesHash, violations, error, folder, isSafe } = await compileTheme(
+      const { css, sourcesHash, violations, hints, error, folder, isSafe } = await compileTheme(
         theme,
         files,
         renderedTheme.value?.assetsBaseUrl,
@@ -442,7 +443,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
         setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset });
       }
 
-      data = { theme, css, sourcesHash, builtWith, violations, ...(error === undefined ? {} : { error }) };
+      data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };
     } catch (error) {
       Logger.error(`${LOG_SCOPE} The theme "${theme}" was not built`, error);
 
@@ -452,7 +453,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
 
       const message = error instanceof Error ? error.message : String(error);
 
-      data = { theme, css: "", sourcesHash: "", builtWith, violations: [], error: message };
+      data = { theme, css: "", sourcesHash: "", builtWith, violations: [], hints: [], error: message };
     }
 
     post("themeBuilt", data);

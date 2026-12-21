@@ -60,13 +60,19 @@ export interface IThemeViolation {
   message: string;
 }
 
-/** Sent after every `themeSources`: the theme's CSS, empty when Sass or Tailwind failed, with `error` set. */
+/**
+ * Sent after the newest `themeSources` (a build that a newer one overtakes sends nothing): the theme's CSS, empty
+ * when Sass or Tailwind failed, with `error` set.
+ */
 export interface IThemeBuiltData {
   theme: string;
   css: string;
   sourcesHash: string;
   builtWith: string;
+  /** What Site Builder refuses the theme for. */
   violations: IThemeViolation[];
+  /** The bundled designs' style rules the CSS breaks (`style/…`): Site Builder takes the theme anyway. */
+  hints: IThemeViolation[];
   error?: string;
 }
 

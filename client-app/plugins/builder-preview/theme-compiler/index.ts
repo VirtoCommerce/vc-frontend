@@ -2,13 +2,13 @@ import autoprefixer from "autoprefixer";
 import postcss from "postcss";
 import { compileString } from "sass";
 import { getThemeFiles, isThemeName } from "@/core/utilities/design/theme-folder";
-import { checkThemeCss, isHint } from "./checks";
+import { checkThemeCss } from "./checks";
 import { checkThemeFolder, hashSources } from "./folder";
 import { inlineIcons } from "./icons";
 import { createSourceLookup } from "./source-map";
 import { applyTailwind } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
-import type { LocateType } from "./checks";
+import type { IThemeCssChecks, LocateType } from "./checks";
 import type { IThemeFolder } from "./folder";
 import type { CssSyntaxError, Node } from "postcss";
 import type { Exception, Importer } from "sass";
@@ -24,7 +24,10 @@ type LookupType = ReturnType<typeof createSourceLookup>;
 export interface IThemeBuild {
   css: string;
   sourcesHash: string;
+  /** What Site Builder refuses the theme for: the folder's, then the CSS's. */
   violations: IThemeViolation[];
+  /** The bundled designs' style rules the CSS breaks; Site Builder takes it anyway. */
+  hints: IThemeViolation[];
   error?: string;
   folder: IThemeFolder;
   /** The CSS breaks none of the rules Site Builder refuses CSS for, so the preview may show it. */
@@ -137,7 +140,7 @@ function entrySource(theme: string, files: Record<string, string>): string {
 
 /**
  * Builds a theme folder as the storefront's build would: Sass, then Tailwind's `@apply` and functions, then
- * autoprefixer, the kit's icons inlined. The violations are the folder's, then the CSS's, each at its source line.
+ * autoprefixer, the kit's icons inlined. Every violation and hint is at its source line.
  */
 export async function compileTheme(
   theme: string,
@@ -147,17 +150,19 @@ export async function compileTheme(
   const { violations: folderViolations, folder } = checkThemeFolder(theme, files);
   const sourcesHash = await hashSources(files);
   const { index } = getThemeFiles(theme);
-  const build = (css: string, violations: IThemeViolation[], error?: string): IThemeBuild => ({
+  const none: IThemeCssChecks = { violations: [], hints: [] };
+  const build = (css: string, { violations, hints }: IThemeCssChecks, error?: string): IThemeBuild => ({
     css,
     sourcesHash,
     violations: [...folderViolations, ...violations],
+    hints,
     folder,
-    isSafe: !!css && violations.every(isHint),
+    isSafe: !!css && !violations.length,
     ...(error === undefined ? {} : { error }),
   });
 
   if (!isThemeName(theme) || !Object.hasOwn(files, index)) {
-    return build("", []);
+    return build("", none);
   }
 
   let lookup: LookupType | undefined;
@@ -191,6 +196,6 @@ export async function compileTheme(
   } catch (error) {
     const violation = compileViolation(error, files, index, lookup);
 
-    return build("", [violation], violation.message);
+    return build("", { ...none, violations: [violation] }, violation.message);
   }
 }

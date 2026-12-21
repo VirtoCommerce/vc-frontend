@@ -1,3 +1,4 @@
+import postcss from "postcss";
 import colorsSource from "@/assets/styles/_colors.scss?raw";
 import {
   checkBlockSelector,
@@ -8,29 +9,20 @@ import {
   dropShadowSteps,
   isCustomProperty,
   isRootSelector,
-  prefixKind,
-  splitCompounds,
   stripPrefix,
   unescapeIdent,
 } from "@/core/utilities/design/rules";
-import { getThemeFiles, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
+import { getThemeFiles } from "@/core/utilities/design/theme-folder";
+import { validateThemeCss } from "./css-validator";
 import { getDropShadows } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
 import type { IThemeFiles } from "@/core/utilities/design/theme-folder";
-import type { AnyNode, AtRule, Container, Declaration, Root, Rule } from "postcss";
+import type { AnyNode, AtRule, Declaration, Root, Rule } from "postcss";
 
-// The security subset Site Builder's server enforces on a theme's CSS, and, as hints under `style/`, the rules
+// The rules Site Builder refuses a theme's CSS for, and, as hints under `style/`, the rules
 // `scripts/check-designs.ts` applies to the bundled designs.
 
 const HINT = "style/";
-const CSS_MAX_BYTES = 1024 * 1024;
-const LAYER_AT_RULES = new Set(["media", "supports", "container"]);
-const SAFE_DATA_URL = /^data:image\/(?:svg\+xml|png|webp|gif|jpeg)[;,]/i;
-const URL_FUNCTION = /(?<![\w-])(?:url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]*))\s*\)/gi;
-const IMAGE_SET = /(?<![\w-])(?:-webkit-)?image-set\(/gi;
-const IMAGE_TYPE = /(?<![\w-])type\(\s*(?:"[^"]*"|'[^']*')\s*\)/gi;
-const QUOTED = /"([^"]*)"|'([^']*)'/g;
-const FORBIDDEN = [/expression\(/i, /(?<![\w-])behavior\s*:/i, /-moz-binding/i, /javascript:/i];
 const OS_COLOR_SCHEME = /prefers-color-scheme/i;
 const COLOR_SEMANTIC = /^\s*(--[\w-]+)\s*:/gm;
 
@@ -62,9 +54,11 @@ export interface IThemeCssContext {
   locate: LocateType;
 }
 
-/** A style rule's hint: the server takes the theme anyway, and the preview applies it. */
-export function isHint(violation: IThemeViolation): boolean {
-  return violation.rule.startsWith(HINT);
+export interface IThemeCssChecks {
+  /** What Site Builder refuses the CSS for. */
+  violations: IThemeViolation[];
+  /** The bundled designs' style rules: the server takes the theme anyway, and the preview applies it. */
+  hints: IThemeViolation[];
 }
 
 function describe(node: AnyNode): string {
@@ -84,147 +78,6 @@ function isAtRule(node: AnyNode, name: string): node is AtRule {
   return node.type === "atrule" && node.name.toLowerCase() === name;
 }
 
-function startsWithPrefix(selector: string, theme: string, attribute: string): boolean {
-  try {
-    const [first] = splitCompounds(selector);
-
-    return !!first && prefixKind(first, theme, attribute) !== undefined;
-  } catch {
-    return false;
-  }
-}
-
-function checkRule(rule: Rule, theme: string, attribute: string, report: ReportType): void {
-  for (const selector of rule.selectors) {
-    if (!startsWithPrefix(selector, theme, attribute)) {
-      report(rule, "selector", `"${selector}" does not start with html[${attribute}="${theme}"]`);
-    }
-  }
-
-  rule.each((child) => {
-    if (child.type !== "decl" && child.type !== "comment") {
-      report(child, "selector", `${describe(child)}: a theme's CSS has no nested rules`);
-    }
-  });
-}
-
-function checkLayerContent(container: Container, theme: string, attribute: string, report: ReportType): void {
-  container.each((node) => {
-    if (node.type === "rule") {
-      checkRule(node, theme, attribute, report);
-    } else if (node.type === "decl") {
-      report(node, "layer", `${node.prop}: a declaration outside a rule`);
-    } else if (node.type === "atrule" && LAYER_AT_RULES.has(node.name.toLowerCase())) {
-      checkLayerContent(node, theme, attribute, report);
-    } else if (node.type === "atrule" && !["keyframes", "font-face"].includes(node.name.toLowerCase())) {
-      report(
-        node,
-        "at-rule",
-        `@${node.name}: inside a layer a theme writes only @media, @supports, @container, @keyframes and @font-face`,
-      );
-    }
-  });
-}
-
-function checkLayer(atRule: AtRule, theme: string, report: ReportType): void {
-  const names = atRule.params.split(",").map((name) => name.trim());
-  const foreign = names.filter((name) => !THEME_LAYERS.includes(name));
-
-  if (foreign.length) {
-    report(atRule, "layer", `@layer ${atRule.params}: a theme writes only in ${THEME_LAYERS.join(", ")}`);
-  } else if (atRule.nodes && names.length !== 1) {
-    report(atRule, "layer", `@layer ${atRule.params}: a layer block names one layer`);
-  } else if (atRule.nodes) {
-    checkLayerContent(atRule, theme, names[0] === "vc.preset" ? "data-preset" : "data-design", report);
-  }
-}
-
-/** Rule 1 and 2: every rule in a theme's layer, under the theme's html. */
-function checkStructure(root: Root, theme: string, report: ReportType): void {
-  root.each((node) => {
-    if (isAtRule(node, "layer")) {
-      checkLayer(node, theme, report);
-    } else if (!isAtRule(node, "keyframes") && !(isAtRule(node, "charset") && node === root.first)) {
-      report(node, "layer", `${describe(node)} sits outside @layer ${THEME_LAYERS.join(", ")}`);
-    }
-  });
-}
-
-/** The index of the `)` that closes the parenthesis opened just before `start`. */
-function closingParen(value: string, start: number): number {
-  let depth = 1;
-  let quote = "";
-
-  for (let index = start; index < value.length; index++) {
-    const char = value[index];
-
-    if (quote) {
-      quote = char === quote ? "" : quote;
-    } else if (char === '"' || char === "'") {
-      quote = char;
-    } else if (char === "(" || char === ")") {
-      depth += char === "(" ? 1 : -1;
-    }
-
-    if (!depth) {
-      return index;
-    }
-  }
-
-  return value.length;
-}
-
-function urlsOf(value: string): string[] {
-  const urls = [...value.matchAll(URL_FUNCTION)].map(([, double, single, bare]) => double ?? single ?? bare);
-
-  for (const match of value.matchAll(IMAGE_SET)) {
-    const start = match.index + match[0].length;
-    const inner = value.slice(start, closingParen(value, start)).replaceAll(IMAGE_TYPE, " ");
-
-    urls.push(...[...inner.matchAll(QUOTED)].map(([, double, single]) => double ?? single));
-  }
-
-  return urls.map((url) => url.trim());
-}
-
-/** Rule 3: a URL is the asset library's or an image's `data:`. */
-function checkUrls(root: Root, assetsBaseUrl: string | undefined, report: ReportType): void {
-  root.walkDecls((node) => {
-    for (const url of urlsOf(unescapeIdent(node.value))) {
-      if (!SAFE_DATA_URL.test(url) && !(assetsBaseUrl && url.startsWith(assetsBaseUrl))) {
-        report(node, "url", `${node.prop}: "${url.slice(0, 80)}" is neither the asset library's nor an image's data:`);
-      }
-    }
-  });
-}
-
-function textOf(node: AnyNode): string {
-  switch (node.type) {
-    case "decl":
-      return unescapeIdent(`${node.prop}:${node.value}`);
-    case "rule":
-      return node.selector;
-    case "atrule":
-      return `@${node.name} ${node.params}`;
-    case "comment":
-      return node.text;
-    default:
-      return "";
-  }
-}
-
-/** Rule 4: no script hooks anywhere. */
-function checkContent(root: Root, report: ReportType): void {
-  root.walk((node) => {
-    const text = textOf(node);
-    const found = FORBIDDEN.map((pattern) => pattern.exec(text)).find(Boolean);
-
-    if (found) {
-      report(node, "content", `${describe(node)}: "${found[0]}" is not allowed in a theme`);
-    }
-  });
-}
-
 function layerOf(node: AnyNode): string | undefined {
   let parent = node.parent;
 
@@ -240,7 +93,7 @@ function layerOf(node: AnyNode): string | undefined {
 }
 
 function isKeyframeStep(rule: Rule): boolean {
-  return !!rule.parent && isAtRule(rule.parent as AnyNode, "keyframes");
+  return !!rule.parent && isAtRule(rule.parent, "keyframes");
 }
 
 function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
@@ -307,7 +160,7 @@ function isOnPresetRoot(node: Declaration, theme: string): boolean {
   const rule = node.parent;
 
   try {
-    return rule?.type === "rule" && (rule as Rule).selectors.some((item) => isRootSelector(item, theme, "data-preset"));
+    return rule?.type === "rule" && rule.selectors.some((item) => isRootSelector(item, theme, "data-preset"));
   } catch {
     return false;
   }
@@ -373,28 +226,68 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
   });
 }
 
-/**
- * The compiled theme's violations: the security subset first, which keeps the CSS from the storefront, then the
- * hints. Each is reported once, at the file and line `locate` maps its node to.
- */
-export function checkThemeCss(root: Root, css: string, context: IThemeCssContext): IThemeViolation[] {
-  const files = getThemeFiles(context.theme);
-  const violations = new Map<string, IThemeViolation>();
-  const report: ReportType = (node, rule, message) => {
-    const { file, line } = node ? context.locate(node) : { file: files.index, line: 0 };
+/** The node `css`, the text `root` writes, has at each offset. */
+function createNodeAt(root: Root): (offset: number) => AnyNode | undefined {
+  const starts: number[] = [];
+  const nodes: (AnyNode | undefined)[] = [];
+  let length = 0;
 
-    violations.set(`${file}|${line}|${rule}|${message}`, { file, line, rule, message });
+  postcss.stringify(root, (part, node) => {
+    starts.push(length);
+    nodes.push(node);
+    length += part.length;
+  });
+
+  return (offset) => {
+    // the last part that starts at `offset` or before it
+    let index = 0;
+    let high = starts.length - 1;
+
+    while (index < high) {
+      const middle = Math.ceil((index + high) / 2);
+
+      if (starts[middle] <= offset) {
+        index = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    while (index > 0 && !nodes[index]) {
+      index--;
+    }
+
+    return nodes[index];
+  };
+}
+
+/** Collects each finding once, at the file and line `locate` maps its node to. */
+function createReport(context: IThemeCssContext): [found: Map<string, IThemeViolation>, report: ReportType] {
+  const { index } = getThemeFiles(context.theme);
+  const found = new Map<string, IThemeViolation>();
+  const report: ReportType = (node, rule, message) => {
+    const { file, line } = node ? context.locate(node) : { file: index, line: 0 };
+
+    found.set(`${file}|${line}|${rule}|${message}`, { file, line, rule, message });
   };
 
-  checkStructure(root, context.theme, report);
-  checkUrls(root, context.assetsBaseUrl, report);
-  checkContent(root, report);
+  return [found, report];
+}
 
-  if (new TextEncoder().encode(css).length > CSS_MAX_BYTES) {
-    report(undefined, "size", "the compiled CSS is over 1 MB");
+/** The compiled theme's violations, read on `css` as Site Builder reads it, and its hints. */
+export function checkThemeCss(root: Root, css: string, context: IThemeCssContext): IThemeCssChecks {
+  const [violations, reportViolation] = createReport(context);
+  const [hints, reportHint] = createReport(context);
+  const nodeAt = createNodeAt(root);
+
+  for (const { offset, rule, message } of validateThemeCss(css, context.theme, context.assetsBaseUrl)) {
+    reportViolation(offset === undefined ? undefined : nodeAt(offset), rule, message);
   }
 
-  checkStyle(root, context, report);
+  checkStyle(root, context, reportHint);
 
-  return [...violations.values(), ...blockHints(context.paths, files)];
+  return {
+    violations: [...violations.values()],
+    hints: [...hints.values(), ...blockHints(context.paths, getThemeFiles(context.theme))],
+  };
 }
