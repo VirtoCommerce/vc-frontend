@@ -5,6 +5,8 @@ import type { Product } from "@/core/api/graphql/types";
 
 export type MakerProductType = Pick<Product, "brandName" | "vendor">;
 
+export type EyebrowProductType = MakerProductType & Pick<Product, "hasVariations" | "isConfigurable" | "isPurchased">;
+
 /** The maker line over a product's name: the vendor in a store that shows vendors, the brand otherwise. */
 export function useProductMaker() {
   const { themeContext } = useThemeContext();
@@ -31,8 +33,18 @@ export function useProductMaker() {
     return properties.filter((property) => property.name.toLowerCase() !== brandPropertyName);
   }
 
+  /** Whether the product's eyebrow has anything to show. `withPurchased: false` leaves out the bought-before mark. */
+  function hasEyebrow(product: EyebrowProductType, options: { withPurchased?: boolean } = {}): boolean {
+    const { withPurchased = true } = options;
+
+    return (
+      !!getMaker(product) || product.hasVariations || product.isConfigurable || (withPurchased && product.isPurchased)
+    );
+  }
+
   return {
     getMaker,
     withoutMakerProperty,
+    hasEyebrow,
   };
 }

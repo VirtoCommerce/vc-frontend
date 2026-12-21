@@ -366,6 +366,12 @@ describe("product card structure", () => {
       ).toBe(true);
     });
 
+    it("leaves the list row without the line for a bought-before mark alone, as the photo carries it", () => {
+      const purchased = createSimpleProduct({ brandName: undefined, isPurchased: true });
+
+      expect(hasLineAboveTitle(mountStructure(purchased, "list"))).toBe(false);
+    });
+
     it("leaves the bought-before mark to the photo", () => {
       const eyebrow = mountStructure(createSimpleProduct({ isPurchased: true })).getComponent(ProductEyebrow);
 

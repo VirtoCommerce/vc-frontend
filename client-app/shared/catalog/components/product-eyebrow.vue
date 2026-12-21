@@ -23,15 +23,13 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { getMaker } = useProductMaker();
+const { getMaker, hasEyebrow } = useProductMaker();
 
 const maker = computed(() => getMaker(props.product));
 
 const showPurchased = computed(() => props.product.isPurchased && !props.hidePurchasedBadge);
 
-const hasContent = computed(
-  () => !!maker.value || props.product.hasVariations || props.product.isConfigurable || showPurchased.value,
-);
+const hasContent = computed(() => hasEyebrow(props.product, { withPurchased: !props.hidePurchasedBadge }));
 </script>
 
 <style lang="scss">

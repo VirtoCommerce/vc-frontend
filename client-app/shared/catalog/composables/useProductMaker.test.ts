@@ -57,4 +57,36 @@ describe("useProductMaker", () => {
       expect(useProductMaker().withoutMakerProperty(properties)).toEqual(properties);
     });
   });
+
+  describe("hasEyebrow", () => {
+    const plainProduct = { hasVariations: false, isConfigurable: false, isPurchased: false };
+
+    it("has nothing to show for a product without a maker, options or a purchase", () => {
+      expect(useProductMaker().hasEyebrow(plainProduct)).toBe(false);
+    });
+
+    it.each([
+      ["a maker", { brandName: "Acme" }],
+      ["variations", { hasVariations: true }],
+      ["a configuration", { isConfigurable: true }],
+      ["a purchase", { isPurchased: true }],
+    ])("has something to show for a product with %s", (_, part) => {
+      expect(useProductMaker().hasEyebrow({ ...plainProduct, ...part })).toBe(true);
+    });
+
+    it("follows the maker the store names", () => {
+      themeSettings.vendor_enabled = true;
+
+      expect(useProductMaker().hasEyebrow({ ...plainProduct, brandName: "Acme" })).toBe(false);
+    });
+
+    it("leaves the purchase out when asked", () => {
+      const { hasEyebrow } = useProductMaker();
+
+      expect(hasEyebrow({ ...plainProduct, isPurchased: true }, { withPurchased: false })).toBe(false);
+      expect(hasEyebrow({ ...plainProduct, isPurchased: true, hasVariations: true }, { withPurchased: false })).toBe(
+        true,
+      );
+    });
+  });
 });

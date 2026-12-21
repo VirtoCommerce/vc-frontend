@@ -40,7 +40,7 @@
     </template>
 
     <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
-    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #eyebrow>
+    <template v-if="viewMode === 'grid' || hasEyebrow(product, { withPurchased: false })" #eyebrow>
       <ProductEyebrow :product="product" hide-purchased-badge />
     </template>
 
@@ -209,7 +209,7 @@ const isExpanded = ref(false);
 const productCard = useTemplateRef("productCard");
 
 const { browserTarget: browserTargetFromSetting } = useBrowserTarget();
-const { getMaker, withoutMakerProperty } = useProductMaker();
+const { hasEyebrow, withoutMakerProperty } = useProductMaker();
 
 const { isEnabled } = useModuleSettings(CUSTOMER_REVIEWS_MODULE_ID);
 const productReviewsEnabled = isEnabled(CUSTOMER_REVIEWS_ENABLED_KEY);
@@ -232,8 +232,6 @@ const listPrice = computed(() =>
     ? (product.value.minVariationPrice?.list ?? product.value.price.list)
     : product.value.price.list,
 );
-
-const maker = computed(() => getMaker(product.value));
 
 const properties = computed(() =>
   withoutMakerProperty(
