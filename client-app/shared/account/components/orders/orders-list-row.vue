@@ -123,7 +123,7 @@
       </template>
     </component>
 
-    <div v-if="card && expanded" :id="linesId" class="orders-list-row__lines">
+    <div v-if="card && expanded" :id="linesId" class="orders-list-row__lines" @click.stop>
       <OrderLinesPreview :items="sortedItems" />
     </div>
   </component>
@@ -225,8 +225,13 @@ const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLA
 const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
 
 // The whole row opens the order, as the orders table does; its own controls and a text selection keep their click.
+// The event path, not the target: a control's own handler may re-render it (the chevron swaps its icon) before the
+// click reaches the row, and the detached target no longer has the control as an ancestor.
 function openOrder(event: MouseEvent): void {
-  const isInteractive = event.target instanceof Element && !!event.target.closest(INTERACTIVE_SELECTOR);
+  const path = event.composedPath();
+  const isInteractive = path
+    .slice(0, path.indexOf(event.currentTarget as EventTarget))
+    .some((node) => node instanceof Element && node.matches(INTERACTIVE_SELECTOR));
 
   if (isInteractive || globalThis.getSelection()?.toString()) {
     return;
