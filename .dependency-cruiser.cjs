@@ -148,8 +148,7 @@ module.exports = {
         path: "^(client-app)",
         pathNot: [
           "[.](spec|test|test-d|mock)[.](js|mjs|cjs|ts|ls|coffee|litcoffee|coffee[.]md)$",
-          // Tailwind config: the build reads it, and only the Site Builder theme compiler's chunk bundles it
-          "^client-app/ui-kit/tailwind-preset[.]ts$",
+          "^client-app/ui-kit/tailwind-preset[.]ts$", // build-time Tailwind config, never bundled
         ],
       },
       to: {
