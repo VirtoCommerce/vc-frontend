@@ -982,6 +982,7 @@
         "configurable": "Konfigurierbar"
       },
       "in_stock": {
+        "in_stock": "Auf Lager: {quantity}",
         "low_stock": "Geringer Bestand: {quantity}"
       },
       "price_filter": {

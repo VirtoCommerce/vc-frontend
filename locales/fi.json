@@ -982,6 +982,7 @@
         "configurable": "Muokattava"
       },
       "in_stock": {
+        "in_stock": "Varastossa: {quantity}",
         "low_stock": "Vähän varastossa: {quantity}"
       },
       "price_filter": {

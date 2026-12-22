@@ -26,6 +26,7 @@
   html.dark[data-design="soft"] {
     @include meta.load-css("dark/vc-line-item");
     @include meta.load-css("dark/vc-product-card");
+    @include meta.load-css("dark/vc-product-image");
     @include meta.load-css("dark/vc-product-price");
     @include meta.load-css("dark/vc-property");
     @include meta.load-css("dark/vc-tab-switch-group");

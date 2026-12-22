@@ -982,6 +982,7 @@
         "configurable": "Настраиваемый"
       },
       "in_stock": {
+        "in_stock": "В наличии: {quantity}",
         "low_stock": "Мало на складе: {quantity}"
       },
       "price_filter": {

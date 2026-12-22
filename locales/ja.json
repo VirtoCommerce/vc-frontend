@@ -982,6 +982,7 @@
         "configurable": "カスタマイズ可能"
       },
       "in_stock": {
+        "in_stock": "在庫あり：{quantity}",
         "low_stock": "在庫わずか：{quantity}"
       },
       "price_filter": {

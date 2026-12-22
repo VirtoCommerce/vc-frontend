@@ -1,5 +1,8 @@
 <template>
-  <div class="vc-product-image">
+  <div
+    class="vc-product-image"
+    :class="{ [`vc-product-image--hide-pagination-from--${hidePaginationFrom}`]: hidePaginationFrom }"
+  >
     <Swiper
       v-if="images?.length > 1"
       :modules="[Pagination, Navigation]"
@@ -92,6 +95,8 @@ interface IProps {
   imgSrc?: string;
   lazy?: boolean;
   to?: RouteLocationRaw;
+  /** Hide the carousel's dots from this breakpoint up; without it they show at every width. */
+  hidePaginationFrom?: BreakpointsType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
