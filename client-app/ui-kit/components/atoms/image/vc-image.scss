@@ -1,0 +1,8 @@
+.vc-image {
+  object-fit: var(--vc-image-object-fit, fill);
+  object-position: var(--vc-image-object-position, 50% 50%);
+
+  &--fallback {
+    object-fit: var(--vc-image-fallback-object-fit, var(--vc-image-object-fit, scale-down));
+  }
+}

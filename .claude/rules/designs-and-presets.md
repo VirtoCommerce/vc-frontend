@@ -3,7 +3,6 @@ paths:
   - "client-app/designs/**"
   - "client-app/assets/presets/**"
   - "client-app/ui-kit/presets/**"
-  - "client-app/ui-kit/styles/designs/**"
   - "client-app/config/settings_data.json"
   - "scripts/check-designs.ts"
 ---
@@ -23,18 +22,10 @@ what follows; the rest is review-only.
    inherited, so a block that sets the same token on its own element wins. It targets a block or BEM part only for
    a part with no token.
 3. A design's `blocks/<block>.scss` and `dark/<block>.scss` style only their own BEM block (block, elements,
-   modifiers), and restate every state that should look different (hover, disabled, modifiers). In a design
-   ui-kit has a folder for (soft), a ui-kit block's files sit next to the kit, in
-   `client-app/ui-kit/styles/designs/<design>/{blocks,dark}/`, and an app block's in
-   `client-app/designs/<design>/{blocks,dark}/`. A fork's own design keeps every block's files in its own folder,
-   since the ui-kit package never holds a fork's files; its `index.scss` loads a ui-kit block's in `vc.design.kit`.
-   Soft's token values are kit tokens, so its `_tokens.scss` sits in the kit folder too, with preset values; a value taken from an app colour
-   (`--vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)))`) goes in the design's own `_tokens.scss`, loaded after the kit's.
-   A fork's own design keeps its `_tokens.scss` in its own folder.
-   The kit folder's own `index.scss` loads the kit files; the design's `index.scss` loads that folder
-   whole (`@include meta.load-css("@/ui-kit/styles/designs/<design>")`) and its own files, never a kit file
-   by name.
-4. **Layers in the two `index.scss`:** kit blocks (components in `client-app/ui-kit/`) in `@layer vc.design.kit`, app blocks in `@layer vc.design.app`,
+   modifiers), and restate every state that should look different (hover, disabled, modifiers). A design lives
+   whole in `client-app/designs/<design>/`: `_tokens.scss`, and every block's files, a ui-kit block's (`vc-*.scss`)
+   and an app block's alike, in `{blocks,dark}/`. ui-kit holds only the base look, never a design.
+4. **Layers in the design's `index.scss`:** kit blocks (components in `client-app/ui-kit/`) in `@layer vc.design.kit`, app blocks in `@layer vc.design.app`,
    which wins, so an app block on a kit component's root (`footer-links` on a `VcWidget`) beats the kit block
    whichever file loads first.
 5. Keep that specificity equal: a `:not()` / `:has()` condition in a design block goes inside `:where()` (soft's

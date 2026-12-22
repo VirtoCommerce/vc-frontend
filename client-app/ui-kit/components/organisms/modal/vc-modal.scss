@@ -1,0 +1,52 @@
+.vc-modal {
+  $mobileFullscreen: "";
+  $scrollable: "";
+
+  --h: var(--vc-modal-height, auto);
+  --max-h: var(--vc-modal-max-height, 100%);
+  --max-w: var(--vc-modal-max-width, 35.25rem);
+
+  @apply fixed top-0 left-0 w-full h-full z-50;
+
+  &--mobile-fullscreen {
+    $mobileFullscreen: &;
+  }
+
+  &--scrollable {
+    $scrollable: &;
+  }
+
+  &__backdrop {
+    @apply fixed inset-0 bg-neutral-900/30 w-full h-full transition-all;
+  }
+
+  &__wrapper {
+    @apply relative z-50 flex items-center justify-center w-full h-full px-4 py-8;
+
+    #{$mobileFullscreen} & {
+      @media (max-width: theme("screens.md")) {
+        @apply p-0;
+      }
+    }
+  }
+
+  &__panel {
+    @apply flex items-center justify-center w-full max-w-[--max-w] h-[calc(100vh-2rem)] max-h-full;
+
+    #{$mobileFullscreen} & {
+      @media (max-width: theme("screens.md")) {
+        @apply h-full max-h-full max-w-full;
+
+        & > .vc-dialog {
+          @apply max-h-full h-full rounded-none;
+        }
+      }
+    }
+  }
+
+  &__dialog {
+    @media (min-width: theme("screens.md")) {
+      @apply max-h-[--max-h] h-[--h];
+    }
+  }
+}

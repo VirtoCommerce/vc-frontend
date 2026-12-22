@@ -6,7 +6,6 @@ import selectorParser from "postcss-selector-parser";
 import { compileString } from "sass";
 import tailwindcss from "tailwindcss";
 import { describe, expect, it } from "vitest";
-import { parse } from "vue/compiler-sfc";
 import { uiKitPreset } from "../../../tailwind-preset";
 import VcButton from "./vc-button.vue";
 import type { ComponentMountingOptions } from "@vue/test-utils";
@@ -141,8 +140,8 @@ describe("VcButton", () => {
 
   describe.each([
     [
-      "vc-button.vue",
-      parse(readSource("./vc-button.vue")).descriptor.styles[0].content,
+      "vc-button.scss",
+      readSource("./vc-button.scss"),
       [
         {
           media: "",

@@ -51,10 +51,10 @@ function themeTokens(): string[] {
  * Shape and typography tokens the styles read. A component's private variable (`--radius`,
  * `--day-radius`, `--props-*`) is neither a kit token (`--vc-*`) nor its own block's (`--<block>-*`).
  */
-function componentTokens(): string[] {
+function componentTokens(ignore: string[] = []): string[] {
   const files = globSync("client-app/**/*.{vue,scss}", {
     cwd: ROOT,
-    ignore: ["client-app/designs/**", "**/*.{test,spec,stories}.*"],
+    ignore: [...ignore, "**/*.{test,spec,stories}.*"],
   });
 
   return files.flatMap((file) => {
@@ -66,7 +66,11 @@ function componentTokens(): string[] {
   });
 }
 
-const codeTokens = [...new Set([...themeTokens(), ...componentTokens()])].sort((a, b) => a.localeCompare(b));
+const codeTokens = [...new Set([...themeTokens(), ...componentTokens(["client-app/designs/**"])])].sort((a, b) =>
+  a.localeCompare(b),
+);
+// A design's own token, such as soft's `--vc-plate-radius`, is read only by that design's files.
+const readTokens = [...codeTokens, ...componentTokens()];
 const rows = tableRows();
 
 function matchingRows(name: string): ITableRow[] {
@@ -79,6 +83,6 @@ describe("design token table in client-app/assets/styles/README.md", () => {
   });
 
   it("lists no token the code does not read", () => {
-    expect(rows.filter((row) => !codeTokens.some((name) => row.pattern.test(name))).map((row) => row.name)).toEqual([]);
+    expect(rows.filter((row) => !readTokens.some((name) => row.pattern.test(name))).map((row) => row.name)).toEqual([]);
   });
 });
