@@ -32,13 +32,6 @@
         </div>
       </div>
 
-      <OrderScopeTabs
-        v-if="canViewOrganizationOrders"
-        class="orders__scope-tabs"
-        :model-value="orderScope"
-        @update:model-value="setOrderScope"
-      />
-
       <div v-if="$slots['view-switch']" class="orders__view-switch">
         <slot name="view-switch" />
       </div>
@@ -161,7 +154,6 @@ import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
 import { useOrderScope } from "../composables";
-import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
@@ -188,7 +180,7 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
@@ -314,7 +306,7 @@ function resetFiltersWithKeyword() {
   resetFilters();
 }
 
-// The scope also changes from the account menu, so the page follows the value, not a click of its own.
+// The scope is changed from the account menu.
 watch(orderScope, () => {
   sort.value = new Sort("createdDate", SortDirection.Descending);
 
@@ -366,13 +358,6 @@ watch(
 
   &__search-input {
     @apply w-full;
-  }
-
-  // From md the account menu shows the scope.
-  &__scope-tabs {
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
-    }
   }
 
   &__view-switch {

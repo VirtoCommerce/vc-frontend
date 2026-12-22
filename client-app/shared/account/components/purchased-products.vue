@@ -21,13 +21,6 @@
         </template>
       </VcInput>
 
-      <OrderScopeTabs
-        v-if="canViewOrganizationOrders"
-        class="purchased-products__scope-tabs"
-        :model-value="orderScope"
-        @update:model-value="setOrderScope"
-      />
-
       <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
         <slot name="view-switch" />
       </div>
@@ -187,7 +180,6 @@ import { useOrderScope } from "../composables/useOrderScope";
 import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
-import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrdersSort from "./orders/orders-sort.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
@@ -218,7 +210,7 @@ type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
 const { organization } = useUser();
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
 const { cart } = useShortCart();
 
@@ -423,7 +415,7 @@ watch(cartProductIds, (ids) => {
   }
 });
 
-// The scope also changes from the account menu: the list starts again from its first page.
+// The scope is changed from the account menu: the list starts again from its first page.
 watch(orderScope, () => {
   page.value = 1;
 });
@@ -448,15 +440,6 @@ watch(orderScope, () => {
 
     @media (width >= theme("screens.lg")) {
       @apply w-auto flex-1;
-    }
-  }
-
-  // From md the account menu shows the scope.
-  &__scope-tabs {
-    @apply shrink-0;
-
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
     }
   }
 
