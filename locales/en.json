@@ -703,7 +703,7 @@
           }
         }
       },
-      "order_status_chips": {
+      "orders_filter_chips": {
         "applied": "applied"
       }
     },

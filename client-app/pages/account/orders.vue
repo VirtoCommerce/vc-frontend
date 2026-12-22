@@ -8,13 +8,13 @@
 
     <Orders v-if="view === 'orders'" :initial-keyword="ordersKeyword">
       <template #view-switch>
-        <OrdersViewSwitch v-model="view" />
+        <OrdersViewSwitch ref="viewSwitch" v-model="view" />
       </template>
     </Orders>
 
     <PurchasedProducts v-else @show-orders="showOrders">
       <template #view-switch>
-        <OrdersViewSwitch v-model="view" />
+        <OrdersViewSwitch ref="viewSwitch" v-model="view" />
       </template>
     </PurchasedProducts>
   </div>
@@ -38,6 +38,7 @@ const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "or
 
 const ordersKeyword = ref("");
 const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");
+const viewSwitch = useTemplateRef<InstanceType<typeof OrdersViewSwitch>>("viewSwitch");
 
 // The button that asked for the orders goes away with the items view: focus moves to the page heading instead.
 async function showOrders(keyword: string): Promise<void> {
@@ -52,5 +53,21 @@ watch(view, (value) => {
   if (value === "items") {
     ordersKeyword.value = "";
   }
+});
+
+// Each view brings its own switch, so the focused tab goes with the old view: the checked tab of the new switch takes the focus.
+watch(view, async () => {
+  const switchElement: HTMLElement | undefined = viewSwitch.value?.$el;
+
+  if (!switchElement?.contains(document.activeElement)) {
+    return;
+  }
+
+  await nextTick();
+
+  // VcTabSwitch has no focus method: its checked tab is the radio button the group marks.
+  (viewSwitch.value?.$el as HTMLElement | undefined)
+    ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+    ?.focus();
 });
 </script>

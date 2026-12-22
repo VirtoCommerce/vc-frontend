@@ -22,7 +22,7 @@ export type TextSegmentType = {
 
 const QUOTED_PHRASE = /^"(.*)"$/s;
 
-/** The keyword as the shopper reads it: a quoted phrase (`toSearchPhraseKeyword`) without its quotes and escapes. */
+/** The keyword as the shopper reads it: a phrase typed in quotes, without its quotes and escapes. */
 export function getKeywordText(keyword: string): string {
   const phrase = QUOTED_PHRASE.exec(keyword.trim())?.[1];
 

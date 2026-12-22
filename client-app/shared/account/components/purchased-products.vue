@@ -21,22 +21,18 @@
         </template>
       </VcInput>
 
-      <OrderScopeTabs
-        v-if="canViewOrganizationOrders"
-        class="purchased-products__scope-tabs"
-        :model-value="orderScope"
-        @update:model-value="setOrderScope"
-      />
-
       <div v-if="$slots['view-switch']" class="purchased-products__view-switch">
         <slot name="view-switch" />
       </div>
     </div>
 
-    <OrderStatusChips
-      v-if="statusTerms.length || orderStatuses.length"
-      :terms="statusTerms"
+    <OrdersFilterChips
+      v-if="statusChips.length || orderStatuses.length"
+      :items="statusChips"
       :selected="orderStatuses"
+      :legend="$t('shared.account.orders_filter.status_label')"
+      test-id-prefix="purchased-products-status"
+      :disabled="loading"
       @toggle="toggleOrderStatus"
     >
       <template v-if="orderStatuses.length" #append>
@@ -46,6 +42,7 @@
           variant="outline"
           clickable
           rounded
+          :disabled="loading"
           data-test-id="purchased-products-reset-filters-button"
           @click="resetOrderStatuses"
         >
@@ -54,7 +51,7 @@
           <VcIcon name="reset" />
         </VcChip>
       </template>
-    </OrderStatusChips>
+    </OrdersFilterChips>
 
     <VcAlert
       v-if="productIds.length && availabilityError"
@@ -67,6 +64,27 @@
     >
       {{ $t("pages.account.orders.reorder.load_error") }}
     </VcAlert>
+
+    <div v-if="isCardList && products.length && !error" class="purchased-products__list-controls">
+      <VcCheckbox
+        size="sm"
+        :model-value="isAllSelected"
+        :indeterminate="selectedIds.length > 0 && !isAllSelected"
+        :disabled="!selectableIds.length || changing"
+        test-id="purchased-products-select-all-checkbox"
+        @change="toggleAll"
+      >
+        {{ $t("pages.account.orders.reorder.select_all") }}
+      </VcCheckbox>
+
+      <OrdersSort
+        class="purchased-products__sort"
+        :columns="columns"
+        :sort="sort"
+        :disabled="loading"
+        @sort="changeSort"
+      />
+    </div>
 
     <VcEmptyView v-if="error" :text="$t('common.messages.something_went_wrong')" variant="empty" icon="orders" />
 
@@ -103,7 +121,7 @@
           :selection="selectedIds"
           :is-row-selectable="isRowSelectable"
           :row-selection-label="getSelectionLabel"
-          mobile-breakpoint="lg"
+          mobile-breakpoint="xl"
           @header-click="changeSort"
           @page-changed="changePage"
           @update:selection="selectedIds = $event.map(String)"
@@ -154,22 +172,23 @@
 </template>
 
 <script setup lang="ts">
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
-import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
+import { getReorderLines } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
 import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
-import OrderScopeTabs from "./orders/order-scope-tabs.vue";
-import OrderStatusChips from "./orders/order-status-chips.vue";
+import OrdersFilterChips from "./orders/orders-filter-chips.vue";
+import OrdersSort from "./orders/orders-sort.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
-import type { OrderScopeType } from "../types";
+import type { OrderScopeType, OrdersFilterChipType } from "../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { ISortInfo, SortDirectionType } from "@/core/types";
 import type { ReorderLineType } from "@/core/utilities";
@@ -187,7 +206,7 @@ type SortColumnType = (typeof SORT_COLUMNS)[number];
 
 const { t, n } = useI18n();
 const { organization } = useUser();
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 const { addReorderLines, changing } = useReorderToCart("purchased-products");
 const { cart } = useShortCart();
 
@@ -195,6 +214,9 @@ const { cart } = useShortCart();
 const queryScope = computed<OrderScopeType>(() =>
   orderScope.value === "organization" && !!organization.value ? "organization" : "private",
 );
+
+// Below xl the account menu leaves no room for the table, so the list shows cards, without the table header.
+const isCardList = useBreakpoints(breakpointsTailwind).smaller("xl");
 
 const localKeyword = ref("");
 const keyword = ref("");
@@ -223,7 +245,7 @@ const rows = computed(() => products.value.map((product) => ({ ...product, id: p
 const columns = computed<VcTableColumnType[]>(() => [
   { id: "name", title: t("pages.account.orders.by_item.item_label"), sortable: true },
   { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
-  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "9.5rem" },
+  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8.5rem" },
   { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
   { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
 ]);
@@ -231,8 +253,12 @@ const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAG
 const hasSearch = computed(() => !!keyword.value || orderStatuses.value.length > 0);
 
 // The facet keeps a selected status with no products left, so its chip can still be cleared.
-const statusTerms = computed(
-  () => connection.value?.term_facets.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.terms ?? [],
+const statusChips = computed<OrdersFilterChipType[]>(() =>
+  (connection.value?.term_facets.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.terms ?? []).map((term) => ({
+    value: term.term,
+    label: term.label || term.term,
+    count: term.count,
+  })),
 );
 
 // Current limits, stock and options of the products on the page decide what Reorder adds.
@@ -270,6 +296,9 @@ const selectableIds = computed(() =>
     (id) => linesById.value[id] && !linesById.value[id].unavailableReason && !cartProductIds.value.has(id),
   ),
 );
+const isAllSelected = computed(
+  () => selectableIds.value.length > 0 && selectableIds.value.every((id) => selectedIds.value.includes(id)),
+);
 const selectedLines = computed(() =>
   selectedIds.value.map((id) => linesById.value[id]).filter((line): line is ReorderLineType => !!line),
 );
@@ -299,6 +328,10 @@ const selectionTotal = computed(() => {
 
 function isRowSelectable(product: PurchasedProductFragment): boolean {
   return selectableIds.value.includes(product.productId);
+}
+
+function toggleAll(): void {
+  selectedIds.value = isAllSelected.value ? [] : [...selectableIds.value];
 }
 
 function getSelectionLabel(product: PurchasedProductFragment): string {
@@ -355,9 +388,7 @@ function resetSearch(): void {
 }
 
 function showOrders(product: PurchasedProductFragment): void {
-  const term = product.sku || product.name;
-
-  emit("showOrders", term ? toSearchPhraseKeyword(term) : "");
+  emit("showOrders", product.sku || product.name || "");
 }
 
 async function reorder(productId: string): Promise<void> {
@@ -389,7 +420,7 @@ watch(cartProductIds, (ids) => {
   }
 });
 
-// The scope also changes from the account menu: the list starts again from its first page.
+// The scope is changed from the account menu: the list starts again from its first page.
 watch(orderScope, () => {
   page.value = 1;
 });
@@ -417,15 +448,6 @@ watch(orderScope, () => {
     }
   }
 
-  // From md the account menu shows the scope.
-  &__scope-tabs {
-    @apply shrink-0;
-
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
-    }
-  }
-
   &__view-switch {
     @apply shrink-0;
 
@@ -436,6 +458,18 @@ watch(orderScope, () => {
 
   &__reset-filters {
     @apply shrink-0;
+  }
+
+  &__list-controls {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-3;
+  }
+
+  &__sort {
+    @apply min-w-0 grow;
+
+    @media (width >= theme("screens.sm")) {
+      @apply grow-0;
+    }
   }
 }
 </style>

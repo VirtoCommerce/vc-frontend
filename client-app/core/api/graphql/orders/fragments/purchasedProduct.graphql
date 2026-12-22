@@ -20,5 +20,16 @@ fragment purchasedProduct on PurchasedProduct {
   currentListPrice {
     ...money
   }
+  currentPrice {
+    actual {
+      ...money
+    }
+    tierPrices {
+      quantity
+      price {
+        ...money
+      }
+    }
+  }
   isPriceChanged
 }
