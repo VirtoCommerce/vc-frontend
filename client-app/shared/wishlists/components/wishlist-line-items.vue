@@ -1,5 +1,6 @@
 <template>
   <VcLineItems
+    class="wishlist-line-items"
     :items="items"
     :removable="editable"
     with-image
@@ -20,7 +21,7 @@
         :image-url="item.imageUrl"
         :name="item.name"
         :route="navigatable ? item.route : undefined"
-        :properties="item.properties"
+        :properties="rowProperties[item.id]"
         :list-price="item.listPrice"
         :actual-price="item.actualPrice"
         :total="item.extendedPrice"
@@ -36,6 +37,10 @@
         @remove="() => removeSingleItem(item.id)"
         @link-click="$emit('linkClick', item.product)"
       >
+        <template #eyebrow>
+          <ProductEyebrow v-if="item.product" :product="item.product" />
+        </template>
+
         <div
           v-if="(editable || addableToCart) && !item.deleted"
           ref="itemDefaultSlot"
@@ -59,7 +64,7 @@
 
           <VcAddToCart
             v-else
-            class="w-full"
+            class="wishlist-line-items__add-to-cart"
             :model-value="item.quantity"
             :min-quantity="item.minQuantity"
             :max-quantity="item.maxQuantity"
@@ -83,6 +88,7 @@
             @update:validation="setValidationStatus(item, $event)"
           >
             <InStock
+              show-low-stock
               :is-in-stock="item.availabilityData?.isInStock"
               :is-available="!item.deleted"
               :quantity="item.availabilityData?.availableQuantity"
@@ -98,7 +104,7 @@
             {{ $t("validation_error.CART_PRODUCT_UNAVAILABLE") }}
           </VcAlert>
 
-          <div v-if="(editable || addableToCart) && validationErrors.length" class="flex flex-col gap-1">
+          <div v-if="(editable || addableToCart) && validationErrors.length" class="wishlist-line-items__errors">
             <template v-for="(validationError, index) in validationErrors" :key="index">
               <VcAlert
                 v-if="validationError.objectId === item.id && !!validationError.errorMessage"
@@ -121,11 +127,13 @@
 import { computed, ref } from "vue";
 import { useBrowserTarget } from "@/core/composables";
 import { ProductType } from "@/core/enums";
+import { useProductMaker } from "@/shared/catalog/composables/useProductMaker";
 import { getVariationsCount } from "@/shared/catalog/utilities/variations";
 import type { Product, ValidationErrorType } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import CountInCart from "@/shared/catalog/components/count-in-cart.vue";
 import InStock from "@/shared/catalog/components/in-stock.vue";
+import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
 
 interface IEmits {
   (event: "update:cartItem", item: PreparedLineItemType, quantity: number): void;
@@ -144,7 +152,7 @@ interface IProps {
 }
 
 const emit = defineEmits<IEmits>();
-withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<IProps>(), {
   pendingItems: () => ({}),
   editable: true,
   addableToCart: false,
@@ -152,6 +160,7 @@ withDefaults(defineProps<IProps>(), {
 });
 
 const { browserTarget } = useBrowserTarget();
+const { getLineItemPropertiesWithoutMaker } = useProductMaker();
 
 const validationErrors = ref<ValidationErrorType[]>([]);
 const itemDefaultSlot = ref<HTMLElement[] | null>(null);
@@ -159,6 +168,10 @@ const itemDefaultSlotWidth = computed<string>(() => {
   const maxSlotWidth = Math.max(...(itemDefaultSlot.value?.map((el) => el.clientWidth) || [0]));
   return maxSlotWidth ? `${maxSlotWidth}px` : "";
 });
+
+const rowProperties = computed(() =>
+  Object.fromEntries(props.items.map((item) => [item.id, getLineItemPropertiesWithoutMaker(item.product)])),
+);
 
 function addToCartDisabled(item: PreparedLineItemType) {
   if (item.actualPrice?.amount === 0 || item.listPrice?.amount === 0) {
@@ -210,3 +223,15 @@ function setValidationStatus(
   }
 }
 </script>
+
+<style lang="scss">
+.wishlist-line-items {
+  &__add-to-cart {
+    @apply w-full;
+  }
+
+  &__errors {
+    @apply flex flex-col gap-1;
+  }
+}
+</style>

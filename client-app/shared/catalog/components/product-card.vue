@@ -18,6 +18,7 @@
         :alt="product.name"
         :lazy="lazy"
         :to="link"
+        hide-pagination-from="lg"
       >
         <BadgesWrapper>
           <PurchasedBeforeBadge v-if="product.isPurchased" :size="badgeSize" square />
@@ -40,10 +41,8 @@
     </template>
 
     <!-- Always there in the grid, empty or not, so the titles of a row stand on one line. -->
-    <template v-if="viewMode === 'grid' || maker || product.hasVariations || product.isConfigurable" #eyebrow>
-      <span v-if="maker" class="product-card__maker">{{ maker }}</span>
-
-      <ProductOptionsBadge :has-variations="product.hasVariations" :is-configurable="product.isConfigurable" />
+    <template v-if="viewMode === 'grid' || hasEyebrow(product, { withPurchased: false })" #eyebrow>
+      <ProductEyebrow :product="product" hide-purchased-badge />
     </template>
 
     <VcProductTitle
@@ -125,7 +124,7 @@
     </template>
 
     <AddToCartSimple v-else class="product-card__add-to-cart" :product="product" :reserved-space="viewMode === 'grid'">
-      <ProductStock v-if="viewMode === 'grid'" :product="product" />
+      <ProductStock v-if="viewMode === 'grid'" :product="product" :text-enabled="false" />
     </AddToCartSimple>
 
     <template v-if="viewMode === 'list'" #status>
@@ -163,7 +162,6 @@ import { computed, nextTick, ref, toRef, useTemplateRef } from "vue";
 import { PropertyType } from "@/core/api/graphql/types";
 import { useBrowserTarget } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { useThemeContext } from "@/core/composables/useThemeContext";
 import { BrowserTargetType } from "@/core/enums";
 import { getProductRoute, getPropertiesGroupedByName } from "@/core/utilities";
 import {
@@ -171,16 +169,17 @@ import {
   MODULE_ID as CUSTOMER_REVIEWS_MODULE_ID,
 } from "@/modules/customer-reviews/constants";
 import { useCatalogBasePath } from "@/shared/catalog/composables/useCatalogBasePath";
+import { useProductMaker } from "@/shared/catalog/composables/useProductMaker";
 import { useProductVariations } from "@/shared/catalog/composables/useProductVariations";
 import { useProducts } from "@/shared/catalog/composables/useProducts";
-import { BRAND_PROPERTY_NAME, PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
+import { PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME } from "@/shared/catalog/constants/product";
 import { getPurchasableVariationsCount, getVariationsCount } from "@/shared/catalog/utilities/variations";
 import { EXTENSION_NAMES } from "@/shared/common/constants";
 import { AddToList } from "@/shared/wishlists";
 import BadgesWrapper from "./badges-wrapper.vue";
 import DiscountBadge from "./discount-badge.vue";
 import VariationsDefault from "./product/variations-default.vue";
-import ProductOptionsBadge from "./product-options-badge.vue";
+import ProductEyebrow from "./product-eyebrow.vue";
 import ProductStock from "./product-stock.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
 import type { Product } from "@/core/api/graphql/types";
@@ -211,7 +210,7 @@ const isExpanded = ref(false);
 const productCard = useTemplateRef("productCard");
 
 const { browserTarget: browserTargetFromSetting } = useBrowserTarget();
-const { themeContext } = useThemeContext();
+const { hasEyebrow, withoutMakerProperty } = useProductMaker();
 
 const { isEnabled } = useModuleSettings(CUSTOMER_REVIEWS_MODULE_ID);
 const productReviewsEnabled = isEnabled(CUSTOMER_REVIEWS_ENABLED_KEY);
@@ -235,29 +234,13 @@ const listPrice = computed(() =>
     : product.value.price.list,
 );
 
-const isVendorEnabled = computed(() => !!themeContext.value?.settings?.vendor_enabled);
-
-/** Who makes the product, shown above its name: the vendor in a store that shows vendors, the brand otherwise. */
-const maker = computed(
-  () => (isVendorEnabled.value ? product.value.vendor?.name : product.value.brandName) || undefined,
-);
-
-/**
- * The brand's property, left out of the properties while the maker line names the brand. The platform takes
- * `brandName` from it, so it is there even when the store's brand catalog has no such brand.
- */
-const makerPropertyName = computed(() =>
-  isVendorEnabled.value || !product.value.brandName ? undefined : BRAND_PROPERTY_NAME.toLowerCase(),
-);
-
 const properties = computed(() =>
-  Object.values(getPropertiesGroupedByName(props.product.properties ?? [], PropertyType.Product))
-    .filter(
-      (property) =>
-        property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME &&
-        property.name.toLowerCase() !== makerPropertyName.value,
-    )
-    .slice(0, 2),
+  withoutMakerProperty(
+    Object.values(getPropertiesGroupedByName(props.product.properties ?? [], PropertyType.Product)).filter(
+      (property) => property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME,
+    ),
+    product.value,
+  ).slice(0, 2),
 );
 
 const badgeSize = computed(() => {
@@ -337,10 +320,6 @@ const variationsCount = computed(() =>
     $list: &;
   }
 
-  &__maker {
-    @apply truncate;
-  }
-
   &__variations-button {
     @apply hidden;
 
@@ -377,6 +356,16 @@ const variationsCount = computed(() =>
 
   &__variants-title {
     @apply pb-3 leading-5;
+  }
+
+  // A wide row keeps room for two quick actions, the wishlist's and the compare's, also when it shows fewer: the list's
+  // heading lines up with every row (category-products-head.vue).
+  &__actions {
+    #{$list} & {
+      @container (min-width: theme("containers.4xl")) {
+        @apply min-w-[calc((var(--vc-icon-size)+0.75rem)*2)];
+      }
+    }
   }
 }
 </style>

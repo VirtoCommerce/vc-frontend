@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Tilgjengelighet",
+        "unit_price": "Enhetspris"
+      },
       "view_mode": {
         "grid_label": "Rutenett",
         "list_label": "Liste",
@@ -978,7 +982,11 @@
         "configurable": "Konfigurerbar"
       },
       "in_stock": {
+        "in_stock": "På lager: {quantity}",
         "low_stock": "Lav beholdning: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Velg filial",

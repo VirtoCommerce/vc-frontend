@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Disponibilidade",
+        "unit_price": "Preço unitário"
+      },
       "view_mode": {
         "grid_label": "Grade",
         "list_label": "Lista",
@@ -978,7 +982,11 @@
         "configurable": "Configurável"
       },
       "in_stock": {
+        "in_stock": "Em estoque: {quantity}",
         "low_stock": "Estoque baixo: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Selecionar Filial",

@@ -1,0 +1,13 @@
+.vc-products-grid {
+  $short: "";
+
+  @apply @container;
+
+  &--short {
+    $short: &;
+  }
+
+  &__wrapper {
+    @apply grid gap-6 grid-cols-[repeat(var(--cols),minmax(0,1fr))];
+  }
+}
