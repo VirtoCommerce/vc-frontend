@@ -73,31 +73,4 @@ defineExpose({
 });
 </script>
 
-<style lang="scss">
-.vc-select-all {
-  $disabled: "";
-
-  @apply flex shrink-0 items-center gap-3 border-b border-neutral-100 px-3 py-2.5;
-
-  &--disabled {
-    $disabled: &;
-  }
-
-  &__control {
-    @apply grow;
-  }
-
-  &__text {
-    @apply text-sm font-bold text-neutral-950;
-  }
-
-  &__count {
-    @apply shrink-0 text-sm text-neutral-600;
-
-    // Dimmed as VcCheckbox dims its own label, the text beside it.
-    #{$disabled} & {
-      @apply opacity-60;
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-select-all.scss"></style>

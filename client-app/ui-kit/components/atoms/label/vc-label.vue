@@ -55,32 +55,4 @@ const _size = computed(() => {
 });
 </script>
 
-<style lang="scss">
-.vc-label {
-  --color: var(--vc-label-color, theme("colors.neutral.950"));
-
-  @apply mb-0.5 font-bold text-[--color];
-
-  font-size: var(--font-size);
-  line-height: var(--line-height);
-
-  &--size {
-    @each $size, $step in (xs: xs, sm: sm, md: base, lg: lg) {
-      &--#{$size} {
-        --font-size: theme("fontSize.#{$step}[0]");
-        --line-height: theme("fontSize.#{$step}[1].lineHeight");
-      }
-    }
-  }
-
-  // A `size` prop wins; a label sized by its field or by default reads the tokens first.
-  &--auto-size {
-    font-size: var(--vc-label-font-size, var(--font-size));
-    line-height: var(--vc-label-line-height, var(--line-height));
-  }
-
-  &__asterisk {
-    @apply ms-px text-danger;
-  }
-}
-</style>
+<style lang="scss" src="./vc-label.scss"></style>

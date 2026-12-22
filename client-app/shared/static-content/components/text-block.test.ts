@@ -27,7 +27,7 @@ describe("TextBlock", () => {
       text: { html: '<p>Hi</p><img src="x.png" onerror="alert(1)"><iframe></iframe>' },
     });
 
-    expect(wrapper.find(".block-content").html()).toContain('<p>Hi</p><img src="x.png">');
+    expect(wrapper.find(".text-block__content").html()).toContain('<p>Hi</p><img src="x.png">');
     expect(wrapper.find("iframe").exists()).toBe(false);
   });
 });

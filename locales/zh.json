@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "库存",
+        "unit_price": "单价"
+      },
       "view_mode": {
         "grid_label": "网格",
         "list_label": "列表",
@@ -978,7 +982,11 @@
         "configurable": "可定制"
       },
       "in_stock": {
+        "in_stock": "有库存：{quantity}",
         "low_stock": "库存紧张：{quantity}"
+      },
+      "price_filter": {
+        "heading": "{label}（{currency}）"
       },
       "branches_modal": {
         "title": "选择分支",

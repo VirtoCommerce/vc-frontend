@@ -1,0 +1,127 @@
+.vc-switch {
+  $colors: primary, secondary, success, info, neutral, warning, danger, accent;
+
+  $checked: "";
+  $disabled: "";
+  $bg: "";
+  $left: "";
+  $right: "";
+
+  // The unchecked track takes a border and its knob a ring, both neutral-400 in light and dark, to outline them.
+  --color: var(--color-neutral-300);
+  --border-color: var(--color-neutral-400);
+  --knob-ring-color: var(--color-neutral-400);
+
+  @apply relative inline-flex items-center;
+
+  &--size {
+    &--xs {
+      --w: 1.25rem;
+      --circle-size: 0.625rem;
+
+      @apply text-xxs;
+    }
+
+    &--sm {
+      --w: 1.5rem;
+      --circle-size: 0.75rem;
+
+      @apply text-xs;
+    }
+
+    &--md {
+      --w: 1.875rem;
+      --circle-size: 1rem;
+
+      @apply text-xs;
+    }
+
+    &--lg {
+      --w: 2.375rem;
+      --circle-size: 1.25rem;
+
+      @apply text-sm;
+    }
+  }
+
+  &:has(input:disabled) {
+    $disabled: &;
+
+    --color: var(--color-neutral-200);
+    --border-color: var(--color-neutral-300);
+    --knob-ring-color: var(--color-neutral-300);
+
+    @apply cursor-not-allowed;
+  }
+
+  &:has(input:checked) {
+    $checked: &;
+
+    --border-color: var(--color);
+    --knob-ring-color: transparent;
+  }
+
+  @each $color in $colors {
+    &--color {
+      &--#{$color}#{$checked} {
+        --color: var(--color-#{$color}-500);
+
+        &#{$disabled} {
+          --color: var(--color-#{$color}-200);
+        }
+      }
+    }
+  }
+
+  &--label {
+    &--left {
+      $left: &;
+    }
+
+    &--right {
+      $right: &;
+    }
+  }
+
+  &__label {
+    @apply text-neutral-950 font-normal cursor-pointer;
+
+    #{$disabled} & {
+      @apply cursor-not-allowed;
+    }
+
+    &:focus {
+      @apply outline-none;
+    }
+
+    #{$left} & {
+      @apply order-first me-2;
+    }
+
+    #{$right} & {
+      @apply order-last ms-2;
+    }
+  }
+
+  input {
+    @apply hidden;
+  }
+
+  &__bg {
+    $bg: &;
+
+    @apply order-1 relative block h-[--circle-size] w-[--w] box-content rounded-full bg-current border border-[--border-color] text-[--color] p-0.5 cursor-pointer;
+
+    #{$disabled} & {
+      @apply cursor-not-allowed;
+    }
+  }
+
+  &__circle {
+    @apply relative block left-0 size-[--circle-size] bg-additional-50 rounded-full ring-1 ring-[color:--knob-ring-color] transition-[left];
+
+    #{$checked} & {
+      @apply left-[calc(100%-var(--circle-size))];
+    }
+  }
+}

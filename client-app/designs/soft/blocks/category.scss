@@ -42,6 +42,22 @@
     }
   }
 
+  // Beside the heading the picture is a plate too: a page gap from it, with the plate's corners and shadow, and the
+  // heading's bottom margin, so both plates end on one line.
+  &__intro {
+    &--pictured {
+      @media (min-width: theme("screens.md")) {
+        @apply gap-x-[--vc-frame-gap];
+      }
+    }
+  }
+
+  &__picture {
+    @apply mb-[--vc-frame-gap] rounded-[--vc-widget-radius];
+
+    box-shadow: var(--vc-widget-shadow);
+  }
+
   &__breadcrumbs {
     @apply mb-3.5;
   }
