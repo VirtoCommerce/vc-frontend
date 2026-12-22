@@ -983,6 +983,7 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock : {quantity}",
         "low_stock": "Stock faible : {quantity}"
       },
       "price_filter": {
@@ -1574,7 +1575,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Rechercher par numéro, nom ou autres données",
+        "search_placeholder": "Rechercher un produit, un SKU ou un n° de commande",
         "title": "Commandes",
         "order_number_label": "Numéro de commande",
         "purchase_number_label": "Numéro de commande d'achat",
@@ -1587,7 +1588,8 @@
         "no_orders_img_alt": "Aucune commande",
         "buttons": {
           "no_orders": "Continuer à naviguer",
-          "reset_search": "Réinitialiser la recherche"
+          "reset_search": "Réinitialiser la recherche",
+          "find_in_catalog": "Rechercher dans le catalogue"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1599,26 @@
           "no_results": {
             "title": "Aucune commande ne correspond à votre recherche",
             "description": "Vérifiez le numéro de commande ou recherchez par nom de produit ou numéro de commande d’achat."
+          },
+          "not_ordered": {
+            "title": "« {keyword} » n'a pas encore été commandé",
+            "description": "Vérifiez l'orthographe ou recherchez le produit dans le catalogue."
           }
+        },
+        "quick_list": {
+          "order_label": "Commande",
+          "purchase_order": "BC {number}",
+          "invoice": "Facture {number}",
+          "contains": "Contient",
+          "quantity": "×{quantity}",
+          "items": "Aucun article | {n} article | {n} articles",
+          "items_summary": "Aucun article | {n} article : {names} | {n} articles : {names}",
+          "units": "Aucune unité | {n} unité | {n} unités",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} autre article | +{n} autres articles",
+          "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {

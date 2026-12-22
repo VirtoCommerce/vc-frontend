@@ -1,0 +1,85 @@
+@use "@/ui-kit/styles/field-size" as *;
+@use "@/ui-kit/styles/focus-ring" as *;
+
+.vc-select-button {
+  $disabled: "";
+  $error: "";
+  $control: "";
+
+  --radius: var(--vc-select-radius, var(--vc-radius, 0.5rem));
+
+  @apply relative flex items-center w-full rounded-[--radius] border bg-additional-50;
+
+  // The field scale's height as a minimum: the slots may hold taller content.
+  min-height: var(--height);
+  font-size: var(--text-size);
+  line-height: var(--line-height);
+
+  &--size {
+    @include field-size-properties;
+  }
+
+  &--disabled {
+    $disabled: &;
+
+    // Hit-testable, unlike read-only, so the cursor shows as on VcInput; VcPopover ignores the click.
+    @apply bg-neutral cursor-not-allowed;
+  }
+
+  &--readonly {
+    @apply pointer-events-none;
+  }
+
+  &--error {
+    $error: &;
+
+    @apply border-danger;
+  }
+
+  &__control {
+    $control: &;
+
+    @apply grow flex self-stretch min-w-0 text-start;
+
+    #{$disabled} & {
+      @apply cursor-not-allowed;
+    }
+
+    &:focus-visible {
+      @apply outline-none;
+    }
+
+    // Stretches the hit area over the chevron; the clear button is positioned and later in the
+    // DOM, so it stays above it.
+    &::after {
+      @apply absolute inset-0;
+
+      content: "";
+    }
+  }
+
+  // The ring outlines the whole box, as VcInput's does, not the inner control. Open looks like
+  // focus, whichever way it was opened. `:where` keeps the override to one class.
+  &:has(:where(#{$control}:focus-visible)),
+  &--opened {
+    @include focus-ring;
+  }
+
+  &__content {
+    @apply grow overflow-y-hidden flex flex-col justify-center min-w-0;
+
+    #{$error} & {
+      @apply text-danger;
+    }
+  }
+
+  &__icon {
+    --vc-icon-color: var(--color-neutral-900);
+
+    @apply me-3;
+
+    #{$disabled} & {
+      --vc-icon-color: var(--color-neutral-400);
+    }
+  }
+}

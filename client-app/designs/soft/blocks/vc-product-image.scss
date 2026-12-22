@@ -7,4 +7,17 @@
   &__img {
     @apply aspect-square p-[max(0.375rem,3.7%)];
   }
+
+  // Its carousel dots are small and flat: neutral-300, the current one neutral-500.
+  &__carousel-bullets {
+    @apply py-1.5;
+  }
+
+  &__carousel-bullet {
+    @apply size-1.5 border-0 bg-neutral-300;
+
+    &--active {
+      @apply bg-neutral-500 outline-0;
+    }
+  }
 }

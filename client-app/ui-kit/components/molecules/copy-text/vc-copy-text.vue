@@ -41,8 +41,4 @@ const copyText = async () => {
 };
 </script>
 
-<style scoped lang="scss">
-.vc-copy-text {
-  @apply flex items-center gap-1.5;
-}
-</style>
+<style scoped lang="scss" src="./vc-copy-text.scss"></style>

@@ -983,6 +983,7 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock: {quantity}",
         "low_stock": "Pocas existencias: {quantity}"
       },
       "price_filter": {
@@ -1574,7 +1575,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Buscar por número, nombre u otros datos",
+        "search_placeholder": "Buscar producto, SKU o n.º de pedido",
         "title": "Pedidos",
         "order_number_label": "Número de pedido",
         "purchase_number_label": "Orden de compra",
@@ -1587,7 +1588,8 @@
         "no_orders_img_alt": "Sin pedidos",
         "buttons": {
           "no_orders": "Continuar navegando",
-          "reset_search": "Restablecer búsqueda"
+          "reset_search": "Restablecer búsqueda",
+          "find_in_catalog": "Buscar en el catálogo"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1599,26 @@
           "no_results": {
             "title": "Ningún pedido coincide con tu búsqueda",
             "description": "Revisa el número de pedido o busca por nombre de producto o número de orden de compra."
+          },
+          "not_ordered": {
+            "title": "Aún no se ha pedido «{keyword}»",
+            "description": "Revise la ortografía o busque el producto en el catálogo."
           }
+        },
+        "quick_list": {
+          "order_label": "Pedido",
+          "purchase_order": "OC {number}",
+          "invoice": "Factura {number}",
+          "contains": "Contiene",
+          "quantity": "×{quantity}",
+          "items": "Sin artículos | {n} artículo | {n} artículos",
+          "items_summary": "Sin artículos | {n} artículo: {names} | {n} artículos: {names}",
+          "units": "Sin unidades | {n} unidad | {n} unidades",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} artículo más | +{n} artículos más",
+          "search_summary": "No hay pedidos para «{keyword}» | {n} pedido para «{keyword}» · los artículos coincidentes se muestran primero | {n} pedidos para «{keyword}» · los artículos coincidentes se muestran primero",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {
