@@ -703,6 +703,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "適用中"
       }
     },
     "sign_in": {
@@ -1652,7 +1655,6 @@
             "price_changed": "価格変更あり",
             "low_stock": "在庫わずか"
           },
-          "quick_filter_applied": "適用中",
           "item_label": "商品",
           "ordered_label": "注文",
           "last_ordered": "最終注文日",

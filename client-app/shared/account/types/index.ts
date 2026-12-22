@@ -63,6 +63,14 @@ export type OrdersFilterChipsItemType = {
 
 export type OrderScopeType = "private" | "organization";
 
+export type OrdersViewType = "orders" | "items";
+
+export type OrdersFilterChipType = {
+  value: string;
+  label: string;
+  count: number;
+};
+
 export type OrderFacetType = {
   name: string;
   items: FacetTermType[];
