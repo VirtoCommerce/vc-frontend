@@ -57,7 +57,7 @@ describe("OrdersFilterChips", () => {
   it("marks the selected statuses only", () => {
     const chips = mountChips(["Completed"]).findAllComponents(ChipStub);
 
-    expect(chips.map((chip) => chip.props("variant"))).toEqual(["outline", "soft", "outline"]);
+    expect(chips.map((chip) => chip.props("variant"))).toEqual(["outline", "solid", "outline"]);
   });
 
   it("emits the status of a clicked chip", async () => {
@@ -68,12 +68,12 @@ describe("OrdersFilterChips", () => {
     expect(wrapper.emitted("toggle")).toEqual([["New"]]);
   });
 
-  it("shows each count in a badge that stands out on its chip", () => {
+  it("shows each count in a soft badge coloured like its chip", () => {
     const badges = mountChips(["Completed"]).findAllComponents(BadgeStub);
 
     expect(badges.map((badge) => badge.text())).toEqual(["5", "12", "1"]);
     expect(badges.map((badge) => badge.props("color"))).toEqual(["secondary", "primary", "secondary"]);
-    expect(badges.map((badge) => badge.props("variant"))).toEqual(["soft", "outline", "soft"]);
+    expect(badges.every((badge) => badge.props("variant") === "soft")).toBe(true);
   });
 
   it("renders the append slot after the chips", () => {
