@@ -1,0 +1,7 @@
+.vc-label {
+  @apply text-xxs font-bold uppercase tracking-wider text-neutral-600;
+
+  &__asterisk {
+    @apply hidden;
+  }
+}

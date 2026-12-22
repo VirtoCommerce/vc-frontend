@@ -1,13 +1,20 @@
 .vc-input {
-    &__bg {
+  &__container {
+    @apply h-auto p-0 border-transparent bg-transparent;
+  }
+
+  &__decorator {
     @apply hidden;
   }
 
   &__input {
-    @apply px-0;
+    @apply m-0 px-0 text-sm text-neutral-950;
 
-    &:disabled {
-      @apply text-[color:var(--color-additional-950)];
+    // Safari paints a disabled field's text from this, not from `color`.
+    -webkit-text-fill-color: currentColor;
+
+    &::placeholder {
+      @apply text-transparent;
     }
   }
 }

@@ -1,3 +1,17 @@
 .vc-badge {
-  @apply bg-transparent border-none p-0;
+  $variants: solid, soft, outline, surface, ghost, tonal;
+
+  // Fills drop when background graphics are off: a badge prints as outlined text, never a fill.
+  --bg-color: transparent;
+  --border-color: currentColor;
+  --text-color: theme("colors.neutral.950");
+  --vc-icon-color: currentColor;
+
+  @apply shadow-none;
+
+  @each $variant in $variants {
+    &--#{$variant}--danger {
+      --text-color: var(--vc-badge-outline-danger-text);
+    }
+  }
 }

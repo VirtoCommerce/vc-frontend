@@ -8,6 +8,7 @@
         'vc-select-button--readonly': readonly,
         'vc-select-button--opened': opened,
         'vc-select-button--error': error,
+        'vc-select-button--empty': !hasSelection,
       },
     ]"
   >

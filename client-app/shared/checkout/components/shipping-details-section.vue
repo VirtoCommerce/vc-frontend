@@ -302,6 +302,11 @@ function onShipmentMethodChange(method?: ShippingMethodType) {
 
   &__delivery-option {
     @apply flex-shrink-0;
+
+    // The tab switch does not print, so the label would stand alone.
+    @media print {
+      @apply hidden;
+    }
   }
 
   &__switcher-container {

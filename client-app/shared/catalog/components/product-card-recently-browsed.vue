@@ -1,5 +1,10 @@
 <template>
-  <VcProductCard v-track-item="product" data-vc-track="product-card" :background="false">
+  <VcProductCard
+    v-track-item="product"
+    class="product-card-recently-browsed"
+    data-vc-track="product-card"
+    :background="false"
+  >
     <VcProductImage :img-src="product.imgSrc" :alt="product.name" />
 
     <VcProductTitle
@@ -38,6 +43,7 @@
 
     <QuantityControl
       v-else
+      class="product-card-recently-browsed__quantity"
       :mode="$cfg.product_quantity_control"
       :message="errorMessage || notAvailableMessage"
       :model-value="quantity"
@@ -153,3 +159,13 @@ watch(countInCart, (newCount) => {
   quantity.value = newCount || product.value.minQuantity || 1;
 });
 </script>
+
+<style lang="scss">
+.product-card-recently-browsed {
+  &__quantity {
+    @media print {
+      @apply hidden;
+    }
+  }
+}
+</style>

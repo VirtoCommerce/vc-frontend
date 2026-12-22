@@ -1,12 +1,10 @@
 .vc-line-items {
-  @apply border rounded divide-y;
-
-  &__head {
-    @apply break-inside-avoid break-after-avoid flex items-center gap-3 py-0.5 px-3 min-h-[2.75rem] text-sm font-bold;
+  &__container {
+    @apply border-0 rounded-none shadow-none;
   }
 
-  &__checkbox {
-    @apply p-2 -me-2;
+  &__head {
+    @apply break-inside-avoid break-after-avoid flex items-center gap-3 py-1 px-0 min-h-0 border-b border-neutral-950 text-xxs font-bold uppercase tracking-wider text-neutral-600;
   }
 
   &__product {
@@ -18,11 +16,16 @@
   }
 
   &__price {
-    @apply flex-none block text-right w-[7rem];
+    @apply flex-none block w-24 text-end;
   }
 
   &__slot {
-    @apply gap-4 w-[13rem];
+    // max/min-width cap the width the template measures on screen and sets inline
+    @apply flex-none gap-4 w-18 min-w-18 max-w-18;
+  }
+
+  &__total {
+    @apply flex-none w-24 text-end;
   }
 
   &__removable {
@@ -30,11 +33,11 @@
   }
 
   &__body {
-    @apply gap-0 divide-y space-y-0;
+    @apply gap-0 space-y-0 border-t-0 divide-y divide-neutral-200;
   }
 
   &__foot {
-    @apply px-3 break-before-avoid break-inside-avoid;
+    @apply px-0 pt-1.5 pb-0 border-t border-neutral-950 text-xs break-before-avoid break-inside-avoid;
   }
 
   &__subtotal {

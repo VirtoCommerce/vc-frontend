@@ -1,3 +1,24 @@
 .vc-alert {
-  @apply hidden;
+  $colors: info, success, warning, danger;
+  $variants: solid, soft, outline, tonal;
+
+  // Fills drop when background graphics are off: an alert prints as an outline and text in the outline variant's colours.
+  --bg-color: transparent;
+  --border-color: currentColor;
+
+  @apply shadow-none break-inside-avoid;
+
+  @each $variant in $variants {
+    @each $color in $colors {
+      &--#{$variant}--#{$color} {
+        --text-color: var(--vc-alert-outline-#{$color}-text);
+        --icon-color: var(--vc-alert-outline-#{$color}-icon);
+      }
+    }
+  }
+
+  &__actions,
+  &__close-button {
+    @apply hidden;
+  }
 }

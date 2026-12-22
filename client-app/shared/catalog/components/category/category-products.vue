@@ -258,6 +258,11 @@ function sendGASelectItemEvent(product: Product): void {
 
   &__head {
     @apply mb-2;
+
+    // The cards drop their add-to-cart cell on paper, so the columns would no longer match the headings.
+    @media print {
+      @apply hidden;
+    }
   }
 
   // The script reads the column count to load the photos of the first rows at once: a list has one.
@@ -281,6 +286,12 @@ function sendGASelectItemEvent(product: Product): void {
 
       @container category-products (min-width: theme("containers.4xl")) {
         --category-products-columns: var(--columnsAmountDesktop);
+      }
+
+      @media print {
+        --category-products-columns: 4;
+
+        @apply gap-3;
       }
     }
 

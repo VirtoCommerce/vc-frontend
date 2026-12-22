@@ -1,0 +1,22 @@
+.vc-products-grid {
+  $short: "";
+  $full: "";
+
+  &--short {
+    $short: &;
+  }
+
+  &:not(#{$short}) {
+    $full: &;
+  }
+
+  &__wrapper {
+    @apply gap-3;
+
+    // A short grid keeps the one row it was cut to; a full grid prints four cards a row,
+    // as category-products.vue prints the category list.
+    #{$full} & {
+      --cols: 4;
+    }
+  }
+}

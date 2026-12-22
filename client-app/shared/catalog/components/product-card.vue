@@ -62,6 +62,7 @@
 
       <VcProperty
         v-if="productReviewsEnabled && product.rating"
+        class="product-card__rating"
         :label="$t('shared.catalog.product_card.product_rating')"
       >
         <VcRating size="xs" :value="product.rating.value" :review-count="product.rating.reviewCount" />
@@ -347,6 +348,19 @@ const variationsCount = computed(() =>
       @container (min-width: theme("containers.3xl")) {
         @apply block;
       }
+    }
+  }
+
+  &__add-to-cart {
+    @media print {
+      @apply hidden;
+    }
+  }
+
+  // The stars do not print, so the label would stand alone.
+  &__rating {
+    @media print {
+      @apply hidden;
     }
   }
 

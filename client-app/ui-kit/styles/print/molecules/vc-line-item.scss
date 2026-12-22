@@ -1,15 +1,25 @@
 .vc-line-item {
-  @apply break-inside-avoid px-3 rounded-none border-0 shadow-none;
+  @apply break-inside-avoid px-0 py-1.5 rounded-none border-0 shadow-none bg-transparent;
 
-  &__main {
-    @apply items-center;
+  &--selected {
+    &::before {
+      @apply hidden;
+    }
   }
 
-  &__checkbox {
-    @apply static top-auto left-auto -me-2;
+  &__main {
+    @apply items-center gap-3;
+  }
+
+  &__img-container {
+    @apply flex-none size-10;
   }
 
   &__img {
+    @apply block size-10 border border-neutral-200;
+  }
+
+  &__img-actions {
     @apply hidden;
   }
 
@@ -17,8 +27,18 @@
     @apply contents;
   }
 
+  &__name-container {
+    @apply grow min-h-0;
+  }
+
   &__name {
-    @apply grow mt-0 min-h-0;
+    --vc-product-title-font-size: theme("fontSize.xs");
+
+    @apply mt-0 min-h-0;
+  }
+
+  &__name-actions {
+    @apply hidden;
   }
 
   &__properties {
@@ -26,10 +46,22 @@
   }
 
   &__price {
-    @apply block flex-none text-right;
+    --vc-product-price-font-size: theme("fontSize.xs");
+
+    @apply block flex-none w-24 text-end;
+  }
+
+  &__mobile-row {
+    @apply contents;
   }
 
   &__slot {
-    @apply flex-shrink-0 items-center gap-2 mt-0 w-[13rem] empty:block;
+    @apply flex-none items-center gap-2 mt-0 w-18 empty:block;
+  }
+
+  &__total {
+    --vc-product-price-font-size: theme("fontSize.xs");
+
+    @apply flex-none w-24 min-w-0;
   }
 }

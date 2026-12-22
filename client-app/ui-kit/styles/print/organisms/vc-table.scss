@@ -1,0 +1,68 @@
+.vc-table {
+  $selectionCell: "";
+
+  &__scrollbar {
+    @apply max-h-none border-0;
+  }
+
+  &__caption {
+    @apply hidden;
+  }
+
+  &__desktop {
+    @apply w-full text-xs text-neutral-950;
+  }
+
+  &__head {
+    @apply static bg-transparent;
+
+    &::after {
+      @apply hidden;
+    }
+  }
+
+  &__title {
+    @apply h-auto px-1.5 py-1 bg-transparent border-0 border-b border-neutral-950 text-xxs font-bold uppercase tracking-wider text-neutral-600 whitespace-nowrap;
+
+    &::before,
+    &::after {
+      @apply hidden;
+    }
+  }
+
+  &__sort-button {
+    @apply p-0 m-0 [font:inherit] text-inherit;
+
+    // Preflight sets `text-transform: none` on buttons, which would drop the title's uppercase.
+    text-transform: inherit;
+  }
+
+  &__sort-icon {
+    @apply hidden;
+  }
+
+  // Checkboxes are screen-only and a chosen row is not a printable fact, so the selection column does not print.
+  &__selection-cell {
+    $selectionCell: &;
+
+    @apply hidden;
+  }
+
+  &__row {
+    @apply bg-transparent break-inside-avoid;
+  }
+
+  &__cell {
+    @apply p-1.5 bg-transparent border-0 border-b border-neutral-200 text-xs text-neutral-950;
+
+    &:first-child,
+    #{$selectionCell} + & {
+      @apply font-bold;
+    }
+
+    &::before,
+    &::after {
+      @apply hidden;
+    }
+  }
+}

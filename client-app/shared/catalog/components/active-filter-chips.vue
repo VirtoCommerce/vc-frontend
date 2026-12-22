@@ -170,5 +170,9 @@ function onCancelRangeFilter(filterName: string, rangeToRemove: SearchProductFil
 <style lang="scss">
 .active-filter-chips {
   @apply flex mb-3 flex-wrap gap-2;
+
+  @media print {
+    @apply hidden;
+  }
 }
 </style>
