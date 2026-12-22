@@ -6,6 +6,7 @@ export * from "./queries/getConfigurationItems";
 export * from "./queries/getProduct";
 export * from "./queries/getProductConfigurations";
 export * from "./queries/getProductPickupLocations";
+export * from "./queries/getProductsAvailability";
 export * from "./queries/getSearchResults";
 export * from "./queries/recentlyBrowsed";
 export * from "./queries/searchProducts";
