@@ -20,7 +20,7 @@ import { DeepPartial } from 'utility-types';
 import * as _vue_apollo_composable_dist_useLazyQuery_js from '@vue/apollo-composable/dist/useLazyQuery.js';
 import * as _intlify_core_base from '@intlify/core-base';
 import * as vue_i18n from 'vue-i18n';
-import { LocaleMessageValue, IntlNumberFormat } from 'vue-i18n';
+import { LocaleMessageValue, IntlDateTimeFormat, IntlNumberFormat } from 'vue-i18n';
 import * as _vue_shared from '@vue/shared';
 import { CalendarDate } from '@internationalized/date';
 
@@ -2572,6 +2572,8 @@ type ConfigurationLineItemType = {
     isDefault: Scalars['Boolean']['output'];
     /** List price */
     listPrice?: Maybe<MoneyType>;
+    /** Price of the selected options for one configured item, without the configurable product's own price */
+    optionsPrice?: Maybe<MoneyType>;
     product?: Maybe<Product>;
     /** The quantity of the option */
     quantity: Scalars['Int']['output'];
@@ -2675,6 +2677,8 @@ type CustomerOrderType = {
     languageCode?: Maybe<Scalars['String']['output']>;
     modifiedBy?: Maybe<Scalars['String']['output']>;
     modifiedDate?: Maybe<Scalars['DateTime']['output']>;
+    /** Ids of the line items that match the search keyword. Filled by `orders` and `organizationOrders`; empty without a keyword. */
+    matchedLineItemIds: Array<Scalars['String']['output']>;
     number: Scalars['String']['output'];
     objectType: Scalars['String']['output'];
     operationType: Scalars['String']['output'];
@@ -3674,10 +3678,11 @@ type PriceType = {
     actualWithTax: MoneyType;
     /** Currency */
     currency: Scalars['String']['output'];
-    /** Discount amount */
+    /** Discount amount: the displayed list price minus the displayed actual price */
     discountAmount: MoneyType;
-    /** Discount amount with tax */
+    /** Discount amount with tax: the displayed list price with tax minus the displayed actual price with tax */
     discountAmountWithTax: MoneyType;
+    /** Discount percent: the displayed discount amount divided by the displayed list price */
     discountPercent: Scalars['Decimal']['output'];
     /** Discounts */
     discounts: Array<CatalogDiscountType>;
@@ -6864,36 +6869,7 @@ declare function createI18n(locale: string, currency: string, fallback?: {
     locale: string;
     message: Record<string, LocaleMessageValue>;
 }, pluralRuleLocales?: string[]): vue_i18n.I18n<{}, {
-    en: {
-        short: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-        };
-        long: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-            hour: "numeric";
-            minute: "numeric";
-            second: "numeric";
-        };
-    };
-    de: {
-        short: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-        };
-        long: {
-            year: "numeric";
-            month: "short";
-            day: "numeric";
-            hour: "numeric";
-            minute: "numeric";
-            second: "numeric";
-        };
-    };
+    [x: string]: IntlDateTimeFormat;
 }, {
     [x: string]: IntlNumberFormat;
 }, string, false>;

@@ -1574,7 +1574,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Søk etter nummer, navn eller andre data",
+        "search_placeholder": "Søk etter produkt, SKU eller ordrenr.",
         "title": "Bestillinger",
         "order_number_label": "Bestillingsnummer",
         "purchase_number_label": "Innkjøpsordre",
@@ -1587,7 +1587,8 @@
         "no_orders_img_alt": "Ingen bestillinger",
         "buttons": {
           "no_orders": "Fortsett å bla",
-          "reset_search": "Tilbakestill søk"
+          "reset_search": "Tilbakestill søk",
+          "find_in_catalog": "Finn i katalogen"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1598,26 @@
           "no_results": {
             "title": "Ingen bestillinger samsvarer med søket",
             "description": "Sjekk bestillingsnummeret eller søk etter produktnavn eller innkjøpsordrenummer."
+          },
+          "not_ordered": {
+            "title": "«{keyword}» er ikke bestilt ennå",
+            "description": "Sjekk stavemåten, eller finn produktet i katalogen."
           }
+        },
+        "quick_list": {
+          "order_label": "Ordre",
+          "purchase_order": "Innkjøpsordre {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Inneholder",
+          "quantity": "×{quantity}",
+          "items": "Ingen varer | {n} vare | {n} varer",
+          "items_summary": "Ingen varer | {n} vare: {names} | {n} varer: {names}",
+          "units": "Ingen enheter | {n} enhet | {n} enheter",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} vare til | +{n} varer til",
+          "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {

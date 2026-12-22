@@ -1574,7 +1574,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Szukaj po numerze, nazwisku lub innych danych",
+        "search_placeholder": "Produkt, SKU lub nr zamówienia",
         "title": "Zamówienia",
         "order_number_label": "Numer zamówienia",
         "purchase_number_label": "Numer zamówienia",
@@ -1587,7 +1587,8 @@
         "no_orders_img_alt": "Brak zamówień",
         "buttons": {
           "no_orders": "Kontynuuj przeglądanie",
-          "reset_search": "Resetuj wyszukiwanie"
+          "reset_search": "Resetuj wyszukiwanie",
+          "find_in_catalog": "Znajdź w katalogu"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1598,26 @@
           "no_results": {
             "title": "Żadne zamówienia nie pasują do wyszukiwania",
             "description": "Sprawdź numer zamówienia lub wyszukaj według nazwy produktu albo numeru zamówienia zakupowego."
+          },
+          "not_ordered": {
+            "title": "Nie zamawiano jeszcze „{keyword}”",
+            "description": "Sprawdź pisownię lub znajdź produkt w katalogu."
           }
+        },
+        "quick_list": {
+          "order_label": "Zamówienie",
+          "purchase_order": "Zamówienie zakupu {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Zawiera",
+          "quantity": "×{quantity}",
+          "items": "Brak produktów | {n} produkt | {n} produkty | {n} produktów",
+          "items_summary": "Brak produktów | {n} produkt: {names} | {n} produkty: {names} | {n} produktów: {names}",
+          "units": "Brak sztuk | {n} sztuka | {n} sztuki | {n} sztuk",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
+          "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {
