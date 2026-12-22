@@ -16,7 +16,7 @@
         :skeleton-rows="2"
         :description="$t('pages.account.orders.by_item.history_title')"
         :row-class="getRowClass"
-        mobile-breakpoint="md"
+        mobile-breakpoint="lg"
         hide-default-footer
         bordered
         mobile-bordered

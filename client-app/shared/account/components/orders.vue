@@ -201,8 +201,8 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const isMobile = breakpoints.smaller("sm");
-// Below lg the list shows cards, without the sortable header.
-const isCardList = breakpoints.smaller("lg");
+// Below xl the list shows cards, without the sortable header.
+const isCardList = breakpoints.smaller("xl");
 const isTouchScreen = useMediaQuery("(hover: none)");
 
 const columns = computed<VcTableColumnType[]>(() => [
