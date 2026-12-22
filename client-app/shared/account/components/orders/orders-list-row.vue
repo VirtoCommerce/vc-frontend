@@ -336,7 +336,7 @@ function openOrder(event: MouseEvent): void {
       @apply flex-col;
     }
 
-    @media (width >= theme("screens.lg")) {
+    @media (width >= theme("screens.xl")) {
       @apply flex-row items-center gap-5;
     }
   }
@@ -392,7 +392,7 @@ function openOrder(event: MouseEvent): void {
       @apply flex-row;
     }
 
-    @media (width >= theme("screens.lg")) {
+    @media (width >= theme("screens.xl")) {
       @apply flex-col items-start;
     }
   }
