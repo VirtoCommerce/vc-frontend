@@ -9,6 +9,16 @@
     @apply hidden;
   }
 
+  // Swiper keeps the slide widths and the offset it measured on screen as inline styles,
+  // so on paper the photo would shift and lose its edge.
+  .swiper-wrapper {
+    @apply contents;
+  }
+
+  .swiper-slide {
+    @apply max-w-full;
+  }
+
   &__img,
   &__carousel-img {
     @apply aspect-square;
