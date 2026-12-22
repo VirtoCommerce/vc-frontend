@@ -303,8 +303,9 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `.product-card__price`. Its stock chip (`designs/soft/blocks/in-stock.scss`) sets `--vc-chip-tonal-success-text`,
 `-warning-text` and `-danger-text` on `.in-stock`. Soft's kit blocks set `--vc-property-font-size`,
 `--vc-property-label-color` and `--vc-property-value-color` on `.vc-product-properties`, `--vc-icon-size` on
-`.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`, and
-`--vc-button-icon-size` on `.vc-quantity-stepper`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
+`.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`,
+`--vc-button-icon-size` on `.vc-quantity-stepper`, and `--vc-icon-stroke` on `.vc-quantity-stepper__decrement` and
+`.vc-quantity-stepper__increment`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
 `none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
 `.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, its `dark/vc-product-card.scss` also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
