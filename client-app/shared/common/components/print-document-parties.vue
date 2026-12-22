@@ -66,10 +66,6 @@ const hasParties = computed(() => !!props.billingAddress || !!props.shippingAddr
 .print-document-parties {
   @apply grid grid-cols-3 gap-x-5 mb-5 break-inside-avoid;
 
-  &__party {
-    @apply pt-1.5 border-t border-neutral-950;
-  }
-
   &__label {
     --vc-typography-font-size: theme("fontSize.xxs");
     --vc-typography-font-weight: theme("fontWeight.bold");
