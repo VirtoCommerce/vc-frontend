@@ -1,5 +1,5 @@
 <template>
-  <VcWidget id="products" size="lg" class="products-section">
+  <VcWidget :id="PRODUCTS_SECTION_ELEMENT_ID" size="lg" class="products-section">
     <!-- Items grouped by Vendor -->
     <div v-if="grouped" class="products-section__groups">
       <template v-for="(group, vendorId) in itemsGroupedByVendor" :key="vendorId">
@@ -100,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import { PRODUCTS_SECTION_ELEMENT_ID } from "@/shared/cart/constants";
 import { VendorName } from "@/shared/common";
 import { useComponentId } from "@/ui-kit/composables";
 import type { LineItemType, ValidationErrorType } from "@/core/api/graphql/types";

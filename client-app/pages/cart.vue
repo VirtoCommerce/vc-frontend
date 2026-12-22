@@ -114,7 +114,9 @@
 
               <PlaceOrder data-test-id="place-order-button" v-else class="mt-4" />
 
-              <template v-if="isSinglePageCheckout">
+              <CheckoutChecklist class="mt-4" />
+
+              <template v-if="isExternalCheckout">
                 <transition name="slide-fade-top" mode="out-in" appear>
                   <VcAlert
                     v-show="isShowIncompleteDataWarning"
@@ -190,6 +192,8 @@
           </ProceedTo>
 
           <PlaceOrder data-test-id="sticked-place-order-button" v-else class="mt-2" />
+
+          <CheckoutChecklist compact class="mt-2" />
         </div>
       </transition>
     </template>
@@ -212,6 +216,7 @@ import { useSavedForLater } from "@/shared/cart/composables/useSaveForLater";
 import { useSavedForLaterAnalytics } from "@/shared/cart/composables/useSavedForLaterAnalytics";
 import {
   BillingDetailsSection,
+  CheckoutChecklist,
   OrderCommentSection,
   OrderSummary,
   PlaceOrder,
@@ -219,6 +224,7 @@ import {
   ShippingDetailsSection,
   useCheckout,
   useCheckoutSections,
+  useExternalCheckout,
 } from "@/shared/checkout";
 import type { CartTotalType, LineItemType, Product } from "@/core/api/graphql/types";
 import CartForLater from "@/shared/cart/components/cart-for-later.vue";
@@ -327,6 +333,7 @@ const {
   isCommentSectionVisible,
   hasIncompleteSections: isShowIncompleteDataWarning,
 } = useCheckoutSections();
+const { isExternalCheckout } = useExternalCheckout();
 
 // On single-page checkout, initialize() fires AddOrUpdateCartShipment/Payment on mount.
 // Block user-initiated cart writes until it settles, so a faster mutation (clear cart,

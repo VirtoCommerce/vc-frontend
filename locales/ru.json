@@ -1097,6 +1097,22 @@
         "pick_up_here": "Забрать здесь",
         "load_more": "Загрузить ещё",
         "showing_count": "Показано {loaded} из {total}"
+      },
+      "checklist": {
+        "heading": "Чтобы оформить заказ:",
+        "label_and_more": "{label} и ещё {count}",
+        "labels": {
+          "no_items": "Товары не выбраны",
+          "item_issues": "Некоторые товары нельзя заказать"
+        },
+        "links": {
+          "select_items": "Выбрать товары",
+          "review_items": "Проверить товары",
+          "select_address": "Выбрать адрес",
+          "choose_pickup_point": "Выбрать пункт самовывоза",
+          "choose_method": "Выбрать способ",
+          "enter_card_details": "Ввести данные карты"
+        }
       }
     },
     "bulk_order": {

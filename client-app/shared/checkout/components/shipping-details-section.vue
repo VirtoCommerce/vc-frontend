@@ -39,7 +39,11 @@
       </div>
 
       <div v-if="mode === SHIPPING_OPTIONS.shipping" class="shipping-details-section__shipping-section">
-        <div class="shipping-details-section__address-section" data-test-id="shipping-address-section">
+        <div
+          :id="CHECKOUT_FIELD_ELEMENT_IDS.shippingAddress"
+          class="shipping-details-section__address-section"
+          data-test-id="shipping-address-section"
+        >
           <VcLabel required>
             {{ $t("shared.checkout.shipping_details_section.labels.shipping_address") }}
           </VcLabel>
@@ -61,47 +65,53 @@
           </div>
         </div>
 
-        <VcSelect
-          :model-value="shipmentMethod"
-          :label="$t('shared.checkout.shipping_details_section.labels.shipping_method')"
-          :items="shippingMethods"
-          :disabled="disabled"
-          size="auto"
-          item-size="lg"
-          class="shipping-details-section__method-select"
-          required
-          test-id-dropdown="shipping-method-selector"
-          @change="onShipmentMethodChange"
-        >
-          <template #placeholder>
-            <div class="shipping-details-section__method-item">
-              <VcImage
-                class="shipping-details-section__method-image shipping-details-section__method-image--placeholder"
-                src="select-shipping.svg"
-                alt=""
-              />
+        <div :id="CHECKOUT_FIELD_ELEMENT_IDS.shippingMethod" class="shipping-details-section__method-select">
+          <VcSelect
+            :model-value="shipmentMethod"
+            :label="$t('shared.checkout.shipping_details_section.labels.shipping_method')"
+            :items="shippingMethods"
+            :disabled="disabled"
+            size="auto"
+            item-size="lg"
+            required
+            test-id-dropdown="shipping-method-selector"
+            @change="onShipmentMethodChange"
+          >
+            <template #placeholder>
+              <div class="shipping-details-section__method-item">
+                <VcImage
+                  class="shipping-details-section__method-image shipping-details-section__method-image--placeholder"
+                  src="select-shipping.svg"
+                  alt=""
+                />
 
-              {{ $t("common.placeholders.select_delivery_method") }}
-            </div>
-          </template>
+                {{ $t("common.placeholders.select_delivery_method") }}
+              </div>
+            </template>
 
-          <template #selected="{ item }">
-            <div class="shipping-details-section__method-item" :data-selected-shipping-method-id="item.id">
+            <template #selected="{ item }">
+              <div class="shipping-details-section__method-item" :data-selected-shipping-method-id="item.id">
+                <VcImage class="shipping-details-section__method-image" :src="item.logoUrl" alt="" />
+
+                {{ $t(`common.methods.delivery_by_id.${item.id}`) }}
+              </div>
+            </template>
+
+            <template #item="{ item }">
               <VcImage class="shipping-details-section__method-image" :src="item.logoUrl" alt="" />
 
-              {{ $t(`common.methods.delivery_by_id.${item.id}`) }}
-            </div>
-          </template>
-
-          <template #item="{ item }">
-            <VcImage class="shipping-details-section__method-image" :src="item.logoUrl" alt="" />
-
-            <span :data-shipping-method-id="item.id">{{ $t(`common.methods.delivery_by_id.${item.id}`) }}</span>
-          </template>
-        </VcSelect>
+              <span :data-shipping-method-id="item.id">{{ $t(`common.methods.delivery_by_id.${item.id}`) }}</span>
+            </template>
+          </VcSelect>
+        </div>
       </div>
 
-      <div v-else class="shipping-details-section__pickup-section" data-test-id="pickup-location-section">
+      <div
+        v-else
+        :id="CHECKOUT_FIELD_ELEMENT_IDS.pickupPoint"
+        class="shipping-details-section__pickup-section"
+        data-test-id="pickup-location-section"
+      >
         <VcLabel required>
           {{ $t("shared.checkout.shipping_details_section.labels.pickup_point") }}
         </VcLabel>
@@ -138,6 +148,7 @@ import { useUser } from "@/shared/account/composables/useUser";
 import { useFullCart } from "@/shared/cart";
 import { BOPIS_CODE, useBopis } from "@/shared/checkout/composables/useBopis";
 import { useCheckout } from "@/shared/checkout/composables/useCheckout";
+import { CHECKOUT_FIELD_ELEMENT_IDS } from "@/shared/checkout/composables/useCheckoutChecklist";
 import { AddressSelection } from "@/shared/common/components";
 import { useShipToLocation } from "@/shared/ship-to-location/composables/useShipToLocation";
 import { useXPickup } from "@/shared/x-pickup/composables/useXPickup";

@@ -1097,6 +1097,22 @@
         "pick_up_here": "Nouda täältä",
         "load_more": "Lataa lisää",
         "showing_count": "Näytetään {loaded} / {total}"
+      },
+      "checklist": {
+        "heading": "Tee tilaus täydentämällä:",
+        "label_and_more": "{label} ja {count} muuta",
+        "labels": {
+          "no_items": "Tuotteita ei ole valittu",
+          "item_issues": "Joitakin tuotteita ei voi tilata"
+        },
+        "links": {
+          "select_items": "Valitse tuotteet",
+          "review_items": "Tarkista tuotteet",
+          "select_address": "Valitse osoite",
+          "choose_pickup_point": "Valitse noutopiste",
+          "choose_method": "Valitse tapa",
+          "enter_card_details": "Syötä kortin tiedot"
+        }
       }
     },
     "bulk_order": {
