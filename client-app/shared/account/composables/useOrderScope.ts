@@ -12,7 +12,8 @@ export function useOrderScope() {
   const { user, checkPermissions } = useUser();
 
   const canViewOrganizationOrders = computed(() => checkPermissions(XApiPermissions.CanViewOrganizationOrders));
-  const storedScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private");
+  // Saved at once: the mobile menu closes on the choice, and a later write would be dropped with it.
+  const storedScope = useLocalStorage<OrderScopeType>(`order-scope-${user.value.id}`, "private", { flush: "sync" });
 
   const orderScope = computed<OrderScopeType>(() => (canViewOrganizationOrders.value ? storedScope.value : "private"));
 
