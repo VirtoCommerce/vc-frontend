@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { pushActivityEvents } from "./index";
+import { pushCustomerActivityEvents } from "./index";
 
 const hoisted = vi.hoisted(() => ({ mutateMock: vi.fn() }));
 
@@ -9,9 +9,9 @@ vi.mock("@/core/api/graphql/client", () => ({
 
 const command = { storeId: "store-1", events: [] };
 
-describe("pushActivityEvents", () => {
+describe("pushCustomerActivityEvents", () => {
   it("sends an ordinary request without keepalive and without an error toast", async () => {
-    await pushActivityEvents(command);
+    await pushCustomerActivityEvents(command);
 
     expect(hoisted.mutateMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -22,7 +22,7 @@ describe("pushActivityEvents", () => {
   });
 
   it("asks for keepalive when told to", async () => {
-    await pushActivityEvents(command, true);
+    await pushCustomerActivityEvents(command, true);
 
     expect(hoisted.mutateMock).toHaveBeenCalledWith(
       expect.objectContaining({ context: expect.objectContaining({ fetchOptions: { keepalive: true } }) }),

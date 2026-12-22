@@ -2,7 +2,7 @@ import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
-import { pushActivityEvents } from "../api/graphql/mutations/pushActivityEvents";
+import { pushCustomerActivityEvents } from "../api/graphql/mutations/pushCustomerActivityEvents";
 import {
   COLLECT_ANONYMOUS_KEY,
   DEBUG_PREFIX,
@@ -17,12 +17,12 @@ import {
 import { getCustomerIdentity, getIdentityKey } from "../identity";
 import { isSessionStartedFor, markSessionStartedFor } from "../session";
 import { createId } from "../utils";
-import type { InputActivityEventType } from "../api/graphql/types";
+import type { InputCustomerActivityEventType } from "../api/graphql/types";
 import type { CustomerIdentityType } from "../identity";
 import type { SessionType } from "../session";
 import type { CaptureOptionsType } from "../types";
 
-type QueuedEventType = { event: InputActivityEventType; attempts: number; startsSessionFor?: string };
+type QueuedEventType = { event: InputCustomerActivityEventType; attempts: number; startsSessionFor?: string };
 
 type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
@@ -93,7 +93,7 @@ export function useActivityQueue({
     properties: string,
     identity: CustomerIdentityType | undefined,
     options?: CaptureOptionsType,
-  ): InputActivityEventType {
+  ): InputCustomerActivityEventType {
     return {
       id: createId(),
       name,
@@ -112,7 +112,7 @@ export function useActivityQueue({
     };
   }
 
-  function enqueue(event: InputActivityEventType, startsSessionFor?: string): void {
+  function enqueue(event: InputCustomerActivityEventType, startsSessionFor?: string): void {
     queue.push({ event, attempts: 0, startsSessionFor });
 
     if (queue.length >= MAX_BATCH_SIZE) {
@@ -184,7 +184,7 @@ export function useActivityQueue({
     const isAuthenticated = batch.some(({ event }) => event.userId);
 
     try {
-      await pushActivityEvents(
+      await pushCustomerActivityEvents(
         {
           storeId: globals.storeId,
           sessionId: getSession().id,

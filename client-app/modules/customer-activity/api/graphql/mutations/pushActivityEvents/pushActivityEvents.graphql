@@ -1,3 +1,0 @@
-mutation PushActivityEvents($command: InputPushActivityEventsType!) {
-  pushActivityEvents(command: $command)
-}

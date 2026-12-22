@@ -18,7 +18,7 @@ export type Scalars = {
   DateTime: { input: any; output: any; }
 };
 
-export type InputActivityEventType = {
+export type InputCustomerActivityEventType = {
   /** A JSON object describing the page and the visit: url, referrer, campaign. */
   context?: InputMaybe<Scalars['String']['input']>;
   /** Assigned once by the sender and kept on every retry: an event delivered twice is stored once. */
@@ -33,23 +33,23 @@ export type InputActivityEventType = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type InputPushActivityEventsType = {
+export type InputPushCustomerActivityEventsType = {
   /** The visitor's own id while signed out. Stored as reported, never used as an identity. */
   anonymousId?: InputMaybe<Scalars['String']['input']>;
   /** At most 50 events; the rest of a longer batch is ignored. */
-  events: Array<InputActivityEventType>;
+  events: Array<InputCustomerActivityEventType>;
   /** The browser session the events belong to. */
   sessionId?: InputMaybe<Scalars['String']['input']>;
   storeId: Scalars['String']['input'];
 };
 
 export type Mutations = {
-  pushActivityEvents?: Maybe<Scalars['Int']['output']>;
+  pushCustomerActivityEvents?: Maybe<Scalars['Int']['output']>;
 };
 
 
-export type MutationsPushActivityEventsArgs = {
-  command: InputPushActivityEventsType;
+export type MutationsPushCustomerActivityEventsArgs = {
+  command: InputPushCustomerActivityEventsType;
 };
 
 export type Query = {
@@ -57,17 +57,17 @@ export type Query = {
   _empty?: Maybe<Scalars['String']['output']>;
 };
 
-export type PushActivityEventsMutationVariables = Exact<{
-  command: InputPushActivityEventsType;
+export type PushCustomerActivityEventsMutationVariables = Exact<{
+  command: InputPushCustomerActivityEventsType;
 }>;
 
 
-export type PushActivityEventsMutation = { pushActivityEvents?: number };
+export type PushCustomerActivityEventsMutation = { pushCustomerActivityEvents?: number };
 
 
-export const PushActivityEventsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PushActivityEvents"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"command"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InputPushActivityEventsType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pushActivityEvents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"command"},"value":{"kind":"Variable","name":{"kind":"Name","value":"command"}}}]}]}}]} as unknown as DocumentNode<PushActivityEventsMutation, PushActivityEventsMutationVariables>;
+export const PushCustomerActivityEventsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PushCustomerActivityEvents"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"command"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InputPushCustomerActivityEventsType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pushCustomerActivityEvents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"command"},"value":{"kind":"Variable","name":{"kind":"Name","value":"command"}}}]}]}}]} as unknown as DocumentNode<PushCustomerActivityEventsMutation, PushCustomerActivityEventsMutationVariables>;
 export const OperationNames = {
   Mutation: {
-    PushActivityEvents: 'PushActivityEvents'
+    PushCustomerActivityEvents: 'PushCustomerActivityEvents'
   }
 }

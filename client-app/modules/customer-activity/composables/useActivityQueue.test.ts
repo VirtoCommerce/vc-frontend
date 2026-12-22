@@ -9,7 +9,7 @@ import {
   MAX_PROPERTIES_LENGTH,
   SESSION_IDENTITY_STORAGE_KEY,
 } from "../constants";
-import type { InputPushActivityEventsType } from "../api/graphql/types";
+import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
 import type { SessionType } from "../session";
 
 const hoisted = vi.hoisted(() => ({
@@ -20,8 +20,8 @@ const hoisted = vi.hoisted(() => ({
 const isAuthenticated = ref(true);
 const organization = ref<{ id: string } | null>({ id: "org-1" });
 
-vi.mock("../api/graphql/mutations/pushActivityEvents", () => ({
-  pushActivityEvents: hoisted.pushMock,
+vi.mock("../api/graphql/mutations/pushCustomerActivityEvents", () => ({
+  pushCustomerActivityEvents: hoisted.pushMock,
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
@@ -51,8 +51,8 @@ async function createQueue(options: Partial<QueueOptionsType> = {}) {
   });
 }
 
-function sentCommands(): InputPushActivityEventsType[] {
-  return hoisted.pushMock.mock.calls.map((args: unknown[]) => args[0] as InputPushActivityEventsType);
+function sentCommands(): InputPushCustomerActivityEventsType[] {
+  return hoisted.pushMock.mock.calls.map((args: unknown[]) => args[0] as InputPushCustomerActivityEventsType);
 }
 
 function sentNames(): string[] {
@@ -222,7 +222,10 @@ describe("useActivityQueue", () => {
       }
       flush({ keepalive: true });
 
-      const [[keptAlive, isKeepalive]] = hoisted.pushMock.mock.calls as [InputPushActivityEventsType, boolean][];
+      const [[keptAlive, isKeepalive]] = hoisted.pushMock.mock.calls as [
+        InputPushCustomerActivityEventsType,
+        boolean,
+      ][];
       expect(isKeepalive).toBe(true);
       expect(keptAlive.events).toHaveLength(2);
       expect(new TextEncoder().encode(JSON.stringify(keptAlive)).length).toBeLessThan(MAX_KEEPALIVE_BATCH_BYTES);

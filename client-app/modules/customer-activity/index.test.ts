@@ -38,8 +38,8 @@ vi.mock("./collection", async (importOriginal) => {
   };
 });
 
-vi.mock("./api/graphql/mutations/pushActivityEvents", () => ({
-  pushActivityEvents: hoisted.pushMock,
+vi.mock("./api/graphql/mutations/pushCustomerActivityEvents", () => ({
+  pushCustomerActivityEvents: hoisted.pushMock,
 }));
 
 vi.mock("./page-views", () => ({
