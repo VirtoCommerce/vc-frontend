@@ -7,7 +7,6 @@ import { compileString } from "sass";
 import tailwindcss from "tailwindcss";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import { parse } from "vue/compiler-sfc";
 import { VcInputDetails } from "@/ui-kit/components/atoms";
 import { createWrapperFactory } from "@/ui-kit/test-mocks/wrapper-factory";
 import { uiKitPreset } from "../../../tailwind-preset";
@@ -24,8 +23,7 @@ const KIT = path.resolve(HERE, "../../..");
 const KIT_ALIAS = "@/ui-kit/";
 
 async function compileInputStyles(): Promise<string> {
-  const { descriptor } = parse(readFileSync(path.join(HERE, "vc-input.vue"), "utf8"));
-  const { css } = compileString(descriptor.styles[0].content, {
+  const { css } = compileString(readFileSync(path.join(HERE, "vc-input.scss"), "utf8"), {
     importers: [
       {
         findFileUrl: (url) =>

@@ -849,6 +849,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Disponibilidad",
+        "unit_price": "Precio unitario"
+      },
       "view_mode": {
         "grid_label": "Cuadrícula",
         "list_label": "Lista",
@@ -981,7 +985,11 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock: {quantity}",
         "low_stock": "Pocas existencias: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Seleccionar sucursal",

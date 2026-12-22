@@ -9,8 +9,8 @@ describe("SubscribeForm", () => {
       global: { stubs: { VcInput: true, VcButton: true, VcCheckbox: { template: "<label><slot /></label>" } } },
     });
 
-    expect(wrapper.find(".checkbox-label").html()).toBe(
-      '<span class="checkbox-label">I agree to the <a href="/terms">terms</a></span>',
+    expect(wrapper.find(".block-subscribe-form__checkbox-label").html()).toBe(
+      '<span class="block-subscribe-form__checkbox-label">I agree to the <a href="/terms">terms</a></span>',
     );
   });
 });

@@ -24,6 +24,7 @@ fragment wishlistLineItemFields on LineItemType {
     slug
     hasVariations
     isConfigurable
+    isPurchased
     outline
     minQuantity
     maxQuantity
@@ -32,6 +33,7 @@ fragment wishlistLineItemFields on LineItemType {
     images {
       url
     }
+    brandName
     vendor {
       id
       name
