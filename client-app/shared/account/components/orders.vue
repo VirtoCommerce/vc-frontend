@@ -32,28 +32,40 @@
         </div>
       </div>
 
-      <OrderScopeTabs
-        v-if="canViewOrganizationOrders"
-        class="orders__scope-tabs"
-        :model-value="orderScope"
-        @update:model-value="toggleOrdersScope"
-      />
+      <div v-if="$slots['view-switch']" class="orders__view-switch">
+        <slot name="view-switch" />
+      </div>
     </div>
 
-    <!-- Filters chips -->
-    <div v-if="!isFilterEmpty" class="orders__chips">
-      <template v-for="item in filterChipsItems" :key="item.value">
-        <VcChip color="secondary" closable @close="removeFilterChipsItem(item)">
-          {{ item.label }}
-        </VcChip>
+    <OrdersFilterChips
+      v-if="statusChips.length || !isFilterEmpty"
+      :items="statusChips"
+      :selected="appliedFilterData.statuses"
+      :legend="$t('shared.account.orders_filter.status_label')"
+      test-id-prefix="order-status"
+      @toggle="toggleStatusFilter"
+    >
+      <template v-if="!isFilterEmpty" #append>
+        <div class="orders__chips">
+          <VcChip
+            v-for="item in otherFilterChipsItems"
+            :key="item.value"
+            color="secondary"
+            closable
+            rounded
+            @close="removeFilterChipsItem(item)"
+          >
+            {{ item.label }}
+          </VcChip>
+
+          <VcChip color="secondary" variant="outline" clickable rounded @click="resetFilters">
+            <span>{{ $t("common.buttons.reset_filters") }}</span>
+
+            <VcIcon name="reset" />
+          </VcChip>
+        </div>
       </template>
-
-      <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
-        <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-        <VcIcon name="reset" />
-      </VcChip>
-    </div>
+    </OrdersFilterChips>
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
@@ -135,6 +147,7 @@ import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
+import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
@@ -143,12 +156,12 @@ import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
 import { useOrderScope } from "../composables";
-import OrderScopeTabs from "./orders/order-scope-tabs.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
+import OrdersFilterChips from "./orders/orders-filter-chips.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
 import OrdersSort from "./orders/orders-sort.vue";
-import type { OrderScopeType } from "../types";
+import type { OrdersFilterChipType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
@@ -169,7 +182,7 @@ const {
   keyword,
   totalCount,
 } = useUserOrders({ withItems: true });
-const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
+const { orderScope } = useOrderScope();
 
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
@@ -179,6 +192,7 @@ const {
   filterChipsItems,
   resetFilters,
   removeFilterChipsItem,
+  toggleStatusFilter,
   setFacetsLocalization,
 } = useUserOrdersFilter();
 
@@ -197,6 +211,22 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
   { id: "actions", width: "13rem", align: "right" },
 ]);
+
+// Statuses have their own chips above the list.
+const otherFilterChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName !== "statuses"));
+
+// An applied status the current results no longer count keeps its chip, so it can still be cleared.
+const statusChips = computed<OrdersFilterChipType[]>(() => {
+  const terms = facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? [];
+  const missingStatuses = appliedFilterData.value.statuses.filter(
+    (status) => !terms.some((term) => term.term === status),
+  );
+
+  return [
+    ...terms.map((term) => ({ value: term.term, label: term.label || term.term, count: term.count })),
+    ...missingStatuses.map((status) => ({ value: status, label: status, count: 0 })),
+  ];
+});
 
 const localKeyword = ref("");
 // The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
@@ -279,12 +309,12 @@ function resetFiltersWithKeyword() {
   resetFilters();
 }
 
-function toggleOrdersScope(scope: OrderScopeType): void {
-  setOrderScope(scope);
+// The scope is changed from the account menu.
+watch(orderScope, () => {
   sort.value = new Sort("createdDate", SortDirection.Descending);
 
   resetFiltersWithKeyword();
-}
+});
 
 onMounted(() => {
   if (props.initialKeyword) {
@@ -333,17 +363,20 @@ watch(
     @apply w-full;
   }
 
-  &__scope-tabs {
+  &__view-switch {
+    @apply shrink-0;
+
     @media (width >= theme("screens.lg")) {
       @apply order-first;
     }
   }
 
+  // The applied filters continue the row of status chips.
   &__chips {
     @apply hidden;
 
     @media (width >= theme("screens.lg")) {
-      @apply flex flex-wrap mb-4 gap-x-3 gap-y-2;
+      @apply contents;
     }
   }
 
