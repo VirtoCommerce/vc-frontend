@@ -140,6 +140,7 @@ import { usePageHead } from "@/core/composables/usePageHead";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName, SortDirection, XApiPermissions } from "@/core/enums";
 import { Sort } from "@/core/types";
+import { toSearchPhrase } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
@@ -229,7 +230,7 @@ const catalogSearchRoute = computed(() => ({
 }));
 
 async function loadOrders() {
-  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
+  await fetchOrders(orderScope.value, getFilterExpression(toSearchPhrase(keyword.value), appliedFilterData.value));
   appliedKeyword.value = keyword.value;
   setFacetsLocalization(facets.value);
 }
