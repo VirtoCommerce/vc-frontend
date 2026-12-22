@@ -108,6 +108,10 @@ watchEffect(async () => {
     @apply py-24;
   }
 
+  @media print {
+    @apply py-4;
+  }
+
   // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
@@ -119,12 +123,21 @@ watchEffect(async () => {
     @media (width >= theme("screens.md")) {
       @apply px-12;
     }
+
+    @media print {
+      @apply px-0;
+    }
   }
 
   &__title {
     --vc-typography-text-transform: none;
 
     @apply mb-2 text-center;
+
+    // Keeps the heading on the sheet with the first row of cards.
+    @media print {
+      @apply break-after-avoid;
+    }
 
     @media (width >= theme("screens.lg")) {
       @apply mb-4;
@@ -133,6 +146,10 @@ watchEffect(async () => {
 
   &__subtitle {
     @apply mb-8 text-center;
+
+    @media print {
+      @apply mb-4 break-after-avoid;
+    }
 
     @media (width >= theme("screens.lg")) {
       @apply text-lg;

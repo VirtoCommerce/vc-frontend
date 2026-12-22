@@ -167,6 +167,10 @@ function getLinkAttr(item: SlideType) {
     @media (width >= theme("screens.lg")) {
       @apply py-24;
     }
+
+    @media print {
+      @apply py-4;
+    }
   }
 
   // The background is a class name that comes from page builder content.
@@ -179,6 +183,10 @@ function getLinkAttr(item: SlideType) {
 
     @media (width >= theme("screens.md")) {
       @apply px-12;
+    }
+
+    @media print {
+      @apply px-0;
     }
   }
 
@@ -208,6 +216,11 @@ function getLinkAttr(item: SlideType) {
 
   &__image-wrap {
     height: v-bind(imageHeight);
+
+    // On paper the banner is a band at the top of the sheet, not a full page.
+    @media print {
+      @apply block max-h-48 overflow-hidden;
+    }
   }
 
   &__image {
@@ -228,6 +241,10 @@ function getLinkAttr(item: SlideType) {
   // Physical sides: the chevrons point left and right whatever the direction.
   &__btn {
     @apply absolute top-1/2 z-10 flex -translate-y-1/2 cursor-pointer items-center justify-center text-primary;
+
+    @media print {
+      @apply hidden;
+    }
 
     &--prev {
       @apply -left-5;
