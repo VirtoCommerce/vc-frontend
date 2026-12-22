@@ -353,7 +353,12 @@ watch(
     }
 
     &--item {
+      // The column takes the space the others leave instead of growing with its text.
+      @apply w-full max-w-0;
+
       #{$card} & {
+        @apply w-auto max-w-none;
+
         grid-area: item;
       }
     }

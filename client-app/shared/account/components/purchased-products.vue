@@ -65,6 +65,27 @@
       {{ $t("pages.account.orders.reorder.load_error") }}
     </VcAlert>
 
+    <div v-if="isCardList && products.length && !error" class="purchased-products__list-controls">
+      <VcCheckbox
+        size="sm"
+        :model-value="isAllSelected"
+        :indeterminate="selectedIds.length > 0 && !isAllSelected"
+        :disabled="!selectableIds.length || changing"
+        test-id="purchased-products-select-all-checkbox"
+        @change="toggleAll"
+      >
+        {{ $t("pages.account.orders.reorder.select_all") }}
+      </VcCheckbox>
+
+      <OrdersSort
+        class="purchased-products__sort"
+        :columns="columns"
+        :sort="sort"
+        :disabled="loading"
+        @sort="changeSort"
+      />
+    </div>
+
     <VcEmptyView v-if="error" :text="$t('common.messages.something_went_wrong')" variant="empty" icon="orders" />
 
     <VcEmptyView
@@ -100,7 +121,7 @@
           :selection="selectedIds"
           :is-row-selectable="isRowSelectable"
           :row-selection-label="getSelectionLabel"
-          mobile-breakpoint="lg"
+          mobile-breakpoint="xl"
           @header-click="changeSort"
           @page-changed="changePage"
           @update:selection="selectedIds = $event.map(String)"
@@ -151,6 +172,7 @@
 </template>
 
 <script setup lang="ts">
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
@@ -162,6 +184,7 @@ import { usePurchasedProductsByScope } from "../composables/usePurchasedProducts
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
 import OrderScopeTabs from "./orders/order-scope-tabs.vue";
+import OrdersSort from "./orders/orders-sort.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
 import type { OrderScopeType } from "../types";
@@ -200,6 +223,9 @@ const queryScope = computed<OrderScopeType>(() =>
   orderScope.value === "organization" && !!organization.value ? "organization" : "private",
 );
 
+// Below xl the account menu leaves no room for the table, so the list shows cards, without the table header.
+const isCardList = useBreakpoints(breakpointsTailwind).smaller("xl");
+
 const localKeyword = ref("");
 const keyword = ref("");
 const quickFilter = ref<QuickFilterType>("all");
@@ -227,7 +253,7 @@ const rows = computed(() => products.value.map((product) => ({ ...product, id: p
 const columns = computed<VcTableColumnType[]>(() => [
   { id: "name", title: t("pages.account.orders.by_item.item_label"), sortable: true },
   { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
-  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "9.5rem" },
+  { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8.5rem" },
   { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
   { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
 ]);
@@ -276,6 +302,9 @@ const selectableIds = computed(() =>
     (id) => linesById.value[id] && !linesById.value[id].unavailableReason && !cartProductIds.value.has(id),
   ),
 );
+const isAllSelected = computed(
+  () => selectableIds.value.length > 0 && selectableIds.value.every((id) => selectedIds.value.includes(id)),
+);
 const selectedLines = computed(() =>
   selectedIds.value.map((id) => linesById.value[id]).filter((line): line is ReorderLineType => !!line),
 );
@@ -305,6 +334,10 @@ const selectionTotal = computed(() => {
 
 function isRowSelectable(product: PurchasedProductFragment): boolean {
   return selectableIds.value.includes(product.productId);
+}
+
+function toggleAll(): void {
+  selectedIds.value = isAllSelected.value ? [] : [...selectableIds.value];
 }
 
 function getSelectionLabel(product: PurchasedProductFragment): string {
@@ -428,6 +461,18 @@ watch(cartProductIds, (ids) => {
 
     @media (width >= theme("screens.sm")) {
       @apply mx-0 flex-wrap overflow-visible px-0;
+    }
+  }
+
+  &__list-controls {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-3;
+  }
+
+  &__sort {
+    @apply min-w-0 grow;
+
+    @media (width >= theme("screens.sm")) {
+      @apply grow-0;
     }
   }
 
