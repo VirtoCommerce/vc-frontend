@@ -9,11 +9,10 @@ const mocks = vi.hoisted(() => ({
   showFocusZone: vi.fn(),
 }));
 
-function translate(key: string, params?: Record<string, unknown>): string {
-  return params ? `${key} ${JSON.stringify(params)}` : key;
+function translate(key: string): string {
+  return key;
 }
 
-vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: translate }) }));
 vi.mock("@/ui-kit/utilities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/ui-kit/utilities")>()),
   showFocusZone: mocks.showFocusZone,
@@ -31,7 +30,10 @@ function mountChecklist(items: CheckoutChecklistItemType[], compact = false) {
 
   return mount(CheckoutChecklist, {
     props: { compact },
-    global: { stubs: { VcIcon: true }, mocks: { $t: translate } },
+    global: {
+      stubs: { VcIcon: true, I18nT: { template: '<slot name="label" /> +<slot name="count" />' } },
+      mocks: { $t: translate },
+    },
   });
 }
 
@@ -76,16 +78,16 @@ describe("CheckoutChecklist", () => {
 
   it("shows the first item and the number of the others in the compact form", () => {
     const wrapper = mountChecklist([ADDRESS, PAYMENT, ISSUES], true);
-    const label = wrapper.find('[data-test-id="checkout-checklist-label"]').text();
 
     expect(wrapper.findAll("a")).toHaveLength(1);
-    expect(label).toContain("shared.checkout.checklist.label_and_more");
-    expect(label).toContain('"count":2');
+    expect(wrapper.find(".checkout-checklist__summary").text()).toBe(
+      "shared.checkout.shipping_details_section.labels.shipping_address +2",
+    );
   });
 
   it("shows only the item when it is the last one in the compact form", () => {
-    const label = mountChecklist([ADDRESS], true).find('[data-test-id="checkout-checklist-label"]').text();
+    const summary = mountChecklist([ADDRESS], true).find(".checkout-checklist__summary");
 
-    expect(label).toBe("shared.checkout.shipping_details_section.labels.shipping_address");
+    expect(summary.text()).toBe("shared.checkout.shipping_details_section.labels.shipping_address");
   });
 });

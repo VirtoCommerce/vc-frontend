@@ -1100,7 +1100,7 @@
       },
       "checklist": {
         "heading": "Tee tilaus täydentämällä:",
-        "label_and_more": "{label} ja {count} muuta",
+        "label_and_more": "{label} ja {count} muu | {label} ja {count} muuta",
         "labels": {
           "no_items": "Tuotteita ei ole valittu",
           "item_issues": "Joitakin tuotteita ei voi tilata"

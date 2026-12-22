@@ -4,20 +4,32 @@
     class="checkout-checklist"
     :class="{ 'checkout-checklist--compact': compact }"
     :role="compact ? undefined : 'status'"
-    data-test-id="checkout-checklist"
+    :data-test-id="compact ? 'sticked-checkout-checklist' : 'checkout-checklist'"
   >
     <template v-if="compact">
       <VcIcon name="circle-alert" :size="16" />
 
-      <span :id="getLabelId(firstItem.name)" class="checkout-checklist__label" data-test-id="checkout-checklist-label">
-        {{ compactLabel }}
+      <span
+        :id="getLabelId(firstItem.name)"
+        class="checkout-checklist__summary"
+        :title="$t(LABEL_KEYS[firstItem.name])"
+      >
+        <span v-if="moreCount === 0" class="checkout-checklist__label">{{ $t(LABEL_KEYS[firstItem.name]) }}</span>
+
+        <i18n-t v-else keypath="shared.checkout.checklist.label_and_more" :plural="moreCount" scope="global">
+          <template #label>
+            <span class="checkout-checklist__label">{{ $t(LABEL_KEYS[firstItem.name]) }}</span>
+          </template>
+
+          <template #count>{{ moreCount }}</template>
+        </i18n-t>
       </span>
 
       <a
         :href="`#${firstItem.targetId}`"
         :aria-describedby="getLabelId(firstItem.name)"
         class="checkout-checklist__link"
-        :data-test-id="`checkout-checklist-${kebabCase(firstItem.name)}-link`"
+        data-test-id="sticked-checkout-checklist-link"
         @click.prevent="goToTarget(firstItem.targetId)"
       >
         {{ $t(LINK_KEYS[firstItem.name]) }}
@@ -57,7 +69,6 @@
 <script setup lang="ts">
 import { kebabCase } from "lodash-es";
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
 import { useCheckoutChecklist } from "@/shared/checkout/composables/useCheckoutChecklist";
 import { useComponentId } from "@/ui-kit/composables";
 import { FOCUSABLE_CONTENT_SELECTOR, isElementShown, showFocusZone } from "@/ui-kit/utilities";
@@ -92,23 +103,13 @@ const LINK_KEYS: Record<CheckoutChecklistItemNameType, string> = {
   paymentCard: "shared.checkout.checklist.links.enter_card_details",
 };
 
-const { t } = useI18n();
 const { items } = useCheckoutChecklist();
 const componentId = useComponentId("checkout-checklist");
 const headingId = `${componentId}-heading`;
 
 const firstItem = computed(() => items.value.at(0));
 
-const compactLabel = computed(() => {
-  if (!firstItem.value) {
-    return "";
-  }
-
-  const label = t(LABEL_KEYS[firstItem.value.name]);
-  const moreCount = items.value.length - 1;
-
-  return moreCount > 0 ? t("shared.checkout.checklist.label_and_more", { label, count: moreCount }) : label;
-});
+const moreCount = computed(() => items.value.length - 1);
 
 function getLabelId(name: CheckoutChecklistItemNameType): string {
   return `${componentId}-${name}-label`;
@@ -138,12 +139,16 @@ function getFocusElement(target: HTMLElement): HTMLElement | undefined {
 
   --vc-icon-color: var(--color-danger-500);
 
-  @apply rounded-[--vc-radius] border border-neutral-300 p-2.5 text-xs text-neutral-700;
+  @apply text-xs text-neutral-700;
 
   &--compact {
     $compact: &;
 
-    @apply flex items-center gap-2 rounded-none border-0 p-0;
+    @apply flex items-center gap-2;
+  }
+
+  &:not(#{$compact}) {
+    @apply rounded-[--vc-radius] border border-neutral-300 p-2.5;
   }
 
   @media print {
@@ -166,11 +171,16 @@ function getFocusElement(target: HTMLElement): HTMLElement | undefined {
     @apply flex min-w-0 flex-col;
   }
 
+  // Only the label is cut when the line is too long, the count after it stays; "pre" keeps the space between them
+  &__summary {
+    @apply flex min-w-0 grow whitespace-pre;
+  }
+
   &__label {
-    @apply line-clamp-2 break-words;
+    @apply break-words;
 
     #{$compact} & {
-      @apply line-clamp-1 min-w-0 grow break-all;
+      @apply truncate;
     }
   }
 

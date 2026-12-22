@@ -1099,7 +1099,7 @@
         "showing_count": "Mostrando {loaded} de {total}"
       },
       "checklist": {
-        "heading": "Para realizar su pedido:",
+        "heading": "Para realizar tu pedido:",
         "label_and_more": "{label} y {count} más",
         "labels": {
           "no_items": "No hay artículos seleccionados",

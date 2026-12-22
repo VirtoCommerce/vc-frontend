@@ -1100,7 +1100,7 @@
       },
       "checklist": {
         "heading": "Per effettuare l'ordine:",
-        "label_and_more": "{label} e altri {count}",
+        "label_and_more": "{label} e un altro | {label} e altri {count}",
         "labels": {
           "no_items": "Nessun articolo selezionato",
           "item_issues": "Alcuni articoli non possono essere ordinati"

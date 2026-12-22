@@ -10,6 +10,7 @@ function createState() {
     isAuthenticated: ref(true),
     cart: ref<{ validationErrors: { objectType: string; objectId: string }[] }>({ validationErrors: [] }),
     shipment: ref<{ shipmentMethodCode?: string }>({ shipmentMethodCode: "FixedRate" }),
+    payment: ref<{ billingAddress?: object }>({ billingAddress: {} }),
     selectedLineItems: ref([{ id: "line-1" }, { id: "line-2" }]),
     availableShippingMethods: ref([{ code: "FixedRate" }, { code: PICKUP_CODE }]),
     hasValidationErrors: ref(false),
@@ -116,6 +117,14 @@ describe("useCheckoutChecklist", () => {
     state.isValidShipmentMethod.value = !!code;
 
     expect(getNames()).toEqual(["pickupPoint"]);
+  });
+
+  it("asks for a billing address of its own when pickup is the only method", () => {
+    state.shipment.value = {};
+    state.availableShippingMethods.value = [{ code: PICKUP_CODE }];
+    state.payment.value = {};
+
+    expect(getNames()).toEqual(["billingAddress"]);
   });
 
   it("skips the fields of hidden sections", () => {

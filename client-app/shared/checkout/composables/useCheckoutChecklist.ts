@@ -8,7 +8,6 @@ import { useCheckout } from "./useCheckout";
 import { useCheckoutSections } from "./useCheckoutSections";
 import { useExternalCheckout } from "./useExternalCheckout";
 
-/** Ids of the checkout fields the checklist links to. */
 export const CHECKOUT_FIELD_ELEMENT_IDS = {
   shippingAddress: "checkout-shipping-address",
   pickupPoint: "checkout-pickup-point",
@@ -30,7 +29,6 @@ export type CheckoutChecklistItemNameType =
 
 export type CheckoutChecklistItemType = {
   name: CheckoutChecklistItemNameType;
-  /** Id of the element to go to */
   targetId: string;
 };
 
@@ -40,6 +38,7 @@ export function useCheckoutChecklist() {
   const {
     cart,
     shipment,
+    payment,
     selectedLineItems,
     availableShippingMethods,
     hasOnlyUnselectedLineItems,
@@ -62,6 +61,12 @@ export function useCheckoutChecklist() {
     () =>
       shipment.value?.shipmentMethodCode === BOPIS_CODE ||
       (availableShippingMethods.value.length === 1 && availableShippingMethods.value[0].code === BOPIS_CODE),
+  );
+
+  // The payment section asks for a billing address of its own as soon as pickup is the only method,
+  // while the checkout treats it as missing only after pickup is saved to the cart
+  const hasBillingAddress = computed(() =>
+    isPickup.value ? !!payment.value?.billingAddress : isValidBillingAddress.value,
   );
 
   const itemIssuesTargetId = computed(() => {
@@ -97,7 +102,7 @@ export function useCheckoutChecklist() {
     const isCardMissing = isAuthenticated.value && canPayFromCart.value && !isCanFinalizePayment.value;
 
     return [
-      ...(isValidBillingAddress.value ? [] : [getFieldItem("billingAddress")]),
+      ...(hasBillingAddress.value ? [] : [getFieldItem("billingAddress")]),
       ...(isValidPaymentMethod.value ? [] : [getFieldItem("paymentMethod")]),
       ...(isCardMissing ? [getFieldItem("paymentCard")] : []),
     ];
