@@ -6,11 +6,11 @@ import type { Declaration } from "postcss";
 
 export type FileKindType = "tokens" | "blocks" | "dark";
 
-/** The kit names its public colour tokens `…color…`, `…bg…`, `…-text`, `…-border` or `…-icon`. */
 /** A media query on the OS colour scheme. */
 export const OS_COLOR_SCHEME = /prefers-color-scheme/i;
-const COLOR_SEMANTIC = /^\s*(--[\w-]+)\s*:/gm;
+const COLOR_SEMANTIC = /^[ \t]*(--[\w-]+)[ \t]*:/gm;
 
+/** The kit names its public colour tokens `…color…`, `…bg…`, `…-text`, `…-border` or `…-icon`. */
 const COLOR_TOKEN = /(?:color|bg)|(?:-(?:text|border|icon)$)/i;
 /** A shadow token holds its shadow's colour: `--vc-widget-shadow`, `--vc-shadow-md-1`. */
 const SHADOW_TOKEN = /^--vc-(?:[a-z\d]+-)*shadow(?:-[a-z\d]+)*$/i;
