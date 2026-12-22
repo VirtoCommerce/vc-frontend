@@ -7,7 +7,7 @@ import { DEBUG_PREFIX } from "./constants";
 import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
-import type { IBasicAnalyticsEventMap, TrackerEventsType } from "@/core/types/analytics";
+import type { AnalyticsEventNameType, IBasicAnalyticsEventMap, TrackerEventsType } from "@/core/types/analytics";
 
 /** GA4's own names where they exist: `add_to_wishlist`, not `add_item_to_wish_list`. */
 export type AnalyticsEventSnakeNameType =
@@ -36,7 +36,9 @@ export type AnalyticsEventSenderType = (
 ) => void;
 
 /** The event each handler below sends for its bus event; `acceptExtraEvents` checks extra handlers against it. */
-export const MAPPED_EVENT_NAMES: Record<keyof IBasicAnalyticsEventMap, AnalyticsEventSnakeNameType> = {
+export const MAPPED_EVENT_NAMES: Record<keyof IBasicAnalyticsEventMap, AnalyticsEventSnakeNameType> & {
+  [K in AnalyticsEventNameType]?: AnalyticsEventSnakeNameType;
+} = {
   viewItemList: "view_item_list",
   selectItem: "select_item",
   viewItem: "view_item",

@@ -73,6 +73,9 @@ counts as a view.
   of every event, together with the page path, the language and the screen size. The tracker starts after the first
   navigation, so the landing page resolves against every route, those of modules and plugins included; a guard that
   redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
+- A session has no time limit: it lasts as long as the tab, through reloads and any pause. A later arrival in the
+  same tab, through another campaign link or from another site, stays in that session and keeps the first landing
+  page, referrer and `utm_*`, with no new `session_start`.
 - `session_start` is sent when a tab's session begins and whenever who is signed in changes: a sign-in, a sign-out, a
   switch of organization; a reload of the page by the same visitor sends none. The session id stays the same, so one
   visit can hold several `session_start` events. While their events are not collected (a closed gate, a signed-out
@@ -93,7 +96,8 @@ counts as a view.
 ## Adding an event
 
 1. The event must be on the bus: see "Extending with Custom Events" in the `useAnalytics` README.
-2. Map it in `createAnalyticsEvents`. Google Analytics keeps its own mapping in its module.
+2. Map it in `createAnalyticsEvents` and name it in `MAPPED_EVENT_NAMES` ([`events.ts`](./events.ts)). Google
+   Analytics keeps its own mapping in its module.
 3. Add the name to `COLLECTED_EVENTS`. A new name needs nothing on the backend unless the store limits
    `Analytics.AllowedEvents`.
 
