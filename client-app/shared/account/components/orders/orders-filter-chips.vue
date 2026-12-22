@@ -9,7 +9,7 @@
       clickable
       rounded
       :color="isSelected(item.value) ? 'primary' : 'secondary'"
-      :variant="isSelected(item.value) ? 'solid' : 'outline'"
+      :variant="isSelected(item.value) ? 'soft' : 'outline'"
       :data-test-id="`${testIdPrefix}-${toTestId(item.value)}-chip`"
       @click="$emit('toggle', item.value)"
     >
@@ -18,7 +18,7 @@
       <VcBadge
         class="orders-filter-chips__count"
         :color="isSelected(item.value) ? 'primary' : 'secondary'"
-        variant="soft"
+        :variant="isSelected(item.value) ? 'outline' : 'soft'"
         size="sm"
         rounded
       >
