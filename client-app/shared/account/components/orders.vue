@@ -43,7 +43,6 @@
       :selected="appliedFilterData.statuses"
       :legend="$t('shared.account.orders_filter.status_label')"
       test-id-prefix="order-status"
-      :disabled="ordersLoading"
       @toggle="toggleStatusFilter"
     >
       <template v-if="!isFilterEmpty" #append>

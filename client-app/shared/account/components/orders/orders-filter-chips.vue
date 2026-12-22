@@ -8,7 +8,6 @@
       class="orders-filter-chips__chip"
       clickable
       rounded
-      :disabled="disabled"
       :color="isSelected(item.value) ? 'primary' : 'secondary'"
       :variant="isSelected(item.value) ? 'solid' : 'outline'"
       :data-test-id="`${testIdPrefix}-${toTestId(item.value)}-chip`"
@@ -48,7 +47,6 @@ interface IProps {
   legend: string;
   /** Start of each chip's `data-test-id`: `<prefix>-<value>-chip`. */
   testIdPrefix: string;
-  disabled?: boolean;
 }
 
 defineEmits<IEmits>();

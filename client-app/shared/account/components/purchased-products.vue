@@ -31,7 +31,6 @@
       :selected="[quickFilter]"
       :legend="$t('pages.account.orders.by_item.filters_label')"
       test-id-prefix="purchased-products-filter"
-      :disabled="loading"
       @toggle="changeQuickFilter"
     />
 

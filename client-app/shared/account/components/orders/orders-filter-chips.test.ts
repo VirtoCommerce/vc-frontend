@@ -34,9 +34,9 @@ const ITEMS = [
   { value: "Payment required", label: "Payment required", count: 1 },
 ];
 
-function mountChips(selected: string[] = [], slots: Record<string, string> = {}, disabled = false) {
+function mountChips(selected: string[] = [], slots: Record<string, string> = {}) {
   return mount(OrdersFilterChips, {
-    props: { items: ITEMS, selected, legend: "Status", testIdPrefix: "order-status", disabled },
+    props: { items: ITEMS, selected, legend: "Status", testIdPrefix: "order-status" },
     slots,
     global: {
       stubs: { VcChip: ChipStub, VcBadge: BadgeStub },
@@ -74,15 +74,6 @@ describe("OrdersFilterChips", () => {
     expect(badges.map((badge) => badge.text())).toEqual(["5", "12", "1"]);
     expect(badges.map((badge) => badge.props("color"))).toEqual(["secondary", "primary", "secondary"]);
     expect(badges.every((badge) => badge.props("variant") === "soft")).toBe(true);
-  });
-
-  it("does not emit while disabled", async () => {
-    const wrapper = mountChips([], {}, true);
-
-    await wrapper.find('[data-test-id="order-status-new-chip"]').trigger("click");
-
-    expect(wrapper.emitted("toggle")).toBeUndefined();
-    expect(wrapper.findAllComponents(ChipStub).every((chip) => chip.props("disabled"))).toBe(true);
   });
 
   it("renders the append slot after the chips", () => {
