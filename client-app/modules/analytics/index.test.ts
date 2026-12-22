@@ -2,14 +2,16 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, ref } from "vue";
 import { createMemoryHistory, createRouter, createWebHistory } from "vue-router";
-import { ENABLED_KEY, SESSION_STORAGE_KEY } from "./constants";
+import { DEBUG_PREFIX, ENABLED_KEY, SESSION_STORAGE_KEY } from "./constants";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
 
 const hoisted = vi.hoisted(() => ({
   startTrackerMock: vi.fn(),
   pushMock: vi.fn(),
+  warnMock: vi.fn(),
   errorMock: vi.fn(),
+  checkedOptions: [] as unknown[],
   ignoreChunkLoadFailureMock: vi.fn(),
   enabledKeys: new Set<string>(),
   isDevelopment: false,
@@ -24,6 +26,17 @@ vi.mock("./tracker", () => ({
     return hoisted.startTrackerMock;
   },
 }));
+
+vi.mock("./collection", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./collection")>();
+  return {
+    ...actual,
+    acceptExtraEvents: (extraEvents?: InitOptionsType["extraEvents"]) => {
+      hoisted.checkedOptions.push(extraEvents);
+      return actual.acceptExtraEvents(extraEvents);
+    },
+  };
+});
 
 vi.mock("./api/graphql/mutations/pushAnalyticsEvents", () => ({
   pushAnalyticsEvents: hoisted.pushMock,
@@ -56,7 +69,7 @@ vi.mock("@/core/globals", () => ({
 }));
 
 vi.mock("@/core/utilities/logger", () => ({
-  Logger: { debug: vi.fn(), warn: vi.fn(), error: hoisted.errorMock },
+  Logger: { debug: vi.fn(), warn: hoisted.warnMock, error: hoisted.errorMock },
 }));
 
 vi.mock("@/core/utilities/optional-chunk", () => ({
@@ -105,6 +118,8 @@ describe("init", () => {
     hoisted.enabledKeys.add(ENABLED_KEY);
     hoisted.isDevelopment = false;
     hoisted.isChunkBroken = false;
+    hoisted.checkedOptions.length = 0;
+    hoisted.warnMock.mockReset();
     history.replaceState(null, "", "/");
   });
 
@@ -123,15 +138,34 @@ describe("init", () => {
     expect(hoisted.startTrackerMock).not.toHaveBeenCalled();
   });
 
-  it("starts nothing in development mode", async () => {
+  it("checks the options in development mode, warning of a refused name, and starts nothing", async () => {
     hoisted.isDevelopment = true;
     const router = buildRouter();
 
-    init(router);
+    init(router, { extraEvents: { "Not-A-Name": {}, quote_requested: {} } });
+    await router.push("/");
+    await settle();
+    window.dispatchEvent(new Event("pagehide"));
+
+    expect(hoisted.warnMock).toHaveBeenCalledExactlyOnceWith(
+      DEBUG_PREFIX,
+      expect.stringContaining('"Not-A-Name" is not collected'),
+    );
+    expect(hoisted.startTrackerMock).not.toHaveBeenCalled();
+    expect(hoisted.pushMock).not.toHaveBeenCalled();
+  });
+
+  it("checks nothing in development mode while the store has analytics off", async () => {
+    hoisted.isDevelopment = true;
+    hoisted.enabledKeys.clear();
+    const router = buildRouter();
+
+    init(router, { extraEvents: { "Not-A-Name": {} } });
     await router.push("/");
     await settle();
 
-    expect(hoisted.startTrackerMock).not.toHaveBeenCalled();
+    expect(hoisted.checkedOptions).toEqual([]);
+    expect(hoisted.warnMock).not.toHaveBeenCalled();
   });
 
   it("starts the tracker after the first navigation, with the location the visit landed on and its options", async () => {

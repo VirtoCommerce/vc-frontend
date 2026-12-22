@@ -14,7 +14,8 @@ Store-level settings of the `VirtoCommerce.Analytics` module:
 | `Analytics.Enabled`          | `true` to register the tracker                    |
 | `Analytics.CollectAnonymous` | `true` to also send events of signed-out visitors |
 
-Nothing runs in development mode (`IS_DEVELOPMENT`), the same rule as the analytics bus itself. To see events locally:
+Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same rule as the analytics bus itself; with
+`Analytics.Enabled` on, only the `init` options are checked there (see `extraEvents`). To see events locally:
 `yarn build-only && yarn preview` against a backend where the module is installed and enabled.
 
 ## Events
@@ -130,7 +131,8 @@ A name is left out, with a warning, when it is not the module's to send: one tha
 the platform records itself (`SERVER_EVENT_NAMES` in [`constants.ts`](./constants.ts): sign-ins, sign-outs,
 registrations, order and payment changes), with or without a leading `$`. The backend refuses those names as well, by
 exact name. A name another backend module declares as its own is unknown here: it gets no warning, and the backend
-drops it. The warnings go to the theme's `Logger`, which a production build silences.
+drops it. The warnings show in the browser console of `yarn dev`, where the options are checked as the app starts
+while `Analytics.Enabled` is on; a production build logs them nowhere.
 
 An event whose properties are over the size limit is dropped, unless leaving out `items` and `visible_items` brings it
 under the limit: no other property is shortened.

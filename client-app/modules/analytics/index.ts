@@ -11,11 +11,27 @@ const canUseDOM = !!(typeof window !== "undefined" && window.document?.createEle
 export function init(router: Router, options: InitOptionsType = {}): void {
   const { isEnabled } = useModuleSettings(MODULE_ID);
 
-  if (!canUseDOM || IS_DEVELOPMENT || !isEnabled(ENABLED_KEY)) {
+  if (!canUseDOM || !isEnabled(ENABLED_KEY)) {
+    return;
+  }
+
+  // Nothing is collected in development, but the options are checked: production logs nowhere their author sees.
+  if (IS_DEVELOPMENT) {
+    void checkOptions(options);
     return;
   }
 
   void start(router, options);
+}
+
+async function checkOptions({ extraEvents }: InitOptionsType): Promise<void> {
+  try {
+    const { acceptExtraEvents } = await import("./collection");
+    acceptExtraEvents(extraEvents);
+  } catch (e) {
+    ignoreChunkLoadFailure(e);
+    Logger.error(DEBUG_PREFIX, "options not checked", e);
+  }
 }
 
 async function start(router: Router, options: InitOptionsType): Promise<void> {
