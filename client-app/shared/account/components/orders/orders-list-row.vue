@@ -13,6 +13,7 @@
           placement="bottom-start"
           width="24rem"
           :disabled="mobile || expanded"
+          enable-teleport
         >
           <template #trigger>
             <div class="orders-list-row__summary-content">
@@ -163,8 +164,8 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-// A larger order would run the quick view off the screen; the tooltip closes on mouse leave, so it cannot be scrolled.
-const MAX_QUICK_VIEW_ITEMS = 8;
+// More lines would not fit above or below the row on a 720px high screen; the tooltip closes on mouse leave, so it cannot be scrolled.
+const MAX_QUICK_VIEW_ITEMS = 4;
 const TABLE_COLUMNS_COUNT = 4;
 const INTERACTIVE_SELECTOR = "a, button, input, label, [role='button']";
 

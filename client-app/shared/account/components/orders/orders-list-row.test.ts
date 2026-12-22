@@ -231,12 +231,12 @@ describe("OrdersListRow", () => {
     ).toBe(false);
   });
 
-  it("caps the quick view at eight lines and counts the rest", () => {
+  it("caps the quick view at four lines and counts the rest", () => {
     const items = Array.from({ length: 10 }, (_, i) => lineItem(String(i), `Item ${i}`, `SKU-${i}`));
     const wrapper = mountRow({ order: createOrder({ items }) }, OpenTooltipStub);
 
-    expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(8);
-    expect(wrapper.text()).toContain('pages.account.orders.quick_list.more_items{"n":"2"}');
+    expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(4);
+    expect(wrapper.text()).toContain('pages.account.orders.quick_list.more_items{"n":"6"}');
   });
 
   it("shows every line in the quick view of a small order", () => {
