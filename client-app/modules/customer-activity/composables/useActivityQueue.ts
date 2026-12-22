@@ -2,7 +2,7 @@ import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
-import { pushAnalyticsEvents } from "../api/graphql/mutations/pushAnalyticsEvents";
+import { pushActivityEvents } from "../api/graphql/mutations/pushActivityEvents";
 import {
   COLLECT_ANONYMOUS_KEY,
   DEBUG_PREFIX,
@@ -17,14 +17,14 @@ import {
 import { getCustomerIdentity, getIdentityKey } from "../identity";
 import { isSessionStartedFor, markSessionStartedFor } from "../session";
 import { createId } from "../utils";
-import type { InputAnalyticsEvent } from "../api/graphql/types";
+import type { InputActivityEventType } from "../api/graphql/types";
 import type { CustomerIdentityType } from "../identity";
 import type { SessionType } from "../session";
 import type { CaptureOptionsType } from "../types";
 
-type QueuedEventType = { event: InputAnalyticsEvent; attempts: number; startsSessionFor?: string };
+type QueuedEventType = { event: InputActivityEventType; attempts: number; startsSessionFor?: string };
 
-type AnalyticsQueueOptionsType = {
+type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
   resolvePagePath: () => string;
@@ -46,12 +46,12 @@ function serializeProperties(properties: Record<string, unknown> = {}): string |
   return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
 }
 
-export function useAnalyticsQueue({
+export function useActivityQueue({
   collectedEvents,
   isCollecting,
   resolvePagePath,
   getSession,
-}: AnalyticsQueueOptionsType) {
+}: ActivityQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const encoder = new TextEncoder();
 
@@ -93,11 +93,11 @@ export function useAnalyticsQueue({
     properties: string,
     identity: CustomerIdentityType | undefined,
     options?: CaptureOptionsType,
-  ): InputAnalyticsEvent {
+  ): InputActivityEventType {
     return {
       id: createId(),
       name,
-      occurredAt: (options?.occurredAt ?? new Date()).toISOString(),
+      occurredDate: (options?.occurredDate ?? new Date()).toISOString(),
       userId: identity?.userId ?? "",
       organizationId: identity?.organizationId ?? "",
       properties,
@@ -112,7 +112,7 @@ export function useAnalyticsQueue({
     };
   }
 
-  function enqueue(event: InputAnalyticsEvent, startsSessionFor?: string): void {
+  function enqueue(event: InputActivityEventType, startsSessionFor?: string): void {
     queue.push({ event, attempts: 0, startsSessionFor });
 
     if (queue.length >= MAX_BATCH_SIZE) {
@@ -184,7 +184,7 @@ export function useAnalyticsQueue({
     const isAuthenticated = batch.some(({ event }) => event.userId);
 
     try {
-      await pushAnalyticsEvents(
+      await pushActivityEvents(
         {
           storeId: globals.storeId,
           sessionId: getSession().id,

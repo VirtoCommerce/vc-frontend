@@ -9,7 +9,7 @@ import {
   MAX_PROPERTIES_LENGTH,
   SESSION_IDENTITY_STORAGE_KEY,
 } from "../constants";
-import type { InputPushAnalyticsEvents } from "../api/graphql/types";
+import type { InputPushActivityEventsType } from "../api/graphql/types";
 import type { SessionType } from "../session";
 
 const hoisted = vi.hoisted(() => ({
@@ -20,8 +20,8 @@ const hoisted = vi.hoisted(() => ({
 const isAuthenticated = ref(true);
 const organization = ref<{ id: string } | null>({ id: "org-1" });
 
-vi.mock("../api/graphql/mutations/pushAnalyticsEvents", () => ({
-  pushAnalyticsEvents: hoisted.pushMock,
+vi.mock("../api/graphql/mutations/pushActivityEvents", () => ({
+  pushActivityEvents: hoisted.pushMock,
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
@@ -36,13 +36,13 @@ vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
 }));
 
-type QueueOptionsType = Parameters<typeof import("./useAnalyticsQueue").useAnalyticsQueue>[0];
+type QueueOptionsType = Parameters<typeof import("./useActivityQueue").useActivityQueue>[0];
 
 const SESSION: SessionType = { id: "session-1", landing_path: "/catalog", utm_source: "newsletter" };
 
 async function createQueue(options: Partial<QueueOptionsType> = {}) {
-  const { useAnalyticsQueue } = await import("./useAnalyticsQueue");
-  return useAnalyticsQueue({
+  const { useActivityQueue } = await import("./useActivityQueue");
+  return useActivityQueue({
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
     resolvePagePath: () => "/search",
@@ -51,8 +51,8 @@ async function createQueue(options: Partial<QueueOptionsType> = {}) {
   });
 }
 
-function sentCommands(): InputPushAnalyticsEvents[] {
-  return hoisted.pushMock.mock.calls.map((args: unknown[]) => args[0] as InputPushAnalyticsEvents);
+function sentCommands(): InputPushActivityEventsType[] {
+  return hoisted.pushMock.mock.calls.map((args: unknown[]) => args[0] as InputPushActivityEventsType);
 }
 
 function sentNames(): string[] {
@@ -64,7 +64,7 @@ function sentProperties(): unknown[] {
 }
 
 function startSessionFor(identityKey: string): void {
-  sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey); // nosemgrep: vc-token-in-web-storage -- an analytics identity fixture
+  sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey); // nosemgrep: vc-token-in-web-storage -- a visit identity fixture
 }
 
 function blockStorage(): void {
@@ -76,7 +76,7 @@ function blockStorage(): void {
   });
 }
 
-describe("useAnalyticsQueue", () => {
+describe("useActivityQueue", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.useFakeTimers();
@@ -125,12 +125,12 @@ describe("useAnalyticsQueue", () => {
       const { capture } = await createQueue();
       const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
-      capture("$pageview", { page_type: "product" }, { path: "/bolts/carriage-bolt", occurredAt: viewedAt });
+      capture("$pageview", { page_type: "product" }, { path: "/bolts/carriage-bolt", occurredDate: viewedAt });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       const [pageView] = sentCommands()[0].events;
       expect(JSON.parse(pageView.context ?? "")).toMatchObject({ path: "/bolts/carriage-bolt" });
-      expect(pageView.occurredAt).toBe(viewedAt.toISOString());
+      expect(pageView.occurredDate).toBe(viewedAt.toISOString());
     });
 
     it("sends an event too long for the backend without its item list, and drops one that is still too long", async () => {
@@ -222,7 +222,7 @@ describe("useAnalyticsQueue", () => {
       }
       flush({ keepalive: true });
 
-      const [[keptAlive, isKeepalive]] = hoisted.pushMock.mock.calls as [InputPushAnalyticsEvents, boolean][];
+      const [[keptAlive, isKeepalive]] = hoisted.pushMock.mock.calls as [InputPushActivityEventsType, boolean][];
       expect(isKeepalive).toBe(true);
       expect(keptAlive.events).toHaveLength(2);
       expect(new TextEncoder().encode(JSON.stringify(keptAlive)).length).toBeLessThan(MAX_KEEPALIVE_BATCH_BYTES);
@@ -397,12 +397,12 @@ describe("useAnalyticsQueue", () => {
       capture("session_start");
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       organization.value = { id: "org-2" };
-      capture("$pageview", { page_type: "home" }, { path: "/", occurredAt: viewedAt });
+      capture("$pageview", { page_type: "home" }, { path: "/", occurredDate: viewedAt });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       expect(sentNames()).toEqual(["session_start", "session_start", "$pageview"]);
       const [start] = sentCommands()[1].events;
-      expect(start).toMatchObject({ organizationId: "org-2", occurredAt: viewedAt.toISOString() });
+      expect(start).toMatchObject({ organizationId: "org-2", occurredDate: viewedAt.toISOString() });
       expect(JSON.parse(start.context ?? "")).toMatchObject({ path: "/" });
     });
 

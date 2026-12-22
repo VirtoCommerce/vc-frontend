@@ -28,7 +28,7 @@ function buildRouter(): Router {
   });
 }
 
-type ViewType = { properties: Record<string, unknown>; path?: string; occurredAt?: Date };
+type ViewType = { properties: Record<string, unknown>; path?: string; occurredDate?: Date };
 
 function pageViews(): ViewType[] {
   return hoisted.captureMock.mock.calls
@@ -112,7 +112,7 @@ describe("trackPageViews", () => {
     const [slugView, signInView] = pageViews();
     expect(slugView).toMatchObject({ properties: { route_name: "Matcher" }, path: "/bolts/carriage-bolt" });
     expect(slugView.properties.page_type).toBeUndefined();
-    expect(slugView.occurredAt?.getTime()).toBeLessThanOrEqual(leftAt.getTime());
+    expect(slugView.occurredDate?.getTime()).toBeLessThanOrEqual(leftAt.getTime());
     expect(signInView).toMatchObject({ properties: { page_type: "sign_in" }, path: "/sign-in" });
     expect(pageViews()).toHaveLength(2);
   });

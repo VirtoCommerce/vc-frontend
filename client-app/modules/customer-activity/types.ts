@@ -1,7 +1,7 @@
 import type { AnalyticsEventMapType, AnalyticsEventNameType } from "@/core/types/analytics";
 
 /** Where and when the action happened, for a caller that reports it later than it happened. */
-export type CaptureOptionsType = { path?: string; occurredAt?: Date };
+export type CaptureOptionsType = { path?: string; occurredDate?: Date };
 
 export type CaptureType = (
   eventName: string,

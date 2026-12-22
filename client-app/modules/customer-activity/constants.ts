@@ -1,12 +1,12 @@
-export const MODULE_ID = "VirtoCommerce.Analytics";
-export const ENABLED_KEY = "Analytics.Enabled";
-export const COLLECT_ANONYMOUS_KEY = "Analytics.CollectAnonymous";
+export const MODULE_ID = "VirtoCommerce.CustomerActivity";
+export const ENABLED_KEY = "CustomerActivity.Enabled";
+export const COLLECT_ANONYMOUS_KEY = "CustomerActivity.CollectAnonymous";
 
-export const TRACKER_NAME = "analytics";
-export const DEBUG_PREFIX = "[Analytics]";
+export const TRACKER_NAME = "customer-activity";
+export const DEBUG_PREFIX = "[CustomerActivity]";
 
-export const SESSION_STORAGE_KEY = "vc-analytics-session";
-export const SESSION_IDENTITY_STORAGE_KEY = "vc-analytics-session-identity";
+export const SESSION_STORAGE_KEY = "vc-customer-activity-session";
+export const SESSION_IDENTITY_STORAGE_KEY = "vc-customer-activity-session-identity";
 
 export const SESSION_START_EVENT = "session_start";
 

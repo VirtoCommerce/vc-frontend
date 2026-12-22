@@ -43,7 +43,7 @@ export function getSession(landing: LandingType): SessionType {
   const session = startSession(landing);
 
   try {
-    // nosemgrep: vc-token-in-web-storage -- an analytics visit id and its landing data, no credential
+    // nosemgrep: vc-token-in-web-storage -- a visit id and its landing data, no credential
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch (e) {
     Logger.debug(DEBUG_PREFIX, "session kept in memory only", e);

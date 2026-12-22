@@ -1,21 +1,21 @@
-# Analytics Module
+# Customer Activity Module
 
-Sends storefront events to the platform's own analytics event store (the `VirtoCommerce.Analytics` backend module).
-It is one more tracker on [`useAnalytics`](../../core/composables/useAnalytics/README.md), next to
+Sends storefront events to the platform's own event store, the `VirtoCommerce.CustomerActivity` module. It is one more
+tracker on the analytics bus ([`useAnalytics`](../../core/composables/useAnalytics/README.md)), next to
 [Google Analytics](../google-analytics/README.md): the call sites stay as they are, and no third-party service takes
-part. The platform adds what it knows itself (sign-ins, registrations, orders) to the same store.
+part. The platform adds what it knows itself (sign-ins, registrations, orders, payments) to the same store.
 
 ## Configuration
 
-Store-level settings of the `VirtoCommerce.Analytics` module:
+Store-level settings of the `VirtoCommerce.CustomerActivity` module:
 
-| Setting                      | Value                                             |
-| ---------------------------- | ------------------------------------------------- |
-| `Analytics.Enabled`          | `true` to register the tracker                    |
-| `Analytics.CollectAnonymous` | `true` to also send events of signed-out visitors |
+| Setting                             | Value                                             |
+| ----------------------------------- | ------------------------------------------------- |
+| `CustomerActivity.Enabled`          | `true` to register the tracker                    |
+| `CustomerActivity.CollectAnonymous` | `true` to also send events of signed-out visitors |
 
 Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same rule as the analytics bus itself; with
-`Analytics.Enabled` on, only the `init` options are checked there (see `extraEvents`). To see events locally:
+`CustomerActivity.Enabled` on, only the `init` options are checked there (see `extraEvents`). To see events locally:
 `yarn build-only && yarn preview` against a backend where the module is installed and enabled.
 
 ## Events
@@ -52,18 +52,19 @@ counts as a view.
 
 ## Identity and delivery
 
-- The user, the organization and the operator are **not** sent as identity: the backend takes them from the token.
-  Each event only states who the browser believed was signed in when the action happened, and the backend drops an
-  event whose user or organization differs from the token (the session changed before the batch left).
+- The user, their member (the contact), the organization and the operator are **not** sent as identity: the backend
+  takes them from the token. Each event only states who the browser believed was signed in when the action happened,
+  and the backend drops an event whose user or organization differs from the token (the session changed before the
+  batch left).
 - A signed-out visitor's events carry, as `anonymousId`, the id the theme keeps in local storage (`user-id`). For a
-  guest it is a guest id, so with `Analytics.CollectAnonymous` on, a guest's visits from one browser can be linked.
-  The theme also keeps a signed-in user's id there, until an explicit sign-out or the next sign-in clears it, so after
-  a session that ended without a sign-out (an expired refresh token), a signed-out visitor's `anonymousId` is the id
-  of the account last signed in on this browser, and their events can be linked to that account. The backend stores
-  it as reported and never takes it as an identity.
-- Events are queued ([`composables/useAnalyticsQueue.ts`](./composables/useAnalyticsQueue.ts)) and sent in one
-  request a second later, or at once when the page is hidden or left. Every event carries its own id, so a retried
-  request is stored once. A failed request is offered once more and then dropped.
+  guest it is a guest id, so with `CustomerActivity.CollectAnonymous` on, a guest's visits from one browser can be
+  linked. The theme also keeps a signed-in user's id there, until an explicit sign-out or the next sign-in clears it,
+  so after a session that ended without a sign-out (an expired refresh token), a signed-out visitor's `anonymousId` is
+  the id of the account last signed in on this browser, and their events can be linked to that account. The backend
+  stores it as reported and never takes it as an identity.
+- Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent in one request a
+  second later, or at once when the page is hidden or left. Every event carries its own id, so a retried request is
+  stored once. A failed request is offered once more and then dropped.
 - Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
   a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
@@ -82,10 +83,9 @@ counts as a view.
   visitor in a store that does not collect them), it goes with the first event that is.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
   characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
-  A route with parameters of
-  its own is stored as its pattern ([`page-path.ts`](./page-path.ts)): `/shared-list/:sharingKey` carries a key that
-  opens the list, `/punchout/:sessionToken` a sign-in. A URL only the catch-all route matches — catalog, content, a
-  page that does not exist — is stored as it is.
+  A route with parameters of its own is stored as its pattern ([`page-path.ts`](./page-path.ts)):
+  `/shared-list/:sharingKey` carries a key that opens the list, `/punchout/:sessionToken` a sign-in. A URL only the
+  catch-all route matches — catalog, content, a page that does not exist — is stored as it is.
 - A `utm_*` value is stored without control characters, invisible formatting characters (bidi marks, zero-width
   spaces), line and paragraph separators (U+2028, U+2029) and surrounding spaces, so `google` stays one source and
   the context stays within the backend's limit; of a repeated parameter, the first value left with any text counts.
@@ -99,7 +99,7 @@ counts as a view.
 2. Map it in `createAnalyticsEvents` and name it in `MAPPED_EVENT_NAMES` ([`events.ts`](./events.ts)). Google
    Analytics keeps its own mapping in its module.
 3. Add the name to `COLLECTED_EVENTS`. A new name needs nothing on the backend unless the store limits
-   `Analytics.AllowedEvents`.
+   `CustomerActivity.AllowedEvents`.
 
 ## Extending: `init` options
 
@@ -108,7 +108,7 @@ counts as a view.
 tracker takes both when it starts, after the first navigation.
 
 ```ts
-initAnalytics(router, {
+initCustomerActivity(router, {
   extraEvents: {
     // Sent by the module's own mapping already, so it needs no handler: listing it starts collecting it.
     begin_checkout: {},
@@ -136,7 +136,7 @@ the platform records itself (`SERVER_EVENT_NAMES` in [`constants.ts`](./constant
 registrations, order and payment changes), with or without a leading `$`. The backend refuses those names as well, by
 exact name. A name another backend module declares as its own is unknown here: it gets no warning, and the backend
 drops it. The warnings show in the browser console of `yarn dev`, where the options are checked as the app starts
-while `Analytics.Enabled` is on; a production build logs them nowhere.
+while `CustomerActivity.Enabled` is on; a production build logs them nowhere.
 
 An event whose properties are over the size limit is dropped, unless leaving out `items` and `visible_items` brings it
 under the limit: no other property is shortened.

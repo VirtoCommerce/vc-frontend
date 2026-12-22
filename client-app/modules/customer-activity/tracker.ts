@@ -3,7 +3,7 @@ import { watch } from "vue";
 import { useAnalytics } from "@/core/composables/useAnalytics";
 import { useUser } from "@/shared/account/composables/useUser";
 import { acceptExtraEvents, addExtraEvents, createCollectionGate } from "./collection";
-import { useAnalyticsQueue } from "./composables/useAnalyticsQueue";
+import { useActivityQueue } from "./composables/useActivityQueue";
 import { COLLECTED_EVENTS, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
 import { createAnalyticsEvents } from "./events";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
@@ -23,7 +23,7 @@ export function startTracker(
   const isCollecting = createCollectionGate(gates);
   const landingRoute = router.resolve(landingLocation);
   const landing: LandingType = { path: getPagePath(landingRoute), query: landingRoute.query };
-  const { capture, flush } = useAnalyticsQueue({
+  const { capture, flush } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     resolvePagePath: () => getPagePath(router.currentRoute.value),

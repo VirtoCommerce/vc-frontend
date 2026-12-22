@@ -128,10 +128,10 @@ describe("getSession", () => {
   });
 
   it("starts over when what is stored is not a session", () => {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, "{not json"); // nosemgrep: vc-token-in-web-storage -- a broken analytics session fixture
+    sessionStorage.setItem(SESSION_STORAGE_KEY, "{not json"); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
     const first = session.getSession(landing);
 
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ landing_path: "/" })); // nosemgrep: vc-token-in-web-storage -- a broken analytics session fixture
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ landing_path: "/" })); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
     const second = session.getSession(landing);
 
     expect(first.id).toBeTruthy();

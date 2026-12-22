@@ -18,13 +18,13 @@ export type Scalars = {
   DateTime: { input: any; output: any; }
 };
 
-export type InputAnalyticsEvent = {
+export type InputActivityEventType = {
   /** A JSON object describing the page and the visit: url, referrer, campaign. */
   context?: InputMaybe<Scalars['String']['input']>;
   /** Assigned once by the sender and kept on every retry: an event delivered twice is stored once. */
   id: Scalars['String']['input'];
   name: Scalars['String']['input'];
-  occurredAt: Scalars['DateTime']['input'];
+  occurredDate: Scalars['DateTime']['input'];
   /** The organization that was current when the action happened. */
   organizationId?: InputMaybe<Scalars['String']['input']>;
   /** A JSON object with the event's own properties. */
@@ -33,45 +33,41 @@ export type InputAnalyticsEvent = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type InputPushAnalyticsEvents = {
+export type InputPushActivityEventsType = {
   /** The visitor's own id while signed out. Stored as reported, never used as an identity. */
   anonymousId?: InputMaybe<Scalars['String']['input']>;
   /** At most 50 events; the rest of a longer batch is ignored. */
-  events: Array<InputAnalyticsEvent>;
+  events: Array<InputActivityEventType>;
   /** The browser session the events belong to. */
   sessionId?: InputMaybe<Scalars['String']['input']>;
   storeId: Scalars['String']['input'];
 };
 
 export type Mutations = {
-  pushAnalyticsEvents?: Maybe<Scalars['Int']['output']>;
+  pushActivityEvents?: Maybe<Scalars['Int']['output']>;
 };
 
 
-export type MutationsPushAnalyticsEventsArgs = {
-  command: InputPushAnalyticsEvents;
+export type MutationsPushActivityEventsArgs = {
+  command: InputPushActivityEventsType;
 };
 
 export type Query = {
-  isAnalyticsAvailable?: Maybe<Scalars['Boolean']['output']>;
+  /** Always null: the module has no query, and a schema needs a query root to be introspected. */
+  _empty?: Maybe<Scalars['String']['output']>;
 };
 
-
-export type QueryIsAnalyticsAvailableArgs = {
-  storeId: Scalars['String']['input'];
-};
-
-export type PushAnalyticsEventsMutationVariables = Exact<{
-  command: InputPushAnalyticsEvents;
+export type PushActivityEventsMutationVariables = Exact<{
+  command: InputPushActivityEventsType;
 }>;
 
 
-export type PushAnalyticsEventsMutation = { pushAnalyticsEvents?: number };
+export type PushActivityEventsMutation = { pushActivityEvents?: number };
 
 
-export const PushAnalyticsEventsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PushAnalyticsEvents"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"command"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InputPushAnalyticsEvents"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pushAnalyticsEvents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"command"},"value":{"kind":"Variable","name":{"kind":"Name","value":"command"}}}]}]}}]} as unknown as DocumentNode<PushAnalyticsEventsMutation, PushAnalyticsEventsMutationVariables>;
+export const PushActivityEventsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PushActivityEvents"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"command"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InputPushActivityEventsType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pushActivityEvents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"command"},"value":{"kind":"Variable","name":{"kind":"Name","value":"command"}}}]}]}}]} as unknown as DocumentNode<PushActivityEventsMutation, PushActivityEventsMutationVariables>;
 export const OperationNames = {
   Mutation: {
-    PushAnalyticsEvents: 'PushAnalyticsEvents'
+    PushActivityEvents: 'PushActivityEvents'
   }
 }

@@ -38,8 +38,8 @@ vi.mock("./collection", async (importOriginal) => {
   };
 });
 
-vi.mock("./api/graphql/mutations/pushAnalyticsEvents", () => ({
-  pushAnalyticsEvents: hoisted.pushMock,
+vi.mock("./api/graphql/mutations/pushActivityEvents", () => ({
+  pushActivityEvents: hoisted.pushMock,
 }));
 
 vi.mock("./page-views", () => ({
@@ -127,7 +127,7 @@ describe("init", () => {
     scope.stop();
   });
 
-  it("starts nothing while the store has analytics off", async () => {
+  it("starts nothing while the store has the module off", async () => {
     hoisted.enabledKeys.clear();
     const router = buildRouter();
 
@@ -155,7 +155,7 @@ describe("init", () => {
     expect(hoisted.pushMock).not.toHaveBeenCalled();
   });
 
-  it("checks nothing in development mode while the store has analytics off", async () => {
+  it("checks nothing in development mode while the store has the module off", async () => {
     hoisted.isDevelopment = true;
     hoisted.enabledKeys.clear();
     const router = buildRouter();

@@ -21,7 +21,7 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     }
 
     // Fixed now: a view that waits for its type is sent when the visitor may already be on another page.
-    const viewed: CaptureOptionsType = { path: getPagePath(route), occurredAt: new Date() };
+    const viewed: CaptureOptionsType = { path: getPagePath(route), occurredDate: new Date() };
 
     function capturePageView(pageType: string | undefined): void {
       capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType }, viewed);

@@ -107,9 +107,9 @@ const independentModules: ModuleType[] = [
     schemaPath: `${backendUrl}/graphql/mfa`,
   },
   {
-    name: "Analytics",
-    apiPath: "client-app/modules/analytics/api/graphql",
-    schemaPath: `${backendUrl}/graphql/analytics`,
+    name: "CustomerActivity",
+    apiPath: "client-app/modules/customer-activity/api/graphql",
+    schemaPath: `${backendUrl}/graphql/customer-activity`,
   },
   /* EXPERIMENTAL FEATURE
   {

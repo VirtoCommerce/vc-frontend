@@ -27,8 +27,8 @@ vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
 }));
 
-vi.mock("./composables/useAnalyticsQueue", () => ({
-  useAnalyticsQueue: (options: unknown) => {
+vi.mock("./composables/useActivityQueue", () => ({
+  useActivityQueue: (options: unknown) => {
     hoisted.queueOptionsMock(options);
     return { capture: hoisted.captureMock, flush: hoisted.flushMock };
   },
