@@ -1,0 +1,70 @@
+<template>
+  <div
+    :class="['demo-home-why-buy-card', `demo-home-why-buy-card--${tone}`, { 'demo-home-why-buy-card--large': large }]"
+  >
+    <h3 class="demo-home-why-buy-card__title">{{ title }}</h3>
+
+    <p class="demo-home-why-buy-card__text">{{ text }}</p>
+  </div>
+</template>
+
+<script setup lang="ts">
+interface IProps {
+  title: string;
+  text: string;
+  tone: "accent" | "sand" | "taupe";
+  large?: boolean;
+}
+
+defineProps<IProps>();
+</script>
+
+<style lang="scss">
+@use "@/shared/demo-home/styles/demo-home-mixins" as *;
+
+.demo-home-why-buy-card {
+  $sand: "";
+
+  @apply flex flex-col rounded-[--vc-radius] px-6 py-[1.625rem];
+
+  &--accent {
+    @apply bg-primary-500 text-additional-50;
+  }
+
+  &--sand {
+    $sand: &;
+
+    @apply bg-neutral-100 text-neutral-950;
+  }
+
+  &--taupe {
+    @include demo-home-ink;
+  }
+
+  &--large {
+    @media (width >= theme("screens.lg")) {
+      @apply px-[1.875rem] pb-8 pt-7;
+    }
+  }
+
+  &__title {
+    @apply font-heading text-[1.25rem] font-black leading-[1.2];
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[1.625rem];
+    }
+  }
+
+  &__text {
+    @apply mt-2.5 text-sm leading-normal;
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[0.9375rem];
+    }
+
+    #{$sand} & {
+      @apply text-neutral-700;
+    }
+  }
+}
+</style>

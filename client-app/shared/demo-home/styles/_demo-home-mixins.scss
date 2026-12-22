@@ -1,0 +1,34 @@
+// The demo home's looks that several of its blocks share, each value written once. Mixins only: a rule here would
+// be emitted once per consumer. A design's files cannot load this file: they write their own values.
+
+// The small capitals line above a title.
+@mixin demo-home-eyebrow {
+  @apply text-xs font-bold uppercase leading-tight tracking-[0.06em] text-[--link-color];
+}
+
+// A section's title, set through the kit typography's tokens.
+@mixin demo-home-title {
+  --vc-typography-font-size: 1.625rem;
+  --vc-typography-line-height: 1.8125rem;
+  --vc-typography-font-weight: 700;
+  --vc-typography-letter-spacing: -0.01em;
+
+  @media (width >= theme("screens.lg")) {
+    --vc-typography-font-size: 1.875rem;
+    --vc-typography-line-height: 2.25rem;
+  }
+}
+
+// The space between the tiles of one grid.
+@mixin demo-home-gutter($property: gap) {
+  #{$property}: theme("spacing.5");
+
+  @media (width >= theme("screens.lg")) {
+    #{$property}: theme("spacing.6");
+  }
+}
+
+// The header's dark surface (the suppliers plate, the call to action, the quote), in both themes.
+@mixin demo-home-ink {
+  @apply border-[--header-top-bg-color] bg-[--header-top-bg-color] text-[--header-top-text-color];
+}
