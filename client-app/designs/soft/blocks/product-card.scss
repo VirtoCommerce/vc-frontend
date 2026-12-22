@@ -108,4 +108,17 @@
       }
     }
   }
+
+  // The card's stepper sets its figure at 14px bold between 28px buttons; the kit sizes an icon button by its height
+  // and min-width.
+  &__add-to-cart {
+    .vc-quantity-stepper__input .vc-input__input {
+      @apply text-sm font-bold;
+    }
+
+    .vc-quantity-stepper__decrement,
+    .vc-quantity-stepper__increment {
+      @apply h-7 min-w-7;
+    }
+  }
 }
