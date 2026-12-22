@@ -377,59 +377,12 @@ watch(opened, (value: boolean) => {
 
 <style lang="scss">
 .vc-popover {
-  $popper: "";
-  $shadow: "";
-
-  @apply max-w-full;
-
-  &__trigger {
-    @apply max-w-full size-full;
-  }
-
-  &__popper {
-    $popper: &;
-
-    @apply absolute top-0 w-5 h-2.5 p-1 overflow-hidden;
-  }
-
   &__body {
     // For teleportation cases, variables are declared in &__body
     --props-bg-color: v-bind(_bgColor);
     --props-radius: v-bind(_radius);
-    --bg-color: var(--props-bg-color, var(--vc-popover-bg-color, transparent));
-    --radius: var(--props-radius, var(--vc-popover-radius, var(--vc-radius, 0.5rem)));
-    --arrow-color: var(--props-bg-color, var(--vc-popover-bg-color, var(--color-additional-50)));
-    --padding: var(--vc-popover-padding, 0px);
-    --border-width: var(--vc-popover-border-width, 0px);
-    --border-color: var(--vc-popover-border-color, var(--color-neutral-200));
-
-    // Radius only shapes the focus ring a dialog panel gets when it takes focus: the body itself
-    // paints nothing, the card is drawn by &__content.
-    @apply max-w-[100vw] rounded-[--radius];
-
-    &:has(#{$popper}) {
-      @apply pt-2.5;
-    }
-
-    &--shadow {
-      $shadow: &;
-    }
-  }
-
-  &__arrow {
-    @apply w-3 h-3 rotate-45 bg-[--arrow-color];
-
-    #{$shadow} & {
-      @apply shadow-md;
-    }
-  }
-
-  &__content {
-    @apply border-[length:--border-width] border-[--border-color] bg-[--bg-color] p-[--padding] rounded-[--radius];
-
-    #{$shadow} & {
-      @apply shadow-lg;
-    }
   }
 }
 </style>
+
+<style lang="scss" src="./vc-popover.scss"></style>

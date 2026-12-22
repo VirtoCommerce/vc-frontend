@@ -168,14 +168,4 @@ defineExpose({
 });
 </script>
 
-<style lang="scss">
-.vc-select-field {
-  --vc-input-cursor: pointer;
-
-  @apply w-full;
-
-  &--opened {
-    --vc-input-cursor: auto;
-  }
-}
-</style>
+<style lang="scss" src="./vc-select-field.scss"></style>

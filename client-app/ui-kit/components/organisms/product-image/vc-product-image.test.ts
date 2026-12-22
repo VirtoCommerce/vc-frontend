@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import VcProductImage from "./vc-product-image.vue";
-import source from "./vc-product-image.vue?raw";
+
+const source = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "vc-product-image.scss"), "utf8");
 
 enableAutoUnmount(afterEach);
 

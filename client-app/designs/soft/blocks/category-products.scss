@@ -1,5 +1,21 @@
 .category-products {
   &__list {
+    // Two columns until containers.3xl, not 2xl: soft's cards keep wider in a tablet's listing. The later steps are
+    // restated, as this layer outranks the component's.
+    &--grid {
+      @container category-products (min-width: theme("containers.2xl")) {
+        --category-products-columns: 2;
+      }
+
+      @container category-products (min-width: theme("containers.3xl")) {
+        --category-products-columns: var(--columnsAmountTablet);
+      }
+
+      @container category-products (min-width: theme("containers.4xl")) {
+        --category-products-columns: var(--columnsAmountDesktop);
+      }
+    }
+
     // On a phone the list rows' fill reaches into the listing card's padding by the rows' own padding.
     &--list {
       @media (width < theme("screens.md")) {

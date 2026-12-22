@@ -44,7 +44,8 @@ catches anything, so everything else below is review-only. Severity guide: break
    (`<VcButton class="mt-4">` inside a BEM file → give it an element class `&__submit`). In a legacy
    utility-only file a small edit may stay in utilities; new markup there must not start a second system.
 3. `<style lang="scss">` without `scoped` (isolation comes from the block name), no `:deep()` / `::v-deep`.
-   Block order: `<template>` → `<script setup>` → `<style>`.
+   Block order: `<template>` → `<script setup>` → `<style>`. A kit component keeps its styles in `vc-<name>.scss`
+   next to the `.vue` (`ui-kit-internals.md` rule 2).
 4. Global files:
    - `_colors.scss` and `preflight.scss`: their "DO NOT EDIT" header is for client forks; the theme edits them rarely and deliberately.
    - `ui-kit/presets/<name>.scss` (kit blocks) and `assets/presets/<name>.scss` (app blocks, the theme's own presets): an optional preset recolour stylesheet in `@layer vc.preset`: a component's colour
@@ -98,8 +99,8 @@ catches anything, so everything else below is review-only. Severity guide: break
     `class="x__item" :class="{ 'x__item--active': isActive }"`. A template literal (``:class="`x--${tone}`"``)
     only for enum-like modifiers. Never build Tailwind classes dynamically (`` `bg-${color}-500` ``): Tailwind
     can't see them and they silently do nothing.
-13. **States through Sass variables — capture, don't repeat** (kit and app alike; reference `vc-button.vue`,
-    `vc-chip.vue`). Declare `$name: "";` for every state at the top of the block, assign `&--name { $name: &; }`,
+13. **States through Sass variables — capture, don't repeat** (kit and app alike; reference `vc-button.scss`,
+    `vc-chip.scss`). Declare `$name: "";` for every state at the top of the block, assign `&--name { $name: &; }`,
     then use `#{$name} & { ... }` inside the element — every element keeps all its rules in one place. Every root
     state gets a variable, even when it is read once: a modifier, its negation (`&:not(#{$disabled}) { $enabled: &; }`)
     or a combination (`&--clickable:not(#{$disabled}) { $clickable: &; }`); never `#{$self}--mod &` or

@@ -1,0 +1,105 @@
+@use "@/ui-kit/styles/focus-ring" as *;
+
+.vc-scrollbar {
+  $vertical: "";
+  $horizontal: "";
+  $disabled: "";
+  $no-bar: "";
+  $stable-gutter: "";
+
+  --track-color: var(--vc-scrollbar-track-color, var(--props-track-color, theme("colors.neutral.100")));
+
+  --thumb-color: var(--vc-scrollbar-thumb-color, var(--props-thumb-color, theme("colors.neutral.400")));
+
+  overflow: unset;
+
+  // A scroll region is size-constrained by construction, so an outset ring clips
+  // against its container: invert the shared offset.
+  &:focus-visible {
+    @include focus-ring($inset: true);
+  }
+
+  &--vertical {
+    $vertical: &;
+
+    @apply overflow-y-auto;
+  }
+
+  &--horizontal {
+    $horizontal: &;
+
+    @apply overflow-x-auto;
+  }
+
+  &--disabled {
+    $disabled: &;
+
+    @apply overflow-hidden;
+  }
+
+  &--no-bar {
+    $no-bar: &;
+
+    /* Firefox */
+    scrollbar-width: none;
+
+    /* IE and Edge */
+    -ms-overflow-style: none;
+
+    /* WebKit browsers (Chrome, Safari) */
+    &::-webkit-scrollbar {
+      @apply hidden;
+    }
+  }
+
+  &--stable-gutter {
+    $stable-gutter: &;
+  }
+
+  &#{$vertical}:not(#{$horizontal}) {
+    @apply overflow-x-hidden;
+  }
+
+  &#{$horizontal}:not(#{$vertical}) {
+    @apply overflow-y-hidden;
+  }
+
+  &#{$vertical}#{$stable-gutter} {
+    scrollbar-gutter: stable;
+  }
+
+  &#{$horizontal}:not(#{$no-bar}),
+  &#{$vertical}:not(#{$no-bar}) {
+    scroll-behavior: smooth;
+
+    /* Firefox */
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--thumb-color) var(--track-color);
+    }
+
+    /* webkit */
+    &:hover {
+      &::-webkit-scrollbar-track {
+        @apply opacity-100;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        @apply opacity-100;
+      }
+    }
+
+    &::-webkit-scrollbar {
+      @apply size-[--vc-scrollbar-size];
+    }
+
+    &::-webkit-scrollbar-track {
+      @apply bg-[--track-color] opacity-70 rounded;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      @apply bg-[--thumb-color] opacity-70 rounded;
+    }
+  }
+}

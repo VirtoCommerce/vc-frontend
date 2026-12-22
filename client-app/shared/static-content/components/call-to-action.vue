@@ -1,15 +1,15 @@
 <template>
-  <div class="call-to-action-block py-10 lg:py-24" :class="background">
-    <div class="mx-auto w-full max-w-screen-xl px-5 md:px-12">
-      <div class="flex flex-col items-center justify-between space-y-10 lg:block">
-        <div class="text-50 text-center text-2xl font-bold lg:text-3xl">{{ title }}</div>
+  <div class="call-to-action-block" :class="background">
+    <div class="call-to-action-block__container">
+      <div class="call-to-action-block__content">
+        <div class="call-to-action-block__title">{{ title }}</div>
 
-        <div class="flex w-full items-center justify-center space-x-6">
+        <div class="call-to-action-block__buttons">
           <VcButton
             v-for="(item, index) in buttons"
             :key="index"
             v-bind="{ ...getSectionLinkAttr(item.link), ...getPreviewFieldAttrs(`buttons.${index}.label`) }"
-            class="flex-1 lg:flex-none"
+            class="call-to-action-block__button"
           >
             {{ item.label }}
           </VcButton>
@@ -38,8 +38,57 @@ defineProps<IProps>();
 
 <style lang="scss">
 .call-to-action-block {
-  &.bg-neutral-800 .text-50 {
-    @apply text-additional-50;
+  $dark: "";
+
+  @apply py-10;
+
+  @media (width >= theme("screens.lg")) {
+    @apply py-24;
+  }
+
+  // The background is a class name that comes from page builder content.
+  &.bg-neutral-800 {
+    $dark: &;
+  }
+
+  &__container {
+    @apply mx-auto w-full max-w-screen-xl px-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+  }
+
+  &__content {
+    @apply flex flex-col items-center justify-between;
+
+    @media (width >= theme("screens.lg")) {
+      @apply block;
+    }
+  }
+
+  &__title {
+    @apply text-center text-2xl font-bold;
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-3xl;
+    }
+
+    #{$dark} & {
+      @apply text-additional-50;
+    }
+  }
+
+  &__buttons {
+    @apply mt-10 flex w-full items-center justify-center gap-x-6;
+  }
+
+  &__button {
+    @apply flex-1;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-none;
+    }
   }
 }
 </style>
