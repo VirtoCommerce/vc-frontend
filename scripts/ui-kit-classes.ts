@@ -73,7 +73,7 @@ function classSource({ vue, shared = "" }: IKitComponent): string {
   const { template, script, scriptSetup } = parseSfc(vue).descriptor;
   const code = [template?.content, script?.content, scriptSetup?.content, shared].join("\n");
 
-  return maskExpressions(code.replace(COMMENT, ""));
+  return maskExpressions(code.split(COMMENT).join(" "));
 }
 
 function styledClasses(css: string): string[] {
@@ -98,8 +98,8 @@ export function publicNames(component: IKitComponent): string[] {
   const { block, vue, css } = component;
   const source = classSource(component);
   // Not after `/`, `.` or `-`: that is a file name, a selector or another block.
-  const ownClass = String.raw`(?<![\w./-])${block}(?:(?:__|--)[\w*-]+)?(?![\w./-])`;
-  const rendered = source.match(new RegExp(ownClass, "g")) ?? [];
+  const ownClass = new RegExp(String.raw`(?<![\w./-])${block}(?:(?:__|--)[\w*-]+)?(?![\w./-])`, "g");
+  const rendered = [...source.matchAll(ownClass)].map(([name]) => name);
   const patterns = [...rendered, ...(source.match(UNNAMED_CLASS) ?? [])]
     .filter((name) => name.includes("*"))
     .map((name) => new RegExp("^" + name.replaceAll("*", String.raw`[\w-]+`) + "$"));
