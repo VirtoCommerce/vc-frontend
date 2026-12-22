@@ -155,7 +155,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
-import { getReorderLines, toSearchPhraseKeyword } from "@/core/utilities";
+import { getReorderLines } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
 import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
@@ -359,9 +359,7 @@ function resetSearch(): void {
 }
 
 function showOrders(product: PurchasedProductFragment): void {
-  const term = product.sku || product.name;
-
-  emit("showOrders", term ? toSearchPhraseKeyword(term) : "");
+  emit("showOrders", product.sku || product.name || "");
 }
 
 async function reorder(productId: string): Promise<void> {

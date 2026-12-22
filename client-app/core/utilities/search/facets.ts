@@ -38,6 +38,11 @@ export function toSearchPhraseKeyword(value: string): string {
   return `"${escapeFilterSyntaxValue(value)}"`;
 }
 
+/** Text typed into a search box as a search phrase: words are matched separately, syntax characters are plain text. */
+export function toSearchPhrase(text: string): string {
+  return text.split(/\s+/).filter(Boolean).map(toSearchPhraseKeyword).join(" ");
+}
+
 /**
  * Generates a filter expression for category subtree filtering
  * @param payload - Object containing catalogId and optional categoryId

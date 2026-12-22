@@ -14,6 +14,7 @@ import {
   getFilterExpressionFromFacets,
   generateFilterExpressionFromFilters,
   escapeFilterSyntaxValue,
+  toSearchPhrase,
   toSearchPhraseKeyword,
   termFacetToCommonFacet,
   rangeFacetToCommonFacet,
@@ -717,5 +718,20 @@ describe("toSearchPhraseKeyword", () => {
   it("escapes quotes and backslashes inside the quoted value", () => {
     expect(toSearchPhraseKeyword('12" pipe')).toBe('"12\\" pipe"');
     expect(toSearchPhraseKeyword("A\\B")).toBe('"A\\\\B"');
+  });
+});
+
+describe("toSearchPhrase", () => {
+  it("keeps plain words as they are", () => {
+    expect(toSearchPhrase("cola  crate")).toBe("cola crate");
+  });
+
+  it("quotes only the words with syntax characters", () => {
+    expect(toSearchPhrase('1" Steel Bolt')).toBe(String.raw`"1\"" Steel Bolt`);
+    expect(toSearchPhrase("[Crate] Bomonti ALC.: 4.5% 50cl")).toBe('"[Crate]" Bomonti "ALC.:" "4.5%" 50cl');
+  });
+
+  it("returns an empty phrase for blank text", () => {
+    expect(toSearchPhrase("  ")).toBe("");
   });
 });
