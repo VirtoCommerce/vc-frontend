@@ -71,11 +71,7 @@
 
     <component :is="cellTag" class="purchased-product-row__cell purchased-product-row__cell--price">
       <div class="purchased-product-row__price">
-        <VcPriceDisplay
-          v-if="product.currentListPrice"
-          class="purchased-product-row__current"
-          :value="product.currentListPrice"
-        />
+        <Price v-if="currentPrice" class="purchased-product-row__current" :value="currentPrice" />
 
         <span v-if="priceChange" class="purchased-product-row__price-note">
           <OrderPriceChangeBadge :change="priceChange" />
@@ -192,7 +188,7 @@ import { useI18n } from "vue-i18n";
 import { ProductType } from "@/core/enums";
 import { getProductRoute, getReorderPriceChange } from "@/core/utilities";
 import { DEFAULT_DEBOUNCE_IN_MS, useShortCart } from "@/shared/cart";
-import { InStock } from "@/shared/catalog";
+import { InStock, Price } from "@/shared/catalog";
 import { useComponentId } from "@/ui-kit/composables";
 import OrderLinePhoto from "../orders/order-line-photo.vue";
 import OrderPriceChangeBadge from "../orders/order-price-change-badge.vue";
@@ -274,8 +270,23 @@ const ordersAndUnits = computed(() =>
   }),
 );
 
+// Both prices are for the last ordered quantity: `currentPrice.actual` is the price of a single unit.
+const currentPrice = computed(() => {
+  const { currentListPrice: list, currentPrice: price, lastQuantity } = props.product;
+
+  if (!list) {
+    return undefined;
+  }
+
+  const tier = price?.tierPrices
+    .filter(({ quantity }) => quantity <= lastQuantity)
+    .sort((a, b) => b.quantity - a.quantity)[0];
+
+  return { list, actual: tier?.price ?? price?.actual ?? list };
+});
+
 // Catalog prices before discounts on both sides, as the server compares them for "Price changed": a discount does
-// not read as a price change. The discounted price shows in the Reorder popup and the cart.
+// not read as a price change.
 const isSamePrice = computed(() => !!props.product.currentListPrice && !props.product.isPriceChanged);
 const priceChange = computed(() =>
   props.product.isPriceChanged
@@ -353,7 +364,12 @@ watch(
     }
 
     &--item {
+      // The column takes the space the others leave instead of growing with its text.
+      @apply w-full max-w-0;
+
       #{$card} & {
+        @apply w-auto max-w-none;
+
         grid-area: item;
       }
     }
@@ -426,7 +442,7 @@ watch(
   }
 
   &__current {
-    @apply text-base font-bold;
+    @apply justify-end text-base;
   }
 
   &__price-note {

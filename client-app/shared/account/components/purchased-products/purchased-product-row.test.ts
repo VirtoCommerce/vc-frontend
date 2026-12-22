@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
+import { Price } from "@/shared/catalog";
 import PurchasedProductRow from "./purchased-product-row.vue";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { ReorderLineType } from "@/core/utilities";
@@ -148,6 +149,27 @@ describe("PurchasedProductRow", () => {
 
     expect(text).toContain("pages.account.orders.reorder.price_down");
     expect(text).toContain('pages.account.orders.reorder.was_price{"price":"$10.00"}');
+  });
+
+  it.each([
+    { lastQuantity: 4, expected: 9 },
+    { lastQuantity: 12, expected: 7 },
+  ])("shows the discounted price of $lastQuantity units beside the catalog price", ({ lastQuantity, expected }) => {
+    const wrapper = mountRow({
+      product: createProduct({
+        lastQuantity,
+        currentPrice: {
+          actual: money(9),
+          tierPrices: [
+            { quantity: 10, price: money(7) },
+            { quantity: 1, price: money(9) },
+          ],
+        },
+      }),
+    });
+
+    expect(wrapper.findComponent(Price).props("value")).toEqual({ list: money(10), actual: money(expected) });
+    expect(wrapper.text()).toContain("pages.account.orders.by_item.same_price");
   });
 
   it("does not compare when the catalog price cannot be compared now", () => {

@@ -117,9 +117,19 @@
     </VcEmptyView>
 
     <template v-else>
+      <OrdersSort
+        v-if="isCardList"
+        class="orders__sort"
+        :columns="columns"
+        :sort="sort"
+        :disabled="ordersLoading"
+        @sort="applySorting"
+      />
+
       <VcWidget size="lg">
         <template #default-container>
           <OrdersList
+            :columns="columns"
             :loading="ordersLoading"
             :orders="orders"
             :sort="sort"
@@ -146,7 +156,7 @@ import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName, SortDirection } from "@/core/enums";
 import { Sort } from "@/core/types";
-import { getKeywordText } from "@/core/utilities";
+import { getKeywordText, toSearchPhrase } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
@@ -156,6 +166,7 @@ import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
+import OrdersSort from "./orders/orders-sort.vue";
 import type { FacetTermType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
 
@@ -196,7 +207,16 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const isMobile = breakpoints.smaller("sm");
+// Below lg the list shows cards, without the sortable header.
+const isCardList = breakpoints.smaller("lg");
 const isTouchScreen = useMediaQuery("(hover: none)");
+
+const columns = computed<VcTableColumnType[]>(() => [
+  { id: "number", title: t("pages.account.orders.quick_list.order_label"), sortable: true },
+  { id: "createdDate", title: t("pages.account.orders.date_label"), sortable: true, width: "10rem" },
+  { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
+  { id: "actions", width: "13rem", align: "right" },
+]);
 
 const statusChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName === "statuses"));
 
@@ -255,7 +275,7 @@ const catalogSearchRoute = computed(() => ({
 }));
 
 async function loadOrders() {
-  await fetchOrders(orderScope.value, getFilterExpression(keyword.value, appliedFilterData.value));
+  await fetchOrders(orderScope.value, getFilterExpression(toSearchPhrase(keyword.value), appliedFilterData.value));
   appliedKeyword.value = keyword.value;
   setFacetsLocalization(facets.value);
 }
@@ -370,6 +390,10 @@ watch(
     @media (width >= theme("screens.lg")) {
       @apply contents;
     }
+  }
+
+  &__sort {
+    @apply mb-3 justify-end;
   }
 
   &__search-summary {
