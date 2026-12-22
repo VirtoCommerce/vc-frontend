@@ -120,5 +120,10 @@
     .vc-quantity-stepper__increment {
       --size: theme("spacing.7");
     }
+
+    // Side padding that puts the buttons about as far from the field's sides as the field's height puts them from its top.
+    .vc-quantity-stepper__input .vc-input__container {
+      @apply px-1;
+    }
   }
 }
