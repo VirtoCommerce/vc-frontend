@@ -479,13 +479,13 @@ describe("product card structure", () => {
       }
     });
 
-    it("reads the bare count above the threshold in the grid, titled In stock", () => {
+    it("reads the bare count above the threshold in the grid, titled In stock: N", () => {
       for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
         const chip = stockChip(mountStructure(productWithStock(quantity), "grid"));
 
         expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe(String(quantity));
         expect(chip.props("color")).toBe("success");
-        expect(chip.attributes("title")).toBe("In stock");
+        expect(chip.attributes("title")).toBe(`In stock: ${quantity}`);
       }
     });
 
