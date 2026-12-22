@@ -332,7 +332,8 @@ front of every selector.
 
 The rules for block files:
 
-- A block file restyles only its own block (its block and its elements and modifiers).
+- A block file may restyle any component, not only its own block: `blocks/product-card.scss` may reach the kit's
+  `.vc-input__input` inside the card. Each selector still ends on a class of a component's block.
 - Its rules win over the component in every state, so write each state that should look different
   too (hover, disabled, active, modifiers).
 - Dark values go in `dark/<block>.scss`; they win over the component's dark styles.
@@ -912,8 +913,7 @@ so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no desi
 | A block or dark file names no `html` and no `[data-design]` | `html .footer-links` |
 | A block or dark file names no `.dark`: it is on `<html>`, so below the design's `html` it never matches; dark rules go in `dark/<block>.scss`, where `index.scss` adds `.dark` | `.dark .footer-links`, `.dark &` |
 | No `@apply` variant that styles an ancestor or sibling (`group-*`, `peer-*`): it puts a selector before `html[data-design]` and never matches; write the rule out | `@apply group-hover:underline`, `@apply peer-checked:underline` |
-| Every rule of a block or dark file styles its block: its last compound has `.<block>`, `.<block>__*` or `.<block>--*` | `.footer-links a`, `.footer-links > *` |
-| It names no other block outside `:not()`; `[class="…"]` and `[class~="…"]` count as classes | `.footer-links:has(.vc-button)` in `footer-links.scss` |
+| Every rule of a block or dark file styles a component's block, its own or another one: its last compound has a class of a component's block | `.footer-links a`, `.footer-links > *` |
 | It matches no `[class]` by presence, prefix or substring | `[class]`, `[class^="x"]`, `[class*="x"]` |
 | A design file loads only `.scss` files of its own folder and `sass:` modules | `@use "@/ui-kit/styles/focus-ring"`, `@use "../../x"`, a path that matches several files |
 | Its CSS holds no at-rule but `@media`, `@supports`, `@container` and `@starting-style` (and, in `index.scss`, the top-level `@layer` blocks) | `@keyframes`, `@layer`, `@import`, `@scope`, `@property` |
@@ -937,7 +937,7 @@ Preset stylesheets (`client-app/ui-kit/presets/<name>.scss`, then `client-app/as
 
 `check:designs` knows only host components' blocks, in designs and presets alike. A removed, renamed or
 remote block fails as a block file's name, and when a selector's last compound is left with no class of a
-host block (in a design, of the file's own block); next to or above such a class it passes.
+host block; next to or above such a class it passes.
 
 Vue transition classes (`*-enter-from`, `*-enter-active`, `*-enter-to`, the same for `leave`, and
 `*-move`) and state classes (`is-*`, `has-*`) are not blocks, so a block file may use them on its own
