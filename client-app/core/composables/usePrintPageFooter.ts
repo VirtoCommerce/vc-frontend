@@ -1,9 +1,14 @@
 import { useHead } from "@unhead/vue";
+import { toValue } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBrandProfile } from "./useBrandProfile";
+import type { MaybeRefOrGetter } from "vue";
 
 // One `useHead` key, so a later call replaces the footer instead of adding a second one.
 const PRINT_PAGE_FOOTER_KEY = "print-page-footer";
+
+/** Set on `<html>` while a page prints as a business document, so the page's own header and footer step aside. */
+export const PRINT_DOCUMENT_ATTRIBUTE = "data-print-document";
 
 const PAGE_PLACEHOLDER = "\u0000page\u0000";
 const PAGES_PLACEHOLDER = "\u0000pages\u0000";
@@ -40,8 +45,11 @@ export function toPrintPageFooterCss(left: string | undefined, pageNumberText: s
   return `@media print { @page { ${leftBox} @bottom-right { content: ${toPageNumberContent(pageNumberText)}; } } }`;
 }
 
-/** The printed sheet's footer: the store name on the left, "Page X of Y" on the right. */
-export function usePrintPageFooter() {
+/**
+ * The printed sheet's footer: the store name on the left, "Page X of Y" on the right. A document passes its own left
+ * text, which replaces the store name while it is mounted.
+ */
+export function usePrintPageFooter(leftText?: MaybeRefOrGetter<string | undefined>) {
   const { t } = useI18n();
   const { storeName } = useBrandProfile();
 
@@ -50,7 +58,7 @@ export function usePrintPageFooter() {
       {
         key: PRINT_PAGE_FOOTER_KEY,
         textContent: toPrintPageFooterCss(
-          storeName.value?.trim(),
+          (toValue(leftText) ?? storeName.value)?.trim(),
           t("common.labels.print_page_number", { page: PAGE_PLACEHOLDER, pages: PAGES_PLACEHOLDER }),
         ),
       },

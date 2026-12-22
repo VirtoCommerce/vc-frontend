@@ -1,88 +1,93 @@
 <template>
   <div v-if="quote">
-    <div class="space-y-3">
-      <VcBreadcrumbs :items="breadcrumbs" />
-    </div>
+    <QuotePrintDocument :quote="quote" :billing-address="billingAddress" :shipping-address="shippingAddress" />
 
-    <VcLayout sidebar-position="right">
-      <VcTypography tag="h1">
-        {{ $t("quote_details.title", [quote.number]) }}
-      </VcTypography>
+    <!-- On paper the quote prints as the document above -->
+    <div class="print:hidden">
+      <div class="space-y-3">
+        <VcBreadcrumbs :items="breadcrumbs" />
+      </div>
 
-      <template #sidebar>
-        <div v-if="quote.status === 'Proposal sent'" class="flex flex-wrap gap-3 max-md:mt-5">
-          <VcButton class="grow" variant="outline" @click="decline">
-            {{ $t("common.buttons.decline") }}
-          </VcButton>
+      <VcLayout sidebar-position="right">
+        <VcTypography tag="h1">
+          {{ $t("quote_details.title", [quote.number]) }}
+        </VcTypography>
 
-          <VcButton class="grow" @click="approve">
-            {{ $t("common.buttons.approve") }}
-          </VcButton>
-        </div>
-      </template>
-    </VcLayout>
+        <template #sidebar>
+          <div v-if="quote.status === 'Proposal sent'" class="flex flex-wrap gap-3 max-md:mt-5">
+            <VcButton class="grow" variant="outline" @click="decline">
+              {{ $t("common.buttons.decline") }}
+            </VcButton>
 
-    <VcLayout sidebar-position="right">
-      <!-- Quote products -->
-      <VcWidget size="lg">
-        <QuoteLineItems :items="quote.items" readonly />
-      </VcWidget>
+            <VcButton class="grow" @click="approve">
+              {{ $t("common.buttons.approve") }}
+            </VcButton>
+          </div>
+        </template>
+      </VcLayout>
 
-      <!-- Quote comment -->
-      <VcWidget
-        v-if="quote.comment"
-        :title="$t('quote_details.comment')"
-        prepend-icon="document-text"
-        size="lg"
-        class="mt-5"
-      >
-        <div class="text-base">
-          {{ quote.comment }}
-        </div>
-      </VcWidget>
+      <VcLayout sidebar-position="right">
+        <!-- Quote products -->
+        <VcWidget size="lg">
+          <QuoteLineItems :items="quote.items" readonly />
+        </VcWidget>
 
-      <VcWidget
-        v-if="quote.attachments?.length"
-        :title="$t('quote_details.files')"
-        size="lg"
-        prepend-icon="document-text"
-        class="mt-5"
-      >
-        <ul class="space-y-2 rounded-[--vc-radius] border border-neutral-200 px-3 py-4">
-          <li v-for="(attachment, index) in quote.attachments" :key="index">
-            <VcFile :file="getFile(attachment)" @download="onDownload" />
-          </li>
-        </ul>
-      </VcWidget>
-
-      <template #sidebar>
-        <QuoteSummary :quote="quote" class="mb-5 max-md:mt-5" />
-
-        <VcWidget :title="$t('quote_details.quote_data')" class="mb-5 max-md:order-first">
-          <div class="space-y-1">
-            <div class="flex text-base">
-              <span class="mr-2 font-bold">{{ $t("quote_details.created") }}:</span>
-
-              <span>{{ $d(quote.createdDate) }}</span>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <span class="text-base font-bold">{{ $t("quote_details.status") }}:</span>
-
-              <QuoteStatus size="sm" :status="quote.status" />
-            </div>
+        <!-- Quote comment -->
+        <VcWidget
+          v-if="quote.comment"
+          :title="$t('quote_details.comment')"
+          prepend-icon="document-text"
+          size="lg"
+          class="mt-5"
+        >
+          <div class="text-base">
+            {{ quote.comment }}
           </div>
         </VcWidget>
 
-        <VcWidget v-if="shippingAddress" :title="$t('quote_details.shipping_address')" class="mb-5">
-          <AddressInfo :address="shippingAddress!" />
+        <VcWidget
+          v-if="quote.attachments?.length"
+          :title="$t('quote_details.files')"
+          size="lg"
+          prepend-icon="document-text"
+          class="mt-5"
+        >
+          <ul class="space-y-2 rounded-[--vc-radius] border border-neutral-200 px-3 py-4">
+            <li v-for="(attachment, index) in quote.attachments" :key="index">
+              <VcFile :file="getFile(attachment)" @download="onDownload" />
+            </li>
+          </ul>
         </VcWidget>
 
-        <VcWidget v-if="billingAddress" :title="$t('quote_details.billing_address')">
-          <AddressInfo :address="billingAddress!" />
-        </VcWidget>
-      </template>
-    </VcLayout>
+        <template #sidebar>
+          <QuoteSummary :quote="quote" class="mb-5 max-md:mt-5" />
+
+          <VcWidget :title="$t('quote_details.quote_data')" class="mb-5 max-md:order-first">
+            <div class="space-y-1">
+              <div class="flex text-base">
+                <span class="mr-2 font-bold">{{ $t("quote_details.created") }}:</span>
+
+                <span>{{ $d(quote.createdDate) }}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-base font-bold">{{ $t("quote_details.status") }}:</span>
+
+                <QuoteStatus size="sm" :status="quote.status" />
+              </div>
+            </div>
+          </VcWidget>
+
+          <VcWidget v-if="shippingAddress" :title="$t('quote_details.shipping_address')" class="mb-5">
+            <AddressInfo :address="shippingAddress!" />
+          </VcWidget>
+
+          <VcWidget v-if="billingAddress" :title="$t('quote_details.billing_address')">
+            <AddressInfo :address="billingAddress!" />
+          </VcWidget>
+        </template>
+      </VcLayout>
+    </div>
   </div>
 
   <VcLoaderOverlay v-else no-bg />
@@ -99,6 +104,7 @@ import { downloadFile } from "@/shared/files";
 import { useNotifications } from "@/shared/notification";
 import type { QuoteAttachmentType } from "@/modules/quotes/api/graphql/types";
 import QuoteLineItems from "@/modules/quotes/components/quote-line-items.vue";
+import QuotePrintDocument from "@/modules/quotes/components/quote-print-document.vue";
 import QuoteStatus from "@/modules/quotes/components/quote-status.vue";
 import QuoteSummary from "@/modules/quotes/components/quote-summary.vue";
 

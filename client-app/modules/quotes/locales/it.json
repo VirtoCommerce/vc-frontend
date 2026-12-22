@@ -76,6 +76,13 @@
     "error": {
       "approve": "Il preventivo non può essere approvato",
       "decline": "Il preventivo non può essere rifiutato"
+    },
+    "print": {
+      "title": "Preventivo",
+      "number": "N. preventivo",
+      "date": "Data del preventivo",
+      "total": "Totale del preventivo ({currency})",
+      "note": "I prezzi del preventivo sono soggetti all'accettazione dell'ordine da parte del venditore. Questo preventivo non è una fattura."
     }
   }
 }

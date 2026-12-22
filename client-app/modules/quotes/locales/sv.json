@@ -76,6 +76,13 @@
     "error": {
       "approve": "Offerten kan inte godkännas",
       "decline": "Offerten kan inte nekas"
+    },
+    "print": {
+      "title": "Offert",
+      "number": "Offertnr",
+      "date": "Offertdatum",
+      "total": "Offert totalt ({currency})",
+      "note": "Offererade priser gäller under förutsättning att säljaren godkänner beställningen. Denna offert är ingen faktura."
     }
   }
 }

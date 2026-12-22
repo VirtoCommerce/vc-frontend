@@ -1401,6 +1401,37 @@
           "description": "Kontrollera anslutningen och försök igen."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Faktureras till",
+      "ship_to": "Levereras till",
+      "shipping_and_payment": "Frakt och betalning",
+      "ship_via": "Fraktsätt",
+      "payment": "Betalning",
+      "index": "Nr",
+      "item": "Artikel",
+      "unit_price": "Styckpris",
+      "quantity": "Antal",
+      "amount": "Belopp",
+      "sales_tax": "Moms",
+      "calculated_at_checkout": "Beräknas i kassan",
+      "printed": "Utskriven {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Orderbekräftelse",
+        "number": "Ordernr",
+        "date": "Orderdatum",
+        "total": "Totalt ({currency})"
+      },
+      "cart": {
+        "title": "Kostnadsförslag för varukorg",
+        "prepared": "Upprättad",
+        "items": "Artiklar",
+        "currency": "Valuta",
+        "total": "Beräknat totalt ({currency})",
+        "note": "Detta är ingen faktura. Tillgänglighet, frakt, skatt och kampanjer är inte slutgiltiga förrän beställningen läggs."
+      }
     }
   },
   "pages": {

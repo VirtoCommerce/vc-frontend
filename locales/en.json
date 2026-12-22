@@ -1401,6 +1401,37 @@
           "description": "Check your connection and try again."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Bill to",
+      "ship_to": "Ship to",
+      "shipping_and_payment": "Shipping & payment",
+      "ship_via": "Ship via",
+      "payment": "Payment",
+      "index": "#",
+      "item": "Item",
+      "unit_price": "Unit price",
+      "quantity": "Qty",
+      "amount": "Amount",
+      "sales_tax": "Sales tax",
+      "calculated_at_checkout": "Calculated at checkout",
+      "printed": "Printed {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Order confirmation",
+        "number": "Order no.",
+        "date": "Order date",
+        "total": "Total ({currency})"
+      },
+      "cart": {
+        "title": "Cart estimate",
+        "prepared": "Prepared",
+        "items": "Items",
+        "currency": "Currency",
+        "total": "Estimated total ({currency})",
+        "note": "This is not an invoice. Availability, shipping, tax and promotions are not final until the order is placed."
+      }
     }
   },
   "pages": {

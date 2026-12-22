@@ -1401,6 +1401,37 @@
           "description": "Sprawdź połączenie i spróbuj ponownie."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Nabywca",
+      "ship_to": "Odbiorca",
+      "shipping_and_payment": "Dostawa i płatność",
+      "ship_via": "Sposób dostawy",
+      "payment": "Płatność",
+      "index": "Lp.",
+      "item": "Produkt",
+      "unit_price": "Cena jedn.",
+      "quantity": "Ilość",
+      "amount": "Kwota",
+      "sales_tax": "Podatek od sprzedaży",
+      "calculated_at_checkout": "Obliczane przy składaniu zamówienia",
+      "printed": "Wydrukowano {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Potwierdzenie zamówienia",
+        "number": "Nr zamówienia",
+        "date": "Data zamówienia",
+        "total": "Razem ({currency})"
+      },
+      "cart": {
+        "title": "Wycena koszyka",
+        "prepared": "Przygotowano",
+        "items": "Pozycje",
+        "currency": "Waluta",
+        "total": "Szacowana suma ({currency})",
+        "note": "To nie jest faktura. Dostępność, dostawa, podatki i promocje są ostateczne dopiero po złożeniu zamówienia."
+      }
     }
   },
   "pages": {

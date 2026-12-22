@@ -1401,6 +1401,37 @@
           "description": "Verifique sua conexão e tente novamente."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Faturar a",
+      "ship_to": "Enviar para",
+      "shipping_and_payment": "Envio e pagamento",
+      "ship_via": "Método de envio",
+      "payment": "Pagamento",
+      "index": "N.º",
+      "item": "Item",
+      "unit_price": "Preço unitário",
+      "quantity": "Qtd.",
+      "amount": "Valor",
+      "sales_tax": "Imposto sobre vendas",
+      "calculated_at_checkout": "Calculado no checkout",
+      "printed": "Impresso em {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Confirmação do pedido",
+        "number": "N.º do pedido",
+        "date": "Data do pedido",
+        "total": "Total ({currency})"
+      },
+      "cart": {
+        "title": "Estimativa do carrinho",
+        "prepared": "Preparado em",
+        "items": "Itens",
+        "currency": "Moeda",
+        "total": "Total estimado ({currency})",
+        "note": "Isto não é uma fatura. Disponibilidade, envio, impostos e promoções só são definitivos quando o pedido é feito."
+      }
     }
   },
   "pages": {

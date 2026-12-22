@@ -145,6 +145,11 @@ onDeactivated(() => {
 
     @media print {
       @apply flex;
+
+      // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
+      [data-print-document] & {
+        @apply hidden;
+      }
     }
   }
 

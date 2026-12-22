@@ -1401,6 +1401,37 @@
           "description": "Tarkista yhteys ja yritä uudelleen."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Laskutus",
+      "ship_to": "Toimitus",
+      "shipping_and_payment": "Toimitus ja maksu",
+      "ship_via": "Toimitustapa",
+      "payment": "Maksu",
+      "index": "Nro",
+      "item": "Tuote",
+      "unit_price": "Yksikköhinta",
+      "quantity": "Määrä",
+      "amount": "Summa",
+      "sales_tax": "Myyntivero",
+      "calculated_at_checkout": "Lasketaan kassalla",
+      "printed": "Tulostettu {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Tilausvahvistus",
+        "number": "Tilausnro",
+        "date": "Tilauspäivä",
+        "total": "Yhteensä ({currency})"
+      },
+      "cart": {
+        "title": "Ostoskorin arvio",
+        "prepared": "Laadittu",
+        "items": "Rivejä",
+        "currency": "Valuutta",
+        "total": "Arvioitu yhteensä ({currency})",
+        "note": "Tämä ei ole lasku. Saatavuus, toimitus, verot ja kampanjat vahvistuvat vasta tilausta tehtäessä."
+      }
     }
   },
   "pages": {

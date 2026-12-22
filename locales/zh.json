@@ -1401,6 +1401,37 @@
           "description": "请检查网络连接后重试。"
         }
       }
+    },
+    "print_document": {
+      "bill_to": "账单寄往",
+      "ship_to": "收货地址",
+      "shipping_and_payment": "配送和付款",
+      "ship_via": "配送方式",
+      "payment": "付款",
+      "index": "序号",
+      "item": "商品",
+      "unit_price": "单价",
+      "quantity": "数量",
+      "amount": "金额",
+      "sales_tax": "销售税",
+      "calculated_at_checkout": "结账时计算",
+      "printed": "打印于 {date}",
+      "document": "{title} {number}",
+      "detail": "{label}：{value}",
+      "order": {
+        "title": "订单确认",
+        "number": "订单号",
+        "date": "订单日期",
+        "total": "合计（{currency}）"
+      },
+      "cart": {
+        "title": "购物车估价单",
+        "prepared": "编制日期",
+        "items": "商品数",
+        "currency": "货币",
+        "total": "预计合计（{currency}）",
+        "note": "这不是发票。库存、配送、税费和促销在下单时才最终确定。"
+      }
     }
   },
   "pages": {

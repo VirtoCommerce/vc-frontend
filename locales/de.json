@@ -1401,6 +1401,37 @@
           "description": "Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Rechnungsempfänger",
+      "ship_to": "Lieferadresse",
+      "shipping_and_payment": "Versand & Zahlung",
+      "ship_via": "Versandart",
+      "payment": "Zahlung",
+      "index": "Nr.",
+      "item": "Artikel",
+      "unit_price": "Einzelpreis",
+      "quantity": "Menge",
+      "amount": "Betrag",
+      "sales_tax": "Umsatzsteuer",
+      "calculated_at_checkout": "Wird an der Kasse berechnet",
+      "printed": "Gedruckt am {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Auftragsbestätigung",
+        "number": "Bestell-Nr.",
+        "date": "Bestelldatum",
+        "total": "Gesamt ({currency})"
+      },
+      "cart": {
+        "title": "Warenkorb-Kostenvoranschlag",
+        "prepared": "Erstellt",
+        "items": "Positionen",
+        "currency": "Währung",
+        "total": "Voraussichtlicher Gesamtbetrag ({currency})",
+        "note": "Dies ist keine Rechnung. Verfügbarkeit, Versand, Steuern und Aktionen stehen erst mit der Bestellung fest."
+      }
     }
   },
   "pages": {

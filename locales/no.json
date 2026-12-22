@@ -1401,6 +1401,37 @@
           "description": "Sjekk tilkoblingen og prøv igjen."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Faktureres til",
+      "ship_to": "Leveres til",
+      "shipping_and_payment": "Frakt og betaling",
+      "ship_via": "Fraktmåte",
+      "payment": "Betaling",
+      "index": "Nr.",
+      "item": "Vare",
+      "unit_price": "Enhetspris",
+      "quantity": "Ant.",
+      "amount": "Beløp",
+      "sales_tax": "Merverdiavgift",
+      "calculated_at_checkout": "Beregnes i kassen",
+      "printed": "Skrevet ut {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Ordrebekreftelse",
+        "number": "Ordrenr.",
+        "date": "Ordredato",
+        "total": "Totalt ({currency})"
+      },
+      "cart": {
+        "title": "Overslag for handlekurv",
+        "prepared": "Utarbeidet",
+        "items": "Varer",
+        "currency": "Valuta",
+        "total": "Anslått totalt ({currency})",
+        "note": "Dette er ikke en faktura. Tilgjengelighet, frakt, avgifter og kampanjer er ikke endelige før bestillingen er lagt inn."
+      }
     }
   },
   "pages": {

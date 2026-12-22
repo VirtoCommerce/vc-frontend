@@ -76,6 +76,13 @@
     "error": {
       "approve": "A cotação não pode ser aprovada",
       "decline": "A cotação não pode ser recusada"
+    },
+    "print": {
+      "title": "Cotação",
+      "number": "N.º da cotação",
+      "date": "Data da cotação",
+      "total": "Total da cotação ({currency})",
+      "note": "Os preços cotados estão sujeitos à aceitação do pedido pelo vendedor. Esta cotação não é uma fatura."
     }
   }
 }

@@ -76,6 +76,13 @@
     "error": {
       "approve": "Tilbudet kan ikke godkjennes",
       "decline": "Tilbudet kan ikke avslås"
+    },
+    "print": {
+      "title": "Tilbud",
+      "number": "Tilbudsnr.",
+      "date": "Tilbudsdato",
+      "total": "Tilbud totalt ({currency})",
+      "note": "Tilbudte priser forutsetter at selgeren aksepterer bestillingen. Dette tilbudet er ikke en faktura."
     }
   }
 }

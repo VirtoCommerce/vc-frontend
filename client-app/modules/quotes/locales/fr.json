@@ -76,6 +76,13 @@
     "error": {
       "approve": "Le devis ne peut pas être approuvé",
       "decline": "Le devis ne peut pas être refusé"
+    },
+    "print": {
+      "title": "Devis",
+      "number": "N° de devis",
+      "date": "Date du devis",
+      "total": "Total du devis ({currency})",
+      "note": "Les prix du devis sont soumis à l'acceptation de la commande par le vendeur. Ce devis n'est pas une facture."
     }
   }
 }

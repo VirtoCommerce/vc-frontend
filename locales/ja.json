@@ -1401,6 +1401,37 @@
           "description": "接続を確認して、もう一度お試しください。"
         }
       }
+    },
+    "print_document": {
+      "bill_to": "請求先",
+      "ship_to": "配送先",
+      "shipping_and_payment": "配送と支払い",
+      "ship_via": "配送方法",
+      "payment": "支払い",
+      "index": "No.",
+      "item": "商品",
+      "unit_price": "単価",
+      "quantity": "数量",
+      "amount": "金額",
+      "sales_tax": "売上税",
+      "calculated_at_checkout": "購入手続き時に計算",
+      "printed": "印刷日 {date}",
+      "document": "{title} {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "注文確認書",
+        "number": "注文番号",
+        "date": "注文日",
+        "total": "合計（{currency}）"
+      },
+      "cart": {
+        "title": "カート見積書",
+        "prepared": "作成日",
+        "items": "品目数",
+        "currency": "通貨",
+        "total": "見積合計（{currency}）",
+        "note": "これは請求書ではありません。在庫、配送、税金、プロモーションは注文確定時に決まります。"
+      }
     }
   },
   "pages": {

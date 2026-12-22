@@ -1401,6 +1401,37 @@
           "description": "Vérifiez votre connexion et réessayez."
         }
       }
+    },
+    "print_document": {
+      "bill_to": "Facturer à",
+      "ship_to": "Livrer à",
+      "shipping_and_payment": "Livraison et paiement",
+      "ship_via": "Mode de livraison",
+      "payment": "Paiement",
+      "index": "N°",
+      "item": "Article",
+      "unit_price": "Prix unitaire",
+      "quantity": "Qté",
+      "amount": "Montant",
+      "sales_tax": "Taxe de vente",
+      "calculated_at_checkout": "Calculé lors du paiement",
+      "printed": "Imprimé le {date}",
+      "document": "{title} {number}",
+      "detail": "{label} : {value}",
+      "order": {
+        "title": "Confirmation de commande",
+        "number": "N° de commande",
+        "date": "Date de commande",
+        "total": "Total ({currency})"
+      },
+      "cart": {
+        "title": "Estimation du panier",
+        "prepared": "Établi le",
+        "items": "Articles",
+        "currency": "Devise",
+        "total": "Total estimé ({currency})",
+        "note": "Ceci n'est pas une facture. La disponibilité, la livraison, les taxes et les promotions ne sont définitives qu'à la passation de la commande."
+      }
     }
   },
   "pages": {

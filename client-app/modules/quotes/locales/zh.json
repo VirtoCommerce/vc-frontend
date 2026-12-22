@@ -76,6 +76,13 @@
     "error": {
       "approve": "报价无法批准",
       "decline": "报价无法拒绝"
+    },
+    "print": {
+      "title": "报价单",
+      "number": "报价单号",
+      "date": "报价日期",
+      "total": "报价合计（{currency}）",
+      "note": "报价以卖方接受订单为准。本报价单不是发票。"
     }
   }
 }

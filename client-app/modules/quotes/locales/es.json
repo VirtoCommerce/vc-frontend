@@ -76,6 +76,13 @@
     "error": {
       "approve": "La cotización no puede ser aprobada",
       "decline": "La cotización no puede ser rechazada"
+    },
+    "print": {
+      "title": "Presupuesto",
+      "number": "N.º de presupuesto",
+      "date": "Fecha del presupuesto",
+      "total": "Total del presupuesto ({currency})",
+      "note": "Los precios presupuestados están sujetos a la aceptación del pedido por parte del vendedor. Este presupuesto no es una factura."
     }
   }
 }

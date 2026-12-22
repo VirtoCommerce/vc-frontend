@@ -16,7 +16,7 @@ export * from "./useNavigations";
 export * from "./useOrganizationSchema";
 export * from "./usePageHead";
 export * from "./usePageTitle";
-export { usePrintPageFooter } from "./usePrintPageFooter";
+export { PRINT_DOCUMENT_ATTRIBUTE, usePrintPageFooter } from "./usePrintPageFooter";
 export * from "./useProductsRoutes";
 export * from "./useReturnUrl";
 export * from "./useRouteQueryParam";
