@@ -27,8 +27,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { useI18n } from "vue-i18n";
 import OrdersListRow from "./orders-list-row.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -40,6 +38,7 @@ interface IEmits {
 }
 
 interface IProps {
+  columns: VcTableColumnType[];
   orders: CustomerOrderType[];
   orderScope: OrderScopeType;
   loading?: boolean;
@@ -54,13 +53,4 @@ interface IProps {
 const emit = defineEmits<IEmits>();
 
 defineProps<IProps>();
-
-const { t } = useI18n();
-
-const columns = computed<VcTableColumnType[]>(() => [
-  { id: "number", title: t("pages.account.orders.quick_list.order_label"), sortable: true },
-  { id: "createdDate", title: t("pages.account.orders.date_label"), sortable: true, width: "10rem" },
-  { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
-  { id: "actions", width: "5rem", align: "right" },
-]);
 </script>

@@ -111,9 +111,19 @@
     </VcEmptyView>
 
     <template v-else>
+      <OrdersSort
+        v-if="isCardList"
+        class="orders__sort"
+        :columns="columns"
+        :sort="sort"
+        :disabled="ordersLoading"
+        @sort="applySorting"
+      />
+
       <VcWidget size="lg">
         <template #default-container>
           <OrdersList
+            :columns="columns"
             :loading="ordersLoading"
             :orders="orders"
             :sort="sort"
@@ -148,6 +158,7 @@ import { useUser } from "../composables";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
+import OrdersSort from "./orders/orders-sort.vue";
 import type { OrderScopeType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
@@ -186,7 +197,16 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const isMobile = breakpoints.smaller("sm");
+// Below lg the list shows cards, without the sortable header.
+const isCardList = breakpoints.smaller("lg");
 const isTouchScreen = useMediaQuery("(hover: none)");
+
+const columns = computed<VcTableColumnType[]>(() => [
+  { id: "number", title: t("pages.account.orders.quick_list.order_label"), sortable: true },
+  { id: "createdDate", title: t("pages.account.orders.date_label"), sortable: true, width: "10rem" },
+  { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
+  { id: "actions", width: "5rem", align: "right" },
+]);
 
 const localKeyword = ref("");
 // The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
@@ -347,6 +367,10 @@ watch(
     @media (width >= theme("screens.lg")) {
       @apply flex flex-wrap mb-4 gap-x-3 gap-y-2;
     }
+  }
+
+  &__sort {
+    @apply mb-3 justify-end;
   }
 
   &__search-summary {
