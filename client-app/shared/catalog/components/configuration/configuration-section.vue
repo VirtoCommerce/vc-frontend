@@ -81,20 +81,10 @@ const titleId = useComponentId("configuration-section-title");
   --gap: theme("spacing[2.5]");
   --indent: calc(var(--number-size) + var(--gap));
 
-  @apply flex flex-col gap-3 py-7;
+  @apply flex flex-col gap-3;
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color 0.3s,
-      box-shadow 0.3s;
-  }
-
-  &:first-child {
-    @apply pt-0;
-  }
-
-  &:last-child {
-    @apply pb-0;
+  &:not(:first-child) {
+    @apply mt-14;
   }
 
   &--selected {
