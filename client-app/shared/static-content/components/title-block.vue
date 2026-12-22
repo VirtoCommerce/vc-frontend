@@ -1,7 +1,7 @@
 <template>
-  <div class="title-block pb-16 pt-6 lg:py-24" :class="background">
-    <div class="mx-auto w-full max-w-screen-2xl px-5 md:px-12">
-      <component v-if="title?.trim()" :is="headingTag" class="text-2xl">{{ title }}</component>
+  <div class="title-block" :class="background">
+    <div class="title-block__container">
+      <component v-if="title?.trim()" :is="headingTag" class="title-block__title">{{ title }}</component>
 
       <p>{{ subtitle }}</p>
     </div>
@@ -26,8 +26,27 @@ const headingTag = computed(() => toHeadingTag(props.heading));
 
 <style lang="scss">
 .title-block {
+  @apply pb-16 pt-6;
+
+  @media (width >= theme("screens.lg")) {
+    @apply py-24;
+  }
+
+  // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+  }
+
+  &__container {
+    @apply mx-auto w-full max-w-screen-2xl px-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+  }
+
+  &__title {
+    @apply text-2xl;
   }
 }
 </style>

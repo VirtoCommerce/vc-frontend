@@ -129,7 +129,8 @@ fails on one ([Checks](#checks)).
 ### Component styles are layered for you
 
 `postcss.sfc-layers.cjs` (registered in `postcss.config.cjs`, after `tailwindcss`) wraps every
-Vue SFC `<style>` module: `client-app/ui-kit/**` → `vc.kit`, every other component → `vc.app`.
+Vue SFC `<style>` module, a kit component's `vc-<name>.scss` loaded by `<style src>` included:
+`client-app/ui-kit/**` → `vc.kit`, every other component → `vc.app`.
 A top-level `@media` whose every comma-separated query starts with `print` or `only print` goes to
 `vc.print` instead, so it beats every design rule in print; `@media screen, print` stays put. The
 plugin hoists `@charset`/`@import`, restates the `_layers.scss` order in front of each module (a
@@ -346,7 +347,7 @@ picker size: `0.625rem` at `xxs`, then `0.75rem`, `0.875rem`, `1rem`, `1.125rem`
 the picker, on its VcVariantPickerGroup or on `html`; `0` lets content such as an image run to the
 card's edge.
 
-A block file is written exactly like the component's own `<style>`: the same BEM nesting and `$x: &`
+A block file is written exactly like the component's own `vc-<name>.scss`: the same BEM nesting and `$x: &`
 captures (rule 13 of `.claude/rules/styles.md`), `@apply` allowed, no prefix. One difference: it loads
 nothing outside its own design folder (a component may `@use "@/ui-kit/styles/focus-ring"`, a design
 file may not). `index.scss` puts `html[data-design="…"]` (`html.dark[data-design="…"]` for `dark/`) in
@@ -384,7 +385,7 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 3. Edit `_tokens.scss` (already loaded in `index.scss`, see [Wiring](#wiring)): replace soft's
    values with yours and set only the tokens that differ from classic: those from the
    [token table](#token-table) or, like soft's `--vc-widget-padding-x`, another `--vc-*` property a
-   component reads in its `<style>`. Point the font-family tokens at your fonts, or delete both to
+   component reads in its `vc-<name>.scss`. Point the font-family tokens at your fonts, or delete both to
    keep classic's Lato:
    ```scss
    html[data-design="mybrand"] {
@@ -406,8 +407,8 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
 ### Customise a design
 
 1. Find the token for what you want to change in the [token table](#token-table). Not there? Look
-   for a `--vc-*` custom property the component reads in its `<style>`, such as
-   `var(--vc-button-icon-size, …)` in `vc-button.vue`.
+   for a `--vc-*` custom property the component reads in its `vc-<name>.scss`, such as
+   `var(--vc-button-icon-size, …)` in `vc-button.scss`.
 2. Set it in `client-app/assets/styles/_custom.scss`:
    - every design: `:root { --vc-button-radius: 4px; }`
    - one design: `html[data-design="soft"] { --vc-button-radius: 4px; }`
@@ -558,12 +559,18 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
-- Soft's plates take their shape from two more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
-  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog and
-    the footer plates read it, and soft's `--vc-widget-radius` is `var(--vc-plate-radius)`.
-  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates read it, and soft's
-    `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
-  - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included.
+- Soft's plates take their shape from three more plate tokens, set in `ui-kit/styles/designs/soft/_tokens.scss`:
+  - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog, the
+    footer plates and the home page's and page builder's section plates read it, and soft's `--vc-widget-radius` is
+    `var(--vc-plate-radius)`.
+  - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates and the section plates read
+    it, and soft's `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
+  - `--vc-plate-padding-y` (1.5rem, from `sm` 1.75rem, from `lg` 2.25rem, from `2xl` 2.5rem), the top and bottom
+    padding of the section plates only: home's features and CTA, and each block that draws a plate in a page builder
+    group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced group, nor in Builder.io
+    content). Widgets and the header and footer plates do not read it.
+  - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included (padding-y:
+    the section plates only).
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
   (the preset JSON's `color_header_bottom_bg`); in dark with `--vc-plate-bg-color` where the preset sets it, as
   paprika does: its dark header colour is its canvas colour. The glass's own tokens are internal: a preset does not
@@ -856,7 +863,8 @@ wrapper, so a sticky header piece sticks for the whole page. The skip links targ
 `#footer`. In each layout the sticky header's height is published as `--vc-app-header-height` (by AppHeader and
 MobileHeader in the main layout, by the secure header in the secure layout) and read by `html { scroll-padding-top }`
 (`main.scss`), so a jump stops below the header; `main`'s `scroll-margin-block-start` keeps the frame's space above
-the page.
+the page. The catalog's toolbar reads it too: pinned on a phone, it sticks at that offset, flush under the header
+(`shared/catalog/components/category.vue`).
 
 The frame owns the space around the page through the `--vc-frame-*` tokens. Classic sets none: each token falls back
 to its Classic value in the table below; soft sets them in `ui-kit/styles/designs/soft/_tokens.scss`, and its canvas, `--vc-frame-bg-color: var(--body-bg-color, var(--color-body-bg, var(--color-neutral-50)))`,

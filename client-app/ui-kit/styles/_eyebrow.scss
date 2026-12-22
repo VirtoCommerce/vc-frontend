@@ -1,0 +1,5 @@
+// The eyebrow, the short bold line over a product name, as VcProductCard and VcLineItem draw it. A mixin only:
+// each block includes it in its own `&__eyebrow` and places the line itself.
+@mixin eyebrow {
+  @apply flex items-center gap-1.5 min-w-0 text-xs font-bold text-neutral-950;
+}

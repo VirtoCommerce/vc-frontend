@@ -101,7 +101,7 @@ result to the component's private downstream variable rather than declaring the 
 (a declaration on the block would shadow a fork's `:root` override):
 
 ```scss
-// vc-table.vue
+// vc-table.scss
 --selected-bg-alpha: 0.08;
 --selected-bg-color: var(
   --vc-table-selected-bg-color,
@@ -230,7 +230,7 @@ Prop deprecation:
 - [ ] Backward compatibility maintained
 
 CSS variable deprecation:
-- [ ] *.vue — old name chained into the new name's fallback, assigned to the private var
+- [ ] vc-<name>.scss — old name chained into the new name's fallback, assigned to the private var
 - [ ] ui-kit/styles/dark/** — overrides an input to the chain, not the aliased property itself
 - [ ] ui-kit/styles/_ui-kit-tokens.scss / assets/styles/_colors.scss / assets/styles/main.scss — if the token is declared
       there instead, the canonical name reads the deprecated one ahead of its existing fallback

@@ -1,0 +1,59 @@
+@use "@/ui-kit/styles/field-size" as *;
+
+.vc-date-range-picker {
+  // Below this width the split row stacks; container queries can't read CSS custom properties.
+  $fields-stack-breakpoint: 22rem;
+
+  --field-height: #{field-height(md)};
+
+  @include field-label-properties;
+
+  &--size {
+    @each $size in (xs, sm) {
+      &--#{$size} {
+        --field-height: #{field-height($size)};
+      }
+    }
+
+    // "auto" is content-sized; a fixed separator height would decentre the dash.
+    &--auto {
+      --field-height: auto;
+    }
+  }
+
+  &--layout {
+    // Preflight misses the fieldset's min-inline-size: min-content, which would pin the row open.
+    &--split {
+      @apply flex flex-col min-w-0;
+
+      container-type: inline-size;
+    }
+  }
+
+  &__fields {
+    @apply flex items-end gap-2;
+
+    // Side by side the two fields need 22rem; below that they stack rather than truncate.
+    @container (width < #{$fields-stack-breakpoint}) {
+      @apply flex-col items-stretch;
+    }
+  }
+
+  &__field {
+    @apply grow shrink basis-0 min-w-0;
+
+    // basis-0 sizes the main axis, which is height once stacked.
+    @container (width < #{$fields-stack-breakpoint}) {
+      @apply basis-auto;
+    }
+  }
+
+  // Matches the input box height so the dash centres against it, not against the label row.
+  &__separator {
+    @apply flex shrink-0 items-center text-neutral-400 select-none h-[--field-height];
+
+    @container (width < #{$fields-stack-breakpoint}) {
+      @apply hidden;
+    }
+  }
+}
