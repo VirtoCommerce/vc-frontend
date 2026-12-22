@@ -139,9 +139,26 @@ Current aliases:
 |---|---|---|
 | `--vc-table-selected-bg` | `--vc-table-selected-bg-color` | 2.56.0 |
 
-## Renaming a BEM Block
+## Renaming a BEM Class
 
-A block class is public API too: forks target it in `_custom.scss`, and nothing warns when it stops
+A block, element or modifier class is public API too, and so is a `--props-*` variable a component sets for its
+styles: designs, forks and Site Builder's CSS select them. `ui-kit/public-classes.txt` lists them all, and
+`scripts/ui-kit-classes.test.ts` fails when the kit and the list differ.
+
+To rename a class, render the old one next to the new one for a deprecation cycle and style the new one only:
+
+```vue
+<!-- vc-button__slot: deprecated, use vc-button__label -->
+<span class="vc-button__label vc-button__slot">
+```
+
+For a `--props-*` variable, set both names. Then run `yarn generate:ui-kit-classes`: the list gains the new name and
+keeps the old one. When the old name goes, the test fails: run the command again and list the name under Breaking
+changes in the PR.
+
+### Blocks
+
+Forks target a block in `_custom.scss`, and nothing warns when it stops
 matching. Our own styles name blocks outside the component as well: a design's
 `designs/<name>/blocks/<block>.scss` and
 `dark/<block>.scss` next to it (the file name is the block, loaded by
@@ -240,6 +257,11 @@ CSS variable deprecation:
       code reads (scripts/design-token-table.test.ts fails otherwise)
 - [ ] *.stories.ts — any demo of the old name switched to the new one
 - [ ] DEPRECATION.md — row added to the alias table
+- [ ] Backward compatibility maintained
+
+CSS class or `--props-*` rename:
+- [ ] *.vue — the old name rendered (or set) next to the new one
+- [ ] ui-kit/public-classes.txt — regenerated with `yarn generate:ui-kit-classes`
 - [ ] Backward compatibility maintained
 
 Prop value deprecation:
