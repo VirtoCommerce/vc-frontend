@@ -8,7 +8,7 @@
     :page="page"
     :loading="loading"
     :description="$t('pages.account.orders.meta.table_description')"
-    mobile-breakpoint="lg"
+    mobile-breakpoint="xl"
     @header-click="emit('sort', $event)"
     @page-changed="emit('pageChanged', $event)"
   >

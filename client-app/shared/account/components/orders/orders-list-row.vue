@@ -96,6 +96,7 @@
         <VcButton
           class="orders-list-row__reorder"
           size="sm"
+          min-width="8rem"
           color="secondary"
           variant="outline"
           :aria-describedby="titleId"
@@ -335,7 +336,7 @@ function openOrder(event: MouseEvent): void {
       @apply flex-col;
     }
 
-    @media (width >= theme("screens.lg")) {
+    @media (width >= theme("screens.xl")) {
       @apply flex-row items-center gap-5;
     }
   }
@@ -391,7 +392,7 @@ function openOrder(event: MouseEvent): void {
       @apply flex-row;
     }
 
-    @media (width >= theme("screens.lg")) {
+    @media (width >= theme("screens.xl")) {
       @apply flex-col items-start;
     }
   }

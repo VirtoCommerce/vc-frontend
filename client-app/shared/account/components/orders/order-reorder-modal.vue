@@ -105,13 +105,9 @@
                 />
               </div>
 
-              <template v-if="item.priceBadge && item.line.paidPrice" #after>
+              <template v-if="item.priceChange && item.line.paidPrice" #after>
                 <div class="order-reorder-modal__price-change">
-                  <VcBadge :color="item.priceBadge.color" variant="soft" size="sm" rounded>
-                    <VcIcon :name="item.priceBadge.icon" />
-
-                    {{ item.priceBadge.label }}
-                  </VcBadge>
+                  <OrderPriceChangeBadge :change="item.priceChange" />
 
                   <span class="order-reorder-modal__was">
                     {{ $t("pages.account.orders.reorder.was_price", { price: item.line.paidPrice.formattedAmount }) }}
@@ -205,20 +201,13 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
-import { ProductType, ValidationErrorObjectType } from "@/core/enums";
+import { ProductType } from "@/core/enums";
 import { globals } from "@/core/globals";
-import {
-  getProductRoute,
-  getReorderLines,
-  getReorderPriceChange,
-  isReorderLineLimited,
-  Logger,
-} from "@/core/utilities";
-import { ROUTES } from "@/router/routes/constants";
-import { useShortCart } from "@/shared/cart";
+import { getProductRoute, getReorderLines, getReorderPriceChange } from "@/core/utilities";
 import { InStock } from "@/shared/catalog";
-import { useNotifications } from "@/shared/notification";
 import { useComponentId } from "@/ui-kit/composables";
+import { useReorderToCart } from "../../composables/useReorderToCart";
+import OrderPriceChangeBadge from "./order-price-change-badge.vue";
 import type { CustomerOrderType, GetProductsPricesSumQuery } from "@/core/api/graphql/types";
 import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
@@ -229,12 +218,6 @@ interface IProps {
 }
 
 type ProductPricesType = NonNullable<GetProductsPricesSumQuery["productsPricesSum"]>["items"][number];
-
-interface IPriceBadge {
-  color: "warning" | "success";
-  icon: string;
-  label: string;
-}
 
 interface IReorderItem {
   id: string;
@@ -248,7 +231,7 @@ interface IReorderItem {
   extendedPrice?: VcMoneyType;
   listTotal?: VcMoneyType;
   showPlacedPrice: boolean;
-  priceBadge?: IPriceBadge;
+  priceChange?: ReorderPriceChangeType;
   isConfigurable: boolean;
   line: ReorderLineType;
 }
@@ -258,8 +241,7 @@ const props = defineProps<IProps>();
 const NOTIFICATIONS_GROUP = "order-reorder";
 
 const { t, n } = useI18n();
-const { addItemsToCart, changing } = useShortCart();
-const notifications = useNotifications();
+const { addReorderLines, changing } = useReorderToCart(NOTIFICATIONS_GROUP);
 
 const unavailableTitleId = useComponentId("order-reorder-unavailable-title");
 
@@ -373,20 +355,10 @@ function toItem(line: ReorderLineType): IReorderItem {
     extendedPrice: prices?.extendedPrice,
     listTotal: prices?.listTotal,
     showPlacedPrice: !!prices?.showPlacedPrice,
-    priceBadge: getPriceBadge(getReorderPriceChange(line.paidPrice, currentPrice)),
+    priceChange: getReorderPriceChange(line.paidPrice, currentPrice),
     isConfigurable: line.unavailableReason === "configurable",
     line,
   };
-}
-
-function getPriceBadge(change?: ReorderPriceChangeType): IPriceBadge | undefined {
-  if (!change) {
-    return undefined;
-  }
-
-  return change === "up"
-    ? { color: "warning", icon: "arrow-up", label: t("pages.account.orders.reorder.price_up") }
-    : { color: "success", icon: "arrow-down", label: t("pages.account.orders.reorder.price_down") };
 }
 
 function select(id: string, value: boolean): void {
@@ -405,63 +377,12 @@ function selectAll(value: boolean): void {
 
 async function addToCart(close: () => void): Promise<void> {
   const linesToAdd = selectedLines.value.map((line) => ({ ...line, quantity: getQuantity(line) }));
+  const isAdded = await addReorderLines(linesToAdd, (count) =>
+    t("pages.account.orders.reorder.added", { number: props.order.number, n: n(count) }, count),
+  );
 
-  try {
-    const cart = await addItemsToCart(
-      linesToAdd.map((line) => ({ productId: line.productId, quantity: line.quantity })),
-    );
-
-    if (!cart) {
-      return;
-    }
-
-    const skipped = linesToAdd.filter((line) =>
-      cart.validationErrors.some(
-        (validationError) =>
-          validationError.objectType === ValidationErrorObjectType.CatalogProduct &&
-          validationError.objectId === line.productId,
-      ),
-    );
-    const added = linesToAdd.filter((line) => !skipped.includes(line));
-    const limited = added.filter(isReorderLineLimited);
-
+  if (isAdded) {
     close();
-    notifyResult(added, limited, skipped);
-  } catch (e) {
-    Logger.error(`${addToCart.name}`, e);
-  }
-}
-
-function notifyResult(added: ReorderLineType[], limited: ReorderLineType[], skipped: ReorderLineType[]): void {
-  const separator = t("pages.account.orders.quick_list.list_separator");
-
-  if (added.length) {
-    notifications.success({
-      text: t("pages.account.orders.reorder.added", { number: props.order.number, n: n(added.length) }, added.length),
-      group: NOTIFICATIONS_GROUP,
-      singleInGroup: true,
-      button: { text: t("common.buttons.view_cart"), to: { name: ROUTES.CART.NAME } },
-    });
-  }
-
-  if (limited.length) {
-    notifications.warning({
-      text: t("pages.account.orders.reorder.limited", {
-        names: limited.map((line) => line.name).join(separator),
-      }),
-      group: `${NOTIFICATIONS_GROUP}-limited`,
-      singleInGroup: true,
-    });
-  }
-
-  if (skipped.length) {
-    notifications.warning({
-      text: t("pages.account.orders.reorder.skipped", {
-        names: skipped.map((line) => line.name).join(separator),
-      }),
-      group: `${NOTIFICATIONS_GROUP}-skipped`,
-      singleInGroup: true,
-    });
   }
 }
 </script>
