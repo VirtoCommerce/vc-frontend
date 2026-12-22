@@ -731,6 +731,11 @@ describe("toSearchPhrase", () => {
     expect(toSearchPhrase("[Crate] Bomonti ALC.: 4.5% 50cl")).toBe('"[Crate]" Bomonti "ALC.:" "4.5%" 50cl');
   });
 
+  it("drops the quotes typed around the whole text", () => {
+    expect(toSearchPhrase('"Amstel 4x6"')).toBe("Amstel 4x6");
+    expect(toSearchPhrase('"1" Steel Bolt"')).toBe(String.raw`"1\"" Steel Bolt`);
+  });
+
   it("returns an empty phrase for blank text", () => {
     expect(toSearchPhrase("  ")).toBe("");
   });

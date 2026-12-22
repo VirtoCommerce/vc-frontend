@@ -28,6 +28,7 @@ export function escapeFilterSyntaxValue(value: string): string {
 
 // Characters the search module's phrase grammar reads as part of a plain word; the rest is syntax.
 const PLAIN_SEARCH_WORD = /^[\p{L}\p{N}_\-./@+'&]+$/u;
+const TEXT_IN_QUOTES = /^"(.*)"$/s;
 const SEARCH_PHRASE_OPERATORS = new Set(["AND", "OR", "TO", "to"]);
 
 export function toSearchPhraseKeyword(value: string): string {
@@ -40,7 +41,9 @@ export function toSearchPhraseKeyword(value: string): string {
 
 /** Text typed into a search box as a search phrase: words are matched separately, syntax characters are plain text. */
 export function toSearchPhrase(text: string): string {
-  return text.split(/\s+/).filter(Boolean).map(toSearchPhraseKeyword).join(" ");
+  const typedText = text.trim().replace(TEXT_IN_QUOTES, "$1");
+
+  return typedText.split(/\s+/).filter(Boolean).map(toSearchPhraseKeyword).join(" ");
 }
 
 /**
