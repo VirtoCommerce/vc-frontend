@@ -39,7 +39,7 @@
         clickable
         rounded
         :color="quickFilter === filter.name ? 'primary' : 'secondary'"
-        :variant="quickFilter === filter.name ? 'soft' : 'outline'"
+        :variant="quickFilter === filter.name ? 'solid' : 'outline'"
         :data-test-id="`purchased-products-filter-${filter.name}-chip`"
         @click="changeQuickFilter(filter.name)"
       >
