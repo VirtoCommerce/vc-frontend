@@ -1,13 +1,6 @@
 <template>
   <div v-if="typeof facetMin === 'number' && typeof facetMax === 'number' && sliderValue" class="slider-filter">
-    <VcWidget
-      v-if="mode === 'collapsable'"
-      class="slider-filter-widget"
-      size="xs"
-      collapsible
-      :title="facet.label"
-      collapsed
-    >
+    <VcWidget v-if="mode === 'collapsable'" class="slider-filter-widget" size="xs" collapsible :title="label" collapsed>
       <div>
         <VcSlider
           :value="sliderValue"
@@ -39,7 +32,7 @@
           variant="outline"
           v-bind="triggerProps"
         >
-          {{ facet.label }}
+          {{ label }}
 
           <template #append>
             <span class="slider-filter-dropdown__append">
@@ -71,6 +64,7 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from "vue";
+import { useFacetLabel } from "@/shared/catalog/composables/useFacetLabel";
 import type { SearchProductFilterRangeValue, SearchProductFilterResult } from "@/core/api/graphql/types.ts";
 import type { FacetItemType } from "@/core/types";
 
@@ -91,6 +85,8 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const { facet, filter } = toRefs(props);
+
+const label = useFacetLabel(facet);
 
 const facetMin = computed(() => {
   return typeof facet.value.statistics?.min === "number" ? Math.floor(facet.value.statistics.min) : undefined;

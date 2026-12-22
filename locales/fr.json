@@ -846,6 +846,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Disponibilité",
+        "unit_price": "Prix unitaire"
+      },
       "view_mode": {
         "grid_label": "Grille",
         "list_label": "Liste",
@@ -978,7 +982,11 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock : {quantity}",
         "low_stock": "Stock faible : {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Sélectionner une branche",

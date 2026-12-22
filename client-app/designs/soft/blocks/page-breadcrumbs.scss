@@ -1,0 +1,6 @@
+.page-breadcrumbs {
+  // A page's own breadcrumbs sit on the plates' edge: its sections already keep the frame's gutters and width.
+  &:where(:not(.page-builder-sections--spaced > *)) {
+    @apply max-w-none px-0;
+  }
+}

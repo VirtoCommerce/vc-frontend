@@ -12,7 +12,10 @@
   }
 
   h2 {
-    @apply text-xl tracking-wide font-bold uppercase;
+    @apply text-xl tracking-wide font-bold;
+
+    // Capitals unless a VcTypography heading's block turns them off with the token.
+    text-transform: var(--vc-typography-text-transform, uppercase);
 
     @media (min-width: theme("screens.lg")) {
       @apply text-2xl;

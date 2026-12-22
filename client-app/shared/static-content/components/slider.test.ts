@@ -37,6 +37,6 @@ describe("Slider", () => {
     const wrapper = mountSlider(url);
 
     expect(wrapper.find("a").exists()).toBe(false);
-    expect(wrapper.find(".vc-slider__image-wrap").element.tagName).toBe("DIV");
+    expect(wrapper.find(".slider-block__image-wrap").element.tagName).toBe("DIV");
   });
 });

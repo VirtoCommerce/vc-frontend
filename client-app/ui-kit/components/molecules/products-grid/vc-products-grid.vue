@@ -58,18 +58,8 @@ const visibleChildren = computed(() => {
 
 <style lang="scss">
 .vc-products-grid {
-  $short: "";
-
-  @apply @container;
-
-  &--short {
-    $short: &;
-  }
-
   &__wrapper {
     --cols: v-bind(cols.default);
-
-    @apply grid gap-6 grid-cols-[repeat(var(--cols),minmax(0,1fr))];
 
     @media (min-width: theme("screens.xs")) {
       --cols: v-bind(cols.xs);
@@ -97,3 +87,5 @@ const visibleChildren = computed(() => {
   }
 }
 </style>
+
+<style lang="scss" src="./vc-products-grid.scss"></style>
