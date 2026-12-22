@@ -703,7 +703,7 @@
           }
         }
       },
-      "order_status_chips": {
+      "orders_filter_chips": {
         "applied": "appliqué"
       }
     },
@@ -1646,7 +1646,6 @@
             "price_changed": "Prix modifié",
             "low_stock": "Stock faible"
           },
-          "quick_filter_applied": "appliqué",
           "item_label": "Article",
           "ordered_label": "Commandé",
           "last_ordered": "Dernière commande",

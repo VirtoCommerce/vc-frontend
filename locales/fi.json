@@ -703,7 +703,7 @@
           }
         }
       },
-      "order_status_chips": {
+      "orders_filter_chips": {
         "applied": "käytössä"
       }
     },
@@ -1646,7 +1646,6 @@
             "price_changed": "Hinta muuttunut",
             "low_stock": "Vähissä"
           },
-          "quick_filter_applied": "käytössä",
           "item_label": "Tuote",
           "ordered_label": "Tilattu",
           "last_ordered": "Viimeksi tilattu",

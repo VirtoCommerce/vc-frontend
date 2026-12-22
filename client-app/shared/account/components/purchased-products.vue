@@ -26,29 +26,14 @@
       </div>
     </div>
 
-    <fieldset class="purchased-products__filters">
-      <legend class="purchased-products__filters-legend">{{ $t("pages.account.orders.by_item.filters_label") }}</legend>
-
-      <VcChip
-        v-for="filter in quickFilters"
-        :key="filter.name"
-        class="purchased-products__filter"
-        clickable
-        rounded
-        :color="quickFilter === filter.name ? 'primary' : 'secondary'"
-        :variant="quickFilter === filter.name ? 'solid' : 'outline'"
-        :data-test-id="`purchased-products-filter-${filter.name}-chip`"
-        @click="changeQuickFilter(filter.name)"
-      >
-        {{ $t(QUICK_FILTER_LABELS[filter.name]) }}
-
-        <span class="purchased-products__filter-count">{{ $n(filter.count) }}</span>
-
-        <span v-if="quickFilter === filter.name" class="purchased-products__filter-state">
-          {{ $t("pages.account.orders.by_item.quick_filter_applied") }}
-        </span>
-      </VcChip>
-    </fieldset>
+    <OrdersFilterChips
+      :items="quickFilters"
+      :selected="[quickFilter]"
+      :legend="$t('pages.account.orders.by_item.filters_label')"
+      test-id-prefix="purchased-products-filter"
+      :disabled="loading"
+      @toggle="changeQuickFilter"
+    />
 
     <VcAlert
       v-if="productIds.length && availabilityError"
@@ -180,10 +165,11 @@ import { useOrderScope } from "../composables/useOrderScope";
 import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
 import { useUser } from "../composables/useUser";
+import OrdersFilterChips from "./orders/orders-filter-chips.vue";
 import OrdersSort from "./orders/orders-sort.vue";
 import PurchasedProductRow from "./purchased-products/purchased-product-row.vue";
 import PurchasedProductsSelection from "./purchased-products/purchased-products-selection.vue";
-import type { OrderScopeType } from "../types";
+import type { OrderScopeType, OrdersFilterChipType } from "../types";
 import type { PurchasedProductFragment } from "@/core/api/graphql/types";
 import type { ISortInfo, SortDirectionType } from "@/core/types";
 import type { ReorderLineType } from "@/core/utilities";
@@ -256,9 +242,10 @@ const columns = computed<VcTableColumnType[]>(() => [
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
 const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
 
-const quickFilters = computed(() =>
+const quickFilters = computed<OrdersFilterChipType[]>(() =>
   QUICK_FILTERS.map((name) => ({
-    name,
+    value: name,
+    label: t(QUICK_FILTER_LABELS[name]),
     count: connection.value?.quickFilters.find((filter) => filter.name === name)?.count ?? 0,
   })),
 );
@@ -353,11 +340,19 @@ function changeSort({ column }: ISortInfo): void {
   page.value = 1;
 }
 
+function isQuickFilter(name: string): name is QuickFilterType {
+  return (QUICK_FILTERS as readonly string[]).includes(name);
+}
+
 function isSortColumn(column: string): column is SortColumnType {
   return (SORT_COLUMNS as readonly string[]).includes(column);
 }
 
-function changeQuickFilter(name: QuickFilterType): void {
+function changeQuickFilter(name: string): void {
+  if (!isQuickFilter(name)) {
+    return;
+  }
+
   quickFilter.value = name;
   page.value = 1;
 }
@@ -451,15 +446,6 @@ watch(orderScope, () => {
     }
   }
 
-  // Chips scroll sideways on phones instead of widening the page; a fieldset does not shrink below its content by default.
-  &__filters {
-    @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
-
-    @media (width >= theme("screens.sm")) {
-      @apply mx-0 flex-wrap overflow-visible px-0;
-    }
-  }
-
   &__list-controls {
     @apply mb-3 flex flex-wrap items-center justify-between gap-3;
   }
@@ -470,23 +456,6 @@ watch(orderScope, () => {
     @media (width >= theme("screens.sm")) {
       @apply grow-0;
     }
-  }
-
-  &__filters-legend {
-    @apply sr-only;
-  }
-
-  &__filter {
-    @apply shrink-0;
-  }
-
-  &__filter-count {
-    @apply ms-1 font-bold;
-  }
-
-  // The chip colour alone shows the applied filter; screen readers get it as text.
-  &__filter-state {
-    @apply sr-only;
   }
 }
 </style>

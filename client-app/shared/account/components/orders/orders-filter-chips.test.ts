@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
-import OrderStatusChips from "./order-status-chips.vue";
+import OrdersFilterChips from "./orders-filter-chips.vue";
 
 const ChipStub = defineComponent({
   name: "VcChip",
@@ -28,15 +28,15 @@ const BadgeStub = defineComponent({
   template: `<span><slot /></span>`,
 });
 
-const TERMS = [
-  { term: "New", label: "New", count: 5, isSelected: false },
-  { term: "Completed", label: "Completed", count: 12, isSelected: false },
-  { term: "Payment required", label: "Payment required", count: 1, isSelected: false },
+const ITEMS = [
+  { value: "New", label: "New", count: 5 },
+  { value: "Completed", label: "Completed", count: 12 },
+  { value: "Payment required", label: "Payment required", count: 1 },
 ];
 
-function mountChips(selected: string[] = [], slots: Record<string, string> = {}) {
-  return mount(OrderStatusChips, {
-    props: { terms: TERMS, selected },
+function mountChips(selected: string[] = [], slots: Record<string, string> = {}, disabled = false) {
+  return mount(OrdersFilterChips, {
+    props: { items: ITEMS, selected, legend: "Status", testIdPrefix: "order-status", disabled },
     slots,
     global: {
       stubs: { VcChip: ChipStub, VcBadge: BadgeStub },
@@ -45,7 +45,7 @@ function mountChips(selected: string[] = [], slots: Record<string, string> = {})
   });
 }
 
-describe("OrderStatusChips", () => {
+describe("OrdersFilterChips", () => {
   it("renders a chip with its count for every status", () => {
     const wrapper = mountChips();
 
@@ -74,6 +74,15 @@ describe("OrderStatusChips", () => {
     expect(badges.map((badge) => badge.text())).toEqual(["5", "12", "1"]);
     expect(badges.map((badge) => badge.props("color"))).toEqual(["secondary", "primary", "secondary"]);
     expect(badges.every((badge) => badge.props("variant") === "soft")).toBe(true);
+  });
+
+  it("does not emit while disabled", async () => {
+    const wrapper = mountChips([], {}, true);
+
+    await wrapper.find('[data-test-id="order-status-new-chip"]').trigger("click");
+
+    expect(wrapper.emitted("toggle")).toBeUndefined();
+    expect(wrapper.findAllComponents(ChipStub).every((chip) => chip.props("disabled"))).toBe(true);
   });
 
   it("renders the append slot after the chips", () => {

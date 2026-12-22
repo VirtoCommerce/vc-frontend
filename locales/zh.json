@@ -703,7 +703,7 @@
           }
         }
       },
-      "order_status_chips": {
+      "orders_filter_chips": {
         "applied": "已应用"
       }
     },
@@ -1646,7 +1646,6 @@
             "price_changed": "价格有变",
             "low_stock": "库存不足"
           },
-          "quick_filter_applied": "已应用",
           "item_label": "商品",
           "ordered_label": "已订购",
           "last_ordered": "最近订购",

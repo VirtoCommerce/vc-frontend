@@ -37,10 +37,13 @@
       </div>
     </div>
 
-    <OrderStatusChips
-      v-if="statusTerms.length || !isFilterEmpty"
-      :terms="statusTerms"
+    <OrdersFilterChips
+      v-if="statusChips.length || !isFilterEmpty"
+      :items="statusChips"
       :selected="appliedFilterData.statuses"
+      :legend="$t('shared.account.orders_filter.status_label')"
+      test-id-prefix="order-status"
+      :disabled="ordersLoading"
       @toggle="toggleStatusFilter"
     >
       <template v-if="!isFilterEmpty" #append>
@@ -63,7 +66,7 @@
           </VcChip>
         </div>
       </template>
-    </OrderStatusChips>
+    </OrdersFilterChips>
 
     <p class="orders__search-summary" :class="{ 'orders__search-summary--empty': !orders.length }" aria-live="polite">
       <template v-if="appliedKeyword">
@@ -154,12 +157,12 @@ import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
 import { useOrderScope } from "../composables";
-import OrderStatusChips from "./orders/order-status-chips.vue";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
+import OrdersFilterChips from "./orders/orders-filter-chips.vue";
 import OrdersList from "./orders/orders-list.vue";
 import OrdersMobileFilters from "./orders/orders-mobile-filters.vue";
 import OrdersSort from "./orders/orders-sort.vue";
-import type { FacetTermType } from "@/core/api/graphql/types";
+import type { OrdersFilterChipType } from "../types";
 import type { ISortInfo } from "@/core/types";
 
 interface IProps {
@@ -210,19 +213,20 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "actions", width: "13rem", align: "right" },
 ]);
 
-const statusChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName === "statuses"));
-
 // Statuses have their own chips above the list.
 const otherFilterChipsItems = computed(() => filterChipsItems.value.filter((item) => item.fieldName !== "statuses"));
 
 // An applied status the current results no longer count keeps its chip, so it can still be cleared.
-const statusTerms = computed<FacetTermType[]>(() => {
+const statusChips = computed<OrdersFilterChipType[]>(() => {
   const terms = facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME)?.items ?? [];
-  const missingTerms = statusChipsItems.value
-    .filter((item) => !terms.some((term) => term.term === item.value))
-    .map((item) => ({ term: String(item.value), label: item.label, count: 0, isSelected: true }));
+  const missingStatuses = appliedFilterData.value.statuses.filter(
+    (status) => !terms.some((term) => term.term === status),
+  );
 
-  return [...terms, ...missingTerms];
+  return [
+    ...terms.map((term) => ({ value: term.term, label: term.label || term.term, count: term.count })),
+    ...missingStatuses.map((status) => ({ value: status, label: status, count: 0 })),
+  ];
 });
 
 const localKeyword = ref("");

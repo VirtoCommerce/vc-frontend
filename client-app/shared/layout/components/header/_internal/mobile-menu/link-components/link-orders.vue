@@ -18,25 +18,16 @@
       :aria-label="item.title"
     >
       <VcRadioButton
+        v-for="scope in ORDER_SCOPES"
+        :key="scope.value"
         class="link-orders-mobile__scope"
         :model-value="orderScope"
         name="mobile-menu-order-scope"
-        value="organization"
-        test-id-input="mobile-menu-organization-orders-radio"
-        @change="changeScope('organization')"
+        :value="scope.value"
+        :test-id-input="`mobile-menu-${scope.value}-orders-radio`"
+        @change="changeScope(scope.value)"
       >
-        {{ $t("common.buttons.all_orders") }}
-      </VcRadioButton>
-
-      <VcRadioButton
-        class="link-orders-mobile__scope"
-        :model-value="orderScope"
-        name="mobile-menu-order-scope"
-        value="private"
-        test-id-input="mobile-menu-private-orders-radio"
-        @change="changeScope('private')"
-      >
-        {{ $t("common.buttons.my_orders") }}
+        {{ $t(scope.label) }}
       </VcRadioButton>
     </div>
   </div>
@@ -47,6 +38,7 @@ import { capitalize } from "lodash-es";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useOrderScope } from "@/shared/account/composables/useOrderScope";
+import { ORDER_SCOPES } from "@/shared/account/constants";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import type { OrderScopeType } from "@/shared/account/types";
 import MobileMenuLink from "@/shared/layout/components/header/_internal/mobile-menu/mobile-menu-link.vue";
