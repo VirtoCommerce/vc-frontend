@@ -1619,6 +1619,63 @@
           "search_summary": "Keine Bestellungen für „{keyword}“ | {n} Bestellung für „{keyword}“ · passende Artikel werden zuerst angezeigt | {n} Bestellungen für „{keyword}“ · passende Artikel werden zuerst angezeigt",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Erneut bestellen",
+          "title": "Bestellung #{number} erneut bestellen",
+          "note": "Preise und Bestand sind aktuell, nicht vom {date}. Die Mengen stammen aus der Bestellung — ändern Sie sie vor dem Hinzufügen.",
+          "load_error": "Aktuelle Preise und Bestände konnten nicht geladen werden. Versuchen Sie es später erneut.",
+          "prices_error": "Die aktuellen Preise konnten nicht geladen werden. Ändern Sie eine Menge, um es erneut zu versuchen, oder fügen Sie die Artikel hinzu: Der Warenkorb zeigt ihre Preise.",
+          "select_all": "Alle auswählen",
+          "quantity_label": "Menge von {name}",
+          "ordered_label": "Bestellt",
+          "price_up": "Preis gestiegen",
+          "price_down": "Preis gesunken",
+          "was_price": "vorher {price}",
+          "unavailable_title": "Keine Artikel | {n} Artikel kann hier nicht hinzugefügt werden | {n} Artikel können hier nicht hinzugefügt werden",
+          "configurable": "Wählen Sie die Optionen auf der Produktseite.",
+          "add_items": "In den Warenkorb | {n} Artikel in den Warenkorb | {n} Artikel in den Warenkorb",
+          "added": "Keine Artikel hinzugefügt | {n} Artikel aus Bestellung #{number} wurde in den Warenkorb gelegt | {n} Artikel aus Bestellung #{number} wurden in den Warenkorb gelegt",
+          "limited": "Wegen des Bestands oder der Mengenbegrenzung weniger als bestellt hinzugefügt: {names}",
+          "skipped": "Nicht in den Warenkorb gelegt: {names}"
+        },
+        "by_item": {
+          "view_label": "Bestellansicht",
+          "view_orders": "Bestellungen",
+          "view_items": "Artikel",
+          "search_placeholder": "Artikelname, SKU oder Marke suchen",
+          "search_button": "Artikel suchen",
+          "filters_label": "Schnellfilter",
+          "quick_filters": {
+            "all": "Alle Artikel",
+            "reorder_due": "Nachbestellung fällig",
+            "price_changed": "Preis geändert",
+            "low_stock": "Geringer Bestand"
+          },
+          "quick_filter_applied": "angewendet",
+          "item_label": "Artikel",
+          "ordered_label": "Bestellt",
+          "last_ordered": "Zuletzt bestellt",
+          "last_ordered_on": "Zuletzt bestellt am {date}",
+          "price_label": "Preis",
+          "quantity_label": "Menge",
+          "orders_count": "Keine Bestellungen | {n} Bestellung | {n} Bestellungen",
+          "same_price": "Wie beim letzten Mal",
+          "select_item": "{name} auswählen",
+          "selected": "Keine Artikel ausgewählt | {n} Artikel ausgewählt | {n} Artikel ausgewählt",
+          "clear_selection": "Zurücksetzen",
+          "added": "Keine Artikel hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt | {n} Artikel zum Warenkorb hinzugefügt",
+          "choose_options": "Optionen wählen",
+          "history_toggle": "Bestellverlauf von {name}",
+          "history_title": "Bestellungen mit diesem Artikel",
+          "history_load_error": "Die Bestellungen mit diesem Artikel konnten nicht geladen werden. Bitte später erneut versuchen.",
+          "show_orders": "Diese Bestellungen anzeigen | Diese Bestellung anzeigen | Diese {n} Bestellungen anzeigen",
+          "empty": {
+            "no_data": "Noch keine Artikel bestellt",
+            "no_results": "Keine Artikel gefunden",
+            "no_results_description": "Versuchen Sie eine andere Suche oder einen anderen Filter."
+          },
+          "table_description": "Bestellte Artikel"
         }
       },
       "order_details": {

@@ -286,7 +286,7 @@ function clear() {
 
 // Workaround to fix Safari bug
 function keyDown(event: KeyboardEvent) {
-  if (props.type === "number") {
+  if (props.type === "number" && !event.ctrlKey && !event.metaKey) {
     const allowedCharacter = /(^\d*$)|(Backspace|Tab|Delete|ArrowLeft|ArrowRight|ArrowUp|ArrowDown)/;
     if (!allowedCharacter.test(event.key)) {
       event.preventDefault();

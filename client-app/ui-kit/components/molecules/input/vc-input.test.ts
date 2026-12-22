@@ -407,6 +407,22 @@ describe("VcInput aria-required", () => {
   });
 });
 
+describe("VcInput number keys", () => {
+  it.each([
+    { key: "e", blocked: true },
+    { key: "5", blocked: false },
+    { key: "a", ctrlKey: true, blocked: false },
+    { key: "a", metaKey: true, blocked: false },
+  ])("handles $key (ctrl: $ctrlKey, meta: $metaKey), blocked: $blocked", ({ blocked, ...init }) => {
+    const input = mount(VcInput, { props: { type: "number" }, global: { stubs } }).get("input");
+    const event = new KeyboardEvent("keydown", { ...init, cancelable: true });
+
+    input.element.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(blocked);
+  });
+});
+
 describe("VcInput clearable", () => {
   it("gives the clear button an accessible name", () => {
     const wrapper = createInputWrapper({ props: { modelValue: "value", clearable: true } });

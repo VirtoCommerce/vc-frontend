@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { getDisplayTotals, splitTextByKeyword } from "./index";
+import { getDisplayTotals, getKeywordText, splitTextByKeyword } from "./index";
 import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 function money(code: string, amount = 100): MoneyType {
@@ -103,5 +103,25 @@ describe("splitTextByKeyword", () => {
 
   it("prefers the longer word when one word starts another", () => {
     expect(splitTextByKeyword("Cola", "co cola")).toEqual([{ text: "Cola", matched: true }]);
+  });
+});
+
+describe("getKeywordText", () => {
+  it("drops the quotes and escapes of a quoted phrase", () => {
+    expect(getKeywordText(String.raw`"AB \"12\" (x)"`)).toBe('AB "12" (x)');
+  });
+
+  it("returns a plain keyword unchanged", () => {
+    expect(getKeywordText("cola zero")).toBe("cola zero");
+  });
+});
+
+describe("splitTextByKeyword with a quoted phrase", () => {
+  it("matches the phrase as a whole", () => {
+    expect(splitTextByKeyword("Bolt AB 12 (x) steel", '"AB 12 (x)"')).toEqual([
+      { text: "Bolt ", matched: false },
+      { text: "AB 12 (x)", matched: true },
+      { text: " steel", matched: false },
+    ]);
   });
 });

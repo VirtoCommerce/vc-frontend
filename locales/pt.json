@@ -1619,6 +1619,63 @@
           "search_summary": "Nenhum pedido para \"{keyword}\" | {n} pedido para \"{keyword}\" · os itens correspondentes aparecem primeiro | {n} pedidos para \"{keyword}\" · os itens correspondentes aparecem primeiro",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Pedir novamente",
+          "title": "Pedir novamente o pedido n.º {number}",
+          "note": "Os preços e o estoque são os atuais, não os de {date}. As quantidades vêm do pedido — altere-as antes de adicionar.",
+          "load_error": "Não foi possível carregar os preços e o estoque atuais. Tente novamente mais tarde.",
+          "prices_error": "Não foi possível carregar os preços atuais. Altere uma quantidade para tentar novamente ou adicione os itens: o carrinho mostra os preços.",
+          "select_all": "Selecionar tudo",
+          "quantity_label": "Quantidade de {name}",
+          "ordered_label": "Pedido",
+          "price_up": "Preço subiu",
+          "price_down": "Preço caiu",
+          "was_price": "antes {price}",
+          "unavailable_title": "Nenhum item | {n} item não pode ser adicionado daqui | {n} itens não podem ser adicionados daqui",
+          "configurable": "Escolha as opções na página do produto.",
+          "add_items": "Adicionar ao carrinho | Adicionar {n} item ao carrinho | Adicionar {n} itens ao carrinho",
+          "added": "Nenhum item adicionado | {n} item do pedido n.º {number} adicionado ao carrinho | {n} itens do pedido n.º {number} adicionados ao carrinho",
+          "limited": "Adicionado menos do que o pedido por causa do estoque ou do limite de quantidade: {names}",
+          "skipped": "Não adicionados ao carrinho: {names}"
+        },
+        "by_item": {
+          "view_label": "Visualização de pedidos",
+          "view_orders": "Pedidos",
+          "view_items": "Itens",
+          "search_placeholder": "Pesquisar por nome, SKU ou marca",
+          "search_button": "Pesquisar itens",
+          "filters_label": "Filtros rápidos",
+          "quick_filters": {
+            "all": "Todos os itens",
+            "reorder_due": "Hora de pedir de novo",
+            "price_changed": "Preço alterado",
+            "low_stock": "Estoque baixo"
+          },
+          "quick_filter_applied": "aplicado",
+          "item_label": "Item",
+          "ordered_label": "Pedido",
+          "last_ordered": "Último pedido",
+          "last_ordered_on": "Último pedido em {date}",
+          "price_label": "Preço",
+          "quantity_label": "Qtd.",
+          "orders_count": "Nenhum pedido | {n} pedido | {n} pedidos",
+          "same_price": "Igual à última vez",
+          "select_item": "Selecionar {name}",
+          "selected": "Nenhum item selecionado | {n} item selecionado | {n} itens selecionados",
+          "clear_selection": "Limpar",
+          "added": "Nenhum item adicionado | {n} item adicionado ao carrinho | {n} itens adicionados ao carrinho",
+          "choose_options": "Escolher opções",
+          "history_toggle": "Histórico de pedidos de {name}",
+          "history_title": "Pedidos com este item",
+          "history_load_error": "Não foi possível carregar os pedidos com este item. Tente novamente mais tarde.",
+          "show_orders": "Mostrar estes pedidos | Mostrar este pedido | Mostrar estes {n} pedidos",
+          "empty": {
+            "no_data": "Você ainda não pediu nenhum item",
+            "no_results": "Nenhum item encontrado",
+            "no_results_description": "Tente outra pesquisa ou outro filtro."
+          },
+          "table_description": "Itens pedidos"
         }
       },
       "order_details": {
