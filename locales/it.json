@@ -703,6 +703,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "applicato"
       }
     },
     "sign_in": {
@@ -1683,7 +1686,6 @@
             "price_changed": "Prezzo cambiato",
             "low_stock": "Scorte basse"
           },
-          "quick_filter_applied": "applicato",
           "item_label": "Articolo",
           "ordered_label": "Ordinato",
           "last_ordered": "Ultimo ordine",

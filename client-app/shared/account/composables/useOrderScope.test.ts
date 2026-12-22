@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
+import { effectScope, nextTick, ref } from "vue";
 import { useOrderScope } from "./useOrderScope";
 
 const mocks = vi.hoisted(() => ({ canViewOrganizationOrders: true }));
@@ -26,6 +26,28 @@ describe("useOrderScope", () => {
     await nextTick();
 
     expect(useOrderScope().orderScope.value).toBe("organization");
+  });
+
+  it("shares a changed scope with every caller, so the account menu and the page stay in step", async () => {
+    const menu = useOrderScope();
+    const page = useOrderScope();
+
+    menu.setOrderScope("organization");
+    await nextTick();
+
+    expect(page.orderScope.value).toBe("organization");
+  });
+
+  it("keeps the choice when the menu closes right after it", async () => {
+    const page = useOrderScope();
+    const menuScope = effectScope();
+    const menu = menuScope.run(() => useOrderScope())!;
+
+    menu.setOrderScope("organization");
+    menuScope.stop();
+    await nextTick();
+
+    expect(page.orderScope.value).toBe("organization");
   });
 
   it("shows the buyer's own orders without the permission to view the organization's", async () => {

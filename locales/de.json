@@ -703,6 +703,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "angewendet"
       }
     },
     "sign_in": {
@@ -1683,7 +1686,6 @@
             "price_changed": "Preis geändert",
             "low_stock": "Geringer Bestand"
           },
-          "quick_filter_applied": "angewendet",
           "item_label": "Artikel",
           "ordered_label": "Bestellt",
           "last_ordered": "Zuletzt bestellt",

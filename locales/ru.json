@@ -703,6 +703,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "применён"
       }
     },
     "sign_in": {
@@ -1683,7 +1686,6 @@
             "price_changed": "Цена изменилась",
             "low_stock": "Мало на складе"
           },
-          "quick_filter_applied": "применён",
           "item_label": "Товар",
           "ordered_label": "Заказано",
           "last_ordered": "Последний заказ",

@@ -28,7 +28,11 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
 
   const sort: Ref<Sort> = ref(new Sort("createdDate", SortDirection.Descending));
 
+  // Filters, scope and search can start a new request before the last one answers: only the latest may fill the list.
+  let lastRequestId = 0;
+
   async function fetchOrders(scope: "private" | "organization" = "private", filterExpression: string = "") {
+    const requestId = ++lastRequestId;
     loading.value = true;
 
     try {
@@ -46,6 +50,10 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
 
       const response = scope === "organization" ? await getOrganizationOrders(payload) : await getOrders(payload);
 
+      if (requestId !== lastRequestId) {
+        return;
+      }
+
       // TODO as CustomerOrderType[] and as OrderFacetType[] - infer them from query
       orders.value = (response?.items ?? []) as CustomerOrderType[];
       totalCount.value = response?.totalCount ?? 0;
@@ -55,7 +63,9 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
       Logger.error(`${useUserOrders.name}.${fetchOrders.name}`, e);
       throw e;
     } finally {
-      loading.value = false;
+      if (requestId === lastRequestId) {
+        loading.value = false;
+      }
     }
   }
 
