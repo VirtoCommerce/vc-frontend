@@ -1,0 +1,21 @@
+.demo-home-cta {
+  --vc-focus-ring-color: var(--color-primary-950);
+
+  @apply border-primary-300 bg-primary-300 text-primary-950;
+
+  // The kit's dark button reads the preset's colours, not --vc-button-solid-*, so the inverted button sets its own.
+  // Dark presets run the primary ramp different ways, so hover and press tint it towards primary-500, not to a step.
+  &__action--sign-up {
+    @apply border-primary-950 bg-primary-950 text-primary-200;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--color-primary-500) 20%, var(--color-primary-950));
+      background-color: color-mix(in srgb, var(--color-primary-500) 20%, var(--color-primary-950));
+    }
+
+    &:active {
+      border-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--color-primary-950));
+      background-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--color-primary-950));
+    }
+  }
+}

@@ -1,0 +1,14 @@
+// Below `lg` the cards scroll sideways, edge to edge of the plate.
+.demo-home-popular {
+  &__list {
+    @apply -mx-[--vc-plate-padding-x] flex snap-x snap-mandatory scroll-px-[--vc-plate-padding-x] gap-3 overflow-x-auto px-[--vc-plate-padding-x];
+
+    @media (width >= theme("screens.lg")) {
+      @apply mx-0 grid gap-x-5 gap-y-[1.125rem] overflow-visible px-0;
+    }
+  }
+
+  &__card {
+    @apply flex-[0_0_13.75rem] snap-start;
+  }
+}

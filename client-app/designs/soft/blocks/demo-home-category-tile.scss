@@ -1,0 +1,183 @@
+// The tile's grid, as the component writes it: the picture keeps its own corner, beside the text or under it.
+@mixin art-beside($text-min, $art-max) {
+  grid-template-columns: minmax($text-min, 1fr) minmax(0, $art-max);
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: ". art" "eyebrow art" "name art" "meta art" "chips art";
+  column-gap: 0.5rem;
+}
+
+@mixin art-under($art-width, $art-min) {
+  grid-template-columns: minmax(0, 1fr) $art-width;
+  grid-template-rows: auto auto auto auto 0.5rem minmax($art-min, 1fr);
+  grid-template-areas: "eyebrow eyebrow" "name name" "meta meta" "chips chips" ". ." ". art";
+  column-gap: 0;
+}
+
+// Soft tiles: palette gradients that glow in their own colour, a big cut-out picture with no plate, and the soft
+// type scale. The big tiles keep their text at the bottom, except where the picture goes under it.
+.demo-home-category-tile {
+  $xl: "";
+  $with-art: "";
+
+  @apply p-4;
+
+  background-image: linear-gradient(122deg, var(--demo-home-category-tile-bg), var(--demo-home-category-tile-to));
+
+  @media (width >= theme("screens.sm")) {
+    @apply p-6;
+  }
+
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(from var(--demo-home-category-tile-bg) r g b / 0.16),
+      0 12px 24px -10px rgb(from var(--demo-home-category-tile-bg) r g b / 0.28),
+      0 24px 48px -24px rgb(from var(--demo-home-category-tile-bg) r g b / 0.22);
+  }
+
+  &--xl {
+    $xl: &;
+
+    @apply content-end p-5;
+
+    @media (width >= theme("screens.sm")) {
+      @apply p-9;
+    }
+  }
+
+  // Small tiles, until 1280: the text column beside the picture is too narrow for a long word, so the picture goes
+  // under the text.
+  &--with-art {
+    $with-art: &;
+
+    @include art-under(64%, 3rem);
+
+    @media (width >= theme("screens.lg")) and (width < theme("screens.xl")) {
+      @include art-under(64%, 4.5rem);
+    }
+
+    @media (width >= theme("screens.xl")) {
+      @include art-beside(9.5rem, 46%);
+    }
+  }
+
+  &--xl#{$with-art} {
+    @include art-beside(10rem, 44%);
+
+    @media (width >= theme("screens.lg")) and (width < theme("screens.xl")) {
+      @include art-under(56%, 5rem);
+    }
+
+    @media (width >= theme("screens.xl")) {
+      @include art-beside(12rem, 46%);
+    }
+  }
+
+  &__art {
+    @apply m-0 -mb-2.5 -me-3.5 h-auto self-stretch;
+
+    #{$xl} & {
+      @apply -mb-1.5 -me-2.5;
+    }
+  }
+
+  // The corner's own box, not the picture's height: the picture scales down into it and never sizes the tile.
+  &__frame {
+    @apply h-[100cqh] w-[100cqw] rounded-none bg-transparent p-0 shadow-none;
+
+    filter: drop-shadow(0 18px 22px rgb(from var(--color-neutral-950) r g b / 0.22));
+  }
+
+  &__picture {
+    --vc-image-object-position: right bottom;
+  }
+
+  &__chips {
+    @apply mt-2.5 gap-2;
+
+    #{$xl} & {
+      @apply mt-6;
+    }
+  }
+
+  // White text on the darker tones.
+  &--taupe,
+  &--accent,
+  &--gold,
+  &--cocoa,
+  &--ink {
+    --demo-home-category-tile-color: var(--color-additional-50);
+    --demo-home-category-tile-eyebrow-color: currentColor;
+    --demo-home-category-tile-name-color: currentColor;
+    --demo-home-category-tile-chip-fill: 12%;
+    --demo-home-category-tile-chip-line: 30%;
+    --vc-focus-ring-color: var(--demo-home-category-tile-color);
+  }
+
+  &--sand {
+    --demo-home-category-tile-bg: var(--color-warning-100);
+    --demo-home-category-tile-to: var(--color-secondary-50);
+    --demo-home-category-tile-eyebrow-color: var(--color-primary-600);
+    --demo-home-category-tile-name-color: var(--color-secondary-700);
+  }
+
+  &--sand-light {
+    --demo-home-category-tile-bg: var(--color-neutral-100);
+    --demo-home-category-tile-to: var(--color-warning-50);
+    --demo-home-category-tile-eyebrow-color: var(--color-primary-600);
+    --demo-home-category-tile-name-color: var(--color-primary-600);
+  }
+
+  &--taupe {
+    --demo-home-category-tile-bg: var(--color-neutral-700);
+    --demo-home-category-tile-to: var(--color-neutral-600);
+  }
+
+  &--accent {
+    --demo-home-category-tile-bg: var(--color-primary-600);
+    --demo-home-category-tile-to: var(--color-danger-600);
+  }
+
+  &--gold {
+    --demo-home-category-tile-bg: var(--color-secondary-700);
+    --demo-home-category-tile-to: var(--color-neutral-600);
+  }
+
+  &--cocoa {
+    --demo-home-category-tile-bg: var(--color-neutral-700);
+    --demo-home-category-tile-to: var(--color-secondary-600);
+  }
+
+  &--ink {
+    --demo-home-category-tile-bg: var(--color-neutral-950);
+    --demo-home-category-tile-to: var(--color-secondary-800);
+    --demo-home-category-tile-eyebrow-color: var(--color-primary-300);
+  }
+
+  &__eyebrow {
+    @apply tracking-[0.14em];
+  }
+
+  &__name {
+    @apply text-[1.0625rem] font-semibold leading-[1.1667] tracking-[-0.015em];
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[1.5rem];
+    }
+
+    #{$xl} & {
+      @apply text-[1.5625rem];
+
+      @media (width >= theme("screens.sm")) {
+        @apply text-[1.5rem];
+      }
+
+      @media (width >= theme("screens.lg")) {
+        @apply text-[2rem] font-bold leading-[1.1875] tracking-[-0.02em];
+      }
+    }
+  }
+
+  &__meta {
+    @apply font-medium;
+  }
+}

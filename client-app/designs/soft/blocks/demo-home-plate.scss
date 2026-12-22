@@ -1,0 +1,12 @@
+// The home's plates are drawn as a soft widget is, with the plate's own padding.
+.demo-home-plate {
+  @apply gap-y-[var(--demo-home-plate-gap,2rem)] rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+
+  border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+  background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+  box-shadow: var(--vc-widget-shadow);
+
+  &--ink {
+    @apply border-neutral-950 bg-neutral-950 text-additional-50;
+  }
+}

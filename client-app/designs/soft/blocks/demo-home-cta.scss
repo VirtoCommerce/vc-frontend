@@ -1,0 +1,34 @@
+// The call to action stands on the accent; its first button is inverted.
+.demo-home-cta {
+  --vc-focus-ring-color: var(--color-additional-50);
+
+  @apply border-primary-500 bg-primary-500 text-additional-50;
+
+  &__title {
+    @media (width >= theme("screens.lg")) {
+      --vc-typography-font-size: 1.875rem;
+      --vc-typography-line-height: 2.25rem;
+    }
+  }
+
+  &__text {
+    @media (width >= theme("screens.lg")) {
+      @apply mt-5;
+    }
+  }
+
+  &__actions {
+    --vc-button-solid-primary-bg: var(--color-additional-50);
+    --vc-button-solid-primary-border: var(--color-additional-50);
+    --vc-button-solid-primary-text: var(--color-primary-600);
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row flex-wrap;
+    }
+  }
+
+  // The kit darkens the white button's hover: the label takes a darker step to keep its contrast.
+  &__action:hover {
+    --vc-button-solid-primary-text: var(--color-primary-700);
+  }
+}

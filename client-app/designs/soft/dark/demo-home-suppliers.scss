@@ -1,0 +1,14 @@
+.demo-home-suppliers {
+  $stat: "";
+
+  &__stat {
+    $stat: &;
+  }
+
+  // The ink plate is dark here too: the second value takes a light step.
+  &__value {
+    #{$stat}:nth-child(2) & {
+      color: color-mix(in srgb, var(--color-secondary-500) 50%, var(--color-neutral-950));
+    }
+  }
+}

@@ -73,6 +73,18 @@
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
     @include meta.load-css("blocks/home");
+    @include meta.load-css("blocks/demo-home");
+    @include meta.load-css("blocks/demo-home-plate");
+    @include meta.load-css("blocks/demo-home-heading");
+    @include meta.load-css("blocks/demo-home-hero");
+    @include meta.load-css("blocks/demo-home-hero-link");
+    @include meta.load-css("blocks/demo-home-category-tile");
+    @include meta.load-css("blocks/demo-home-popular");
+    @include meta.load-css("blocks/demo-home-suppliers");
+    @include meta.load-css("blocks/demo-home-why-buy-card");
+    @include meta.load-css("blocks/demo-home-changes");
+    @include meta.load-css("blocks/demo-home-brands");
+    @include meta.load-css("blocks/demo-home-cta");
     @include meta.load-css("blocks/page-builder-page");
     @include meta.load-css("blocks/page-builder-sections");
     @include meta.load-css("blocks/page-heading");
@@ -104,5 +116,13 @@
     @include meta.load-css("dark/product-card");
     @include meta.load-css("dark/product-skeleton-grid");
     @include meta.load-css("dark/product-skeleton-list");
+    @include meta.load-css("dark/demo-home-plate");
+    @include meta.load-css("dark/demo-home-heading");
+    @include meta.load-css("dark/demo-home-hero");
+    @include meta.load-css("dark/demo-home-category-tile");
+    @include meta.load-css("dark/demo-home-suppliers");
+    @include meta.load-css("dark/demo-home-why-buy-card");
+    @include meta.load-css("dark/demo-home-changes");
+    @include meta.load-css("dark/demo-home-cta");
   }
 }

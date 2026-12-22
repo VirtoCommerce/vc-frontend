@@ -1,0 +1,7 @@
+.demo-home-plate {
+  &--ink {
+    @apply border-transparent text-neutral-950;
+
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+  }
+}

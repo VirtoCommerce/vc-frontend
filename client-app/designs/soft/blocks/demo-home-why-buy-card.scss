@@ -1,0 +1,9 @@
+.demo-home-why-buy-card {
+  &--taupe {
+    @apply bg-secondary-500 text-additional-50;
+  }
+
+  &__title {
+    @apply font-semibold tracking-[-0.02em];
+  }
+}
