@@ -95,6 +95,11 @@ describe("ProductConfiguration sections", () => {
   beforeEach(() => {
     scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
+    // jsdom has no Web Animations; the focus zone only needs an animation it can cancel and listen to.
+    Object.defineProperty(HTMLElement.prototype, "animate", {
+      value: () => Object.assign(new EventTarget(), { cancel: vi.fn() }),
+      configurable: true,
+    });
     mocks.hiddenSectionIds = new Set();
     mocks.selectSectionValue.mockClear();
     mocks.selectedConfiguration = ref({});
@@ -191,7 +196,7 @@ describe("ProductConfiguration sections", () => {
     expect(getSection(wrapper, "layers").find('[data-test-id="section-error"]').exists()).toBe(false);
   });
 
-  it("reveals a section on navigation request: scrolls to it, highlights it and focuses it", async () => {
+  it("reveals a section on navigation request: scrolls to it, shows the focus zone on it and focuses it", async () => {
     const wrapper = mountConfiguration();
 
     useConfigurationSectionNavigation().navigateToSection("icing");
@@ -199,19 +204,8 @@ describe("ProductConfiguration sections", () => {
 
     expect(scrollIntoView.mock.contexts).toEqual([getSection(wrapper, "icing").element]);
     expect(document.activeElement).toBe(getSection(wrapper, "icing").element);
-    expect(getSection(wrapper, "icing").classes()).toContain("configuration-section--highlighted");
-    expect(getSection(wrapper, "layers").classes()).not.toContain("configuration-section--highlighted");
-  });
-
-  it("stops highlighting the section after a moment", async () => {
-    vi.useFakeTimers();
-    const wrapper = mountConfiguration();
-
-    useConfigurationSectionNavigation().navigateToSection("icing");
-    await flushPromises();
-    await vi.advanceTimersByTimeAsync(1700);
-
-    expect(getSection(wrapper, "icing").classes()).not.toContain("configuration-section--highlighted");
+    expect(getSection(wrapper, "icing").attributes()).toHaveProperty("data-vc-focus-zone");
+    expect(getSection(wrapper, "layers").attributes()).not.toHaveProperty("data-vc-focus-zone");
   });
 
   it("ignores a request for a section that is not rendered", async () => {
@@ -231,6 +225,6 @@ describe("ProductConfiguration sections", () => {
     await flushPromises();
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
-    expect(getSection(wrapper, "icing").classes()).toContain("configuration-section--highlighted");
+    expect(getSection(wrapper, "icing").attributes()).toHaveProperty("data-vc-focus-zone");
   });
 });
