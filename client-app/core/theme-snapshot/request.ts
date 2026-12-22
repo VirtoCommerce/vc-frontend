@@ -1,5 +1,5 @@
-import { getLanguageCode, isRecord, Logger } from "@/core/utilities";
-import { readThemeDesign } from "./design";
+import { getLanguageCode, isRecord, isStringRecord, Logger } from "@/core/utilities";
+import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_SNAPSHOT_GLOBAL,
@@ -7,7 +7,15 @@ import {
   THEME_SNAPSHOT_OPERATION,
   THEME_SNAPSHOT_QUERY,
 } from "./query";
-import type { IPublishedTheme, IThemeMenu, IThemeSlug, IThemeSlugPage, IThemeSnapshot } from "./types";
+import type {
+  IPublishedTheme,
+  IThemeDesign,
+  IThemeMenu,
+  IThemePalette,
+  IThemeSlug,
+  IThemeSlugPage,
+  IThemeSnapshot,
+} from "./types";
 
 export interface IThemeSnapshotVariables {
   domain?: string;
@@ -23,6 +31,11 @@ export interface IThemeSnapshotRequest {
 }
 
 const SUPPORTED_FORMAT = 1;
+
+/** Site Builder's endpoint for a published design's CSS, on the storefront's own origin. */
+const THEME_CSS_PATH = "/api/site-builder/theme/css/";
+/** A `\` the URL parser reads as `/`, or an encoded dot or slash it keeps and a proxy may decode into a path step. */
+const PATH_ESCAPE_REGEX = /\\|%(?:2e|2f|5c)/i;
 
 const REJECTED_REQUEST_MESSAGE = `${HTTP_ERROR_MESSAGE_PREFIX}400`;
 
@@ -135,6 +148,67 @@ function isSameLanguage(name: string | undefined, cultureName: string): boolean 
   const expected = cultureName.toLowerCase();
 
   return value === expected || (!value.includes("-") && getLanguageCode(expected) === value);
+}
+
+/** A path that starts with one `/` and, resolved against this origin, still names Site Builder's endpoint. */
+function toCssUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || PATH_ESCAPE_REGEX.test(value)) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+
+    return url.origin === window.location.origin && url.pathname.startsWith(THEME_CSS_PATH) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readPreset(value: unknown): IThemePalette | undefined {
+  const light = isRecord(value) ? value.light : undefined;
+  const dark = isRecord(value) ? value.dark : undefined;
+
+  if (!isStringRecord(light) || (dark !== undefined && !isStringRecord(dark))) {
+    return undefined;
+  }
+
+  return isStringRecord(dark) ? { light, dark } : { light };
+}
+
+function toThemeDesign(value: unknown): IThemeDesign | undefined {
+  if (!isRecord(value) || !isThemeName(value.name)) {
+    return undefined;
+  }
+
+  const cssUrl = toCssUrl(value.cssUrl);
+  const preset = readPreset(value.preset);
+
+  if (!cssUrl || !preset) {
+    return undefined;
+  }
+
+  return {
+    name: value.name,
+    cssUrl,
+    fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
+    preset,
+  };
+}
+
+/** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */
+export function readThemeDesign(value: unknown): IThemeDesign | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const design = toThemeDesign(value);
+
+  if (!design) {
+    Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored the snapshot's design: the bundled design shows`, value);
+  }
+
+  return design;
 }
 
 function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {
