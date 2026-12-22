@@ -1650,6 +1650,63 @@
           "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
           "list_separator": "、",
           "details_separator": "・"
+        },
+        "reorder": {
+          "button": "再注文",
+          "title": "注文 #{number} を再注文",
+          "note": "価格と在庫は {date} 時点ではなく現在のものです。数量は注文時のものです。追加する前に変更してください。",
+          "load_error": "現在の価格と在庫を読み込めませんでした。後でもう一度お試しください。",
+          "prices_error": "現在の価格を読み込めませんでした。数量を変更して再試行するか、商品を追加してください。価格はカートに表示されます。",
+          "select_all": "すべて選択",
+          "quantity_label": "{name} の数量",
+          "ordered_label": "注文数",
+          "price_up": "値上がり",
+          "price_down": "値下がり",
+          "was_price": "以前 {price}",
+          "unavailable_title": "商品なし | ここから追加できない商品: {n} 点 | ここから追加できない商品: {n} 点",
+          "configurable": "商品ページでオプションを選択してください。",
+          "add_items": "カートに追加 | {n} 点をカートに追加 | {n} 点をカートに追加",
+          "added": "商品は追加されませんでした | 注文 #{number} の商品 {n} 点をカートに追加しました | 注文 #{number} の商品 {n} 点をカートに追加しました",
+          "limited": "在庫または数量の上限により、注文数より少なく追加しました: {names}",
+          "skipped": "カートに追加されなかった商品: {names}"
+        },
+        "by_item": {
+          "view_label": "注文の表示",
+          "view_orders": "注文",
+          "view_items": "商品",
+          "search_placeholder": "商品名、SKU、ブランドで検索",
+          "search_button": "商品を検索",
+          "filters_label": "クイックフィルター",
+          "quick_filters": {
+            "all": "すべての商品",
+            "reorder_due": "再注文の時期",
+            "price_changed": "価格変更あり",
+            "low_stock": "在庫わずか"
+          },
+          "quick_filter_applied": "適用中",
+          "item_label": "商品",
+          "ordered_label": "注文",
+          "last_ordered": "最終注文日",
+          "last_ordered_on": "最終注文日 {date}",
+          "price_label": "価格",
+          "quantity_label": "数量",
+          "orders_count": "注文なし | {n}件の注文 | {n}件の注文",
+          "same_price": "前回と同じ",
+          "select_item": "{name}を選択",
+          "selected": "商品が選択されていません | {n}点を選択中 | {n}点を選択中",
+          "clear_selection": "クリア",
+          "added": "商品は追加されていません | {n}点をカートに追加しました | {n}点をカートに追加しました",
+          "choose_options": "オプションを選択",
+          "history_toggle": "{name}の注文履歴",
+          "history_title": "この商品を含む注文",
+          "history_load_error": "この商品を含む注文を読み込めませんでした。後でもう一度お試しください。",
+          "show_orders": "これらの注文を表示 | この注文を表示 | これら{n}件の注文を表示",
+          "empty": {
+            "no_data": "まだ商品を注文していません",
+            "no_results": "商品が見つかりません",
+            "no_results_description": "別の検索語またはフィルターをお試しください。"
+          },
+          "table_description": "注文した商品"
         }
       },
       "order_details": {

@@ -1650,6 +1650,63 @@
           "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示",
           "list_separator": "、",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "再次订购",
+          "title": "再次订购订单 #{number}",
+          "note": "价格和库存为当前数据，而非 {date} 的数据。数量来自原订单，添加前可以修改。",
+          "load_error": "无法加载当前价格和库存，请稍后重试。",
+          "prices_error": "无法加载当前价格。请更改数量后重试，或直接添加商品：购物车会显示其价格。",
+          "select_all": "全选",
+          "quantity_label": "{name} 的数量",
+          "ordered_label": "已订购",
+          "price_up": "价格上涨",
+          "price_down": "价格下降",
+          "was_price": "原价 {price}",
+          "unavailable_title": "没有商品 | {n} 件商品无法从此处添加 | {n} 件商品无法从此处添加",
+          "configurable": "请在商品页面选择其选项。",
+          "add_items": "加入购物车 | 将 {n} 件商品加入购物车 | 将 {n} 件商品加入购物车",
+          "added": "未添加商品 | 已将订单 #{number} 中的 {n} 件商品加入购物车 | 已将订单 #{number} 中的 {n} 件商品加入购物车",
+          "limited": "因库存或数量限制，添加数量少于原订购数量：{names}",
+          "skipped": "未加入购物车：{names}"
+        },
+        "by_item": {
+          "view_label": "订单视图",
+          "view_orders": "订单",
+          "view_items": "商品",
+          "search_placeholder": "按商品名称、SKU 或品牌搜索",
+          "search_button": "搜索商品",
+          "filters_label": "快速筛选",
+          "quick_filters": {
+            "all": "全部商品",
+            "reorder_due": "该补货了",
+            "price_changed": "价格有变",
+            "low_stock": "库存不足"
+          },
+          "quick_filter_applied": "已应用",
+          "item_label": "商品",
+          "ordered_label": "已订购",
+          "last_ordered": "最近订购",
+          "last_ordered_on": "最近订购 {date}",
+          "price_label": "价格",
+          "quantity_label": "数量",
+          "orders_count": "无订单 | {n} 个订单 | {n} 个订单",
+          "same_price": "与上次相同",
+          "select_item": "选择 {name}",
+          "selected": "未选择商品 | 已选择 {n} 件商品 | 已选择 {n} 件商品",
+          "clear_selection": "清除",
+          "added": "未添加商品 | 已将 {n} 件商品加入购物车 | 已将 {n} 件商品加入购物车",
+          "choose_options": "选择选项",
+          "history_toggle": "{name} 的订单历史",
+          "history_title": "包含此商品的订单",
+          "history_load_error": "无法加载包含此商品的订单，请稍后再试。",
+          "show_orders": "显示这些订单 | 显示此订单 | 显示这 {n} 个订单",
+          "empty": {
+            "no_data": "您还没有订购任何商品",
+            "no_results": "未找到商品",
+            "no_results_description": "请尝试其他搜索或筛选条件。"
+          },
+          "table_description": "已订购商品"
         }
       },
       "order_details": {
