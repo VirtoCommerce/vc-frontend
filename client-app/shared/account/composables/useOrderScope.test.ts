@@ -1,0 +1,41 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick, ref } from "vue";
+import { useOrderScope } from "./useOrderScope";
+
+const mocks = vi.hoisted(() => ({ canViewOrganizationOrders: true }));
+
+vi.mock("./useUser", () => ({
+  useUser: () => ({
+    user: ref({ id: "user-1" }),
+    checkPermissions: () => mocks.canViewOrganizationOrders,
+  }),
+}));
+
+describe("useOrderScope", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mocks.canViewOrganizationOrders = true;
+  });
+
+  it("starts with the buyer's own orders", () => {
+    expect(useOrderScope().orderScope.value).toBe("private");
+  });
+
+  it("keeps the chosen scope for the next view of the same user", async () => {
+    useOrderScope().setOrderScope("organization");
+    await nextTick();
+
+    expect(useOrderScope().orderScope.value).toBe("organization");
+  });
+
+  it("shows the buyer's own orders without the permission to view the organization's", async () => {
+    useOrderScope().setOrderScope("organization");
+    await nextTick();
+    mocks.canViewOrganizationOrders = false;
+
+    const { orderScope, canViewOrganizationOrders } = useOrderScope();
+
+    expect(canViewOrganizationOrders.value).toBe(false);
+    expect(orderScope.value).toBe("private");
+  });
+});

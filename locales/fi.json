@@ -1619,6 +1619,63 @@
           "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Tilaa uudelleen",
+          "title": "Tilaa tilaus #{number} uudelleen",
+          "note": "Hinnat ja saatavuus ovat nykyiset, eivät päivän {date}. Määrät ovat tilauksesta — muuta niitä ennen lisäämistä.",
+          "load_error": "Nykyisiä hintoja ja saatavuutta ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "prices_error": "Nykyisiä hintoja ei voitu ladata. Muuta määrää yrittääksesi uudelleen tai lisää tuotteet: ostoskori näyttää niiden hinnat.",
+          "select_all": "Valitse kaikki",
+          "quantity_label": "Tuotteen {name} määrä",
+          "ordered_label": "Tilattu",
+          "price_up": "Hinta noussut",
+          "price_down": "Hinta laskenut",
+          "was_price": "aiemmin {price}",
+          "unavailable_title": "Ei tuotteita | {n} tuotetta ei voi lisätä täältä | {n} tuotetta ei voi lisätä täältä",
+          "configurable": "Valitse sen vaihtoehdot tuotesivulla.",
+          "add_items": "Lisää ostoskoriin | Lisää {n} tuote ostoskoriin | Lisää {n} tuotetta ostoskoriin",
+          "added": "Tuotteita ei lisätty | {n} tuote tilauksesta #{number} lisättiin ostoskoriin | {n} tuotetta tilauksesta #{number} lisättiin ostoskoriin",
+          "limited": "Lisättiin tilattua vähemmän saatavuuden tai määrärajan vuoksi: {names}",
+          "skipped": "Ei lisätty ostoskoriin: {names}"
+        },
+        "by_item": {
+          "view_label": "Tilausten näkymä",
+          "view_orders": "Tilaukset",
+          "view_items": "Tuotteet",
+          "search_placeholder": "Hae tuotteen nimellä, SKU:lla tai brändillä",
+          "search_button": "Hae tuotteita",
+          "filters_label": "Pikasuodattimet",
+          "quick_filters": {
+            "all": "Kaikki tuotteet",
+            "reorder_due": "Aika tilata",
+            "price_changed": "Hinta muuttunut",
+            "low_stock": "Vähissä"
+          },
+          "quick_filter_applied": "käytössä",
+          "item_label": "Tuote",
+          "ordered_label": "Tilattu",
+          "last_ordered": "Viimeksi tilattu",
+          "last_ordered_on": "Viimeksi tilattu {date}",
+          "price_label": "Hinta",
+          "quantity_label": "Määrä",
+          "orders_count": "Ei tilauksia | {n} tilaus | {n} tilausta",
+          "same_price": "Sama kuin viimeksi",
+          "select_item": "Valitse {name}",
+          "selected": "Ei valittuja tuotteita | {n} tuote valittu | {n} tuotetta valittu",
+          "clear_selection": "Tyhjennä",
+          "added": "Tuotteita ei lisätty | {n} tuote lisätty ostoskoriin | {n} tuotetta lisätty ostoskoriin",
+          "choose_options": "Valitse vaihtoehdot",
+          "history_toggle": "Tilaushistoria: {name}",
+          "history_title": "Tilaukset, joissa tämä tuote on",
+          "history_load_error": "Tämän tuotteen tilauksia ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "show_orders": "Näytä nämä tilaukset | Näytä tämä tilaus | Näytä nämä {n} tilausta",
+          "empty": {
+            "no_data": "Et ole vielä tilannut tuotteita",
+            "no_results": "Tuotteita ei löytynyt",
+            "no_results_description": "Kokeile toista hakua tai suodatinta."
+          },
+          "table_description": "Tilatut tuotteet"
         }
       },
       "order_details": {

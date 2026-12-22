@@ -1619,6 +1619,63 @@
           "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Beställ igen",
+          "title": "Beställ order #{number} igen",
+          "note": "Priser och lager är aktuella, inte från {date}. Antalen kommer från ordern — ändra dem innan du lägger till.",
+          "load_error": "Det gick inte att läsa in aktuella priser och lager. Försök igen senare.",
+          "prices_error": "Det gick inte att läsa in aktuella priser. Ändra ett antal för att försöka igen, eller lägg till artiklarna: varukorgen visar deras priser.",
+          "select_all": "Markera alla",
+          "quantity_label": "Antal av {name}",
+          "ordered_label": "Beställt",
+          "price_up": "Priset har höjts",
+          "price_down": "Priset har sänkts",
+          "was_price": "tidigare {price}",
+          "unavailable_title": "Inga artiklar | {n} artikel kan inte läggas till härifrån | {n} artiklar kan inte läggas till härifrån",
+          "configurable": "Välj alternativen på produktsidan.",
+          "add_items": "Lägg i varukorgen | Lägg {n} artikel i varukorgen | Lägg {n} artiklar i varukorgen",
+          "added": "Inga artiklar tillagda | {n} artikel från order #{number} har lagts i varukorgen | {n} artiklar från order #{number} har lagts i varukorgen",
+          "limited": "Färre än beställt lades till på grund av lagret eller antalsgränsen: {names}",
+          "skipped": "Lades inte i varukorgen: {names}"
+        },
+        "by_item": {
+          "view_label": "Ordervy",
+          "view_orders": "Ordrar",
+          "view_items": "Artiklar",
+          "search_placeholder": "Sök på artikelnamn, SKU eller varumärke",
+          "search_button": "Sök artiklar",
+          "filters_label": "Snabbfilter",
+          "quick_filters": {
+            "all": "Alla artiklar",
+            "reorder_due": "Dags att beställa",
+            "price_changed": "Ändrat pris",
+            "low_stock": "Lågt lager"
+          },
+          "quick_filter_applied": "tillämpat",
+          "item_label": "Artikel",
+          "ordered_label": "Beställt",
+          "last_ordered": "Senast beställd",
+          "last_ordered_on": "Senast beställd {date}",
+          "price_label": "Pris",
+          "quantity_label": "Antal",
+          "orders_count": "Inga ordrar | {n} order | {n} ordrar",
+          "same_price": "Samma som förra gången",
+          "select_item": "Välj {name}",
+          "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
+          "clear_selection": "Rensa",
+          "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
+          "choose_options": "Välj alternativ",
+          "history_toggle": "Orderhistorik för {name}",
+          "history_title": "Ordrar med den här artikeln",
+          "history_load_error": "Det gick inte att läsa in ordrarna med den här artikeln. Försök igen senare.",
+          "show_orders": "Visa dessa ordrar | Visa den här ordern | Visa dessa {n} ordrar",
+          "empty": {
+            "no_data": "Du har inte beställt några artiklar än",
+            "no_results": "Inga artiklar hittades",
+            "no_results_description": "Prova en annan sökning eller ett annat filter."
+          },
+          "table_description": "Beställda artiklar"
         }
       },
       "order_details": {
