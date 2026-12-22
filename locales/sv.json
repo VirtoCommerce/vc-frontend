@@ -703,6 +703,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "tillämpat"
       }
     },
     "sign_in": {
@@ -1652,7 +1655,6 @@
             "price_changed": "Ändrat pris",
             "low_stock": "Lågt lager"
           },
-          "quick_filter_applied": "tillämpat",
           "item_label": "Artikel",
           "ordered_label": "Beställt",
           "last_ordered": "Senast beställd",
