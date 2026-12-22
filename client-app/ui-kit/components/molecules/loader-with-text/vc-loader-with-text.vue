@@ -17,20 +17,4 @@ interface IProps {
 defineProps<IProps>();
 </script>
 
-<style lang="scss">
-.vc-loader-with-text {
-  @apply flex items-center gap-2;
-
-  &--centered {
-    @apply justify-center;
-  }
-
-  &__loader {
-    @apply inline-block size-6 text-primary;
-  }
-
-  &__text {
-    @apply animate-pulse font-bold;
-  }
-}
-</style>
+<style lang="scss" src="./vc-loader-with-text.scss"></style>

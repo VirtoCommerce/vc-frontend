@@ -1,9 +1,11 @@
 import { GetOrganizationOrdersDocument } from "@/core/api/graphql/types";
 import { globals } from "@/core/globals";
 import { graphqlClient } from "../../../client";
-import type { QueryOrganizationOrdersArgs } from "@/core/api/graphql/types";
+import type { GetOrganizationOrdersQueryVariables, QueryOrganizationOrdersArgs } from "@/core/api/graphql/types";
 
-export async function getOrganizationOrders(payload?: QueryOrganizationOrdersArgs) {
+export async function getOrganizationOrders(
+  payload?: QueryOrganizationOrdersArgs & Pick<GetOrganizationOrdersQueryVariables, "withItems">,
+) {
   const { cultureName, organizationId } = globals;
 
   const { data } = await graphqlClient.query({

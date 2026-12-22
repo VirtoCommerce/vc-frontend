@@ -67,36 +67,7 @@ watch(showAll, (value: boolean) => {
 <style lang="scss">
 .vc-collapsible-content {
   --props-max-height: v-bind(props.maxHeight);
-  --max-height: var(--props-max-height, var(--vc-collapsible-content-max-height));
-
-  &__wrapper {
-    @apply relative;
-
-    &--collapsed {
-      @apply overflow-y-hidden max-h-[--max-height];
-
-      @media print {
-        @apply max-h-none;
-      }
-    }
-
-    &--end-gradient {
-      &:after {
-        @apply absolute block bottom-0 content-[''] h-10 w-full bg-gradient-to-t from-additional-50;
-
-        @media print {
-          @apply content-none;
-        }
-      }
-    }
-  }
-
-  &__button {
-    @apply mt-3;
-
-    @media print {
-      @apply hidden;
-    }
-  }
 }
 </style>
+
+<style lang="scss" src="./vc-collapsible-content.scss"></style>

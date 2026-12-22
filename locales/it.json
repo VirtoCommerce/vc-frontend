@@ -983,6 +983,7 @@
         "configurable": "Configurabile"
       },
       "in_stock": {
+        "in_stock": "Disponibile: {quantity}",
         "low_stock": "Scorte limitate: {quantity}"
       },
       "price_filter": {
@@ -1574,7 +1575,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Cerca per numero, nome o altri dati",
+        "search_placeholder": "Cerca prodotto, SKU o n. ordine",
         "title": "Ordini",
         "order_number_label": "Numero ordine",
         "purchase_number_label": "Ordine d'acquisto",
@@ -1587,7 +1588,8 @@
         "no_orders_img_alt": "Nessun ordine",
         "buttons": {
           "no_orders": "Continua a navigare",
-          "reset_search": "Reimposta ricerca"
+          "reset_search": "Reimposta ricerca",
+          "find_in_catalog": "Cerca nel catalogo"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1599,26 @@
           "no_results": {
             "title": "Nessun ordine corrisponde alla ricerca",
             "description": "Controlla il numero d’ordine o cerca per nome del prodotto o numero d’ordine d’acquisto."
+          },
+          "not_ordered": {
+            "title": "«{keyword}» non è ancora stato ordinato",
+            "description": "Controlla l'ortografia o cerca il prodotto nel catalogo."
           }
+        },
+        "quick_list": {
+          "order_label": "Ordine",
+          "purchase_order": "OA {number}",
+          "invoice": "Fattura {number}",
+          "contains": "Contiene",
+          "quantity": "×{quantity}",
+          "items": "Nessun articolo | {n} articolo | {n} articoli",
+          "items_summary": "Nessun articolo | {n} articolo: {names} | {n} articoli: {names}",
+          "units": "Nessuna unità | {n} unità | {n} unità",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} altro articolo | +{n} altri articoli",
+          "search_summary": "Nessun ordine per «{keyword}» | {n} ordine per «{keyword}» · gli articoli corrispondenti sono mostrati per primi | {n} ordini per «{keyword}» · gli articoli corrispondenti sono mostrati per primi",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {

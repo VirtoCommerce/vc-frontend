@@ -983,6 +983,7 @@
         "configurable": "カスタマイズ可能"
       },
       "in_stock": {
+        "in_stock": "在庫あり：{quantity}",
         "low_stock": "在庫わずか：{quantity}"
       },
       "price_filter": {
@@ -1574,7 +1575,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "番号、名前、その他で検索",
+        "search_placeholder": "商品、SKU、注文番号で検索",
         "title": "注文履歴",
         "order_number_label": "注文番号",
         "purchase_number_label": "発注番号",
@@ -1587,7 +1588,8 @@
         "no_orders_img_alt": "注文なし",
         "buttons": {
           "no_orders": "買い物を続ける",
-          "reset_search": "検索をリセット"
+          "reset_search": "検索をリセット",
+          "find_in_catalog": "カタログで探す"
         },
         "empty_states": {
           "no_data": {
@@ -1597,7 +1599,26 @@
           "no_results": {
             "title": "検索条件に一致する注文はありません",
             "description": "注文番号を確認するか、商品名または発注番号で検索してください。"
+          },
+          "not_ordered": {
+            "title": "「{keyword}」はまだ注文されていません",
+            "description": "綴りを確認するか、カタログで商品を探してください。"
           }
+        },
+        "quick_list": {
+          "order_label": "注文",
+          "purchase_order": "発注番号 {number}",
+          "invoice": "請求書 {number}",
+          "contains": "含む商品",
+          "quantity": "×{quantity}",
+          "items": "商品なし | {n} 点 | {n} 点",
+          "items_summary": "商品なし | {n} 点: {names} | {n} 点: {names}",
+          "units": "数量なし | {n} 個 | {n} 個",
+          "items_and_units": "{items} · {units}",
+          "more_items": "他{n}件",
+          "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
+          "list_separator": "、",
+          "details_separator": "・"
         }
       },
       "order_details": {

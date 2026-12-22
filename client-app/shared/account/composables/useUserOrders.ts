@@ -12,6 +12,8 @@ export const facets = shallowRef<OrderFacetType[] | undefined>();
 
 export interface IUseUserOrdersOptions {
   itemsPerPage?: MaybeRef<number>;
+  /** Also load each order's line items. */
+  withItems?: boolean;
 }
 
 export function useUserOrders(options: IUseUserOrdersOptions) {
@@ -20,6 +22,7 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
   const orders: Ref<CustomerOrderType[]> = shallowRef<CustomerOrderType[]>([]);
   const loading: Ref<boolean> = ref(false);
   const pages: Ref<number> = ref(0);
+  const totalCount: Ref<number> = ref(0);
   const page: Ref<number> = ref(1);
   const keyword: Ref<string> = ref("");
 
@@ -38,13 +41,15 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
           scope === "organization"
             ? `${STATUS_ORDERS_FACET_NAME} ${CUSTOMER_NAME_FACET_NAME}`
             : STATUS_ORDERS_FACET_NAME,
+        withItems: options.withItems,
       };
 
       const response = scope === "organization" ? await getOrganizationOrders(payload) : await getOrders(payload);
 
       // TODO as CustomerOrderType[] and as OrderFacetType[] - infer them from query
       orders.value = (response?.items ?? []) as CustomerOrderType[];
-      pages.value = Math.ceil((response?.totalCount ?? 0) / itemsPerPage.value);
+      totalCount.value = response?.totalCount ?? 0;
+      pages.value = Math.ceil(totalCount.value / itemsPerPage.value);
       facets.value = response?.term_facets?.map((item) => ({ name: item.name, items: item.terms })) as OrderFacetType[];
     } catch (e) {
       Logger.error(`${useUserOrders.name}.${fetchOrders.name}`, e);
@@ -64,5 +69,6 @@ export function useUserOrders(options: IUseUserOrdersOptions) {
     pages,
     page,
     keyword,
+    totalCount: readonly(totalCount),
   };
 }

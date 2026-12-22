@@ -14,6 +14,8 @@ import {
   getFilterExpressionFromFacets,
   generateFilterExpressionFromFilters,
   escapeFilterSyntaxValue,
+  toSearchPhrase,
+  toSearchPhraseKeyword,
   termFacetToCommonFacet,
   rangeFacetToCommonFacet,
 } from "@/core/utilities";
@@ -689,5 +691,52 @@ describe("generateFilterExpressionFromFilters", () => {
     ];
     const result = generateFilterExpressionFromFilters(filters);
     expect(result).toBe('"brand":"Nike" "category":"shoes","sports" "price":[50 TO 200) "size":[7 TO 12]');
+  });
+});
+
+describe("toSearchPhraseKeyword", () => {
+  it("keeps a plain SKU as it is", () => {
+    expect(toSearchPhraseKeyword("8010798")).toBe("8010798");
+    expect(toSearchPhraseKeyword("AB-12.5/x_2")).toBe("AB-12.5/x_2");
+  });
+
+  it("quotes a value the search would read as a field filter", () => {
+    expect(toSearchPhraseKeyword("PART:100")).toBe('"PART:100"');
+  });
+
+  it("quotes values with brackets, spaces or other syntax characters", () => {
+    expect(toSearchPhraseKeyword("A(1)")).toBe('"A(1)"');
+    expect(toSearchPhraseKeyword("Wine glass")).toBe('"Wine glass"');
+    expect(toSearchPhraseKeyword("#42")).toBe('"#42"');
+  });
+
+  it("quotes a value that is a search operator", () => {
+    expect(toSearchPhraseKeyword("OR")).toBe('"OR"');
+    expect(toSearchPhraseKeyword("TO")).toBe('"TO"');
+  });
+
+  it("escapes quotes and backslashes inside the quoted value", () => {
+    expect(toSearchPhraseKeyword('12" pipe')).toBe('"12\\" pipe"');
+    expect(toSearchPhraseKeyword("A\\B")).toBe('"A\\\\B"');
+  });
+});
+
+describe("toSearchPhrase", () => {
+  it("keeps plain words as they are", () => {
+    expect(toSearchPhrase("cola  crate")).toBe("cola crate");
+  });
+
+  it("quotes only the words with syntax characters", () => {
+    expect(toSearchPhrase('1" Steel Bolt')).toBe(String.raw`"1\"" Steel Bolt`);
+    expect(toSearchPhrase("[Crate] Bomonti ALC.: 4.5% 50cl")).toBe('"[Crate]" Bomonti "ALC.:" "4.5%" 50cl');
+  });
+
+  it("drops the quotes typed around the whole text", () => {
+    expect(toSearchPhrase('"Amstel 4x6"')).toBe("Amstel 4x6");
+    expect(toSearchPhrase('"1" Steel Bolt"')).toBe(String.raw`"1\"" Steel Bolt`);
+  });
+
+  it("returns an empty phrase for blank text", () => {
+    expect(toSearchPhrase("  ")).toBe("");
   });
 });
