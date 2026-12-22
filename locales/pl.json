@@ -1618,6 +1618,25 @@
           "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Zamów ponownie",
+          "title": "Zamów ponownie zamówienie nr {number}",
+          "note": "Ceny i stany magazynowe są aktualne, a nie z {date}. Ilości pochodzą z zamówienia — zmień je przed dodaniem.",
+          "load_error": "Nie udało się wczytać aktualnych cen i stanów magazynowych. Spróbuj ponownie później.",
+          "prices_error": "Nie udało się wczytać aktualnych cen. Zmień ilość, aby spróbować ponownie, lub dodaj produkty: koszyk pokaże ich ceny.",
+          "select_all": "Zaznacz wszystko",
+          "quantity_label": "Ilość: {name}",
+          "ordered_label": "Zamówiono",
+          "price_up": "Cena wzrosła",
+          "price_down": "Cena spadła",
+          "was_price": "wcześniej {price}",
+          "unavailable_title": "Brak produktów | {n} produktu nie można dodać stąd | {n} produktów nie można dodać stąd | {n} produktów nie można dodać stąd",
+          "configurable": "Wybierz jego opcje na stronie produktu.",
+          "add_items": "Dodaj do koszyka | Dodaj {n} produkt do koszyka | Dodaj {n} produkty do koszyka | Dodaj {n} produktów do koszyka",
+          "added": "Nie dodano produktów | {n} produkt z zamówienia nr {number} dodano do koszyka | {n} produkty z zamówienia nr {number} dodano do koszyka | {n} produktów z zamówienia nr {number} dodano do koszyka",
+          "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego lub limitu ilości: {names}",
+          "skipped": "Nie dodano do koszyka: {names}"
         }
       },
       "order_details": {

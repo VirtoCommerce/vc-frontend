@@ -1618,6 +1618,25 @@
           "search_summary": "Nessun ordine per «{keyword}» | {n} ordine per «{keyword}» · gli articoli corrispondenti sono mostrati per primi | {n} ordini per «{keyword}» · gli articoli corrispondenti sono mostrati per primi",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Riordina",
+          "title": "Riordina l'ordine n. {number}",
+          "note": "Prezzi e disponibilità sono attuali, non quelli del {date}. Le quantità vengono dall'ordine: modificale prima di aggiungere.",
+          "load_error": "Impossibile caricare prezzi e disponibilità attuali. Riprova più tardi.",
+          "prices_error": "Impossibile caricare i prezzi attuali. Modifica una quantità per riprovare oppure aggiungi gli articoli: il carrello ne mostra i prezzi.",
+          "select_all": "Seleziona tutto",
+          "quantity_label": "Quantità di {name}",
+          "ordered_label": "Ordinato",
+          "price_up": "Prezzo aumentato",
+          "price_down": "Prezzo diminuito",
+          "was_price": "prima {price}",
+          "unavailable_title": "Nessun articolo | {n} articolo non può essere aggiunto da qui | {n} articoli non possono essere aggiunti da qui",
+          "configurable": "Scegli le opzioni nella pagina del prodotto.",
+          "add_items": "Aggiungi al carrello | Aggiungi {n} articolo al carrello | Aggiungi {n} articoli al carrello",
+          "added": "Nessun articolo aggiunto | {n} articolo dell'ordine n. {number} aggiunto al carrello | {n} articoli dell'ordine n. {number} aggiunti al carrello",
+          "limited": "Aggiunta una quantità inferiore a quella ordinata per la disponibilità o il limite di quantità: {names}",
+          "skipped": "Non aggiunti al carrello: {names}"
         }
       },
       "order_details": {

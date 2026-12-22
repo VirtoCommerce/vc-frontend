@@ -1618,6 +1618,25 @@
           "search_summary": "No hay pedidos para «{keyword}» | {n} pedido para «{keyword}» · los artículos coincidentes se muestran primero | {n} pedidos para «{keyword}» · los artículos coincidentes se muestran primero",
           "list_separator": ", ",
           "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Volver a pedir",
+          "title": "Volver a pedir el pedido n.º {number}",
+          "note": "Los precios y el stock son los actuales, no los del {date}. Las cantidades son las del pedido: cámbielas antes de añadir.",
+          "load_error": "No se pudieron cargar los precios y el stock actuales. Inténtelo más tarde.",
+          "prices_error": "No se pudieron cargar los precios actuales. Cambie una cantidad para volver a intentarlo o añada los artículos: el carrito muestra sus precios.",
+          "select_all": "Seleccionar todo",
+          "quantity_label": "Cantidad de {name}",
+          "ordered_label": "Pedido",
+          "price_up": "Precio más alto",
+          "price_down": "Precio más bajo",
+          "was_price": "antes {price}",
+          "unavailable_title": "Ningún artículo | {n} artículo no se puede añadir desde aquí | {n} artículos no se pueden añadir desde aquí",
+          "configurable": "Elija sus opciones en la página del producto.",
+          "add_items": "Añadir al carrito | Añadir {n} artículo al carrito | Añadir {n} artículos al carrito",
+          "added": "No se añadió ningún artículo | {n} artículo del pedido n.º {number} añadido al carrito | {n} artículos del pedido n.º {number} añadidos al carrito",
+          "limited": "Se añadió menos de lo pedido por el stock o el límite de cantidad: {names}",
+          "skipped": "No se añadieron al carrito: {names}"
         }
       },
       "order_details": {

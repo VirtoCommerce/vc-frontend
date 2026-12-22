@@ -40,3 +40,4 @@ export function splitTextByKeyword(text: string, keyword: string): TextSegmentTy
     .filter(Boolean)
     .map((part) => ({ text: part, matched: words.includes(part.toLowerCase()) }));
 }
+export * from "./reorder";
