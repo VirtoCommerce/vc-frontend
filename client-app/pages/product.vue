@@ -4,7 +4,7 @@
       ref="productComponentAnchor"
       v-track-item="product"
       data-vc-track="product-details"
-      class="print:min-w-[1024px] print:bg-transparent print:px-0 print:[zoom:0.7]"
+      class="print:bg-transparent print:px-0"
     >
       <FiltersPopupSidebar
         :is-exist-selected-facets="hasSelectedFacets"

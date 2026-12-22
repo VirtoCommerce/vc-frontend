@@ -129,16 +129,29 @@ onMounted(() => {
 
   &__prop {
     @apply flex items-stretch text-sm rounded even:bg-neutral-100;
+
+    // Hairline rows on paper: fills drop with background graphics off.
+    @media print {
+      @apply rounded-none even:bg-transparent border-b border-neutral-200 text-xs break-inside-avoid;
+    }
   }
 
   &__label {
     @apply flex-none w-32 py-2.5 ps-2 text-neutral-600 break-words;
+
+    @media print {
+      @apply py-1 ps-0;
+    }
   }
 
   &__value {
     @apply grow py-2.5 px-2 text-neutral-950;
 
     word-break: break-word;
+
+    @media print {
+      @apply py-1;
+    }
   }
 }
 </style>

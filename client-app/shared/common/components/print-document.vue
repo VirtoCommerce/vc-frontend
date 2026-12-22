@@ -1,26 +1,6 @@
 <template>
   <article class="print-document">
-    <header class="print-document__head">
-      <div class="print-document__seller">
-        <VcImage v-if="logoUrl" :src="logoUrl" alt="" class="print-document__logo" />
-
-        <p v-if="storeName" class="print-document__store">{{ storeName }}</p>
-
-        <p v-if="contactPhone" class="print-document__phone">{{ contactPhone }}</p>
-      </div>
-
-      <div class="print-document__id">
-        <VcTypography tag="h1" class="print-document__title">{{ title }}</VcTypography>
-
-        <dl class="print-document__fields">
-          <template v-for="field in filledFields" :key="field.label">
-            <dt class="print-document__field-label" data-test-id="print-document-field-label">{{ field.label }}</dt>
-
-            <dd class="print-document__field-value">{{ field.value }}</dd>
-          </template>
-        </dl>
-      </div>
-    </header>
+    <PrintDocumentHead :title="title" :fields="fields" />
 
     <PrintDocumentParties
       :billing-address="billingAddress"
@@ -156,10 +136,11 @@
 import { useHead } from "@unhead/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { PRINT_DOCUMENT_ATTRIBUTE, useBrandProfile, usePrintPageFooter, useWhiteLabeling } from "@/core/composables";
+import { PRINT_DOCUMENT_ATTRIBUTE, useBrandProfile, usePrintPageFooter } from "@/core/composables";
 import { getPropertyValue } from "@/core/utilities";
 import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configurableProducts";
 import { usePrintDate } from "../composables/usePrintDocumentGroups";
+import PrintDocumentHead from "./print-document-head.vue";
 import PrintDocumentParties from "./print-document-parties.vue";
 import type {
   PrintDocumentFieldType,
@@ -197,12 +178,8 @@ const props = withDefaults(defineProps<IProps>(), {
 const DETAILS_SEPARATOR = " · ";
 
 const { t, d } = useI18n();
-const { storeName, contactPhone } = useBrandProfile();
-// The same logo the page header prints, so a document matches the rest of the store's printouts.
-const { logoUrl } = useWhiteLabeling();
+const { storeName } = useBrandProfile();
 const now = usePrintDate();
-
-const filledFields = computed(() => props.fields.filter((field) => !!field.value));
 
 const rowGroups = computed(() => {
   let index = 0;
@@ -288,45 +265,6 @@ function getListPrice(item: PreparedLineItemType) {
 
   @media print {
     @apply block;
-  }
-
-  &__head {
-    @apply flex items-start justify-between gap-6 mb-4 pb-2.5 border-b-2 border-primary;
-  }
-
-  &__logo {
-    @apply h-9 w-auto;
-  }
-
-  &__store {
-    @apply mt-1.5 font-bold;
-  }
-
-  &__phone {
-    @apply text-neutral-600;
-  }
-
-  &__id {
-    @apply text-end;
-  }
-
-  &__title {
-    --vc-typography-font-size: theme("fontSize.2xl");
-    --vc-typography-font-weight: theme("fontWeight.black");
-
-    @apply mb-1.5;
-  }
-
-  &__fields {
-    @apply grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5;
-  }
-
-  &__field-label {
-    @apply text-xxs text-neutral-600 self-baseline;
-  }
-
-  &__field-value {
-    @apply font-bold;
   }
 
   &__items {
