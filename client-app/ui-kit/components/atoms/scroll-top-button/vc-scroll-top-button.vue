@@ -31,12 +31,4 @@ window.onscroll = () => {
 };
 </script>
 
-<style lang="scss">
-.vc-scroll-top-button {
-  @apply fixed bottom-10 right-3 z-20 opacity-60 hover:opacity-100;
-
-  &__icon {
-    @apply text-primary;
-  }
-}
-</style>
+<style lang="scss" src="./vc-scroll-top-button.scss"></style>

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { getDisplayTotals } from "./index";
+import { getDisplayTotals, splitTextByKeyword } from "./index";
 import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 function money(code: string, amount = 100): MoneyType {
@@ -78,5 +78,30 @@ describe("getDisplayTotals", () => {
 
     // The source array must keep its original ordering (sort runs on a filtered copy).
     expect(totals.map((t) => t.total.currency.code)).toEqual(["EUR", "USD"]);
+  });
+});
+
+describe("splitTextByKeyword", () => {
+  it("marks every occurrence of every word, case-insensitively", () => {
+    expect(splitTextByKeyword("Cola Zero crate", "crate COLA")).toEqual([
+      { text: "Cola", matched: true },
+      { text: " Zero ", matched: false },
+      { text: "crate", matched: true },
+    ]);
+  });
+
+  it("treats regular expression characters as text", () => {
+    expect(splitTextByKeyword("Box (12)", "(12)")).toEqual([
+      { text: "Box ", matched: false },
+      { text: "(12)", matched: true },
+    ]);
+  });
+
+  it("returns the whole text unmarked without a keyword", () => {
+    expect(splitTextByKeyword("Cola", " ")).toEqual([{ text: "Cola", matched: false }]);
+  });
+
+  it("prefers the longer word when one word starts another", () => {
+    expect(splitTextByKeyword("Cola", "co cola")).toEqual([{ text: "Cola", matched: true }]);
   });
 });

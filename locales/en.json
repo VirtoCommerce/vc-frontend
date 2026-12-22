@@ -983,6 +983,7 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "In stock: {quantity}",
         "low_stock": "Low stock: {quantity}"
       },
       "price_filter": {
@@ -1605,7 +1606,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Search by number, name or other data",
+        "search_placeholder": "Search product, SKU or order #",
         "title": "Orders",
         "order_number_label": "Order number",
         "purchase_number_label": "Purchase order",
@@ -1618,7 +1619,8 @@
         "no_orders_img_alt": "No orders",
         "buttons": {
           "no_orders": "Continue browsing",
-          "reset_search": "Reset search"
+          "reset_search": "Reset search",
+          "find_in_catalog": "Find it in the catalog"
         },
         "empty_states": {
           "no_data": {
@@ -1628,7 +1630,26 @@
           "no_results": {
             "title": "No orders match your search",
             "description": "Check the order number or search by product name or PO number."
+          },
+          "not_ordered": {
+            "title": "You haven't ordered \"{keyword}\" yet",
+            "description": "Check the spelling, or find the product in the catalog."
           }
+        },
+        "quick_list": {
+          "order_label": "Order",
+          "purchase_order": "PO {number}",
+          "invoice": "Invoice {number}",
+          "contains": "Contains",
+          "quantity": "×{quantity}",
+          "items": "No items | {n} item | {n} items",
+          "items_summary": "No items | {n} item: {names} | {n} items: {names}",
+          "units": "No units | {n} unit | {n} units",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} more item | +{n} more items",
+          "search_summary": "No orders for \"{keyword}\" | {n} order for \"{keyword}\" · matching items are shown first | {n} orders for \"{keyword}\" · matching items are shown first",
+          "list_separator": ", ",
+          "details_separator": " · "
         }
       },
       "order_details": {
