@@ -1,0 +1,14 @@
+.demo-home-category-tile {
+  // The light theme's secondary-900 stays dark in some dark presets: the name takes the tile's text colour.
+  --demo-home-category-tile-name-color: var(--demo-home-category-tile-color);
+
+  // One step up from the light theme's: in some dark presets neutral-100 is the plate's own colour.
+  &--taupe {
+    --demo-home-category-tile-bg: var(--color-neutral-200);
+  }
+
+  // The picture's plate stays light, as in the light theme: the light end of the dark ramp.
+  &__frame {
+    @apply bg-neutral-950;
+  }
+}

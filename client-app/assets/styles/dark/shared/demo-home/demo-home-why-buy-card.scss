@@ -1,0 +1,6 @@
+// The light-theme pair turned over: the accent's dark step under the ramp's light end.
+.demo-home-why-buy-card {
+  &--accent {
+    @apply bg-primary-300 text-primary-950;
+  }
+}

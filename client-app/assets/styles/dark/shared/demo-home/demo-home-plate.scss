@@ -1,0 +1,4 @@
+// No shadow in dark, as on the kit widget: the light theme's shadow turns into a pale glow.
+.demo-home-plate {
+  @apply shadow-none;
+}
