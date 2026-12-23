@@ -60,12 +60,20 @@ counts as a view.
   takes them from the token. Each event only states who the browser believed was signed in when the action happened,
   and the backend drops an event whose user or organization differs from the token (the session changed before the
   batch left).
-- A signed-out visitor's events carry, as `anonymousId`, the id the theme keeps in local storage (`user-id`). For a
-  guest it is a guest id, so with `CustomerActivity.CollectAnonymous` on, a guest's visits from one browser can be
-  linked. The theme also keeps a signed-in user's id there, until an explicit sign-out or the next sign-in clears it,
-  so after a session that ended without a sign-out (an expired refresh token), a signed-out visitor's `anonymousId` is
-  the id of the account last signed in on this browser, and their events can be linked to that account. The backend
-  stores it as reported and never takes it as an identity.
+- A signed-out visitor's events carry, as `anonymousId`, an id of the tracker's own
+  ([`anonymous-id.ts`](./anonymous-id.ts)): `ca_` and a random UUID, so it is not taken for an id of the platform. It is
+  made with the first event collected from a signed-out visitor and kept in local storage
+  (`vc-customer-activity-anonymous-id`), so with `CustomerActivity.CollectAnonymous` on, a guest's visits from one
+  browser can be linked, also after the browser was closed. With the setting off or a gate closed, none is made or
+  stored; with the setting off, one stored before is removed, while a gate that closes leaves it stored and unused.
+- That id is reset while someone is signed in, so the guest after a sign-out or an expired sign-in gets a new one. The
+  visit in which a guest signs in keeps its session, and through it the account can be linked to that guest's earlier
+  visits. With local storage unavailable the id lasts as long as the page. The backend stores it as reported and never
+  takes it as an identity.
+- The guest id of the theme (local storage `user-id`), which the platform puts on a guest's cart and order, is not
+  sent: after a sign-in that expired it is the id of the account last signed in on this browser. So in this version a
+  guest's browsing does **not** join the guest's order. The link returns once the theme stops reusing an account's id
+  for a guest, or through a cart id.
 - Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent a second later,
   or at once when the page is hidden or left: in one request, or in one for each session and `anonymousId` among them,
   since a request names one of each. An event keeps those it was captured with, whoever is there when it is sent. Every

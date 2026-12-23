@@ -1,7 +1,9 @@
+import { v4 as uuidv4 } from "uuid";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
+import { getAnonymousId } from "../anonymous-id";
 import { pushCustomerActivityEvents } from "../api/graphql/mutations/pushCustomerActivityEvents";
 import {
   COLLECT_ANONYMOUS_KEY,
@@ -16,7 +18,6 @@ import {
 } from "../constants";
 import { getCustomerIdentity, getIdentityKey } from "../identity";
 import { isSessionStartedFor, markSessionStartedFor } from "../session";
-import { createId } from "../utils";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
 import type { CustomerIdentityType } from "../identity";
 import type { SessionType } from "../session";
@@ -103,7 +104,7 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
     const session = getSession(page, occurredDate);
     const origin: EventOriginType = { identity, session, page, occurredDate };
     const identityKey = getIdentityKey(identity);
-    const visitor = { sessionId: session.id, anonymousId: identity ? undefined : globals.userId };
+    const visitor = { sessionId: session.id, anonymousId: identity ? undefined : getAnonymousId() };
 
     currentSessionId = session.id;
 
@@ -130,7 +131,7 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
     { identity, session, page, occurredDate }: EventOriginType,
   ): InputCustomerActivityEventType {
     return {
-      id: createId(),
+      id: uuidv4(),
       name,
       occurredDate: occurredDate.toISOString(),
       userId: identity?.userId ?? "",

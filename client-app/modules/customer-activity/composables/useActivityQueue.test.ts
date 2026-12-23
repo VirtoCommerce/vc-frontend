@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import {
+  ANONYMOUS_ID_STORAGE_KEY,
   COLLECT_ANONYMOUS_KEY,
   COLLECTED_EVENTS,
   FLUSH_DELAY_MS,
@@ -81,6 +82,7 @@ describe("useActivityQueue", () => {
     vi.resetModules();
     vi.useFakeTimers();
     sessionStorage.clear();
+    localStorage.clear();
     hoisted.pushMock.mockReset().mockResolvedValue(undefined);
     hoisted.enabledKeys.clear();
     isAuthenticated.value = true;
@@ -223,7 +225,7 @@ describe("useActivityQueue", () => {
           events.filter(({ name }) => name === "search").map(({ properties }) => properties),
         ]),
       ).toEqual([
-        ["anonymous-1", ['{"search_term":"bolt"}', '{"search_term":"nut"}']],
+        [expect.stringMatching(/^ca_/), ['{"search_term":"bolt"}', '{"search_term":"nut"}']],
         [undefined, ['{"search_term":"washer"}']],
       ]);
     });
@@ -698,13 +700,15 @@ describe("useActivityQueue", () => {
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
     expect(hoisted.pushMock).not.toHaveBeenCalled();
+    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
 
     hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
     capture("search", { search_term: "nut" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
     const [command] = sentCommands();
-    expect(command.anonymousId).toBe("anonymous-1");
+    expect(command.anonymousId).toBe(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY));
+    expect(command.anonymousId).toMatch(/^ca_/);
     expect(command.events[0]).toMatchObject({ name: "search", userId: "", organizationId: "" });
   });
 });

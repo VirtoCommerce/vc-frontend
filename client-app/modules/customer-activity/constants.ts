@@ -12,6 +12,10 @@ export const DEBUG_PREFIX = "[CustomerActivity]";
 export const SESSION_STORAGE_KEY = "vc-customer-activity-session";
 export const SESSION_IDENTITY_STORAGE_KEY = "vc-customer-activity-session-identity";
 
+export const ANONYMOUS_ID_STORAGE_KEY = "vc-customer-activity-anonymous-id";
+/** Tells the tracker's ids from the platform's, the guest id of the theme among them. */
+export const ANONYMOUS_ID_PREFIX = "ca_";
+
 export const SESSION_START_EVENT = "session_start";
 
 /** Not sign-ins: the platform records them itself, with what the browser cannot see (failures, sign-ins on behalf). */

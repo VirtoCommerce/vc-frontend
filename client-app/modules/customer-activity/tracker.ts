@@ -1,10 +1,12 @@
 import { useEventListener } from "@vueuse/core";
 import { watch } from "vue";
 import { useAnalytics } from "@/core/composables/useAnalytics";
+import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { useUser } from "@/shared/account/composables/useUser";
+import { resetAnonymousId } from "./anonymous-id";
 import { acceptExtraEvents, addExtraEvents, createCollectionGate } from "./collection";
 import { useActivityQueue } from "./composables/useActivityQueue";
-import { COLLECTED_EVENTS, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
+import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, MODULE_ID, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
 import { createAnalyticsEvents } from "./events";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { getVisitedPage } from "./page-path";
@@ -19,6 +21,7 @@ export function startTracker(
   landingLocation: string,
   { extraEvents, gates }: InitOptionsType = {},
 ): void {
+  const { isEnabled } = useModuleSettings(MODULE_ID);
   const acceptedEvents = acceptExtraEvents(extraEvents);
   const isCollecting = createCollectionGate(gates);
   const { capture, flush } = useActivityQueue({
@@ -34,7 +37,14 @@ export function startTracker(
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.
   watch(
     () => getIdentityKey(getCustomerIdentity(useUser())),
-    () => capture(SESSION_START_EVENT),
+    () => {
+      // While someone is signed in, so the guest after them, by a sign-out or an expired sign-in, gets a new one.
+      if (getCustomerIdentity(useUser()) || !isEnabled(COLLECT_ANONYMOUS_KEY)) {
+        resetAnonymousId();
+      }
+
+      capture(SESSION_START_EVENT);
+    },
     { immediate: true },
   );
 

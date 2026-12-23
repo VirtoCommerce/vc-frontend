@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from "uuid";
 import { Logger } from "@/core/utilities/logger";
 import {
   DEBUG_PREFIX,
@@ -6,7 +7,6 @@ import {
   SESSION_IDENTITY_STORAGE_KEY,
   SESSION_STORAGE_KEY,
 } from "./constants";
-import { createId } from "./utils";
 import type { VisitedPageType } from "./types";
 import type { LocationQuery } from "vue-router";
 
@@ -125,7 +125,7 @@ function storeSession(session: SessionType): void {
 function startSession({ path, query }: VisitedPageType, referrer?: string): SessionType {
   forgetSessionStart();
 
-  const session: SessionType = { id: createId(), landing_path: path, referrer };
+  const session: SessionType = { id: uuidv4(), landing_path: path, referrer };
 
   for (const name of UTM_NAMES) {
     const value = readUtmValue(query[name]);

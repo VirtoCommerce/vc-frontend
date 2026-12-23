@@ -44,7 +44,7 @@ vi.mock("@/core/composables/useAnalytics", () => ({
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
-  useModuleSettings: () => ({ getSettingValue: () => hoisted.timeoutMinutes }),
+  useModuleSettings: () => ({ isEnabled: () => true, getSettingValue: () => hoisted.timeoutMinutes }),
 }));
 
 vi.mock("@/core/composables/useCurrency", () => ({
