@@ -1,9 +1,10 @@
 .demo-home-cta {
-  --vc-focus-ring-color: var(--color-primary-950);
   --vc-widget-bg-color: var(--color-primary-300);
   --vc-widget-border-color: var(--color-primary-300);
 
   &__body {
+    --vc-focus-ring-color: var(--color-primary-950);
+
     @apply text-primary-950;
   }
 

@@ -16,7 +16,13 @@ function mountHero(hasQuotes: boolean) {
 
   return mount(DemoHomeHero, {
     global: {
-      stubs: { VcButton, VcTypography: { template: "<h1><slot /></h1>" }, VcImage: true, DemoHomeHeroLink: true },
+      stubs: {
+        VcButton,
+        VcTypography: { template: "<h1><slot /></h1>" },
+        VcImage: true,
+        VcWidget: { template: '<section><slot name="default-container" /></section>' },
+        DemoHomeHeroLink: true,
+      },
     },
   });
 }

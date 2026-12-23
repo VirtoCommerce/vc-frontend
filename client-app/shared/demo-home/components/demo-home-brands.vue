@@ -1,12 +1,14 @@
 <template>
-  <DemoHomePlate class="demo-home-brands" content-class="demo-home-brands__body" :aria-labelledby="titleId">
-    <h2 :id="titleId" class="demo-home-brands__title">{{ t("pages.demo_home.brands.eyebrow") }}</h2>
+  <DemoHomePlate class="demo-home-brands" :aria-labelledby="titleId">
+    <div class="demo-home-brands__body">
+      <h2 :id="titleId" class="demo-home-brands__title">{{ t("pages.demo_home.brands.eyebrow") }}</h2>
 
-    <ul class="demo-home-brands__list">
-      <li v-for="brand in BRANDS" :key="brand.logo" class="demo-home-brands__brand">
-        <VcImage :src="brand.logo" :alt="brand.name" lazy class="demo-home-brands__logo" />
-      </li>
-    </ul>
+      <ul class="demo-home-brands__list">
+        <li v-for="brand in BRANDS" :key="brand.logo" class="demo-home-brands__brand">
+          <VcImage :src="brand.logo" :alt="brand.name" lazy class="demo-home-brands__logo" />
+        </li>
+      </ul>
+    </div>
   </DemoHomePlate>
 </template>
 
@@ -35,7 +37,7 @@ const titleId = useComponentId("demo-home-brands");
 
 .demo-home-brands {
   &__body {
-    @apply gap-y-[1.375rem];
+    @apply grid gap-y-[1.375rem];
   }
 
   &__title {

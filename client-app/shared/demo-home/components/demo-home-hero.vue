@@ -1,57 +1,59 @@
 <template>
-  <DemoHomePlate class="demo-home-hero" content-class="demo-home-hero__body" :aria-labelledby="titleId">
-    <div class="demo-home-hero__copy">
-      <p class="demo-home-hero__eyebrow">{{ t("pages.demo_home.hero.eyebrow") }}</p>
+  <DemoHomePlate class="demo-home-hero" :aria-labelledby="titleId">
+    <div class="demo-home-hero__body">
+      <div class="demo-home-hero__copy">
+        <p class="demo-home-hero__eyebrow">{{ t("pages.demo_home.hero.eyebrow") }}</p>
 
-      <VcTypography :id="titleId" tag="h1" text-transform="none" class="demo-home-hero__title">
-        {{ t("pages.demo_home.hero.title") }}
-      </VcTypography>
+        <VcTypography :id="titleId" tag="h1" text-transform="none" class="demo-home-hero__title">
+          {{ t("pages.demo_home.hero.title") }}
+        </VcTypography>
 
-      <p class="demo-home-hero__lead">{{ t("pages.demo_home.hero.subtitle") }}</p>
+        <p class="demo-home-hero__lead">{{ t("pages.demo_home.hero.subtitle") }}</p>
 
-      <div class="demo-home-hero__actions">
-        <VcButton
-          :to="ROUTES.CATALOG.PATH"
-          prepend-icon="view-grid"
-          icon-variant="solid"
-          class="demo-home-hero__action"
-        >
-          {{ t("pages.demo_home.hero.browse_catalog") }}
-        </VcButton>
+        <div class="demo-home-hero__actions">
+          <VcButton
+            :to="ROUTES.CATALOG.PATH"
+            prepend-icon="view-grid"
+            icon-variant="solid"
+            class="demo-home-hero__action"
+          >
+            {{ t("pages.demo_home.hero.browse_catalog") }}
+          </VcButton>
 
-        <VcButton
-          v-if="quotesRoute"
-          :to="quotesRoute"
-          variant="outline"
-          prepend-icon="sparkles"
-          class="demo-home-hero__action"
-          data-test-id="hero-request-quote-button"
-        >
-          {{ t("pages.demo_home.hero.request_quote") }}
-        </VcButton>
+          <VcButton
+            v-if="quotesRoute"
+            :to="quotesRoute"
+            variant="outline"
+            prepend-icon="sparkles"
+            class="demo-home-hero__action"
+            data-test-id="hero-request-quote-button"
+          >
+            {{ t("pages.demo_home.hero.request_quote") }}
+          </VcButton>
+        </div>
       </div>
-    </div>
 
-    <div class="demo-home-hero__media">
-      <VcImage src="demo-home-hero.webp" alt="" class="demo-home-hero__image" />
+      <div class="demo-home-hero__media">
+        <VcImage src="demo-home-hero.webp" alt="" class="demo-home-hero__image" />
 
-      <DemoHomeHeroLink
-        :to="ROUTES.CATALOG.PATH"
-        icon="search"
-        :title="t('pages.demo_home.hero.notches.search.title')"
-        :text="t('pages.demo_home.hero.notches.search.text')"
-        class="demo-home-hero__link"
-      />
+        <DemoHomeHeroLink
+          :to="ROUTES.CATALOG.PATH"
+          icon="search"
+          :title="t('pages.demo_home.hero.notches.search.title')"
+          :text="t('pages.demo_home.hero.notches.search.text')"
+          class="demo-home-hero__link"
+        />
 
-      <DemoHomeHeroLink
-        :to="ROUTES.CART.PATH"
-        icon="cart"
-        tone="ink"
-        corner="bottom-left"
-        :title="t('pages.demo_home.hero.notches.guest_cart.title')"
-        :text="t('pages.demo_home.hero.notches.guest_cart.text')"
-        class="demo-home-hero__link"
-      />
+        <DemoHomeHeroLink
+          :to="ROUTES.CART.PATH"
+          icon="cart"
+          tone="ink"
+          corner="bottom-left"
+          :title="t('pages.demo_home.hero.notches.guest_cart.title')"
+          :text="t('pages.demo_home.hero.notches.guest_cart.text')"
+          class="demo-home-hero__link"
+        />
+      </div>
     </div>
   </DemoHomePlate>
 </template>
@@ -77,7 +79,7 @@ const quotesRoute = useRouter().hasRoute("Quotes") ? { name: "Quotes" } : undefi
 
 .demo-home-hero {
   &__body {
-    @apply gap-y-6;
+    @apply grid gap-y-6;
 
     @media (width >= theme("screens.sm")) {
       @apply gap-y-8;

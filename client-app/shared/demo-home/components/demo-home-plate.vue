@@ -1,7 +1,7 @@
 <template>
   <VcWidget class="demo-home-plate" :class="{ 'demo-home-plate--ink': tone === 'ink' }">
     <template #default-container>
-      <div class="demo-home-plate__content" :class="contentClass">
+      <div class="demo-home-plate__content">
         <slot />
       </div>
     </template>
@@ -11,8 +11,6 @@
 <script setup lang="ts">
 interface IProps {
   tone?: "default" | "ink";
-  /** The section's own class for the plate's content box, where the section lays out its rows. */
-  contentClass?: string;
 }
 
 withDefaults(defineProps<IProps>(), {

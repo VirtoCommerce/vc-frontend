@@ -1,26 +1,28 @@
 <template>
-  <DemoHomePlate tone="ink" class="demo-home-cta" content-class="demo-home-cta__body" :aria-labelledby="titleId">
-    <div class="demo-home-cta__copy">
-      <VcTypography :id="titleId" tag="h2" text-transform="none" class="demo-home-cta__title">
-        {{ t("pages.demo_home.cta.title") }}
-      </VcTypography>
+  <DemoHomePlate tone="ink" class="demo-home-cta" :aria-labelledby="titleId">
+    <div class="demo-home-cta__body">
+      <div class="demo-home-cta__copy">
+        <VcTypography :id="titleId" tag="h2" text-transform="none" class="demo-home-cta__title">
+          {{ t("pages.demo_home.cta.title") }}
+        </VcTypography>
 
-      <p class="demo-home-cta__text">{{ t("pages.demo_home.cta.text") }}</p>
-    </div>
+        <p class="demo-home-cta__text">{{ t("pages.demo_home.cta.text") }}</p>
+      </div>
 
-    <div class="demo-home-cta__actions">
-      <VcButton
-        v-if="!isAuthenticated"
-        :to="{ name: 'SignUp' }"
-        class="demo-home-cta__action demo-home-cta__action--sign-up"
-      >
-        {{ t("pages.demo_home.cta.become_customer") }}
-      </VcButton>
+      <div class="demo-home-cta__actions">
+        <VcButton
+          v-if="!isAuthenticated"
+          :to="{ name: 'SignUp' }"
+          class="demo-home-cta__action demo-home-cta__action--sign-up"
+        >
+          {{ t("pages.demo_home.cta.become_customer") }}
+        </VcButton>
 
-      <!-- No sales contact page yet: "Talk to sales" opens the catalog, as in the design. -->
-      <VcButton :to="ROUTES.CATALOG.PATH" variant="tonal" class="demo-home-cta__action demo-home-cta__action--sales">
-        {{ t("pages.demo_home.cta.talk_to_sales") }}
-      </VcButton>
+        <!-- No sales contact page yet: "Talk to sales" opens the catalog, as in the design. -->
+        <VcButton :to="ROUTES.CATALOG.PATH" variant="tonal" class="demo-home-cta__action demo-home-cta__action--sales">
+          {{ t("pages.demo_home.cta.talk_to_sales") }}
+        </VcButton>
+      </div>
     </div>
   </DemoHomePlate>
 </template>
@@ -43,10 +45,12 @@ const { isAuthenticated } = useUser();
 @use "@/shared/demo-home/styles/demo-home-mixins" as *;
 
 .demo-home-cta {
-  // On the ink plate the focus ring takes the plate's text colour.
-  --vc-focus-ring-color: theme("colors.additional.50");
-
   &__body {
+    // On the ink plate the focus ring takes the plate's text colour.
+    --vc-focus-ring-color: theme("colors.additional.50");
+
+    @apply grid gap-y-5;
+
     @media (width >= theme("screens.lg")) {
       @apply grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8;
     }
