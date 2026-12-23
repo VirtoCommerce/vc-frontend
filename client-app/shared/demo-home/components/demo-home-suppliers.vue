@@ -135,7 +135,7 @@ const titleId = useComponentId("demo-home-suppliers");
     @apply font-heading text-[clamp(2.125rem,1.913rem+1.062vw,2.875rem)] font-black leading-[1.087] tabular-nums;
 
     #{$stat}:first-child & {
-      @apply text-primary-400;
+      @apply text-primary-200;
     }
 
     #{$stat}:nth-child(2) & {

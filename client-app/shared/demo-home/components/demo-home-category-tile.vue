@@ -261,7 +261,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     grid-area: eyebrow;
 
     #{$ink} & {
-      @apply text-primary-400;
+      @apply text-primary-200;
     }
   }
 

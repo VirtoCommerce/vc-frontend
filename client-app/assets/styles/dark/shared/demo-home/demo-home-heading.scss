@@ -10,7 +10,7 @@
     @apply text-neutral-950;
 
     #{$inverse} & {
-      color: inherit;
+      @apply text-inherit;
     }
   }
 

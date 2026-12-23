@@ -59,7 +59,7 @@ defineProps<IProps>();
     @apply text-secondary-900;
 
     #{$inverse} & {
-      color: inherit;
+      @apply text-inherit;
     }
   }
 
@@ -69,7 +69,7 @@ defineProps<IProps>();
     @apply mb-2;
 
     #{$inverse} & {
-      @apply text-primary-400;
+      @apply text-primary-200;
     }
   }
 
