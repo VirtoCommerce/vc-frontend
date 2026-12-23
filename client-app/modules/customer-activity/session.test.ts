@@ -64,9 +64,6 @@ function blockStorage(): void {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("denied", "SecurityError");
   });
-  vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
-    throw new DOMException("denied", "SecurityError");
-  });
 }
 
 describe("a visit", () => {
@@ -209,7 +206,6 @@ describe("a visit's end", () => {
 
   it("comes with the first event after a longer pause, which starts a new visit where the visitor is", () => {
     const first = land({ path: "/catalog", query: { utm_source: "newsletter", utm_term: "bolt" } });
-    session.markSessionStartedFor("user-1|org-1");
 
     pass(TIMEOUT_MS + 1);
     const second = act({ path: "/cart", query: { utm_source: " \u200Bspring " } });
@@ -222,7 +218,6 @@ describe("a visit's end", () => {
       landing_path: "/cart",
       utm_source: "spring",
     });
-    expect(session.isSessionStartedFor("user-1|org-1")).toBe(false);
     expect(act().id).toBe(second.id);
   });
 
@@ -284,7 +279,6 @@ describe("a visit's end", () => {
 
   it("is followed on a page load by a visit with that load's landing page, campaign and referrer", async () => {
     const first = land();
-    session.markSessionStartedFor("");
     pass(TIMEOUT_MS + 1);
     await reloadPage();
     setReferrer("https://search.example/results?q=bolt");
@@ -298,7 +292,6 @@ describe("a visit's end", () => {
       utm_source: "spring",
       referrer: "https://search.example/results",
     });
-    expect(session.isSessionStartedFor("")).toBe(false);
   });
 
   it.each(["reload", "back_forward"] as const)(
@@ -324,10 +317,8 @@ describe("a visit's end", () => {
     pass(TIMEOUT_MS);
     expect(act().id).toBe(first.id);
 
-    session.markSessionStartedFor("");
     pass(TIMEOUT_MS + 1);
     expect(act().id).not.toBe(first.id);
-    expect(session.isSessionStartedFor("")).toBe(false);
   });
 
   it("counts the events storage had no room for", () => {
@@ -344,36 +335,48 @@ describe("a visit's end", () => {
   });
 });
 
-describe("isSessionStartedFor", () => {
-  it("is true for the identity the session was last started for", () => {
-    expect(session.isSessionStartedFor("")).toBe(false);
+describe("a session start", () => {
+  const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1" };
 
-    session.markSessionStartedFor("");
+  it("has the same id whenever it is asked for, and one of its own per session and for its guest", () => {
+    const startId = session.getSessionStartId("session-1", user);
 
-    expect(session.isSessionStartedFor("")).toBe(true);
-    expect(session.isSessionStartedFor("user-1|org-1")).toBe(false);
-
-    session.markSessionStartedFor("user-1|org-1");
-
-    expect(session.isSessionStartedFor("user-1|org-1")).toBe(true);
-    expect(session.isSessionStartedFor("")).toBe(false);
+    expect(session.getSessionStartId("session-1", user)).toBe(startId);
+    expect(session.getSessionStartId("session-1", undefined)).not.toBe(startId);
+    expect(session.getSessionStartId("session-2", user)).not.toBe(startId);
   });
 
-  it("remembers it across a reload of the page", async () => {
-    session.markSessionStartedFor("user-1|org-1");
+  it("is sent once by a page, until it is lost", () => {
+    const startId = session.getSessionStartId("session-1", user);
+    expect(session.isSessionStartSent(startId)).toBe(false);
 
-    vi.resetModules();
-    const reloaded = await import("./session");
+    session.markSessionStartSent(startId);
+    expect(session.isSessionStartSent(startId)).toBe(true);
 
-    expect(reloaded.isSessionStartedFor("user-1|org-1")).toBe(true);
+    session.markSessionStartLost(startId);
+    expect(session.isSessionStartSent(startId)).toBe(false);
   });
 
-  it("remembers it for the page when storage is not available", () => {
+  it("is sent again by the next page unless it was delivered", async () => {
+    const startId = session.getSessionStartId("session-1", user);
+    session.markSessionStartSent(startId);
+    await reloadPage();
+    expect(session.isSessionStartSent(startId)).toBe(false);
+
+    session.markSessionStartSent(startId);
+    session.markSessionStartDelivered(startId);
+    await reloadPage();
+    expect(session.isSessionStartSent(startId)).toBe(true);
+  });
+
+  it("is remembered for the page when storage is not available", () => {
     blockStorage();
+    const startId = session.getSessionStartId("session-1", user);
 
-    session.markSessionStartedFor("user-1|org-1");
+    session.markSessionStartSent(startId);
+    session.markSessionStartDelivered(startId);
 
-    expect(session.isSessionStartedFor("user-1|org-1")).toBe(true);
-    expect(session.isSessionStartedFor("user-1|org-2")).toBe(false);
+    expect(session.isSessionStartSent(startId)).toBe(true);
+    expect(session.isSessionStartSent(session.getSessionStartId("session-2", user))).toBe(false);
   });
 });

@@ -10,7 +10,7 @@ export const TRACKER_NAME = "customer-activity";
 export const DEBUG_PREFIX = "[CustomerActivity]";
 
 export const SESSION_STORAGE_KEY = "vc-customer-activity-session";
-export const SESSION_IDENTITY_STORAGE_KEY = "vc-customer-activity-session-identity";
+export const SESSION_START_STORAGE_KEY = "vc-customer-activity-session-start";
 
 export const ANONYMOUS_ID_STORAGE_KEY = "vc-customer-activity-anonymous-id";
 /** Tells the tracker's ids from the platform's, the guest id of the theme among them. */

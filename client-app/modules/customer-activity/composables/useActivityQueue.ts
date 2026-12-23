@@ -16,7 +16,13 @@ import {
   SESSION_START_EVENT,
 } from "../constants";
 import { getIdentityKey } from "../identity";
-import { isSessionStartedFor, markSessionStartedFor } from "../session";
+import {
+  getSessionStartId,
+  isSessionStartSent,
+  markSessionStartDelivered,
+  markSessionStartLost,
+  markSessionStartSent,
+} from "../session";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
 import type { SessionType } from "../session";
 import type { MomentType } from "../types";
@@ -26,7 +32,6 @@ type QueuedEventType = {
   sessionId: string;
   anonymousId?: string;
   attempts: number;
-  startsSessionFor?: string;
 };
 
 type ActivityQueueOptionsType = {
@@ -64,12 +69,20 @@ function splitIntoRequests(batch: QueuedEventType[]): QueuedEventType[][] {
   return [...requests.values()];
 }
 
+function isSessionStart({ event }: QueuedEventType): boolean {
+  return event.name === SESSION_START_EVENT;
+}
+
+/** Dropped for good, so the next event of the session starts it again. */
+function loseSessionStarts(dropped: QueuedEventType[]): void {
+  dropped.filter(isSessionStart).forEach(({ event }) => markSessionStartLost(event.id));
+}
+
 export function useActivityQueue({ collectedEvents, isCollecting, readMoment, getSession }: ActivityQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const encoder = new TextEncoder();
 
   let queue: QueuedEventType[] = [];
-  let currentSessionId: string | undefined;
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** `session_start` only starts the session when it has not started for the visitor yet; any event does that too. */
@@ -81,10 +94,9 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     const now = readMoment();
     const moment = happened ?? now;
     const { identity } = moment;
-    const identityKey = getIdentityKey(identity);
 
     // Not the event of who is here now, and the backend drops one that names anybody but the token's user.
-    if (identityKey !== getIdentityKey(now.identity)) {
+    if (getIdentityKey(identity) !== getIdentityKey(now.identity)) {
       return;
     }
 
@@ -100,24 +112,15 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
 
     const session = getSession(moment);
     const visitor = { sessionId: session.id, anonymousId: identity ? undefined : getAnonymousId() };
+    const startId = getSessionStartId(session.id, identity);
 
-    currentSessionId = session.id;
-
-    if (!isSessionStartedFor(identityKey) && !isSessionStartQueued(session.id, identityKey)) {
-      enqueue({
-        ...visitor,
-        event: createEvent(SESSION_START_EVENT, "{}", moment, session),
-        startsSessionFor: identityKey,
-      });
+    if (!isSessionStartSent(startId) && !queue.some(({ event }) => event.id === startId)) {
+      enqueue({ ...visitor, event: { ...createEvent(SESSION_START_EVENT, "{}", moment, session), id: startId } });
     }
 
     if (eventName !== SESSION_START_EVENT) {
       enqueue({ ...visitor, event: createEvent(eventName, serializedProperties, moment, session) });
     }
-  }
-
-  function isSessionStartQueued(sessionId: string, identityKey: string): boolean {
-    return queue.some((queued) => queued.sessionId === sessionId && queued.startsSessionFor === identityKey);
   }
 
   function createEvent(
@@ -162,24 +165,17 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
 
     // Asked again: what was queued before a gate closed must not leave while it is closed.
     if (!isCollecting()) {
+      loseSessionStarts(queue);
       queue = [];
       return;
     }
 
     const batch = takeBatch(keepalive);
 
-    if (batch.length) {
-      // Only now: a session start dropped with a closed gate is still owed to the visitor. So is the current session's
-      // own while only the start of the one before it has left.
-      for (const { sessionId, startsSessionFor } of batch) {
-        if (startsSessionFor !== undefined && sessionId === currentSessionId) {
-          markSessionStartedFor(startsSessionFor);
-        }
-      }
+    batch.filter(isSessionStart).forEach(({ event }) => markSessionStartSent(event.id));
 
-      for (const request of splitIntoRequests(batch)) {
-        void send(request, keepalive);
-      }
+    for (const request of splitIntoRequests(batch)) {
+      void send(request, keepalive);
     }
 
     if (queue.length) {
@@ -232,16 +228,31 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
       );
     } catch (e) {
       Logger.debug(DEBUG_PREFIX, "batch not delivered", e);
+      offerAgain(batch);
+      return;
+    }
 
-      // The event ids are kept, so a batch the backend did store before the failure is not stored twice.
-      const retried = batch
-        .map((queued) => ({ ...queued, attempts: queued.attempts + 1 }))
-        .filter(({ attempts }) => attempts < MAX_SEND_ATTEMPTS);
+    // Said only now: a request of a page being left gives no answer, so the next page sends its session start again.
+    batch.filter(isSessionStart).forEach(({ event }) => markSessionStartDelivered(event.id));
+  }
 
-      if (retried.length) {
-        queue = [...retried, ...queue];
-        flushTimer ??= setTimeout(() => flush(), FLUSH_DELAY_MS);
-      }
+  // The event ids are kept, so a batch the backend did store before the failure is not stored twice.
+  function offerAgain(batch: QueuedEventType[]): void {
+    const failed = batch.map((queued) => ({ ...queued, attempts: queued.attempts + 1 }));
+    const canRetry = ({ attempts }: QueuedEventType): boolean => attempts < MAX_SEND_ATTEMPTS;
+    const waiting = [...failed.filter(canRetry), ...queue].filter((queued) => !isSessionStart(queued));
+
+    // A session start goes again for as long as an event of its session does, which would have none otherwise.
+    const isOfferedAgain = (queued: QueuedEventType): boolean =>
+      canRetry(queued) || (isSessionStart(queued) && waiting.some(({ sessionId }) => sessionId === queued.sessionId));
+
+    loseSessionStarts(failed.filter((queued) => !isOfferedAgain(queued)));
+
+    const retried = failed.filter(isOfferedAgain);
+
+    if (retried.length) {
+      queue = [...retried, ...queue];
+      flushTimer ??= setTimeout(() => flush(), FLUSH_DELAY_MS);
     }
   }
 

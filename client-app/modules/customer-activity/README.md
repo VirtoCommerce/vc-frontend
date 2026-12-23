@@ -85,6 +85,9 @@ with storage blocked it lives no longer than the page. It goes on or ends as fol
 - `session_start` is sent as a session begins, and again under the same id as its guest signs in, so a visit is counted
   by its session id, not by `session_start`. While the visitor's events are not collected, it goes with the first event
   that is. What was queued before a session ended is sent under the old id.
+- A `session_start` counts as delivered only once its request is answered. When the request and its retry are lost, it
+  goes again with the next event of the session, and when a page is left before the answer comes, the next page sends it
+  again. Its event id is made of the session id, so one that did arrive is stored once.
 
 ## Identity and delivery
 

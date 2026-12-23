@@ -4,7 +4,8 @@ import {
   DEBUG_PREFIX,
   MAX_PATH_LENGTH,
   MAX_UTM_VALUE_LENGTH,
-  SESSION_IDENTITY_STORAGE_KEY,
+  SESSION_START_EVENT,
+  SESSION_START_STORAGE_KEY,
   SESSION_STORAGE_KEY,
 } from "./constants";
 import { getIdentityKey } from "./identity";
@@ -29,7 +30,7 @@ export type SessionType = {
 
 // With storage blocked the session lives no longer than the page does, which still groups the events of that page.
 let sessionWithoutStorage: SessionType | undefined;
-let startedIdentityKey: string | undefined;
+const sentStartIds = new Set<string>();
 
 const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
 
@@ -90,28 +91,43 @@ function isOpenTo({ visitor: owner }: SessionType, visitor: string): boolean {
   return !owner || owner === visitor;
 }
 
-export function isSessionStartedFor(identityKey: string): boolean {
-  if (startedIdentityKey === identityKey) {
+/**
+ * The same whenever it is asked for: a start sent again, because its request was lost or gave no answer, is stored once.
+ * A session has two at most, as only a guest's goes on when who is signed in changes.
+ */
+export function getSessionStartId(sessionId: string, identity: MomentType["identity"]): string {
+  return `${SESSION_START_EVENT}:${sessionId}:${identity ? "user" : "guest"}`;
+}
+
+export function isSessionStartSent(startId: string): boolean {
+  if (sentStartIds.has(startId)) {
     return true;
   }
 
   try {
-    return sessionStorage.getItem(SESSION_IDENTITY_STORAGE_KEY) === identityKey;
+    return sessionStorage.getItem(SESSION_START_STORAGE_KEY) === startId;
   } catch (e) {
-    Logger.debug(DEBUG_PREFIX, "session identity not read", e);
+    Logger.debug(DEBUG_PREFIX, "delivered session start not read", e);
     return false;
   }
 }
 
-export function markSessionStartedFor(identityKey: string): void {
-  startedIdentityKey = identityKey;
+/** Handed to a request, which may still be lost: this page sends it no more, the next one does unless it was delivered. */
+export function markSessionStartSent(startId: string): void {
+  sentStartIds.add(startId);
+}
 
+export function markSessionStartDelivered(startId: string): void {
   try {
-    // nosemgrep: vc-token-in-web-storage -- the user and organization ids of the visit, no credential
-    sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey);
+    // nosemgrep: vc-token-in-web-storage -- the id of an event, no credential
+    sessionStorage.setItem(SESSION_START_STORAGE_KEY, startId);
   } catch (e) {
-    Logger.debug(DEBUG_PREFIX, "session identity kept in memory only", e);
+    Logger.debug(DEBUG_PREFIX, "delivered session start kept in memory only", e);
   }
+}
+
+export function markSessionStartLost(startId: string): void {
+  sentStartIds.delete(startId);
 }
 
 function readSession(): SessionType | undefined {
@@ -146,8 +162,6 @@ function storeSession(session: SessionType): void {
 }
 
 function startSession({ path, query }: VisitedPageType, referrer?: string): SessionType {
-  forgetSessionStart();
-
   const session: SessionType = { id: uuidv4(), landing_path: path, referrer };
 
   for (const name of UTM_NAMES) {
@@ -159,16 +173,6 @@ function startSession({ path, query }: VisitedPageType, referrer?: string): Sess
   }
 
   return session;
-}
-
-function forgetSessionStart(): void {
-  startedIdentityKey = undefined;
-
-  try {
-    sessionStorage.removeItem(SESSION_IDENTITY_STORAGE_KEY);
-  } catch (e) {
-    Logger.debug(DEBUG_PREFIX, "session identity not removed", e);
-  }
 }
 
 /** By a reload or the back button, both of which keep the referrer the page was first opened with. */

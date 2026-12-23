@@ -8,7 +8,7 @@ import {
   MAX_BATCH_SIZE,
   MAX_KEEPALIVE_BATCH_BYTES,
   MAX_PROPERTIES_LENGTH,
-  SESSION_IDENTITY_STORAGE_KEY,
+  SESSION_START_STORAGE_KEY,
 } from "../constants";
 import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
 import type { SessionType } from "../session";
@@ -50,7 +50,9 @@ async function createQueue(options: Partial<QueueOptionsType> = {}) {
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
     readMoment: () => momentOn("/search"),
-    getSession: () => SESSION,
+    // As the session module does: another organization is another session.
+    getSession: ({ identity }) =>
+      !identity || identity.organizationId === "org-1" ? SESSION : { ...SESSION, id: "session-2" },
     ...options,
   });
 }
@@ -67,8 +69,9 @@ function sentProperties(): unknown[] {
   return sentCommands().flatMap((command) => command.events.map((event) => JSON.parse(event.properties ?? "")));
 }
 
-function startSessionFor(identityKey: string): void {
-  sessionStorage.setItem(SESSION_IDENTITY_STORAGE_KEY, identityKey); // nosemgrep: vc-token-in-web-storage -- a visit identity fixture
+/** Its start delivered, by this page or an earlier one. */
+function startSessionOf(visitor: "user" | "guest"): void {
+  sessionStorage.setItem(SESSION_START_STORAGE_KEY, `session_start:session-1:${visitor}`); // nosemgrep: vc-token-in-web-storage -- the id of an event
 }
 
 function blockStorage(): void {
@@ -99,7 +102,7 @@ describe("useActivityQueue", () => {
 
   describe("with the visitor's session started", () => {
     beforeEach(() => {
-      startSessionFor("user-1|org-1");
+      startSessionOf("user");
     });
 
     it("sends a captured event after the delay, with who acted and where", async () => {
@@ -349,7 +352,7 @@ describe("useActivityQueue", () => {
 
   describe("gate", () => {
     beforeEach(() => {
-      startSessionFor("user-1|org-1");
+      startSessionOf("user");
     });
 
     it("drops what is captured while the gate is closed instead of sending it once it opens", async () => {
@@ -688,7 +691,7 @@ describe("useActivityQueue", () => {
 
   it("drops a signed-out visitor's event unless the store collects them", async () => {
     isAuthenticated.value = false;
-    startSessionFor("");
+    startSessionOf("guest");
     const { capture } = await createQueue();
 
     capture("search", { search_term: "bolt" });

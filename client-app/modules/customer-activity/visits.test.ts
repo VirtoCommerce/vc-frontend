@@ -412,3 +412,64 @@ describe("a session", () => {
     expect(second.sessionId).not.toBe(first.sessionId);
   });
 });
+
+describe("a session start", () => {
+  it("is sent again under the same id by the next event once the request that carried it is lost", async () => {
+    hoisted.pushMock.mockRejectedValue(new Error("offline"));
+    await load("/cart", ALICE);
+    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 5);
+    const [lost] = sent("session_start");
+    hoisted.pushMock.mockReset().mockResolvedValue(undefined);
+
+    await search("bolt");
+    await search("nut");
+
+    expect(sentNames()).toEqual(["session_start", "search", "search"]);
+    expect(sent("session_start")[0].id).toBe(lost.id);
+  });
+
+  it("goes with every event of its session that is still offered, also once it was offered twice itself", async () => {
+    hoisted.pushMock.mockRejectedValue(new Error("offline"));
+    await load("/cart", ALICE);
+    await send();
+    bus.analytics("search", "bolt", [], 1);
+    await send();
+    hoisted.pushMock.mockReset().mockResolvedValue(undefined);
+    await send();
+    await send();
+
+    expect(sentNames()).toEqual(["session_start", "search"]);
+  });
+
+  it("is sent again by the next page, under the same id, when the page was left without an answer", async () => {
+    hoisted.pushMock.mockReturnValue(new Promise(() => undefined));
+    await load("/cart", ALICE);
+    window.dispatchEvent(new Event("pagehide"));
+    const [unanswered] = sent("session_start");
+    hoisted.pushMock.mockReset().mockResolvedValue(undefined);
+
+    await load("/", ALICE);
+    await send();
+    await load("/", ALICE);
+    await send();
+
+    const starts = sent("session_start");
+    expect(starts).toHaveLength(1);
+    expect(starts[0]).toMatchObject({ id: unanswered.id, sessionId: unanswered.sessionId });
+  });
+
+  it("is sent again after a gate closed on the retry of its request", async () => {
+    let isOpen = true;
+    hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+    await load("/cart", ALICE, { gates: [() => isOpen] });
+    await send();
+    isOpen = false;
+    await send();
+    isOpen = true;
+    hoisted.pushMock.mockClear();
+
+    await search("bolt");
+
+    expect(sentNames()).toEqual(["session_start", "search"]);
+  });
+});
