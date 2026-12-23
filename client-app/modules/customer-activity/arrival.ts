@@ -3,7 +3,7 @@ import { DEBUG_PREFIX, MAX_PATH_LENGTH, MAX_UTM_VALUE_LENGTH } from "./constants
 import type { VisitedPageType } from "./types";
 import type { LocationQuery } from "vue-router";
 
-export const CAMPAIGN_FIELDS = ["source", "medium", "campaign", "term", "content"] as const;
+const CAMPAIGN_FIELDS = ["source", "medium", "campaign", "term", "content"] as const;
 
 /** Under the parameter names of GA4's `campaign_details`; in an address each has the prefix `utm_`. */
 export type CampaignType = { [K in (typeof CAMPAIGN_FIELDS)[number]]?: string };

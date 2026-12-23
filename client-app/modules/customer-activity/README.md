@@ -9,11 +9,11 @@ part. The platform adds what it knows itself (sign-ins, registrations, orders, p
 
 Store-level settings of the `VirtoCommerce.CustomerActivity` module:
 
-| Setting                                  | Value                                                                              |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `CustomerActivity.Enabled`               | `true` to register the tracker                                                     |
-| `CustomerActivity.CollectAnonymous`      | `true` to also send events of signed-out visitors                                  |
-| `CustomerActivity.SessionTimeoutMinutes` | Minutes without activity that end a visit, 30 by default; 0 or less for no timeout |
+| Setting                                  | Value                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CustomerActivity.Enabled`               | `true` to register the tracker                                                              |
+| `CustomerActivity.CollectAnonymous`      | `true` to also send events of signed-out visitors (see [Browser storage](#browser-storage)) |
+| `CustomerActivity.SessionTimeoutMinutes` | Minutes without activity that end a visit, 30 by default; 0 or less for no timeout          |
 
 A `CustomerActivity.SessionTimeoutMinutes` that is missing, as on a backend older than the setting, or not a number
 counts as 30. It is read at every event, from the settings the page was loaded with. With no timeout, a pause never ends
@@ -48,9 +48,10 @@ of `price` times `quantity` over the event's `items`, without shipping and tax, 
 prices of the lines in the event, for `begin_checkout` those selected for checkout. For one product added to the cart it
 is the price the page showed, without a discount the cart gives for the quantity.
 
-A `value` is in the `currency` of its event. Lines in another one, as products paid in points can be, keep it on their
-item and are no part of the sum; when no line is in the event's currency, there is no `value`. An event of one product
-is in the currency of its price.
+A `value` is in the `currency` of its event: that of the lines when they all share one, as products paid in points do,
+and otherwise the page's or the cart's, with only the lines in it summed. Every line keeps its own `currency` in
+`items`. The storefront does not ask for the currency of a price in the lists of saved, for-later and recently viewed
+products, so a product added to the cart from one of these counts as in the currency of the page, points included.
 
 A sum that is not known is left out. A whole list added at once (a shopping list, the products saved for later) reaches
 the analytics bus without quantities, so that `add_to_cart` has no `value` and its `items` no `quantity`. A product
@@ -112,7 +113,9 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   the user. It knows by the session: at a page load and at every change of its user a tab ends a session that is not
   open to that user, so a session of somebody else found later is another tab's. With no session stored, as after a
   sign-in that expired behind a closed gate, it cannot know; the backend then drops what it sends for a user the token
-  does not name. Two tabs that start a session in the same instant each send a `session_start`, and both go on with the
+  does not name. Nor can a tab tell which of two is the stale one: when a page that loads late, with the answer from
+  before a sign-in or a sign-out, takes or ends the session, it is the visitor's own tab that records nothing until it
+  is reloaded. Two tabs that start a session in the same instant each send a `session_start`, and both go on with the
   one stored last.
 - How the visit started — landing page, external referrer (origin and path only), `utm_*` — is read once per session and
   travels in the `context` of every event, together with the page path, the language and the screen size. It is read
@@ -126,15 +129,15 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 - A later arrival through another campaign link does not end a session, which keeps its landing page, referrer and
   `utm_*`. The page load that brings the campaign sends one `campaign_details` with the campaign as `source`, `medium`,
   `campaign`, `term` and `content`, and the page it was loaded at as the path of its `context`. The load that started
-  the session sends none, nor does one that was a reload or the back or forward button, nor one with the very campaign
-  the session began with, as after a sign-in that leads back to the landing page. A later arrival from another site
-  without a campaign is recorded nowhere.
+  the session sends none, nor does one that was a reload or the back or forward button, nor one with the campaign told
+  last: a sign-in that leads back to the page, the same link opened twice, a second click on the same ad. A later
+  arrival from another site without a campaign is recorded nowhere.
 - An address with a `gclid` and no `utm_source` counts as source `google` and medium `cpc`, in a session and in
   `campaign_details` alike. This is an inference: Google adds that parameter to a click on an ad. The click id itself is
   not stored.
 - In a store that does not collect signed-out visitors, how their visit started is kept in the session all the same, and
   their events keep it alive without being sent, so an account signed in to within the visit has the visit's campaign. A
-  later campaign that arrives while they are signed out is not told.
+  later campaign that arrives while they are signed out is told only if the sign-in leads back to its page.
 - `session_start` is sent as a session begins, and again under the same id as its guest signs in, so a visit is counted
   by its session id, not by `session_start`. While the visitor's events are not collected, it goes with the first event
   that is. What was queued before a session ended is sent under the old id.
@@ -193,13 +196,19 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 
 All of it is local storage, which the tabs share. The module sets no cookie and uses no session storage.
 
-| Key                                  | What it keeps                                                                                                                                                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vc-customer-activity-session`       | The session: its id, the time of its last event, landing page, referrer, `utm_*`, the ids of the user and organization it belongs to, and whether an operator acts for them |
-| `vc-customer-activity-session-start` | The event id of the last `session_start` delivered                                                                                                                          |
-| `vc-customer-activity-anonymous-id`  | The id of a signed-out visitor                                                                                                                                              |
+| Key                                  | What it keeps                                                                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vc-customer-activity-session`       | The session: its id, the time of its last event, landing page, referrer, `utm_*`, the campaign told last, the ids of the user and organization it belongs to, and whether an operator acts for them |
+| `vc-customer-activity-session-start` | The event id of the last `session_start` delivered                                                                                                                                                  |
+| `vc-customer-activity-anonymous-id`  | The id of a signed-out visitor                                                                                                                                                                      |
 
-The user, the organization and the operator mark leave the browser with no session: they are only compared.
+The user, the organization, the operator mark and the campaign told last leave the browser with no session: they are only
+compared.
+
+The first key is written for every visitor of a store with `CustomerActivity.Enabled` on, also for a signed-out one while
+`CustomerActivity.CollectAnonymous` is off: nothing of theirs is sent, but their landing page, referrer and `utm_*` stay in
+the browser until the next session replaces them. Where that needs a consent, it needs a gate: the theme has no consent
+banner and passes none, so a store adds its own (see [`gates`](#gates)).
 
 While a gate is closed, nothing is written to any of them. How the visit started is kept on the page instead, for as long
 as the page is open, and the first event collected once the gate opens takes it along. What the module does do with a
@@ -219,6 +228,9 @@ the same.
 
 The rules follow GA4 where it has one. Where the numbers of the two differ, it is mostly because of these:
 
+- The theme's [Google Analytics](../google-analytics/README.md) module has a mapping of its own, which this one leaves
+  as it is. There the `value` of `view_cart`, `clear_cart` and `begin_checkout` is the cart's total, and the `price` of
+  a product or a cart line its list price.
 - A session also ends at a sign-out, an expired sign-in, a sign-in on someone's behalf and a change of user or
   organization. In GA4 only a pause ends it.
 - The guest id is reset at a sign-in and a sign-out. GA4 keeps its client id through both.

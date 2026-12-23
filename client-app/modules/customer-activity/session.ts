@@ -1,7 +1,8 @@
+import { isEmpty, isEqual } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
 import { Logger } from "@/core/utilities/logger";
 import { resetAnonymousId } from "./anonymous-id";
-import { CAMPAIGN_FIELDS, readArrival, readCampaign } from "./arrival";
+import { readArrival, readCampaign } from "./arrival";
 import { DEBUG_PREFIX, SESSION_START_EVENT, SESSION_START_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
 import { getIdentityKey } from "./identity";
 import type { ArrivalType, CampaignType } from "./arrival";
@@ -16,11 +17,13 @@ export type SessionType = {
   visitor: string;
   landing_path: string;
   referrer?: string;
+  /** The one told last, which the `utm_*` below, those of the start, are not once another was told. */
+  last_campaign: CampaignType;
 } & { [K in keyof CampaignType as `utm_${K}`]: string };
 
 export type VisitType = {
   session: SessionType;
-  /** Of a page load that found the session going on. Given once, and not of a page opened again: it was told of then. */
+  /** Of a page load that brought another campaign into a session that goes on. Given once. */
   laterArrival?: ArrivalType;
 };
 
@@ -84,6 +87,7 @@ export function continueSession(moment: MomentType, timeoutMs: number): VisitTyp
   const occurredAt = occurredDate.getTime();
 
   if (current && current.visitor !== visitor && !(current.visitor === "" && current.id === sessionIdFound)) {
+    Logger.debug(DEBUG_PREFIX, "not recorded: another tab has met another visitor since");
     return undefined;
   }
 
@@ -91,7 +95,7 @@ export function continueSession(moment: MomentType, timeoutMs: number): VisitTyp
   const session = isGoingOn
     ? { ...current, visitor, last_active_at: Math.max(current.last_active_at, occurredAt) }
     : startSession(arrival ?? { path: page.path, campaign: readCampaign(page.query) }, visitor, occurredAt);
-  const laterArrival = isGoingOn && !arrival?.isReopened && !isOwnCampaign(session, arrival) ? arrival : undefined;
+  const laterArrival = isGoingOn && arrival && bringsCampaign(arrival, session) ? arrival : undefined;
 
   arrival = undefined;
   storeSession(session);
@@ -99,9 +103,14 @@ export function continueSession(moment: MomentType, timeoutMs: number): VisitTyp
   return { session, laterArrival };
 }
 
-/** The one the session began with is met again when a sign-in leads back to the page the visitor landed on. */
-function isOwnCampaign(session: SessionType, { campaign }: Pick<ArrivalType, "campaign"> = { campaign: {} }): boolean {
-  return CAMPAIGN_FIELDS.every((field) => campaign[field] === session[`utm_${field}`]);
+/** The one told last is met again when a sign-in leads back to the page it was on, or its link is opened twice. */
+function bringsCampaign({ campaign, isReopened }: ArrivalType, { last_campaign }: SessionType): boolean {
+  return !isReopened && !isEmpty(campaign) && !isEqual(campaign, last_campaign);
+}
+
+/** Once it is told, and not before: one that a guest who is not collected came with is told if they come with it again. */
+export function rememberCampaign(session: SessionType, campaign: CampaignType): void {
+  storeSession({ ...session, last_campaign: campaign });
 }
 
 /** By a gap either way: a clock that was ahead and is set right would keep the session alive until it catches up. */
@@ -117,7 +126,15 @@ function startSession(
 ): SessionType {
   const utm = Object.fromEntries(Object.entries(campaign).map(([field, value]) => [`utm_${field}`, value]));
 
-  return { id: uuidv4(), last_active_at: occurredAt, visitor, landing_path: path, referrer, ...utm };
+  return {
+    id: uuidv4(),
+    last_active_at: occurredAt,
+    visitor,
+    landing_path: path,
+    referrer,
+    last_campaign: campaign,
+    ...utm,
+  };
 }
 
 /**

@@ -96,6 +96,7 @@ describe("a visit", () => {
       visitor: "",
       landing_path: "/catalog",
       referrer: "https://partner.example/deals",
+      last_campaign: { source: "newsletter", medium: "a", campaign: "spring" },
       utm_source: "newsletter",
       utm_campaign: "spring",
       utm_medium: "a",
@@ -226,6 +227,7 @@ describe("a visit's end", () => {
       last_active_at: Date.now(),
       visitor: "",
       landing_path: "/cart",
+      last_campaign: { source: "spring" },
       utm_source: "spring",
     });
     expect(act().id).toBe(second.id);

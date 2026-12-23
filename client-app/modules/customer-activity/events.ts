@@ -3,7 +3,13 @@ import { globals } from "@/core/globals";
 import { toCSV } from "@/core/utilities/common";
 import { Logger } from "@/core/utilities/logger";
 import { DEBUG_PREFIX } from "./constants";
-import { bulkLineItemToAnalyticsItem, getItemsValue, lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
+import {
+  bulkLineItemToAnalyticsItem,
+  getItemsTotal,
+  getItemsValue,
+  lineItemToAnalyticsItem,
+  productToAnalyticsItem,
+} from "./items";
 import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
 import type { AnalyticsEventNameType, IBasicAnalyticsEventMap, TrackerEventsType } from "@/core/types/analytics";
@@ -142,8 +148,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.addItemToCart, {
         ...eventParams,
-        currency: inputItem.currency,
-        value: getItemsValue([inputItem], inputItem.currency),
+        ...getItemsTotal([inputItem], currencyCode),
         items: [inputItem],
       });
     },
@@ -165,8 +170,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.addBulkItemsToCart, {
         ...params,
-        currency: currencyCode,
-        value: getItemsValue(inputItems, currencyCode),
+        ...getItemsTotal(inputItems, currencyCode),
         items: inputItems,
         items_count: inputItems.length,
       });
@@ -186,8 +190,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.removeItemsFromCart, {
         ...params,
-        currency: currencyCode,
-        value: getItemsValue(inputItems, currencyCode),
+        ...getItemsTotal(inputItems, currencyCode),
         items: inputItems,
         items_count: inputItems.length,
       });
@@ -198,8 +201,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.viewCart, {
         ...params,
-        currency: currencyCode,
-        value: getItemsValue(items, currencyCode),
+        ...getItemsTotal(items, currencyCode),
         items,
         items_count: items.length,
       });
@@ -210,8 +212,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.clearCart, {
         ...params,
-        currency: currencyCode,
-        value: getItemsValue(items, currencyCode),
+        ...getItemsTotal(items, currencyCode),
         items,
         items_count: items.length,
       });
@@ -223,8 +224,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
         send(MAPPED_EVENT_NAMES.beginCheckout, {
           ...params,
-          currency: cart.currency.code,
-          value: getItemsValue(items, cart.currency.code),
+          ...getItemsTotal(items, cart.currency.code),
           items,
           items_count: items.length,
           coupon: cart.coupons?.[0]?.code,
@@ -258,7 +258,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
           ...params,
           payment_type: paymentGatewayCode,
           currency: cart?.currency?.code,
-          value: items && getItemsValue(items, cart?.currency?.code),
+          ...(items && getItemsTotal(items, cart?.currency?.code)),
           coupon: cart?.coupons?.[0]?.code,
           items,
           items_count: items?.length,

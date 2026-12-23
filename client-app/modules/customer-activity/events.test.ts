@@ -156,9 +156,9 @@ describe("createAnalyticsEvents", () => {
 
     const [eventName, payload] = sent();
     expect(eventName).toBe("add_to_cart");
-    expect(payload.value).toBe(240);
+    expect(payload).toMatchObject({ currency: "USD", value: 240 });
     expect(payload).not.toHaveProperty("configuredPrice");
-    expect(payload.items).toEqual([expect.objectContaining({ price: 80, discount: 20, quantity: 3 })]);
+    expect(payload.items).toEqual([expect.objectContaining({ currency: "USD", price: 80, discount: 20, quantity: 3 })]);
   });
 
   it("leaves the value of add_to_cart out when the quantity or the price is not known", async () => {
@@ -223,19 +223,20 @@ describe("createAnalyticsEvents", () => {
   );
 
   it.each(["beginCheckout", "clearCart", "viewCart", "addPaymentInfo", "purchase", "placeOrder"] as const)(
-    "leaves lines in another currency out of the value of %s",
+    "leaves lines in another currency out of the value of %s, unless all are and no order names its own",
     async (busEvent) => {
+      const isOrder = busEvent === "purchase" || busEvent === "placeOrder";
       const line = (code: string, price: number) =>
         buildOrderLineItem({ placedPrice: { amount: price, currency: { code } } } as object);
       const withItems = (items: OrderLineItemType[]) =>
         ({ currency: { code: "USD" }, items }) as unknown as CartType & CustomerOrderType;
 
-      await events[busEvent]!(withItems([line("USD", 20), line("PTS", 500)]));
+      await events[busEvent]!(withItems([line("PTS", 500), line("USD", 20)]));
       await events[busEvent]!(withItems([line("PTS", 500)]));
 
       const [[, mixed], [, inPoints]] = send.mock.calls as [string, Record<string, unknown>][];
-      expect(mixed).toMatchObject({ currency: "USD", value: 20, items: [{ currency: "USD" }, { currency: "PTS" }] });
-      expect(inPoints.value).toBeUndefined();
+      expect(mixed).toMatchObject({ currency: "USD", value: 20, items: [{ currency: "PTS" }, { currency: "USD" }] });
+      expect(inPoints).toMatchObject(isOrder ? { currency: "USD", value: undefined } : { currency: "PTS", value: 500 });
     },
   );
 
@@ -252,10 +253,14 @@ describe("createAnalyticsEvents", () => {
 
     await events.addBulkItemsToCart!([added("USD", 20), added("PTS", 500)]);
     await events.removeItemsFromCart!([removed("USD", 20), removed("PTS", 500)]);
+    await events.addBulkItemsToCart!([added("PTS", 500)]);
+    await events.removeItemsFromCart!([removed("PTS", 500)]);
 
     expect(send.mock.calls.map(([, payload]) => payload as unknown)).toMatchObject([
       { currency: "USD", value: 20 },
       { currency: "USD", value: 20 },
+      { currency: "PTS", value: 500 },
+      { currency: "PTS", value: 500 },
     ]);
   });
 

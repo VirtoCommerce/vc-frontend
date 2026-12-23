@@ -1,4 +1,3 @@
-import { isEmpty } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
@@ -24,6 +23,7 @@ import {
   markSessionStartDelivered,
   markSessionStartLost,
   markSessionStartSent,
+  rememberCampaign,
 } from "../session";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
 import type { SessionType, VisitType } from "../session";
@@ -140,10 +140,11 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     const { session, laterArrival } = visit;
     const owner = { moment, session, anonymousId: moment.identity ? undefined : getAnonymousId() };
 
-    if (laterArrival && !isEmpty(laterArrival.campaign)) {
+    if (laterArrival) {
       const page = { ...moment.page, path: laterArrival.path };
 
       record({ ...owner, moment: { ...moment, page } }, CAMPAIGN_DETAILS_EVENT, JSON.stringify(laterArrival.campaign));
+      rememberCampaign(session, laterArrival.campaign);
     }
 
     return owner;
@@ -177,10 +178,11 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
       properties,
       context: JSON.stringify({
         ...session,
-        // The session id travels once per request, not in every event; the other two are the tracker's own.
+        // The session id travels once per request, not in every event; the other three are the tracker's own.
         id: undefined,
         last_active_at: undefined,
         visitor: undefined,
+        last_campaign: undefined,
         path: page.path,
         language: navigator.language,
         screen: `${screen.width}x${screen.height}`,

@@ -950,6 +950,18 @@ describe("a signed-out visitor in a store that does not collect them", () => {
     expect(sent("search")[0].context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
   });
 
+  it("tells the later campaign they came with only when the sign-in leads back to its page", async () => {
+    await load("/bolts?utm_source=google", undefined);
+    await load("/nuts?utm_source=newsletter", undefined);
+    await load("/cart", ALICE);
+    await search("bolt");
+    expect(sentNames()).not.toContain("campaign_details");
+
+    await load("/nuts?utm_source=newsletter", ALICE);
+    await search("nut");
+    expect(sent("campaign_details")).toMatchObject([{ properties: { source: "newsletter" } }]);
+  });
+
   it("does not bring it to a later visit", async () => {
     await load("/bolts?utm_source=google", undefined);
     pass(TIMEOUT_MS + MINUTE_MS);
@@ -1019,6 +1031,33 @@ describe("a later campaign", () => {
     await load("/bolts?utm_source=google&utm_medium=email", ALICE);
     await search("screw");
     expect(sent("campaign_details")).toMatchObject([{ properties: { source: "google", medium: "email" } }]);
+  });
+
+  it("is told once in a row, and again after another one", async () => {
+    await load("/bolts?utm_source=google", undefined);
+    await search("bolt");
+    await load("/nuts?utm_source=newsletter", undefined);
+    await search("nut");
+    await openTab("/nuts?utm_source=newsletter", ALICE);
+    await search("washer");
+    await load("/bolts?utm_source=google", ALICE);
+    await search("screw");
+
+    expect(sent("campaign_details").map(({ properties }) => properties.source)).toEqual(["newsletter", "google"]);
+    expect(sent("search").at(-1)?.context).toMatchObject({ utm_source: "google", landing_path: "/bolts" });
+    expect(JSON.stringify(hoisted.pushMock.mock.calls)).not.toContain("last_campaign");
+  });
+
+  it("is not told by the reload of a tab opened before another one came", async () => {
+    await openTab("/bolts?utm_source=google", ALICE);
+    await search("bolt");
+    await openTab("/nuts?utm_source=newsletter", ALICE);
+    await search("nut");
+    setNavigationType("reload");
+    await openTab("/bolts?utm_source=google", ALICE);
+    await search("washer");
+
+    expect(sent("campaign_details").map(({ properties }) => properties.source)).toEqual(["newsletter"]);
   });
 
   it("waits for a gate that is closed as the page loads", async () => {

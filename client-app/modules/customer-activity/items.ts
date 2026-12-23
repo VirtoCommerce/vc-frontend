@@ -73,6 +73,20 @@ export function getItemsValue(
   return round(total, VALUE_PRECISION);
 }
 
+/**
+ * The sum with the currency it is in: that of the items when they all share one, as a cart of products paid in points
+ * does, whatever the currency of the page.
+ */
+export function getItemsTotal(
+  items: Pick<AnalyticsItemType, "currency" | "price" | "quantity">[],
+  pageCurrency: string | undefined,
+): Pick<AnalyticsItemType, "currency"> & { value: number | undefined } {
+  const [itemsCurrency, ...others] = new Set(items.map((item) => item.currency || pageCurrency));
+  const currency = others.length ? pageCurrency : (itemsCurrency ?? pageCurrency);
+
+  return { currency, value: getItemsValue(items, currency) };
+}
+
 /** The platform gives 0, not nothing, for a product without a price. One given away has a list price. */
 function getKnownPrice(list: number | undefined, paid: number | undefined): number | undefined {
   return list || paid ? paid : undefined;

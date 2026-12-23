@@ -41,6 +41,7 @@ const SESSION: SessionType = {
   last_active_at: 0,
   visitor: "",
   landing_path: "/catalog",
+  last_campaign: { source: "newsletter" },
   utm_source: "newsletter",
 };
 
