@@ -18,7 +18,7 @@
       </VcButton>
 
       <!-- No sales contact page yet: "Talk to sales" opens the catalog, as in the design. -->
-      <VcButton :to="ROUTES.CATALOG.PATH" variant="tonal" class="demo-home-cta__action">
+      <VcButton :to="ROUTES.CATALOG.PATH" variant="tonal" class="demo-home-cta__action demo-home-cta__action--sales">
         {{ t("pages.demo_home.cta.talk_to_sales") }}
       </VcButton>
     </div>
@@ -44,7 +44,7 @@ const { isAuthenticated } = useUser();
 
 .demo-home-cta {
   // On the ink plate the focus ring takes the plate's text colour.
-  --vc-focus-ring-color: var(--header-top-text-color);
+  --vc-focus-ring-color: theme("colors.additional.50");
 
   @media (width >= theme("screens.lg")) {
     @apply grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8;
@@ -52,8 +52,6 @@ const { isAuthenticated } = useUser();
 
   &__title {
     @include demo-home-title;
-
-    --vc-typography-color: currentColor;
 
     @apply max-w-[18ch];
   }

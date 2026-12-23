@@ -15,5 +15,9 @@
     #{$stat}:first-child & {
       @apply text-primary-700;
     }
+
+    #{$stat}:nth-child(2) & {
+      @apply text-accent-600;
+    }
   }
 }

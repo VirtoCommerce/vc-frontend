@@ -127,7 +127,7 @@ withDefaults(defineProps<IProps>(), {
     }
 
     #{$ink} & {
-      @apply bg-[--header-top-bg-color] text-[--header-top-text-color];
+      @apply bg-secondary-900;
     }
   }
 

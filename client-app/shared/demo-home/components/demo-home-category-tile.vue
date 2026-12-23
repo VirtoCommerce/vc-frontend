@@ -195,7 +195,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     @apply bg-secondary-50;
   }
 
-  // The header's dark surface, in both themes. The focus ring takes the tile's text colour.
+  // The ink surface. The focus ring takes the tile's text colour.
   &--ink {
     $ink: &;
 
@@ -256,7 +256,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     grid-area: eyebrow;
 
     #{$ink} & {
-      @apply text-[--header-top-link-color];
+      @apply text-primary-400;
     }
   }
 

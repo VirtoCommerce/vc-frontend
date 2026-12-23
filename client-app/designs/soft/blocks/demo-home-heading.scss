@@ -5,6 +5,14 @@
     $inverse: &;
   }
 
+  &__copy {
+    @apply text-neutral-950;
+
+    #{$inverse} & {
+      color: inherit;
+    }
+  }
+
   &__eyebrow {
     @apply mb-1.5 tracking-[0.14em] text-primary-600;
 
@@ -15,15 +23,9 @@
 
   // The kit's soft h2 below `lg`; the section title's own size from it.
   &__title {
-    --vc-typography-color: theme("colors.neutral.950");
-
     @media (width >= theme("screens.lg")) {
       --vc-typography-font-size: 1.875rem;
       --vc-typography-line-height: 2.25rem;
-    }
-
-    #{$inverse} & {
-      --vc-typography-color: currentColor;
     }
   }
 }

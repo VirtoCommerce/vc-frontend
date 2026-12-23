@@ -54,24 +54,27 @@ defineProps<IProps>();
     $inverse: &;
   }
 
+  // The title's colour: the kit typography takes its parent's. On the ink plate, the plate's own.
+  &__copy {
+    @apply text-secondary-900;
+
+    #{$inverse} & {
+      color: inherit;
+    }
+  }
+
   &__eyebrow {
     @include demo-home-eyebrow;
 
     @apply mb-2;
 
     #{$inverse} & {
-      @apply text-[--header-top-link-color];
+      @apply text-primary-400;
     }
   }
 
   &__title {
     @include demo-home-title;
-
-    --vc-typography-color: theme("colors.secondary.900");
-
-    #{$inverse} & {
-      --vc-typography-color: currentColor;
-    }
   }
 
   &__link {

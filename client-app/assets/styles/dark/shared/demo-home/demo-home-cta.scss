@@ -1,0 +1,4 @@
+// The focus ring takes the ink plate's dark-theme text colour.
+.demo-home-cta {
+  --vc-focus-ring-color: theme("colors.neutral.950");
+}

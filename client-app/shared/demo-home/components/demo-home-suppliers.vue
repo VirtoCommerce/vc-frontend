@@ -139,7 +139,7 @@ const titleId = useComponentId("demo-home-suppliers");
     }
 
     #{$stat}:nth-child(2) & {
-      @apply text-[--header-top-link-color];
+      @apply text-accent-300;
     }
   }
 

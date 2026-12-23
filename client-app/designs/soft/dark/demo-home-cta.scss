@@ -18,4 +18,20 @@
       background-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--color-primary-950));
     }
   }
+
+  // The kit's dark tonal hover and press ignore the tonal tokens: the outline button tints the plate's own colour.
+  &__action--sales {
+    &:hover,
+    &:active {
+      color: inherit;
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    &:active {
+      background-color: color-mix(in srgb, currentColor 20%, transparent);
+    }
+  }
 }
