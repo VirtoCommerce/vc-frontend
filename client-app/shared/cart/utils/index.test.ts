@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { isSameCouponCode } from "./index";
+import { ValidationErrorObjectType } from "@/core/enums";
+import { isAddedToCart, isSameCouponCode } from "./index";
+import type { ShortCartFragment } from "@/core/api/graphql/types";
 
 describe("isSameCouponCode", () => {
   it.each([
@@ -25,5 +27,47 @@ describe("isSameCouponCode", () => {
     ["   ", "   "],
   ])("treats a blank code as matching nothing (%s, %s)", (code, otherCode) => {
     expect(isSameCouponCode(code, otherCode)).toBe(false);
+  });
+});
+
+describe("isAddedToCart", () => {
+  type AnsweredCartType = Pick<ShortCartFragment, "items" | "validationErrors">;
+
+  function cartWith(productIds: string[], validationErrors: AnsweredCartType["validationErrors"] = []) {
+    return { items: productIds.map((productId) => ({ productId })), validationErrors } as AnsweredCartType;
+  }
+
+  it("is true for a product in the cart, whatever is wrong with other products and with its line", () => {
+    expect(isAddedToCart(cartWith(["product-1"]), "product-1")).toBe(true);
+    expect(
+      isAddedToCart(
+        cartWith(
+          ["product-1"],
+          [
+            { objectType: ValidationErrorObjectType.CatalogProduct, objectId: "product-2" },
+            { objectType: ValidationErrorObjectType.LineItem, objectId: "product-1" },
+          ],
+        ),
+        "product-1",
+      ),
+    ).toBe(true);
+  });
+
+  it("is false for a product the cart refused, also when the cart had it already", () => {
+    const refusal = { objectType: ValidationErrorObjectType.CatalogProduct, objectId: "product-1" };
+
+    expect(isAddedToCart(cartWith([], [refusal]), "product-1")).toBe(false);
+    expect(isAddedToCart(cartWith(["product-1"], [refusal]), "product-1")).toBe(false);
+  });
+
+  // As the platform refuses a configurable product added without its required options.
+  it("is false for a product that is not in the cart, though no error names it", () => {
+    const refusal = { objectType: ValidationErrorObjectType.LineItem, errorCode: "CONFIGURATION_SECTION_REQUIRED" };
+
+    expect(isAddedToCart(cartWith(["product-2"], [refusal]), "product-1")).toBe(false);
+  });
+
+  it("is false when the addition answered with no cart", () => {
+    expect(isAddedToCart(undefined, "product-1")).toBe(false);
   });
 });

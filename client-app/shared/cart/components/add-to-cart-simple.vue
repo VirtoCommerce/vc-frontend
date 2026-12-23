@@ -118,12 +118,13 @@ async function updateOrAddToCart(productId: string, qty?: number) {
     await updateItemCartQuantity(productId, qty, product.value.price.currency);
   } catch (e) {
     Logger.error("Error updating item quantity in add to cart simple component", e);
+    return;
   }
 
   if (lineItem) {
     // Update
     analytics("updateCartItem", lineItem?.sku, qty, lineItem?.quantity);
-  } else {
+  } else if (qty > 0) {
     // Add
     trackAddItemToCart(product.value, qty);
     void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });

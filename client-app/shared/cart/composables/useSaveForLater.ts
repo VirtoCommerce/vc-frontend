@@ -55,7 +55,8 @@ function _useSavedForLater() {
     loading: _moveFromSavedForLaterBatchedLoading,
   } = useMutationBatcher(_moveFromSavedForLater);
 
-  async function moveFromSavedForLater(cartId: string, itemIds: string[]) {
+  /** @returns whether the items were moved */
+  async function moveFromSavedForLater(cartId: string, itemIds: string[]): Promise<boolean> {
     try {
       const moveResult = await _moveFromSavedForLaterBatched({
         command: {
@@ -69,11 +70,14 @@ function _useSavedForLater() {
       });
 
       savedForLaterList.value = moveResult?.data?.moveFromSavedForLater?.list;
+
+      return !!moveResult?.data?.moveFromSavedForLater;
     } catch (err) {
-      if (err instanceof ApolloError && err.networkError?.toString() === (AbortReason.Explicit as string)) {
-        return;
+      if (!(err instanceof ApolloError && err.networkError?.toString() === (AbortReason.Explicit as string))) {
+        Logger.error(`useSavedForLater.${moveFromSavedForLater.name}`, err);
       }
-      Logger.error(`useSavedForLater.${moveFromSavedForLater.name}`, err);
+
+      return false;
     }
   }
 

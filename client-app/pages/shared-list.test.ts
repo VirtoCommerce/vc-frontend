@@ -1,4 +1,5 @@
 import { render, cleanup, configure } from "@testing-library/vue";
+import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import SharedList from "./shared-list.vue";
@@ -89,7 +90,8 @@ vi.mock("@/core/utilities", async () => ({
     .getProductListIndex,
 }));
 
-vi.mock("@/shared/cart", () => ({
+vi.mock("@/shared/cart", async () => ({
+  isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
   useShortCart: () => ({
     cart: mocks.cart,
     addToCart: mocks.addToCart,
@@ -272,6 +274,7 @@ describe("SharedList", () => {
     });
 
     it("reports the conversion when the product is genuinely added", async () => {
+      mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1" }], validationErrors: [] });
       await shoppableList();
 
       lineItemsSpy.emit!({ productId: "prod-1" }, 3);
@@ -279,6 +282,24 @@ describe("SharedList", () => {
 
       expect(mocks.trackAddItemToCart).toHaveBeenCalledWith(expect.objectContaining({ id: "prod-1" }), 3);
       expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productId: "prod-1" });
+    });
+
+    it.each([
+      [
+        "the cart refused the product",
+        { items: [], validationErrors: [{ objectType: "CatalogProduct", objectId: "prod-1" }] },
+      ],
+      ["the request failed", undefined],
+    ])("does not report a conversion when %s", async (_reason, updatedCart) => {
+      mocks.addToCart.mockResolvedValue(updatedCart);
+      await shoppableList();
+
+      lineItemsSpy.emit!({ productId: "prod-1" }, 3);
+      await flushPromises();
+
+      expect(mocks.addToCart).toHaveBeenCalledOnce();
+      expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+      expect(mocks.pushHistoricalEvent).not.toHaveBeenCalled();
     });
 
     it("does not report a conversion for a quantity change on an existing cart line", async () => {

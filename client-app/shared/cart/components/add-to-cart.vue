@@ -63,6 +63,7 @@ import { useConfigurableLineItemId, useConfigurableProduct } from "@/shared/cata
 import { useNotifications } from "@/shared/notification";
 import { AddToCartModeType } from "@/ui-kit/enums";
 import { DEFAULT_DEBOUNCE_IN_MS } from "../constants";
+import { isAddedToCart } from "../utils";
 import type { Product, ShortLineItemFragment, VariationType, ValidationErrorType } from "@/core/api/graphql/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -202,15 +203,17 @@ async function onConfigurableSubmit() {
 
     // configuredLineItem reflects the latest price preview from CreateConfiguredLineItem mutation.
     // ShortLineItemFragment in the cart response does not include price data.
-    trackAddItemToCart(product.value, minQty.value, {
-      configuredPrice: configuredLineItem.value
-        ? {
-            list: configuredLineItem.value.listPrice?.amount ?? 0,
-            actual: configuredLineItem.value.salePrice?.amount ?? 0,
-          }
-        : undefined,
-    });
-    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+    if (isAddedToCart(updatedCart, product.value.id)) {
+      trackAddItemToCart(product.value, minQty.value, {
+        configuredPrice: configuredLineItem.value
+          ? {
+              list: configuredLineItem.value.listPrice?.amount ?? 0,
+              actual: configuredLineItem.value.salePrice?.amount ?? 0,
+            }
+          : undefined,
+      });
+      void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+    }
 
     markConfigurationAsSaved();
     const newItem = updatedCart?.items?.find(
@@ -257,8 +260,10 @@ async function updateOrAddToCart(lineItem: ShortLineItemFragment | undefined, mo
   const quantity = enteredQuantity.value || minQty.value;
   const updatedCart = await addToCart(product.value.id, quantity);
 
-  trackAddItemToCart(product.value, quantity);
-  void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+  if (isAddedToCart(updatedCart, product.value.id)) {
+    trackAddItemToCart(product.value, quantity);
+    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+  }
 
   return updatedCart;
 }

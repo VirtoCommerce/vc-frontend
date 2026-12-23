@@ -62,6 +62,23 @@ export function isSameCouponCode(code: string | undefined, otherCode: string | u
   return !!normalized && normalized === otherCode?.trim().toLowerCase();
 }
 
+/**
+ * By the cart an addition answered with: no cart is a request that failed. The product has to be in it as well, since
+ * the error for a configurable product without its options does not name the product.
+ */
+export function isAddedToCart(
+  cart: Pick<ShortCartFragment, "items" | "validationErrors"> | undefined,
+  productId: string,
+): boolean {
+  return (
+    !!cart &&
+    cart.items.some((item) => item.productId === productId) &&
+    !cart.validationErrors.some(
+      (error) => error.objectType === ValidationErrorObjectType.CatalogProduct && error.objectId === productId,
+    )
+  );
+}
+
 export function getItemsForAddBulkItemsToCartResultsModal(
   inputItems: OrderLineItemType[] | LineItemType[],
   cart: ShortCartFragment,
@@ -73,8 +90,6 @@ export function getItemsForAddBulkItemsToCartResultsModal(
     sku: item.sku,
     quantity: item.quantity,
     slug: item.product?.slug,
-    isAddedToCart: !cart.validationErrors.some(
-      (error) => error.objectType == ValidationErrorObjectType.CatalogProduct && error.objectId === item.productId,
-    ),
+    isAddedToCart: isAddedToCart(cart, item.productId),
   }));
 }

@@ -1,4 +1,5 @@
-import { render, cleanup, configure } from "@testing-library/vue";
+import { render, cleanup, configure, fireEvent, screen } from "@testing-library/vue";
+import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import ListDetails from "./list-details.vue";
@@ -12,6 +13,8 @@ configure({ testIdAttribute: "data-test-id" });
 const mocks = await vi.hoisted(async () => {
   const { ref, defineComponent: define, h: createElement } = await import("vue");
 
+  const lineItemsSpy = { updateCartItem: undefined as undefined | ((item: unknown, quantity: number) => void) };
+
   const stub = (testId: string) => define({ setup: () => () => createElement("div", { "data-test-id": testId }) });
 
   return {
@@ -23,8 +26,21 @@ const mocks = await vi.hoisted(async () => {
     updateItemsInWishlist: vi.fn(),
     cart: ref(undefined),
     isCorporateMember: ref(false),
+    addToCart: vi.fn(),
+    addItemsToCart: vi.fn(),
+    trackAddItemToCart: vi.fn(),
+    trackAddItemsToCart: vi.fn(),
+    pushHistoricalEvent: vi.fn(),
+    lineItemsSpy,
     Skeleton: stub("products-skeleton"),
-    LineItems: stub("line-items"),
+    LineItems: define({
+      emits: ["update:cartItem"],
+      setup(_props, { emit }) {
+        lineItemsSpy.updateCartItem = (item, quantity) => emit("update:cartItem", item, quantity);
+
+        return () => createElement("div", { "data-test-id": "line-items" });
+      },
+    }),
     Empty: define({ setup: () => () => createElement("div") }),
   };
 });
@@ -44,12 +60,15 @@ vi.mock("@vueuse/core", async () => {
 
 vi.mock("@/core/composables", () => ({
   useAnalytics: () => ({ analytics: vi.fn() }),
-  useHistoricalEvents: () => ({ pushHistoricalEvent: vi.fn() }),
+  useHistoricalEvents: () => ({ pushHistoricalEvent: mocks.pushHistoricalEvent }),
   usePageHead: vi.fn(),
 }));
 
 vi.mock("@/core/composables/useAnalyticsUtils", () => ({
-  useAnalyticsUtils: () => ({ trackAddItemToCart: vi.fn(), trackAddItemsToCart: vi.fn() }),
+  useAnalyticsUtils: () => ({
+    trackAddItemToCart: mocks.trackAddItemToCart,
+    trackAddItemsToCart: mocks.trackAddItemsToCart,
+  }),
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
@@ -65,13 +84,14 @@ vi.mock("@/shared/account/composables", () => ({ useUser: () => ({ isCorporateMe
 
 vi.mock("@/shared/broadcast", () => ({ dataChangedEvent: "dataChanged", useBroadcast: () => ({ emit: vi.fn() }) }));
 
-vi.mock("@/shared/cart", () => ({
+vi.mock("@/shared/cart", async () => ({
+  isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
   useShortCart: () => ({
     loading: mocks.listLoading,
     changing: mocks.listLoading,
     cart: mocks.cart,
-    addItemsToCart: vi.fn(),
-    addToCart: vi.fn(),
+    addItemsToCart: mocks.addItemsToCart,
+    addToCart: mocks.addToCart,
     changeItemQuantity: vi.fn(),
     createCartFromWishlist: vi.fn(),
     createCartFromWishlistLoading: mocks.isCorporateMember,
@@ -138,7 +158,7 @@ function renderPage(listId = "list-1") {
         VcLoaderOverlay: true,
         VcTypography: { template: "<div><slot /></div>" },
         VcWidget: { template: "<div><slot /></div>" },
-        VcButton: true,
+        VcButton: { template: "<button><slot /></button>" },
         VcPagination: true,
         VcEmptyView: true,
       },
@@ -154,6 +174,11 @@ beforeEach(() => {
   mocks.list.value = undefined;
   mocks.listLoading.value = false;
   mocks.fetchWishList.mockReset().mockResolvedValue(undefined);
+  mocks.addToCart.mockReset();
+  mocks.addItemsToCart.mockReset();
+  mocks.trackAddItemToCart.mockReset();
+  mocks.trackAddItemsToCart.mockReset();
+  mocks.pushHistoricalEvent.mockReset();
 });
 
 afterEach(() => {
@@ -203,5 +228,57 @@ describe("the products skeleton", () => {
 
     expect(skeleton()).toBeNull();
     expect(document.querySelector("[data-test-id='line-items']")).toBeInTheDocument();
+  });
+});
+
+describe("adding to the cart", () => {
+  const refusal = {
+    items: [{ productId: "prod-2" }],
+    validationErrors: [{ objectType: "CatalogProduct", objectId: "prod-1" }],
+  };
+
+  async function renderList(): Promise<void> {
+    const list = wishlist("list-1");
+    list.items!.push({ id: "li-2", productId: "prod-2", quantity: 1, product: { id: "prod-2" } } as LineItemType);
+    mocks.list.value = list;
+    renderPage();
+    await flushPromises();
+  }
+
+  it("reports a product the cart took", async () => {
+    mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1" }], validationErrors: [] });
+    await renderList();
+
+    mocks.lineItemsSpy.updateCartItem!({ productId: "prod-1" }, 3);
+    await flushPromises();
+
+    expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "prod-1" }), 3);
+    expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productId: "prod-1" });
+  });
+
+  it.each([
+    ["refused", refusal],
+    ["did not answer for", undefined],
+  ])("does not report a product the cart %s", async (_outcome, updatedCart) => {
+    mocks.addToCart.mockResolvedValue(updatedCart);
+    await renderList();
+
+    mocks.lineItemsSpy.updateCartItem!({ productId: "prod-1" }, 3);
+    await flushPromises();
+
+    expect(mocks.addToCart).toHaveBeenCalledOnce();
+    expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+    expect(mocks.pushHistoricalEvent).not.toHaveBeenCalled();
+  });
+
+  it("reports of the whole list only the products the cart took", async () => {
+    mocks.addItemsToCart.mockResolvedValue(refusal);
+    await renderList();
+
+    await fireEvent.click(screen.getByTestId("add-all-to-cart-button"));
+    await flushPromises();
+
+    expect(mocks.trackAddItemsToCart).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: "prod-2" })]);
+    expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productIds: ["prod-2"] });
   });
 });

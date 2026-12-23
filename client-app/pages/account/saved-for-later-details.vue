@@ -183,20 +183,24 @@ const savedForLaterListProperties = computed(() => ({
 
 const isMobile = breakpoints.smaller("lg");
 
-async function moveLineItemsToCart(lineItemIds: string[]): Promise<void> {
+async function moveLineItemsToCart(lineItemIds: string[]): Promise<boolean> {
   if (!cart.value?.id) {
     await refetchCart();
   }
 
   if (!cart.value?.id) {
     Logger.error(`${moveLineItemsToCart.name}: cart is not available`);
-    return;
+    return false;
   }
 
-  await moveFromSavedForLater(cart.value.id, lineItemIds);
+  const isMoved = await moveFromSavedForLater(cart.value.id, lineItemIds);
   await Promise.all([getSavedForLater(), refetchCart()]);
 
-  savedForLaterItems.value = savedForLaterItems.value.filter((item) => !lineItemIds.includes(item.id));
+  if (isMoved) {
+    savedForLaterItems.value = savedForLaterItems.value.filter((item) => !lineItemIds.includes(item.id));
+  }
+
+  return isMoved;
 }
 
 async function addAllListItemsToCart(): Promise<void> {
@@ -206,13 +210,13 @@ async function addAllListItemsToCart(): Promise<void> {
 
   const itemsToMove = savedForLaterItems.value;
 
-  await moveLineItemsToCart(itemsToMove.map((item) => item.id));
+  const isMoved = await moveLineItemsToCart(itemsToMove.map((item) => item.id));
 
   const products = itemsToMove
     .map((item) => item.product)
     .filter((product): product is NonNullable<typeof product> => !!product);
 
-  if (products.length) {
+  if (isMoved && products.length) {
     trackAddItemsToCart(products);
     void pushHistoricalEvent({ eventType: "addToCart", productIds: products.map((product) => product.id) });
   }
@@ -300,9 +304,12 @@ async function addOrUpdateCartItem(item: PreparedLineItemType, quantity: number)
         await changeItemQuantity(itemInCart.id, quantity);
       }
     } else {
-      await moveLineItemsToCart([lineItem.id]);
-      trackAddItemToCart(lineItem.product, quantity);
-      void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      const isMoved = await moveLineItemsToCart([lineItem.id]);
+
+      if (isMoved) {
+        trackAddItemToCart(lineItem.product, quantity);
+        void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      }
     }
   } finally {
     pendingItems.value[lineItem.id] = false;
