@@ -7,11 +7,14 @@ import {
   SESSION_STORAGE_KEY,
 } from "./constants";
 import { createId } from "./utils";
+import type { VisitedPageType } from "./types";
 import type { LocationQuery } from "vue-router";
 
 /** How the visitor arrived. Read once, when the session starts: a later page would describe the site itself. */
 export type SessionType = {
   id: string;
+  /** When its last collected event happened. Without it the session waits for its first event, however long. */
+  last_active_at?: number;
   landing_path: string;
   referrer?: string;
   utm_source?: string;
@@ -21,9 +24,7 @@ export type SessionType = {
   utm_content?: string;
 };
 
-export type LandingType = { path: string; query: LocationQuery };
-
-// With storage blocked the session lives as long as the page does, which still groups the events of that page.
+// With storage blocked the session lives no longer than the page does, which still groups the events of that page.
 let sessionWithoutStorage: SessionType | undefined;
 let startedIdentityKey: string | undefined;
 
@@ -32,25 +33,38 @@ const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_
 // A bidi mark or a zero-width space would make `google` a second source; the backend stores U+2028/U+2029 as six characters.
 const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
-/** One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes. */
-export function getSession(landing: LandingType): SessionType {
-  const stored = readSession() ?? sessionWithoutStorage;
+/**
+ * For a page load, which is an arrival: unless the tab's session goes on, one starts from where the visit landed.
+ * One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes.
+ */
+export function openSession(landing: VisitedPageType, timeoutMs: number): void {
+  const previous = readSession();
 
-  if (stored) {
-    return stored;
+  if (previous && !isOver(previous, Date.now(), timeoutMs)) {
+    return;
   }
 
-  const session = startSession(landing);
+  storeSession(startSession(landing, previous && isPageReopened() ? undefined : getExternalReferrer()));
+}
 
-  try {
-    // nosemgrep: vc-token-in-web-storage -- a visit id and its landing data, no credential
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch (e) {
-    Logger.debug(DEBUG_PREFIX, "session kept in memory only", e);
-    sessionWithoutStorage = session;
-  }
+/**
+ * The session of an event that is being collected, kept alive by it. After a longer pause than the timeout a new one
+ * starts from the event's page, with no referrer: the document's tells how the visit before the pause arrived.
+ */
+export function continueSession(page: VisitedPageType, occurredDate: Date, timeoutMs: number): SessionType {
+  const occurredAt = occurredDate.getTime();
+  const current = readSession();
+  const session = current && !isOver(current, occurredAt, timeoutMs) ? current : startSession(page);
+  // A page view can be reported after the events that followed it.
+  const active = { ...session, last_active_at: Math.max(session.last_active_at ?? occurredAt, occurredAt) };
 
-  return session;
+  storeSession(active);
+
+  return active;
+}
+
+function isOver({ last_active_at }: SessionType, now: number, timeoutMs: number): boolean {
+  return last_active_at !== undefined && now - last_active_at > timeoutMs;
 }
 
 export function isSessionStartedFor(identityKey: string): boolean {
@@ -78,6 +92,11 @@ export function markSessionStartedFor(identityKey: string): void {
 }
 
 function readSession(): SessionType | undefined {
+  // First: storage that is full still gives the session as it was when the last write went through.
+  if (sessionWithoutStorage) {
+    return sessionWithoutStorage;
+  }
+
   try {
     const session = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null") as Partial<SessionType> | null;
 
@@ -92,12 +111,21 @@ function readSession(): SessionType | undefined {
   }
 }
 
-function startSession({ path, query }: LandingType): SessionType {
-  const session: SessionType = {
-    id: createId(),
-    landing_path: path,
-    referrer: getExternalReferrer(),
-  };
+function storeSession(session: SessionType): void {
+  try {
+    // nosemgrep: vc-token-in-web-storage -- a visit id and its landing data, no credential
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    sessionWithoutStorage = undefined;
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "session kept in memory only", e);
+    sessionWithoutStorage = session;
+  }
+}
+
+function startSession({ path, query }: VisitedPageType, referrer?: string): SessionType {
+  forgetSessionStart();
+
+  const session: SessionType = { id: createId(), landing_path: path, referrer };
 
   for (const name of UTM_NAMES) {
     const value = readUtmValue(query[name]);
@@ -108,6 +136,23 @@ function startSession({ path, query }: LandingType): SessionType {
   }
 
   return session;
+}
+
+function forgetSessionStart(): void {
+  startedIdentityKey = undefined;
+
+  try {
+    sessionStorage.removeItem(SESSION_IDENTITY_STORAGE_KEY);
+  } catch (e) {
+    Logger.debug(DEBUG_PREFIX, "session identity not removed", e);
+  }
+}
+
+/** By a reload or the back button, both of which keep the referrer the page was first opened with. */
+function isPageReopened(): boolean {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+
+  return navigation?.type === "reload" || navigation?.type === "back_forward";
 }
 
 function readUtmValue(value: LocationQuery[string] | undefined): string | undefined {

@@ -1,6 +1,10 @@
 export const MODULE_ID = "VirtoCommerce.CustomerActivity";
 export const ENABLED_KEY = "CustomerActivity.Enabled";
 export const COLLECT_ANONYMOUS_KEY = "CustomerActivity.CollectAnonymous";
+export const SESSION_TIMEOUT_KEY = "CustomerActivity.SessionTimeoutMinutes";
+
+/** The setting's own default, for a backend that does not have the setting yet. */
+export const DEFAULT_SESSION_TIMEOUT_MINUTES = 30;
 
 export const TRACKER_NAME = "customer-activity";
 export const DEBUG_PREFIX = "[CustomerActivity]";

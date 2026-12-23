@@ -7,10 +7,10 @@ import { useActivityQueue } from "./composables/useActivityQueue";
 import { COLLECTED_EVENTS, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
 import { createAnalyticsEvents } from "./events";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
-import { getPagePath } from "./page-path";
+import { getVisitedPage } from "./page-path";
 import { trackPageViews } from "./page-views";
-import { getSession } from "./session";
-import type { LandingType } from "./session";
+import { continueSession, openSession } from "./session";
+import { getSessionTimeoutMs } from "./session-timeout";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
 
@@ -21,17 +21,15 @@ export function startTracker(
 ): void {
   const acceptedEvents = acceptExtraEvents(extraEvents);
   const isCollecting = createCollectionGate(gates);
-  const landingRoute = router.resolve(landingLocation);
-  const landing: LandingType = { path: getPagePath(landingRoute), query: landingRoute.query };
   const { capture, flush } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
-    resolvePagePath: () => getPagePath(router.currentRoute.value),
-    getSession: () => getSession(landing),
+    resolvePage: () => getVisitedPage(router.currentRoute.value),
+    getSession: (page, occurredDate) => continueSession(page, occurredDate, getSessionTimeoutMs()),
   });
 
   // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.
-  getSession(landing);
+  openSession(getVisitedPage(router.resolve(landingLocation)), getSessionTimeoutMs());
 
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.
   watch(

@@ -1,21 +1,53 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PATH_LENGTH, MAX_UTM_VALUE_LENGTH, SESSION_STORAGE_KEY } from "./constants";
-import type { LandingType, SessionType } from "./session";
+import type { SessionType } from "./session";
+import type { VisitedPageType } from "./types";
+
+const MINUTE_MS = 60_000;
+const TIMEOUT_MS = 30 * MINUTE_MS;
 
 // Loaded anew for every test: the module remembers what it could not store.
 let session: typeof import("./session");
 
-const landing: LandingType = { path: "/catalog", query: {} };
+const landing: VisitedPageType = { path: "/catalog", query: {} };
 
 beforeEach(async () => {
+  vi.useFakeTimers();
   vi.resetModules();
   sessionStorage.clear();
   session = await import("./session");
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+function pass(ms: number): void {
+  vi.setSystemTime(Date.now() + ms);
+}
+
+/** An event collected now. */
+function act(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
+  return session.continueSession(page, new Date(), timeoutMs);
+}
+
+/** A page load, and the first event collected on it. */
+function land(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
+  session.openSession(page, timeoutMs);
+
+  return act(page, timeoutMs);
+}
+
+async function reloadPage(): Promise<void> {
+  vi.resetModules();
+  session = await import("./session");
+}
+
+function setNavigationType(type: NavigationTimingType): void {
+  vi.stubGlobal("performance", { getEntriesByType: () => [{ type }] });
+}
 
 function setReferrer(value: string): void {
   Object.defineProperty(document, "referrer", { value, configurable: true });
@@ -28,9 +60,12 @@ function blockStorage(): void {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("denied", "SecurityError");
   });
+  vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
 }
 
-describe("getSession", () => {
+describe("a visit", () => {
   beforeEach(() => {
     setReferrer("");
   });
@@ -38,7 +73,7 @@ describe("getSession", () => {
   it("starts a session with the landing page, the campaign and the site the visitor came from", () => {
     setReferrer("https://partner.example/deals?token=secret");
 
-    const started = session.getSession({
+    const started = land({
       path: "/catalog",
       query: { utm_source: "newsletter", utm_campaign: "spring", utm_medium: ["a", "b"], q: "bolt" },
     });
@@ -46,6 +81,7 @@ describe("getSession", () => {
     expect(started.id).toBeTruthy();
     expect(started).toEqual({
       id: started.id,
+      last_active_at: Date.now(),
       landing_path: "/catalog",
       referrer: "https://partner.example/deals",
       utm_source: "newsletter",
@@ -55,8 +91,8 @@ describe("getSession", () => {
   });
 
   describe("a campaign value", () => {
-    function startWith(query: LandingType["query"]): SessionType {
-      return session.getSession({ path: "/catalog", query });
+    function startWith(query: VisitedPageType["query"]): SessionType {
+      return land({ path: "/catalog", query });
     }
 
     it("is stored without NUL and the other control characters", () => {
@@ -110,29 +146,30 @@ describe("getSession", () => {
   });
 
   it("keeps the session and how it started on the next pages", () => {
-    const first = session.getSession({ path: "/catalog", query: { utm_source: "newsletter" } });
+    const first = land({ path: "/catalog", query: { utm_source: "newsletter" } });
 
-    expect(session.getSession({ path: "/cart", query: { utm_source: "other" } })).toEqual(first);
+    expect(act({ path: "/cart", query: { utm_source: "other" } })).toEqual(first);
+    expect(land({ path: "/cart", query: { utm_source: "other" } })).toEqual(first);
   });
 
   it("does not call a page of the storefront itself a referrer", () => {
     setReferrer(`${location.origin}/sign-in`);
 
-    expect(session.getSession(landing).referrer).toBeUndefined();
+    expect(land().referrer).toBeUndefined();
   });
 
   it("cuts a long referrer to the length an event's context has room for", () => {
     setReferrer(`https://click.mailer.example/ls/click/${"a".repeat(4000)}`);
 
-    expect(session.getSession(landing).referrer).toHaveLength(MAX_PATH_LENGTH);
+    expect(land().referrer).toHaveLength(MAX_PATH_LENGTH);
   });
 
   it("starts over when what is stored is not a session", () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, "{not json"); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
-    const first = session.getSession(landing);
+    const first = land();
 
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ landing_path: "/" })); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
-    const second = session.getSession(landing);
+    const second = land();
 
     expect(first.id).toBeTruthy();
     expect(second.id).toBeTruthy();
@@ -142,10 +179,157 @@ describe("getSession", () => {
   it("keeps one session for the page when storage is not available", () => {
     blockStorage();
 
-    const first = session.getSession({ path: "/catalog", query: { utm_source: "newsletter" } });
+    const first = land({ path: "/catalog", query: { utm_source: "newsletter" } });
 
     expect(first).toMatchObject({ landing_path: "/catalog", utm_source: "newsletter" });
-    expect(session.getSession({ path: "/cart", query: {} })).toEqual(first);
+    expect(act({ path: "/cart", query: {} })).toEqual(first);
+  });
+});
+
+describe("a visit's end", () => {
+  beforeEach(() => {
+    setReferrer("https://partner.example/deals");
+    setNavigationType("navigate");
+  });
+
+  it("does not come while the pauses between events are no longer than the timeout", () => {
+    const first = land();
+
+    pass(TIMEOUT_MS);
+    expect(act().id).toBe(first.id);
+
+    pass(TIMEOUT_MS);
+    expect(act().id).toBe(first.id);
+  });
+
+  it("comes with the first event after a longer pause, which starts a new visit where the visitor is", () => {
+    const first = land({ path: "/catalog", query: { utm_source: "newsletter", utm_term: "bolt" } });
+    session.markSessionStartedFor("user-1|org-1");
+
+    pass(TIMEOUT_MS + 1);
+    const second = act({ path: "/cart", query: { utm_source: " \u200Bspring " } });
+
+    expect(second.id).not.toBe(first.id);
+    expect(second).toEqual({
+      id: second.id,
+      last_active_at: Date.now(),
+      landing_path: "/cart",
+      utm_source: "spring",
+    });
+    expect(session.isSessionStartedFor("user-1|org-1")).toBe(false);
+    expect(act().id).toBe(second.id);
+  });
+
+  it("never comes without a timeout", () => {
+    const first = land(landing, Infinity);
+
+    pass(TIMEOUT_MS * 1000);
+
+    expect(land(landing, Infinity).id).toBe(first.id);
+  });
+
+  it("is judged by when an event happened, not by when it is reported", () => {
+    const first = land();
+    const viewedAt = new Date();
+
+    pass(TIMEOUT_MS + 1);
+
+    expect(session.continueSession(landing, viewedAt, TIMEOUT_MS).id).toBe(first.id);
+  });
+
+  it("is not brought forward by an event reported after a later one", () => {
+    const first = land();
+    const viewedAt = new Date();
+    pass(MINUTE_MS);
+    act();
+    session.continueSession(landing, viewedAt, TIMEOUT_MS);
+
+    pass(TIMEOUT_MS);
+
+    expect(act().id).toBe(first.id);
+  });
+
+  it("does not come before its first event: a visitor not collected until they sign in keeps how they arrived", () => {
+    session.openSession({ path: "/catalog", query: { utm_source: "newsletter" } }, TIMEOUT_MS);
+
+    pass(TIMEOUT_MS * 2);
+
+    expect(land({ path: "/", query: {} })).toMatchObject({
+      landing_path: "/catalog",
+      utm_source: "newsletter",
+      referrer: "https://partner.example/deals",
+    });
+  });
+
+  it("counts from now for a session stored without the time of its last event", () => {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: "session-1", landing_path: "/brands" })); // nosemgrep: vc-token-in-web-storage -- a visit session fixture
+
+    expect(land()).toEqual({ id: "session-1", landing_path: "/brands", last_active_at: Date.now() });
+
+    pass(TIMEOUT_MS + 1);
+
+    expect(act().id).not.toBe("session-1");
+  });
+
+  it("is followed on a page load by a visit with that load's landing page, campaign and referrer", async () => {
+    const first = land();
+    session.markSessionStartedFor("");
+    pass(TIMEOUT_MS + 1);
+    await reloadPage();
+    setReferrer("https://search.example/results?q=bolt");
+
+    session.openSession({ path: "/brands", query: { utm_source: "spring" } }, TIMEOUT_MS);
+    const second = act({ path: "/sign-in", query: {} });
+
+    expect(second.id).not.toBe(first.id);
+    expect(second).toMatchObject({
+      landing_path: "/brands",
+      utm_source: "spring",
+      referrer: "https://search.example/results",
+    });
+    expect(session.isSessionStartedFor("")).toBe(false);
+  });
+
+  it.each(["reload", "back_forward"] as const)(
+    "is followed after a %s by a visit without a referrer, which is the earlier visit's",
+    async (type) => {
+      const first = land();
+      pass(TIMEOUT_MS + 1);
+      await reloadPage();
+      setNavigationType(type);
+
+      const second = land();
+
+      expect(first.referrer).toBe("https://partner.example/deals");
+      expect(second.id).not.toBe(first.id);
+      expect(second.referrer).toBeUndefined();
+    },
+  );
+
+  it("comes by the same rule when storage is not available", () => {
+    blockStorage();
+    const first = land();
+
+    pass(TIMEOUT_MS);
+    expect(act().id).toBe(first.id);
+
+    session.markSessionStartedFor("");
+    pass(TIMEOUT_MS + 1);
+    expect(act().id).not.toBe(first.id);
+    expect(session.isSessionStartedFor("")).toBe(false);
+  });
+
+  it("counts the events storage had no room for", () => {
+    const first = land();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    pass(TIMEOUT_MS);
+    act();
+    pass(TIMEOUT_MS);
+
+    expect(act().id).toBe(first.id);
   });
 });
 

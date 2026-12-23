@@ -20,15 +20,28 @@ import { createId } from "../utils";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
 import type { CustomerIdentityType } from "../identity";
 import type { SessionType } from "../session";
-import type { CaptureOptionsType } from "../types";
+import type { CaptureOptionsType, VisitedPageType } from "../types";
 
-type QueuedEventType = { event: InputCustomerActivityEventType; attempts: number; startsSessionFor?: string };
+type QueuedEventType = {
+  event: InputCustomerActivityEventType;
+  sessionId: string;
+  attempts: number;
+  startsSessionFor?: string;
+};
 
 type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
-  resolvePagePath: () => string;
-  getSession: () => SessionType;
+  resolvePage: () => VisitedPageType;
+  /** Asked for an event that is collected, and only then: being asked keeps the session alive. */
+  getSession: (page: VisitedPageType, occurredDate: Date) => SessionType;
+};
+
+type EventOriginType = {
+  identity: CustomerIdentityType | undefined;
+  session: SessionType;
+  page: VisitedPageType;
+  occurredDate: Date;
 };
 
 type FlushOptionsType = { keepalive?: boolean };
@@ -46,16 +59,12 @@ function serializeProperties(properties: Record<string, unknown> = {}): string |
   return shortened.length <= MAX_PROPERTIES_LENGTH ? shortened : undefined;
 }
 
-export function useActivityQueue({
-  collectedEvents,
-  isCollecting,
-  resolvePagePath,
-  getSession,
-}: ActivityQueueOptionsType) {
+export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, getSession }: ActivityQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const encoder = new TextEncoder();
 
   let queue: QueuedEventType[] = [];
+  let currentSessionId: string | undefined;
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** `session_start` only starts the session when it has not started for the visitor yet; any event does that too. */
@@ -77,43 +86,52 @@ export function useActivityQueue({
       return;
     }
 
+    const { page = resolvePage(), occurredDate = new Date() } = options ?? {};
+    const session = getSession(page, occurredDate);
+    const origin: EventOriginType = { identity, session, page, occurredDate };
     const identityKey = getIdentityKey(identity);
 
-    if (!isSessionStartedFor(identityKey) && !queue.some(({ startsSessionFor }) => startsSessionFor === identityKey)) {
-      enqueue(createEvent(SESSION_START_EVENT, "{}", identity, options), identityKey);
+    currentSessionId = session.id;
+
+    if (!isSessionStartedFor(identityKey) && !isSessionStartQueued(session.id, identityKey)) {
+      enqueue(createEvent(SESSION_START_EVENT, "{}", origin), session.id, identityKey);
     }
 
     if (eventName !== SESSION_START_EVENT) {
-      enqueue(createEvent(eventName, serializedProperties, identity, options));
+      enqueue(createEvent(eventName, serializedProperties, origin), session.id);
     }
+  }
+
+  function isSessionStartQueued(sessionId: string, identityKey: string): boolean {
+    return queue.some((queued) => queued.sessionId === sessionId && queued.startsSessionFor === identityKey);
   }
 
   function createEvent(
     name: string,
     properties: string,
-    identity: CustomerIdentityType | undefined,
-    options?: CaptureOptionsType,
+    { identity, session, page, occurredDate }: EventOriginType,
   ): InputCustomerActivityEventType {
     return {
       id: createId(),
       name,
-      occurredDate: (options?.occurredDate ?? new Date()).toISOString(),
+      occurredDate: occurredDate.toISOString(),
       userId: identity?.userId ?? "",
       organizationId: identity?.organizationId ?? "",
       properties,
       context: JSON.stringify({
-        ...getSession(),
-        // The session id travels once per request, not in every event.
+        ...session,
+        // The session id travels once per request, not in every event; its last activity is the tracker's own.
         id: undefined,
-        path: options?.path ?? resolvePagePath(),
+        last_active_at: undefined,
+        path: page.path,
         language: navigator.language,
         screen: `${screen.width}x${screen.height}`,
       }),
     };
   }
 
-  function enqueue(event: InputCustomerActivityEventType, startsSessionFor?: string): void {
-    queue.push({ event, attempts: 0, startsSessionFor });
+  function enqueue(event: InputCustomerActivityEventType, sessionId: string, startsSessionFor?: string): void {
+    queue.push({ event, sessionId, attempts: 0, startsSessionFor });
 
     if (queue.length >= MAX_BATCH_SIZE) {
       flush();
@@ -135,14 +153,22 @@ export function useActivityQueue({
     const batch = takeBatch(keepalive);
 
     if (batch.length) {
-      // Only now: a session start dropped with a closed gate is still owed to the visitor.
-      for (const { startsSessionFor } of batch) {
-        if (startsSessionFor !== undefined) {
+      // Only now: a session start dropped with a closed gate is still owed to the visitor. So is the current session's
+      // own while only the start of the one before it has left.
+      for (const { sessionId, startsSessionFor } of batch) {
+        if (startsSessionFor !== undefined && sessionId === currentSessionId) {
           markSessionStartedFor(startsSessionFor);
         }
       }
 
-      void send(batch, keepalive);
+      // A request names one session: what was queued before a session ended goes under its own id.
+      for (const sessionId of new Set(batch.map((queued) => queued.sessionId))) {
+        void send(
+          sessionId,
+          batch.filter((queued) => queued.sessionId === sessionId),
+          keepalive,
+        );
+      }
     }
 
     if (queue.length) {
@@ -180,14 +206,14 @@ export function useActivityQueue({
     return batch;
   }
 
-  async function send(batch: QueuedEventType[], keepalive: boolean): Promise<void> {
+  async function send(sessionId: string, batch: QueuedEventType[], keepalive: boolean): Promise<void> {
     const isAuthenticated = batch.some(({ event }) => event.userId);
 
     try {
       await pushCustomerActivityEvents(
         {
           storeId: globals.storeId,
-          sessionId: getSession().id,
+          sessionId,
           anonymousId: isAuthenticated ? undefined : globals.userId,
           events: batch.map(({ event }) => event),
         },

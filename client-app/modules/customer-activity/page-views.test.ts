@@ -1,7 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
-import type { Router } from "vue-router";
+import type { LocationQuery, Router } from "vue-router";
 
 const hoisted = vi.hoisted(() => ({
   captureMock: vi.fn(),
@@ -28,12 +28,17 @@ function buildRouter(): Router {
   });
 }
 
-type ViewType = { properties: Record<string, unknown>; path?: string; occurredDate?: Date };
+type ViewType = {
+  properties: Record<string, unknown>;
+  path?: string;
+  query?: LocationQuery;
+  occurredDate?: Date;
+};
 
 function pageViews(): ViewType[] {
   return hoisted.captureMock.mock.calls
     .filter(([name]) => name === "$pageview")
-    .map(([, properties, options]) => ({ properties, ...options }) as ViewType);
+    .map(([, properties, { page, occurredDate }]) => ({ properties, ...page, occurredDate }) as ViewType);
 }
 
 /** A slug lookup the test answers when it wants to, with the given object type. */
@@ -151,6 +156,15 @@ describe("trackPageViews", () => {
     await flushPromises();
 
     expect(pageViews().map(({ path }) => path)).toEqual(["/shared-list/:sharingKey", "/bolts/carriage-bolt"]);
+  });
+
+  it("gives the query of the page viewed, which a visit starting there reads its campaign from", async () => {
+    deferSlugLookup();
+    const router = await startOn("/bolts/carriage-bolt?utm_source=newsletter");
+
+    await router.push("/sign-in");
+
+    expect(pageViews().map(({ query }) => query)).toEqual([{ utm_source: "newsletter" }, {}]);
   });
 
   it("sends no view of a page shown while a gate is closed, even once it opens before the page's type is known", async () => {

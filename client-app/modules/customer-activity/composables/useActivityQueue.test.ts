@@ -45,7 +45,7 @@ async function createQueue(options: Partial<QueueOptionsType> = {}) {
   return useActivityQueue({
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
-    resolvePagePath: () => "/search",
+    resolvePage: () => ({ path: "/search", query: {} }),
     getSession: () => SESSION,
     ...options,
   });
@@ -125,7 +125,11 @@ describe("useActivityQueue", () => {
       const { capture } = await createQueue();
       const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
-      capture("$pageview", { page_type: "product" }, { path: "/bolts/carriage-bolt", occurredDate: viewedAt });
+      capture(
+        "$pageview",
+        { page_type: "product" },
+        { page: { path: "/bolts/carriage-bolt", query: {} }, occurredDate: viewedAt },
+      );
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       const [pageView] = sentCommands()[0].events;
@@ -400,7 +404,7 @@ describe("useActivityQueue", () => {
       capture("session_start");
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       organization.value = { id: "org-2" };
-      capture("$pageview", { page_type: "home" }, { path: "/", occurredDate: viewedAt });
+      capture("$pageview", { page_type: "home" }, { page: { path: "/", query: {} }, occurredDate: viewedAt });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       expect(sentNames()).toEqual(["session_start", "session_start", "$pageview"]);
@@ -480,15 +484,17 @@ describe("useActivityQueue", () => {
       value: `https://click.mailer.example/ls/click/${"a".repeat(4000)}`,
       configurable: true,
     });
-    const { getSession } = await import("../session");
+    const { continueSession, openSession } = await import("../session");
     const { getPagePath } = await import("../page-path");
     const longRoute = { params: {}, matched: [], path: `/${"p".repeat(4000)}` };
     const campaign = Object.fromEntries(
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((name) => [name, "u".repeat(500)]),
     );
+    const longPage = { path: getPagePath(longRoute), query: campaign };
+    openSession(longPage, Infinity);
     const { capture } = await createQueue({
-      getSession: () => getSession({ path: getPagePath(longRoute), query: campaign }),
-      resolvePagePath: () => getPagePath(longRoute),
+      getSession: (page, occurredDate) => continueSession(page, occurredDate, Infinity),
+      resolvePage: () => longPage,
     });
 
     capture("search", { search_term: "bolt" });
@@ -497,7 +503,167 @@ describe("useActivityQueue", () => {
 
     const contexts = sentCommands()[0].events.map((event) => event.context ?? "");
     expect(contexts).toHaveLength(2);
-    contexts.forEach((context) => expect(context.length).toBeLessThanOrEqual(4 * 1024));
+    contexts.forEach((context) => {
+      expect(JSON.parse(context)).toHaveProperty("referrer");
+      expect(context.length).toBeLessThanOrEqual(4 * 1024);
+    });
+  });
+
+  describe("a visit's end", () => {
+    const TIMEOUT_MS = 30 * 60_000;
+
+    let visitedPath = "/catalog";
+
+    async function createQueueWithTimeout(options: Partial<QueueOptionsType> = {}) {
+      const { continueSession } = await import("../session");
+      return createQueue({
+        getSession: (page, occurredDate) => continueSession(page, occurredDate, TIMEOUT_MS),
+        resolvePage: () => ({ path: visitedPath, query: {} }),
+        ...options,
+      });
+    }
+
+    /** The clock alone, as on a computer that slept: what was queued is still waiting to be sent. */
+    function sleep(ms: number): void {
+      vi.setSystemTime(Date.now() + ms);
+    }
+
+    function sentVisits(): { sessionId: string; names: string[]; landings: string[] }[] {
+      return sentCommands().map(({ sessionId, events }) => ({
+        sessionId: sessionId ?? "",
+        names: events.map(({ name }) => name),
+        landings: events.map(
+          ({ context }) => (JSON.parse(context ?? "") as Pick<SessionType, "landing_path">).landing_path,
+        ),
+      }));
+    }
+
+    beforeEach(() => {
+      visitedPath = "/catalog";
+    });
+
+    it("starts the next visit with its own id, start and landing page, and only once", async () => {
+      const { capture } = await createQueueWithTimeout();
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      sleep(TIMEOUT_MS + 1);
+      visitedPath = "/cart";
+      capture("update_cart_item", { item_id: "A" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [first, second, third] = sentVisits();
+      expect(first).toMatchObject({ names: ["session_start", "search"], landings: ["/catalog", "/catalog"] });
+      expect(second).toMatchObject({ names: ["session_start", "update_cart_item"], landings: ["/cart", "/cart"] });
+      expect(third).toMatchObject({ names: ["search"], landings: ["/cart"] });
+      expect(second.sessionId).not.toBe(first.sessionId);
+      expect(third.sessionId).toBe(second.sessionId);
+    });
+
+    it("starts the next visit on the page its first event names, though the visitor is already on another", async () => {
+      const { capture } = await createQueueWithTimeout();
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      sleep(TIMEOUT_MS + 1);
+      visitedPath = "/sign-in";
+      capture(
+        "$pageview",
+        { page_type: "product" },
+        { page: { path: "/bolts/carriage-bolt", query: { utm_source: "spring" } }, occurredDate: new Date() },
+      );
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [start, view] = sentCommands()[1].events;
+      const page = { landing_path: "/bolts/carriage-bolt", utm_source: "spring", path: "/bolts/carriage-bolt" };
+      expect(JSON.parse(start.context ?? "")).toEqual({
+        ...page,
+        language: navigator.language,
+        screen: `${screen.width}x${screen.height}`,
+      });
+      expect(JSON.parse(view.context ?? "")).toMatchObject(page);
+    });
+
+    it("sends what was queued before it under the id it was captured with, in a request of its own", async () => {
+      const { capture, flush } = await createQueueWithTimeout();
+
+      capture("search", { search_term: "bolt" });
+      sleep(TIMEOUT_MS + 1);
+      capture("search", { search_term: "nut" });
+      flush({ keepalive: true });
+
+      const [first, second] = sentVisits();
+      expect(hoisted.pushMock.mock.calls.map(([, keepalive]) => keepalive)).toEqual([true, true]);
+      expect(first.names).toEqual(["session_start", "search"]);
+      expect(second.names).toEqual(["session_start", "search"]);
+      expect(second.sessionId).not.toBe(first.sessionId);
+    });
+
+    it("offers a failed request of the visit before again under that visit's id", async () => {
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture } = await createQueueWithTimeout();
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      sleep(TIMEOUT_MS + 1);
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [failed, retried, next] = sentCommands();
+      expect(retried.sessionId).toBe(failed.sessionId);
+      expect(retried.events.map(({ id }) => id)).toEqual(failed.events.map(({ id }) => id));
+      expect(next.sessionId).not.toBe(failed.sessionId);
+    });
+
+    it("still owes the next visit its start when only the start of the visit before has left", async () => {
+      let isOpen = true;
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture, flush } = await createQueueWithTimeout({ isCollecting: () => isOpen });
+
+      // With the session start, a full request: it fails, and its retry leaves no room for the next visit.
+      for (let i = 1; i < MAX_BATCH_SIZE; i++) {
+        capture("search", { search_term: `term ${i}` });
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      sleep(TIMEOUT_MS + 1);
+      capture("search", { search_term: "nut" });
+      isOpen = false;
+      flush();
+      isOpen = true;
+      capture("search", { search_term: "washer" });
+      flush();
+
+      const [failed, retried, next] = sentVisits();
+      expect(retried).toEqual(failed);
+      expect(next.sessionId).not.toBe(failed.sessionId);
+      expect(next.names).toEqual(["session_start", "search"]);
+    });
+
+    it("is not put off by events that are dropped", async () => {
+      let isOpen = true;
+      const { capture } = await createQueueWithTimeout({ isCollecting: () => isOpen });
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      sleep(TIMEOUT_MS / 2);
+      isOpen = false;
+      capture("search", { search_term: "gate closed" });
+      isOpen = true;
+      isAuthenticated.value = false;
+      capture("search", { search_term: "signed out" });
+      isAuthenticated.value = true;
+      capture("view_item_list", { items: [] });
+      capture("search", { search_term: "x".repeat(MAX_PROPERTIES_LENGTH) });
+      sleep(TIMEOUT_MS / 2 + 1);
+      capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      const [first, second] = sentVisits();
+      expect(second.names).toEqual(["session_start", "search"]);
+      expect(second.sessionId).not.toBe(first.sessionId);
+    });
   });
 
   it("drops a signed-out visitor's event unless the store collects them", async () => {

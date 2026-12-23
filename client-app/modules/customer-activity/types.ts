@@ -1,7 +1,10 @@
 import type { AnalyticsEventMapType, AnalyticsEventNameType } from "@/core/types/analytics";
+import type { LocationQuery } from "vue-router";
+
+export type VisitedPageType = { path: string; query: LocationQuery };
 
 /** Where and when the action happened, for a caller that reports it later than it happened. */
-export type CaptureOptionsType = { path?: string; occurredDate?: Date };
+export type CaptureOptionsType = { page?: VisitedPageType; occurredDate?: Date };
 
 export type CaptureType = (
   eventName: string,

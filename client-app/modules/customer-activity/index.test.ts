@@ -51,7 +51,10 @@ vi.mock("@/core/composables/useAnalytics", () => ({
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
-  useModuleSettings: () => ({ isEnabled: (key: string) => hoisted.enabledKeys.has(key) }),
+  useModuleSettings: () => ({
+    isEnabled: (key: string) => hoisted.enabledKeys.has(key),
+    getSettingValue: () => undefined,
+  }),
 }));
 
 vi.mock("@/core/composables/useCurrency", () => ({

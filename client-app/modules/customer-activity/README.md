@@ -9,10 +9,14 @@ part. The platform adds what it knows itself (sign-ins, registrations, orders, p
 
 Store-level settings of the `VirtoCommerce.CustomerActivity` module:
 
-| Setting                             | Value                                             |
-| ----------------------------------- | ------------------------------------------------- |
-| `CustomerActivity.Enabled`          | `true` to register the tracker                    |
-| `CustomerActivity.CollectAnonymous` | `true` to also send events of signed-out visitors |
+| Setting                                  | Value                                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `CustomerActivity.Enabled`               | `true` to register the tracker                                                     |
+| `CustomerActivity.CollectAnonymous`      | `true` to also send events of signed-out visitors                                  |
+| `CustomerActivity.SessionTimeoutMinutes` | Minutes without activity that end a visit, 30 by default; 0 or less for no timeout |
+
+A `CustomerActivity.SessionTimeoutMinutes` that is missing, as on a backend older than the setting, or not a number
+counts as 30. It is read at every event, from the settings the page was loaded with.
 
 Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same rule as the analytics bus itself; with
 `CustomerActivity.Enabled` on, only the `init` options are checked there (see `extraEvents`). To see events locally:
@@ -69,18 +73,26 @@ counts as a view.
   a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
 - A session ([`session.ts`](./session.ts)) lives in the tab's session storage, so it survives the reload a sign-in
-  makes; with storage blocked it lives as long as the page. How the visit started — landing page, external referrer
-  (origin and path only), `utm_*` — is read once, from the address the visit landed on, and travels in the `context`
-  of every event, together with the page path, the language and the screen size. The tracker starts after the first
-  navigation, so the landing page resolves against every route, those of modules and plugins included; a guard that
-  redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
-- A session has no time limit: it lasts as long as the tab, through reloads and any pause. A later arrival in the
-  same tab, through another campaign link or from another site, stays in that session and keeps the first landing
-  page, referrer and `utm_*`, with no new `session_start`.
-- `session_start` is sent when a tab's session begins and whenever who is signed in changes: a sign-in, a sign-out, a
-  switch of organization; a reload of the page by the same visitor sends none. The session id stays the same, so one
-  visit can hold several `session_start` events. While their events are not collected (a closed gate, a signed-out
-  visitor in a store that does not collect them), it goes with the first event that is.
+  makes; with storage blocked it lives no longer than the page. How the visit started — landing page, external referrer
+  (origin and path only), `utm_*` — is read once per session, from the address the visit landed on, and travels in the
+  `context` of every event, together with the page path, the language and the screen size. The tracker starts after the
+  first navigation, so the landing page resolves against every route, those of modules and plugins included; a guard
+  that redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
+- A session ends after a pause longer than `CustomerActivity.SessionTimeoutMinutes`, or with the tab. Only a collected
+  event is activity: moving the mouse or scrolling is not, nor is an event that is dropped (a closed gate, a signed-out
+  visitor in a store that does not collect them). There is no timer: the pause is noticed at the next event or page
+  load, which starts a new session with a new id and a `session_start`. What was queued before keeps the old id. A
+  session none of whose events was collected yet does not end: it waits for the first one with how the visit started.
+- The new session reads how the visit started again. On a page already open that is the page of the event and the
+  `utm_*` its address still has, with no referrer: the browser's is the site the visit before the pause came from. On a
+  page load it is the address loaded and, unless the page was reloaded or reached with the back or forward button, the
+  referrer.
+- Within the timeout a later arrival in the same tab, through another campaign link or from another site, stays in the
+  session and keeps its landing page, referrer and `utm_*`, with no new `session_start`.
+- `session_start` is sent when a session begins and whenever who is signed in changes: a sign-in, a sign-out, a switch
+  of organization; a reload of the page by the same visitor within the timeout sends none. A change of who is signed in
+  does not end the session, so one visit can hold several `session_start` events. While their events are not collected
+  (a closed gate, a signed-out visitor in a store that does not collect them), it goes with the first event that is.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
   characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
   A route with parameters of its own is stored as its pattern ([`page-path.ts`](./page-path.ts)):

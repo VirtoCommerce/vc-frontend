@@ -17,6 +17,7 @@ const hoisted = vi.hoisted(() => {
     addTrackerMock: vi.fn(),
     sendPendingPageViewMock,
     trackPageViewsMock: vi.fn(() => sendPendingPageViewMock),
+    timeoutMinutes: 30,
   };
 });
 
@@ -40,6 +41,10 @@ vi.mock("./page-views", () => ({
 
 vi.mock("@/core/composables/useAnalytics", () => ({
   useAnalytics: () => ({ addTracker: hoisted.addTrackerMock }),
+}));
+
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: () => ({ getSettingValue: () => hoisted.timeoutMinutes }),
 }));
 
 vi.mock("@/core/composables/useCurrency", () => ({
@@ -67,6 +72,12 @@ function registeredTracker(): TrackerType {
   return hoisted.addTrackerMock.mock.calls[0][0] as TrackerType;
 }
 
+type QueueOptionsType = Parameters<typeof import("./composables/useActivityQueue").useActivityQueue>[0];
+
+function queueOptions(): QueueOptionsType {
+  return hoisted.queueOptionsMock.mock.calls[0][0] as QueueOptionsType;
+}
+
 function sessionStarts(): number {
   return hoisted.captureMock.mock.calls.filter(([name]) => name === SESSION_START_EVENT).length;
 }
@@ -77,10 +88,13 @@ describe("startTracker", () => {
     sessionStorage.clear();
     isAuthenticated.value = false;
     organization.value = null;
+    hoisted.timeoutMinutes = 30;
   });
 
   afterEach(() => {
     scope.stop();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("joins the bus and follows the router", () => {
@@ -117,11 +131,46 @@ describe("startTracker", () => {
       ],
     });
     startTracker(router);
-    const [{ resolvePagePath }] = hoisted.queueOptionsMock.mock.calls[0] as [{ resolvePagePath: () => string }];
+    const { resolvePage } = queueOptions();
 
-    await router.push("/shared-list/3f9c-secret?token=1#top");
+    await router.push("/shared-list/3f9c-secret?utm_source=newsletter#top");
 
-    expect(resolvePagePath()).toBe("/shared-list/:sharingKey");
+    expect(resolvePage()).toEqual({ path: "/shared-list/:sharingKey", query: { utm_source: "newsletter" } });
+  });
+
+  it("ends a visit after the pause the store sets, as it is set when the next event comes", () => {
+    vi.useFakeTimers();
+    startTracker(buildRouter());
+    const { getSession } = queueOptions();
+    const act = (): string => getSession({ path: "/cart", query: {} }, new Date()).id;
+
+    const first = act();
+    vi.setSystemTime(Date.now() + 29 * 60_000);
+    expect(act()).toBe(first);
+
+    hoisted.timeoutMinutes = 1;
+    vi.setSystemTime(Date.now() + 2 * 60_000);
+    const second = act();
+    expect(second).not.toBe(first);
+
+    hoisted.timeoutMinutes = 0;
+    vi.setSystemTime(Date.now() + 24 * 60 * 60_000);
+    expect(act()).toBe(second);
+  });
+
+  it("starts a new visit on a page load after that pause, for a visitor not collected too", () => {
+    vi.useFakeTimers();
+    sessionStorage.setItem(
+      SESSION_STORAGE_KEY, // nosemgrep: vc-token-in-web-storage -- a visit session fixture
+      JSON.stringify({ id: "session-1", landing_path: "/catalog", last_active_at: Date.now() - 31 * 60_000 }),
+    );
+    vi.stubGlobal("performance", { getEntriesByType: () => [{ type: "navigate" }] });
+
+    startTracker(buildRouter(), {}, "/?utm_source=spring");
+
+    const stored = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null") as { id: string };
+    expect(stored).toMatchObject({ landing_path: "/", utm_source: "spring" });
+    expect(stored.id).not.toBe("session-1");
   });
 
   it("asks for a session start at once and whenever the visitor signs in or acts for another organization", async () => {
