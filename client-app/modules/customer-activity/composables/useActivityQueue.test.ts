@@ -206,6 +206,28 @@ describe("useActivityQueue", () => {
       expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
     });
 
+    it("sends the events of a guest and of a signed-in user apart, each in the order they happened", async () => {
+      hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
+      const { capture } = await createQueue();
+
+      isAuthenticated.value = false;
+      capture("search", { search_term: "bolt" });
+      capture("search", { search_term: "nut" });
+      isAuthenticated.value = true;
+      capture("search", { search_term: "washer" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(
+        sentCommands().map(({ anonymousId, events }) => [
+          anonymousId,
+          events.filter(({ name }) => name === "search").map(({ properties }) => properties),
+        ]),
+      ).toEqual([
+        ["anonymous-1", ['{"search_term":"bolt"}', '{"search_term":"nut"}']],
+        [undefined, ['{"search_term":"washer"}']],
+      ]);
+    });
+
     it("splits a long queue into requests the backend reads whole", async () => {
       const { capture } = await createQueue();
 
@@ -424,7 +446,8 @@ describe("useActivityQueue", () => {
       capture("search", { search_term: "washer" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
-      expect(sentCommands()[0].events.map(({ name, organizationId }) => [name, organizationId])).toEqual([
+      const events = sentCommands().flatMap((command) => command.events);
+      expect(events.map(({ name, organizationId }) => [name, organizationId])).toEqual([
         ["session_start", "org-1"],
         ["search", "org-1"],
         ["session_start", "org-2"],

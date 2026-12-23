@@ -66,9 +66,10 @@ counts as a view.
   so after a session that ended without a sign-out (an expired refresh token), a signed-out visitor's `anonymousId` is
   the id of the account last signed in on this browser, and their events can be linked to that account. The backend
   stores it as reported and never takes it as an identity.
-- Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent in one request a
-  second later, or at once when the page is hidden or left. Every event carries its own id, so a retried request is
-  stored once. A failed request is offered once more and then dropped.
+- Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent a second later,
+  or at once when the page is hidden or left: in one request, or in one for each session and `anonymousId` among them,
+  since a request names one of each. An event keeps those it was captured with, whoever is there when it is sent. Every
+  event carries its own id, so a retried request is stored once. A failed request is offered once more and then dropped.
 - Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
   a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
