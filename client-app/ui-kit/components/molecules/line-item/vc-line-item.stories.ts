@@ -110,3 +110,19 @@ export const QuantityInput: StoryType = {
     </VcLineItem>`,
   }),
 };
+
+export const Eyebrow: StoryType = {
+  args: {
+    ...basicArgs,
+    removable: true,
+  },
+  render: (args) => ({
+    setup: () => ({ args }),
+    template: `<VcLineItem v-bind="args">
+      <template #eyebrow>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
+    </VcLineItem>`,
+  }),
+};

@@ -1,0 +1,44 @@
+.vc-carousel {
+  --pagination-offset: -5px;
+
+  --swiper-pagination-bullet-size: 13px;
+  --swiper-pagination-bullet-inactive-color: transparent;
+  --swiper-pagination-bullet-inactive-opacity: 1;
+
+  &__wrapper {
+    @apply relative max-w-full;
+  }
+
+  &__btn {
+    @apply z-10 absolute flex items-center justify-center w-14 h-14 rounded-full bg-additional-50 text-primary shadow-xl cursor-pointer;
+
+    top: calc(50% - 1.75rem);
+
+    &--prev {
+      @apply -left-5;
+    }
+
+    &--next {
+      @apply -right-5;
+    }
+
+    &--disabled {
+      @apply text-neutral-300 cursor-auto pointer-events-none;
+    }
+
+    &--lock {
+      @apply hidden;
+    }
+  }
+
+  .swiper-pagination-fraction,
+  .swiper-pagination-custom,
+  .swiper-horizontal > .swiper-pagination-bullets,
+  .swiper-pagination-bullets.swiper-pagination-horizontal {
+    bottom: var(--pagination-offset, 0);
+  }
+
+  .swiper-pagination-bullet {
+    @apply border-2 border-primary;
+  }
+}

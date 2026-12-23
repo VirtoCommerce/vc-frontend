@@ -1,0 +1,14 @@
+// Soft sets a price in the heading face, drawn in a little; "From" and the struck list price are smaller and regular.
+// Its size is the price's token, set where it is placed.
+.vc-product-price {
+  @apply font-heading tracking-[-0.02em];
+
+  &--single-line {
+    @apply gap-x-1.5;
+  }
+
+  &__variations,
+  &__list {
+    @apply text-[0.7em] font-normal tracking-normal;
+  }
+}

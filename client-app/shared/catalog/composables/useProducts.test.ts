@@ -381,6 +381,21 @@ describe("useProducts", () => {
       expect(products.value).toEqual([{ id: "product3" }, { id: "product4" }]);
     });
 
+    it("clears the previous products when a refetch fails, when enabled", async () => {
+      const { fetchProducts, products, totalProductsCount, pagesCount } = useProducts({
+        preserveProductsWhileFetching: true,
+      });
+
+      await fetchProducts({ page: 1, itemsPerPage: 2 });
+      mockData.searchProducts.mockRejectedValueOnce(new Error("API Error"));
+
+      await expect(fetchProducts({ page: 1, itemsPerPage: 2 })).rejects.toThrow("API Error");
+
+      expect(products.value).toEqual([]);
+      expect(totalProductsCount.value).toBe(0);
+      expect(pagesCount.value).toBe(1);
+    });
+
     it("keeps totalProductsCount and pagesCount alongside the preserved products, not just products itself", async () => {
       const { fetchProducts, totalProductsCount, pagesCount } = useProducts({
         preserveProductsWhileFetching: true,

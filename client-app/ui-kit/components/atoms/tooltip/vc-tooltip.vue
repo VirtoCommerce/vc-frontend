@@ -65,17 +65,4 @@ withDefaults(defineProps<IProps>(), {
 const tooltipContentId = useComponentId("vc-tooltip");
 </script>
 
-<style lang="scss">
-.vc-tooltip {
-  .vc-popover__body:has(&__content) {
-    --vc-popover-radius: var(--vc-tooltip-radius, var(--vc-radius, 0.5rem));
-    --vc-popover-bg-color: var(--vc-tooltip-bg-color, var(--color-neutral-50));
-    --vc-popover-padding: 0px;
-    --vc-popover-border-width: 0px;
-  }
-
-  &__content {
-    @apply max-w-full py-1.5 px-3.5 text-xs text-neutral-900;
-  }
-}
-</style>
+<style lang="scss" src="./vc-tooltip.scss"></style>

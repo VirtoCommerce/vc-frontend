@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "applied"
       }
     },
     "sign_in": {
@@ -846,6 +849,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Availability",
+        "unit_price": "Unit price"
+      },
       "view_mode": {
         "grid_label": "Grid",
         "list_label": "List",
@@ -903,8 +910,6 @@
           "changed_confirmation": "The product configuration has been changed. Do you want to save it?",
           "check_your_configuration": "Check your product configuration",
           "required_section": "Section is required",
-          "optional_no_selected": "Personalize your selection further (optional)",
-          "required_no_selected": "Complete all required options to finalize your selection",
           "checklist": {
             "title": "Configuration checklist",
             "done": "(completed)",
@@ -914,7 +919,31 @@
             "fill_it_in": "Fill it in",
             "upload_file": "Upload a file",
             "check_it_out": "Check it out",
-            "review": "Review"
+            "review": "Review",
+            "before_you_add": "Before you add to cart:"
+          },
+          "section": {
+            "required": "Required",
+            "options_count": "No options | {count} option | {count} options"
+          },
+          "option_price": {
+            "included": "Included",
+            "extra_price": "+{price}",
+            "quantity": "· {count} pcs"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} pcs"
+          },
+          "options_list": {
+            "search_placeholder": "Search by name, brand or size",
+            "search_aria_label": "Search options",
+            "no_results": "No options match your search or filters.",
+            "remove_filter": "Remove filter: {value}",
+            "select_column": "Select",
+            "image_column": "Image",
+            "name_column": "Name",
+            "price": "Price",
+            "extra_cost": "Extra cost"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Custom option: {0}",
@@ -925,6 +954,18 @@
             "custom_input": "Custom input",
             "predefined_prefix": "Predefined",
             "option_label": "Option {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Base price",
+            "options": "Options"
+          },
+          "details": {
+            "title": "Details",
+            "button": "Details"
+          },
+          "status": {
+            "ready": "Ready · all required options set",
+            "required_left": "No required options left | {count} required option left | {count} required options left"
           }
         },
         "options": {
@@ -938,6 +979,17 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Variants",
+        "configurable": "Configurable"
+      },
+      "in_stock": {
+        "in_stock": "In stock: {quantity}",
+        "low_stock": "Low stock: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Select branch",
@@ -1417,11 +1469,129 @@
         "subscribe_button": "Subscribe"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "One catalog · many verified suppliers",
+        "title": "Source electronics the way your business buys.",
+        "subtitle": "Real-time stock across authorized distributors, your contract pricing from search to invoice, and next-day fulfillment on everything held locally.",
+        "browse_catalog": "Browse catalog",
+        "request_quote": "Request a quote",
+        "notches": {
+          "search": {
+            "title": "Search or browse the full catalog",
+            "text": "By product, brand or your own SKU"
+          },
+          "guest_cart": {
+            "title": "Build a cart as a guest",
+            "text": "It carries over when you sign in"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Authorized distributor network",
+        "title": "Shop by supplier",
+        "authorized": "Authorized distributor",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84,000+",
+            "label": "SKUs in the catalog"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Authorized suppliers"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Fulfillment on in-stock lines"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Browse the assortment",
+        "title": "Shop by category",
+        "all_categories": "All categories",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Crowd favorites",
+            "meta": "Smart home gadgets to home theater — plugged in, paired and ready to ship"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Top selling",
+            "meta": "5G smartphones to car holders — cased, charged and ready to ship in bulk."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Shop without an account",
+        "title": "Popular with buyers",
+        "see_all": "See all"
+      },
+      "why_buy": {
+        "eyebrow": "Why buy from us",
+        "title": "Straightforward terms, real inventory",
+        "cards": {
+          "stock": {
+            "title": "Real-time stock",
+            "text": "Quantity on hand per warehouse, with the lead time when it has to be sourced."
+          },
+          "pricing": {
+            "title": "Contract pricing everywhere",
+            "text": "Your negotiated price shows from search to invoice, tax and freight included."
+          },
+          "fulfillment": {
+            "title": "Next-day fulfillment",
+            "text": "In-stock orders ship same day, with manufacturer warranty and free returns within 30 days."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "What it changes",
+        "title": "Monday morning, in numbers",
+        "stats": {
+          "reorder": {
+            "value": "2 clicks",
+            "label": "To reorder last month's delivery, line quantities included"
+          },
+          "trail": {
+            "value": "1 trail",
+            "label": "From a saved list to a placed order with an approval history"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Of prices shown are your contract prices, tax and freight included"
+          },
+          "calls": {
+            "value": "0 calls",
+            "label": "Ordering, tracking and document lookup — no phone tree"
+          }
+        },
+        "quote": {
+          "text": "“We stopped keeping a spreadsheet of prices — the site shows ours.”",
+          "name": "Procurement lead",
+          "role": "Facilities group · 6 sites"
+        }
+      },
+      "brands": {
+        "eyebrow": "Authorized distributor for"
+      },
+      "cta": {
+        "title": "Become a customer",
+        "text": "Contract pricing, agreed payment terms and PO checkout — usually approved within one business day.",
+        "become_customer": "Become a customer",
+        "talk_to_sales": "Talk to sales"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Forgot password"
       },
-      "header": "reset your password",
+      "header": "Reset your password",
       "email_will_be_sended_message": "We will send you an email with reset password instructions.",
       "reset_link_was_sent_message": "We sent you a reset password link to your inbox",
       "home_button": "@:common.buttons.home"
@@ -1525,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Search by number, name or other data",
+        "search_placeholder": "Search product, SKU or order #",
         "title": "Orders",
         "order_number_label": "Order number",
         "purchase_number_label": "Purchase order",
@@ -1538,7 +1708,8 @@
         "no_orders_img_alt": "No orders",
         "buttons": {
           "no_orders": "Continue browsing",
-          "reset_search": "Reset search"
+          "reset_search": "Reset search",
+          "find_in_catalog": "Find it in the catalog"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1719,82 @@
           "no_results": {
             "title": "No orders match your search",
             "description": "Check the order number or search by product name or PO number."
+          },
+          "not_ordered": {
+            "title": "You haven't ordered \"{keyword}\" yet",
+            "description": "Check the spelling, or find the product in the catalog."
           }
+        },
+        "quick_list": {
+          "order_label": "Order",
+          "purchase_order": "PO {number}",
+          "invoice": "Invoice {number}",
+          "contains": "Contains",
+          "quantity": "×{quantity}",
+          "items": "No items | {n} item | {n} items",
+          "items_summary": "No items | {n} item: {names} | {n} items: {names}",
+          "units": "No units | {n} unit | {n} units",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} more item | +{n} more items",
+          "search_summary": "No orders for \"{keyword}\" | {n} order for \"{keyword}\" · matching items are shown first | {n} orders for \"{keyword}\" · matching items are shown first",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Reorder",
+          "title": "Reorder from order #{number}",
+          "note": "Prices and stock are current, not the ones from {date}. Quantities come from the order — change them before adding.",
+          "load_error": "Current prices and stock could not be loaded. Try again later.",
+          "prices_error": "Current prices could not be loaded. Change a quantity to try again, or add the items: the cart shows their prices.",
+          "select_all": "Select all",
+          "quantity_label": "Quantity of {name}",
+          "ordered_label": "Ordered",
+          "price_up": "Price up",
+          "price_down": "Price down",
+          "was_price": "was {price}",
+          "unavailable_title": "No items | {n} item can't be added from here | {n} items can't be added from here",
+          "configurable": "Choose its options on the product page.",
+          "add_items": "Add to cart | Add {n} item to cart | Add {n} items to cart",
+          "added": "No items added | {n} item from order #{number} added to cart | {n} items from order #{number} added to cart",
+          "limited": "Added fewer than ordered because of the stock or quantity limit: {names}",
+          "skipped": "Not added to the cart: {names}"
+        },
+        "by_item": {
+          "view_label": "Orders view",
+          "view_orders": "Orders",
+          "view_items": "Items",
+          "search_placeholder": "Search item name, SKU or brand",
+          "search_button": "Search items",
+          "filters_label": "Quick filters",
+          "quick_filters": {
+            "all": "All items",
+            "reorder_due": "Reorder due",
+            "price_changed": "Price changed",
+            "low_stock": "Low stock"
+          },
+          "item_label": "Item",
+          "ordered_label": "Ordered",
+          "last_ordered": "Last ordered",
+          "last_ordered_on": "Last ordered {date}",
+          "price_label": "Price",
+          "quantity_label": "Qty",
+          "orders_count": "No orders | {n} order | {n} orders",
+          "same_price": "Same as last time",
+          "select_item": "Select {name}",
+          "selected": "No items selected | {n} item selected | {n} items selected",
+          "clear_selection": "Clear",
+          "added": "No items added | {n} item added to cart | {n} items added to cart",
+          "choose_options": "Choose options",
+          "history_toggle": "Order history of {name}",
+          "history_title": "Orders with this item",
+          "history_load_error": "The orders with this item could not be loaded. Try again later.",
+          "show_orders": "Show these orders | Show this order | Show these {n} orders",
+          "empty": {
+            "no_data": "You haven't ordered any items yet",
+            "no_results": "No items found",
+            "no_results_description": "Try another search or quick filter."
+          },
+          "table_description": "Ordered items"
         }
       },
       "order_details": {

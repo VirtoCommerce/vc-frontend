@@ -73,6 +73,8 @@ interface IProps {
   /**
    * Lays the pickers out in that many equal columns; text tiles and cards fill their cell, so the cards of a row
    * share its height. Colour and image swatches keep their size. Not set: the pickers wrap (see `fullWidth`).
+   * The `--vc-variant-picker-group-columns` token, when set, replaces the count, so a stylesheet can change it per
+   * breakpoint or container size; it applies only while `columns` is set.
    */
   columns?: VcVariantPickerGroupColumnsType;
   /**
@@ -555,35 +557,4 @@ onMounted(() => {
 });
 </script>
 
-<style lang="scss">
-@use "@/ui-kit/styles/variant-picker-corner" as *;
-
-.vc-variant-picker-group {
-  --gap: theme("spacing.2");
-
-  @apply flex flex-wrap gap-[--gap];
-
-  &--columns {
-    @apply grid;
-
-    @each $count in 1, 2, 3, 4 {
-      &--#{$count} {
-        @apply grid-cols-#{$count};
-      }
-    }
-  }
-
-  // Room for the content a picker shows over its top-end corner (VcVariantPicker `corner` slot), so it never covers
-  // the row above or leaves the group: at the group's edges and between its children.
-  &--with-corner {
-    padding-top: $corner-rise;
-    padding-inline-end: $corner-overhang;
-    row-gap: calc(var(--gap) + #{$corner-rise});
-    column-gap: calc(var(--gap) + #{$corner-overhang});
-  }
-
-  &__wrapper {
-    @apply flex items-center;
-  }
-}
-</style>
+<style lang="scss" src="./vc-variant-picker-group.scss"></style>

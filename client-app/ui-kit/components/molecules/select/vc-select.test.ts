@@ -2287,7 +2287,7 @@ describe("VcSelect", () => {
       await wrapper.get("input").trigger("focus");
       await wrapper.get("input").setValue("bel");
 
-      expect(wrapper.get(".sr-only").text()).toBe("2 results available");
+      expect(wrapper.get(".vc-select__live-region").text()).toBe("2 results available");
     });
 
     it("clears the search text before the selection", async () => {

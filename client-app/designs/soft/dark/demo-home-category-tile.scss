@@ -1,0 +1,80 @@
+// A tone: a palette gradient that glows in its first colour on hover, as in blocks/demo-home-category-tile.scss.
+$tone-angle: 122deg;
+
+@mixin tone($from, $to) {
+  background-image: linear-gradient($tone-angle, $from, $to);
+
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(from $from r g b / 0.16),
+      0 12px 24px -10px rgb(from $from r g b / 0.28),
+      0 24px 48px -24px rgb(from $from r g b / 0.22);
+  }
+}
+
+// The white-text tones take the dark end of the dark ramps under light text; the sand tones follow the theme.
+.demo-home-category-tile {
+  $sand: "";
+  $sand-light: "";
+  $ink: "";
+
+  &--taupe,
+  &--slate,
+  &--gold,
+  &--cocoa,
+  &--ink {
+    @apply text-neutral-950;
+  }
+
+  &--sand {
+    $sand: &;
+  }
+
+  &--sand-light {
+    $sand-light: &;
+  }
+
+  &--taupe {
+    @include tone(var(--color-neutral-200), var(--color-neutral-300));
+  }
+
+  &--slate {
+    @include tone(
+      color-mix(in srgb, var(--color-primary-500) 40%, var(--color-neutral-50)),
+      color-mix(in srgb, var(--color-danger-500) 60%, var(--color-neutral-50))
+    );
+  }
+
+  &--gold {
+    @include tone(var(--color-secondary-200), var(--color-neutral-300));
+  }
+
+  &--cocoa {
+    @include tone(var(--color-neutral-200), color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-50)));
+  }
+
+  &--ink {
+    $ink: &;
+
+    @include tone(var(--color-neutral-50), var(--color-secondary-200));
+  }
+
+  // The picture's shadow takes the dark end of the ramp.
+  &__frame {
+    filter: drop-shadow(0 18px 22px rgb(from var(--color-neutral-50) r g b / 0.22));
+  }
+
+  &__eyebrow {
+    #{$sand} &,
+    #{$sand-light} &,
+    #{$ink} & {
+      @apply text-primary-700;
+    }
+  }
+
+  &__name {
+    #{$sand-light} & {
+      @apply text-primary-700;
+    }
+  }
+}

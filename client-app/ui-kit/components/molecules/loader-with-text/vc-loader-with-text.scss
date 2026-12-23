@@ -1,0 +1,15 @@
+.vc-loader-with-text {
+  @apply flex items-center gap-2;
+
+  &--centered {
+    @apply justify-center;
+  }
+
+  &__loader {
+    @apply inline-block size-6 text-primary;
+  }
+
+  &__text {
+    @apply animate-pulse font-bold;
+  }
+}

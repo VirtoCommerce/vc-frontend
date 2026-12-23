@@ -8,7 +8,9 @@ import type {
   VendorGroupByVendorIdType,
   PreparedLineItemType,
 } from "../../types";
-import type { LineItemType, OrderLineItemType, Product } from "@/core/api/graphql/types";
+import type { LineItemType, OrderLineItemType, Product, Property } from "@/core/api/graphql/types";
+
+const LINE_ITEM_PROPERTIES_LIMIT = 3;
 
 export function groupByVendor<T extends LineItemType | OrderLineItemType>(items: T[]): VendorGroupType<T>[] {
   // NOTE: The group without the vendor should be displayed last.
@@ -91,6 +93,21 @@ function prepareItemPrices(item: AnyLineItemType) {
   };
 }
 
+/**
+ * The properties a line item lists: one per name, without the variations layout, at most three. `filter` drops more of
+ * them before the limit, so the row still lists three when the product has them.
+ */
+export function getLineItemProperties(
+  product: Product | undefined,
+  filter: (properties: Property[]) => Property[] = (properties) => properties,
+): Property[] {
+  const properties = Object.values(getPropertiesGroupedByName(product?.properties ?? [])).filter(
+    (property) => property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME,
+  );
+
+  return filter(properties).slice(0, LINE_ITEM_PROPERTIES_LIMIT);
+}
+
 export function prepareLineItem(item: AnyLineItemType, countInCart?: number): PreparedLineItemType {
   const { listPrice, extendedPrice, actualPrice, listTotal } = prepareItemPrices(item);
 
@@ -99,7 +116,6 @@ export function prepareLineItem(item: AnyLineItemType, countInCart?: number): Pr
   const quantity = item.selectedTierPrice?.quantity ?? item.quantity;
   const inStockQuantity =
     "inStockQuantity" in item ? item.inStockQuantity : item.product?.availabilityData?.availableQuantity;
-  const properties = Object.values(getPropertiesGroupedByName(item.product?.properties ?? []));
   const route = isVariation
     ? getProductRoute(item.product?.masterVariation?.id || "", item.product?.masterVariation?.slug)
     : getProductRoute(item.productId || item.product?.id || "", item.product?.slug);
@@ -120,7 +136,7 @@ export function prepareLineItem(item: AnyLineItemType, countInCart?: number): Pr
     inStockQuantity,
     route,
     deleted: !item.product,
-    properties: properties.filter((property) => property.name !== PRODUCT_VARIATIONS_LAYOUT_PROPERTY_NAME).slice(0, 3),
+    properties: getLineItemProperties(item.product),
     countInCart,
     minQuantity: item.product?.minQuantity,
     maxQuantity: item.product?.maxQuantity ?? item.inStockQuantity ?? item.product?.availabilityData?.availableQuantity,

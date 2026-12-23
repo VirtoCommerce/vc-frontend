@@ -25,11 +25,7 @@ export interface ICheckOptions {
 
 export interface IDesignCheckOptions extends ICheckOptions {
   designsDir: string;
-  /** Where ui-kit keeps the design files of its own blocks: `<kitDesignsDir>/<design>/{blocks,dark}/`. */
-  kitDesignsDir: string;
-  /** How a design's `index.scss` loads that folder: `@/ui-kit/styles/designs`. */
-  kitDesignsRef: string;
-  /** The blocks ui-kit defines: their design files go in the ui-kit folder, every other block's in the design's. */
+  /** The blocks ui-kit defines: a design's files for them ship in `vc.design.kit`, every other block's in `vc.design.app`. */
   kitBlocks: Set<string>;
 }
 
@@ -53,19 +49,14 @@ export interface IPresetCheckResult {
 }
 
 type FileKindType = "tokens" | "blocks" | "dark";
-/** Whose blocks a file styles: ui-kit's, from the ui-kit folder, or the app's, from the design's own. */
+/** Whose blocks a file styles, ui-kit's or the app's: its rules ship in `vc.design.kit` or `vc.design.app`. */
 type OwnerType = "kit" | "app";
 
 interface ICheckedFileType {
   file: string;
   kind: FileKindType;
-  owner: OwnerType;
-  /**
-   * Which design sublayer its rules ship in: `vc.design.kit` for a ui-kit block, `vc.design.app` for an app block.
-   * Differs from `owner` only for a ui-kit block's file in the folder of a design ui-kit has no folder for.
-   */
   layer: OwnerType;
-  /** How the `index.scss` that loads the file names it: the design's, or ui-kit's for its own files. */
+  /** How `index.scss` names the file: `tokens`, `blocks/<block>`, `dark/<block>`. */
   ref: string;
   keys: Set<string>;
 }
@@ -84,13 +75,13 @@ type ReportType = (node: ChildNode, message: string) => void;
 
 const DESIGN_NAME = /^[a-z][a-z0-9-]*$/;
 const CLASSIC = "classic";
-const KIT_LAYOUT = new Map([
+const LAYOUT = new Map([
+  ["design.ts", "file"],
   ["_tokens.scss", "file"],
   ["index.scss", "file"],
   ["blocks", "folder"],
   ["dark", "folder"],
 ]);
-const LAYOUT = new Map([["design.ts", "file"], ...KIT_LAYOUT]);
 const DESIGN_ATTRIBUTE = /data-design\s*=\s*["']?([\w-]+)/g;
 const COLORS_FILE = "client-app/assets/styles/_colors.scss";
 const PRESET_LAYER = "@layer vc.preset";
@@ -250,12 +241,11 @@ export function sourceBlocks(sources: string[]): Set<string> {
   return blocks;
 }
 
-function belongsToBlock(className: string, block: string): boolean {
-  return className === block || className.startsWith(`${block}__`) || className.startsWith(`${block}--`);
-}
+/** `null` when a selector's last compound has a class of a component's block, otherwise why not. */
+function checkLastCompound(selector: string, compound: selectorParser.Node[], blocks: Set<string>): string | null {
+  const isStyled = compound.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
 
-function hasBlockClass(compound: selectorParser.Node[], block: string): boolean {
-  return compound.some((node) => node.type === "class" && belongsToBlock(node.value, block));
+  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
 }
 
 function isHtml(node: selectorParser.Node): boolean {
@@ -325,47 +315,24 @@ function isUnreadableClassMatch(node: selectorParser.Node): boolean {
   return isClassAttribute(node) && node.operator !== "=" && node.operator !== "~=";
 }
 
-/** The classes a node names: a class selector, or `[class="…"]` / `[class~="…"]` read as classes. */
-function classNames(node: selectorParser.Node): string[] {
-  if (node.type === "class") {
-    return [node.value];
-  }
-
-  if (!isClassAttribute(node) || isUnreadableClassMatch(node)) {
-    return [];
-  }
-
-  return (node.insensitive ? node.value!.toLowerCase() : node.value!).split(/\s+/).filter(Boolean);
-}
-
-/** `null`, or why a selector names another block outside `:not()` or matches `[class]` by presence, prefix or substring. */
-export function checkForeignBlocks(selector: string, own: string, blocks: Set<string>): string | null {
-  let problem: string | null = null;
+/**
+ * `null`, or why a block or dark file's selector matches `[class]` by presence, prefix or substring outside `:not()`,
+ * or styles no block. Any component's block counts, not only the file's own: a design may restyle any component.
+ */
+export function checkStyledBlock(selector: string, blocks: Set<string>): string | null {
+  let matchesClass = false;
 
   selectorParser((root) => {
     root.walk((node) => {
-      if (problem || isNegated(node)) {
-        return;
-      }
-
-      if (isUnreadableClassMatch(node)) {
-        problem = `"${selector}" matches [class] by presence, prefix or substring; name the class`;
-        return;
-      }
-
-      const foreign = classNames(node).find((name) => {
-        const block = blockOf(name);
-
-        return block !== undefined && block !== own && blocks.has(block);
-      });
-
-      if (foreign) {
-        problem = `"${selector}" names .${foreign}, another block; a block file restyles only its own block`;
+      if (isUnreadableClassMatch(node) && !isNegated(node)) {
+        matchesClass = true;
       }
     });
   }).processSync(selector);
 
-  return problem;
+  return matchesClass
+    ? `"${selector}" matches [class] by presence, prefix or substring; name the class`
+    : checkLastCompound(selector, splitCompounds(selector).at(-1)!, blocks);
 }
 
 /** The design's or the preset's html alone (`html[data-design="<name>"]`, `html.dark[data-preset="<name>"]`). */
@@ -381,7 +348,7 @@ export function checkTokensSelector(selector: string, design: string): string | 
     : `"${selector}": _tokens.scss sets tokens only on html[data-design="${design}"] or html.dark[data-design="${design}"]`;
 }
 
-/** `null` when a block or dark file's selector is allowed, otherwise why it is not. */
+/** `null` when a block or dark file's selector leaves `html`, `[data-design]` and `.dark` to index.scss, else why. */
 export function checkBlockSelector(
   selector: string,
   block: string,
@@ -413,9 +380,7 @@ export function checkBlockSelector(
       : `"${selector}": a block file names no .dark; put dark rules in dark/${block}.scss`;
   }
 
-  return hasBlockClass(splitCompounds(selector).at(-1)!, block)
-    ? null
-    : `"${selector}" does not style .${block}: its last compound has no .${block}, .${block}__* or .${block}--* class`;
+  return null;
 }
 
 function isWiring(node: selectorParser.Node): boolean {
@@ -442,9 +407,7 @@ export function checkPresetSelector(selector: string, preset: string, blocks: Se
     return `"${selector}": html, .dark, [data-preset] and [data-design] belong to the prefix only`;
   }
 
-  const isStyled = below.at(-1)!.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
-
-  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
+  return checkLastCompound(selector, below.at(-1)!, blocks);
 }
 
 /** The selector below the prefix; `keepCombinator` keeps a child or sibling combinator the file wrote first. */
@@ -877,30 +840,29 @@ function presetProblem(prop: string, text: string): string {
 /** Where a declaration stands, for `colorProblem`. */
 interface IColorPlace {
   isPreset?: boolean;
-  /** No private variable at all, colour or not: in a preset stylesheet and in a ui-kit design's `_tokens.scss`. */
+  /** No private variable at all, colour or not: in a preset stylesheet and a design's `_tokens.scss`. */
   noPrivate?: boolean;
   /** In an app block's own file, that block (`ownBlockOf`): its own tokens are no private variables. */
   ownBlock?: string;
+  /** In `_tokens.scss`, the blocks whose own tokens it may set, but for a colour (`--app-header-transition`). */
+  tokenBlocks?: ReadonlySet<string>;
 }
 
-/**
- * Where a design file's declarations stand. ui-kit's `_tokens.scss` writes on `html`, where every component would
- * inherit a private variable.
- */
-function colorPlaceOf(source: SourceType): IColorPlace {
-  return { noPrivate: source.owner === "kit" && source.kind === "tokens", ownBlock: ownBlockOf(source) };
+/** Where a design file's declarations stand. */
+function colorPlaceOf(source: SourceType, blocks: ReadonlySet<string>): IColorPlace {
+  return source.kind === "tokens" ? { noPrivate: true, tokenBlocks: blocks } : { ownBlock: ownBlockOf(source) };
 }
 
 /**
  * Why a declaration breaks the colour rules, or `undefined`. A colour (`isDesignColor`) comes only from preset
  * variables, and no private variable carries one, whatever its name; in an app block's own file, the block's own
- * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`); it and a
- * ui-kit design's `_tokens.scss` set no private variable at all.
+ * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`) and no
+ * private variable at all; nor does a design's `_tokens.scss`, but for a block's own token that holds no colour.
  */
 function colorProblem(
   { prop, value }: Declaration,
   semantics: ReadonlySet<string>,
-  { isPreset = false, noPrivate = isPreset, ownBlock }: IColorPlace = {},
+  { isPreset = false, noPrivate = isPreset, ownBlock, tokenBlocks = new Set() }: IColorPlace = {},
 ): string | undefined {
   const name = unescapeIdent(prop);
   const text = value.replaceAll(QUOTED_OR_URL, " ");
@@ -916,7 +878,7 @@ function colorProblem(
   const valueProblem = isColor ? checkColorValue(colors, semantics) : null;
   const privateProblem = "a private variable; set the component's public --vc-* token, or the property itself";
 
-  if (isPrivate && noPrivate) {
+  if (isPrivate && noPrivate && ![...tokenBlocks].some((block) => isOwnToken(name, block))) {
     return privateProblem;
   }
 
@@ -960,16 +922,18 @@ function checkCompiledFile(
   semantics: ReadonlySet<string>,
 ): { errors: string[]; keys: Set<string> } {
   const { file, kind } = source;
-  const place = colorPlaceOf(source);
+  const place = colorPlaceOf(source, blocks);
   const errors: string[] = [];
   const keys = new Set<string>();
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
   const block = path.basename(file, ".scss");
   const real = realpathSync(file);
+  // The file's own block counts even where no component defines it: `blockFileErrors` reports that once, by its name.
+  const styled = new Set([...blocks, block]);
   const selectorProblem = (selector: string) =>
     kind === "tokens"
       ? checkTokensSelector(selector, design)
-      : (checkBlockSelector(selector, block, kind) ?? checkForeignBlocks(selector, block, blocks));
+      : (checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, styled));
   const reportAll = (node: ChildNode, problems: (string | null | undefined)[]) => {
     for (const problem of problems) {
       if (problem) {
@@ -1035,14 +999,7 @@ function loadLine(indexFile: string, ref: string): string {
 }
 
 /** Each rule `index.scss` ships stands in its file's place, and every rule of every checked file ships. */
-function checkWiring(
-  index: Root,
-  indexFiles: Record<OwnerType, string>,
-  design: string,
-  checked: ICheckedFileType[],
-  skipUnloadedKit: boolean,
-): string[] {
-  const indexFile = indexFiles.app;
+function checkWiring(index: Root, indexFile: string, design: string, checked: ICheckedFileType[]): string[] {
   const errors: string[] = [];
   const report: ReportType = (node, message) => errors.push(`${where(node, indexFile)}  ${message}`);
   const byFile = new Map(checked.map((source) => [realpathSync(source.file), source]));
@@ -1073,7 +1030,7 @@ function checkWiring(
     } else if (!misplaced.has(source)) {
       misplaced.add(source);
       reported.add(source);
-      errors.push(`${loadLine(indexFiles[source.owner], source.ref)}  ${outside(source)}`);
+      errors.push(`${loadLine(indexFile, source.ref)}  ${outside(source)}`);
     }
   };
 
@@ -1089,15 +1046,9 @@ function checkWiring(
     const loaded = shipped.get(source)!;
 
     // A file with a rule reported above is loaded, only not in its place.
-    if (
-      !reported.has(source) &&
-      !(skipUnloadedKit && source.owner === "kit") &&
-      [...source.keys].some((key) => !loaded.has(key))
-    ) {
-      const place = placeOf(source, design);
-
+    if (!reported.has(source) && [...source.keys].some((key) => !loaded.has(key))) {
       errors.push(
-        `${source.file}  ${source.owner === "kit" ? "ui-kit's index.scss" : "index.scss"} does not load it: add @include meta.load-css("${source.ref}"); inside ${place}`,
+        `${source.file}  index.scss does not load it: add @include meta.load-css("${source.ref}"); inside ${placeOf(source, design)}`,
       );
     }
   }
@@ -1130,19 +1081,14 @@ function blockFiles(dir: string, errors: string[]): string[] {
   return files;
 }
 
-function layoutOf(
-  dir: string,
-  errors: string[],
-  layout = LAYOUT,
-  label = "a design folder (design.ts, _tokens.scss, index.scss, blocks/, dark/)",
-): IDesignFiles {
+function layoutOf(dir: string, errors: string[]): IDesignFiles {
   const files: IDesignFiles = { blocks: [], dark: [] };
 
   for (const entry of entriesOf(dir)) {
     const at = path.join(dir, entry.name);
 
-    if (layout.get(entry.name) !== (entry.isDirectory() ? "folder" : "file")) {
-      errors.push(`${at}  is not part of ${label}`);
+    if (LAYOUT.get(entry.name) !== (entry.isDirectory() ? "folder" : "file")) {
+      errors.push(`${at}  is not part of a design folder (design.ts, _tokens.scss, index.scss, blocks/, dark/)`);
     } else if (entry.name === "_tokens.scss") {
       files.tokens = at;
     } else if (entry.name === "index.scss") {
@@ -1153,16 +1099,6 @@ function layoutOf(
   }
 
   return files;
-}
-
-/**
- * A ui-kit design folder holds only how the kit looks in the design: its own `index.scss`, which the design's
- * loads as is, token values and its own blocks' files.
- */
-function kitLayoutOf(dir: string, errors: string[]): IDesignFiles {
-  return existsSync(dir)
-    ? layoutOf(dir, errors, KIT_LAYOUT, "a ui-kit design folder (index.scss, _tokens.scss, blocks/, dark/)")
-    : { blocks: [], dark: [] };
 }
 
 function checkDesignName(file: string, design: string): string[] {
@@ -1177,58 +1113,11 @@ function checkDesignName(file: string, design: string): string[] {
     });
 }
 
-/** `index.scss` loads ui-kit's part of the design as a whole, so a file the kit adds needs no edit there. */
-function kitLoadErrors(indexFile: string, kitRef: string, hasKitIndex: boolean): string[] {
-  const text = uncommented(indexFile);
-  const loads = [...text.matchAll(LOAD_CSS)];
-  const errors = loads
-    .filter((load) => load[1].startsWith(`${kitRef}/`))
-    .map((load) => {
-      const line = lineAt(text, load.index);
-
-      return `${indexFile}:${line}  loads ${load[1]} itself: load ui-kit's part as a whole, @include meta.load-css("${kitRef}");`;
-    });
-
-  if (hasKitIndex && !loads.some((load) => load[1] === kitRef)) {
-    errors.push(`${indexFile}  does not load ui-kit's part: add @include meta.load-css("${kitRef}");`);
-  }
-
-  return errors;
-}
-
-/**
- * The file names a block of a component. In a design ui-kit has a folder for (soft), it sits in that folder
- * exactly when it is a ui-kit block. A design ui-kit has no folder for (a fork's own) keeps every block's files
- * in its own folder: the ui-kit package never holds a fork's files.
- */
-function blockFileErrors(
-  file: string,
-  kind: "blocks" | "dark",
-  [dir, kitDir]: string[],
-  { blocks, kitBlocks }: IDesignCheckOptions,
-  hasKitFolder: boolean,
-): string[] {
+/** The file is named after a block of a component. */
+function blockFileErrors(file: string, blocks: Set<string>): string[] {
   const block = path.basename(file, ".scss");
-  const isKitBlock = kitBlocks.has(block);
 
-  if (!blocks.has(block)) {
-    return [`${file}  .${block} is not a block of any component`];
-  }
-
-  if (!hasKitFolder || isKitBlock === file.startsWith(kitDir + path.sep)) {
-    return [];
-  }
-
-  return [
-    `${file}  .${block} is ${isKitBlock ? "a" : "not a"} ui-kit block: its design file goes in ${path.join(isKitBlock ? kitDir : dir, kind)}/`,
-  ];
-}
-
-const NO_SEMANTICS: ReadonlySet<string> = new Set();
-
-// ui-kit renders without the app, so its design files read no app colour.
-function semanticsFor(owner: OwnerType, semantics: ReadonlySet<string>): ReadonlySet<string> {
-  return owner === "kit" ? NO_SEMANTICS : semantics;
+  return blocks.has(block) ? [] : [`${file}  .${block} is not a block of any component`];
 }
 
 /**
@@ -1253,27 +1142,9 @@ function ownTokens(sources: SourceType[], compiled: { css: Root | undefined }[])
   return names;
 }
 
-/** The folders a design file may load from: ui-kit's own only, since the package ships without the app. */
-function rootsOf(owner: OwnerType, dir: string, kitDir: string): string[] {
-  return owner === "kit" ? [kitDir] : [dir, kitDir];
-}
-
-/** ui-kit's index.scss compiles only inside the design's, so it is compiled alone too, with ui-kit's folder only. */
-async function kitIndexErrors(kitIndex: string | undefined, kitDir: string): Promise<string[]> {
-  const errors: string[] = [];
-
-  if (kitIndex) {
-    await compileOrReport(kitIndex, [kitDir], errors);
-  }
-
-  return errors;
-}
-
 async function checkFolder(dir: string, options: IDesignCheckOptions, errors: string[]): Promise<number> {
-  const { blocks, semantics } = options;
+  const { blocks, kitBlocks, semantics } = options;
   const design = path.basename(dir);
-  const kitDir = path.join(options.kitDesignsDir, design);
-  const kitRef = `${options.kitDesignsRef}/${design}`;
 
   if (!DESIGN_NAME.test(design) || design === CLASSIC) {
     errors.push(
@@ -1282,43 +1153,35 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
   }
 
   const files = layoutOf(dir, errors);
-  const hasKitFolder = existsSync(kitDir);
-  const kitFiles = kitLayoutOf(kitDir, errors);
 
-  for (const file of [files.index, files.tokens, kitFiles.index, kitFiles.tokens]) {
+  for (const file of [files.index, files.tokens]) {
     if (file) {
       errors.push(...checkDesignName(file, design));
     }
   }
 
-  // A ui-kit block's file in the design's own folder (a fork's design) still ships in the kit's sublayer.
-  const layerOfBlock = (file: string, owner: OwnerType): OwnerType =>
-    owner === "kit" || (!hasKitFolder && options.kitBlocks.has(path.basename(file, ".scss"))) ? "kit" : "app";
-  const sourcesOf = ({ tokens, blocks: blockList, dark }: IDesignFiles, owner: OwnerType) => [
-    ...(tokens ? [{ file: tokens, kind: "tokens" as const, owner, layer: owner, ref: "tokens" }] : []),
-    ...blockList.map((file) => ({
+  const sublayerOf = (file: string): OwnerType => (kitBlocks.has(path.basename(file, ".scss")) ? "kit" : "app");
+  const sources: SourceType[] = [
+    ...(files.tokens ? [{ file: files.tokens, kind: "tokens" as const, layer: "app" as const, ref: "tokens" }] : []),
+    ...files.blocks.map((file) => ({
       file,
       kind: "blocks" as const,
-      owner,
-      layer: layerOfBlock(file, owner),
+      layer: sublayerOf(file),
       ref: `blocks/${path.basename(file, ".scss")}`,
     })),
-    ...dark.map((file) => ({
+    ...files.dark.map((file) => ({
       file,
       kind: "dark" as const,
-      owner,
-      layer: layerOfBlock(file, owner),
+      layer: sublayerOf(file),
       ref: `dark/${path.basename(file, ".scss")}`,
     })),
   ];
-  const sources = [...sourcesOf(files, "app"), ...sourcesOf(kitFiles, "kit")];
-  const kitIndexCount = kitFiles.index ? 1 : 0;
   const checked: ICheckedFileType[] = [];
 
   const compiled = await Promise.all(
     sources.map(async (source) => {
       const compileErrors: string[] = [];
-      const css = await compileOrReport(source.file, rootsOf(source.owner, dir, kitDir), compileErrors);
+      const css = await compileOrReport(source.file, [dir], compileErrors);
 
       return { css, compileErrors };
     }),
@@ -1329,53 +1192,32 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
     const { css, compileErrors } = compiled[position];
 
     if (source.kind !== "tokens") {
-      errors.push(...blockFileErrors(source.file, source.kind, [dir, kitDir], options, hasKitFolder));
+      errors.push(...blockFileErrors(source.file, blocks));
     }
 
     errors.push(...compileErrors);
 
     if (css) {
-      const result = checkCompiledFile(css, source, design, blocks, semanticsFor(source.owner, reads));
+      const result = checkCompiledFile(css, source, design, blocks, reads);
 
       errors.push(...result.errors);
       checked.push({ ...source, keys: result.keys });
     }
   }
 
-  if (sources.some((source) => source.owner === "kit") && !kitFiles.index) {
-    errors.push(
-      `${path.join(kitDir, "index.scss")} is missing; ui-kit loads its own design files, and the design's index.scss loads it as @include meta.load-css("${kitRef}");`,
-    );
-  }
-
-  errors.push(...(await kitIndexErrors(kitFiles.index, kitDir)));
-
   if (!files.index) {
     errors.push(`${path.join(dir, "index.scss")} is missing; a design ships only what its index.scss loads`);
 
-    return sources.length + kitIndexCount;
+    return sources.length;
   }
 
-  const kitErrors = kitLoadErrors(files.index, kitRef, !!kitFiles.index);
-
-  errors.push(...kitErrors);
-
-  const index = await compileOrReport(files.index, [dir, kitDir], errors);
+  const index = await compileOrReport(files.index, [dir], errors);
 
   if (index) {
-    // Kit files the problem above leaves unloaded are not reported again, one by one.
-    errors.push(
-      ...checkWiring(
-        index,
-        { app: files.index, kit: kitFiles.index ?? files.index },
-        design,
-        checked,
-        kitErrors.length > 0,
-      ),
-    );
+    errors.push(...checkWiring(index, files.index, design, checked));
   }
 
-  return sources.length + 1 + kitIndexCount;
+  return sources.length + 1;
 }
 
 function designFolders(designsDir: string): string[] {
@@ -1386,7 +1228,7 @@ function designFolders(designsDir: string): string[] {
 }
 
 export async function checkDesigns(options: IDesignCheckOptions): Promise<IDesignCheckResult> {
-  const { designsDir, kitDesignsDir } = options;
+  const { designsDir } = options;
 
   // A moved folder is reported as a check failure, not as readdirSync's ENOENT stack trace.
   if (!existsSync(designsDir)) {
@@ -1413,12 +1255,6 @@ export async function checkDesigns(options: IDesignCheckOptions): Promise<IDesig
   for (const { count, folderErrors } of results) {
     fileCount += count;
     errors.push(...folderErrors);
-  }
-
-  const kitFolders = existsSync(kitDesignsDir) ? designFolders(kitDesignsDir) : [];
-
-  for (const folder of kitFolders.filter((kitFolder) => !folders.includes(kitFolder))) {
-    errors.push(`${path.join(kitDesignsDir, folder)}  no design folder ${path.join(designsDir, folder)} loads it`);
   }
 
   // A problem in a file that index.scss loads is reported once, at the line that wrote it.
@@ -1549,7 +1385,6 @@ async function main(): Promise<void> {
     posix: true,
     ignore: [
       "client-app/designs/**",
-      "client-app/ui-kit/styles/designs/**",
       "client-app/assets/presets/**",
       "client-app/ui-kit/presets/**",
       "client-app/assets/styles/dark/**",
@@ -1563,8 +1398,6 @@ async function main(): Promise<void> {
   const semantics = colorSemantics();
   const designs = await checkDesigns({
     designsDir: "client-app/designs",
-    kitDesignsDir: "client-app/ui-kit/styles/designs",
-    kitDesignsRef: "@/ui-kit/styles/designs",
     blocks,
     kitBlocks,
     semantics,
@@ -1580,7 +1413,11 @@ async function main(): Promise<void> {
     errors: [...kitPresets.errors, ...appPresets.errors],
     fileCount: kitPresets.fileCount + appPresets.fileCount,
   };
-  const errors = [...designs.errors, ...presets.errors];
+  // ui-kit holds no design: nothing loads a file left in its old design folder.
+  const kitDesignErrors = globSync("client-app/ui-kit/styles/designs/**", { posix: true, nodir: true }).map(
+    (file) => `${file}  ui-kit holds no design: move it into client-app/designs/<name>/`,
+  );
+  const errors = [...kitDesignErrors, ...designs.errors, ...presets.errors];
 
   if (errors.length) {
     console.error(`Design check failed (${errors.length}):\n  ${errors.join("\n  ")}`);

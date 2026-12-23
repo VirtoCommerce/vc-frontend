@@ -2,21 +2,22 @@
   <!-- Success -->
   <VcEmptyPage
     v-if="emailConfirmed || linkSentSuccessfully"
+    class="confirm-email"
     image="email.jpg"
     icon="outline-e-mail"
     :status-color="emailConfirmed ? 'success' : 'secondary'"
   >
-    <VcTypography tag="h1" class="order-first mb-6">
+    <VcTypography tag="h1" class="confirm-email__title">
       {{ $t("pages.confirm_email.header") }}
     </VcTypography>
 
-    <div class="mb-10 max-w-md">
+    <div class="confirm-email__text">
       <span v-if="linkSentSuccessfully">
         {{ $t("pages.confirm_email.link_sent_successfully_text") }}
       </span>
 
       <span v-if="emailConfirmed">
-        <div class="mb-2 font-bold">
+        <div class="confirm-email__subtitle">
           {{ $t("pages.confirm_email.subtitle") }}
         </div>
 
@@ -36,15 +37,16 @@
   <!-- Error -->
   <VcEmptyPage
     v-else-if="loaded && (!emailConfirmed || !linkSentSuccessfully)"
+    class="confirm-email"
     image="email.jpg"
     icon="outline-e-mail"
     status-color="danger"
   >
-    <VcTypography tag="h1" class="order-first mb-6">
+    <VcTypography tag="h1" class="confirm-email__title">
       {{ $t("pages.confirm_email.header") }}
     </VcTypography>
 
-    <div class="mb-10 max-w-md">
+    <div class="confirm-email__text">
       <span v-if="!emailConfirmed">
         {{ $t("pages.confirm_email.email_confirmation_failed_text") }}
       </span>
@@ -103,3 +105,19 @@ void invoke(async () => {
   loaded.value = true;
 });
 </script>
+
+<style lang="scss">
+.confirm-email {
+  &__title {
+    @apply order-first mb-6;
+  }
+
+  &__text {
+    @apply mb-10 max-w-md;
+  }
+
+  &__subtitle {
+    @apply mb-2 font-bold;
+  }
+}
+</style>

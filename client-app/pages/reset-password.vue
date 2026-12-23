@@ -1,18 +1,19 @@
 <template>
   <VcEmptyPage
+    class="reset-password"
     icon="outline-security"
     :image="isResetMode ? 'sign-in.jpg' : 'reg.jpg'"
     :status-color="statusColor"
     :hide-mobile-side="isValidData && !isSucceeded"
   >
-    <div class="w-full sm:pe-12 md:pe-24">
-      <VcTypography tag="h1" class="order-first mb-3">
+    <div class="reset-password__content">
+      <VcTypography tag="h1" class="reset-password__title">
         {{ $t(`pages.${localizationPageTerm}.header`) }}
       </VcTypography>
 
       <template v-if="isValidData">
         <template v-if="!isSucceeded">
-          <div class="mb-4 text-base font-bold">
+          <div class="reset-password__prompt">
             {{ $t(`pages.${localizationPageTerm}.enter_new_password_message`) }}
           </div>
 
@@ -20,13 +21,13 @@
             :user-id="userId"
             :token="token"
             :mode="isResetMode ? 'reset' : 'set'"
-            class="w-full"
+            class="reset-password__form"
             @succeeded="onSucceeded()"
           />
         </template>
 
         <template v-else>
-          <div class="mb-3 text-base sm:mb-6">
+          <div class="reset-password__message">
             {{ $t(`pages.${localizationPageTerm}.success_message`) }}
           </div>
 
@@ -37,7 +38,7 @@
       </template>
 
       <template v-else>
-        <div class="mb-3 text-base font-bold text-danger sm:mb-6">
+        <div class="reset-password__message reset-password__message--error">
           {{ $t("common.messages.invalid_user_id_or_token") }}
         </div>
 
@@ -89,3 +90,43 @@ function onSucceeded() {
   window.scroll(0, 0);
 }
 </script>
+
+<style lang="scss">
+.reset-password {
+  &__content {
+    @apply w-full;
+
+    @media (width >= theme("screens.sm")) {
+      @apply pe-12;
+    }
+
+    @media (width >= theme("screens.md")) {
+      @apply pe-24;
+    }
+  }
+
+  &__title {
+    @apply order-first mb-3;
+  }
+
+  &__prompt {
+    @apply mb-4 text-base font-bold;
+  }
+
+  &__form {
+    @apply w-full;
+  }
+
+  &__message {
+    @apply mb-3 text-base;
+
+    @media (width >= theme("screens.sm")) {
+      @apply mb-6;
+    }
+
+    &--error {
+      @apply font-bold text-danger;
+    }
+  }
+}
+</style>

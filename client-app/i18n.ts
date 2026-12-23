@@ -1,6 +1,6 @@
 import { createI18n as _createI18n } from "vue-i18n";
 import { LOCALE_ID_REGEX } from "@/core/constants/locale";
-import type { IntlNumberFormat, LocaleMessageValue, PluralizationRule } from "vue-i18n";
+import type { IntlDateTimeFormat, IntlNumberFormat, LocaleMessageValue, PluralizationRule } from "vue-i18n";
 
 /**
  * Default per-locale number formats. Registered for the boot locale by `createI18n` and for every
@@ -16,6 +16,24 @@ export function getDefaultNumberFormats(currency: string): IntlNumberFormat {
       style: "currency",
       notation: "standard",
       currency,
+    },
+  };
+}
+
+export function getDefaultDatetimeFormats(): IntlDateTimeFormat {
+  return {
+    short: {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    },
+    long: {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
     },
   };
 }
@@ -105,36 +123,7 @@ export function createI18n(
   return _createI18n({
     legacy: false,
     datetimeFormats: {
-      en: {
-        short: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        },
-        long: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-        },
-      },
-      de: {
-        short: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        },
-        long: {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-        },
-      },
+      [safeLocale]: getDefaultDatetimeFormats(),
     },
     fallbackLocale: fallback?.locale,
     messages: {

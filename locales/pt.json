@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "aplicado"
       }
     },
     "sign_in": {
@@ -846,6 +849,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Disponibilidade",
+        "unit_price": "Preço unitário"
+      },
       "view_mode": {
         "grid_label": "Grade",
         "list_label": "Lista",
@@ -903,8 +910,6 @@
           "changed_confirmation": "A configuração do produto foi alterada. Você quer salvar?",
           "check_your_configuration": "Verifique a configuração do produto",
           "required_section": "Secção obrigatória",
-          "optional_no_selected": "Personalize ainda mais a sua seleção (opcional)",
-          "required_no_selected": "Complete todas as opções obrigatórias para finalizar a sua seleção",
           "checklist": {
             "title": "Lista de verificação da configuração",
             "done": "(concluído)",
@@ -914,7 +919,31 @@
             "fill_it_in": "Preencher",
             "upload_file": "Enviar um arquivo",
             "check_it_out": "Ver opções",
-            "review": "Revisar"
+            "review": "Revisar",
+            "before_you_add": "Antes de adicionar ao carrinho:"
+          },
+          "section": {
+            "required": "Obrigatório",
+            "options_count": "Sem opções | {count} opção | {count} opções"
+          },
+          "option_price": {
+            "included": "Incluído",
+            "extra_price": "+{price}",
+            "quantity": "· {count} un."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} un."
+          },
+          "options_list": {
+            "search_placeholder": "Pesquisar por nome, marca ou tamanho",
+            "search_aria_label": "Pesquisar opções",
+            "no_results": "Nenhuma opção corresponde à sua pesquisa ou aos filtros.",
+            "remove_filter": "Remover filtro: {value}",
+            "select_column": "Selecionar",
+            "image_column": "Imagem",
+            "name_column": "Nome",
+            "price": "Preço",
+            "extra_cost": "Custo adicional"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opção personalizada: {0}",
@@ -925,6 +954,18 @@
             "custom_input": "Entrada personalizada",
             "predefined_prefix": "Predefinido",
             "option_label": "Opção {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Preço base",
+            "options": "Opções"
+          },
+          "details": {
+            "title": "Detalhes",
+            "button": "Detalhes"
+          },
+          "status": {
+            "ready": "Pronto · todas as opções obrigatórias definidas",
+            "required_left": "Nenhuma opção obrigatória pendente | {count} opção obrigatória pendente | {count} opções obrigatórias pendentes"
           }
         },
         "options": {
@@ -938,6 +979,17 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Variações",
+        "configurable": "Configurável"
+      },
+      "in_stock": {
+        "in_stock": "Em estoque: {quantity}",
+        "low_stock": "Estoque baixo: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Selecionar Filial",
@@ -1417,6 +1469,124 @@
         "subscribe_button": "Inscreva-se"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Um catálogo · muitos fornecedores verificados",
+        "title": "Adquira eletrônicos da forma como sua empresa compra.",
+        "subtitle": "Estoque em tempo real em distribuidores autorizados, seus preços de contrato da pesquisa à fatura e entrega no dia seguinte em tudo o que está em estoque localmente.",
+        "browse_catalog": "Navegar catálogo",
+        "request_quote": "Solicitar cotação",
+        "notches": {
+          "search": {
+            "title": "Pesquise ou navegue pelo catálogo completo",
+            "text": "Por produto, marca ou seu próprio SKU"
+          },
+          "guest_cart": {
+            "title": "Crie um carrinho como convidado",
+            "text": "Ele é transferido quando você faz login"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Rede de distribuidores autorizados",
+        "title": "Compre por fornecedor",
+        "authorized": "Distribuidor autorizado",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84.000+",
+            "label": "SKUs no catálogo"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Fornecedores autorizados"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Entrega em itens em estoque"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Navegue pelo sortimento",
+        "title": "Compre por categoria",
+        "all_categories": "Todas as categorias",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Favoritos da multidão",
+            "meta": "Gadgets de casa inteligente a home theater — conectados, pareados e prontos para enviar"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Mais vendidos",
+            "meta": "Smartphones 5G a suportes de carro — embalados, carregados e prontos para enviar em lote."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Compre sem conta",
+        "title": "Popular entre compradores",
+        "see_all": "Ver tudo"
+      },
+      "why_buy": {
+        "eyebrow": "Por que comprar conosco",
+        "title": "Termos diretos, inventário real",
+        "cards": {
+          "stock": {
+            "title": "Estoque em tempo real",
+            "text": "Quantidade em estoque por armazém, com o prazo de entrega quando precisa ser fornecido."
+          },
+          "pricing": {
+            "title": "Preços de contrato em todos os lugares",
+            "text": "Seu preço negociado aparece da pesquisa à fatura, impostos e frete incluídos."
+          },
+          "fulfillment": {
+            "title": "Entrega no dia seguinte",
+            "text": "Pedidos em estoque são enviados no mesmo dia, com garantia do fabricante e devoluções gratuitas em 30 dias."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "O que muda",
+        "title": "Segunda-feira de manhã, em números",
+        "stats": {
+          "reorder": {
+            "value": "2 cliques",
+            "label": "Para refazer o pedido da entrega do mês passado, com as quantidades de linha incluídas"
+          },
+          "trail": {
+            "value": "1 trilha",
+            "label": "De uma lista salva a um pedido feito com histórico de aprovação"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Dos preços exibidos são seus preços de contrato, impostos e frete incluídos"
+          },
+          "calls": {
+            "value": "0 chamadas",
+            "label": "Pedidos, rastreamento e consulta de documentos — sem árvore telefônica"
+          }
+        },
+        "quote": {
+          "text": "“Paramos de manter uma planilha de preços — o site mostra os nossos.”",
+          "name": "Líder de compras",
+          "role": "Grupo de instalações · 6 unidades"
+        }
+      },
+      "brands": {
+        "eyebrow": "Distribuidor autorizado de"
+      },
+      "cta": {
+        "title": "Torne-se um cliente",
+        "text": "Preços de contrato, termos de pagamento acordados e checkout com PO — geralmente aprovado em um dia útil.",
+        "become_customer": "Torne-se um cliente",
+        "talk_to_sales": "Falar com vendas"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Esqueceu a senha"
@@ -1525,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Pesquisar por número, nome ou outros dados",
+        "search_placeholder": "Pesquisar produto, SKU ou n.º do pedido",
         "title": "Pedidos",
         "order_number_label": "Número do pedido",
         "purchase_number_label": "Número do pedido de compra",
@@ -1538,7 +1708,8 @@
         "no_orders_img_alt": "Sem pedidos",
         "buttons": {
           "no_orders": "Continuar navegando",
-          "reset_search": "Resetar pesquisa"
+          "reset_search": "Resetar pesquisa",
+          "find_in_catalog": "Encontrar no catálogo"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1719,82 @@
           "no_results": {
             "title": "Nenhum pedido corresponde à sua pesquisa",
             "description": "Verifique o número do pedido ou pesquise pelo nome do produto ou pelo número do pedido de compra."
+          },
+          "not_ordered": {
+            "title": "Ainda não foi pedido \"{keyword}\"",
+            "description": "Verifique a ortografia ou encontre o produto no catálogo."
           }
+        },
+        "quick_list": {
+          "order_label": "Pedido",
+          "purchase_order": "OC {number}",
+          "invoice": "Fatura {number}",
+          "contains": "Contém",
+          "quantity": "×{quantity}",
+          "items": "Nenhum item | {n} item | {n} itens",
+          "items_summary": "Nenhum item | {n} item: {names} | {n} itens: {names}",
+          "units": "Nenhuma unidade | {n} unidade | {n} unidades",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} item a mais | +{n} itens a mais",
+          "search_summary": "Nenhum pedido para \"{keyword}\" | {n} pedido para \"{keyword}\" · os itens correspondentes aparecem primeiro | {n} pedidos para \"{keyword}\" · os itens correspondentes aparecem primeiro",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Pedir novamente",
+          "title": "Pedir novamente o pedido n.º {number}",
+          "note": "Os preços e o estoque são os atuais, não os de {date}. As quantidades vêm do pedido — altere-as antes de adicionar.",
+          "load_error": "Não foi possível carregar os preços e o estoque atuais. Tente novamente mais tarde.",
+          "prices_error": "Não foi possível carregar os preços atuais. Altere uma quantidade para tentar novamente ou adicione os itens: o carrinho mostra os preços.",
+          "select_all": "Selecionar tudo",
+          "quantity_label": "Quantidade de {name}",
+          "ordered_label": "Pedido",
+          "price_up": "Preço subiu",
+          "price_down": "Preço caiu",
+          "was_price": "antes {price}",
+          "unavailable_title": "Nenhum item | {n} item não pode ser adicionado daqui | {n} itens não podem ser adicionados daqui",
+          "configurable": "Escolha as opções na página do produto.",
+          "add_items": "Adicionar ao carrinho | Adicionar {n} item ao carrinho | Adicionar {n} itens ao carrinho",
+          "added": "Nenhum item adicionado | {n} item do pedido n.º {number} adicionado ao carrinho | {n} itens do pedido n.º {number} adicionados ao carrinho",
+          "limited": "Adicionado menos do que o pedido por causa do estoque ou do limite de quantidade: {names}",
+          "skipped": "Não adicionados ao carrinho: {names}"
+        },
+        "by_item": {
+          "view_label": "Visualização de pedidos",
+          "view_orders": "Pedidos",
+          "view_items": "Itens",
+          "search_placeholder": "Pesquisar por nome, SKU ou marca",
+          "search_button": "Pesquisar itens",
+          "filters_label": "Filtros rápidos",
+          "quick_filters": {
+            "all": "Todos os itens",
+            "reorder_due": "Hora de pedir de novo",
+            "price_changed": "Preço alterado",
+            "low_stock": "Estoque baixo"
+          },
+          "item_label": "Item",
+          "ordered_label": "Pedido",
+          "last_ordered": "Último pedido",
+          "last_ordered_on": "Último pedido em {date}",
+          "price_label": "Preço",
+          "quantity_label": "Qtd.",
+          "orders_count": "Nenhum pedido | {n} pedido | {n} pedidos",
+          "same_price": "Igual à última vez",
+          "select_item": "Selecionar {name}",
+          "selected": "Nenhum item selecionado | {n} item selecionado | {n} itens selecionados",
+          "clear_selection": "Limpar",
+          "added": "Nenhum item adicionado | {n} item adicionado ao carrinho | {n} itens adicionados ao carrinho",
+          "choose_options": "Escolher opções",
+          "history_toggle": "Histórico de pedidos de {name}",
+          "history_title": "Pedidos com este item",
+          "history_load_error": "Não foi possível carregar os pedidos com este item. Tente novamente mais tarde.",
+          "show_orders": "Mostrar estes pedidos | Mostrar este pedido | Mostrar estes {n} pedidos",
+          "empty": {
+            "no_data": "Você ainda não pediu nenhum item",
+            "no_results": "Nenhum item encontrado",
+            "no_results_description": "Tente outra pesquisa ou outro filtro."
+          },
+          "table_description": "Itens pedidos"
         }
       },
       "order_details": {

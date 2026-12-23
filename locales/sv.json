@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "tillämpat"
       }
     },
     "sign_in": {
@@ -846,6 +849,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Tillgänglighet",
+        "unit_price": "Styckpris"
+      },
       "view_mode": {
         "grid_label": "Rutnät",
         "list_label": "Lista",
@@ -903,8 +910,6 @@
           "changed_confirmation": "Produktkonfigurationen har ändrats. Vill du spara den?",
           "check_your_configuration": "Kontrollera din produktkonfiguration",
           "required_section": "Sektionen är obligatorisk",
-          "optional_no_selected": "Anpassa ditt val ytterligare (valfritt)",
-          "required_no_selected": "Slutför alla obligatoriska alternativ för att slutföra ditt val",
           "checklist": {
             "title": "Checklista för konfiguration",
             "done": "(klar)",
@@ -914,7 +919,31 @@
             "fill_it_in": "Fyll i",
             "upload_file": "Ladda upp en fil",
             "check_it_out": "Se alternativ",
-            "review": "Granska"
+            "review": "Granska",
+            "before_you_add": "Innan du lägger i varukorgen:"
+          },
+          "section": {
+            "required": "Obligatoriskt",
+            "options_count": "Inga val | {count} val | {count} val"
+          },
+          "option_price": {
+            "included": "Ingår",
+            "extra_price": "+{price}",
+            "quantity": "· {count} st."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} st."
+          },
+          "options_list": {
+            "search_placeholder": "Sök på namn, märke eller storlek",
+            "search_aria_label": "Sök bland val",
+            "no_results": "Inga val matchar din sökning eller dina filter.",
+            "remove_filter": "Ta bort filter: {value}",
+            "select_column": "Välj",
+            "image_column": "Bild",
+            "name_column": "Namn",
+            "price": "Pris",
+            "extra_cost": "Tillägg i pris"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Anpassat alternativ: {0}",
@@ -925,6 +954,18 @@
             "custom_input": "Anpassad inmatning",
             "predefined_prefix": "Fördefinierad",
             "option_label": "Alternativ {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Grundpris",
+            "options": "Tillval"
+          },
+          "details": {
+            "title": "Detaljer",
+            "button": "Detaljer"
+          },
+          "status": {
+            "ready": "Klart · alla obligatoriska val är gjorda",
+            "required_left": "Inga obligatoriska val kvar | {count} obligatoriskt val kvar | {count} obligatoriska val kvar"
           }
         },
         "options": {
@@ -938,6 +979,17 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Varianter",
+        "configurable": "Konfigurerbar"
+      },
+      "in_stock": {
+        "in_stock": "I lager: {quantity}",
+        "low_stock": "Lågt lager: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Välj filial",
@@ -1417,6 +1469,124 @@
         "subscribe_button": "Prenumerera"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "En katalog · många verifierade leverantörer",
+        "title": "Köp elektronik på det sätt ditt företag handlar.",
+        "subtitle": "Realtidslager hos auktoriserade distributörer, dina avtalspriser från sökning till faktura, och leverans nästa dag på allt som finns i lager lokalt.",
+        "browse_catalog": "Bläddra i katalogen",
+        "request_quote": "Begär offert",
+        "notches": {
+          "search": {
+            "title": "Sök eller bläddra i hela katalogen",
+            "text": "Efter produkt, märke eller din egen SKU"
+          },
+          "guest_cart": {
+            "title": "Skapa en varukorg som gäst",
+            "text": "Den sparas när du loggar in"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Auktoriserat nätverk av distributörer",
+        "title": "Handla efter leverantör",
+        "authorized": "Auktoriserad distributör",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU:er i katalogen"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Auktoriserade leverantörer"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Leverans på artiklar i lager"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Bläddra i sortimentet",
+        "title": "Handla efter kategori",
+        "all_categories": "Alla kategorier",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Populära favoriter",
+            "meta": "Från smarta hem-prylar till hemmabio — anslutna, parkopplade och redo att skickas"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Toppsäljande",
+            "meta": "Från 5G-smartphones till bilhållare — med skal, laddade och redo att skickas i bulk."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Handla utan konto",
+        "title": "Populärt bland köpare",
+        "see_all": "Se alla"
+      },
+      "why_buy": {
+        "eyebrow": "Varför handla hos oss",
+        "title": "Enkla villkor, verkligt lager",
+        "cards": {
+          "stock": {
+            "title": "Lagersaldo i realtid",
+            "text": "Antal i lager per lagerställe, med ledtid när det måste tas fram."
+          },
+          "pricing": {
+            "title": "Avtalspriser överallt",
+            "text": "Ditt förhandlade pris visas från sökning till faktura, inklusive skatt och frakt."
+          },
+          "fulfillment": {
+            "title": "Leverans nästa dag",
+            "text": "Beställningar i lager skickas samma dag, med tillverkargaranti och gratis returer inom 30 dagar."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Vad det förändrar",
+        "title": "Måndag morgon, i siffror",
+        "stats": {
+          "reorder": {
+            "value": "2 klick",
+            "label": "För att beställa förra månadens leverans, inklusive kvantiteter"
+          },
+          "trail": {
+            "value": "1 spår",
+            "label": "Från en sparad lista till en lagd beställning med godkännandehistorik"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Av visade priser är dina avtalspriser, inklusive skatt och frakt"
+          },
+          "calls": {
+            "value": "0 samtal",
+            "label": "Beställning, spårning och dokumentuppslag — ingen telefonkö"
+          }
+        },
+        "quote": {
+          "text": "\"Vi slutade hålla ett kalkylblad med priser — webbplatsen visar våra.\"",
+          "name": "Inköpsansvarig",
+          "role": "Anläggningsgrupp · 6 platser"
+        }
+      },
+      "brands": {
+        "eyebrow": "Auktoriserad distributör för"
+      },
+      "cta": {
+        "title": "Bli kund",
+        "text": "Avtalspriser, överenskomna betalningsvillkor och PO-utcheckning — vanligtvis godkänt inom en arbetsdag.",
+        "become_customer": "Bli kund",
+        "talk_to_sales": "Prata med säljare"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Glömt lösenord"
@@ -1525,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Sök efter nummer, namn eller andra uppgifter",
+        "search_placeholder": "Sök produkt, SKU eller ordernr",
         "title": "Beställningar",
         "order_number_label": "Beställningsnummer",
         "purchase_number_label": "Inköpsorder",
@@ -1538,7 +1708,8 @@
         "no_orders_img_alt": "Inga beställningar",
         "buttons": {
           "no_orders": "Fortsätt bläddra",
-          "reset_search": "Återställ sökning"
+          "reset_search": "Återställ sökning",
+          "find_in_catalog": "Hitta i katalogen"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1719,82 @@
           "no_results": {
             "title": "Inga beställningar matchar din sökning",
             "description": "Kontrollera beställningsnumret eller sök på produktnamn eller inköpsordernummer."
+          },
+          "not_ordered": {
+            "title": "”{keyword}” har inte beställts än",
+            "description": "Kontrollera stavningen eller hitta produkten i katalogen."
           }
+        },
+        "quick_list": {
+          "order_label": "Order",
+          "purchase_order": "Inköpsorder {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Innehåller",
+          "quantity": "×{quantity}",
+          "items": "Inga artiklar | {n} artikel | {n} artiklar",
+          "items_summary": "Inga artiklar | {n} artikel: {names} | {n} artiklar: {names}",
+          "units": "Inga enheter | {n} enhet | {n} enheter",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} artikel till | +{n} artiklar till",
+          "search_summary": "Inga ordrar för ”{keyword}” | {n} order för ”{keyword}” · matchande artiklar visas först | {n} ordrar för ”{keyword}” · matchande artiklar visas först",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Beställ igen",
+          "title": "Beställ order #{number} igen",
+          "note": "Priser och lager är aktuella, inte från {date}. Antalen kommer från ordern — ändra dem innan du lägger till.",
+          "load_error": "Det gick inte att läsa in aktuella priser och lager. Försök igen senare.",
+          "prices_error": "Det gick inte att läsa in aktuella priser. Ändra ett antal för att försöka igen, eller lägg till artiklarna: varukorgen visar deras priser.",
+          "select_all": "Markera alla",
+          "quantity_label": "Antal av {name}",
+          "ordered_label": "Beställt",
+          "price_up": "Priset har höjts",
+          "price_down": "Priset har sänkts",
+          "was_price": "tidigare {price}",
+          "unavailable_title": "Inga artiklar | {n} artikel kan inte läggas till härifrån | {n} artiklar kan inte läggas till härifrån",
+          "configurable": "Välj alternativen på produktsidan.",
+          "add_items": "Lägg i varukorgen | Lägg {n} artikel i varukorgen | Lägg {n} artiklar i varukorgen",
+          "added": "Inga artiklar tillagda | {n} artikel från order #{number} har lagts i varukorgen | {n} artiklar från order #{number} har lagts i varukorgen",
+          "limited": "Färre än beställt lades till på grund av lagret eller antalsgränsen: {names}",
+          "skipped": "Lades inte i varukorgen: {names}"
+        },
+        "by_item": {
+          "view_label": "Ordervy",
+          "view_orders": "Ordrar",
+          "view_items": "Artiklar",
+          "search_placeholder": "Sök på artikelnamn, SKU eller varumärke",
+          "search_button": "Sök artiklar",
+          "filters_label": "Snabbfilter",
+          "quick_filters": {
+            "all": "Alla artiklar",
+            "reorder_due": "Dags att beställa",
+            "price_changed": "Ändrat pris",
+            "low_stock": "Lågt lager"
+          },
+          "item_label": "Artikel",
+          "ordered_label": "Beställt",
+          "last_ordered": "Senast beställd",
+          "last_ordered_on": "Senast beställd {date}",
+          "price_label": "Pris",
+          "quantity_label": "Antal",
+          "orders_count": "Inga ordrar | {n} order | {n} ordrar",
+          "same_price": "Samma som förra gången",
+          "select_item": "Välj {name}",
+          "selected": "Inga artiklar valda | {n} artikel vald | {n} artiklar valda",
+          "clear_selection": "Rensa",
+          "added": "Inga artiklar tillagda | {n} artikel lades i varukorgen | {n} artiklar lades i varukorgen",
+          "choose_options": "Välj alternativ",
+          "history_toggle": "Orderhistorik för {name}",
+          "history_title": "Ordrar med den här artikeln",
+          "history_load_error": "Det gick inte att läsa in ordrarna med den här artikeln. Försök igen senare.",
+          "show_orders": "Visa dessa ordrar | Visa den här ordern | Visa dessa {n} ordrar",
+          "empty": {
+            "no_data": "Du har inte beställt några artiklar än",
+            "no_results": "Inga artiklar hittades",
+            "no_results_description": "Prova en annan sökning eller ett annat filter."
+          },
+          "table_description": "Beställda artiklar"
         }
       },
       "order_details": {

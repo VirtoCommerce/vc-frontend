@@ -1,0 +1,73 @@
+.call-to-action-with-image-block {
+  $plate: "";
+  $image-right: "";
+
+  &--image-right {
+    $image-right: &;
+  }
+
+  // A page's own section is a plate, drawn as a soft widget is; page-builder-sections.scss says which sections are not.
+  &:where(:not(.page-builder-sections--spaced > *, .builder-io *, .vp-builder-io *)) {
+    $plate: &;
+
+    @apply rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+  }
+
+  // The plate is the column: the band's centred width and side padding go.
+  &__container {
+    #{$plate} & {
+      @apply max-w-none px-0;
+    }
+  }
+
+  // The design's hero: copy and photo 1 : 1.5 from lg, 48px apart; stacked below, 40px apart (24px below sm).
+  &__grid {
+    @apply gap-6;
+
+    @media (width >= theme("screens.sm")) {
+      @apply gap-10;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-12;
+    }
+
+    #{$image-right} & {
+      @media (width >= theme("screens.lg")) {
+        @apply grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)];
+      }
+    }
+  }
+
+  &__title {
+    @apply mb-3 font-heading text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.03em];
+
+    @media (width >= theme("screens.sm")) {
+      @apply mb-[1.125rem] text-[length:clamp(2.375rem,1.707rem_+_1.565vw,3.125rem)] leading-[1.02];
+    }
+  }
+
+  &__subtitle {
+    @apply max-w-[56ch] text-[0.96875rem] leading-normal;
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[1.0625rem];
+    }
+  }
+
+  &__buttons {
+    @apply mt-5 gap-2.5;
+
+    @media (width >= theme("screens.sm")) {
+      @apply mt-[1.625rem] gap-3;
+    }
+  }
+
+  &__media {
+    @apply overflow-hidden rounded-[--vc-radius];
+  }
+}

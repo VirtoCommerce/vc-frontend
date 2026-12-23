@@ -1,5 +1,8 @@
 <template>
-  <div class="vc-product-image">
+  <div
+    class="vc-product-image"
+    :class="{ [`vc-product-image--hide-pagination-from--${hidePaginationFrom}`]: hidePaginationFrom }"
+  >
     <Swiper
       v-if="images?.length > 1"
       :modules="[Pagination, Navigation]"
@@ -92,6 +95,8 @@ interface IProps {
   imgSrc?: string;
   lazy?: boolean;
   to?: RouteLocationRaw;
+  /** Hide the carousel's dots from this breakpoint up; without it they show at every width. */
+  hidePaginationFrom?: BreakpointsType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -120,126 +125,4 @@ function slideChanged(swiper: SwiperInstance) {
 }
 </script>
 
-<style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
-
-.vc-product-image {
-  $self: &;
-  $carouselImg: "";
-  $img: "";
-
-  --radius: var(--vc-product-image-radius, var(--vc-radius, 0.5rem));
-
-  @apply relative z-0 max-w-full aspect-square border border-neutral-200 rounded-[--radius];
-
-  &__carousel {
-    @apply h-full w-full;
-  }
-
-  &__carousel-img {
-    $carouselImg: &;
-
-    --vc-image-object-fit: contain;
-    --vc-image-fallback-object-fit: scale-down;
-
-    @apply w-full aspect-square select-none rounded-[--radius];
-
-    &--clickable {
-      @apply cursor-pointer;
-    }
-  }
-
-  &__carousel-btn {
-    @apply absolute top-0 z-[2] hidden h-full cursor-pointer items-center opacity-0 transition-opacity hover:opacity-100 md:flex;
-
-    // Revealed on hover only, so a keyboard user would land on a fully transparent
-    // control. The swiper clips an outset ring (measured: zero clearance on three sides).
-    &:focus-visible {
-      @apply opacity-100;
-
-      @include focus-ring($inset: true);
-    }
-
-    &--prev {
-      @apply left-0 pl-1 pr-5;
-    }
-
-    &--next {
-      @apply right-0 pr-1 pl-5;
-    }
-  }
-
-  &__carousel-arrow {
-    @apply flex h-6 w-6 items-center justify-center rounded-full bg-additional-50;
-
-    .vc-icon {
-      @apply text-neutral-400;
-    }
-  }
-
-  &__carousel-bullets {
-    @apply absolute bottom-0 left-0 z-[1] flex w-full justify-center gap-1 py-2;
-  }
-
-  &__carousel-bullet {
-    @apply inline-block h-2 w-2 rounded-full border box-border border-neutral-400 bg-additional-50;
-
-    &--active {
-      @apply border-neutral-400 bg-neutral-400 outline outline-[1px] outline-additional-50;
-    }
-  }
-
-  &__img {
-    $img: &;
-
-    --vc-image-object-fit: contain;
-    --vc-image-fallback-object-fit: scale-down;
-
-    @apply w-full aspect-square rounded-[--radius];
-  }
-
-  &__slot {
-    @apply absolute inset-0;
-  }
-
-  @at-root .vc-product-card {
-    #{$self} {
-      grid-area: image;
-
-      @apply self-start place-content-stretch;
-    }
-
-    &--view-mode {
-      &--grid {
-        #{$self} {
-          @apply mb-4 aspect-[220/196];
-        }
-
-        #{$carouselImg} {
-          @apply aspect-[220/196];
-        }
-
-        #{$img} {
-          @apply aspect-[220/196];
-        }
-      }
-
-      &--list #{$self} {
-        @apply size-[4.5rem];
-
-        @container (min-width: theme("containers.2xl")) {
-          @apply me-3 size-[5.375rem];
-        }
-      }
-
-      &--item #{$self} {
-        @apply size-[4.5rem];
-
-        @container (min-width: theme("containers.2xl")) {
-          @apply me-3 size-16;
-        }
-      }
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-product-image.scss"></style>

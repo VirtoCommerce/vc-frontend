@@ -106,7 +106,6 @@ const commonData = {
   actionsButton,
 };
 
-// Общая render функция для избежания дублирования
 const renderCard =
   (template: string, additionalData = {}) =>
   (args: Record<string, unknown>) => ({
@@ -457,6 +456,7 @@ export const FullList: StoryType = {
   },
 };
 
+/** The catalog's card: the maker line and a badge above the title, the stock inside the add-to-cart block. */
 export const FullCardRecommendedWay: StoryType = {
   args: {
     viewMode: "grid",
@@ -465,29 +465,33 @@ export const FullCardRecommendedWay: StoryType = {
     <VcProductCard v-bind="args">
       <template #media>
         <VcProductImage v-bind="image" />
+      </template>
 
+      <template #actions>
         <VcProductActions v-bind="actions">
           <VcProductActionsButton v-bind="wishlistButton" />
           <VcProductActionsButton v-bind="actionsButton" />
         </VcProductActions>
       </template>
 
-      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+      <template #eyebrow>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
 
-      <VcProductVendor>Product Vendor</VcProductVendor>
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
       <VcProductProperties>
         <VcProperty label="Label">Value</VcProperty>
         <VcProperty label="Label">Value</VcProperty>
-        <VcProperty label="Label">Value</VcProperty>
       </VcProductProperties>
+
+      <VcProductPrice v-bind="price" />
 
       <VcAddToCart v-bind="availabilityData">
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
       </VcAddToCart>
-
-      <VcProductPrice v-bind="price" />
     </VcProductCard>
   `),
   parameters: {
@@ -497,26 +501,33 @@ export const FullCardRecommendedWay: StoryType = {
 <VcProductCard view-mode="grid">
   <template #media>
     <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+  </template>
 
+  <template #actions>
     <VcProductActions with-background direction="vertical">
       <VcProductActionsButton tooltip-text="Add to wishlist" />
       <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />
     </VcProductActions>
   </template>
 
+  <!-- On every card of a row, empty or not, so the titles of the row stand on one line. -->
+  <template #eyebrow>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
-  <VcProductVendor>{{ product.vendor }}</VcProductVendor>
 
   <VcProductProperties>
     <VcProperty label="SKU">{{ product.sku }}</VcProperty>
-    <VcProperty label="Brand">{{ product.brand }}</VcProperty>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
   </VcProductProperties>
+
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
 
   <VcAddToCart v-bind="product.availabilityData">
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
   </VcAddToCart>
-
-  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
 </VcProductCard>
         `,
       },
@@ -524,6 +535,7 @@ export const FullCardRecommendedWay: StoryType = {
   },
 };
 
+/** The catalog's row: the maker line and a badge above the title, the stock in a cell of its own. */
 export const FullListRecommendedWay: StoryType = {
   args: {
     viewMode: "list",
@@ -532,29 +544,35 @@ export const FullListRecommendedWay: StoryType = {
     <VcProductCard v-bind="args">
       <template #media>
         <VcProductImage v-bind="image" />
+      </template>
 
+      <template #actions>
         <VcProductActions>
           <VcProductActionsButton v-bind="wishlistButton" />
           <VcProductActionsButton v-bind="actionsButton" />
         </VcProductActions>
       </template>
 
-      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+      <template #eyebrow>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
 
-      <VcProductVendor>Product Vendor</VcProductVendor>
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
 
       <VcProductProperties>
         <VcProperty label="Label">Value</VcProperty>
         <VcProperty label="Label">Value</VcProperty>
-        <VcProperty label="Label">Value</VcProperty>
       </VcProductProperties>
 
-      <VcAddToCart v-bind="availabilityData">
+      <VcProductPrice v-bind="{ ...price, singleLine: false }" />
+
+      <VcAddToCart v-bind="availabilityData" />
+
+      <template #status>
         <VcChip v-bind="chip1">1230</VcChip>
         <VcChip v-bind="chip2">23</VcChip>
-      </VcAddToCart>
-
-      <VcProductPrice v-bind="{ ...price, singleLine: false }" />
+      </template>
     </VcProductCard>
   `),
   parameters: {
@@ -564,26 +582,35 @@ export const FullListRecommendedWay: StoryType = {
 <VcProductCard view-mode="list">
   <template #media>
     <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+  </template>
 
+  <template #actions>
     <VcProductActions>
       <VcProductActionsButton tooltip-text="Add to wishlist" />
       <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />
     </VcProductActions>
   </template>
 
+  <template v-if="product.brandName || product.hasVariations" #eyebrow>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
   <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
-  <VcProductVendor>{{ product.vendor }}</VcProductVendor>
 
   <VcProductProperties>
     <VcProperty label="SKU">{{ product.sku }}</VcProperty>
-    <VcProperty label="Brand">{{ product.brand }}</VcProperty>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
   </VcProductProperties>
 
-  <VcAddToCart v-bind="product.availabilityData">
-    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
-  </VcAddToCart>
-
   <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+
+  <VcAddToCart v-bind="product.availabilityData" />
+
+  <template #status>
+    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
+  </template>
 </VcProductCard>
         `,
       },
@@ -781,6 +808,75 @@ export const FullGridQuantityStepper: StoryType = {
   </VcQuantityStepper>
 
   <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+</VcProductCard>
+        `,
+      },
+    },
+  },
+};
+
+/** In the grid the status slot follows the add-to-cart block. */
+export const StatusSlotGrid: StoryType = {
+  args: {
+    viewMode: "grid",
+  },
+  render: renderCard(`
+    <VcProductCard v-bind="args">
+      <template #media>
+        <VcProductImage v-bind="image" />
+
+        <VcProductActions v-bind="actions">
+          <VcProductActionsButton v-bind="wishlistButton" />
+          <VcProductActionsButton v-bind="actionsButton" />
+        </VcProductActions>
+      </template>
+
+      <template #eyebrow>Product Brand</template>
+
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+
+      <VcProductPrice v-bind="price" />
+
+      <VcQuantityStepper :model-value="1" />
+
+      <template #status>
+        <VcChip v-bind="chip1">1230</VcChip>
+        <VcChip v-bind="chip2">23</VcChip>
+      </template>
+    </VcProductCard>
+  `),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The `status` slot takes the stock and in-cart chips. In the grid they follow the add-to-cart block; a " +
+          "list row at least `containers.4xl` wide gives them a cell of their own, a narrower one a line under the " +
+          "product (FullListRecommendedWay).",
+      },
+      source: {
+        code: `
+<VcProductCard view-mode="grid">
+  <template #media>
+    <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+
+    <VcProductActions with-background direction="vertical">
+      <VcProductActionsButton tooltip-text="Add to wishlist" />
+      <VcProductActionsButton icon="compare" tooltip-text="Add to compare" :active="isInCompareList" />
+    </VcProductActions>
+  </template>
+
+  <template #eyebrow>{{ product.brandName }}</template>
+
+  <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
+
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" single-line />
+
+  <VcQuantityStepper v-model="quantity" />
+
+  <template #status>
+    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
+  </template>
 </VcProductCard>
         `,
       },

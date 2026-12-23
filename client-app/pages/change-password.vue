@@ -1,19 +1,19 @@
 <template>
   <VcEmptyPage
-    class="sign-in"
+    class="change-password"
     icon="outline-security"
     image="sign-in.jpg"
     hide-mobile-side
     :status-color="isSucceeded ? 'success' : 'secondary'"
   >
-    <div class="w-full sm:pe-8 md:pe-16 lg:pe-24">
-      <VcTypography tag="h1" class="mb-8">
+    <div class="change-password__content">
+      <VcTypography tag="h1" class="change-password__title">
         {{ $t("pages.change_password.header") }}
       </VcTypography>
 
       <ChangePasswordForm v-if="!isSucceeded" @succeeded="onSucceeded()" />
 
-      <div v-else class="text-base">
+      <div v-else class="change-password__message">
         {{ $t("pages.change_password.success_message") }}
       </div>
     </div>
@@ -41,3 +41,31 @@ function onSucceeded() {
   void broadcast.emit(openReturnUrl, undefined, TabsType.ALL);
 }
 </script>
+
+<style lang="scss">
+.change-password {
+  &__content {
+    @apply w-full;
+
+    @media (width >= theme("screens.sm")) {
+      @apply pe-8;
+    }
+
+    @media (width >= theme("screens.md")) {
+      @apply pe-16;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply pe-24;
+    }
+  }
+
+  &__title {
+    @apply mb-8;
+  }
+
+  &__message {
+    @apply text-base;
+  }
+}
+</style>

@@ -1,0 +1,82 @@
+@use "@/ui-kit/styles/field-size" as *;
+
+.vc-select {
+  $scroll: "";
+
+  --radius: var(--vc-select-radius, var(--vc-radius, 0.5rem));
+
+  @include field-label-properties;
+
+  @apply flex flex-col;
+
+  &__container {
+    @apply relative rounded-[--radius];
+  }
+
+  // The card is the select's own: VcPopover only places it. May be teleported, so it declares its
+  // own tokens.
+  &__dropdown {
+    // VcDropdownMenu's tokens style it too, as themes and forks set them for every dropdown list.
+    --dropdown-max-height: var(--vc-select-dropdown-max-height, var(--vc-dropdown-menu-max-height, 12rem));
+    --dropdown-radius: var(--vc-select-dropdown-radius, var(--vc-dropdown-menu-radius, var(--vc-radius, 0.5rem)));
+    --dropdown-bg-color: var(
+      --vc-select-dropdown-bg-color,
+      var(--vc-dropdown-menu-bg-color, var(--color-additional-50))
+    );
+
+    @apply flex flex-col overflow-hidden rounded-[--dropdown-radius] bg-[--dropdown-bg-color] shadow-lg select-none;
+  }
+
+  &__scroll {
+    $scroll: &;
+
+    @apply max-h-[--dropdown-max-height] w-full;
+  }
+
+  // The dropdown clips its corners, so corner options take its radius or their ring is cut; this holds at
+  // rest, not once the list scrolls.
+  &__list {
+    $paging: "";
+
+    // The options take the dropdown's surface, so its token tints them too.
+    --vc-menu-item-bg-color: var(--dropdown-bg-color);
+
+    @apply w-full;
+
+    // The pager's spinner shows below the list; the pager itself stays mounted without it.
+    &--paging {
+      $paging: &;
+    }
+
+    #{$scroll}:first-child & > :first-child {
+      --vc-menu-item-radius: var(--dropdown-radius) var(--dropdown-radius) 0 0;
+    }
+
+    &:not(#{$paging}) > :last-child {
+      --vc-menu-item-radius: 0 0 var(--dropdown-radius) var(--dropdown-radius);
+    }
+
+    #{$scroll}:first-child &:not(#{$paging}) > :only-child {
+      --vc-menu-item-radius: var(--dropdown-radius);
+    }
+
+    // The options' divider continues onto the spinner below, in their colour.
+    &:where(#{$paging}) {
+      @apply border-b;
+
+      border-color: var(--vc-menu-item-divider-color, var(--color-neutral-100));
+    }
+  }
+
+  &__loading {
+    @apply flex w-full justify-center;
+  }
+
+  &__loading-text {
+    @apply sr-only;
+  }
+
+  &__live-region {
+    @apply sr-only;
+  }
+}

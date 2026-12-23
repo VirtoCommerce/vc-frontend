@@ -21,16 +21,4 @@ interface IProps {
 defineProps<IProps>();
 </script>
 
-<style scoped lang="scss">
-.vc-list-item {
-  @apply marker:text-xl marker:text-primary;
-
-  &__title {
-    @apply font-black;
-  }
-
-  &__description {
-    @apply text-sm;
-  }
-}
-</style>
+<style scoped lang="scss" src="./vc-list-item.scss"></style>

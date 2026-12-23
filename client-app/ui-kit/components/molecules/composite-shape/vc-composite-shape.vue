@@ -34,29 +34,7 @@ const props = withDefaults(defineProps<IProps>(), {
 .vc-composite-shape {
   --props-size: v-bind(props.size);
   --props-icon-size: v-bind(props.iconSize);
-
-  --size: var(--props-size, var(--vc-composite-shape-size, 15rem));
-  --icon-size: var(--props-icon-size, var(--vc-composite-shape-icon-size, 36%));
-  --icon-top: var(--vc-composite-shape-icon-top, 6%);
-  --icon-left: var(--vc-composite-shape-icon-left, -12.5%);
-  --icon-right: var(--vc-composite-shape-icon-right, auto);
-  --icon-bottom: var(--vc-composite-shape-icon-bottom, auto);
-
-  // `initial` drops a design's mask, so both shapes keep VcShape's own polygon.
-  --vc-shape-mask-image: initial;
-
-  @apply relative size-[--size];
-
-  &__image {
-    --vc-shape-size: var(--size);
-
-    @apply size-full;
-  }
-
-  &__icon {
-    --vc-shape-size: 100%;
-
-    @apply absolute top-[--icon-top] bottom-[--icon-bottom] left-[--icon-left] right-[--icon-right] size-[--icon-size];
-  }
 }
 </style>
+
+<style lang="scss" src="./vc-composite-shape.scss"></style>

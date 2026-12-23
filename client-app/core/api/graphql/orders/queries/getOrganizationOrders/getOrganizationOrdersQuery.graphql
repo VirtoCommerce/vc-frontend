@@ -8,6 +8,7 @@ query GetOrganizationOrders(
   $first: Int
   $facet: String
   $organizationId: String
+  $withItems: Boolean = false
 ) {
   organizationOrders(
     filter: $filter
@@ -56,6 +57,23 @@ query GetOrganizationOrders(
       customerId
       customerName
       purchaseOrderNumber
+      matchedLineItemIds @include(if: $withItems)
+      items @include(if: $withItems) {
+        id
+        productId
+        name
+        sku
+        imageUrl
+        isGift
+        quantity
+        showPlacedPrice
+        price {
+          ...money
+        }
+        placedPrice {
+          ...money
+        }
+      }
     }
     term_facets {
       name

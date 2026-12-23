@@ -1,0 +1,10 @@
+// Soft's product properties are chips side by side (vc-property.scss draws them), wrapping when they do not fit. Each
+// names the property in the page's ink and gives its value muted. Their display is a token, so soft's card hides them
+// where its row has no place for them (vc-product-card.scss).
+.vc-product-properties {
+  --vc-property-font-size: theme("fontSize.xs");
+  --vc-property-label-color: var(--color-neutral-950);
+  --vc-property-value-color: var(--color-neutral-700);
+
+  @apply [display:var(--vc-product-properties-display,flex)] flex-row flex-wrap content-start gap-[0.3125rem];
+}

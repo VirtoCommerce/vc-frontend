@@ -58,3 +58,11 @@ $-sizes: (
     --line-height: initial;
   }
 }
+
+// A field's caption (its VcLabel) takes the field tokens. Unset, each one is guaranteed-invalid, so the label
+// keeps its own size and colour.
+@mixin field-label-properties {
+  --vc-label-color: var(--vc-input-label-color);
+  --vc-label-font-size: var(--vc-input-label-font-size);
+  --vc-label-line-height: var(--vc-input-label-line-height);
+}

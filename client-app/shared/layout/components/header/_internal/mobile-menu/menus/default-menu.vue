@@ -1,5 +1,5 @@
 <template>
-  <ul class="mt-4 flex grow flex-col gap-y-2">
+  <ul class="default-menu">
     <li v-for="item in items" :key="item.title">
       <ExtensionPoint
         category="mobileMenu"
@@ -13,7 +13,7 @@
             :link="item"
             :count="toValue(extensionProps?.count)"
             :format-text-function="capitalize"
-            class="py-1 text-lg"
+            class="default-menu__link"
             @close="$emit('close')"
             @select="$emit('selectItem', item)"
           >
@@ -46,3 +46,9 @@ interface IEmits {
   (event: "selectItem", item: ExtendedMenuLinkType): void;
 }
 </script>
+
+<style lang="scss">
+.default-menu {
+  @apply mt-4 flex grow flex-col gap-y-2;
+}
+</style>

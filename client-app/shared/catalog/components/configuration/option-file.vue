@@ -4,6 +4,7 @@
       data-test-id="file-option"
       :files="files"
       v-bind="fileOptions"
+      view="vertical"
       removable
       @add-files="onAddFiles"
       @remove-files="onRemoveFiles"

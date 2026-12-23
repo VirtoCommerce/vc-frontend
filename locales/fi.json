@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "käytössä"
       }
     },
     "sign_in": {
@@ -846,6 +849,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Saatavuus",
+        "unit_price": "Yksikköhinta"
+      },
       "view_mode": {
         "grid_label": "Ruudukko",
         "list_label": "Lista",
@@ -903,8 +910,6 @@
           "changed_confirmation": "Tuotteen kokoonpano on muuttunut. Haluatko tallentaa sen?",
           "check_your_configuration": "Tarkista tuotteen kokoonpano",
           "required_section": "Osio on pakollinen",
-          "optional_no_selected": "Mukauta valintaasi lisää (valinnainen)",
-          "required_no_selected": "Täytä kaikki pakolliset vaihtoehdot viimeistelläksesi valintasi",
           "checklist": {
             "title": "Määritysten tarkistuslista",
             "done": "(valmis)",
@@ -914,7 +919,31 @@
             "fill_it_in": "Täytä",
             "upload_file": "Lataa tiedosto",
             "check_it_out": "Tutustu",
-            "review": "Tarkista"
+            "review": "Tarkista",
+            "before_you_add": "Ennen kuin lisäät ostoskoriin:"
+          },
+          "section": {
+            "required": "Pakollinen",
+            "options_count": "Ei valintoja | {count} valinta | {count} valintaa"
+          },
+          "option_price": {
+            "included": "Sisältyy",
+            "extra_price": "+{price}",
+            "quantity": "· {count} kpl"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} kpl"
+          },
+          "options_list": {
+            "search_placeholder": "Hae nimellä, merkillä tai koolla",
+            "search_aria_label": "Hae valintoja",
+            "no_results": "Mikään valinta ei vastaa hakuasi tai suodattimia.",
+            "remove_filter": "Poista suodatin: {value}",
+            "select_column": "Valitse",
+            "image_column": "Kuva",
+            "name_column": "Nimi",
+            "price": "Hinta",
+            "extra_cost": "Lisähinta"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Mukautettu vaihtoehto: {0}",
@@ -925,6 +954,18 @@
             "custom_input": "Mukautettu syöte",
             "predefined_prefix": "Esivalittu",
             "option_label": "Vaihtoehto {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Perushinta",
+            "options": "Valinnat"
+          },
+          "details": {
+            "title": "Tiedot",
+            "button": "Tiedot"
+          },
+          "status": {
+            "ready": "Valmis · kaikki pakolliset valinnat tehty",
+            "required_left": "Ei pakollisia valintoja jäljellä | {count} pakollinen valinta jäljellä | {count} pakollista valintaa jäljellä"
           }
         },
         "options": {
@@ -938,6 +979,17 @@
       },
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
+      },
+      "product_options_badge": {
+        "variants": "Vaihtoehdot",
+        "configurable": "Muokattava"
+      },
+      "in_stock": {
+        "in_stock": "Varastossa: {quantity}",
+        "low_stock": "Vähän varastossa: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Valitse toimipiste",
@@ -1417,6 +1469,124 @@
         "subscribe_button": "Tilaa"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Yksi luettelo · monta todennettua toimittajaa",
+        "title": "Hanki elektroniikkaa yrityksesi tapaan.",
+        "subtitle": "Reaaliaikainen varasto valtuutetuilta jakelijoilta, sopimushintasi hausta laskuun ja seuraavan päivän toimitus kaikelle paikallisesti varastoidulle.",
+        "browse_catalog": "Selaa luetteloa",
+        "request_quote": "Pyydä tarjous",
+        "notches": {
+          "search": {
+            "title": "Hae tai selaa koko luetteloa",
+            "text": "Tuotteen, merkin tai oman SKU:si mukaan"
+          },
+          "guest_cart": {
+            "title": "Luo ostoskori vieraana",
+            "text": "Se säilyy, kun kirjaudut sisään"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Valtuutettu jakeluverkosto",
+        "title": "Osta toimittajittain",
+        "authorized": "Valtuutettu jakelija",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU:ta luettelossa"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Valtuutettua toimittajaa"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Toimitus varastossa oleville tuotteille"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Selaa valikoimaa",
+        "title": "Osta kategorian mukaan",
+        "all_categories": "Kaikki kategoriat",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Suosittuja",
+            "meta": "Älykkäistä kodin laitteista kotiteatteriin — kytketty, paritettu ja valmiina lähetettäväksi"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Suosituimmat",
+            "meta": "5G-älypuhelimista autotelineisiin — koteloitu, ladattu ja valmiina lähetettäväksi irtotavarana."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Osta ilman tiliä",
+        "title": "Suosittua ostajien keskuudessa",
+        "see_all": "Katso kaikki"
+      },
+      "why_buy": {
+        "eyebrow": "Miksi ostaa meiltä",
+        "title": "Selkeät ehdot, todellinen varasto",
+        "cards": {
+          "stock": {
+            "title": "Reaaliaikainen varasto",
+            "text": "Varastosaldo varastoittain sekä toimitusaika, kun tuote on hankittava."
+          },
+          "pricing": {
+            "title": "Sopimushinnat kaikkialla",
+            "text": "Neuvoteltu hintasi näkyy hausta laskuun, verot ja rahti sisältyvät hintaan."
+          },
+          "fulfillment": {
+            "title": "Seuraavan päivän toimitus",
+            "text": "Varastossa olevat tilaukset lähetetään saman päivän aikana, valmistajan takuulla ja ilmaisilla palautuksilla 30 päivän sisällä."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Mitä se muuttaa",
+        "title": "Maanantaiaamu numeroina",
+        "stats": {
+          "reorder": {
+            "value": "2 napsautusta",
+            "label": "Tilataksesi uudelleen viime kuukauden toimituksen, rivimäärät mukaan lukien"
+          },
+          "trail": {
+            "value": "1 polku",
+            "label": "Tallennuslistasta asetettuun tilaukseen hyväksyntähistorialla"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Näytetyistä hinnoista ovat sopimushintojasi, verot ja rahti sisältyvät"
+          },
+          "calls": {
+            "value": "0 puhelua",
+            "label": "Tilaaminen, seuranta ja dokumenttien haku — ei puhelinvalikkoa"
+          }
+        },
+        "quote": {
+          "text": "“Lopetimme hintojen laskentataulukon pitämisen — sivusto näyttää omat hintamme.”",
+          "name": "Hankintapäällikkö",
+          "role": "Tilahallinto · 6 toimipaikkaa"
+        }
+      },
+      "brands": {
+        "eyebrow": "Valtuutettu jakelija"
+      },
+      "cta": {
+        "title": "Ryhdy asiakkaaksi",
+        "text": "Sopimushinnat, sovitut maksuehdot ja PO-maksu — yleensä hyväksytty yhden työpäivän kuluessa.",
+        "become_customer": "Ryhdy asiakkaaksi",
+        "talk_to_sales": "Ota yhteyttä myyntiin"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Unohdettu salasana"
@@ -1525,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Hae numerolla, nimellä tai muilla tiedoilla",
+        "search_placeholder": "Hae tuotetta, SKU:ta tai tilausnumeroa",
         "title": "Tilaukset",
         "order_number_label": "Tilausnumero",
         "purchase_number_label": "Ostotilaus",
@@ -1538,7 +1708,8 @@
         "no_orders_img_alt": "Ei tilauksia",
         "buttons": {
           "no_orders": "Jatka selaamista",
-          "reset_search": "Nollaa haku"
+          "reset_search": "Nollaa haku",
+          "find_in_catalog": "Etsi luettelosta"
         },
         "empty_states": {
           "no_data": {
@@ -1548,7 +1719,82 @@
           "no_results": {
             "title": "Hakuasi vastaavia tilauksia ei löytynyt",
             "description": "Tarkista tilausnumero tai hae tuotteen nimellä tai ostotilauksen numerolla."
+          },
+          "not_ordered": {
+            "title": "Tuotetta ”{keyword}” ei ole vielä tilattu",
+            "description": "Tarkista kirjoitusasu tai etsi tuote luettelosta."
           }
+        },
+        "quick_list": {
+          "order_label": "Tilaus",
+          "purchase_order": "Ostotilaus {number}",
+          "invoice": "Lasku {number}",
+          "contains": "Sisältää",
+          "quantity": "×{quantity}",
+          "items": "Ei tuotteita | {n} tuote | {n} tuotetta",
+          "items_summary": "Ei tuotteita | {n} tuote: {names} | {n} tuotetta: {names}",
+          "units": "Ei kappaleita | {n} kpl | {n} kpl",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} tuote lisää | +{n} tuotetta lisää",
+          "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Tilaa uudelleen",
+          "title": "Tilaa tilaus #{number} uudelleen",
+          "note": "Hinnat ja saatavuus ovat nykyiset, eivät päivän {date}. Määrät ovat tilauksesta — muuta niitä ennen lisäämistä.",
+          "load_error": "Nykyisiä hintoja ja saatavuutta ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "prices_error": "Nykyisiä hintoja ei voitu ladata. Muuta määrää yrittääksesi uudelleen tai lisää tuotteet: ostoskori näyttää niiden hinnat.",
+          "select_all": "Valitse kaikki",
+          "quantity_label": "Tuotteen {name} määrä",
+          "ordered_label": "Tilattu",
+          "price_up": "Hinta noussut",
+          "price_down": "Hinta laskenut",
+          "was_price": "aiemmin {price}",
+          "unavailable_title": "Ei tuotteita | {n} tuotetta ei voi lisätä täältä | {n} tuotetta ei voi lisätä täältä",
+          "configurable": "Valitse sen vaihtoehdot tuotesivulla.",
+          "add_items": "Lisää ostoskoriin | Lisää {n} tuote ostoskoriin | Lisää {n} tuotetta ostoskoriin",
+          "added": "Tuotteita ei lisätty | {n} tuote tilauksesta #{number} lisättiin ostoskoriin | {n} tuotetta tilauksesta #{number} lisättiin ostoskoriin",
+          "limited": "Lisättiin tilattua vähemmän saatavuuden tai määrärajan vuoksi: {names}",
+          "skipped": "Ei lisätty ostoskoriin: {names}"
+        },
+        "by_item": {
+          "view_label": "Tilausten näkymä",
+          "view_orders": "Tilaukset",
+          "view_items": "Tuotteet",
+          "search_placeholder": "Hae tuotteen nimellä, SKU:lla tai brändillä",
+          "search_button": "Hae tuotteita",
+          "filters_label": "Pikasuodattimet",
+          "quick_filters": {
+            "all": "Kaikki tuotteet",
+            "reorder_due": "Aika tilata",
+            "price_changed": "Hinta muuttunut",
+            "low_stock": "Vähissä"
+          },
+          "item_label": "Tuote",
+          "ordered_label": "Tilattu",
+          "last_ordered": "Viimeksi tilattu",
+          "last_ordered_on": "Viimeksi tilattu {date}",
+          "price_label": "Hinta",
+          "quantity_label": "Määrä",
+          "orders_count": "Ei tilauksia | {n} tilaus | {n} tilausta",
+          "same_price": "Sama kuin viimeksi",
+          "select_item": "Valitse {name}",
+          "selected": "Ei valittuja tuotteita | {n} tuote valittu | {n} tuotetta valittu",
+          "clear_selection": "Tyhjennä",
+          "added": "Tuotteita ei lisätty | {n} tuote lisätty ostoskoriin | {n} tuotetta lisätty ostoskoriin",
+          "choose_options": "Valitse vaihtoehdot",
+          "history_toggle": "Tilaushistoria: {name}",
+          "history_title": "Tilaukset, joissa tämä tuote on",
+          "history_load_error": "Tämän tuotteen tilauksia ei voitu ladata. Yritä myöhemmin uudelleen.",
+          "show_orders": "Näytä nämä tilaukset | Näytä tämä tilaus | Näytä nämä {n} tilausta",
+          "empty": {
+            "no_data": "Et ole vielä tilannut tuotteita",
+            "no_results": "Tuotteita ei löytynyt",
+            "no_results_description": "Kokeile toista hakua tai suodatinta."
+          },
+          "table_description": "Tilatut tuotteet"
         }
       },
       "order_details": {

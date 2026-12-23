@@ -150,3 +150,25 @@ export const AddToCart: StoryType = {
     </VcLineItems>`,
   }),
 };
+
+export const Eyebrow: StoryType = {
+  args: {
+    items: [
+      { ...preparedLineItemMock2, id: "1" },
+      { ...preparedLineItemMock2, id: "2" },
+    ],
+    withImage: true,
+    withProperties: true,
+    withPrice: true,
+    removable: true,
+  },
+  render: (args) => ({
+    setup: () => ({ args }),
+    template: `<VcLineItems v-bind="args">
+      <template #eyebrow="{ item }">
+        Product Brand
+        <VcBadge v-if="item.id === '2'" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
+    </VcLineItems>`,
+  }),
+};

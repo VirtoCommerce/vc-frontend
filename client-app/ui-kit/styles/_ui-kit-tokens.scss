@@ -1033,6 +1033,10 @@
 // Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
 // a design's or a fork's token in dark, and `_dark-kit.scss` (`vc.kit`) would beat a design's `html.dark[data-design]`.
 html.dark {
+  // The raised popover gets an edge in dark; a popover that sets these tokens itself keeps its own.
+  --vc-popover-border-width: 1px;
+  --vc-popover-border-color: var(--color-vc-popover-border, color-mix(in srgb, var(--color-additional-50), white 16%));
+
   // Dark -50 sits too close to the panel, so tonal badges keep -100.
   --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
   --vc-badge-tonal-secondary-bg: var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
@@ -1043,12 +1047,30 @@ html.dark {
   --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
   --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
 
+  // The -800 ink is too dim on the dark soft fill.
+  --vc-button-soft-primary-text:   var(--color-vc-text-soft-primary,   var(--color-primary-900));
+  --vc-button-soft-secondary-text: var(--color-vc-text-soft-secondary, var(--color-secondary-900));
+  --vc-button-soft-accent-text:    var(--color-vc-text-soft-accent,    var(--color-accent-900));
+  --vc-button-soft-neutral-text:   var(--color-vc-text-soft-neutral,   var(--color-neutral-900));
+  --vc-button-soft-success-text:   var(--color-vc-text-soft-success,   var(--color-success-900));
+  --vc-button-soft-danger-text:    var(--color-vc-text-soft-danger,    var(--color-danger-900));
+  --vc-button-soft-info-text:      var(--color-vc-text-soft-info,      var(--color-info-900));
+  --vc-button-soft-warning-text:   var(--color-vc-text-soft-warning,   var(--color-warning-900));
+
+  // Tonal chip text takes -900 of the inverted scale (light: -800).
+  @each $color in (primary, secondary, neutral, info, success, warning, danger, accent) {
+    --vc-chip-tonal-#{$color}-text: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
+  }
+
+  // Accent-500 stays dark on the dark scales, 3.0-3.6:1 on the panel; 700 is the first step that clears 4.5:1 in all 7.
+  --vc-tab-switch-hover-color: var(--color-accent-700);
+
   @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
     --vc-empty-view-#{$color}-plate-bg: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
     --vc-empty-view-#{$color}-icon: color-mix(
       in srgb,
       var(--color-#{$color}-500) #{$icon-mix},
-      var(--color-additional-950)
+      var(--color-neutral-950)
     );
   }
 
@@ -1056,7 +1078,7 @@ html.dark {
   // parts below. The light values are on `:root` above; the backdrop needs no dark value, the inverted scale gives it.
   // The ground shadow would come out lighter than the object on the inverted scale; the surface stays light.
   --vc-drawing-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
-  --vc-drawing-surface-color: var(--color-additional-950);
+  --vc-drawing-surface-color: var(--color-neutral-950);
 
   // Tinted backdrops: a lifted disc tinted with the scale's 500 step.
   --vc-drawing-tinted-backdrop-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
@@ -1073,14 +1095,14 @@ html.dark {
   );
 
   // Highlights stay light: a light tint of the same hue.
-  --vc-drawing-pale-highlight-color: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-additional-950));
-  --vc-drawing-highlight-color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-additional-950));
+  --vc-drawing-pale-highlight-color: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-neutral-950));
+  --vc-drawing-highlight-color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-950));
   --vc-drawing-tinted-pale-highlight-color: color-mix(
     in srgb,
     var(--color-primary-500) 12%,
-    var(--color-additional-950)
+    var(--color-neutral-950)
   );
-  --vc-drawing-tinted-highlight-color: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-additional-950));
+  --vc-drawing-tinted-highlight-color: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-neutral-950));
 
   --vc-drawing-badge-color: var(--color-success-400);
 }

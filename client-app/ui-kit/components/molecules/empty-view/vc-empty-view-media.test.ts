@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -127,9 +126,12 @@ describe("the drawing table", () => {
       ...EMPTY_VIEW_DRAWINGS.map((icon) => resolveEmptyViewMedia({ variant: "empty", icon }).glyph),
       ...["search", "error"].map((variant) => resolveEmptyViewMedia({ variant }).glyph),
     ];
-    const outlineDir = path.join(process.cwd(), "client-app/ui-kit/icons/outline");
+    // A glob relative to this file, not a path from the working directory: the kit's own repository has no client-app.
+    const outlineIcons = new Set(
+      Object.keys(import.meta.glob("../../../icons/outline/*.svg")).map((file) => path.basename(file, ".svg")),
+    );
 
-    expect(glyphs.filter((glyph) => !existsSync(path.join(outlineDir, `${glyph}.svg`)))).toEqual([]);
+    expect(glyphs.filter((glyph) => !glyph || !outlineIcons.has(glyph))).toEqual([]);
   });
 
   it("lets color win over the variant's and the drawing's own", () => {

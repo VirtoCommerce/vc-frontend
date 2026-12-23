@@ -1,0 +1,30 @@
+@use "@/ui-kit/styles/variant-picker-corner" as *;
+
+.vc-variant-picker-group {
+  --gap: var(--vc-variant-picker-group-gap, theme("spacing.2"));
+
+  @apply flex flex-wrap gap-[--gap];
+
+  &--columns {
+    @apply grid grid-cols-[repeat(var(--columns),minmax(0,1fr))];
+
+    @each $count in 1, 2, 3, 4 {
+      &--#{$count} {
+        --columns: var(--vc-variant-picker-group-columns, #{$count});
+      }
+    }
+  }
+
+  // Room for the content a picker shows over its top-end corner (VcVariantPicker `corner` slot), so it never covers
+  // the row above or leaves the group: at the group's edges and between its children.
+  &--with-corner {
+    padding-top: $corner-rise;
+    padding-inline-end: $corner-overhang;
+    row-gap: calc(var(--gap) + #{$corner-rise});
+    column-gap: calc(var(--gap) + #{$corner-overhang});
+  }
+
+  &__wrapper {
+    @apply flex items-center;
+  }
+}

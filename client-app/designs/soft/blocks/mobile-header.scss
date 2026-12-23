@@ -1,0 +1,100 @@
+.mobile-header {
+  $stuck: "";
+  $search-visible: "";
+  $top: "";
+  $bottom: "";
+  // The desktop strip's height (top-header).
+  $strip-height: 2rem;
+
+  // The plate below draws the shadow. The top margin is the strip's height: the strip sits in it, out of the box that
+  // pins, so it scrolls away with the page as the desktop's strip does and the plate pins flush.
+  @apply mt-[#{$strip-height}] shadow-none;
+
+  &--stuck {
+    $stuck: &;
+  }
+
+  &--search-visible {
+    $search-visible: &;
+  }
+
+  // The addresses, as the desktop's top strip (top-header): no fill, the canvas shows through.
+  &__top {
+    $top: &;
+
+    @apply absolute inset-x-0 bottom-full h-[#{$strip-height}] border-b-0 bg-transparent text-xs/[1.55];
+
+    // After an announcement it is not the first child. Relative, as classic, keeps it above the plate.
+    &:where(:not(:first-child)) {
+      @apply relative bottom-auto;
+    }
+  }
+
+  // Under an announcement the strip follows it in the flow, as on the desktop, and the margin goes.
+  &:where(:has(> #{$top}:not(:first-child))) {
+    @apply mt-0;
+  }
+
+  // The plate: the bar as one glass surface (app-header's) inside the frame's side space, its rows taking its corners.
+  &__bottom {
+    $bottom: &;
+
+    // The desktop plate's shadow step (app-header).
+    --vc-shadow-default-1: var(--app-header-plate-line);
+    --vc-shadow-default-2: 0 10px 34px color-mix(in srgb, var(--color-neutral-950) 10%, transparent);
+
+    @apply rounded-[--vc-plate-radius];
+
+    box-shadow: var(--vc-shadow-default-2);
+    transition:
+      border-radius var(--app-header-transition),
+      box-shadow var(--app-header-transition);
+
+    #{$stuck} & {
+      --vc-shadow-default-2: var(--app-header-plate-lift);
+
+      @apply rounded-ss-none rounded-se-none;
+    }
+
+    // The search panel takes the plate's bottom corners (mobile-search-bar).
+    #{$search-visible} & {
+      @apply rounded-es-none rounded-ee-none;
+    }
+  }
+
+  &__custom,
+  &__bar {
+    @apply rounded-[inherit] bg-transparent;
+
+    // On a pseudo-element: a backdrop-filter on the row would make it the containing block of its fixed descendants.
+    &::before {
+      @apply absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,var(--app-header-plate-tint-top),var(--mobile-header-plate-tint-middle,var(--app-header-plate-tint-middle))_calc(var(--app-header-plate-tint-middle-position)*100%),var(--app-header-plate-tint-bottom))] content-[''];
+
+      backdrop-filter: var(--app-header-plate-backdrop-filter);
+      box-shadow: var(--app-header-plate-sheen), var(--vc-shadow-default-1);
+
+      // Under an announcement the strip pins with the plate, so the glass reaches up behind it: the page scrolls under.
+      // Square at once: inherited, the top corners stay round through the plate's transition, under the announcement.
+      :where(#{$stuck} #{$top}:not(:first-child) + #{$bottom}) > & {
+        @apply -top-[#{$strip-height}] rounded-ss-none rounded-se-none;
+      }
+    }
+  }
+
+  &__bar {
+    @apply gap-x-2 border-b-0;
+  }
+
+  &__menu-button {
+    @apply pe-2;
+  }
+
+  &__right {
+    @apply pe-3;
+  }
+
+  // The link colour, not secondary-600: that one falls under 3:1 on black-gold's plate.
+  &__icon {
+    --vc-icon-color: var(--header-bottom-link-color);
+  }
+}

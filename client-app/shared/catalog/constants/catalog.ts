@@ -8,3 +8,6 @@ export enum CatalogControl {
   PurchasedBefore = "purchasedBefore",
   Branches = "branches",
 }
+
+/** The name the store sends the price facet under, whatever its case. */
+export const PRICE_FACET_NAME = "price";

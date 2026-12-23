@@ -1,0 +1,49 @@
+.demo-home-changes {
+  &__stats {
+    @apply gap-3;
+
+    @media (width >= theme("screens.sm")) {
+      @apply gap-6;
+    }
+  }
+
+  &__stat {
+    @apply border-neutral-300;
+  }
+
+  &__value {
+    @apply font-bold tracking-[-0.0625rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-4xl leading-none;
+    }
+  }
+
+  &__label {
+    @apply text-xs;
+
+    @media (width >= theme("screens.xs")) {
+      @apply text-sm;
+    }
+  }
+
+  &__quote {
+    @apply bg-neutral-950 p-8 text-additional-50;
+  }
+
+  &__text {
+    @apply text-xl;
+  }
+
+  &__avatar {
+    @apply size-14;
+  }
+
+  &__name {
+    @apply text-sm font-bold;
+  }
+
+  &__role {
+    @apply text-xs;
+  }
+}

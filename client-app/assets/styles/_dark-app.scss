@@ -1,7 +1,28 @@
 @use "sass:meta";
 
 html.dark {
+  @include meta.load-css("dark/modules/customer-reviews/product-reviews");
+  @include meta.load-css("dark/pages/brands");
+  @include meta.load-css("dark/pages/home");
+  @include meta.load-css("dark/shared/account/coupon-item");
+  @include meta.load-css("dark/shared/cart/coupon-card");
+  @include meta.load-css("dark/shared/catalog/category-selector");
+  @include meta.load-css("dark/shared/catalog/product-configuration");
   @include meta.load-css("dark/shared/catalog/product-pickup-locations");
+  @include meta.load-css("dark/shared/catalog/product-videos");
   @include meta.load-css("dark/shared/checkout/select-address-map-view");
+  @include meta.load-css("dark/shared/demo-home/demo-home-brands");
+  @include meta.load-css("dark/shared/demo-home/demo-home-category-tile");
+  @include meta.load-css("dark/shared/demo-home/demo-home-changes");
+  @include meta.load-css("dark/shared/demo-home/demo-home-cta");
+  @include meta.load-css("dark/shared/demo-home/demo-home-heading");
+  @include meta.load-css("dark/shared/demo-home/demo-home-hero-link");
+  @include meta.load-css("dark/shared/demo-home/demo-home-plate");
+  @include meta.load-css("dark/shared/demo-home/demo-home-suppliers");
+  @include meta.load-css("dark/shared/demo-home/demo-home-why-buy-card");
+  @include meta.load-css("dark/shared/layout/account-menu-panel");
   @include meta.load-css("dark/shared/layout/header-badge");
+  @include meta.load-css("dark/shared/layout/organization-switcher");
+  @include meta.load-css("dark/shared/layout/preferences-menu");
+  @include meta.load-css("dark/shared/reporting/reporting-svg-chart");
 }

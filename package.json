@@ -6,7 +6,7 @@
     "url": "https://virtocommerce.com"
   },
   "license": "SEE LICENSE IN LICENSE.txt",
-  "version": "2.65.0",
+  "version": "2.66.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -52,7 +52,8 @@
     "check:icon-parity": "yarn precheck && vite-node scripts/check-icon-parity.ts",
     "check:designs": "yarn precheck && vite-node scripts/check-designs.ts",
     "check:css-layers": "yarn precheck && vite-node scripts/check-css-layers.ts",
-    "check:css-important": "yarn precheck && node scripts/check-css-important.ts"
+    "check:css-important": "yarn precheck && node scripts/check-css-important.ts",
+    "check:ui-kit-deps": "yarn precheck && node scripts/check-ui-kit-deps.ts"
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",

@@ -93,6 +93,7 @@
   - size?: "xs" | "sm" | "md" | "lg" (auto-inherits from inputContext)
 - Slots: default (label text)
 - Features: required indicator (*), error state styling, dynamic size from parent input
+- CSS vars: --vc-label-color (default neutral-950), --vc-label-font-size and --vc-label-line-height (read only without a `size` prop; default the size's own). VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set all three on their caption from --vc-input-label-color, --vc-input-label-font-size and --vc-input-label-line-height (unset by default: the label keeps its own)
 - Storybook: ✓ [View Story](client-app/ui-kit/components/atoms/label/vc-label.stories.ts)
 
 **VcInputDetails** (`atoms/input-details/vc-input-details.vue`)
@@ -315,6 +316,7 @@
 - Props: variants (array), modelValue
 - Emits: update:modelValue
 - Features: groups multiple variant pickers, label display
+- Tokens: --vc-variant-picker-group-gap (space between pickers, default 0.5rem), --vc-variant-picker-group-columns (column count while `columns` is set, default the `columns` value)
 - Storybook: ✓ [View Story](client-app/ui-kit/components/atoms/variant-picker-group/vc-variant-picker-group.stories.ts)
 
 ---
@@ -778,8 +780,11 @@ Base container component for displaying product cards with three adaptive layout
   - background?: boolean (default: true) - show background color
   - border?: boolean - show border and shadow
 - Slots:
-  - media - for VcProductImage, VcProductActions, VcRadioButton (auto-moved on mount)
-  - default - for all other product content
+  - media - for VcProductImage and an item's VcRadioButton; anything here, quick actions included, comes before the product's parts in focus order; in a list row that fills eyebrow or status, quick actions put here or in default are drawn in the actions slot's cell from containers.2xl but still focused first, so put them in actions
+  - actions - quick actions, with VcProductActions at the slot's root: rendered in the media box after media; a list row that fills eyebrow or status renders them in a cell of its own after the product's parts instead, so focus reaches them after the add-to-cart; a move between the two places remounts them and focus inside them goes to the page body
+  - default - for all other product content; a VcProductImage, VcProductActions or VcRadioButton put here is moved into the media box on mount
+  - eyebrow - the short line above the title, holding the maker (vendor or brand) and short badges (grid and list); in the grid fill it on every card of a row so the titles line up
+  - status - the product's status, such as its stock or a delivery date (plain content, not an ARIA status live region): in the grid after the add-to-cart block; in the list a cell of its own between the product and the price from containers.4xl, a line under the product below it (filling it moves the properties under the title and the actions to the row's end)
   - expanded-content - for expandable content (e.g., variations list in list mode)
 - Features:
   - CSS Container Queries for responsive layout
@@ -787,6 +792,7 @@ Base container component for displaying product cards with three adaptive layout
   - Grid-based layout with named areas (image, title, vendor, properties, price, add-to-cart, total)
   - Three responsive modes: grid (catalog), list (catalog list), item (cart/orders)
   - CSS variables: --vc-product-card-bg-color, --vc-product-card-radius
+  - Root modifiers: --with-eyebrow, --with-status (set when those slots are filled)
 
 **ProductCard:** (`client-app/`)
 
@@ -842,6 +848,7 @@ Base container component for displaying product cards with three adaptive layout
      - disabled?: boolean - disabled state
    - Slot: default (for custom value content)
    - Features: label-dots-value layout, truncate, customizable colors
+   - Inside a parent that groups properties (VcProductProperties provides it) the root also carries `vc-property--grouped`, for a design that draws grouped properties its own way; classic draws them as usual
    - CSS variables: --vc-property-font-size, --vc-property-label-color, --vc-property-value-color
 
 6. **VcProductPrice** (`client-app/ui-kit/components/molecules/product-price/vc-product-price.vue`)
@@ -1042,6 +1049,8 @@ Advanced composable for intelligent sticky positioning. Used internally by `VcLa
 **quantity-stepper.ts**
 
 **focus.ts**
+
+**focus-zone.ts**: `showFocusZone(element, { focusElement? })` scrolls a section or field to the middle of the screen (to its top when taller than the space below the sticky header), focuses it and shows a fading `primary-50` zone behind it (2 s hold, 0.6 s fade; no fade with reduced motion). For "take me there" links such as checklist rows.
 
 ---
 

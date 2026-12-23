@@ -1,12 +1,12 @@
 <template>
-  <VcEmptyPage icon="outline-security-pc" image="reg.jpg" hide-mobile-side>
-    <div class="order-first w-full text-start sm:pe-12 lg:pe-24 lg:ps-12">
-      <VcTypography tag="h1" class="mb-6">
+  <VcEmptyPage class="sign-up" icon="outline-security-pc" image="reg.jpg" hide-mobile-side>
+    <div class="sign-up__content">
+      <VcTypography tag="h1" class="sign-up__title">
         {{ $t("pages.sign_up.header") }}
       </VcTypography>
 
-      <form class="w-full" @submit="onSubmit">
-        <div class="my-5 flex flex-col space-y-5 md:flex-row md:space-x-7 md:space-y-0">
+      <form class="sign-up__form" @submit="onSubmit">
+        <div class="sign-up__kinds">
           <VcRadioButton
             id="shipping"
             v-model="registrationKind"
@@ -34,7 +34,7 @@
           :error="!!errors.firstName"
           :maxlength="64"
           :disabled="loading"
-          class="mb-4"
+          class="sign-up__field"
           name="firstName"
           required
           autocomplete="given-name"
@@ -49,7 +49,7 @@
           :error="!!errors.lastName"
           :maxlength="64"
           :disabled="loading"
-          class="mb-4"
+          class="sign-up__field"
           name="lastName"
           required
           autocomplete="family-name"
@@ -64,7 +64,7 @@
           :error="!!errors.email"
           :maxlength="64"
           :disabled="loading"
-          class="mb-4"
+          class="sign-up__field"
           name="email"
           required
           autocomplete="email"
@@ -81,14 +81,14 @@
           :error="!!errors.organizationName"
           :maxlength="64"
           :disabled="loading"
-          class="mb-4"
+          class="sign-up__field"
           required
           name="organizationName"
           autocomplete="off"
           test-id-input="sign-up-organization-name-input"
         />
 
-        <div class="block justify-between lg:flex lg:space-x-6">
+        <div class="sign-up__passwords">
           <VcInput
             v-model="password"
             :label="$t('common.labels.password')"
@@ -97,7 +97,7 @@
             :error="!!errors.password"
             :maxlength="64"
             :disabled="loading"
-            class="mb-4 w-full lg:w-1/2"
+            class="sign-up__password"
             type="password"
             autocomplete="new-password"
             required
@@ -112,7 +112,7 @@
             :error="!!errors.confirmPassword"
             :maxlength="64"
             :disabled="loading"
-            class="mb-4 w-full lg:w-1/2"
+            class="sign-up__password"
             type="password"
             autocomplete="off"
             required
@@ -120,7 +120,7 @@
           />
         </div>
 
-        <div class="mt-6 lg:mt-4">
+        <div class="sign-up__footer">
           <PasswordTips v-if="passwordRequirements" :requirements="passwordRequirements" />
 
           <VcAlert
@@ -130,18 +130,13 @@
             color="danger"
             size="sm"
             variant="solid-light"
-            class="mt-3 text-xs"
+            class="sign-up__error"
             icon
           >
             {{ error }}
           </VcAlert>
 
-          <VcButton
-            :loading="loading"
-            type="submit"
-            class="mt-6 w-full lg:mt-3 lg:w-48"
-            data-test-id="sign-up-submit-button"
-          >
+          <VcButton :loading="loading" type="submit" class="sign-up__submit" data-test-id="sign-up-submit-button">
             {{ $t("pages.sign_up.register_button") }}
           </VcButton>
         </div>
@@ -312,3 +307,73 @@ const onSubmit = handleSubmit(async (data) => {
   }
 });
 </script>
+
+<style lang="scss">
+.sign-up {
+  &__content {
+    @apply order-first w-full text-start;
+
+    @media (width >= theme("screens.sm")) {
+      @apply pe-12;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply pe-24 ps-12;
+    }
+  }
+
+  &__title {
+    @apply mb-6;
+  }
+
+  &__form {
+    @apply w-full;
+  }
+
+  &__kinds {
+    @apply my-5 flex flex-col gap-y-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply flex-row gap-x-7;
+    }
+  }
+
+  &__field {
+    @apply mb-4;
+  }
+
+  &__passwords {
+    @media (width >= theme("screens.lg")) {
+      @apply flex justify-between gap-x-6;
+    }
+  }
+
+  &__password {
+    @apply mb-4 w-full;
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-1/2;
+    }
+  }
+
+  &__footer {
+    @apply mt-6;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mt-4;
+    }
+  }
+
+  &__error {
+    @apply mt-3 text-xs;
+  }
+
+  &__submit {
+    @apply mt-6 w-full;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mt-3 w-48;
+    }
+  }
+}
+</style>

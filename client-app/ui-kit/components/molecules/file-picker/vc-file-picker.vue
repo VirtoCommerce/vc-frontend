@@ -106,44 +106,4 @@ function addFiles(items: File[]) {
 }
 </script>
 
-<style lang="scss">
-.vc-file-picker {
-  --radius: var(--vc-file-picker-radius, var(--vc-radius, 0.5rem));
-
-  &--disabled {
-    @apply opacity-40 pointer-events-none;
-  }
-
-  &__input {
-    @apply hidden;
-  }
-
-  &__drop {
-    @apply flex flex-col h-full w-full;
-  }
-
-  &__drop-area {
-    @apply flex-1 flex flex-col min-h-17 justify-center items-center gap-2 w-full rounded-[--radius] border border-dashed border-secondary-200 p-4 bg-secondary-50;
-  }
-
-  &__droppable {
-    @apply hidden;
-
-    @media (hover: hover) {
-      @apply block text-sm text-neutral-900;
-
-      & > span {
-        @apply text-accent font-bold;
-      }
-    }
-  }
-
-  &__icon {
-    @apply text-accent;
-  }
-
-  &__requirements {
-    @apply mt-1.5 text-xs text-neutral text-start empty:hidden;
-  }
-}
-</style>
+<style lang="scss" src="./vc-file-picker.scss"></style>

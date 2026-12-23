@@ -1,0 +1,9 @@
+.vc-select-field {
+  --vc-input-cursor: pointer;
+
+  @apply w-full;
+
+  &--opened {
+    --vc-input-cursor: auto;
+  }
+}
