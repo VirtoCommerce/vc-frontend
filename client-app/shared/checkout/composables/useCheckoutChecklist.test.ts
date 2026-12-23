@@ -14,6 +14,7 @@ function createState() {
     selectedLineItems: ref([{ id: "line-1" }, { id: "line-2" }]),
     availableShippingMethods: ref([{ code: "FixedRate" }, { code: PICKUP_CODE }]),
     hasValidationErrors: ref(false),
+    hasLoyaltyValidationErrors: ref(false),
     initialized: ref(true),
     canPayFromCart: ref(false),
     isValidDeliveryAddress: ref(true),
@@ -39,6 +40,7 @@ let state: ReturnType<typeof createState>;
 
 vi.mock("@/shared/account", () => ({ useUser: () => mocks.state }));
 vi.mock("@/shared/cart", () => ({
+  LOYALTY_VALIDATION_ALERT_ELEMENT_ID: "loyalty",
   PRODUCTS_SECTION_ELEMENT_ID: "products",
   getLineItemErrorsElementId: (id: string) => `errors-${id}`,
   useFullCart: () => mocks.state,
@@ -105,6 +107,14 @@ describe("useCheckoutChecklist", () => {
     state.cart.value = { validationErrors: [{ objectType: "CartProduct", objectId: "product-1" }] };
 
     expect(useCheckoutChecklist().items.value).toEqual([{ name: "itemIssues", targetId: "products" }]);
+  });
+
+  it("leads to the loyalty message after the missing fields", () => {
+    state.isValidPaymentMethod.value = false;
+    state.hasLoyaltyValidationErrors.value = true;
+
+    expect(getNames()).toEqual(["paymentMethod", "loyaltyIssues"]);
+    expect(useCheckoutChecklist().items.value.at(-1)?.targetId).toBe("loyalty");
   });
 
   it.each([

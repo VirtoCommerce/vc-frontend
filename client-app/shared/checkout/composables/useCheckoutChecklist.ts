@@ -1,7 +1,12 @@
 import { computed } from "vue";
 import { ValidationErrorObjectType } from "@/core/enums";
 import { useUser } from "@/shared/account";
-import { getLineItemErrorsElementId, PRODUCTS_SECTION_ELEMENT_ID, useFullCart } from "@/shared/cart";
+import {
+  getLineItemErrorsElementId,
+  LOYALTY_VALIDATION_ALERT_ELEMENT_ID,
+  PRODUCTS_SECTION_ELEMENT_ID,
+  useFullCart,
+} from "@/shared/cart";
 import { usePayment } from "@/shared/payment/composables";
 import { BOPIS_CODE } from "./useBopis";
 import { useCheckout } from "./useCheckout";
@@ -25,7 +30,8 @@ export type CheckoutChecklistItemNameType =
   | "shippingMethod"
   | "billingAddress"
   | "paymentMethod"
-  | "paymentCard";
+  | "paymentCard"
+  | "loyaltyIssues";
 
 export type CheckoutChecklistItemType = {
   name: CheckoutChecklistItemNameType;
@@ -43,6 +49,7 @@ export function useCheckoutChecklist() {
     availableShippingMethods,
     hasOnlyUnselectedLineItems,
     hasValidationErrors,
+    hasLoyaltyValidationErrors,
   } = useFullCart();
   const {
     initialized,
@@ -122,6 +129,9 @@ export function useCheckoutChecklist() {
       ...(hasValidationErrors.value ? [{ name: "itemIssues" as const, targetId: itemIssuesTargetId.value }] : []),
       ...missingShipping.value,
       ...missingPayment.value,
+      ...(hasLoyaltyValidationErrors.value
+        ? [{ name: "loyaltyIssues" as const, targetId: LOYALTY_VALIDATION_ALERT_ELEMENT_ID }]
+        : []),
     ];
   });
 

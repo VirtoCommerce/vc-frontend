@@ -1101,9 +1101,11 @@
       "checklist": {
         "heading": "För att lägga din beställning:",
         "label_and_more": "{label} och {count} till",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
         "labels": {
           "no_items": "Inga artiklar har valts",
-          "item_issues": "Vissa artiklar kan inte beställas"
+          "item_issues": "Vissa artiklar kan inte beställas",
+          "loyalty_issues": "Problem med lojalitetspoäng"
         },
         "links": {
           "select_items": "Välj artiklar",
@@ -1111,7 +1113,8 @@
           "select_address": "Välj adress",
           "choose_pickup_point": "Välj upphämtningsplats",
           "choose_method": "Välj metod",
-          "enter_card_details": "Ange kortuppgifter"
+          "enter_card_details": "Ange kortuppgifter",
+          "see_details": "Visa detaljer"
         }
       }
     },

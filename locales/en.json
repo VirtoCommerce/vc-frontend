@@ -1101,9 +1101,11 @@
       "checklist": {
         "heading": "To place your order:",
         "label_and_more": "{label} and {count} more",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
         "labels": {
           "no_items": "No items selected",
-          "item_issues": "Some items can't be ordered"
+          "item_issues": "Some items can't be ordered",
+          "loyalty_issues": "Issue with loyalty points"
         },
         "links": {
           "select_items": "Select items",
@@ -1111,7 +1113,8 @@
           "select_address": "Select address",
           "choose_pickup_point": "Choose pickup point",
           "choose_method": "Choose method",
-          "enter_card_details": "Enter card details"
+          "enter_card_details": "Enter card details",
+          "see_details": "See details"
         }
       }
     },

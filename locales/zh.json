@@ -1101,9 +1101,11 @@
       "checklist": {
         "heading": "要提交订单，请完成：",
         "label_and_more": "{label}及另外 {count} 项",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
         "labels": {
           "no_items": "未选择商品",
-          "item_issues": "部分商品无法订购"
+          "item_issues": "部分商品无法订购",
+          "loyalty_issues": "积分存在问题"
         },
         "links": {
           "select_items": "选择商品",
@@ -1111,7 +1113,8 @@
           "select_address": "选择地址",
           "choose_pickup_point": "选择自提点",
           "choose_method": "选择方式",
-          "enter_card_details": "输入卡信息"
+          "enter_card_details": "输入卡信息",
+          "see_details": "查看详情"
         }
       }
     },

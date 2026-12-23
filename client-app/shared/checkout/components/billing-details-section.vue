@@ -90,13 +90,17 @@
 
   <VcWidget
     v-if="paymentCardVisible"
-    :id="CHECKOUT_FIELD_ELEMENT_IDS.paymentCard"
     :title="$t('shared.checkout.billing_details_section.payment_card')"
     prepend-icon="cash"
     size="lg"
     class="mt-5"
   >
-    <Payment hide-payment-button :cart="cart" :payment="currentPaymentMethod!" />
+    <Payment
+      :id="CHECKOUT_FIELD_ELEMENT_IDS.paymentCard"
+      hide-payment-button
+      :cart="cart"
+      :payment="currentPaymentMethod!"
+    />
   </VcWidget>
 </template>
 

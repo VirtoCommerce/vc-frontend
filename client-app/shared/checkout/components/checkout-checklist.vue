@@ -1,9 +1,13 @@
 <template>
+  <!-- Stays mounted: a live region inserted together with its text may go unannounced. The compact form has none,
+       both forms are on the cart page at once. -->
+  <span v-if="!compact" class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement }}</span>
+
   <div
     v-if="firstItem"
+    v-bind="$attrs"
     class="checkout-checklist"
     :class="{ 'checkout-checklist--compact': compact }"
-    :role="compact ? undefined : 'status'"
     :data-test-id="compact ? 'sticked-checkout-checklist' : 'checkout-checklist'"
   >
     <template v-if="compact">
@@ -46,7 +50,11 @@
           <VcIcon name="circle-alert" :size="16" />
 
           <div class="checkout-checklist__content">
-            <span :id="getLabelId(item.name)" class="checkout-checklist__label" data-test-id="checkout-checklist-label">
+            <span
+              :id="getLabelId(item.name)"
+              class="checkout-checklist__label"
+              :data-test-id="`checkout-checklist-${kebabCase(item.name)}-label`"
+            >
               {{ $t(LABEL_KEYS[item.name]) }}
             </span>
 
@@ -69,6 +77,7 @@
 <script setup lang="ts">
 import { kebabCase } from "lodash-es";
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useCheckoutChecklist } from "@/shared/checkout/composables/useCheckoutChecklist";
 import { useComponentId } from "@/ui-kit/composables";
 import { FOCUSABLE_CONTENT_SELECTOR, isElementShown, showFocusZone } from "@/ui-kit/utilities";
@@ -78,6 +87,8 @@ interface IProps {
   /** One line: the first missing item and how many more are left. */
   compact?: boolean;
 }
+
+defineOptions({ inheritAttrs: false });
 
 defineProps<IProps>();
 
@@ -90,6 +101,7 @@ const LABEL_KEYS: Record<CheckoutChecklistItemNameType, string> = {
   billingAddress: "shared.checkout.billing_details_section.labels.billing_address",
   paymentMethod: "shared.checkout.billing_details_section.labels.payment_method",
   paymentCard: "shared.checkout.billing_details_section.payment_card",
+  loyaltyIssues: "shared.checkout.checklist.labels.loyalty_issues",
 };
 
 const LINK_KEYS: Record<CheckoutChecklistItemNameType, string> = {
@@ -101,8 +113,10 @@ const LINK_KEYS: Record<CheckoutChecklistItemNameType, string> = {
   billingAddress: "shared.checkout.checklist.links.select_address",
   paymentMethod: "shared.checkout.checklist.links.choose_method",
   paymentCard: "shared.checkout.checklist.links.enter_card_details",
+  loyaltyIssues: "shared.checkout.checklist.links.see_details",
 };
 
+const { t } = useI18n();
 const { items } = useCheckoutChecklist();
 const componentId = useComponentId("checkout-checklist");
 const headingId = `${componentId}-heading`;
@@ -110,6 +124,21 @@ const headingId = `${componentId}-heading`;
 const firstItem = computed(() => items.value.at(0));
 
 const moreCount = computed(() => items.value.length - 1);
+
+const announcement = computed(() => {
+  if (!firstItem.value) {
+    return "";
+  }
+
+  const label = t(LABEL_KEYS[firstItem.value.name]);
+
+  return t("shared.checkout.checklist.announcement", {
+    items:
+      moreCount.value === 0
+        ? label
+        : t("shared.checkout.checklist.label_and_more", { label, count: moreCount.value }, moreCount.value),
+  });
+});
 
 function getLabelId(name: CheckoutChecklistItemNameType): string {
   return `${componentId}-${name}-label`;
@@ -134,6 +163,8 @@ function getFocusElement(target: HTMLElement): HTMLElement | undefined {
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/hit-area" as *;
+
 .checkout-checklist {
   $compact: "";
 
@@ -185,7 +216,11 @@ function getFocusElement(target: HTMLElement): HTMLElement | undefined {
   }
 
   &__link {
-    @apply self-start text-[--link-color] hover:text-[--link-hover-color];
+    @apply relative self-start text-[--link-color] hover:text-[--link-hover-color];
+
+    &::before {
+      @include hit-area(1.5rem);
+    }
 
     #{$compact} & {
       @apply shrink-0 self-auto;

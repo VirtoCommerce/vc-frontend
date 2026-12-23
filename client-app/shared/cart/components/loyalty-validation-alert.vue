@@ -1,5 +1,12 @@
 <template>
-  <output v-if="messages.length" aria-live="polite" class="flex flex-col gap-y-2">
+  <output
+    v-if="messages.length"
+    :id="LOYALTY_VALIDATION_ALERT_ELEMENT_ID"
+    tabindex="-1"
+    :aria-labelledby="LOYALTY_VALIDATION_ALERT_ELEMENT_ID"
+    aria-live="polite"
+    class="flex flex-col gap-y-2"
+  >
     <VcAlert
       v-for="message in messages"
       :key="message.code"
@@ -18,6 +25,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useFullCart, getLoyaltyValidationMessages } from "@/shared/cart";
+import { LOYALTY_VALIDATION_ALERT_ELEMENT_ID } from "@/shared/cart/constants";
 import { LOYALTY_VALIDATION_ERROR_COMPACT_MESSAGE_KEYS } from "@/shared/cart/enums";
 
 const { t, te } = useI18n();

@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 import CheckoutChecklist from "./checkout-checklist.vue";
 import type { CheckoutChecklistItemType } from "@/shared/checkout/composables/useCheckoutChecklist";
 
@@ -13,6 +13,12 @@ function translate(key: string): string {
   return key;
 }
 
+vi.mock("vue-i18n", () => ({
+  useI18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key}(${Object.values(params).join(", ")})` : translate(key),
+  }),
+}));
 vi.mock("@/ui-kit/utilities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/ui-kit/utilities")>()),
   showFocusZone: mocks.showFocusZone,
@@ -55,6 +61,39 @@ describe("CheckoutChecklist", () => {
       "#address",
     );
     expect(wrapper.find('[data-test-id="checkout-checklist-payment-method-link"]').attributes("href")).toBe("#payment");
+  });
+
+  it("keeps one live region mounted while the list comes and goes", async () => {
+    const wrapper = mountChecklist([]);
+    const region = wrapper.find("[aria-live]").element;
+
+    expect(region.textContent).toBe("");
+
+    mocks.items.value = [ADDRESS, PAYMENT];
+    await nextTick();
+
+    expect(wrapper.find("[aria-live]").element).toBe(region);
+    expect(region.textContent).toContain("labels.shipping_address, 1");
+
+    mocks.items.value = [];
+    await nextTick();
+
+    expect(wrapper.find("[aria-live]").element).toBe(region);
+    expect(region.textContent).toBe("");
+  });
+
+  it("leaves announcements to the full form", () => {
+    expect(mountChecklist([ADDRESS], true).find("[aria-live]").exists()).toBe(false);
+  });
+
+  it("puts the class of the parent on the list", () => {
+    mocks.items = ref([ADDRESS]);
+    const wrapper = mount(CheckoutChecklist, {
+      attrs: { class: "mt-4" },
+      global: { stubs: { VcIcon: true }, mocks: { $t: translate } },
+    });
+
+    expect(wrapper.find(".checkout-checklist").classes()).toContain("mt-4");
   });
 
   it("highlights the field on click and focuses its first visible control", async () => {

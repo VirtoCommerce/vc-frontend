@@ -66,7 +66,9 @@
       <div
         v-if="localizedItemsErrors[item.id]"
         :id="getLineItemErrorsElementId(item.id)"
+        role="group"
         tabindex="-1"
+        :aria-labelledby="getLineItemErrorsElementId(item.id)"
         class="mt-1 flex flex-col gap-1 [&:not(:first-child)]:mt-3"
       >
         <VcAlert

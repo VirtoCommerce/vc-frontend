@@ -1101,9 +1101,11 @@
       "checklist": {
         "heading": "Pour passer votre commande :",
         "label_and_more": "{label} et {count} de plus",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
         "labels": {
           "no_items": "Aucun article sélectionné",
-          "item_issues": "Certains articles ne peuvent pas être commandés"
+          "item_issues": "Certains articles ne peuvent pas être commandés",
+          "loyalty_issues": "Problème lié aux points de fidélité"
         },
         "links": {
           "select_items": "Sélectionner des articles",
@@ -1111,7 +1113,8 @@
           "select_address": "Sélectionner une adresse",
           "choose_pickup_point": "Choisir un point de retrait",
           "choose_method": "Choisir une méthode",
-          "enter_card_details": "Saisir les données de la carte"
+          "enter_card_details": "Saisir les données de la carte",
+          "see_details": "Voir les détails"
         }
       }
     },

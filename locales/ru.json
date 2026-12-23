@@ -1101,9 +1101,11 @@
       "checklist": {
         "heading": "Чтобы оформить заказ:",
         "label_and_more": "{label} и ещё {count}",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
         "labels": {
           "no_items": "Товары не выбраны",
-          "item_issues": "Некоторые товары нельзя заказать"
+          "item_issues": "Некоторые товары нельзя заказать",
+          "loyalty_issues": "Проблема с бонусными баллами"
         },
         "links": {
           "select_items": "Выбрать товары",
@@ -1111,7 +1113,8 @@
           "select_address": "Выбрать адрес",
           "choose_pickup_point": "Выбрать пункт самовывоза",
           "choose_method": "Выбрать способ",
-          "enter_card_details": "Ввести данные карты"
+          "enter_card_details": "Ввести данные карты",
+          "see_details": "Подробнее"
         }
       }
     },
