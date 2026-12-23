@@ -87,7 +87,6 @@ export function continueSession(moment: MomentType, timeoutMs: number): VisitTyp
   const occurredAt = occurredDate.getTime();
 
   if (current && current.visitor !== visitor && !(current.visitor === "" && current.id === sessionIdFound)) {
-    Logger.debug(DEBUG_PREFIX, "not recorded: another tab has met another visitor since");
     return undefined;
   }
 

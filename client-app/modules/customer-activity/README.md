@@ -49,9 +49,10 @@ prices of the lines in the event, for `begin_checkout` those selected for checko
 is the price the page showed, without a discount the cart gives for the quantity.
 
 A `value` is in the `currency` of its event: that of the lines when they all share one, as products paid in points do,
-and otherwise the page's or the cart's, with only the lines in it summed. Every line keeps its own `currency` in
-`items`. The storefront does not ask for the currency of a price in the lists of saved, for-later and recently viewed
-products, so a product added to the cart from one of these counts as in the currency of the page, points included.
+and otherwise the page's or the cart's, with only the lines in it summed. `purchase` and `place_order`, when a store
+collects them, are always in the order's. Every line keeps its own `currency` in `items`. The storefront does not ask
+for the currency of a price in the lists of saved, for-later and recently viewed products, so a product added to the
+cart from one of these counts as in the currency of the page, points included.
 
 A sum that is not known is left out. A whole list added at once (a shopping list, the products saved for later) reaches
 the analytics bus without quantities, so that `add_to_cart` has no `value` and its `items` no `quantity`. A product
@@ -205,10 +206,11 @@ All of it is local storage, which the tabs share. The module sets no cookie and 
 The user, the organization, the operator mark and the campaign told last leave the browser with no session: they are only
 compared.
 
-The first key is written for every visitor of a store with `CustomerActivity.Enabled` on, also for a signed-out one while
-`CustomerActivity.CollectAnonymous` is off: nothing of theirs is sent, but their landing page, referrer and `utm_*` stay in
-the browser until the next session replaces them. Where that needs a consent, it needs a gate: the theme has no consent
-banner and passes none, so a store adds its own (see [`gates`](#gates)).
+The first key is written for every visitor of a store with `CustomerActivity.Enabled` on, also for a signed-out one
+while `CustomerActivity.CollectAnonymous` is off: nothing of theirs is sent while they are signed out, but their landing
+page, referrer and `utm_*` stay in the browser until the next session replaces them, and go with the account's events if
+they sign in within the visit. Where that needs a consent, it needs a gate: the theme has no consent banner and passes
+none, so a store adds its own (see [`gates`](#gates)).
 
 While a gate is closed, nothing is written to any of them. How the visit started is kept on the page instead, for as long
 as the page is open, and the first event collected once the gate opens takes it along. What the module does do with a
