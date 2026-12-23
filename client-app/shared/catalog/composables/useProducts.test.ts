@@ -322,7 +322,11 @@ describe("useProducts", () => {
 
       const result = await fetchMoreProducts({ page: 2, itemsPerPage: 2 });
 
-      expect(result).toEqual({ items: [{ id: "product3" }, { id: "product4" }], totalCount: 10 });
+      expect(result).toEqual({
+        items: [{ id: "product3" }, { id: "product4" }],
+        totalCount: 10,
+        isSuperseded: false,
+      });
       expect(products.value).toHaveLength(4);
     });
 
@@ -795,7 +799,11 @@ describe("useProducts", () => {
 
       const result = await fetchProducts({ page: 1, itemsPerPage: 2 });
 
-      expect(result).toEqual({ items: [{ id: "product1" }, { id: "product2" }], totalCount: 10 });
+      expect(result).toEqual({
+        items: [{ id: "product1" }, { id: "product2" }],
+        totalCount: 10,
+        isSuperseded: false,
+      });
       expect(products.value).toEqual(result.items);
       expect(totalProductsCount.value).toBe(result.totalCount);
     });
@@ -883,7 +891,11 @@ describe("useProducts", () => {
       await newerPromise;
       older.resolve(olderResponse);
 
-      await expect(olderPromise).resolves.toEqual({ items: olderResponse.items, totalCount: 4 });
+      await expect(olderPromise).resolves.toEqual({
+        items: olderResponse.items,
+        totalCount: 4,
+        isSuperseded: true,
+      });
     });
 
     it("does not add a page of the previous list to a list fetched after it was requested", async () => {
@@ -898,8 +910,8 @@ describe("useProducts", () => {
       await fetchProducts({ page: 1, itemsPerPage: 2 });
 
       morePage.resolve({ ...mockData.mockSearchProductsResponse, items: [{ id: "product5" }], totalCount: 20 });
-      await morePromise;
 
+      await expect(morePromise).resolves.toMatchObject({ isSuperseded: true });
       expect(products.value).toEqual(newerResponse.items);
       expect(totalProductsCount.value).toBe(6);
     });

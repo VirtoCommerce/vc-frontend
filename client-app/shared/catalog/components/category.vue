@@ -649,10 +649,14 @@ async function changeProductsPage(pageNumber: number): Promise<void> {
 
   updateCurrentPage(pageNumber);
 
-  const { items } = await fetchMoreProducts({
+  const { items, isSuperseded } = await fetchMoreProducts({
     ...searchParams.value,
     page: currentPage.value,
   });
+
+  if (isSuperseded) {
+    return;
+  }
 
   /**
    * Send Google Analytics event for products on next page.
@@ -679,6 +683,11 @@ async function fetchProducts(): Promise<void> {
 
   // A single hit leaves for the product page, so this list is never seen and must not be reported.
   if (openSingleBarcodeHit(requestedBarcode, wasNarrowed, result)) {
+    return;
+  }
+
+  // The term and the count on the page are the newer request's by now, which reports them itself.
+  if (result.isSuperseded) {
     return;
   }
 
