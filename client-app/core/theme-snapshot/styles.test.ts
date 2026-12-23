@@ -5,7 +5,7 @@ import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { BOX_SHADOWS } from "@/ui-kit/constants";
 import { publishTheme } from "./published-theme.mock";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
-import { getGoogleFontsUrl, setupThemeStyles } from "./styles";
+import { addStyleVariables, getGoogleFontsUrl, getThemeFontsCss, setupThemeStyles } from "./styles";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeGoogleFont, IThemeStyles } from "./types";
 import type { EffectScope } from "vue";
@@ -291,6 +291,54 @@ describe("setupThemeStyles", () => {
     await nextTick();
 
     expect(styleText()).toContain("--vc-radius: 12px");
+  });
+});
+
+describe("addStyleVariables", () => {
+  it("adds the styles' variables to the given sheet and leaves the page alone", () => {
+    const sheet = new CSSStyleSheet();
+
+    addStyleVariables(sheet, { tokens: { vc_radius: "4px" }, shadow: "none" });
+
+    expect([...sheet.cssRules].map((rule) => rule.cssText).join("\n")).toContain("--vc-radius: 4px");
+    expect(sheet.cssRules).toHaveLength(1);
+    expect(document.getElementById("vc-theme-styles")).toBeNull();
+  });
+
+  it("adds no rule for styles that set no variable", () => {
+    const sheet = new CSSStyleSheet();
+
+    addStyleVariables(sheet, { tokens: { vc_unknown: "1px" } });
+
+    expect(sheet.cssRules).toHaveLength(0);
+  });
+});
+
+describe("getThemeFontsCss", () => {
+  it("imports the Google fonts first, then gives each font file of the asset library a face", () => {
+    const css = getThemeFontsCss(
+      {
+        fonts: [
+          {
+            source: "file",
+            family: "Acme Sans",
+            files: [
+              { url: `${ASSETS}acme.woff2`, weight: 700, style: "italic" },
+              { url: "https://elsewhere.test/acme.woff2" },
+            ],
+          },
+          { source: "google", family: "Open Sans" },
+          { source: "google", family: 'Robo"to' },
+        ],
+      },
+      (url) => toAssetUrl(url, ASSETS),
+    );
+
+    expect(css.split("\n")).toEqual([
+      '@import url("https://fonts.googleapis.com/css2?family=Open%20Sans:wght@400&display=swap");',
+      `@font-face { font-family: "Acme Sans"; src: url("${ASSETS}acme.woff2"); font-weight: 700; ` +
+        "font-style: italic; font-display: swap; }",
+    ]);
   });
 });
 

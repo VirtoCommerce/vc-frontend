@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { isRecord, isStringRecord, Logger } from "@/core/utilities";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
-import type { IThemeDraft, IThemePageDocument, ThemePageType } from "@/core/theme-snapshot";
+import type { IThemeDraft, IThemePageDocument, IThemeStyles, ThemePageType } from "@/core/theme-snapshot";
 import type { IThemeConfig } from "@/core/types";
 import type { CONTENT_FILE_OBJECT_TYPE, PAGES_OBJECT_TYPE } from "@/shared/common/constants/slug-object-types";
 import type { IPageContent, IPageTemplate } from "@/shared/static-content/types";
@@ -50,7 +50,18 @@ export type PreviewV2MessageType =
   | { type: "draft"; theme: IThemeDraft }
   | { type: "inspector"; enabled: boolean }
   | { type: "colorScheme"; scheme: "light" | "dark" }
-  | { type: "themeSources"; theme: string; files: Record<string, string> };
+  | { type: "themeSources"; theme: string; files: Record<string, string> }
+  | { type: "sceneKit" }
+  | ISceneLookMessage;
+
+/** A design's look for the design gallery's scene: its palette, the dark one and its `styles.json`. */
+export interface ISceneLookMessage {
+  type: "sceneLook";
+  id: string;
+  preset: Record<string, string>;
+  darkPreset?: Record<string, string>;
+  styles?: IThemeStyles;
+}
 
 /** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
 export interface IThemeViolation {
@@ -76,6 +87,30 @@ export interface IThemeBuiltData {
   error?: string;
 }
 
+/**
+ * The answer to `sceneKit`: a small scene of the storefront's own components and the stylesheets it needs, for the
+ * design gallery to show in a sandboxed frame. Every `url()` is absolute.
+ */
+export interface ISceneKitData {
+  builtWith: string;
+  /** The scene's markup: one root element, without scripts or event attributes. */
+  html: string;
+  /** The storefront's stylesheets, without the theme's and the designs' own. */
+  css: string;
+  /** Stylesheets of another origin, which cannot be read here. */
+  cssHrefs?: string[];
+  /** A bundled design's CSS, under `html[data-design="<name>"]`; `""` for the classic design. */
+  designs: Record<string, string>;
+  /** The stylesheets of a bundled design's fonts, which its CSS does not load. */
+  designFonts: Record<string, string[]>;
+}
+
+/** The answer to `sceneLook`: what the storefront writes for the look, as stylesheet text, `@import`s first. */
+export interface ISceneLookData {
+  id: string;
+  css: string;
+}
+
 /** Sent after every render and whenever the page's data changes the template choice. */
 export interface IResolvedData {
   url: string;
@@ -89,7 +124,15 @@ export interface IResolvedData {
   overriddenByWhiteLabeling: string[];
 }
 
-const PREVIEW_V2_TYPES = new Set(["render", "draft", "inspector", "colorScheme", "themeSources"]);
+const PREVIEW_V2_TYPES = new Set([
+  "render",
+  "draft",
+  "inspector",
+  "colorScheme",
+  "themeSources",
+  "sceneKit",
+  "sceneLook",
+]);
 
 export function isPreviewV2Type(type: string): boolean {
   return PREVIEW_V2_TYPES.has(type);
@@ -118,6 +161,15 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
       return typeof value.enabled === "boolean";
     case "themeSources":
       return typeof value.theme === "string" && isStringRecord(value.files);
+    case "sceneKit":
+      return true;
+    case "sceneLook":
+      return (
+        isNonEmptyString(value.id) &&
+        isStringRecord(value.preset) &&
+        (value.darkPreset === undefined || isStringRecord(value.darkPreset)) &&
+        (value.styles === undefined || isRecord(value.styles))
+      );
     default:
       return value.scheme === "light" || value.scheme === "dark";
   }

@@ -102,13 +102,27 @@ function writeVariables(variables: [name: string, value: string][]): void {
   const { sheet } = styleElement;
 
   if (sheet) {
-    // Values come from the backend, so they are set one by one and never parsed as stylesheet text.
-    const rule = sheet.cssRules[sheet.insertRule(":root {}")] as CSSStyleRule;
-    variables.forEach(([name, value]) => rule.style.setProperty(name, value));
+    addVariables(sheet, variables);
   }
 }
 
-function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
+function addVariables(sheet: CSSStyleSheet, variables: [name: string, value: string][]): void {
+  // Values come from the backend, so they are set one by one and never parsed as stylesheet text.
+  const rule = sheet.cssRules[sheet.insertRule(":root {}", sheet.cssRules.length)] as CSSStyleRule;
+  variables.forEach(([name, value]) => rule.style.setProperty(name, value));
+}
+
+/** The styles' variables under `:root`, as the storefront writes them; nothing when they set none. */
+export function addStyleVariables(sheet: CSSStyleSheet, styles: IThemeStyles): void {
+  const variables = getVariables(styles, getFonts(styles));
+
+  if (variables.length) {
+    addVariables(sheet, variables);
+  }
+}
+
+/** A font's files the asset library holds: their addresses, weights and styles. */
+function getFontFiles({ files }: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
   return asList(files)
     .filter((file) => typeof file?.url === "string")
     .flatMap(({ url, weight, style }) => {
@@ -118,15 +132,46 @@ function createFontFaces({ family, files }: IThemeFileFont, resolveUrl: (url: st
         return [];
       }
 
-      const face = new FontFace(family, `url("${href}")`, {
-        weight: String(isFontWeight(weight) ? weight : DEFAULT_FONT_WEIGHT),
-        style: style === "italic" ? style : "normal",
-        display: "swap",
-      });
-      face.loaded.catch(() => Logger.warn(FONT_LOAD_WARNING, href));
-
-      return [face];
+      return [
+        {
+          href,
+          weight: String(isFontWeight(weight) ? weight : DEFAULT_FONT_WEIGHT),
+          style: style === "italic" ? style : "normal",
+        },
+      ];
     });
+}
+
+function createFontFaces(font: IThemeFileFont, resolveUrl: (url: string) => string | undefined) {
+  return getFontFiles(font, resolveUrl).map(({ href, weight, style }) => {
+    const face = new FontFace(font.family, `url("${href}")`, { weight, style, display: "swap" });
+    face.loaded.catch(() => Logger.warn(FONT_LOAD_WARNING, href));
+
+    return face;
+  });
+}
+
+/**
+ * The styles' fonts as stylesheet text, as the storefront loads them: an `@import` of each Google font, first, then
+ * an `@font-face` of each font file the asset library holds. A family is checked by name and an address by
+ * `resolveUrl`, as for the storefront's own fonts.
+ */
+export function getThemeFontsCss(styles: IThemeStyles, resolveUrl: (url: string) => string | undefined): string {
+  const fonts = getFonts(styles);
+  const imports = fonts
+    .filter((font) => font.source === "google")
+    .map((font) => `@import url("${getGoogleFontsUrl(font)}");`);
+  const faces = fonts
+    .filter((font) => font.source === "file")
+    .flatMap((font) =>
+      getFontFiles(font, resolveUrl).map(
+        ({ href, weight, style }) =>
+          `@font-face { font-family: "${font.family}"; src: url("${href}"); font-weight: ${weight}; ` +
+          `font-style: ${style}; font-display: swap; }`,
+      ),
+    );
+
+  return [...imports, ...faces].join("\n");
 }
 
 function applyVariables(styles: IThemeStyles | undefined): void {
