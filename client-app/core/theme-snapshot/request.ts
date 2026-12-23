@@ -1,5 +1,6 @@
 import { getLanguageCode, isRecord, isStringRecord, Logger } from "@/core/utilities";
 import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
+import { toBuiltInDesign } from "./built-in-design";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_SNAPSHOT_GLOBAL,
@@ -197,25 +198,6 @@ function toThemeDesign(value: unknown): IThemeDesign | undefined {
   };
 }
 
-/**
- * A bundled design picked by name: a name that is not a theme's own, no CSS (a `null` one too, as a backend may
- * write it). Whether the name is bundled is the switch's call.
- */
-function toBuiltInDesign(value: unknown): IThemeBuiltInDesign | undefined {
-  if (
-    !isRecord(value) ||
-    typeof value.name !== "string" ||
-    value.name === "" ||
-    isThemeName(value.name) ||
-    (value.css ?? undefined) !== undefined ||
-    (value.cssUrl ?? undefined) !== undefined
-  ) {
-    return undefined;
-  }
-
-  return { name: value.name, fonts: [] };
-}
-
 /** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */
 export function readThemeDesign(value: unknown): IThemeDesign | IThemeBuiltInDesign | undefined {
   if (value === undefined) {
@@ -229,14 +211,6 @@ export function readThemeDesign(value: unknown): IThemeDesign | IThemeBuiltInDes
   }
 
   return design;
-}
-
-/**
- * The designer's draft design: a bundled one it picks, `null` for the storefront's own, otherwise `undefined` — an own
- * design shows from the sources the designer sends, not from the draft.
- */
-export function readDraftDesign(value: unknown): IThemeBuiltInDesign | null | undefined {
-  return value === null ? null : toBuiltInDesign(value);
 }
 
 function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {

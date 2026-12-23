@@ -2,8 +2,8 @@ import { createGlobalState } from "@vueuse/core";
 import { computed, readonly, ref, shallowRef } from "vue";
 import { useLanguages } from "@/core/composables/useLanguages";
 import { toNonEmptyString } from "@/core/utilities/common";
+import { readDraftDesign } from "./built-in-design";
 import { isSiteBuilderEnabled } from "./enabled";
-import { readDraftDesign } from "./request";
 import { resolveTranslatableValues } from "./translatable";
 import type { IPublishedTheme, IThemeDraft, IThemeView, IThemeViewDesign } from "./types";
 
