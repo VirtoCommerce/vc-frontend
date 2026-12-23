@@ -92,6 +92,8 @@ export interface IThemeDesign {
   /** Google Fonts stylesheets. */
   fonts: string[];
   preset: IThemePalette;
+  /** Its `styles.json`: in place of the theme's styles once its CSS shows. */
+  styles?: IThemeStyles;
 }
 
 /**
@@ -115,6 +117,7 @@ export interface IThemeViewDesign {
   css?: string;
   fonts: string[];
   preset: IThemePalette;
+  styles?: IThemeStyles;
 }
 
 /** A setting of a section schema, as the designer builds its form from it. */
@@ -242,7 +245,7 @@ export interface IThemeView {
   brand: IThemeBrand;
   palette?: IThemePalette;
   styles?: IThemeStyles;
-  /** An own design leaves `palette` and `styles` out once its CSS shows; a bundled one keeps them. */
+  /** Once an own design's CSS shows, `palette` is left out and `styles` are the design's; a bundled one keeps them. */
   design?: IThemeViewDesign | IThemeBuiltInDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */

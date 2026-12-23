@@ -18,6 +18,8 @@ export interface IThemeFiles {
   index: string;
   /** `design.json`: `{ "fonts": [...] }` */
   config: string;
+  /** Optional: `styles.json`, the design's fonts and basic styles in the store's `config/styles.json` shape. */
+  styles: string;
   tokens: string;
   /** The folder of the block files, `*.scss` only. */
   blocks: string;
@@ -55,6 +57,7 @@ export function getThemeFiles(theme: string): IThemeFiles {
     presetStyles: `assets/presets/${theme}.scss`,
     index: `designs/${theme}/index.scss`,
     config: `designs/${theme}/design.json`,
+    styles: `designs/${theme}/styles.json`,
     tokens: `designs/${theme}/_tokens.scss`,
     blocks: `designs/${theme}/blocks/`,
     dark: `designs/${theme}/dark/`,

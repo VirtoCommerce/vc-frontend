@@ -441,7 +441,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
       }
 
       if (isSafe) {
-        setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset });
+        setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset, styles: folder.styles });
       }
 
       data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };

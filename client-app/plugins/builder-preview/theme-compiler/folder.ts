@@ -1,7 +1,7 @@
 import { isRecord, isStringRecord } from "@/core/utilities";
 import { getThemeFiles, isThemeFontUrl, isThemeName, THEME_FONTS_PREFIX } from "@/core/utilities/design/theme-folder";
 import type { IThemeViolation } from "../builder-preview.protocol";
-import type { IThemePalette } from "@/core/theme-snapshot";
+import type { IThemePalette, IThemeStyles } from "@/core/theme-snapshot";
 
 const FILE_MAX_BYTES = 256 * 1024;
 const FOLDER_MAX_BYTES = 2 * 1024 * 1024;
@@ -10,6 +10,8 @@ const BLOCK_FILE = /^[\w-]+\.scss$/;
 export interface IThemeFolder {
   fonts: string[];
   preset: IThemePalette;
+  /** `styles.json` as it is: the storefront applies only the fonts and tokens it knows. */
+  styles?: IThemeStyles;
 }
 
 function violation(file: string, rule: string, message: string): IThemeViolation {
@@ -74,7 +76,22 @@ function readFonts(file: string, text: string | undefined, violations: IThemeVio
   });
 }
 
-/** What the server refuses in a theme folder, its CSS aside: the name, the paths, the sizes, the presets, the fonts. */
+function readStyles(file: string, text: string | undefined, violations: IThemeViolation[]): IThemeStyles | undefined {
+  if (text === undefined) {
+    return undefined;
+  }
+
+  const styles = parseJson(text);
+
+  if (!isRecord(styles)) {
+    violations.push(violation(file, "styles", `${file} is { "fonts": […], "tokens": {…}, "shadow": … }`));
+    return undefined;
+  }
+
+  return styles as IThemeStyles;
+}
+
+/** What the server refuses in a theme folder, its CSS aside: the name, paths, sizes, presets, fonts and styles. */
 export function checkThemeFolder(
   theme: string,
   files: Record<string, string>,
@@ -121,8 +138,9 @@ export function checkThemeFolder(
   }
 
   const fonts = readFonts(names.config, files[names.config], violations);
+  const styles = readStyles(names.styles, files[names.styles], violations);
 
-  return { violations, folder: { fonts, preset: { light: light ?? {}, dark } } };
+  return { violations, folder: { fonts, preset: { light: light ?? {}, dark }, styles } };
 }
 
 /** SHA-256 of every file, by path in UTF-16 order: `path \0 content \0`, as Site Builder hashes them. */

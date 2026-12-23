@@ -1,4 +1,4 @@
-import { watch } from "vue";
+import { toRaw, watch } from "vue";
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { IS_DEVELOPMENT } from "@/core/constants/environment";
 import { Logger, withTimeout } from "@/core/utilities";
@@ -74,10 +74,11 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
 /**
  * Shows the theme's design in place of `bundledDesign`: its name on `html[data-design]`, and on `html[data-preset]`
  * unless white-labeling sets the preset; its fonts; its CSS. A design whose CSS fails to load gives way to the
- * bundled one. Its preset replaces the theme's palette and styles only once its CSS is shown. A bundled design the
- * theme picks by name shows once its styles are in, with the active preset and the theme's palette and styles; an
- * unknown name keeps `bundledDesign`. The promise settles once the first design's styles have loaded or failed, or
- * after 1.5 s with the bundled design still shown; never rejects.
+ * bundled one. Its preset and styles replace the theme's palette and styles only once its CSS is shown; the shown
+ * design's new preset or styles, with the same CSS and fonts, apply at once. A bundled design the theme picks by name
+ * shows once its styles are in, with the active preset and the theme's palette and styles; an unknown name keeps
+ * `bundledDesign`. The promise settles once the first design's styles have loaded or failed, or after 1.5 s with the
+ * bundled design still shown; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
   const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();
@@ -142,6 +143,12 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
 
   async function apply(design: ThemeDesignType | undefined): Promise<void> {
     if (isSameDesign(design, wanted)) {
+      // Nothing to load: only the preset or the styles changed, and they follow the shown design.
+      if (design && !isBuiltInDesign(design) && toRaw(shownDesign.value) === wanted) {
+        wanted = design;
+        setShownDesign(design);
+      }
+
       return;
     }
 

@@ -17,6 +17,7 @@ import type {
   IThemeSlug,
   IThemeSlugPage,
   IThemeSnapshot,
+  IThemeStyles,
 } from "./types";
 
 export interface IThemeSnapshotVariables {
@@ -195,6 +196,8 @@ function toThemeDesign(value: unknown): IThemeDesign | undefined {
     cssUrl,
     fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
     preset,
+    // Applied as the theme's styles are: what is not a known font or token is skipped then.
+    ...(isRecord(value.styles) ? { styles: value.styles as IThemeStyles } : {}),
   };
 }
 
