@@ -371,7 +371,7 @@ describe("the anonymous id", () => {
   ])("is not one that was there while a user was signed in, once they leave %s", async (_case, signOut) => {
     await load("/cart", ALICE);
     await search("bolt");
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before"); // nosemgrep: vc-token-in-web-storage -- an anonymous id fixture
+    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
 
     await signOut();
     await search("nut");
@@ -381,7 +381,7 @@ describe("the anonymous id", () => {
   });
 
   it("is neither made nor kept in a store that collects nobody signed out", async () => {
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before"); // nosemgrep: vc-token-in-web-storage -- an anonymous id fixture
+    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
     hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
 
     await load("/cart", undefined);

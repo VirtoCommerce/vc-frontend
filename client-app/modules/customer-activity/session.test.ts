@@ -7,6 +7,7 @@ import {
   SESSION_STORAGE_KEY,
 } from "./constants";
 import { createVisitSession } from "./session";
+import { writeStored } from "./storage";
 import type { CampaignType } from "./arrival";
 import type { SessionType, VisitSessionType } from "./session";
 import type { MomentType, VisitedPageType } from "./types";
@@ -193,7 +194,7 @@ describe("a visit", () => {
     '{"id":"session-1","visitor":"","lastActiveAt":1,"start":{"path":"/"}}',
   ])("starts over when what is stored is not a session: %s", (stored) => {
     vi.setSystemTime(1);
-    localStorage.setItem(SESSION_STORAGE_KEY, stored); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
+    writeStored(SESSION_STORAGE_KEY, stored);
 
     const started = land();
 
@@ -382,7 +383,7 @@ describe("a guest's id", () => {
     arriveAs(user);
     getSession({ ...momentOn(landing), identity: user });
     // The tab of another visitor made one meanwhile.
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_other"); // nosemgrep: vc-token-in-web-storage -- a guest id fixture
+    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_other");
     reloadPage();
 
     arriveAs();
@@ -415,7 +416,7 @@ describe("a session that ends as the visitor changes", () => {
   it("leaves nothing of itself in storage", () => {
     session.arrive({ ...momentOn(landing), identity: user });
     getSession({ ...momentOn(landing), identity: user });
-    localStorage.setItem(SESSION_START_STORAGE_KEY, "session_start:session-1:user"); // nosemgrep: vc-token-in-web-storage -- the id of an event
+    writeStored(SESSION_START_STORAGE_KEY, "session_start:session-1:user");
 
     session.changeVisitor("user-1|org-1|", undefined);
 

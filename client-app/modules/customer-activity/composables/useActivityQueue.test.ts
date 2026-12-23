@@ -14,6 +14,7 @@ import {
   SESSION_START_STORAGE_KEY,
 } from "../constants";
 import { createVisitSession } from "../session";
+import { writeStored } from "../storage";
 import { getVisitedPage } from "../visited-page";
 import { useActivityQueue } from "./useActivityQueue";
 import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
@@ -88,7 +89,7 @@ function sentProperties(): unknown[] {
 
 /** Its start delivered, by this page or an earlier one. */
 function startSessionOf(visitor: "user" | "guest"): void {
-  localStorage.setItem(SESSION_START_STORAGE_KEY, `session_start:session-1:${visitor}`); // nosemgrep: vc-token-in-web-storage -- the id of an event
+  writeStored(SESSION_START_STORAGE_KEY, `session_start:session-1:${visitor}`);
 }
 
 function blockStorage(): void {
