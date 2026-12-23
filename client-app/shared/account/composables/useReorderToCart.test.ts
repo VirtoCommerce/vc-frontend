@@ -6,6 +6,7 @@ import type { ReorderLineType } from "@/core/utilities";
 
 const mocks = vi.hoisted(() => ({
   addItemsToCart: vi.fn(),
+  analytics: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
 }));
@@ -14,7 +15,10 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string, params?: unknown) => `${key}${JSON.stringify(params ?? {})}` }),
 }));
 
-vi.mock("@/shared/cart", () => ({
+vi.mock("@/core/composables/useAnalytics", () => ({ useAnalytics: () => ({ analytics: mocks.analytics }) }));
+
+vi.mock("@/shared/cart", async () => ({
+  isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
   useShortCart: () => ({ addItemsToCart: mocks.addItemsToCart, changing: ref(false) }),
 }));
 
@@ -34,9 +38,11 @@ function line(productId: string, quantity: number, orderedQuantity = quantity, m
   } as ReorderLineType;
 }
 
-function cartWithErrors(productIds: string[] = []) {
+/** The answer to an addition of the products "a" and "b". */
+function cartWithErrors(refusedProductIds: string[] = []) {
   return {
-    validationErrors: productIds.map((objectId) => ({
+    items: ["a", "b"].filter((id) => !refusedProductIds.includes(id)).map((productId) => ({ productId })),
+    validationErrors: refusedProductIds.map((objectId) => ({
       objectId,
       objectType: ValidationErrorObjectType.CatalogProduct,
     })),
@@ -100,5 +106,52 @@ describe("useReorderToCart", () => {
 
     expect(await addReorderLines([line("a", 1)], () => "added")).toBe(false);
     expect(mocks.success).not.toHaveBeenCalled();
+  });
+
+  describe("analytics", () => {
+    const usd = { code: "USD" };
+
+    function pricedLine(productId: string, list: number, actual: number): ReorderLineType {
+      return {
+        ...line(productId, 2),
+        sku: `SKU-${productId}`,
+        paidPrice: { amount: 1, currency: usd },
+        product: { price: { list: { amount: list, currency: usd }, actual: { amount: actual, currency: usd } } },
+      } as ReorderLineType;
+    }
+
+    it("reports the lines the cart took, at today's price and what is off its list price", async () => {
+      mocks.addItemsToCart.mockResolvedValue(cartWithErrors(["b"]));
+      const { addReorderLines } = useReorderToCart("group");
+
+      await addReorderLines([pricedLine("a", 10.1, 8.2), pricedLine("b", 5, 5)], String);
+
+      expect(mocks.analytics).toHaveBeenCalledExactlyOnceWith(
+        "addBulkItemsToCart",
+        [
+          expect.objectContaining({
+            productId: "a",
+            sku: "SKU-a",
+            name: "Item a",
+            quantity: 2,
+            listPrice: { amount: 10.1, currency: usd },
+            salePrice: { amount: 8.2, currency: usd },
+            discountAmount: { amount: 1.9, currency: usd },
+          }),
+        ],
+        { source_block: "reorder" },
+      );
+    });
+
+    it("reports nothing when the cart took no line, or the request failed", async () => {
+      const { addReorderLines } = useReorderToCart("group");
+
+      mocks.addItemsToCart.mockResolvedValue(cartWithErrors(["a"]));
+      await addReorderLines([pricedLine("a", 10, 8)], String);
+      mocks.addItemsToCart.mockResolvedValue(undefined);
+      await addReorderLines([pricedLine("a", 10, 8)], String);
+
+      expect(mocks.analytics).not.toHaveBeenCalled();
+    });
   });
 });

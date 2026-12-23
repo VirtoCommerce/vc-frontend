@@ -95,7 +95,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, toRef } from "vue";
 import { useErrorsTranslator } from "@/core/composables";
-import { useShortCart } from "@/shared/cart";
+import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
+import { isAddedToCart, useShortCart } from "@/shared/cart";
 import { useProducts } from "@/shared/catalog";
 import type { DuplicateSkuProductType } from "../types";
 import type { InputNewCartItemType, ValidationErrorType } from "@/core/api/graphql/types";
@@ -115,6 +116,7 @@ interface IProps {
 
 const { products, fetchProducts } = useProducts();
 const { addItemsToCart } = useShortCart();
+const { trackAddItemToCart } = useAnalyticsUtils();
 const { translate } = useErrorsTranslator<ValidationErrorType>("validation_error");
 
 const PRODUCT_DUPLICATE_SKU_ID = "PRODUCT_DUPLICATE_SKU";
@@ -158,6 +160,14 @@ async function addDuplicateSkuItemsToCart(itemsToAdd: DuplicateSkuProductType[])
   const result = await addItemsToCart(productsToAdd);
 
   addingToCart.value = false;
+
+  itemsToAdd.forEach(({ productId, quantity }) => {
+    const product = products.value.find(({ id }) => id === productId);
+
+    if (product && isAddedToCart(result, product.id)) {
+      trackAddItemToCart(product, quantity);
+    }
+  });
 
   if (result?.validationErrors?.length) {
     duplicateSkuItems.value?.forEach((item) => {

@@ -149,7 +149,8 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { useBrowserTarget } from "@/core/composables";
+import { useAnalytics, useBrowserTarget } from "@/core/composables";
+import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
 import { getProductRoute } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart/composables";
 import { CountInCart, InStock } from "@/shared/catalog/components";
@@ -158,7 +159,7 @@ import { useNotifications } from "@/shared/notification";
 import { MISSION_STATUS, MISSION_TYPE, useMissionCard } from "../composables";
 import MissionDateBadge from "./mission-date-badge.vue";
 import type { MissionDataType } from "../composables";
-import type { MoneyType, Property } from "@/core/api/graphql/types";
+import type { MoneyType, Product, Property } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -173,6 +174,8 @@ useCloseModalOnRouteChange(() => modalRef.value?.close());
 
 const { view, formatCurrency } = useMissionCard(() => props.mission);
 const { cart, updateItemCartQuantity, changing: addToCartLoading } = useShortCart();
+const { analytics } = useAnalytics();
+const { trackAddItemToCart } = useAnalyticsUtils();
 const { browserTarget } = useBrowserTarget();
 const notifications = useNotifications();
 const { t } = useI18n();
@@ -294,15 +297,33 @@ const hasItemsToAdd = computed(
   () => changedRows.value.length > 0 && changedRows.value.every((row) => rowValidity.value[row.id] !== false),
 );
 
+function trackSubmittedRow({ id, quantity, inCart }: (typeof rows.value)[number]): void {
+  const product = items.value.find((item) => item?.productId === id)?.product;
+
+  if (!product) {
+    return;
+  }
+
+  if (inCart) {
+    analytics("updateCartItem", product.code, quantity, inCart);
+  } else {
+    trackAddItemToCart(product as Product, quantity, { source_block: "sku-mission" });
+  }
+}
+
 async function addProductsToCart(close: () => void) {
-  if (!changedRows.value.length) {
+  // Taken before the cart changes, and the rows with it.
+  const submittedRows = changedRows.value;
+
+  if (!submittedRows.length) {
     return;
   }
 
   try {
     await Promise.all(
-      changedRows.value.map((row) => updateItemCartQuantity(row.id, row.quantity, row.price?.actual.currency.code)),
+      submittedRows.map((row) => updateItemCartQuantity(row.id, row.quantity, row.price?.actual.currency.code)),
     );
+    submittedRows.forEach(trackSubmittedRow);
     notifications.success({
       text: t("pages.account.missions.sku_modal.added_to_cart"),
       duration: 10000,

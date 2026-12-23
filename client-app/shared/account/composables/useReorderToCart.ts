@@ -1,16 +1,22 @@
+import { round } from "lodash-es";
 import { useI18n } from "vue-i18n";
-import { ValidationErrorObjectType } from "@/core/enums";
+import { useAnalytics } from "@/core/composables/useAnalytics";
 import { isReorderLineLimited, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
-import { useShortCart } from "@/shared/cart";
+import { isAddedToCart, useShortCart } from "@/shared/cart";
 import { useNotifications } from "@/shared/notification";
+import type { BulkLineItemFragment } from "@/core/api/graphql/types";
 import type { ReorderLineType } from "@/core/utilities";
+
+/** The digits the backend keeps of a price. */
+const PRICE_PRECISION = 4;
 
 /**
  * @param notificationsGroup - keeps one toast of each kind per screen
  */
 export function useReorderToCart(notificationsGroup: string) {
   const { t } = useI18n();
+  const { analytics } = useAnalytics();
   const { addItemsToCart, changing } = useShortCart();
   const notifications = useNotifications();
 
@@ -25,21 +31,24 @@ export function useReorderToCart(notificationsGroup: string) {
         return false;
       }
 
-      const skipped = lines.filter((line) =>
-        cart.validationErrors.some(
-          (validationError) =>
-            validationError.objectType === ValidationErrorObjectType.CatalogProduct &&
-            validationError.objectId === line.productId,
-        ),
-      );
-      const added = lines.filter((line) => !skipped.includes(line));
+      const added = lines.filter((line) => isAddedToCart(cart, line.productId));
+      const skipped = lines.filter((line) => !added.includes(line));
 
+      trackAddedLines(added);
       notifyResult(added, added.filter(isReorderLineLimited), skipped, getAddedText);
 
       return true;
     } catch (e) {
       Logger.error(`${useReorderToCart.name}.${addReorderLines.name}`, e);
       return false;
+    }
+  }
+
+  function trackAddedLines(added: ReorderLineType[]): void {
+    const items = added.map(toBulkLineItem).filter((item): item is BulkLineItemFragment => !!item);
+
+    if (items.length) {
+      analytics("addBulkItemsToCart", items, { source_block: "reorder" });
     }
   }
 
@@ -78,4 +87,31 @@ export function useReorderToCart(notificationsGroup: string) {
   }
 
   return { addReorderLines, changing };
+}
+
+/** At today's price, not the order's: the line as the cart's bulk addition gives it. */
+function toBulkLineItem({
+  id,
+  productId,
+  sku,
+  name,
+  quantity,
+  product,
+}: ReorderLineType): BulkLineItemFragment | undefined {
+  if (!product) {
+    return undefined;
+  }
+
+  const { list, actual } = product.price;
+
+  return {
+    id,
+    productId,
+    sku,
+    name,
+    quantity,
+    listPrice: list,
+    salePrice: actual,
+    discountAmount: { ...list, amount: round(list.amount - actual.amount, PRICE_PRECISION) },
+  };
 }

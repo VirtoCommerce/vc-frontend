@@ -183,9 +183,10 @@ import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
+import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
 import { OrderStatusCode } from "@/core/constants/order-status.ts";
 import { useUserOrder, OrderLineItems, OrderStatus } from "@/shared/account";
-import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
+import { getItemsForAddBulkItemsToCartResultsModal, isAddedToCart, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
 import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis.ts";
 import { AddressInfo, VendorName } from "@/shared/common";
@@ -220,6 +221,7 @@ const {
   clearOrder,
 } = useUserOrder();
 const { cart, addItemsToCart } = useShortCart();
+const { trackAddItemsToCart } = useAnalyticsUtils();
 const { openModal, closeModal } = useModal();
 const { t } = useI18n();
 
@@ -281,7 +283,16 @@ async function reorderItems() {
 
   loadingAddItemsToCart.value = true;
 
-  await addItemsToCart(items.map(({ productId, quantity }) => ({ productId, quantity })));
+  const updatedCart = await addItemsToCart(items.map(({ productId, quantity }) => ({ productId, quantity })));
+
+  // Without a price: the order has the one paid then, not today's.
+  const addedProducts = items
+    .filter((item) => isAddedToCart(updatedCart, item.productId))
+    .flatMap(({ product, sku, name }) => (product ? [{ ...product, code: sku, name }] : []));
+
+  if (addedProducts.length) {
+    trackAddItemsToCart(addedProducts, { source_block: "reorder" });
+  }
 
   openModal({
     component: AddBulkItemsToCartResultsModal,
