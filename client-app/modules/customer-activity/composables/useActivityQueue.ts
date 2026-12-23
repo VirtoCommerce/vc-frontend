@@ -82,6 +82,33 @@ function loseSessionStarts(dropped: QueuedEventType[]): void {
   dropped.filter(isSessionStart).forEach(({ event }) => markSessionStartLost(event.id));
 }
 
+function createEvent(
+  name: string,
+  properties: string,
+  { identity, page, occurredDate }: MomentType,
+  session: SessionType,
+): InputCustomerActivityEventType {
+  return {
+    id: uuidv4(),
+    name,
+    occurredDate: occurredDate.toISOString(),
+    userId: identity?.userId ?? "",
+    organizationId: identity?.organizationId ?? "",
+    properties,
+    context: JSON.stringify({
+      ...session,
+      // The session id travels once per request, not in every event; the other three are the tracker's own.
+      id: undefined,
+      last_active_at: undefined,
+      visitor: undefined,
+      last_campaign: undefined,
+      path: page.path,
+      language: navigator.language,
+      screen: `${screen.width}x${screen.height}`,
+    }),
+  };
+}
+
 export function useActivityQueue({ collectedEvents, isCollecting, readMoment, getSession }: ActivityQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const encoder = new TextEncoder();
@@ -161,33 +188,6 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     if (eventName !== SESSION_START_EVENT) {
       enqueue({ ...visitor, event: createEvent(eventName, properties, moment, session) });
     }
-  }
-
-  function createEvent(
-    name: string,
-    properties: string,
-    { identity, page, occurredDate }: MomentType,
-    session: SessionType,
-  ): InputCustomerActivityEventType {
-    return {
-      id: uuidv4(),
-      name,
-      occurredDate: occurredDate.toISOString(),
-      userId: identity?.userId ?? "",
-      organizationId: identity?.organizationId ?? "",
-      properties,
-      context: JSON.stringify({
-        ...session,
-        // The session id travels once per request, not in every event; the other three are the tracker's own.
-        id: undefined,
-        last_active_at: undefined,
-        visitor: undefined,
-        last_campaign: undefined,
-        path: page.path,
-        language: navigator.language,
-        screen: `${screen.width}x${screen.height}`,
-      }),
-    };
   }
 
   function enqueue(queued: Omit<QueuedEventType, "attempts">): void {
