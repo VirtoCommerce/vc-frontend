@@ -92,18 +92,11 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   $xl: "";
   $with-art: "";
   $small: "";
+  $ink: "";
 
-  --demo-home-category-tile-color: var(--color-neutral-950);
-  --demo-home-category-tile-eyebrow-color: var(--color-primary-700);
-  --demo-home-category-tile-name-color: var(--color-secondary-900);
-  --demo-home-category-tile-chip-fill: 6%;
-  --demo-home-category-tile-chip-line: 8%;
-
-  @apply relative isolate grid grid-cols-[minmax(0,1fr)] content-start overflow-clip rounded-[--vc-radius] p-4;
+  @apply relative isolate grid grid-cols-[minmax(0,1fr)] content-start overflow-clip rounded-[--vc-radius] p-4 text-neutral-950;
 
   grid-template-areas: "eyebrow" "name" "meta" "chips";
-  color: var(--demo-home-category-tile-color);
-  background-color: var(--demo-home-category-tile-bg);
 
   @media (width >= theme("screens.sm")) {
     @apply p-6;
@@ -179,38 +172,36 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   }
 
   &--sand {
-    --demo-home-category-tile-bg: var(--color-primary-50);
+    @apply bg-primary-50;
   }
 
   &--taupe {
-    --demo-home-category-tile-bg: var(--color-neutral-100);
+    @apply bg-neutral-100;
   }
 
-  &--accent {
-    --demo-home-category-tile-bg: var(--color-secondary-100);
+  &--slate {
+    @apply bg-secondary-100;
   }
 
   &--gold {
-    --demo-home-category-tile-bg: var(--color-accent-50);
+    @apply bg-accent-50;
   }
 
   &--sand-light {
-    --demo-home-category-tile-bg: var(--color-primary-100);
+    @apply bg-primary-100;
   }
 
   &--cocoa {
-    --demo-home-category-tile-bg: var(--color-secondary-50);
+    @apply bg-secondary-50;
   }
 
-  // The header's dark surface, in both themes.
+  // The header's dark surface, in both themes. The focus ring takes the tile's text colour.
   &--ink {
-    --demo-home-category-tile-bg: var(--header-top-bg-color);
-    --demo-home-category-tile-color: var(--header-top-text-color);
-    --demo-home-category-tile-eyebrow-color: var(--header-top-link-color);
-    --demo-home-category-tile-name-color: currentColor;
-    --demo-home-category-tile-chip-fill: 22%;
-    --demo-home-category-tile-chip-line: 30%;
-    --vc-focus-ring-color: var(--demo-home-category-tile-color);
+    $ink: &;
+
+    --vc-focus-ring-color: currentColor;
+
+    @include demo-home-ink;
   }
 
   // The picture's corner reaches into the tile's padding. Sized by its grid area, never by the picture, so the
@@ -260,17 +251,19 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   &__eyebrow {
     @include demo-home-eyebrow;
 
-    @apply mb-2;
+    @apply mb-2 text-primary-700;
 
     grid-area: eyebrow;
-    color: var(--demo-home-category-tile-eyebrow-color);
+
+    #{$ink} & {
+      @apply text-[--header-top-link-color];
+    }
   }
 
   &__name {
     @apply break-words font-heading text-[1rem] font-bold leading-tight;
 
     grid-area: name;
-    color: var(--demo-home-category-tile-name-color);
 
     @media (width >= theme("screens.sm")) {
       @apply text-[1.25rem];
@@ -325,8 +318,13 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   &__chip {
     @apply relative z-[1] inline-block rounded-full border px-[0.6875rem] py-[0.3125rem] text-xs leading-[1.458];
 
-    border-color: color-mix(in srgb, currentColor var(--demo-home-category-tile-chip-line), transparent);
-    background-color: color-mix(in srgb, currentColor var(--demo-home-category-tile-chip-fill), transparent);
+    border-color: color-mix(in srgb, currentColor 8%, transparent);
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
+
+    #{$ink} & {
+      border-color: color-mix(in srgb, currentColor 30%, transparent);
+      background-color: color-mix(in srgb, currentColor 22%, transparent);
+    }
 
     &:hover {
       @apply underline;

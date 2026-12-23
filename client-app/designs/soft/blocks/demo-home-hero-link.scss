@@ -2,7 +2,7 @@
 .demo-home-hero-link {
   $ink: "";
 
-  --demo-home-hero-link-notch-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+  --demo-home-hero-link-bg-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
   --demo-home-hero-link-radius: 1.125rem;
 
   @media (width >= theme("screens.sm")) {

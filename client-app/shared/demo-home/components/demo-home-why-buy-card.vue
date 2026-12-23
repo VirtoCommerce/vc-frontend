@@ -12,7 +12,7 @@
 interface IProps {
   title: string;
   text: string;
-  tone: "accent" | "sand" | "taupe";
+  tone: "primary" | "neutral" | "ink";
   large?: boolean;
 }
 
@@ -23,21 +23,21 @@ defineProps<IProps>();
 @use "@/shared/demo-home/styles/demo-home-mixins" as *;
 
 .demo-home-why-buy-card {
-  $sand: "";
+  $neutral: "";
 
   @apply flex flex-col rounded-[--vc-radius] px-6 py-[1.625rem];
 
-  &--accent {
+  &--primary {
     @apply bg-primary-500 text-additional-50;
   }
 
-  &--sand {
-    $sand: &;
+  &--neutral {
+    $neutral: &;
 
     @apply bg-neutral-100 text-neutral-950;
   }
 
-  &--taupe {
+  &--ink {
     @include demo-home-ink;
   }
 
@@ -62,7 +62,7 @@ defineProps<IProps>();
       @apply text-[0.9375rem];
     }
 
-    #{$sand} & {
+    #{$neutral} & {
       @apply text-neutral-700;
     }
   }

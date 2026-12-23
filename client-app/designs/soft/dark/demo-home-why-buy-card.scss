@@ -1,18 +1,18 @@
 .demo-home-why-buy-card {
-  $sand: "";
+  $neutral: "";
 
-  &--sand {
-    $sand: &;
+  &--neutral {
+    $neutral: &;
 
     @apply bg-neutral-950 text-secondary-50;
   }
 
-  &--taupe {
+  &--ink {
     @apply bg-secondary-400 text-secondary-950;
   }
 
   &__text {
-    #{$sand} & {
+    #{$neutral} & {
       color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-50));
     }
   }

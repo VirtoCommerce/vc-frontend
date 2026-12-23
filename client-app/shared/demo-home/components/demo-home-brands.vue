@@ -34,7 +34,7 @@ const titleId = useComponentId("demo-home-brands");
 @use "@/shared/demo-home/styles/demo-home-mixins" as *;
 
 .demo-home-brands {
-  --demo-home-plate-gap: 1.375rem;
+  @apply gap-y-[1.375rem];
 
   &__title {
     @include demo-home-eyebrow;

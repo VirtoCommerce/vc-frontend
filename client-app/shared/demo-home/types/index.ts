@@ -1,1 +1,1 @@
-export type DemoHomeCategoryToneType = "sand" | "ink" | "taupe" | "accent" | "gold" | "sand-light" | "cocoa";
+export type DemoHomeCategoryToneType = "sand" | "ink" | "taupe" | "slate" | "gold" | "sand-light" | "cocoa";

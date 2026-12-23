@@ -46,7 +46,7 @@ const ARTS: ReadonlyMap<string, string> = new Map([
   ["products-with-options", "demo-home-category-products-with-options.webp"],
 ]);
 
-const TONES: readonly DemoHomeCategoryToneType[] = ["sand", "ink", "taupe", "accent", "gold", "sand-light", "cocoa"];
+const TONES: readonly DemoHomeCategoryToneType[] = ["sand", "ink", "taupe", "slate", "gold", "sand-light", "cocoa"];
 const XL_COUNT = 2;
 
 const { t, te } = useI18n();

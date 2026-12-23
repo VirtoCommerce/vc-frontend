@@ -13,25 +13,34 @@
   column-gap: 0;
 }
 
+// A tone: a palette gradient that glows in its first colour on hover.
+$tone-angle: 122deg;
+
+@mixin tone($from, $to) {
+  background-image: linear-gradient($tone-angle, $from, $to);
+
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(from $from r g b / 0.16),
+      0 12px 24px -10px rgb(from $from r g b / 0.28),
+      0 24px 48px -24px rgb(from $from r g b / 0.22);
+  }
+}
+
 // Soft tiles: palette gradients that glow in their own colour, a big cut-out picture with no plate, and the soft
 // type scale. The big tiles keep their text at the bottom, except where the picture goes under it.
 .demo-home-category-tile {
   $xl: "";
   $with-art: "";
+  $on-dark: "";
+  $sand: "";
+  $sand-light: "";
+  $ink: "";
 
   @apply p-4;
 
-  background-image: linear-gradient(122deg, var(--demo-home-category-tile-bg), var(--demo-home-category-tile-to));
-
   @media (width >= theme("screens.sm")) {
     @apply p-6;
-  }
-
-  &:hover {
-    box-shadow:
-      0 1px 2px rgb(from var(--demo-home-category-tile-bg) r g b / 0.16),
-      0 12px 24px -10px rgb(from var(--demo-home-category-tile-bg) r g b / 0.28),
-      0 24px 48px -24px rgb(from var(--demo-home-category-tile-bg) r g b / 0.22);
   }
 
   &--xl {
@@ -99,66 +108,76 @@
     }
   }
 
-  // White text on the darker tones.
+  // White text on the darker tones; the focus ring takes it too.
   &--taupe,
-  &--accent,
+  &--slate,
   &--gold,
   &--cocoa,
   &--ink {
-    --demo-home-category-tile-color: var(--color-additional-50);
-    --demo-home-category-tile-eyebrow-color: currentColor;
-    --demo-home-category-tile-name-color: currentColor;
-    --demo-home-category-tile-chip-fill: 12%;
-    --demo-home-category-tile-chip-line: 30%;
-    --vc-focus-ring-color: var(--demo-home-category-tile-color);
+    $on-dark: &;
+
+    --vc-focus-ring-color: currentColor;
+
+    @apply text-additional-50;
   }
 
   &--sand {
-    --demo-home-category-tile-bg: var(--color-warning-100);
-    --demo-home-category-tile-to: var(--color-secondary-50);
-    --demo-home-category-tile-eyebrow-color: var(--color-primary-600);
-    --demo-home-category-tile-name-color: var(--color-secondary-700);
+    $sand: &;
+
+    @include tone(var(--color-warning-100), var(--color-secondary-50));
   }
 
   &--sand-light {
-    --demo-home-category-tile-bg: var(--color-neutral-100);
-    --demo-home-category-tile-to: var(--color-warning-50);
-    --demo-home-category-tile-eyebrow-color: var(--color-primary-600);
-    --demo-home-category-tile-name-color: var(--color-primary-600);
+    $sand-light: &;
+
+    @include tone(var(--color-neutral-100), var(--color-warning-50));
   }
 
   &--taupe {
-    --demo-home-category-tile-bg: var(--color-neutral-700);
-    --demo-home-category-tile-to: var(--color-neutral-600);
+    @include tone(var(--color-neutral-700), var(--color-neutral-600));
   }
 
-  &--accent {
-    --demo-home-category-tile-bg: var(--color-primary-600);
-    --demo-home-category-tile-to: var(--color-danger-600);
+  &--slate {
+    @include tone(var(--color-primary-600), var(--color-danger-600));
   }
 
   &--gold {
-    --demo-home-category-tile-bg: var(--color-secondary-700);
-    --demo-home-category-tile-to: var(--color-neutral-600);
+    @include tone(var(--color-secondary-700), var(--color-neutral-600));
   }
 
   &--cocoa {
-    --demo-home-category-tile-bg: var(--color-neutral-700);
-    --demo-home-category-tile-to: var(--color-secondary-600);
+    @include tone(var(--color-neutral-700), var(--color-secondary-600));
   }
 
   &--ink {
-    --demo-home-category-tile-bg: var(--color-neutral-950);
-    --demo-home-category-tile-to: var(--color-secondary-800);
-    --demo-home-category-tile-eyebrow-color: var(--color-primary-300);
+    $ink: &;
+
+    @include tone(var(--color-neutral-950), var(--color-secondary-800));
   }
 
   &__eyebrow {
-    @apply tracking-[0.14em];
+    @apply tracking-[0.14em] text-current;
+
+    #{$sand} &,
+    #{$sand-light} & {
+      @apply text-primary-600;
+    }
+
+    #{$ink} & {
+      @apply text-primary-300;
+    }
   }
 
   &__name {
     @apply text-[1.0625rem] font-semibold leading-[1.1667] tracking-[-0.015em];
+
+    #{$sand} & {
+      @apply text-secondary-700;
+    }
+
+    #{$sand-light} & {
+      @apply text-primary-600;
+    }
 
     @media (width >= theme("screens.sm")) {
       @apply text-[1.5rem];
@@ -179,5 +198,12 @@
 
   &__meta {
     @apply font-medium;
+  }
+
+  &__chip {
+    :is(#{$on-dark}) & {
+      border-color: color-mix(in srgb, currentColor 30%, transparent);
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
   }
 }

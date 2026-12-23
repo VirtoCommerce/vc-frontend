@@ -9,7 +9,7 @@
     <div class="demo-home-why-buy__grid">
       <div class="demo-home-why-buy__column">
         <DemoHomeWhyBuyCard
-          tone="accent"
+          tone="primary"
           large
           :title="t('pages.demo_home.why_buy.cards.stock.title')"
           :text="t('pages.demo_home.why_buy.cards.stock.text')"
@@ -27,7 +27,7 @@
         </div>
 
         <DemoHomeWhyBuyCard
-          tone="sand"
+          tone="neutral"
           :title="t('pages.demo_home.why_buy.cards.pricing.title')"
           :text="t('pages.demo_home.why_buy.cards.pricing.text')"
           class="demo-home-why-buy__card"
@@ -36,7 +36,7 @@
 
       <div class="demo-home-why-buy__row demo-home-why-buy__row--wide">
         <DemoHomeWhyBuyCard
-          tone="taupe"
+          tone="ink"
           :title="t('pages.demo_home.why_buy.cards.fulfillment.title')"
           :text="t('pages.demo_home.why_buy.cards.fulfillment.text')"
           class="demo-home-why-buy__card"

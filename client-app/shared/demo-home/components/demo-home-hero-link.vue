@@ -22,13 +22,13 @@ interface IProps {
   icon: string;
   title: string;
   text: string;
-  tone?: "accent" | "ink";
+  tone?: "primary" | "ink";
   /** The corner of the picture the link is cut into. */
   corner?: "top-right" | "bottom-left";
 }
 
 withDefaults(defineProps<IProps>(), {
-  tone: "accent",
+  tone: "primary",
   corner: "top-right",
 });
 </script>
@@ -37,18 +37,18 @@ withDefaults(defineProps<IProps>(), {
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .demo-home-hero-link {
-  $accent: "";
+  $primary: "";
   $ink: "";
 
   // The link is cut into a corner of the picture: it takes the plate's colour, and its fillets round the picture's
   // corners on both sides of it. Physical sides throughout: the picture does not mirror.
-  --demo-home-hero-link-notch-color: theme("colors.additional.50");
+  --demo-home-hero-link-bg-color: theme("colors.additional.50");
   --demo-home-hero-link-fillet-radius: calc(var(--vc-radius) * 2);
   --demo-home-hero-link-radius: calc(var(--vc-radius) * 1.75);
 
   @apply absolute z-[1] flex w-[9.25rem] flex-col gap-2 p-3.5 text-neutral-950;
 
-  background-color: var(--demo-home-hero-link-notch-color);
+  background-color: var(--demo-home-hero-link-bg-color);
 
   @media (width >= theme("screens.sm")) {
     --demo-home-hero-link-radius: calc(var(--vc-radius) * 2);
@@ -67,7 +67,7 @@ withDefaults(defineProps<IProps>(), {
     background-image: radial-gradient(
       circle at var(--fillet-center),
       transparent calc(var(--demo-home-hero-link-fillet-radius) - 0.5px),
-      var(--demo-home-hero-link-notch-color) var(--demo-home-hero-link-fillet-radius)
+      var(--demo-home-hero-link-bg-color) var(--demo-home-hero-link-fillet-radius)
     );
   }
 
@@ -111,8 +111,8 @@ withDefaults(defineProps<IProps>(), {
     }
   }
 
-  &--accent {
-    $accent: &;
+  &--primary {
+    $primary: &;
   }
 
   &--ink {
@@ -122,7 +122,7 @@ withDefaults(defineProps<IProps>(), {
   &__icon {
     @apply flex size-10 items-center justify-center rounded-[--vc-radius] text-additional-50;
 
-    #{$accent} & {
+    #{$primary} & {
       @apply bg-primary-500;
     }
 
