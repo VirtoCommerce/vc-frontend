@@ -7,9 +7,9 @@ import {
   checkBlockSelector,
   checkColorValue,
   checkDesigns,
-  checkForeignBlocks,
   checkPresets,
   checkPresetSelector,
+  checkStyledBlock,
   checkTokensSelector,
   colorSemantics,
   definedBlocks,
@@ -35,6 +35,7 @@ describe("check-designs", () => {
       ".vc-button .vc-button__icon::before",
       ".vc-button:has(.x)",
       ".vc-button--a .vc-button__icon",
+      ".vc-card .vc-button__icon",
     ])("allows %s", (selector) => {
       expect(checkBlockSelector(selector, "vc-button")).toBeNull();
     });
@@ -68,6 +69,47 @@ describe("check-designs", () => {
         );
       },
     );
+  });
+
+  describe("checkStyledBlock", () => {
+    const blocks = new Set(["vc-button", "vc-card", "vc-input", "vc-quantity-stepper", "cart-page", "product-card"]);
+
+    it.each([
+      ".vc-button",
+      ".vc-button__icon",
+      ".vc-button--primary:hover",
+      ".vc-button .vc-button__icon::before",
+      ".vc-button:has(.x)",
+      ".cart-page__x .cart-page--y",
+      ".cart-page:not(.vc-button)",
+      '.cart-page:not([class*="vc-"])',
+    ])("allows %s", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBeNull();
+    });
+
+    it.each([
+      ".vc-card .vc-button",
+      ".vc-button .vc-card__body",
+      ".cart-page .product-card",
+      ".cart-page:has(.vc-button)",
+      ".cart-page:is(.x, .vc-card)",
+      ".cart-page:not(:not(.vc-button))",
+      ".product-card__add-to-cart .vc-quantity-stepper__input .vc-input__input",
+      ".product-card__add-to-cart .vc-quantity-stepper__decrement",
+    ])("allows %s, which names or styles another component's block", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBeNull();
+    });
+
+    it.each([
+      '.cart-page [class*="vc-button"]',
+      '.cart-page [class^="vc-"]',
+      '.cart-page [class$="button"]',
+      '.cart-page [class|="vc"]',
+      ".cart-page [class]",
+      '.cart-page [CLASS*="VC-BUTTON" i]',
+    ])("rejects a [class] match it cannot read as classes: %s", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toContain("matches [class] by presence");
+    });
 
     it.each([
       ".vc-button > .x",
@@ -81,55 +123,20 @@ describe("check-designs", () => {
       ".x:is(.vc-button)",
       ".vc-buttons",
       ":root",
-    ])("rejects %s, which does not style the block", (selector) => {
-      expect(checkBlockSelector(selector, "vc-button")).toContain("does not style .vc-button");
-    });
-  });
-
-  describe("checkForeignBlocks", () => {
-    const blocks = new Set(["vc-button", "vc-card", "cart-page", "product-card"]);
-
-    it.each([
-      [".vc-card .vc-button", "vc-card", "vc-button"],
-      [".vc-button .vc-card__body", "vc-button", "vc-card__body"],
-      [".cart-page .vc-button", "cart-page", "vc-button"],
-      [".cart-page .product-card", "cart-page", "product-card"],
-      [".cart-page:has(.vc-button)", "cart-page", "vc-button"],
-      [".cart-page:is(.x, .vc-card)", "cart-page", "vc-card"],
-      [".cart-page:not(:not(.vc-button))", "cart-page", "vc-button"],
-      ['.cart-page [class~="vc-button"]', "cart-page", "vc-button"],
-      ['.cart-page [class="x vc-button--primary"]', "cart-page", "vc-button--primary"],
-      ['.cart-page [CLASS~="VC-BUTTON" i]', "cart-page", "vc-button"],
-    ])("rejects %s in the file of .%s", (selector, own, named) => {
-      expect(checkForeignBlocks(selector, own, blocks)).toContain(
-        `names .${named}, another block; a block file restyles only its own block`,
+      ".cart-page .unknown",
+    ])("rejects %s, whose last compound has no class of a component's block", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBe(
+        `"${selector}" styles no block: its last compound has no class of a component's block`,
       );
     });
 
-    it.each([
-      '.cart-page [class*="vc-button"]',
-      '.cart-page [class^="vc-"]',
-      '.cart-page [class$="button"]',
-      '.cart-page [class|="vc"]',
-      ".cart-page [class]",
-      '.cart-page [CLASS*="VC-BUTTON" i]',
-    ])("rejects a [class] match it cannot read as classes: %s", (selector) => {
-      expect(checkForeignBlocks(selector, "cart-page", blocks)).toContain("matches [class] by presence");
-    });
-
-    it.each([
-      ".cart-page__x .cart-page--y",
-      ".cart-page:not(.vc-button)",
-      '.cart-page:not([class*="vc-"])',
-      ".cart-page .unknown",
-    ])("allows %s", (selector) => {
-      expect(checkForeignBlocks(selector, "cart-page", blocks)).toBeNull();
-    });
-
     it.each(["fade-enter-active", "list-leave-to", "list-move", "is-visible", "has-items"])(
-      "allows the transition or state class .%s, even where a source defines it",
+      "reads the transition or state class .%s as no block, even where a source defines it",
       (name) => {
-        expect(checkForeignBlocks(`.vc-button.${name}`, "vc-button", new Set([...blocks, name]))).toBeNull();
+        const withName = new Set([...blocks, name]);
+
+        expect(checkStyledBlock(`.vc-button.${name}`, withName)).toBeNull();
+        expect(checkStyledBlock(`.${name}`, withName)).toContain("styles no block");
       },
     );
   });
@@ -1272,15 +1279,15 @@ ${kitLayer}${layer("app")}`;
     });
 
     it.each([
-      ["a selector built by interpolation", '.vc-button { &--#{"x .vc-card"} { opacity: 0; } }'],
-      ["@at-root", ".vc-button { @at-root .vc-card { opacity: 0; } }"],
-      ["@extend of another block", ".vc-card { margin: 0; } .vc-button { @extend .vc-card; }"],
-      ["an @apply arbitrary variant", ".vc-button { @apply [&_.vc-card]:hidden; }"],
+      ["a selector built by interpolation", '.vc-button { &--#{"x a"} { opacity: 0; } }'],
+      ["@at-root", ".vc-button { @at-root a { opacity: 0; } }"],
+      ["@extend of a placeholder", "%x a { margin: 0; } .vc-button { @extend %x; }"],
+      ["an @apply arbitrary variant", ".vc-button { @apply [&_a]:hidden; }"],
     ])("checks the selector Sass and Tailwind emit for %s", async (_name, block) => {
       const errors = await check({ "soft/blocks/vc-button.scss": block });
 
       expect(errors.length).toBeGreaterThan(0);
-      expect(errors.every((error) => /does not style|names \.vc-card/.test(error))).toBe(true);
+      expect(errors.every((error) => error.includes("styles no block"))).toBe(true);
     });
 
     it("allows a transition class on the block's own element", async () => {
@@ -1289,25 +1296,41 @@ ${kitLayer}${layer("app")}`;
       ).toEqual([]);
     });
 
+    it("passes a block or dark file that styles another component's block", async () => {
+      expect(
+        await check({
+          "soft/blocks/footer-links.scss": ".footer-links { &__title .vc-button__icon, .vc-card { margin: 0; } }",
+          "soft/dark/footer-links.scss": ".footer-links .vc-link { opacity: 0.8; }",
+        }),
+      ).toEqual([]);
+    });
+
+    it("reports a block file that styles another component's block outside its design's html", async () => {
+      const errors = await check({
+        "soft/index.scss": `@use "sass:meta"; @layer vc.design.app { ${load("blocks/footer-links")} }`,
+        "soft/blocks/footer-links.scss": ".footer-links .vc-button { margin: 0; }",
+      });
+
+      expect(errors).toEqual([expect.stringContaining(LIGHT_PLACE)]);
+    });
+
     it("checks every folder, a fork's too", async () => {
       const errors = await check({
         "soft/blocks/footer-links.scss": BLOCK,
-        "mybrand/blocks/vc-card.scss": ".vc-card:has(.vc-button) { margin: 0; }",
+        "mybrand/blocks/vc-card.scss": ".vc-card a { margin: 0; }",
       });
 
-      expect(errors).toEqual([
-        expect.stringMatching(/mybrand\/blocks\/vc-card\.scss:1 .*names \.vc-button, another block/),
-      ]);
+      expect(errors).toEqual([expect.stringMatching(/mybrand\/blocks\/vc-card\.scss:1 .*styles no block/)]);
     });
 
     it("reports a problem once, at the line that wrote it, also when index.scss loads the file", async () => {
       const errors = await check({
-        "soft/blocks/vc-button.scss": ".vc-button {\n  --vc-button-bg: red;\n}\n.vc-card {\n  margin: 0;\n}",
+        "soft/blocks/vc-button.scss": ".vc-button {\n  --vc-button-bg: red;\n}\n.x {\n  margin: 0;\n}",
       });
 
       expect(errors).toEqual([
         expect.stringMatching(/soft\/blocks\/vc-button\.scss:2 .*colours come only from preset variables/),
-        expect.stringMatching(/soft\/blocks\/vc-button\.scss:4 .*does not style \.vc-button/),
+        expect.stringMatching(/soft\/blocks\/vc-button\.scss:4 .*styles no block/),
       ]);
     });
   });

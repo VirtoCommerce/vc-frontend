@@ -1,10 +1,5 @@
-// Soft keeps the link 6px under a product button, on the kit's 4px glyph gap and text-xs line. Its text wraps instead
-// of truncating, so a narrow cell shows all of it.
+// Soft's product button text wraps instead of truncating, so a narrow cell shows all of it.
 .vc-product-button {
-  &__link {
-    @apply mt-1.5;
-  }
-
   &__text {
     @apply whitespace-normal break-words;
   }

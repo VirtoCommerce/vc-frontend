@@ -2,6 +2,13 @@
 .vc-quantity-stepper {
   --vc-button-icon-size: 0.875rem;
 
+  // The design's own weight for the pair, 3.7px where VcIcon's stroke ladder draws 2.1. Set on the buttons, so the
+  // chips' icons keep the ladder.
+  &__decrement,
+  &__increment {
+    --vc-icon-stroke: 3.7;
+  }
+
   &__badges {
     @apply mt-1.5;
   }

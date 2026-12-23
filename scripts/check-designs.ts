@@ -241,12 +241,11 @@ export function sourceBlocks(sources: string[]): Set<string> {
   return blocks;
 }
 
-function belongsToBlock(className: string, block: string): boolean {
-  return className === block || className.startsWith(`${block}__`) || className.startsWith(`${block}--`);
-}
+/** `null` when a selector's last compound has a class of a component's block, otherwise why not. */
+function checkLastCompound(selector: string, compound: selectorParser.Node[], blocks: Set<string>): string | null {
+  const isStyled = compound.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
 
-function hasBlockClass(compound: selectorParser.Node[], block: string): boolean {
-  return compound.some((node) => node.type === "class" && belongsToBlock(node.value, block));
+  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
 }
 
 function isHtml(node: selectorParser.Node): boolean {
@@ -316,47 +315,24 @@ function isUnreadableClassMatch(node: selectorParser.Node): boolean {
   return isClassAttribute(node) && node.operator !== "=" && node.operator !== "~=";
 }
 
-/** The classes a node names: a class selector, or `[class="…"]` / `[class~="…"]` read as classes. */
-function classNames(node: selectorParser.Node): string[] {
-  if (node.type === "class") {
-    return [node.value];
-  }
-
-  if (!isClassAttribute(node) || isUnreadableClassMatch(node)) {
-    return [];
-  }
-
-  return (node.insensitive ? node.value!.toLowerCase() : node.value!).split(/\s+/).filter(Boolean);
-}
-
-/** `null`, or why a selector names another block outside `:not()` or matches `[class]` by presence, prefix or substring. */
-export function checkForeignBlocks(selector: string, own: string, blocks: Set<string>): string | null {
-  let problem: string | null = null;
+/**
+ * `null`, or why a block or dark file's selector matches `[class]` by presence, prefix or substring outside `:not()`,
+ * or styles no block. Any component's block counts, not only the file's own: a design may restyle any component.
+ */
+export function checkStyledBlock(selector: string, blocks: Set<string>): string | null {
+  let matchesClass = false;
 
   selectorParser((root) => {
     root.walk((node) => {
-      if (problem || isNegated(node)) {
-        return;
-      }
-
-      if (isUnreadableClassMatch(node)) {
-        problem = `"${selector}" matches [class] by presence, prefix or substring; name the class`;
-        return;
-      }
-
-      const foreign = classNames(node).find((name) => {
-        const block = blockOf(name);
-
-        return block !== undefined && block !== own && blocks.has(block);
-      });
-
-      if (foreign) {
-        problem = `"${selector}" names .${foreign}, another block; a block file restyles only its own block`;
+      if (isUnreadableClassMatch(node) && !isNegated(node)) {
+        matchesClass = true;
       }
     });
   }).processSync(selector);
 
-  return problem;
+  return matchesClass
+    ? `"${selector}" matches [class] by presence, prefix or substring; name the class`
+    : checkLastCompound(selector, splitCompounds(selector).at(-1)!, blocks);
 }
 
 /** The design's or the preset's html alone (`html[data-design="<name>"]`, `html.dark[data-preset="<name>"]`). */
@@ -372,7 +348,7 @@ export function checkTokensSelector(selector: string, design: string): string | 
     : `"${selector}": _tokens.scss sets tokens only on html[data-design="${design}"] or html.dark[data-design="${design}"]`;
 }
 
-/** `null` when a block or dark file's selector is allowed, otherwise why it is not. */
+/** `null` when a block or dark file's selector leaves `html`, `[data-design]` and `.dark` to index.scss, else why. */
 export function checkBlockSelector(
   selector: string,
   block: string,
@@ -404,9 +380,7 @@ export function checkBlockSelector(
       : `"${selector}": a block file names no .dark; put dark rules in dark/${block}.scss`;
   }
 
-  return hasBlockClass(splitCompounds(selector).at(-1)!, block)
-    ? null
-    : `"${selector}" does not style .${block}: its last compound has no .${block}, .${block}__* or .${block}--* class`;
+  return null;
 }
 
 function isWiring(node: selectorParser.Node): boolean {
@@ -433,9 +407,7 @@ export function checkPresetSelector(selector: string, preset: string, blocks: Se
     return `"${selector}": html, .dark, [data-preset] and [data-design] belong to the prefix only`;
   }
 
-  const isStyled = below.at(-1)!.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
-
-  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
+  return checkLastCompound(selector, below.at(-1)!, blocks);
 }
 
 /** The selector below the prefix; `keepCombinator` keeps a child or sibling combinator the file wrote first. */
@@ -956,10 +928,12 @@ function checkCompiledFile(
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
   const block = path.basename(file, ".scss");
   const real = realpathSync(file);
+  // The file's own block counts even where no component defines it: `blockFileErrors` reports that once, by its name.
+  const styled = new Set([...blocks, block]);
   const selectorProblem = (selector: string) =>
     kind === "tokens"
       ? checkTokensSelector(selector, design)
-      : (checkBlockSelector(selector, block, kind) ?? checkForeignBlocks(selector, block, blocks));
+      : (checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, styled));
   const reportAll = (node: ChildNode, problems: (string | null | undefined)[]) => {
     for (const problem of problems) {
       if (problem) {

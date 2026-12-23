@@ -147,8 +147,8 @@ matching. Our own styles name blocks outside the component as well: a design's
 `dark/<block>.scss` next to it (the file name is the block, loaded by
 the design's `index.scss`) and the preset stylesheets `ui-kit/presets/<name>.scss` and `assets/presets/<name>.scss`. Rename them in the
 same change and list the rename under Breaking changes in the PR. `yarn check:designs` fails on a block
-file named after no block, and on a selector whose last compound has no class of a block (in a design, of
-the file's own block); the old name next to or above such a class passes, so search for it.
+file named after no block, and on a selector whose last compound has no class of a block; the old name
+next to or above such a class passes, so search for it.
 
 ## Deprecating a Prop Value
 

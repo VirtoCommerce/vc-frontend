@@ -108,4 +108,22 @@
       }
     }
   }
+
+  // The card's stepper sets its figure at 14px bold between 28px buttons; the size goes through the kit button's
+  // `--size`, which also sets its content's minimum height.
+  &__add-to-cart {
+    .vc-quantity-stepper__input .vc-input__input {
+      @apply text-sm font-bold;
+    }
+
+    .vc-quantity-stepper__decrement,
+    .vc-quantity-stepper__increment {
+      --size: theme("spacing.7");
+    }
+
+    // Side padding that puts the buttons about as far from the field's sides as the field's height puts them from its top.
+    .vc-quantity-stepper__input .vc-input__container {
+      @apply px-1;
+    }
+  }
 }
