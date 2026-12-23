@@ -1,4 +1,6 @@
 .demo-home-why-buy-card {
+  $neutral: "";
+
   // The light-theme pair turned over: the primary's dark step under the ramp's light end.
   &--primary {
     @apply bg-primary-300 text-primary-950;
@@ -6,11 +8,20 @@
 
   // One step up from the light theme's: in some dark presets neutral-100 is the plate's own colour.
   &--neutral {
+    $neutral: &;
+
     @apply bg-neutral-300;
   }
 
   // The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
   &--ink {
     @apply bg-[--body-bg-color] text-neutral-950;
+  }
+
+  // The light theme's neutral-700 falls under 4.5:1 on neutral-300 in some dark presets.
+  &__text {
+    #{$neutral} & {
+      @apply text-neutral-900;
+    }
   }
 }

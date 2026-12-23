@@ -8,8 +8,13 @@
       :link-text="t('pages.demo_home.popular.see_all')"
     />
 
+    <!-- The skeletons hold the row's place while the first products load. -->
+    <div v-if="fetchingProducts && !products.length" class="demo-home-popular__list" aria-busy="true">
+      <ProductSkeletonGrid v-for="i in PRODUCTS_COUNT" :key="i" class="demo-home-popular__card" />
+    </div>
+
     <div
-      v-if="products.length"
+      v-else
       v-track-item="products"
       data-vc-track="product-list"
       data-list-id="demo_home_popular"
@@ -32,6 +37,7 @@ import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { ROUTES } from "@/router/routes/constants";
 import ProductCard from "@/shared/catalog/components/product-card.vue";
+import ProductSkeletonGrid from "@/shared/catalog/components/product-skeleton-grid.vue";
 import { useProducts } from "@/shared/catalog/composables/useProducts";
 import { useComponentId } from "@/ui-kit/composables";
 import DemoHomeHeading from "./demo-home-heading.vue";
