@@ -1045,7 +1045,7 @@ describe("a later campaign", () => {
 
     expect(sent("campaign_details").map(({ properties }) => properties.source)).toEqual(["newsletter", "google"]);
     expect(sent("search").at(-1)?.context).toMatchObject({ utm_source: "google", landing_path: "/bolts" });
-    expect(JSON.stringify(hoisted.pushMock.mock.calls)).not.toContain("last_campaign");
+    expect(JSON.stringify(hoisted.pushMock.mock.calls)).not.toContain("lastCampaign");
   });
 
   it("is not told by the reload of a tab opened before another one came", async () => {

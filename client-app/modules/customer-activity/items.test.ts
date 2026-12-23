@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { LineItemType, Product } from "@/core/api/graphql/types";
+import type { BulkLineItemFragment, LineItemType, Product } from "@/core/api/graphql/types";
 
 const hoisted = vi.hoisted(() => ({
   themeContextRef: { value: { storeName: "Test Store" } },
@@ -11,7 +11,7 @@ vi.mock("@/core/composables/useThemeContext", () => ({
   }),
 }));
 
-const { productToAnalyticsItem, lineItemToAnalyticsItem } = await import("./items");
+const { bulkLineItemToAnalyticsItem, productToAnalyticsItem, lineItemToAnalyticsItem } = await import("./items");
 
 function buildProduct(overrides: Partial<Product> = {}): Product {
   return {
@@ -73,6 +73,16 @@ describe("productToAnalyticsItem", () => {
       discount: 20,
     });
     expect(item).not.toHaveProperty("quantity");
+  });
+
+  it("has the currency the price is in, wherever the query asked for it, before the one of the page", () => {
+    const currencyOf = (price: object): string | undefined =>
+      productToAnalyticsItem(buildProduct({ price } as unknown as Partial<Product>), 0, { currency: "USD" }).currency;
+    const actual = { amount: 100, currency: { code: "PTS" } };
+
+    expect(currencyOf({ currency: "EUR", actual })).toBe("EUR");
+    expect(currencyOf({ actual })).toBe("PTS");
+    expect(currencyOf({ actual: { amount: 100 } })).toBe("USD");
   });
 
   it("has no price for a product without one, which the platform gives as 0, and has it for one given away", () => {
@@ -195,5 +205,22 @@ describe("lineItemToAnalyticsItem", () => {
 
   it("leaves promotions undefined for a line without discounts", () => {
     expect(lineItemToAnalyticsItem(buildLineItem()).promotions).toBeUndefined();
+  });
+});
+
+describe("bulkLineItemToAnalyticsItem", () => {
+  // 0.3 - 0.1 is 0.19999999999999998.
+  it("has the price and the discount without the noise of their subtraction", () => {
+    const item = bulkLineItemToAnalyticsItem(
+      {
+        sku: "SKU-1",
+        listPrice: { amount: 0.3, currency: { code: "USD" } },
+        discountAmount: { amount: 0.3 - 0.1 },
+        quantity: 1,
+      } as unknown as BulkLineItemFragment,
+      0,
+    );
+
+    expect(item).toMatchObject({ price: 0.1, discount: 0.2 });
   });
 });

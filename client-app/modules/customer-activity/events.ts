@@ -1,8 +1,6 @@
 import { useCurrency } from "@/core/composables/useCurrency";
 import { globals } from "@/core/globals";
 import { toCSV } from "@/core/utilities/common";
-import { Logger } from "@/core/utilities/logger";
-import { DEBUG_PREFIX } from "./constants";
 import {
   bulkLineItemToAnalyticsItem,
   getItemsTotal,
@@ -219,93 +217,73 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     beginCheckout(cart, params) {
-      try {
-        const items = cart.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+      const items = cart.items.map((item, index) => lineItemToAnalyticsItem(item, index));
 
-        send(MAPPED_EVENT_NAMES.beginCheckout, {
-          ...params,
-          ...getItemsTotal(items, cart.currency.code),
-          items,
-          items_count: items.length,
-          coupon: cart.coupons?.[0]?.code,
-        });
-      } catch (e) {
-        Logger.error(DEBUG_PREFIX, "beginCheckout", e);
-      }
+      send(MAPPED_EVENT_NAMES.beginCheckout, {
+        ...params,
+        ...getItemsTotal(items, cart.currency.code),
+        items,
+        items_count: items.length,
+        coupon: cart.coupons?.[0]?.code,
+      });
     },
 
     addShippingInfo(cart, params, shipmentMethodOption) {
-      try {
-        send(MAPPED_EVENT_NAMES.addShippingInfo, {
-          ...params,
-          shipping_tier: shipmentMethodOption,
-          currency: cart?.shippingPrice.currency.code,
-          value: cart?.shippingPrice.amount,
-          coupon: cart?.coupons?.[0]?.code,
-          items: cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-          items_count: cart?.items.length,
-        });
-      } catch (e) {
-        Logger.error(DEBUG_PREFIX, "addShippingInfo", e);
-      }
+      send(MAPPED_EVENT_NAMES.addShippingInfo, {
+        ...params,
+        shipping_tier: shipmentMethodOption,
+        currency: cart?.shippingPrice.currency.code,
+        value: cart?.shippingPrice.amount,
+        coupon: cart?.coupons?.[0]?.code,
+        items: cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
+        items_count: cart?.items.length,
+      });
     },
 
     addPaymentInfo(cart, params, paymentGatewayCode) {
-      try {
-        const items = cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+      const items = cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index));
 
-        send(MAPPED_EVENT_NAMES.addPaymentInfo, {
-          ...params,
-          payment_type: paymentGatewayCode,
-          currency: cart?.currency?.code,
-          ...(items && getItemsTotal(items, cart?.currency?.code)),
-          coupon: cart?.coupons?.[0]?.code,
-          items,
-          items_count: items?.length,
-        });
-      } catch (e) {
-        Logger.error(DEBUG_PREFIX, "addPaymentInfo", e);
-      }
+      send(MAPPED_EVENT_NAMES.addPaymentInfo, {
+        ...params,
+        payment_type: paymentGatewayCode,
+        currency: cart?.currency?.code,
+        ...(items && getItemsTotal(items, cart?.currency?.code)),
+        coupon: cart?.coupons?.[0]?.code,
+        items,
+        items_count: items?.length,
+      });
     },
 
     purchase(order, params) {
-      try {
-        const items = order.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+      const items = order.items.map((item, index) => lineItemToAnalyticsItem(item, index));
 
-        send(MAPPED_EVENT_NAMES.purchase, {
-          ...params,
-          currency: order.currency?.code,
-          transaction_id: order.id,
-          value: getItemsValue(items, order.currency?.code),
-          coupon: order.coupons?.[0],
-          shipping: order.shippingTotal?.amount,
-          tax: order.taxTotal?.amount,
-          items,
-          items_count: items.length,
-        });
-      } catch (e) {
-        Logger.error(DEBUG_PREFIX, "purchase", e);
-      }
+      send(MAPPED_EVENT_NAMES.purchase, {
+        ...params,
+        currency: order.currency?.code,
+        transaction_id: order.id,
+        value: getItemsValue(items, order.currency?.code),
+        coupon: order.coupons?.[0],
+        shipping: order.shippingTotal?.amount,
+        tax: order.taxTotal?.amount,
+        items,
+        items_count: items.length,
+      });
     },
 
     placeOrder(order, params) {
-      try {
-        const items = order.items?.map((item, index) => lineItemToAnalyticsItem(item, index));
+      const items = order.items?.map((item, index) => lineItemToAnalyticsItem(item, index));
 
-        send(MAPPED_EVENT_NAMES.placeOrder, {
-          ...params,
-          currency: order.currency?.code,
-          transaction_id: order.id,
-          value: items && getItemsValue(items, order.currency?.code),
-          coupon: order.coupons?.[0],
-          shipping: order.shippingTotal?.amount,
-          tax: order.taxTotal?.amount,
-          items,
-          items_count: items?.length,
-        });
-      } catch (e) {
-        Logger.error(DEBUG_PREFIX, "placeOrder", e);
-      }
+      send(MAPPED_EVENT_NAMES.placeOrder, {
+        ...params,
+        currency: order.currency?.code,
+        transaction_id: order.id,
+        value: items && getItemsValue(items, order.currency?.code),
+        coupon: order.coupons?.[0],
+        shipping: order.shippingTotal?.amount,
+        tax: order.taxTotal?.amount,
+        items,
+        items_count: items?.length,
+      });
     },
 
     search(searchTerm, visibleItems = [], itemsCount = 0) {

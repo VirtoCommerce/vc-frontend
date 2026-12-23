@@ -10,13 +10,17 @@ vi.mock("@/core/api/graphql/client", () => ({
 const command = { storeId: "store-1", events: [] };
 
 describe("pushCustomerActivityEvents", () => {
-  it("sends an ordinary request without keepalive and without an error toast", async () => {
+  it("sends an ordinary request without keepalive, and shows the visitor no toast and no page of a failure", async () => {
     await pushCustomerActivityEvents(command);
 
     expect(hoisted.mutateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         variables: { command },
-        context: expect.objectContaining({ fetchOptions: { keepalive: false }, suppressErrorNotifications: true }),
+        context: {
+          fetchOptions: { keepalive: false },
+          suppressErrorNotifications: true,
+          ignoreForbidden: true,
+        },
       }),
     );
   });

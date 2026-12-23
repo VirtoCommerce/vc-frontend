@@ -3,16 +3,15 @@ import { watch } from "vue";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
-import { resetAnonymousId } from "./anonymous-id";
 import { acceptExtraEvents, addExtraEvents } from "./collection";
 import { useActivityQueue } from "./composables/useActivityQueue";
-import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, DEBUG_PREFIX, MODULE_ID, SESSION_START_EVENT } from "./constants";
+import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, DEBUG_PREFIX, MODULE_ID } from "./constants";
 import { createAnalyticsEvents } from "./events";
 import { createCollectionGate } from "./gates";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
 import { trackPageViews } from "./page-views";
-import { arrive, changeVisitor, continueSession } from "./session";
+import { createVisitSession } from "./session";
 import { getSessionTimeoutMs } from "./session-timeout";
 import type { EarlyActionType, TakeOverType } from "./early-actions";
 import type { CaptureType, InitOptionsType, MomentType } from "./types";
@@ -28,11 +27,15 @@ export function startTracker(
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const acceptedEvents = acceptExtraEvents(extraEvents);
   const isCollecting = createCollectionGate(gates);
-  const { capture, reserve, flush } = useActivityQueue({
+  const visitSession = createVisitSession({
+    getTimeoutMs: getSessionTimeoutMs,
+    isGuestCollected: () => isEnabled(COLLECT_ANONYMOUS_KEY),
+  });
+  const { capture, reserve, ensureSessionStarted, flush } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     readMoment: () => readMoment(router.currentRoute.value),
-    getSession: (moment) => continueSession(moment, getSessionTimeoutMs()),
+    visitSession,
   });
   const { sendPageView, sendPendingPageView } = trackPageViews(router, reserve);
 
@@ -57,7 +60,7 @@ export function startTracker(
     }
   }
 
-  arrive(readMoment(router.resolve(landingLocation)));
+  visitSession.arrive(readMoment(router.resolve(landingLocation)));
 
   const earlyActions = takeOver(createBusEvents());
 
@@ -65,19 +68,13 @@ export function startTracker(
   watch(
     () => getIdentityKey(getCustomerIdentity(useUser())),
     (_identityKey, previousIdentityKey) => {
-      const identity = getCustomerIdentity(useUser());
       const isPageLoad = previousIdentityKey === undefined;
 
-      // While someone is signed in, so the guest after them, by a sign-out or an expired sign-in, gets a new one.
-      if (identity || !isEnabled(COLLECT_ANONYMOUS_KEY)) {
-        resetAnonymousId();
-      }
-
       if (!isPageLoad) {
-        changeVisitor(previousIdentityKey, identity);
+        visitSession.changeVisitor(previousIdentityKey, getCustomerIdentity(useUser()));
       }
 
-      capture(SESSION_START_EVENT, undefined, isPageLoad ? earlyActions[0]?.moment : undefined);
+      ensureSessionStarted(isPageLoad ? earlyActions[0]?.moment : undefined);
     },
     // At once: an event captured before the session knows of the change would be taken for one of a stale tab.
     { immediate: true, flush: "sync" },

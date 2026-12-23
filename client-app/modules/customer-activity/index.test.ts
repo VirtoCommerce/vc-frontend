@@ -153,7 +153,7 @@ describe("init", () => {
     hoisted.isDevelopment = true;
     const router = buildRouter();
 
-    init(router, { extraEvents: { "Not-A-Name": {}, quote_requested: {} } });
+    init(router, { extraEvents: () => ({ "Not-A-Name": {}, quote_requested: {} }) });
     await router.push("/");
     await settle();
     window.dispatchEvent(new Event("pagehide"));
@@ -172,7 +172,7 @@ describe("init", () => {
     hoisted.enabledKeys.clear();
     const router = buildRouter();
 
-    init(router, { extraEvents: { "Not-A-Name": {} } });
+    init(router, { extraEvents: () => ({ "Not-A-Name": {} }) });
     await router.push("/");
     await settle();
 
@@ -184,7 +184,7 @@ describe("init", () => {
     history.replaceState(null, "", "/punchout/3f9c-token?utm_source=newsletter#top");
     const { router, addLaterRoutes } = buildAppRouter();
     router.beforeEach((to) => (to.path === "/" ? true : "/"));
-    const options: InitOptionsType = { extraEvents: { view_cart: {} }, gates: [() => true] };
+    const options: InitOptionsType = { extraEvents: () => ({ view_cart: {} }), gates: [() => true] };
 
     init(router, options);
     addLaterRoutes();
@@ -221,7 +221,7 @@ describe("init", () => {
     expect(sent).toContain("session_start");
     expect(sent).not.toContain("3f9c-token");
     expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
-      landing_path: "/punchout/:sessionToken",
+      start: { path: "/punchout/:sessionToken" },
     });
   });
 

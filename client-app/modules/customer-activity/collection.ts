@@ -1,16 +1,17 @@
 import { Logger } from "@/core/utilities/logger";
 import { COLLECTED_EVENTS, DEBUG_PREFIX, EVENT_NAME_PATTERN, SERVER_EVENT_NAMES } from "./constants";
 import { MAPPED_EVENT_NAMES } from "./events";
-import type { BusEventPropertiesType, CaptureType, ExtraEventsType } from "./types";
+import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
+import type { BusEventPropertiesType, CaptureType, ExtraEventsType, InitOptionsType } from "./types";
 import type { TrackerEventsType } from "@/core/types/analytics";
 
 type HandlerType = (...args: unknown[]) => void | Promise<void>;
 type PropertiesMapperType = (...args: unknown[]) => Record<string, unknown> | undefined;
 
-export function acceptExtraEvents(extraEvents: ExtraEventsType = {}): ExtraEventsType {
+export function acceptExtraEvents(createExtraEvents: InitOptionsType["extraEvents"]): ExtraEventsType {
   const accepted: ExtraEventsType = {};
 
-  for (const [name, busEvents] of Object.entries(extraEvents)) {
+  for (const [name, busEvents] of Object.entries(readExtraEvents(createExtraEvents))) {
     const refusal = getRefusal(name);
 
     if (refusal) {
@@ -21,6 +22,16 @@ export function acceptExtraEvents(extraEvents: ExtraEventsType = {}): ExtraEvent
   }
 
   return accepted;
+}
+
+// A mistake in the options costs the extra events, not the module's own.
+function readExtraEvents(createExtraEvents: InitOptionsType["extraEvents"]): ExtraEventsType {
+  try {
+    return createExtraEvents?.({ lineItemToAnalyticsItem, productToAnalyticsItem }) ?? {};
+  } catch (e) {
+    Logger.error(DEBUG_PREFIX, "extra events not read", e);
+    return {};
+  }
 }
 
 // The mapping already sends the name on that bus event: a handler of its own would send it twice.

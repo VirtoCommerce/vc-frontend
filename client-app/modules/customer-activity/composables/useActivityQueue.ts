@@ -1,33 +1,24 @@
 import { v4 as uuidv4 } from "uuid";
-import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
-import { getAnonymousId } from "../anonymous-id";
 import { pushCustomerActivityEvents } from "../api/graphql/mutations/pushCustomerActivityEvents";
+import { CAMPAIGN_FIELDS } from "../arrival";
 import {
   CAMPAIGN_DETAILS_EVENT,
-  COLLECT_ANONYMOUS_KEY,
   DEBUG_PREFIX,
   FLUSH_DELAY_MS,
   MAX_BATCH_SIZE,
   MAX_KEEPALIVE_BATCH_BYTES,
   MAX_PROPERTIES_LENGTH,
   MAX_SEND_ATTEMPTS,
-  MODULE_ID,
   SESSION_START_EVENT,
 } from "../constants";
 import { getIdentityKey } from "../identity";
-import {
-  getSessionStartId,
-  isSessionStartSent,
-  markSessionStartDelivered,
-  markSessionStartLost,
-  markSessionStartSent,
-  rememberCampaign,
-} from "../session";
+import { createSessionStarts, getSessionStartId } from "../session-start";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
-import type { SessionType, VisitType } from "../session";
-import type { CaptureReservedType, MomentType } from "../types";
+import type { ArrivalType } from "../arrival";
+import type { SessionType, VisitSessionType } from "../session";
+import type { CaptureReservedType, MomentType, VisitedPageType } from "../types";
 
 type QueuedEventType = {
   event: InputCustomerActivityEventType;
@@ -36,14 +27,14 @@ type QueuedEventType = {
   attempts: number;
 };
 
+/** What an event is recorded under. */
 type OwnerType = Pick<QueuedEventType, "anonymousId"> & { moment: MomentType; session: SessionType };
 
 type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
   readMoment: () => MomentType;
-  /** Asked for an event that is collected, and only then: being asked keeps the session alive. None in a stale tab. */
-  getSession: (moment: MomentType) => VisitType | undefined;
+  visitSession: Pick<VisitSessionType, "continueSession" | "getAnonymousId" | "rememberCampaign">;
 };
 
 type FlushOptionsType = { keepalive?: boolean };
@@ -77,11 +68,6 @@ function isSessionStart({ event }: QueuedEventType): boolean {
   return event.name === SESSION_START_EVENT;
 }
 
-/** Dropped for good, so the next event of the session starts it again. */
-function loseSessionStarts(dropped: QueuedEventType[]): void {
-  dropped.filter(isSessionStart).forEach(({ event }) => markSessionStartLost(event.id));
-}
-
 function createEvent(
   name: string,
   properties: string,
@@ -95,35 +81,40 @@ function createEvent(
     userId: identity?.userId ?? "",
     organizationId: identity?.organizationId ?? "",
     properties,
-    context: JSON.stringify({
-      ...session,
-      // The session id travels once per request, not in every event; the other three are the tracker's own.
-      id: undefined,
-      last_active_at: undefined,
-      visitor: undefined,
-      last_campaign: undefined,
-      path: page.path,
-      language: navigator.language,
-      screen: `${screen.width}x${screen.height}`,
-    }),
+    context: JSON.stringify(createContext(page, session.start)),
   };
 }
 
-export function useActivityQueue({ collectedEvents, isCollecting, readMoment, getSession }: ActivityQueueOptionsType) {
-  const { isEnabled } = useModuleSettings(MODULE_ID);
+function createContext(page: VisitedPageType, { path, referrer, campaign }: SessionType["start"]) {
+  return {
+    landing_path: path,
+    referrer,
+    ...Object.fromEntries(CAMPAIGN_FIELDS.map((field) => [`utm_${field}`, campaign[field]])),
+    path: page.path,
+    language: navigator.language,
+    screen: `${screen.width}x${screen.height}`,
+  };
+}
+
+export function useActivityQueue({
+  collectedEvents,
+  isCollecting,
+  readMoment,
+  visitSession,
+}: ActivityQueueOptionsType) {
+  const sessionStarts = createSessionStarts();
   const encoder = new TextEncoder();
 
   let queue: QueuedEventType[] = [];
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** `session_start` only starts the session when it has not started for the visitor yet; any event does that too. */
   function capture(eventName: string, properties?: Record<string, unknown>, happened?: MomentType): void {
-    if (!collectedEvents.has(eventName) || !isCollecting()) {
+    if (!isCollected(eventName)) {
       return;
     }
 
     const serializedProperties = serializeProperties(properties);
-    const owner = serializedProperties === undefined ? undefined : findOwner(happened ?? readMoment());
+    const owner = serializedProperties === undefined ? undefined : settleOwner(happened ?? readMoment());
 
     if (serializedProperties !== undefined && owner) {
       record(owner, eventName, serializedProperties);
@@ -131,14 +122,14 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
   }
 
   /** The session and the guest id are settled now: by the time the event is complete, there may be others. */
-  function reserve(happened: MomentType): CaptureReservedType | undefined {
-    const owner = isCollecting() ? findOwner(happened) : undefined;
+  function reserve(eventName: string, happened: MomentType): CaptureReservedType | undefined {
+    const owner = isCollected(eventName) ? settleOwner(happened) : undefined;
 
     if (!owner) {
       return undefined;
     }
 
-    return (eventName, properties) => {
+    return (properties) => {
       const serializedProperties = serializeProperties(properties);
 
       if (serializedProperties !== undefined && isCollecting() && isOfWhoIsHere(happened)) {
@@ -147,51 +138,78 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     };
   }
 
+  /** Any event starts the session. This is for when there may be none: a page load, a change of visitor. */
+  function ensureSessionStarted(happened?: MomentType): void {
+    const owner = isCollected(SESSION_START_EVENT) ? settleOwner(happened ?? readMoment()) : undefined;
+
+    if (owner) {
+      recordSessionStart(owner);
+    }
+  }
+
+  function isCollected(eventName: string): boolean {
+    return collectedEvents.has(eventName) && isCollecting();
+  }
+
   /** The backend drops an event that names anybody but the token's user. */
   function isOfWhoIsHere({ identity }: MomentType): boolean {
     return getIdentityKey(identity) === getIdentityKey(readMoment().identity);
   }
 
-  function findOwner(moment: MomentType): OwnerType | undefined {
-    if (!isOfWhoIsHere(moment)) {
-      return undefined;
-    }
+  /** Continues or starts the session, so ask only for an event that is collected. */
+  function settleOwner(moment: MomentType): OwnerType | undefined {
+    const visit = isOfWhoIsHere(moment) ? visitSession.continueSession(moment) : undefined;
 
-    // Also for a guest whose events are not collected: how the visit started is kept for when they sign in.
-    const visit = getSession(moment);
-
-    if (!visit || (!moment.identity && !isEnabled(COLLECT_ANONYMOUS_KEY))) {
+    if (!visit) {
       return undefined;
     }
 
     const { session, laterArrival } = visit;
-    const owner = { moment, session, anonymousId: moment.identity ? undefined : getAnonymousId() };
+    const anonymousId = moment.identity ? undefined : visitSession.getAnonymousId();
+
+    // Only now: the session of a guest whose events are not collected keeps how the visit started for when they sign in.
+    if (!moment.identity && !anonymousId) {
+      return undefined;
+    }
+
+    const owner = { moment, session, anonymousId };
 
     if (laterArrival) {
-      const page = { ...moment.page, path: laterArrival.path };
-
-      record({ ...owner, moment: { ...moment, page } }, CAMPAIGN_DETAILS_EVENT, JSON.stringify(laterArrival.campaign));
-      rememberCampaign(session, laterArrival.campaign);
+      tellLaterCampaign(owner, laterArrival);
     }
 
     return owner;
   }
 
-  function record({ moment, session, anonymousId }: OwnerType, eventName: string, properties: string): void {
-    const visitor = { sessionId: session.id, anonymousId };
+  /** As of the page that was loaded with the campaign, which the visitor may have left by now. */
+  function tellLaterCampaign(owner: OwnerType, { path, campaign }: ArrivalType): void {
+    const moment = { ...owner.moment, page: { ...owner.moment.page, path } };
+
+    record({ ...owner, moment }, CAMPAIGN_DETAILS_EVENT, JSON.stringify(campaign));
+    visitSession.rememberCampaign(owner.session, campaign);
+  }
+
+  function record(owner: OwnerType, eventName: string, properties: string): void {
+    recordSessionStart(owner);
+    enqueue(owner, createEvent(eventName, properties, owner.moment, owner.session));
+  }
+
+  function recordSessionStart(owner: OwnerType): void {
+    const { moment, session } = owner;
     const startId = getSessionStartId(session.id, moment.identity);
 
-    if (!isSessionStartSent(startId) && !queue.some(({ event }) => event.id === startId)) {
-      enqueue({ ...visitor, event: { ...createEvent(SESSION_START_EVENT, "{}", moment, session), id: startId } });
-    }
-
-    if (eventName !== SESSION_START_EVENT) {
-      enqueue({ ...visitor, event: createEvent(eventName, properties, moment, session) });
+    if (!sessionStarts.isSent(startId) && !queue.some(({ event }) => event.id === startId)) {
+      enqueue(owner, { ...createEvent(SESSION_START_EVENT, "{}", moment, session), id: startId });
     }
   }
 
-  function enqueue(queued: Omit<QueuedEventType, "attempts">): void {
-    queue.push({ ...queued, attempts: 0 });
+  function enqueue({ session, anonymousId }: OwnerType, event: InputCustomerActivityEventType): void {
+    // Asked for every event here, as a session start and a campaign come along with an event of another name.
+    if (!collectedEvents.has(event.name)) {
+      return;
+    }
+
+    queue.push({ event, sessionId: session.id, anonymousId, attempts: 0 });
 
     if (queue.length >= MAX_BATCH_SIZE) {
       flush();
@@ -213,7 +231,7 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
 
     const batch = takeBatch(keepalive);
 
-    batch.filter(isSessionStart).forEach(({ event }) => markSessionStartSent(event.id));
+    batch.filter(isSessionStart).forEach(({ event }) => sessionStarts.markSent(event.id));
 
     for (const request of splitIntoRequests(batch)) {
       void send(request, keepalive);
@@ -275,7 +293,7 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
 
     // Said only now: a request of a page being left gives no answer, so the next page sends its session start again.
     if (isCollecting()) {
-      batch.filter(isSessionStart).forEach(({ event }) => markSessionStartDelivered(event.id));
+      batch.filter(isSessionStart).forEach(({ event }) => sessionStarts.markDelivered(event.id));
     }
   }
 
@@ -299,5 +317,10 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     }
   }
 
-  return { capture, reserve, flush };
+  /** Dropped for good, so the next event of the session starts it again. */
+  function loseSessionStarts(dropped: QueuedEventType[]): void {
+    dropped.filter(isSessionStart).forEach(({ event }) => sessionStarts.markLost(event.id));
+  }
+
+  return { capture, reserve, ensureSessionStarted, flush };
 }

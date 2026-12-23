@@ -1,4 +1,5 @@
 import type { CustomerIdentityType } from "./identity";
+import type { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { AnalyticsEventMapType, AnalyticsEventNameType } from "@/core/types/analytics";
 import type { LocationQuery } from "vue-router";
 
@@ -14,9 +15,9 @@ export type MomentType = {
 /** Without a moment, the action happens now. */
 export type CaptureType = (eventName: string, properties?: Record<string, unknown>, moment?: MomentType) => void;
 
-/** For an action whose event is complete only later: what it returns captures that event as of the moment. */
-export type ReserveType = (moment: MomentType) => CaptureReservedType | undefined;
-export type CaptureReservedType = (eventName: string, properties?: Record<string, unknown>) => void;
+/** For an event that is complete only later: what it returns captures the event as of the moment. */
+export type ReserveType = (eventName: string, moment: MomentType) => CaptureReservedType | undefined;
+export type CaptureReservedType = (properties?: Record<string, unknown>) => void;
 
 export type CollectionGateType = () => boolean;
 
@@ -26,7 +27,13 @@ export type BusEventPropertiesType = {
 
 export type ExtraEventsType = Record<string, BusEventPropertiesType>;
 
+/** The module's own mapping, for an extra event to name a product by the same fields as the others. */
+export type ItemMappersType = {
+  productToAnalyticsItem: typeof productToAnalyticsItem;
+  lineItemToAnalyticsItem: typeof lineItemToAnalyticsItem;
+};
+
 export type InitOptionsType = {
-  extraEvents?: ExtraEventsType;
+  extraEvents?: (mappers: ItemMappersType) => ExtraEventsType;
   gates?: readonly CollectionGateType[];
 };

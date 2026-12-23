@@ -1,6 +1,8 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
+import { PAGE_VIEW_EVENT } from "./constants";
 import { readMoment } from "./moment";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
+import { onPageShown } from "./visited-page";
 import type { MomentType, ReserveType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
@@ -20,14 +22,14 @@ export function trackPageViews(router: Router, reserve: ReserveType): PageViewsT
     // A slug page left before its type came back was still viewed: it goes out untyped, ahead of the next view.
     sendPendingView?.();
 
-    const capture = reserve(viewed);
+    const capture = reserve(PAGE_VIEW_EVENT, viewed);
 
     if (!capture) {
       return;
     }
 
     const capturePageView = (pageType: string | undefined): void =>
-      capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType });
+      capture({ route_name: route.name ? String(route.name) : undefined, page_type: pageType });
 
     const routePageType = getRoutePageType(route);
     const permalink = getSlugRoutePermalink(route);
@@ -54,11 +56,7 @@ export function trackPageViews(router: Router, reserve: ReserveType): PageViewsT
     void sendWhenTyped(permalink);
   }
 
-  router.afterEach((to, _from, failure) => {
-    if (!failure) {
-      sendPageView(to, readMoment(to));
-    }
-  });
+  onPageShown(router, (route) => sendPageView(route, readMoment(route)));
 
   return { sendPageView, sendPendingPageView: () => sendPendingView?.() };
 }

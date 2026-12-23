@@ -2,8 +2,8 @@
 
 Sends storefront events to the platform's own event store, the `VirtoCommerce.CustomerActivity` module. It is one more
 tracker on the analytics bus ([`useAnalytics`](../../core/composables/useAnalytics/README.md)), next to
-[Google Analytics](../google-analytics/README.md): the call sites stay as they are, and no third-party service takes
-part. The platform adds what it knows itself (sign-ins, registrations, orders, payments) to the same store.
+[Google Analytics](../google-analytics/README.md): what the storefront reports there goes to both, and no third-party
+service takes part. The platform adds what it knows itself (sign-ins, registrations, orders, payments) to the same store.
 
 ## Configuration
 
@@ -25,14 +25,15 @@ Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same ru
 
 ## Events
 
-Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends
-([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
+Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends what
+`COLLECTED_EVENTS` in [`constants.ts`](./constants.ts) lists, and an event taken off the list is not sent, the first
+three below, which the tracker makes itself, included:
 
 | Event                 | When                                                                                     |
 | --------------------- | ---------------------------------------------------------------------------------------- |
 | `session_start`       | A session begins, and again as its guest signs in                                        |
 | `campaign_details`    | A page load inside a session that goes on brought a campaign: see [Sessions](#sessions)  |
-| `$pageview`           | After every router navigation, with `route_name` and `page_type`                         |
+| `$pageview`           | A page shown, with its `route_name` and `page_type`                                      |
 | `search`              | A search submitted from the search bar, or a barcode scanned                             |
 | `view_search_results` | A page of search results loaded, with `results_count` and `results_page`                 |
 | `view_item`           | A product page shown                                                                     |
@@ -60,6 +61,13 @@ without a price has no `price` either, and no `value`: the platform gives such a
 its price, and that is what the module goes by. A product given away has a list price, and counts as 0. A line already
 in the cart or in an order counts with the price it has there, 0 included.
 
+`add_to_cart` counts only what the cart took: a product it refused is left out, and an addition whose request failed
+sends nothing. The refusal of a configurable product without its options does not name the product, so it is known by the
+product not being in the cart, and is missed when the cart had the product already. A reorder sends one with
+`source_block` `reorder`: from the list of orders and from the purchased products with today's prices and the quantities;
+from the page of an order as a whole list is, without quantities, and without prices, since that page knows only what was
+paid then. Moving a line between the cart and the products saved for later on the cart page sends no event.
+
 **`begin_checkout` alone is no sign of an intent to check out.** With the checkout on the cart page, which is the theme's
 default (`checkout_multistep_enabled` off) and the case of an external checkout, the storefront sends it every time the
 cart page is opened. Only with a checkout of several steps does it mean that the visitor went on to the first of them.
@@ -83,7 +91,8 @@ not describe — a page-builder or an internal page, or a URL that leads nowhere
 is a slug page left, or hidden, before the lookup answers: its view does not wait, or it would be lost with the tab.
 
 A page view is sent for every navigation, a change of the query string included, so paging or filtering a list
-counts as a view.
+counts as a view. A jump to an anchor of the page, which changes nothing but the hash, does not
+([`visited-page.ts`](./visited-page.ts)).
 
 ## Sessions
 
@@ -183,7 +192,7 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
   characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
-  A route with parameters of its own is stored as its pattern ([`page-path.ts`](./page-path.ts)):
+  A route with parameters of its own is stored as its pattern ([`visited-page.ts`](./visited-page.ts)):
   `/shared-list/:sharingKey` carries a key that opens the list, `/punchout/:sessionToken` a sign-in. A URL only the
   catch-all route matches — catalog, content, a page that does not exist — is stored as it is.
 - A `utm_*` value is stored without control characters, invisible formatting characters (bidi marks, zero-width
@@ -230,8 +239,8 @@ the same.
 
 The rules follow GA4 where it has one. Where the numbers of the two differ, it is mostly because of these:
 
-- The theme's [Google Analytics](../google-analytics/README.md) module has a mapping of its own, which this one leaves
-  as it is. There the `value` of `view_cart`, `clear_cart` and `begin_checkout` is the cart's total, and the `price` of
+- The theme's [Google Analytics](../google-analytics/README.md) module has a mapping of its own: see
+  [Two mappings](#two-mappings). There the `value` of `view_cart`, `clear_cart` and `begin_checkout` is the cart's total, and the `price` of
   a product or a cart line its list price.
 - A session also ends at a sign-out, an expired sign-in, a sign-in on someone's behalf and a change of user or
   organization. In GA4 only a pause ends it.
@@ -239,15 +248,24 @@ The rules follow GA4 where it has one. Where the numbers of the two differ, it i
 - A visit in which a guest signs in has two `session_start` events under one session id: count sessions by the id.
 - A changed quantity is an `update_cart_item`, which GA4 does not have. A line removed by setting its quantity to 0 is
   one with `new_quantity` 0, not a `remove_from_cart`.
-- A whole list added to the cart carries no `value`.
+- A whole list added to the cart carries no `value`, nor does a reorder from the page of an order.
+- A jump to an anchor of a page is no page view. GA4 is documented to send one for any change of the browser's history.
 - `begin_checkout` can fire when the cart is opened: see [Events](#events).
 - A guest's browsing does not join the guest's order: see [Identity and delivery](#identity-and-delivery).
+
+## Two mappings
+
+[`events.ts`](./events.ts) and [`items.ts`](./items.ts) began as a copy of the mapping of the
+[Google Analytics](../google-analytics/README.md) module, and the copy is on purpose. Projects change that mapping in
+their forks to fit their reports, so moving it to a shared place would give each of them a merge conflict, and a change
+made for GA would then change the platform's own store unnoticed. The two differ by now as well: this one never sends a
+sum it does not know, and counts a line at the price it is sold for.
 
 ## Adding an event
 
 1. The event must be on the bus: see "Extending with Custom Events" in the `useAnalytics` README.
-2. Map it in `createAnalyticsEvents` and name it in `MAPPED_EVENT_NAMES` ([`events.ts`](./events.ts)). Google
-   Analytics keeps its own mapping in its module.
+2. In [`events.ts`](./events.ts), add its name to `AnalyticsEventSnakeNameType` and to `MAPPED_EVENT_NAMES`, and map it
+   in `createAnalyticsEvents`. Google Analytics keeps [a mapping of its own](#two-mappings).
 3. Add the name to `COLLECTED_EVENTS`. A new name needs nothing on the backend unless the store limits
    `CustomerActivity.AllowedEvents`.
 
@@ -259,19 +277,23 @@ events are taken when the tracker starts, after the first navigation. The gates 
 
 ```ts
 initCustomerActivity(router, {
-  extraEvents: {
+  extraEvents: ({ productToAnalyticsItem }) => ({
     // Sent by the module's own mapping already, so it needs no handler: listing it starts collecting it.
     view_cart: {},
-    // `requestQuote` is a custom bus event: see "Extending with Custom Events" in the `useAnalytics` README.
-    quote_requested: {
-      requestQuote: (quote) => ({ quote_id: quote.id, items_count: quote.items.length }),
+    // `requestSample` is a custom bus event: see "Extending with Custom Events" in the `useAnalytics` README.
+    sample_requested: {
+      requestSample: (product) => ({ items: [productToAnalyticsItem(product)] }),
     },
-  },
+  }),
   gates: [() => isAuthenticated.value && hasAcceptedCurrentTerms(user.value)],
 });
 ```
 
 ### `extraEvents`
+
+A function that returns the extra events, called once with the module's own mapping of a product and of a cart or order
+line, `productToAnalyticsItem` and `lineItemToAnalyticsItem`, as `extendEvents` of the Google Analytics module is. When it
+throws, no extra event is collected, and the module's own still are.
 
 Each key is an event name to collect. Under it are the bus events that send it, each turning its arguments into the
 event's properties. A name the mapping already sends (`view_item_list`, `view_cart`, …) needs none. Its handler

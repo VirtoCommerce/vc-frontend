@@ -1,48 +1,49 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { CAMPAIGN_FIELDS } from "../arrival";
 import {
   ANONYMOUS_ID_STORAGE_KEY,
-  COLLECT_ANONYMOUS_KEY,
+  CAMPAIGN_DETAILS_EVENT,
   COLLECTED_EVENTS,
   FLUSH_DELAY_MS,
   MAX_BATCH_SIZE,
   MAX_KEEPALIVE_BATCH_BYTES,
   MAX_PROPERTIES_LENGTH,
+  PAGE_VIEW_EVENT,
+  SESSION_START_EVENT,
   SESSION_START_STORAGE_KEY,
 } from "../constants";
+import { createVisitSession } from "../session";
+import { getVisitedPage } from "../visited-page";
+import { useActivityQueue } from "./useActivityQueue";
 import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
-import type { SessionType } from "../session";
+import type { SessionType, VisitSessionType } from "../session";
 import type { MomentType } from "../types";
+import type { RouteLocationGeneric } from "vue-router";
 
-const hoisted = vi.hoisted(() => ({
-  pushMock: vi.fn(),
-  enabledKeys: new Set<string>(),
-}));
+const hoisted = vi.hoisted(() => ({ pushMock: vi.fn() }));
 
 const isAuthenticated = ref(true);
 const organization = ref<{ id: string } | null>({ id: "org-1" });
 
+let isGuestCollected = false;
+
 vi.mock("../api/graphql/mutations/pushCustomerActivityEvents", () => ({
   pushCustomerActivityEvents: hoisted.pushMock,
-}));
-
-vi.mock("@/core/composables/useModuleSettings", () => ({
-  useModuleSettings: () => ({ isEnabled: (key: string) => hoisted.enabledKeys.has(key) }),
 }));
 
 vi.mock("@/core/globals", () => ({
   globals: { storeId: "store-1", userId: "anonymous-1" },
 }));
 
-type QueueOptionsType = Parameters<typeof import("./useActivityQueue").useActivityQueue>[0];
+type QueueOptionsType = Parameters<typeof useActivityQueue>[0];
 
 const SESSION: SessionType = {
   id: "session-1",
-  last_active_at: 0,
+  lastActiveAt: 0,
   visitor: "",
-  landing_path: "/catalog",
-  last_campaign: { source: "newsletter" },
-  utm_source: "newsletter",
+  start: { path: "/catalog", campaign: { source: "newsletter" } },
+  lastCampaign: { source: "newsletter" },
 };
 
 function momentOn(path: string, query: MomentType["page"]["query"] = {}): MomentType {
@@ -53,18 +54,24 @@ function momentOn(path: string, query: MomentType["page"]["query"] = {}): Moment
   return { identity, occurredDate: new Date(), page: { path, query } };
 }
 
-async function createQueue(options: Partial<QueueOptionsType> = {}) {
-  const { useActivityQueue } = await import("./useActivityQueue");
+function createQueue(options: Partial<QueueOptionsType> = {}) {
   return useActivityQueue({
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
     readMoment: () => momentOn("/search"),
-    // As the session module does: another organization is another session.
-    getSession: ({ identity }) => ({
-      session: !identity || identity.organizationId === "org-1" ? SESSION : { ...SESSION, id: "session-2" },
-    }),
+    visitSession: {
+      ...buildVisitSession(),
+      // As the session module does: another organization is another session.
+      continueSession: ({ identity }) => ({
+        session: !identity || identity.organizationId === "org-1" ? SESSION : { ...SESSION, id: "session-2" },
+      }),
+    },
     ...options,
   });
+}
+
+function buildVisitSession(timeoutMs = Infinity): VisitSessionType {
+  return createVisitSession({ getTimeoutMs: () => timeoutMs, isGuestCollected: () => isGuestCollected });
 }
 
 function sentCommands(): InputPushCustomerActivityEventsType[] {
@@ -95,11 +102,10 @@ function blockStorage(): void {
 
 describe("useActivityQueue", () => {
   beforeEach(() => {
-    vi.resetModules();
     vi.useFakeTimers();
     localStorage.clear();
     hoisted.pushMock.mockReset().mockResolvedValue(undefined);
-    hoisted.enabledKeys.clear();
+    isGuestCollected = false;
     isAuthenticated.value = true;
     organization.value = { id: "org-1" };
   });
@@ -115,7 +121,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends a captured event after the delay, with who acted and where", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       capture("search", { search_term: "bolt", items_count: 3 });
 
@@ -139,7 +145,7 @@ describe("useActivityQueue", () => {
     });
 
     it("takes the page path from the caller when the action is reported later", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
       const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
       capture("$pageview", { page_type: "product" }, { ...momentOn("/bolts/carriage-bolt"), occurredDate: viewedAt });
@@ -151,7 +157,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends an event too long for the backend without its item list, and drops one that is still too long", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
       const items = Array.from({ length: 400 }, (_, i) => ({
         item_id: `SKU-${i}`,
         item_name: "A product with a long name",
@@ -165,7 +171,7 @@ describe("useActivityQueue", () => {
     });
 
     it("puts the events of one burst into one request", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       capture("$pageview", { page_type: "product" });
       capture("view_item", { items: [{ item_id: "A" }] });
@@ -176,7 +182,7 @@ describe("useActivityQueue", () => {
     });
 
     it("does not collect an event the platform does not store", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       capture("login", { method: "password", success: false });
       capture("view_item_list", { items: [] });
@@ -185,8 +191,38 @@ describe("useActivityQueue", () => {
       expect(hoisted.pushMock).not.toHaveBeenCalled();
     });
 
+    it("sends a second after the first event, however many come meanwhile", async () => {
+      const { capture } = createQueue();
+
+      for (let i = 0; i < 4; i++) {
+        capture("search", { search_term: `term ${i}` });
+        await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS / 2);
+      }
+
+      expect(sentCommands().map(({ events }) => events.length)).toEqual([2, 2]);
+    });
+
+    it("sends of the stored session only how the visit started", async () => {
+      const start = { ...SESSION.start, isReopened: true, campaign: { ...SESSION.start.campaign, note: "private" } };
+      const session = { ...SESSION, visitor: "user-1|org-1|", start, note: "private" };
+      const { capture } = createQueue({
+        visitSession: { ...buildVisitSession(), continueSession: () => ({ session }) },
+      });
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(Object.keys(JSON.parse(sentCommands()[0].events[0].context ?? "") as object)).toEqual([
+        "landing_path",
+        "utm_source",
+        "path",
+        "language",
+        "screen",
+      ]);
+    });
+
     it("sends an extra event it was told to collect, and still drops a name it was not", async () => {
-      const { capture } = await createQueue({ collectedEvents: new Set([...COLLECTED_EVENTS, "quote_requested"]) });
+      const { capture } = createQueue({ collectedEvents: new Set([...COLLECTED_EVENTS, "quote_requested"]) });
 
       capture("quote_requested", { quote_id: "Q-1" });
       capture("quote_cancelled", { quote_id: "Q-1" });
@@ -197,7 +233,7 @@ describe("useActivityQueue", () => {
     });
 
     it("reads the identity when the action happens, not when the batch leaves", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       capture("search", { search_term: "bolt" });
       organization.value = { id: "org-2" };
@@ -207,7 +243,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends at once on flush, without keepalive, and has nothing left to send afterwards", async () => {
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
 
       capture("search", { search_term: "bolt" });
       flush();
@@ -220,8 +256,8 @@ describe("useActivityQueue", () => {
     });
 
     it("sends the events of a guest and of a signed-in user apart, each in the order they happened", async () => {
-      hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
-      const { capture } = await createQueue();
+      isGuestCollected = true;
+      const { capture } = createQueue();
 
       isAuthenticated.value = false;
       capture("search", { search_term: "bolt" });
@@ -242,7 +278,7 @@ describe("useActivityQueue", () => {
     });
 
     it("splits a long queue into requests the backend reads whole", async () => {
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       for (let i = 0; i < MAX_BATCH_SIZE + 5; i++) {
         capture("search", { search_term: `term ${i}` });
@@ -253,7 +289,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends with keepalive only the events of a page being left that the browser accepts in one request", async () => {
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
       const longTerm = "x".repeat(12_000);
 
       for (let i = 0; i < 3; i++) {
@@ -278,7 +314,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends with keepalive what is queued behind an event too big for it, and that one later without", async () => {
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
       // Within the properties limit, but over the keepalive budget in UTF-8: three bytes a character.
       const items = Array.from({ length: 70 }, (_, i) => ({ item_id: `SKU-${i}`, item_name: "六角ボルト".repeat(30) }));
       expect(JSON.stringify({ items }).length).toBeLessThanOrEqual(MAX_PROPERTIES_LENGTH);
@@ -303,7 +339,7 @@ describe("useActivityQueue", () => {
 
     it("sends with keepalive no more events than the backend reads, a failed batch waiting for its retry included", async () => {
       hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
 
       for (let i = 0; i < MAX_BATCH_SIZE + 5; i++) {
         capture("search", { search_term: `term ${i}` });
@@ -316,7 +352,7 @@ describe("useActivityQueue", () => {
     });
 
     it("counts the bytes of a page being left, not its characters", async () => {
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
       // Three bytes a character: two of these are over the budget although their characters are not.
       const longTerm = "語".repeat(MAX_KEEPALIVE_BATCH_BYTES / 5);
 
@@ -329,7 +365,7 @@ describe("useActivityQueue", () => {
 
     it("offers a failed batch once more under the same event ids, then drops it", async () => {
       hoisted.pushMock.mockRejectedValue(new Error("offline"));
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 5);
@@ -341,7 +377,7 @@ describe("useActivityQueue", () => {
 
     it("sends a failed batch again ahead of what was captured meanwhile, in requests of the allowed size", async () => {
       hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-      const { capture, flush } = await createQueue();
+      const { capture, flush } = createQueue();
 
       for (let i = 0; i < MAX_BATCH_SIZE; i++) {
         capture("search", { search_term: `first ${i}` });
@@ -366,7 +402,7 @@ describe("useActivityQueue", () => {
 
     it("drops what is captured while the gate is closed instead of sending it once it opens", async () => {
       let isOpen = false;
-      const { capture } = await createQueue({ isCollecting: () => isOpen });
+      const { capture } = createQueue({ isCollecting: () => isOpen });
 
       capture("$pageview", { page_type: "home" });
       capture("search", { search_term: "bolt" });
@@ -383,7 +419,7 @@ describe("useActivityQueue", () => {
 
     it("drops what was queued before the gate closed instead of sending it", async () => {
       let isOpen = true;
-      const { capture, flush } = await createQueue({ isCollecting: () => isOpen });
+      const { capture, flush } = createQueue({ isCollecting: () => isOpen });
 
       capture("search", { search_term: "bolt" });
       isOpen = false;
@@ -398,10 +434,24 @@ describe("useActivityQueue", () => {
       expect(hoisted.pushMock).not.toHaveBeenCalled();
     });
 
+    it("drops an event completed while the gate is closed, though it opens before the batch leaves", async () => {
+      let isOpen = true;
+      const { reserve } = createQueue({ isCollecting: () => isOpen });
+      const captureReserved = reserve(PAGE_VIEW_EVENT, momentOn("/nuts"));
+
+      isOpen = false;
+      captureReserved?.({ page_type: "product" });
+      isOpen = true;
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(captureReserved).toBeDefined();
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+    });
+
     it("drops a failed batch instead of offering it again while the gate is closed", async () => {
       let isOpen = true;
       hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-      const { capture } = await createQueue({ isCollecting: () => isOpen });
+      const { capture } = createQueue({ isCollecting: () => isOpen });
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -412,15 +462,60 @@ describe("useActivityQueue", () => {
     });
   });
 
+  describe("an event left out of those collected", () => {
+    function collectAllBut(eventName: string): Partial<QueueOptionsType> {
+      const visitSession = buildVisitSession();
+      const query = { utm_source: "spring" };
+
+      visitSession.arrive(momentOn("/catalog"));
+      visitSession.continueSession(momentOn("/catalog"));
+      visitSession.arrive(momentOn("/nuts", query));
+
+      return {
+        collectedEvents: new Set([...COLLECTED_EVENTS].filter((name) => name !== eventName)),
+        visitSession,
+      };
+    }
+
+    async function sendOneOfEach(options: Partial<QueueOptionsType>): Promise<string[]> {
+      const { capture, reserve, ensureSessionStarted } = createQueue(options);
+
+      ensureSessionStarted();
+      reserve(PAGE_VIEW_EVENT, momentOn("/nuts"))?.({ page_type: "product" });
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      return sentNames();
+    }
+
+    it.each([
+      ["none", [SESSION_START_EVENT, CAMPAIGN_DETAILS_EVENT, PAGE_VIEW_EVENT, "search"]],
+      [SESSION_START_EVENT, [CAMPAIGN_DETAILS_EVENT, PAGE_VIEW_EVENT, "search"]],
+      [CAMPAIGN_DETAILS_EVENT, [SESSION_START_EVENT, PAGE_VIEW_EVENT, "search"]],
+      [PAGE_VIEW_EVENT, [SESSION_START_EVENT, CAMPAIGN_DETAILS_EVENT, "search"]],
+    ])("is not sent, also when the tracker makes it itself: %s", async (eventName, names) => {
+      expect(await sendOneOfEach(collectAllBut(eventName))).toEqual(names);
+    });
+
+    it("does not keep the session alive when it is to be completed later", () => {
+      const continueSession = vi.fn();
+      const options = collectAllBut(PAGE_VIEW_EVENT);
+      const { reserve } = createQueue({ ...options, visitSession: { ...buildVisitSession(), continueSession } });
+
+      expect(reserve(PAGE_VIEW_EVENT, momentOn("/nuts"))).toBeUndefined();
+      expect(continueSession).not.toHaveBeenCalled();
+    });
+  });
+
   describe("session start", () => {
     it("starts the visitor's session ahead of the first event it collects, and only once", async () => {
-      const { capture } = await createQueue();
+      const { capture, ensureSessionStarted } = createQueue();
 
       capture("search", { search_term: "bolt" });
-      capture("session_start");
+      ensureSessionStarted();
       capture("search", { search_term: "nut" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-      capture("session_start");
+      ensureSessionStarted();
       capture("search", { search_term: "washer" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
@@ -433,10 +528,10 @@ describe("useActivityQueue", () => {
     });
 
     it("starts it on its own when asked to, as of the moment and the page of the event that asks", async () => {
-      const { capture } = await createQueue();
+      const { capture, ensureSessionStarted } = createQueue();
       const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
-      capture("session_start");
+      ensureSessionStarted();
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       organization.value = { id: "org-2" };
       capture("$pageview", { page_type: "home" }, { ...momentOn("/"), occurredDate: viewedAt });
@@ -449,8 +544,8 @@ describe("useActivityQueue", () => {
     });
 
     it("starts it again for each organization the customer acts for, and for a visitor signed out", async () => {
-      hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
-      const { capture } = await createQueue();
+      isGuestCollected = true;
+      const { capture } = createQueue();
 
       capture("search", { search_term: "bolt" });
       organization.value = { id: "org-2" };
@@ -472,9 +567,9 @@ describe("useActivityQueue", () => {
 
     it("starts no session while the gate is closed, and starts it with the first event after it opens", async () => {
       let isOpen = false;
-      const { capture } = await createQueue({ isCollecting: () => isOpen });
+      const { capture, ensureSessionStarted } = createQueue({ isCollecting: () => isOpen });
 
-      capture("session_start");
+      ensureSessionStarted();
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       isOpen = true;
@@ -486,7 +581,7 @@ describe("useActivityQueue", () => {
 
     it("starts it again after a session start the gate kept from leaving", async () => {
       let isOpen = true;
-      const { capture } = await createQueue({ isCollecting: () => isOpen });
+      const { capture } = createQueue({ isCollecting: () => isOpen });
 
       capture("search", { search_term: "bolt" });
       isOpen = false;
@@ -501,7 +596,7 @@ describe("useActivityQueue", () => {
 
     it("starts it once per identity when storage is not available", async () => {
       blockStorage();
-      const { capture } = await createQueue();
+      const { capture } = createQueue();
 
       for (let i = 0; i < 3; i++) {
         capture("search", { search_term: `term ${i}` });
@@ -520,18 +615,12 @@ describe("useActivityQueue", () => {
       value: `https://click.mailer.example/ls/click/${"a".repeat(4000)}`,
       configurable: true,
     });
-    const { arrive, continueSession } = await import("../session");
-    const { getPagePath } = await import("../page-path");
-    const longRoute = { params: {}, matched: [], path: `/${"p".repeat(4000)}` };
-    const campaign = Object.fromEntries(
-      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((name) => [name, "u".repeat(500)]),
-    );
-    const longPage = { path: getPagePath(longRoute), query: campaign };
-    arrive({ ...momentOn(""), page: longPage });
-    const { capture } = await createQueue({
-      getSession: (moment) => continueSession(moment, Infinity),
-      readMoment: () => ({ ...momentOn(""), page: longPage }),
-    });
+    const campaign = Object.fromEntries(CAMPAIGN_FIELDS.map((field) => [`utm_${field}`, "u".repeat(500)]));
+    const longRoute = { params: {}, matched: [], path: `/${"p".repeat(4000)}`, query: campaign };
+    const moment = { ...momentOn(""), page: getVisitedPage(longRoute as unknown as RouteLocationGeneric) };
+    const visitSession = buildVisitSession();
+    visitSession.arrive(moment);
+    const { capture } = createQueue({ visitSession, readMoment: () => moment });
 
     capture("search", { search_term: "bolt" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -550,10 +639,9 @@ describe("useActivityQueue", () => {
 
     let visitedPath = "/catalog";
 
-    async function createQueueWithTimeout(options: Partial<QueueOptionsType> = {}) {
-      const { continueSession } = await import("../session");
+    function createQueueWithTimeout(options: Partial<QueueOptionsType> = {}) {
       return createQueue({
-        getSession: (moment) => continueSession(moment, TIMEOUT_MS),
+        visitSession: buildVisitSession(TIMEOUT_MS),
         readMoment: () => momentOn(visitedPath),
         ...options,
       });
@@ -568,9 +656,7 @@ describe("useActivityQueue", () => {
       return sentCommands().map(({ sessionId, events }) => ({
         sessionId: sessionId ?? "",
         names: events.map(({ name }) => name),
-        landings: events.map(
-          ({ context }) => (JSON.parse(context ?? "") as Pick<SessionType, "landing_path">).landing_path,
-        ),
+        landings: events.map(({ context }) => (JSON.parse(context ?? "") as { landing_path: string }).landing_path),
       }));
     }
 
@@ -579,7 +665,7 @@ describe("useActivityQueue", () => {
     });
 
     it("starts the next visit with its own id, start and landing page, and only once", async () => {
-      const { capture } = await createQueueWithTimeout();
+      const { capture } = createQueueWithTimeout();
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -599,7 +685,7 @@ describe("useActivityQueue", () => {
     });
 
     it("starts the next visit on the page its first event names, though the visitor is already on another", async () => {
-      const { capture } = await createQueueWithTimeout();
+      const { capture } = createQueueWithTimeout();
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -619,7 +705,7 @@ describe("useActivityQueue", () => {
     });
 
     it("sends what was queued before it under the id it was captured with, in a request of its own", async () => {
-      const { capture, flush } = await createQueueWithTimeout();
+      const { capture, flush } = createQueueWithTimeout();
 
       capture("search", { search_term: "bolt" });
       sleep(TIMEOUT_MS + 1);
@@ -635,7 +721,7 @@ describe("useActivityQueue", () => {
 
     it("offers a failed request of the visit before again under that visit's id", async () => {
       hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-      const { capture } = await createQueueWithTimeout();
+      const { capture } = createQueueWithTimeout();
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -652,7 +738,7 @@ describe("useActivityQueue", () => {
     it("still owes the next visit its start when only the start of the visit before has left", async () => {
       let isOpen = true;
       hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
-      const { capture, flush } = await createQueueWithTimeout({ isCollecting: () => isOpen });
+      const { capture, flush } = createQueueWithTimeout({ isCollecting: () => isOpen });
 
       // With the session start, a full request: it fails, and its retry leaves no room for the next visit.
       for (let i = 1; i < MAX_BATCH_SIZE; i++) {
@@ -675,7 +761,7 @@ describe("useActivityQueue", () => {
 
     it("is not put off by events that are dropped", async () => {
       let isOpen = true;
-      const { capture } = await createQueueWithTimeout({ isCollecting: () => isOpen });
+      const { capture } = createQueueWithTimeout({ isCollecting: () => isOpen });
 
       capture("search", { search_term: "bolt" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -701,7 +787,7 @@ describe("useActivityQueue", () => {
   it("drops a signed-out visitor's event unless the store collects them", async () => {
     isAuthenticated.value = false;
     startSessionOf("guest");
-    const { capture } = await createQueue();
+    const { capture } = createQueue();
 
     capture("search", { search_term: "bolt" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -709,7 +795,7 @@ describe("useActivityQueue", () => {
     expect(hoisted.pushMock).not.toHaveBeenCalled();
     expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
 
-    hoisted.enabledKeys.add(COLLECT_ANONYMOUS_KEY);
+    isGuestCollected = true;
     capture("search", { search_term: "nut" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 

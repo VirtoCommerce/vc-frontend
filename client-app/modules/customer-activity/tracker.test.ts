@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { COLLECTED_EVENTS, SESSION_START_EVENT } from "./constants";
+import { COLLECTED_EVENTS } from "./constants";
 import type { TakeOverType } from "./early-actions";
 import type { SessionType } from "./session";
 import type { InitOptionsType, MomentType } from "./types";
@@ -15,6 +15,7 @@ const hoisted = vi.hoisted(() => {
 
   return {
     captureMock: vi.fn(),
+    ensureSessionStartedMock: vi.fn(),
     reserveMock: vi.fn(),
     flushMock: vi.fn(),
     queueOptionsMock: vi.fn(),
@@ -39,7 +40,12 @@ vi.mock("@/shared/account/composables/useUser", () => ({
 vi.mock("./composables/useActivityQueue", () => ({
   useActivityQueue: (options: unknown) => {
     hoisted.queueOptionsMock(options);
-    return { capture: hoisted.captureMock, reserve: hoisted.reserveMock, flush: hoisted.flushMock };
+    return {
+      capture: hoisted.captureMock,
+      ensureSessionStarted: hoisted.ensureSessionStartedMock,
+      reserve: hoisted.reserveMock,
+      flush: hoisted.flushMock,
+    };
   },
 }));
 
@@ -94,11 +100,11 @@ function guestOn(path: string): MomentType {
 }
 
 function sessionOf(moment: MomentType): SessionType | undefined {
-  return queueOptions().getSession(moment)?.session;
+  return queueOptions().visitSession.continueSession(moment)?.session;
 }
 
 function sessionStarts(): number {
-  return hoisted.captureMock.mock.calls.filter(([name]) => name === SESSION_START_EVENT).length;
+  return hoisted.ensureSessionStartedMock.mock.calls.length;
 }
 
 describe("startTracker", () => {
@@ -136,9 +142,9 @@ describe("startTracker", () => {
       "/shared-list/3f9c-secret?utm_source=newsletter#top",
     );
 
-    expect(sessionOf(guestOn("/cart"))).toMatchObject({
-      landing_path: "/shared-list/:sharingKey",
-      utm_source: "newsletter",
+    expect(sessionOf(guestOn("/cart"))?.start).toMatchObject({
+      path: "/shared-list/:sharingKey",
+      campaign: { source: "newsletter" },
     });
   });
 
@@ -203,7 +209,7 @@ describe("startTracker", () => {
     const isOpen = ref(true);
 
     startTracker(buildRouter(), {
-      extraEvents: { view_cart: {}, "Not-A-Name": {} },
+      extraEvents: () => ({ view_cart: {}, "Not-A-Name": {} }),
       gates: [() => isOpen.value],
     });
 
@@ -220,7 +226,9 @@ describe("startTracker", () => {
 
   it("hands the tracker the extra events of its options next to the module's own", async () => {
     startTracker(buildRouter(), {
-      extraEvents: { wishlist_added: { addItemToWishList: (item) => ({ item_id: item.code }) } },
+      extraEvents: ({ productToAnalyticsItem }) => ({
+        wishlist_added: { addItemToWishList: (item) => ({ items: [productToAnalyticsItem(item)] }) },
+      }),
     });
     hoisted.captureMock.mockReset();
 
@@ -228,18 +236,18 @@ describe("startTracker", () => {
 
     expect(capturedNow()).toEqual([
       ["add_to_wishlist", expect.objectContaining({ items: [expect.objectContaining({ item_id: "SKU-1" })] })],
-      ["wishlist_added", { item_id: "SKU-1" }],
+      ["wishlist_added", { items: [expect.objectContaining({ item_id: "SKU-1" })] }],
     ]);
   });
 
   it("sends an event the mapping sends on a bus event once, and on another bus event its extra handler sends it too", async () => {
     startTracker(buildRouter(), {
-      extraEvents: {
+      extraEvents: () => ({
         view_cart: {
           viewCart: (cart) => ({ cart_id: cart.id }),
           placeOrder: (order) => ({ order_id: order.id }),
         },
-      },
+      }),
     });
     hoisted.captureMock.mockReset();
 
@@ -292,8 +300,8 @@ describe("startTracker", () => {
     startTracker(buildRouter());
 
     expect(hoisted.sendPageViewMock).toHaveBeenCalledExactlyOnceWith(viewed, first);
+    expect(hoisted.ensureSessionStartedMock).toHaveBeenCalledExactlyOnceWith(first);
     expect(hoisted.captureMock.mock.calls).toEqual([
-      [SESSION_START_EVENT, undefined, first],
       ["search", expect.objectContaining({ search_term: "bolt" }), second],
     ]);
   });

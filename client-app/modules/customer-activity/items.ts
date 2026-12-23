@@ -114,8 +114,9 @@ export function productToAnalyticsItem(
     item_name: item.name,
     item_brand: getProductBrand(item),
     affiliation: item.vendor?.name ?? getStoreNameAffiliation(),
-    // A product paid in points has its price in them, whatever the store's currency.
-    currency: item.price?.currency || context?.currency,
+    // A product paid in points has its price in them, whatever the store's currency. Some queries ask for the code only
+    // inside the amounts.
+    currency: item.price?.currency || item.price?.actual?.currency?.code || context?.currency,
     item_list_id: context?.itemListId,
     item_list_name: context?.itemListName,
     price,
@@ -135,7 +136,7 @@ export function bulkLineItemToAnalyticsItem(item: BulkLineItemFragment, index: n
     item_name: item.name,
     affiliation: item.vendor?.name,
     currency: item.listPrice.currency?.code,
-    discount,
+    discount: round(discount, VALUE_PRECISION),
     price: getKnownPrice(list, round(list - discount, VALUE_PRECISION)),
     quantity: item.quantity,
   };

@@ -70,6 +70,16 @@ describe("recordEarlyActions", () => {
     expect(takeOver({})).toEqual([]);
   });
 
+  it("keeps the view of the page landed on with an anchor, and none for a jump to another anchor of it", async () => {
+    const router = buildRouter();
+    const takeOver = recordEarlyActions(router, []);
+
+    await router.push("/#offers");
+    await router.push("/#news");
+
+    expect(takeOver({})).toMatchObject([{ viewed: { fullPath: "/#offers" } }]);
+  });
+
   it("keeps no view of a page a navigation did not reach", async () => {
     const router = buildRouter();
     router.beforeEach((to) => to.path === "/");

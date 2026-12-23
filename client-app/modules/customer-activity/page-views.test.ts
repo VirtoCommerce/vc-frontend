@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { PAGE_VIEW_EVENT } from "./constants";
 import type { MomentType, ReserveType } from "./types";
 import type { LocationQuery, Router } from "vue-router";
 
@@ -48,7 +49,7 @@ type ViewType = {
 
 function pageViews(): ViewType[] {
   return hoisted.captureMock.mock.calls
-    .filter(([name]) => name === "$pageview")
+    .filter(([name]) => name === PAGE_VIEW_EVENT)
     .map(([, properties, { page, occurredDate }]) => ({ properties, ...page, occurredDate }) as ViewType);
 }
 
@@ -69,8 +70,8 @@ function deferSlugLookup(): (objectType: string) => Promise<void> {
 
 /** Each event is captured with the moment it was reserved for. */
 function reserveWhile(isCollecting: () => boolean): ReserveType {
-  return (moment: MomentType) =>
-    isCollecting() ? (name, properties) => void hoisted.captureMock(name, properties, moment) : undefined;
+  return (eventName: string, moment: MomentType) =>
+    isCollecting() ? (properties) => void hoisted.captureMock(eventName, properties, moment) : undefined;
 }
 
 /** On the page the tracker starts on, as it starts after the first navigation. */
@@ -205,6 +206,21 @@ describe("trackPageViews", () => {
     await router.push("/sign-in");
 
     expect(pageViews()).toMatchObject([{ properties: { page_type: "sign_in" }, path: "/sign-in" }]);
+  });
+
+  it("sends nothing for a jump to an anchor of the page, and a view for a change of its query", async () => {
+    const router = await startOn("/catalog?view=grid");
+
+    await router.push("/catalog?view=grid#reviews");
+    await router.push("/catalog?view=grid");
+
+    expect(pageViews()).toHaveLength(1);
+
+    await router.push("/catalog?view=list#reviews");
+    await router.push("/catalog#reviews");
+    await router.push("/sign-in#top");
+
+    expect(pageViews().map(({ path }) => path)).toEqual(["/catalog", "/catalog", "/catalog", "/sign-in"]);
   });
 
   it("sends nothing for a navigation that did not happen", async () => {

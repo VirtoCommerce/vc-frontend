@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptExtraEvents, addExtraEvents } from "./collection";
 import { COLLECTED_EVENTS, SERVER_EVENT_NAMES } from "./constants";
+import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { Product } from "@/core/api/graphql/types";
 
 const hoisted = vi.hoisted(() => ({
@@ -24,33 +25,50 @@ describe("acceptExtraEvents", () => {
     const longest = `q${"x".repeat(62)}`;
     const quoteRequested = { signUp: () => ({}) };
 
-    const accepted = acceptExtraEvents({ quote_requested: quoteRequested, [longest]: {}, $custom_view: {} });
+    const accepted = acceptExtraEvents(() => ({ quote_requested: quoteRequested, [longest]: {}, $custom_view: {} }));
 
     expect(accepted).toEqual({ quote_requested: quoteRequested, [longest]: {}, $custom_view: {} });
     expect(hoisted.warnMock).not.toHaveBeenCalled();
   });
 
   it("accepts nothing when there are no extra events", () => {
-    expect(acceptExtraEvents()).toEqual({});
+    expect(acceptExtraEvents(undefined)).toEqual({});
+  });
+
+  it("accepts nothing, and logs it, when the function of the options throws", () => {
+    const accepted = acceptExtraEvents(() => {
+      throw new Error("not ready");
+    });
+
+    expect(accepted).toEqual({});
+    expect(hoisted.errorMock).toHaveBeenCalledOnce();
+  });
+
+  it("gives the options the module's own item mapping", () => {
+    const createExtraEvents = vi.fn(() => ({}));
+
+    acceptExtraEvents(createExtraEvents);
+
+    expect(createExtraEvents).toHaveBeenCalledExactlyOnceWith({ lineItemToAnalyticsItem, productToAnalyticsItem });
   });
 
   it.each(["Quote_requested", "1st_visit", "quote-requested", "quote requested", "", `q${"x".repeat(63)}`, "$$x"])(
     "leaves out %j, a name the backend drops, with a warning",
     (name) => {
-      expect(acceptExtraEvents({ [name]: {}, quote_requested: {} })).toEqual({ quote_requested: {} });
+      expect(acceptExtraEvents(() => ({ [name]: {}, quote_requested: {} }))).toEqual({ quote_requested: {} });
       expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
     },
   );
 
   it.each([...COLLECTED_EVENTS])("leaves out %s, which the module collects itself, with a warning", (name) => {
-    expect(acceptExtraEvents({ [name]: { signUp: () => ({}) } })).toEqual({});
+    expect(acceptExtraEvents(() => ({ [name]: { signUp: () => ({}) } }))).toEqual({});
     expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
   });
 
   it("ignores, with a warning, a handler for a name the mapping already sends on that bus event, and keeps the name", () => {
     const placeOrder = () => ({});
 
-    const accepted = acceptExtraEvents({ view_cart: { viewCart: () => ({}), placeOrder } });
+    const accepted = acceptExtraEvents(() => ({ view_cart: { viewCart: () => ({}), placeOrder } }));
 
     expect(accepted).toEqual({ view_cart: { placeOrder } });
     expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
@@ -59,7 +77,7 @@ describe("acceptExtraEvents", () => {
   it.each([...SERVER_EVENT_NAMES].flatMap((name) => [name, `$${name}`]))(
     "leaves out %s, which the platform records itself, with a warning",
     (name) => {
-      expect(acceptExtraEvents({ [name]: {} })).toEqual({});
+      expect(acceptExtraEvents(() => ({ [name]: {} }))).toEqual({});
       expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
     },
   );

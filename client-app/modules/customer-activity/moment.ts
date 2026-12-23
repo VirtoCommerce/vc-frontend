@@ -1,6 +1,6 @@
 import { useUser } from "@/shared/account/composables/useUser";
 import { getCustomerIdentity } from "./identity";
-import { getVisitedPage } from "./page-path";
+import { getVisitedPage } from "./visited-page";
 import type { MomentType } from "./types";
 import type { RouteLocationGeneric } from "vue-router";
 

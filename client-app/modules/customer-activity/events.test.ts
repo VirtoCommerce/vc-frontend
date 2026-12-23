@@ -292,9 +292,20 @@ describe("createAnalyticsEvents", () => {
     expect(send).toHaveBeenCalledWith("search", { search_term: "printer", items_count: 12, visible_items: "A, B" });
   });
 
-  // The bus catches only synchronous throws, so a broken cart must not take the tracker down.
-  it("logs instead of throwing when a checkout payload cannot be built", () => {
-    expect(() => events.beginCheckout!(undefined as never)).not.toThrow();
+  it("sends the quantity a cart line was changed to and the one it had", async () => {
+    await events.updateCartItem!("SKU-A", 5, 2, { source_block: "cart" });
+
+    expect(send).toHaveBeenCalledExactlyOnceWith("update_cart_item", {
+      source_block: "cart",
+      item_id: "SKU-A",
+      new_quantity: 5,
+      previous_quantity: 2,
+    });
+  });
+
+  // At once, not in a promise: the bus catches and logs only what is thrown while it calls the handler.
+  it("throws to the bus, and sends nothing, when a payload cannot be built", () => {
+    expect(() => events.beginCheckout!(undefined as never)).toThrow(TypeError);
     expect(send).not.toHaveBeenCalled();
   });
 });
