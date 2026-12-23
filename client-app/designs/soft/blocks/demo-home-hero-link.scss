@@ -2,17 +2,39 @@
 .demo-home-hero-link {
   $ink: "";
 
-  --demo-home-hero-link-bg-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
-  --demo-home-hero-link-fillet-radius: 1.125rem;
-  --demo-home-hero-link-radius: 1.125rem;
+  background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
 
-  @media (width >= theme("screens.sm")) {
-    --demo-home-hero-link-radius: 1.25rem;
+  &::before,
+  &::after {
+    @apply size-4.5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply size-6;
+    }
   }
 
-  @media (width >= theme("screens.lg")) {
-    --demo-home-hero-link-fillet-radius: 1.5rem;
-    --demo-home-hero-link-radius: 1.625rem;
+  &--top-right {
+    @apply rounded-bl-[1.125rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-bl-[1.25rem];
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply rounded-bl-[1.625rem];
+    }
+  }
+
+  &--bottom-left {
+    @apply rounded-tr-[1.125rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-tr-[1.25rem];
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply rounded-tr-[1.625rem];
+    }
   }
 
   &--ink {

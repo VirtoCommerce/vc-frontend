@@ -741,8 +741,6 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-widget-title-text-transform` | VcWidget title letter case | `var(--vc-heading-text-transform, uppercase)` |
 | `--vc-image-gallery-radius` | Product image gallery: the corners of the images and thumbnails (`shared/catalog/components/image-gallery.vue`) | `var(--vc-radius)` |
 | `--badges-wrapper-radius` | Product badges: the bottom-right corner of their wrapper (`shared/catalog/components/badges-wrapper.vue`) | `calc(var(--vc-radius) + 2px)` |
-| `--demo-home-hero-link-radius` | Demo home hero links: the card's two rounded corners (`shared/demo-home/components/demo-home-hero-link.vue`) | `calc(var(--vc-radius) * 1.75)`; from `sm` `calc(var(--vc-radius) * 2)` |
-| `--demo-home-hero-link-fillet-radius` | Demo home hero links: the inverse corner joining the card to the picture | `calc(var(--vc-radius) * 2)` |
 
 A size outside the table: `--vc-scrollbar-size` (`0.375rem`, on `:root` in `ui-kit/styles/_ui-kit-tokens.scss`) is the
 thickness of VcScrollbar's bars where the browser draws `::-webkit-scrollbar` (Chromium, desktop Safari). Firefox keeps

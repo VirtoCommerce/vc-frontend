@@ -43,17 +43,9 @@ withDefaults(defineProps<IProps>(), {
 
   // The link is cut into a corner of the picture: it takes the plate's colour, and its fillets round the picture's
   // corners on both sides of it. Physical sides throughout: the picture does not mirror.
-  --demo-home-hero-link-bg-color: theme("colors.additional.50");
-  --demo-home-hero-link-fillet-radius: calc(var(--vc-radius) * 2);
-  --demo-home-hero-link-radius: calc(var(--vc-radius) * 1.75);
-
-  @apply absolute z-[1] flex w-[9.25rem] flex-col gap-2 p-3.5 text-neutral-950;
-
-  background-color: var(--demo-home-hero-link-bg-color);
+  @apply absolute z-[1] flex w-[9.25rem] flex-col gap-2 bg-additional-50 p-3.5 text-neutral-950;
 
   @media (width >= theme("screens.sm")) {
-    --demo-home-hero-link-radius: calc(var(--vc-radius) * 2);
-
     @apply w-[clamp(9rem,5rem+17vw,11rem)] gap-[0.6875rem] p-4;
   }
 
@@ -61,15 +53,12 @@ withDefaults(defineProps<IProps>(), {
     @apply w-[clamp(10.5rem,6.205rem+7.636vw,13.125rem)] p-5;
   }
 
+  // A fillet is the link's own colour with a quarter circle cut out of it; each corner places its circle.
   &::before,
   &::after {
-    @apply pointer-events-none absolute size-[--demo-home-hero-link-fillet-radius] content-[''];
+    @apply pointer-events-none absolute size-[calc(var(--vc-radius)*2)] content-[''];
 
-    background-image: radial-gradient(
-      circle at var(--fillet-center),
-      transparent calc(var(--demo-home-hero-link-fillet-radius) - 0.5px),
-      var(--demo-home-hero-link-bg-color) var(--demo-home-hero-link-fillet-radius)
-    );
+    background-color: inherit;
   }
 
   &:focus-visible {
@@ -77,12 +66,19 @@ withDefaults(defineProps<IProps>(), {
   }
 
   &--top-right {
-    --fillet-center: 0 100%;
+    @apply right-0 top-0 rounded-bl-[calc(var(--vc-radius)*1.75)];
 
-    @apply right-0 top-0 rounded-bl-[--demo-home-hero-link-radius];
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-bl-[calc(var(--vc-radius)*2)];
+    }
 
     @media (width >= theme("screens.lg")) {
       @apply pr-[1.375rem] pt-[1.375rem];
+    }
+
+    &::before,
+    &::after {
+      mask-image: radial-gradient(circle farthest-side at 0 100%, transparent calc(100% - 0.5px), currentColor 100%);
     }
 
     &::before {
@@ -95,12 +91,19 @@ withDefaults(defineProps<IProps>(), {
   }
 
   &--bottom-left {
-    --fillet-center: 100% 0;
+    @apply bottom-0 left-0 rounded-tr-[calc(var(--vc-radius)*1.75)];
 
-    @apply bottom-0 left-0 rounded-tr-[--demo-home-hero-link-radius];
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-tr-[calc(var(--vc-radius)*2)];
+    }
 
     @media (width >= theme("screens.lg")) {
       @apply pb-[1.375rem] pl-[1.375rem];
+    }
+
+    &::before,
+    &::after {
+      mask-image: radial-gradient(circle farthest-side at 100% 0, transparent calc(100% - 0.5px), currentColor 100%);
     }
 
     &::before {
