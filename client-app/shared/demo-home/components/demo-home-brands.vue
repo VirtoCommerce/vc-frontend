@@ -1,5 +1,5 @@
 <template>
-  <DemoHomePlate class="demo-home-brands" :aria-labelledby="titleId">
+  <DemoHomePlate class="demo-home-brands" content-class="demo-home-brands__body" :aria-labelledby="titleId">
     <h2 :id="titleId" class="demo-home-brands__title">{{ t("pages.demo_home.brands.eyebrow") }}</h2>
 
     <ul class="demo-home-brands__list">
@@ -34,7 +34,9 @@ const titleId = useComponentId("demo-home-brands");
 @use "@/shared/demo-home/styles/demo-home-mixins" as *;
 
 .demo-home-brands {
-  @apply gap-y-[1.375rem];
+  &__body {
+    @apply gap-y-[1.375rem];
+  }
 
   &__title {
     @include demo-home-eyebrow;

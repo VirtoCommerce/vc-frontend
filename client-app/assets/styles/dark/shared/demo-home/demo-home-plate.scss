@@ -1,9 +1,17 @@
-// No shadow in dark, as on the kit widget: the light theme's shadow turns into a pale glow.
 .demo-home-plate {
-  @apply shadow-none;
+  $ink: "";
 
   // The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
   &--ink {
-    @apply border-[--body-bg-color] bg-[--body-bg-color] text-neutral-950;
+    $ink: &;
+
+    --vc-widget-bg-color: var(--body-bg-color);
+    --vc-widget-border-color: var(--body-bg-color);
+  }
+
+  &__content {
+    #{$ink} & {
+      @apply text-neutral-950;
+    }
   }
 }

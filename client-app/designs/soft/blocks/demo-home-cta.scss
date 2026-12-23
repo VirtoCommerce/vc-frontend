@@ -1,8 +1,8 @@
 // The call to action stands on the accent; its first button is inverted.
 .demo-home-cta {
   --vc-focus-ring-color: var(--color-additional-50);
-
-  @apply border-primary-500 bg-primary-500 text-additional-50;
+  --vc-widget-bg-color: var(--color-primary-500);
+  --vc-widget-border-color: var(--color-primary-500);
 
   &__title {
     @media (width >= theme("screens.lg")) {

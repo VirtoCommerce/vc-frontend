@@ -1,8 +1,6 @@
-// The notch takes the soft plate's colour and rounder corners.
+// The notch takes the soft plate's rounder corners.
 .demo-home-hero-link {
   $ink: "";
-
-  background-color: var(--vc-plate-bg-color, var(--color-additional-50));
 
   &::before,
   &::after {

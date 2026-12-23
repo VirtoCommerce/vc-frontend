@@ -1,5 +1,7 @@
 .demo-home-hero {
-  @apply gap-y-10;
+  &__body {
+    @apply gap-y-10;
+  }
 
   &__eyebrow {
     @apply tracking-[0.14em] text-primary-600;

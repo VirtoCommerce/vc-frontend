@@ -1,6 +1,8 @@
-// The brands keep their own gap: soft's plate gap is wider.
 .demo-home-brands {
-  @apply gap-y-[1.375rem];
+  // The brands keep their own gap: soft's plate gap is wider.
+  &__body {
+    @apply gap-y-[1.375rem];
+  }
 
   &__title {
     @apply tracking-widest text-neutral-500;

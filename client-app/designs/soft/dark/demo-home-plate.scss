@@ -1,7 +1,7 @@
+// In dark the ink plate takes the page's widget colours back: it is a plain plate.
 .demo-home-plate {
   &--ink {
-    @apply border-transparent text-neutral-950;
-
-    background-color: var(--vc-plate-bg-color, var(--color-additional-50));
+    --vc-widget-bg-color: inherit;
+    --vc-widget-border-color: inherit;
   }
 }

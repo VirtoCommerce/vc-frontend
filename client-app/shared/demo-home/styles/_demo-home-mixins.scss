@@ -18,8 +18,8 @@
   }
 }
 
-// The dark ink surface (the suppliers plate, the call to action, the quote, a card, a tile). Each block's dark file
-// restates it.
+// The dark ink surface (the quote, a card, a tile; the ink plate sets the same colours as its widget's). Each block's
+// dark file restates it.
 @mixin demo-home-ink {
   @apply border-secondary-900 bg-secondary-900 text-additional-50;
 }

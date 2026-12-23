@@ -1,12 +1,18 @@
 <template>
-  <section class="demo-home-plate" :class="{ 'demo-home-plate--ink': tone === 'ink' }">
-    <slot />
-  </section>
+  <VcWidget class="demo-home-plate" :class="{ 'demo-home-plate--ink': tone === 'ink' }">
+    <template #default-container>
+      <div class="demo-home-plate__content" :class="contentClass">
+        <slot />
+      </div>
+    </template>
+  </VcWidget>
 </template>
 
 <script setup lang="ts">
 interface IProps {
   tone?: "default" | "ink";
+  /** The section's own class for the plate's content box, where the section lays out its rows. */
+  contentClass?: string;
 }
 
 withDefaults(defineProps<IProps>(), {
@@ -15,18 +21,28 @@ withDefaults(defineProps<IProps>(), {
 </script>
 
 <style lang="scss">
-@use "@/shared/demo-home/styles/demo-home-mixins" as *;
-
 .demo-home-plate {
-  // The row gap between a plate's heading and content.
-  @apply grid gap-y-5 rounded-[--vc-radius] border border-neutral-200 bg-additional-50 p-6 shadow-md;
+  $ink: "";
 
-  @media (width >= theme("screens.lg")) {
-    @apply p-8;
+  // The kit draws the ink plate from its widget colours.
+  &--ink {
+    $ink: &;
+
+    --vc-widget-bg-color: theme("colors.secondary.900");
+    --vc-widget-border-color: theme("colors.secondary.900");
   }
 
-  &--ink {
-    @include demo-home-ink;
+  // The row gap between a plate's heading and content.
+  &__content {
+    @apply grid gap-y-5 p-6;
+
+    @media (width >= theme("screens.lg")) {
+      @apply p-8;
+    }
+
+    #{$ink} & {
+      @apply text-additional-50;
+    }
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <DemoHomePlate class="demo-home-hero" :aria-labelledby="titleId">
+  <DemoHomePlate class="demo-home-hero" content-class="demo-home-hero__body" :aria-labelledby="titleId">
     <div class="demo-home-hero__copy">
       <p class="demo-home-hero__eyebrow">{{ t("pages.demo_home.hero.eyebrow") }}</p>
 
@@ -76,14 +76,16 @@ const quotesRoute = useRouter().hasRoute("Quotes") ? { name: "Quotes" } : undefi
 @use "@/shared/demo-home/styles/demo-home-mixins" as *;
 
 .demo-home-hero {
-  @apply gap-y-6;
+  &__body {
+    @apply gap-y-6;
 
-  @media (width >= theme("screens.sm")) {
-    @apply gap-y-8;
-  }
+    @media (width >= theme("screens.sm")) {
+      @apply gap-y-8;
+    }
 
-  @media (width >= theme("screens.lg")) {
-    @apply grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-12;
+    @media (width >= theme("screens.lg")) {
+      @apply grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-12;
+    }
   }
 
   &__copy {

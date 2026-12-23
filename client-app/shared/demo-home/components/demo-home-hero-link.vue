@@ -43,7 +43,9 @@ withDefaults(defineProps<IProps>(), {
 
   // The link is cut into a corner of the picture: it takes the plate's colour, and its fillets round the picture's
   // corners on both sides of it. Physical sides throughout: the picture does not mirror.
-  @apply absolute z-[1] flex w-[9.25rem] flex-col gap-2 bg-additional-50 p-3.5 text-neutral-950;
+  @apply absolute z-[1] flex w-[9.25rem] flex-col gap-2 p-3.5 text-neutral-950;
+
+  background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
 
   @media (width >= theme("screens.sm")) {
     @apply w-[clamp(9rem,5rem+17vw,11rem)] gap-[0.6875rem] p-4;

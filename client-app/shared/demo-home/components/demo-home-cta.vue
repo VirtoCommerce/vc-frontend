@@ -1,5 +1,5 @@
 <template>
-  <DemoHomePlate tone="ink" class="demo-home-cta" :aria-labelledby="titleId">
+  <DemoHomePlate tone="ink" class="demo-home-cta" content-class="demo-home-cta__body" :aria-labelledby="titleId">
     <div class="demo-home-cta__copy">
       <VcTypography :id="titleId" tag="h2" text-transform="none" class="demo-home-cta__title">
         {{ t("pages.demo_home.cta.title") }}
@@ -46,8 +46,10 @@ const { isAuthenticated } = useUser();
   // On the ink plate the focus ring takes the plate's text colour.
   --vc-focus-ring-color: theme("colors.additional.50");
 
-  @media (width >= theme("screens.lg")) {
-    @apply grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8;
+  &__body {
+    @media (width >= theme("screens.lg")) {
+      @apply grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8;
+    }
   }
 
   &__title {
