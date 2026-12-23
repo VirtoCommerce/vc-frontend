@@ -48,11 +48,19 @@ withDefaults(defineProps<IProps>(), {
   background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
 
   @media (width >= theme("screens.sm")) {
-    @apply w-[clamp(9rem,5rem+17vw,11rem)] gap-[0.6875rem] p-4;
+    @apply w-44 gap-[0.6875rem] p-4;
   }
 
   @media (width >= theme("screens.lg")) {
-    @apply w-[clamp(10.5rem,6.205rem+7.636vw,13.125rem)] p-5;
+    @apply p-5;
+  }
+
+  @media (width >= theme("screens.xl")) {
+    @apply w-[12.25rem];
+  }
+
+  @media (width >= theme("screens.2xl")) {
+    @apply w-[13.125rem];
   }
 
   // A fillet is the link's own colour with a quarter circle cut out of it; each corner places its circle.
@@ -142,18 +150,18 @@ withDefaults(defineProps<IProps>(), {
   }
 
   &__title {
-    @apply text-[0.8125rem] font-bold leading-tight;
+    @apply text-[0.8125rem] font-bold leading-4;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[0.9375rem];
+      @apply text-[0.9375rem] leading-[1.1875rem];
     }
   }
 
   &__text {
-    @apply mt-1 text-xs leading-[1.35] text-neutral-600;
+    @apply mt-1 text-xs leading-4 text-neutral-600;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[0.8125rem];
+      @apply text-[0.8125rem] leading-[1.125rem];
     }
   }
 }

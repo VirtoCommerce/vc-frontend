@@ -52,10 +52,10 @@
   }
 
   &__title {
-    @apply text-sm font-semibold leading-tight tracking-[-0.015em];
+    @apply text-sm font-semibold;
 
     @media (width >= theme("screens.lg")) {
-      @apply text-base leading-tight;
+      @apply text-base;
     }
   }
 }

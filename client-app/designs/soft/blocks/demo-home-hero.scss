@@ -4,11 +4,13 @@
   }
 
   &__eyebrow {
-    @apply tracking-[0.14em] text-primary-600;
+    @apply tracking-[0.125rem] text-primary-600;
   }
 
-  // The kit's soft h1 below `lg`.
+  // The kit's soft h1 size below `lg`.
   &__title {
+    --vc-typography-letter-spacing: -0.0625rem;
+
     @apply mb-4.5;
 
     @media (width >= theme("screens.lg")) {
@@ -18,10 +20,10 @@
   }
 
   &__lead {
-    @apply text-neutral-600;
+    @apply max-w-[min(33rem,100%)] text-neutral-600;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-lg/normal;
+      @apply max-w-[min(39.75rem,100%)] text-lg/normal;
     }
   }
 

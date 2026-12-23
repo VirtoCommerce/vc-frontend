@@ -21,7 +21,7 @@
   &__stat {
     $stat: &;
 
-    @apply grid-cols-[7.4rem_minmax(0,1fr)] items-center gap-x-3;
+    @apply grid-cols-[7.375rem_minmax(0,1fr)] items-center gap-x-3;
 
     @media (width >= theme("screens.sm")) {
       @apply grid-cols-1 items-start;
@@ -29,7 +29,7 @@
   }
 
   &__value {
-    @apply text-2xl font-bold leading-none tracking-tight;
+    @apply text-2xl font-bold leading-none tracking-[-0.0625rem];
 
     @media (width >= theme("screens.sm")) {
       @apply text-3xl leading-none;

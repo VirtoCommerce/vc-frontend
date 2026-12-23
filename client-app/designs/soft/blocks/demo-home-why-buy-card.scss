@@ -4,6 +4,10 @@
   }
 
   &__title {
-    @apply font-semibold tracking-[-0.02em];
+    @apply font-semibold;
+
+    @media (width >= theme("screens.sm")) {
+      @apply tracking-[-0.0625rem];
+    }
   }
 }

@@ -278,7 +278,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
       @apply text-2xl leading-tight;
 
       @media (width >= theme("screens.sm")) {
-        @apply text-3xl leading-tight;
+        @apply text-3xl leading-[2.375rem];
       }
     }
   }
@@ -293,7 +293,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   }
 
   &__meta {
-    @apply mt-2 max-w-[42ch] text-sm font-normal leading-normal;
+    @apply mt-2 max-w-[21.25rem] text-sm font-normal leading-normal;
 
     grid-area: meta;
   }
@@ -321,7 +321,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   }
 
   &__chip {
-    @apply relative z-[1] inline-block rounded-full border px-[0.6875rem] py-[0.3125rem] text-xs leading-[1.458];
+    @apply relative z-[1] inline-block rounded-full border px-[0.6875rem] py-[0.3125rem] text-xs leading-[1.0625rem];
 
     border-color: color-mix(in srgb, currentColor 8%, transparent);
     background-color: color-mix(in srgb, currentColor 6%, transparent);

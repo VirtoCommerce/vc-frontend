@@ -106,25 +106,25 @@ const quotesRoute = useRouter().hasRoute("Quotes") ? { name: "Quotes" } : undefi
 
   &__title {
     --vc-typography-font-size: 2.125rem;
-    --vc-typography-line-height: 1.05;
+    --vc-typography-line-height: 2.25rem;
     --vc-typography-font-weight: 900;
-    --vc-typography-letter-spacing: -0.01em;
+    --vc-typography-letter-spacing: 0;
 
     @apply mb-3;
 
     @media (width >= theme("screens.sm")) {
       --vc-typography-font-size: 3rem;
-      --vc-typography-line-height: 1.1;
+      --vc-typography-line-height: 3.3125rem;
 
       @apply mb-4;
     }
   }
 
   &__lead {
-    @apply max-w-[min(56ch,100%)] text-[0.9375rem] leading-normal text-neutral-700;
+    @apply max-w-[min(30.5rem,100%)] text-[0.9375rem] leading-[1.4375rem] text-neutral-700;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[1.0625rem];
+      @apply max-w-[min(34.5rem,100%)] text-[1.0625rem] leading-[1.625rem];
     }
   }
 

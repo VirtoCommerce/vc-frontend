@@ -12,7 +12,7 @@
   }
 
   &__value {
-    @apply font-bold tracking-[-0.035em];
+    @apply font-bold tracking-[-0.0625rem];
 
     @media (width >= theme("screens.sm")) {
       @apply text-4xl leading-none;

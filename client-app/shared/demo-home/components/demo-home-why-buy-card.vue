@@ -52,7 +52,7 @@ defineProps<IProps>();
     @apply font-heading text-xl font-black leading-[1.2];
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[1.625rem];
+      @apply text-[1.625rem] leading-8;
     }
   }
 
@@ -60,7 +60,7 @@ defineProps<IProps>();
     @apply mt-2.5 text-sm leading-normal;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[0.9375rem];
+      @apply text-[0.9375rem] leading-[1.4375rem];
     }
 
     #{$neutral} & {

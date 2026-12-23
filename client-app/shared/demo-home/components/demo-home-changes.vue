@@ -92,7 +92,7 @@ const titleId = useComponentId("demo-home-changes");
   }
 
   &__text {
-    @apply font-heading text-[1.375rem] font-bold leading-[1.3];
+    @apply font-heading text-[1.375rem] font-bold leading-7;
   }
 
   &__author {
@@ -110,11 +110,11 @@ const titleId = useComponentId("demo-home-changes");
   }
 
   &__name {
-    @apply self-end text-[0.90625rem] font-bold;
+    @apply self-end text-sm font-bold leading-[1.375rem];
   }
 
   &__role {
-    @apply self-start text-[0.78125rem] opacity-60;
+    @apply self-start text-xs leading-[1.1875rem] opacity-60;
   }
 }
 </style>

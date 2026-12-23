@@ -59,11 +59,15 @@ const { isAuthenticated } = useUser();
   &__title {
     @include demo-home-title;
 
-    @apply max-w-[18ch];
+    @apply max-w-[17rem];
+
+    @media (width >= theme("screens.lg")) {
+      @apply max-w-[19.5rem];
+    }
   }
 
   &__text {
-    @apply mt-2.5 max-w-[44ch] text-base;
+    @apply mt-2.5 max-w-[25.5rem] text-base;
   }
 
   // The second button is an outline in the plate's own colour.

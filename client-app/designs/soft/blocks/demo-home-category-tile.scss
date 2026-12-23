@@ -152,7 +152,7 @@ $tone-angle: 122deg;
   }
 
   &__eyebrow {
-    @apply tracking-[0.14em] text-current;
+    @apply tracking-[0.125rem] text-current;
 
     #{$sand} &,
     #{$sand-light} & {
@@ -165,7 +165,7 @@ $tone-angle: 122deg;
   }
 
   &__name {
-    @apply text-[1.0625rem] font-semibold leading-[1.1667] tracking-[-0.015em];
+    @apply text-[1.0625rem] font-semibold leading-5;
 
     #{$sand} & {
       @apply text-secondary-700;
@@ -176,24 +176,24 @@ $tone-angle: 122deg;
     }
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[1.5rem];
+      @apply text-[1.5rem] leading-7;
     }
 
     #{$xl} & {
-      @apply text-[1.5625rem];
+      @apply text-[1.5625rem] leading-[1.8125rem];
 
       @media (width >= theme("screens.sm")) {
-        @apply text-[1.5rem];
+        @apply text-[1.5rem] leading-7;
       }
 
       @media (width >= theme("screens.lg")) {
-        @apply text-[2rem] font-bold leading-[1.1875] tracking-[-0.02em];
+        @apply text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem];
       }
     }
   }
 
   &__meta {
-    @apply font-medium;
+    @apply max-w-[23.75rem] font-medium;
   }
 
   &__chip {

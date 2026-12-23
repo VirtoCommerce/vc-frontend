@@ -11,13 +11,21 @@
   }
 
   &__title {
+    --vc-typography-letter-spacing: -0.0625rem;
+
+    @apply max-w-[18.5rem];
+
     @media (width >= theme("screens.lg")) {
       --vc-typography-font-size: 1.875rem;
       --vc-typography-line-height: 2.25rem;
+
+      @apply max-w-[23rem];
     }
   }
 
   &__text {
+    @apply max-w-[27.75rem];
+
     @media (width >= theme("screens.lg")) {
       @apply mt-5;
     }

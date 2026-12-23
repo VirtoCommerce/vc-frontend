@@ -100,7 +100,7 @@ const titleId = useComponentId("demo-home-suppliers");
   }
 
   &__name {
-    @apply font-heading text-[0.9375rem] font-bold leading-tight;
+    @apply font-heading text-[0.9375rem] font-bold leading-[1.1875rem];
 
     @media (width >= theme("screens.sm")) {
       @apply self-end;
@@ -132,7 +132,19 @@ const titleId = useComponentId("demo-home-suppliers");
   }
 
   &__value {
-    @apply font-heading text-[clamp(2.125rem,1.913rem+1.062vw,2.875rem)] font-black leading-[1.087] tabular-nums;
+    @apply font-heading text-[2.125rem] font-black leading-[2.3125rem] tabular-nums;
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[2.375rem] leading-[2.5625rem];
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-[2.625rem] leading-[2.875rem];
+    }
+
+    @media (width >= theme("screens.xl")) {
+      @apply text-[2.875rem] leading-[3.125rem];
+    }
 
     #{$stat}:first-child & {
       @apply text-primary-200;

@@ -3,14 +3,14 @@
 
 // The small capitals line above a title.
 @mixin demo-home-eyebrow {
-  @apply text-xs font-bold uppercase leading-tight tracking-[0.06em] text-[--link-color];
+  @apply text-xs font-bold uppercase leading-tight tracking-[0.0625rem] text-[--link-color];
 }
 
 // A section's title, set through the kit typography's tokens.
 @mixin demo-home-title {
   --vc-typography-font-size: 1.625rem;
   --vc-typography-line-height: 1.8125rem;
-  --vc-typography-letter-spacing: -0.01em;
+  --vc-typography-letter-spacing: 0;
 
   @media (width >= theme("screens.lg")) {
     --vc-typography-font-size: 1.875rem;
