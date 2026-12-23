@@ -106,6 +106,21 @@ describe("useThemeSnapshot", () => {
       setDraft({ styles: null });
       expect(theme.value?.styles).toBeUndefined();
     });
+
+    it("takes the shown own design's styles, none when it has none, and the theme's again once it is gone", async () => {
+      const { theme, setPublished, setShownDesign } = await loadThemeSnapshot();
+      const design = { name: "sb-ocean", css: "", fonts: [], preset: { light: {} } };
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, styles: PUBLISHED_STYLES } });
+
+      setShownDesign({ ...design, styles: { shadow: "none" } });
+      expect(theme.value?.styles).toEqual({ shadow: "none" });
+
+      setShownDesign(design);
+      expect(theme.value?.styles).toBeUndefined();
+
+      setShownDesign(undefined);
+      expect(theme.value?.styles).toEqual(PUBLISHED_STYLES);
+    });
   });
 
   describe("theme customSections", () => {
