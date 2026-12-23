@@ -1,0 +1,54 @@
+.demo-home-suppliers {
+  $stat: "";
+
+  &__body {
+    @media (width >= theme("screens.sm")) {
+      @apply gap-8;
+    }
+  }
+
+  &__supplier {
+    @apply p-3 backdrop-blur;
+
+    border-color: color-mix(in srgb, currentColor 20%, transparent);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+
+    @media (width >= theme("screens.sm")) {
+      @apply p-[1.1875rem];
+    }
+  }
+
+  &__stat {
+    $stat: &;
+
+    @apply grid-cols-[7.375rem_minmax(0,1fr)] items-center gap-x-3;
+
+    @media (width >= theme("screens.sm")) {
+      @apply grid-cols-1 items-start;
+    }
+  }
+
+  &__value {
+    @apply text-2xl font-bold leading-none tracking-[-0.0625rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-3xl leading-none;
+    }
+
+    @media (width >= theme("screens.md")) {
+      @apply text-4xl leading-none;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-5xl leading-none;
+    }
+
+    #{$stat}:nth-child(2) & {
+      @apply text-neutral-300;
+    }
+  }
+
+  &__label {
+    @apply font-semibold opacity-70;
+  }
+}

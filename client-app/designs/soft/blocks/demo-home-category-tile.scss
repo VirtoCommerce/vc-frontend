@@ -1,0 +1,205 @@
+// The tile's grid, as the component writes it: the picture keeps its own corner, beside the text or under it.
+@mixin art-beside($text-min, $art-max) {
+  @apply gap-x-2;
+
+  grid-template-columns: minmax($text-min, 1fr) minmax(0, $art-max);
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: ". art" "eyebrow art" "name art" "meta art" "chips art";
+}
+
+@mixin art-under($art-width, $art-min) {
+  @apply gap-x-0;
+
+  grid-template-columns: minmax(0, 1fr) $art-width;
+  grid-template-rows: auto auto auto auto 0.5rem minmax($art-min, 1fr);
+  grid-template-areas: "eyebrow eyebrow" "name name" "meta meta" "chips chips" ". ." ". art";
+}
+
+// A tone: a palette gradient that glows in its first colour on hover.
+$tone-angle: 122deg;
+
+@mixin tone($from, $to) {
+  background-image: linear-gradient($tone-angle, $from, $to);
+
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(from $from r g b / 0.16),
+      0 12px 24px -10px rgb(from $from r g b / 0.28),
+      0 24px 48px -24px rgb(from $from r g b / 0.22);
+  }
+}
+
+// Soft tiles: palette gradients that glow in their own colour, a big cut-out picture with no plate, and the soft
+// type scale. The big tiles keep their text at the bottom, except where the picture goes under it.
+.demo-home-category-tile {
+  $xl: "";
+  $with-art: "";
+  $on-dark: "";
+  $sand: "";
+  $sand-light: "";
+  $ink: "";
+
+  &--xl {
+    $xl: &;
+
+    @apply content-end p-5;
+
+    @media (width >= theme("screens.sm")) {
+      @apply p-9;
+    }
+  }
+
+  // Small tiles, until 1280: the text column beside the picture is too narrow for a long word, so the picture goes
+  // under the text.
+  &--with-art {
+    $with-art: &;
+
+    @include art-under(64%, 3rem);
+
+    @media (width >= theme("screens.lg")) and (width < theme("screens.xl")) {
+      @include art-under(64%, 4.5rem);
+    }
+
+    @media (width >= theme("screens.xl")) {
+      @include art-beside(9.5rem, 46%);
+    }
+  }
+
+  &--xl#{$with-art} {
+    @include art-beside(10rem, 44%);
+
+    @media (width >= theme("screens.lg")) and (width < theme("screens.xl")) {
+      @include art-under(56%, 5rem);
+    }
+
+    @media (width >= theme("screens.xl")) {
+      @include art-beside(12rem, 46%);
+    }
+  }
+
+  &__art {
+    @apply m-0 -mb-2.5 -me-3.5 h-auto self-stretch;
+
+    #{$xl} & {
+      @apply -mb-1.5 -me-2.5;
+    }
+  }
+
+  // The corner's own box, not the picture's height: the picture scales down into it and never sizes the tile.
+  &__frame {
+    @apply h-[100cqh] w-[100cqw] rounded-none bg-transparent p-0 shadow-none;
+
+    filter: drop-shadow(0 18px 22px rgb(from var(--color-neutral-950) r g b / 0.22));
+  }
+
+  &__picture {
+    --vc-image-object-position: right bottom;
+  }
+
+  &__chips {
+    @apply mt-2.5 gap-2;
+
+    #{$xl} & {
+      @apply mt-6;
+    }
+  }
+
+  // White text on the darker tones; the focus ring takes it too.
+  &--taupe,
+  &--slate,
+  &--gold,
+  &--cocoa,
+  &--ink {
+    $on-dark: &;
+
+    --vc-focus-ring-color: currentColor;
+
+    @apply text-additional-50;
+  }
+
+  &--sand {
+    $sand: &;
+
+    @include tone(var(--color-warning-100), var(--color-secondary-50));
+  }
+
+  &--sand-light {
+    $sand-light: &;
+
+    @include tone(var(--color-neutral-100), var(--color-warning-50));
+  }
+
+  &--taupe {
+    @include tone(var(--color-neutral-700), var(--color-neutral-600));
+  }
+
+  &--slate {
+    @include tone(var(--color-primary-600), var(--color-danger-600));
+  }
+
+  &--gold {
+    @include tone(var(--color-secondary-700), var(--color-neutral-600));
+  }
+
+  &--cocoa {
+    @include tone(var(--color-neutral-700), var(--color-secondary-600));
+  }
+
+  &--ink {
+    $ink: &;
+
+    @include tone(var(--color-neutral-950), var(--color-secondary-800));
+  }
+
+  &__eyebrow {
+    @apply tracking-[0.125rem] text-current;
+
+    #{$sand} &,
+    #{$sand-light} & {
+      @apply text-primary-600;
+    }
+
+    #{$ink} & {
+      @apply text-primary-200;
+    }
+  }
+
+  &__name {
+    @apply text-[1.0625rem] font-semibold leading-5;
+
+    #{$sand} & {
+      @apply text-secondary-700;
+    }
+
+    #{$sand-light} & {
+      @apply text-primary-600;
+    }
+
+    @media (width >= theme("screens.sm")) {
+      @apply text-[1.5rem] leading-7;
+    }
+
+    #{$xl} & {
+      @apply text-[1.5625rem] leading-[1.8125rem];
+
+      @media (width >= theme("screens.sm")) {
+        @apply text-[1.5rem] leading-7;
+      }
+
+      @media (width >= theme("screens.lg")) {
+        @apply text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem];
+      }
+    }
+  }
+
+  &__meta {
+    @apply max-w-[23.75rem] font-medium;
+  }
+
+  &__chip {
+    :is(#{$on-dark}) & {
+      border-color: color-mix(in srgb, currentColor 30%, transparent);
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+}

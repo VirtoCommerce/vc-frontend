@@ -505,9 +505,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates and the section plates read
     it, and soft's `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
   - `--vc-plate-padding-y` (1.5rem, from `sm` 1.75rem, from `lg` 2.25rem, from `2xl` 2.5rem), the top and bottom
-    padding of the section plates only: home's features and CTA, and each block that draws a plate in a page builder
-    group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced group, nor in Builder.io
-    content). Widgets and the header and footer plates do not read it.
+    padding of the section plates only: home's features and CTA, the demo home's plates, and each block that draws a
+    plate in a page builder group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced
+    group, nor in Builder.io content). Widgets and the header and footer plates do not read it.
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included (padding-y:
     the section plates only).
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
