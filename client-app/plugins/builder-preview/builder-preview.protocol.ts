@@ -52,6 +52,7 @@ export type PreviewV2MessageType =
   | { type: "colorScheme"; scheme: "light" | "dark" }
   | { type: "themeSources"; theme: string; files: Record<string, string> }
   | { type: "sceneKit" }
+  | { type: "presets" }
   | ISceneLookMessage;
 
 /** A design's look for the design gallery's scene: its palette, the dark one and its `styles.json`. */
@@ -111,6 +112,19 @@ export interface ISceneLookData {
   css: string;
 }
 
+/** A preset the storefront bundles: its palette and its dark one. */
+export interface IPresetData {
+  name: string;
+  light: Record<string, string>;
+  dark?: Record<string, string>;
+}
+
+/** The answer to `presets`: every preset the storefront bundles, in its order, and the one the store's palette is on. */
+export interface IPresetsData {
+  presets: IPresetData[];
+  active?: string;
+}
+
 /** Sent after every render and whenever the page's data changes the template choice. */
 export interface IResolvedData {
   url: string;
@@ -132,6 +146,7 @@ const PREVIEW_V2_TYPES = new Set([
   "themeSources",
   "sceneKit",
   "sceneLook",
+  "presets",
 ]);
 
 export function isPreviewV2Type(type: string): boolean {
@@ -162,6 +177,7 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
     case "themeSources":
       return typeof value.theme === "string" && isStringRecord(value.files);
     case "sceneKit":
+    case "presets":
       return true;
     case "sceneLook":
       return (

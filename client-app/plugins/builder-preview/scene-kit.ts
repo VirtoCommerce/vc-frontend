@@ -1,4 +1,6 @@
 import { createVNode, render } from "vue";
+import { darkPresets, presets } from "@/assets/presets";
+import { useThemeContext } from "@/core/composables/useThemeContext";
 import { addThemeVariables } from "@/core/plugins/config.plugin";
 import { addStyleVariables, getThemeFontsCss, useThemeSnapshot } from "@/core/theme-snapshot";
 import { Logger } from "@/core/utilities";
@@ -6,12 +8,18 @@ import { byDesignName, CLASSIC_DESIGN, DESIGN_NAMES, getDesignFonts } from "@/co
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import DesignScene from "./components/design-scene.vue";
-import type { ISceneKitData, ISceneLookData, ISceneLookMessage } from "./builder-preview.protocol";
+import type {
+  IPresetData,
+  IPresetsData,
+  ISceneKitData,
+  ISceneLookData,
+  ISceneLookMessage,
+} from "./builder-preview.protocol";
 import type { IThemeConfigPreset } from "@/core/types";
 import type { App } from "vue";
 
-type SceneMessageType = { type: "sceneKit" } | ISceneLookMessage;
-type ScenePostType = (type: SceneMessageType["type"], data: ISceneKitData | ISceneLookData) => void;
+type GalleryMessageType = { type: "sceneKit" } | ISceneLookMessage | { type: "presets" };
+type GalleryPostType = (type: GalleryMessageType["type"], data: ISceneKitData | ISceneLookData | IPresetsData) => void;
 
 const LOG_SCOPE = "[builder-preview]";
 /** The look of the theme and of the design shown here: the gallery gives each scene its own. */
@@ -35,13 +43,19 @@ const DESIGN_CSS = byDesignName(
   import.meta.glob<string>("@/designs/*/index.scss", { query: "?inline", import: "default" }),
 );
 
-/** Answers the design gallery's `sceneKit` and `sceneLook`. Never rejects: a scene kit it cannot build is not sent. */
-export async function answerScene(app: App, message: SceneMessageType, post: ScenePostType): Promise<void> {
+/** Answers the design gallery's `sceneKit`, `sceneLook` and `presets`. Never rejects: what fails is not sent. */
+export async function answerDesignGallery(app: App, message: GalleryMessageType, post: GalleryPostType): Promise<void> {
   try {
-    if (message.type === "sceneKit") {
-      post("sceneKit", await getSceneKit(app));
-    } else {
-      post("sceneLook", { id: message.id, css: getLookCss(message) });
+    switch (message.type) {
+      case "sceneKit":
+        post("sceneKit", await getSceneKit(app));
+        break;
+      case "sceneLook":
+        post("sceneLook", { id: message.id, css: getLookCss(message) });
+        break;
+      case "presets":
+        post("presets", getPresets());
+        break;
     }
   } catch (error) {
     Logger.error(`${LOG_SCOPE} Failed to answer "${message.type}"`, error);
@@ -272,4 +286,19 @@ function getLookCss({ preset, darkPreset, styles }: ISceneLookMessage): string {
   const fonts = styles ? getThemeFontsCss(styles, (url) => toAssetUrl(url, assetsBaseUrl)) : "";
 
   return [fonts, ...variables].filter(Boolean).join("\n");
+}
+
+/** The store's palette is merged over `active`: white-labeling's preset, else the theme settings' current one. */
+function getPresets(): IPresetsData {
+  const list = Object.entries(presets).map(([name, light]): IPresetData => {
+    const dark = Object.hasOwn(darkPresets, name) ? darkPresets[name] : undefined;
+
+    return {
+      name,
+      light: light as unknown as Record<string, string>,
+      ...(dark ? { dark: dark as unknown as Record<string, string> } : {}),
+    };
+  });
+
+  return { presets: list, active: useThemeContext().themeContext.value.activePresetName };
 }
