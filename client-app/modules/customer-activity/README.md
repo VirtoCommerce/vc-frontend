@@ -206,4 +206,5 @@ reactive state, neither needs a reload, and a gate that throws counts as closed.
 
 A session the gate kept from starting starts with the first event collected after it opens. How the visit started is
 read when the tracker starts and kept in session storage while a gate is closed too, so that session still has it; it
-leaves the page only inside the context of a collected event.
+leaves the page only inside the context of a collected event. The ids of the user and the organization the session
+belongs to are kept there as well, and leave it with no event.
