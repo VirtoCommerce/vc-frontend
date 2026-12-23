@@ -12,6 +12,7 @@ import {
 } from "../constants";
 import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
 import type { SessionType } from "../session";
+import type { MomentType } from "../types";
 
 const hoisted = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -33,20 +34,22 @@ vi.mock("@/core/globals", () => ({
   globals: { storeId: "store-1", userId: "anonymous-1" },
 }));
 
-vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
-}));
-
 type QueueOptionsType = Parameters<typeof import("./useActivityQueue").useActivityQueue>[0];
 
 const SESSION: SessionType = { id: "session-1", landing_path: "/catalog", utm_source: "newsletter" };
+
+function momentOn(path: string, query: MomentType["page"]["query"] = {}): MomentType {
+  const identity = isAuthenticated.value ? { userId: "user-1", organizationId: organization.value?.id } : undefined;
+
+  return { identity, occurredDate: new Date(), page: { path, query } };
+}
 
 async function createQueue(options: Partial<QueueOptionsType> = {}) {
   const { useActivityQueue } = await import("./useActivityQueue");
   return useActivityQueue({
     collectedEvents: COLLECTED_EVENTS,
     isCollecting: () => true,
-    resolvePage: () => ({ path: "/search", query: {} }),
+    readMoment: () => momentOn("/search"),
     getSession: () => SESSION,
     ...options,
   });
@@ -127,11 +130,7 @@ describe("useActivityQueue", () => {
       const { capture } = await createQueue();
       const viewedAt = new Date("2026-11-24T10:00:00.000Z");
 
-      capture(
-        "$pageview",
-        { page_type: "product" },
-        { page: { path: "/bolts/carriage-bolt", query: {} }, occurredDate: viewedAt },
-      );
+      capture("$pageview", { page_type: "product" }, { ...momentOn("/bolts/carriage-bolt"), occurredDate: viewedAt });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       const [pageView] = sentCommands()[0].events;
@@ -428,7 +427,7 @@ describe("useActivityQueue", () => {
       capture("session_start");
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       organization.value = { id: "org-2" };
-      capture("$pageview", { page_type: "home" }, { page: { path: "/", query: {} }, occurredDate: viewedAt });
+      capture("$pageview", { page_type: "home" }, { ...momentOn("/"), occurredDate: viewedAt });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       expect(sentNames()).toEqual(["session_start", "session_start", "$pageview"]);
@@ -518,8 +517,8 @@ describe("useActivityQueue", () => {
     const longPage = { path: getPagePath(longRoute), query: campaign };
     openSession(longPage, Infinity);
     const { capture } = await createQueue({
-      getSession: (page, occurredDate) => continueSession(page, occurredDate, Infinity),
-      resolvePage: () => longPage,
+      getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, Infinity),
+      readMoment: () => ({ ...momentOn(""), page: longPage }),
     });
 
     capture("search", { search_term: "bolt" });
@@ -542,8 +541,8 @@ describe("useActivityQueue", () => {
     async function createQueueWithTimeout(options: Partial<QueueOptionsType> = {}) {
       const { continueSession } = await import("../session");
       return createQueue({
-        getSession: (page, occurredDate) => continueSession(page, occurredDate, TIMEOUT_MS),
-        resolvePage: () => ({ path: visitedPath, query: {} }),
+        getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, TIMEOUT_MS),
+        readMoment: () => momentOn(visitedPath),
         ...options,
       });
     }
@@ -594,11 +593,7 @@ describe("useActivityQueue", () => {
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       sleep(TIMEOUT_MS + 1);
       visitedPath = "/sign-in";
-      capture(
-        "$pageview",
-        { page_type: "product" },
-        { page: { path: "/bolts/carriage-bolt", query: { utm_source: "spring" } }, occurredDate: new Date() },
-      );
+      capture("$pageview", { page_type: "product" }, momentOn("/bolts/carriage-bolt", { utm_source: "spring" }));
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
       const [start, view] = sentCommands()[1].events;

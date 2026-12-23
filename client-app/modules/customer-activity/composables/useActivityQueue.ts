@@ -2,7 +2,6 @@ import { v4 as uuidv4 } from "uuid";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
-import { useUser } from "@/shared/account/composables/useUser";
 import { getAnonymousId } from "../anonymous-id";
 import { pushCustomerActivityEvents } from "../api/graphql/mutations/pushCustomerActivityEvents";
 import {
@@ -16,12 +15,11 @@ import {
   MODULE_ID,
   SESSION_START_EVENT,
 } from "../constants";
-import { getCustomerIdentity, getIdentityKey } from "../identity";
+import { getIdentityKey } from "../identity";
 import { isSessionStartedFor, markSessionStartedFor } from "../session";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
-import type { CustomerIdentityType } from "../identity";
 import type { SessionType } from "../session";
-import type { CaptureOptionsType, VisitedPageType } from "../types";
+import type { MomentType } from "../types";
 
 type QueuedEventType = {
   event: InputCustomerActivityEventType;
@@ -34,16 +32,9 @@ type QueuedEventType = {
 type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
-  resolvePage: () => VisitedPageType;
+  readMoment: () => MomentType;
   /** Asked for an event that is collected, and only then: being asked keeps the session alive. */
-  getSession: (page: VisitedPageType, occurredDate: Date) => SessionType;
-};
-
-type EventOriginType = {
-  identity: CustomerIdentityType | undefined;
-  session: SessionType;
-  page: VisitedPageType;
-  occurredDate: Date;
+  getSession: (moment: MomentType) => SessionType;
 };
 
 type FlushOptionsType = { keepalive?: boolean };
@@ -73,7 +64,7 @@ function splitIntoRequests(batch: QueuedEventType[]): QueuedEventType[][] {
   return [...requests.values()];
 }
 
-export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, getSession }: ActivityQueueOptionsType) {
+export function useActivityQueue({ collectedEvents, isCollecting, readMoment, getSession }: ActivityQueueOptionsType) {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const encoder = new TextEncoder();
 
@@ -82,13 +73,20 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** `session_start` only starts the session when it has not started for the visitor yet; any event does that too. */
-  function capture(eventName: string, properties?: Record<string, unknown>, options?: CaptureOptionsType): void {
+  function capture(eventName: string, properties?: Record<string, unknown>, happened?: MomentType): void {
     if (!collectedEvents.has(eventName) || !isCollecting()) {
       return;
     }
 
-    // Read now, not when the batch leaves: the backend drops an event whose session changed in between.
-    const identity = getCustomerIdentity(useUser());
+    const now = readMoment();
+    const moment = happened ?? now;
+    const { identity } = moment;
+    const identityKey = getIdentityKey(identity);
+
+    // Not the event of who is here now, and the backend drops one that names anybody but the token's user.
+    if (identityKey !== getIdentityKey(now.identity)) {
+      return;
+    }
 
     if (!identity && !isEnabled(COLLECT_ANONYMOUS_KEY)) {
       return;
@@ -100,10 +98,7 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
       return;
     }
 
-    const { page = resolvePage(), occurredDate = new Date() } = options ?? {};
-    const session = getSession(page, occurredDate);
-    const origin: EventOriginType = { identity, session, page, occurredDate };
-    const identityKey = getIdentityKey(identity);
+    const session = getSession(moment);
     const visitor = { sessionId: session.id, anonymousId: identity ? undefined : getAnonymousId() };
 
     currentSessionId = session.id;
@@ -111,13 +106,13 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
     if (!isSessionStartedFor(identityKey) && !isSessionStartQueued(session.id, identityKey)) {
       enqueue({
         ...visitor,
-        event: createEvent(SESSION_START_EVENT, "{}", origin),
+        event: createEvent(SESSION_START_EVENT, "{}", moment, session),
         startsSessionFor: identityKey,
       });
     }
 
     if (eventName !== SESSION_START_EVENT) {
-      enqueue({ ...visitor, event: createEvent(eventName, serializedProperties, origin) });
+      enqueue({ ...visitor, event: createEvent(eventName, serializedProperties, moment, session) });
     }
   }
 
@@ -128,7 +123,8 @@ export function useActivityQueue({ collectedEvents, isCollecting, resolvePage, g
   function createEvent(
     name: string,
     properties: string,
-    { identity, session, page, occurredDate }: EventOriginType,
+    { identity, page, occurredDate }: MomentType,
+    session: SessionType,
   ): InputCustomerActivityEventType {
     return {
       id: uuidv4(),

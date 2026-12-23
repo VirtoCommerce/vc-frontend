@@ -59,7 +59,8 @@ counts as a view.
 - The user, their member (the contact), the organization and the operator are **not** sent as identity: the backend
   takes them from the token. Each event only states who the browser believed was signed in when the action happened,
   and the backend drops an event whose user or organization differs from the token (the session changed before the
-  batch left).
+  batch left). An event captured later than it happened, as the view of a page that waits for its `page_type`, is
+  judged and recorded as of the moment it happened, and is dropped if the visitor changed meanwhile.
 - A signed-out visitor's events carry, as `anonymousId`, an id of the tracker's own
   ([`anonymous-id.ts`](./anonymous-id.ts)): `ca_` and a random UUID, so it is not taken for an id of the platform. It is
   made with the first event collected from a signed-out visitor and kept in local storage

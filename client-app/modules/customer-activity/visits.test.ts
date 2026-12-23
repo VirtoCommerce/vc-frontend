@@ -144,6 +144,26 @@ function sent(name?: string): SentEventType[] {
     .filter((event) => name === undefined || event.name === name) as SentEventType[];
 }
 
+function sentNames(): string[] {
+  return sent().map(({ name }) => name);
+}
+
+/** The slug lookup of the next slug page, answered when the test calls what it returns. */
+function deferSlugLookup(): () => Promise<void> {
+  let answer: ((value: unknown) => void) | undefined;
+  hoisted.queryMock.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+  );
+
+  return async () => {
+    answer?.({ data: { slugInfo: { entityInfo: { objectType: "CatalogProduct" } } } });
+    await vi.advanceTimersByTimeAsync(0);
+  };
+}
+
 // The first import of what the module depends on is slow, and no single test's to wait for.
 beforeAll(async () => {
   await import("./tracker");
@@ -176,6 +196,32 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("a page view that waits for its type", () => {
+  it("is not recorded for the user who signed in meanwhile", async () => {
+    const answerSlugLookup = deferSlugLookup();
+    await load("/bolts/carriage-bolt", undefined);
+
+    setVisitor(ALICE);
+    await answerSlugLookup();
+    await send();
+
+    expect(sent("session_start").map(({ userId }) => userId)).toContain("alice");
+    expect(sent("$pageview")).toEqual([]);
+  });
+
+  it("is not recorded once a visitor the store does not collect signs in", async () => {
+    hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
+    const answerSlugLookup = deferSlugLookup();
+    await load("/bolts/carriage-bolt", undefined);
+
+    setVisitor(ALICE);
+    await answerSlugLookup();
+    await send();
+
+    expect(sentNames()).toEqual(["session_start"]);
+  });
 });
 
 describe("the anonymous id", () => {

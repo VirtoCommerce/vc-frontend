@@ -131,18 +131,19 @@ describe("startTracker", () => {
       ],
     });
     startTracker(router);
-    const { resolvePage } = queueOptions();
+    const { readMoment } = queueOptions();
 
     await router.push("/shared-list/3f9c-secret?utm_source=newsletter#top");
 
-    expect(resolvePage()).toEqual({ path: "/shared-list/:sharingKey", query: { utm_source: "newsletter" } });
+    expect(readMoment().page).toEqual({ path: "/shared-list/:sharingKey", query: { utm_source: "newsletter" } });
   });
 
   it("ends a visit after the pause the store sets, as it is set when the next event comes", () => {
     vi.useFakeTimers();
     startTracker(buildRouter());
     const { getSession } = queueOptions();
-    const act = (): string => getSession({ path: "/cart", query: {} }, new Date()).id;
+    const act = (): string =>
+      getSession({ identity: undefined, occurredDate: new Date(), page: { path: "/cart", query: {} } }).id;
 
     const first = act();
     vi.setSystemTime(Date.now() + 29 * 60_000);

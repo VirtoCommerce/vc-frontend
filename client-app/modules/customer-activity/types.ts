@@ -1,16 +1,18 @@
+import type { CustomerIdentityType } from "./identity";
 import type { AnalyticsEventMapType, AnalyticsEventNameType } from "@/core/types/analytics";
 import type { LocationQuery } from "vue-router";
 
 export type VisitedPageType = { path: string; query: LocationQuery };
 
-/** Where and when the action happened, for a caller that reports it later than it happened. */
-export type CaptureOptionsType = { page?: VisitedPageType; occurredDate?: Date };
+/** Who acted, when and on which page: read as the action happens, since its event can be captured later. */
+export type MomentType = {
+  identity: CustomerIdentityType | undefined;
+  occurredDate: Date;
+  page: VisitedPageType;
+};
 
-export type CaptureType = (
-  eventName: string,
-  properties?: Record<string, unknown>,
-  options?: CaptureOptionsType,
-) => void;
+/** Without a moment, the action happens now. */
+export type CaptureType = (eventName: string, properties?: Record<string, unknown>, moment?: MomentType) => void;
 
 export type CollectionGateType = () => boolean;
 

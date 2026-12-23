@@ -12,6 +12,14 @@ vi.mock("@/core/api/graphql/client", () => ({
   apolloClient: { query: hoisted.queryMock },
 }));
 
+vi.mock("@/shared/account/composables/useUser", () => ({
+  useUser: () => ({
+    isAuthenticated: { value: true },
+    user: { value: { id: "user-1" } },
+    organization: { value: null },
+  }),
+}));
+
 const { trackPageViews } = await import("./page-views");
 
 const Page = { template: "<div />" };

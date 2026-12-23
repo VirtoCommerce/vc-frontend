@@ -9,6 +9,7 @@ import { useActivityQueue } from "./composables/useActivityQueue";
 import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, MODULE_ID, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
 import { createAnalyticsEvents } from "./events";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
+import { readMoment } from "./moment";
 import { getVisitedPage } from "./page-path";
 import { trackPageViews } from "./page-views";
 import { continueSession, openSession } from "./session";
@@ -27,8 +28,8 @@ export function startTracker(
   const { capture, flush } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
-    resolvePage: () => getVisitedPage(router.currentRoute.value),
-    getSession: (page, occurredDate) => continueSession(page, occurredDate, getSessionTimeoutMs()),
+    readMoment: () => readMoment(router.currentRoute.value),
+    getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, getSessionTimeoutMs()),
   });
 
   // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.

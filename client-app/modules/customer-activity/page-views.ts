@@ -1,7 +1,7 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
-import { getVisitedPage } from "./page-path";
+import { readMoment } from "./moment";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
-import type { CaptureOptionsType, CaptureType } from "./types";
+import type { CaptureType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
 /**
@@ -20,8 +20,8 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
       return;
     }
 
-    // Fixed now: a view that waits for its type is sent when the visitor may already be on another page.
-    const viewed: CaptureOptionsType = { page: getVisitedPage(route), occurredDate: new Date() };
+    // Fixed now: by the time a view gets its type, the visitor may be on another page, or be someone else.
+    const viewed = readMoment(route);
 
     function capturePageView(pageType: string | undefined): void {
       capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType }, viewed);
