@@ -22,6 +22,7 @@ function buildProduct(overrides: Partial<Product> = {}): Product {
     properties: [],
     price: {
       list: { amount: 99.99 },
+      actual: { amount: 99.99 },
       discountAmount: { amount: 0 },
     },
     breadcrumbs: [],
@@ -52,7 +53,9 @@ describe("productToAnalyticsItem", () => {
 
   it("maps the product fields and the list context", () => {
     const item = productToAnalyticsItem(
-      buildProduct({ price: { list: { amount: 120 }, discountAmount: { amount: 20 } } } as unknown as Partial<Product>),
+      buildProduct({
+        price: { list: { amount: 120 }, actual: { amount: 100 }, discountAmount: { amount: 20 } },
+      } as unknown as Partial<Product>),
       3,
       { itemListId: "list-1", itemListName: "List One", currency: "EUR" },
     );
@@ -66,10 +69,21 @@ describe("productToAnalyticsItem", () => {
       currency: "EUR",
       item_list_id: "list-1",
       item_list_name: "List One",
-      price: 120,
+      price: 100,
       discount: 20,
     });
     expect(item).not.toHaveProperty("quantity");
+  });
+
+  it("has no price for a product without one, which the platform gives as 0, and has it for one given away", () => {
+    const [unpriced, free] = [0, 10].map((list) =>
+      productToAnalyticsItem(
+        buildProduct({ price: { list: { amount: list }, actual: { amount: 0 } } } as unknown as Partial<Product>),
+      ),
+    );
+
+    expect(unpriced.price).toBeUndefined();
+    expect(free.price).toBe(0);
   });
 
   it("falls back affiliation to the store name when the product has no vendor", () => {
@@ -121,7 +135,7 @@ describe("productToAnalyticsItem", () => {
       currency: "USD",
     });
 
-    expect(item.price).toBe(200);
+    expect(item.price).toBe(150);
     expect(item.discount).toBe(50);
     expect(item.currency).toBe("USD");
   });
@@ -151,6 +165,20 @@ describe("lineItemToAnalyticsItem", () => {
       promotion_name: "Spring",
       promotions: "Spring, Loyalty",
     });
+  });
+
+  it("has the price and the discount of one unit, though a cart line comes with the discount of all of them", () => {
+    const item = lineItemToAnalyticsItem(
+      buildLineItem({
+        listPrice: { amount: 10 },
+        placedPrice: { amount: 8, currency: { code: "USD" } },
+        discountAmount: undefined,
+        discountTotal: { amount: 6 },
+        quantity: 3,
+      } as unknown as Partial<LineItemType>),
+    );
+
+    expect(item).toMatchObject({ price: 8, discount: 2, quantity: 3 });
   });
 
   it("leaves promotions undefined for a line without discounts", () => {

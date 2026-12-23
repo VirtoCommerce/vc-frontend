@@ -1,10 +1,9 @@
-import { round, sumBy } from "lodash-es";
 import { useCurrency } from "@/core/composables/useCurrency";
 import { globals } from "@/core/globals";
 import { toCSV } from "@/core/utilities/common";
 import { Logger } from "@/core/utilities/logger";
 import { DEBUG_PREFIX } from "./constants";
-import { lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
+import { bulkLineItemToAnalyticsItem, getItemsValue, lineItemToAnalyticsItem, productToAnalyticsItem } from "./items";
 import type { ConfiguredPriceType } from "./items";
 import type { Product, VariationType } from "@/core/api/graphql/types";
 import type { AnalyticsEventNameType, IBasicAnalyticsEventMap, TrackerEventsType } from "@/core/types/analytics";
@@ -61,23 +60,6 @@ export const MAPPED_EVENT_NAMES: Record<keyof IBasicAnalyticsEventMap, Analytics
   signUp: "sign_up",
 };
 
-/** The digits the backend keeps of a value. */
-const VALUE_PRECISION = 4;
-
-/** Nothing rather than a wrong sum when a price or a quantity is not known. */
-function sumLines(lines: { price?: number; quantity?: number }[]): number | undefined {
-  let total = 0;
-
-  for (const { price, quantity } of lines) {
-    if (price === undefined || quantity === undefined) {
-      return undefined;
-    }
-    total += price * quantity;
-  }
-
-  return round(total, VALUE_PRECISION);
-}
-
 /** Every bus event, collected or not: an extra event under one of these names needs no handler of its own. */
 export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEventsType {
   const { currencyCode } = globals;
@@ -128,20 +110,24 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     viewItem(item, params) {
+      const analyticsItem = productToAnalyticsItem(item, undefined, { currency: currencyCode });
+
       send(MAPPED_EVENT_NAMES.viewItem, {
         ...params,
         currency: currencyCode,
-        value: item.price?.actual?.amount,
-        items: [productToAnalyticsItem(item, undefined, { currency: currencyCode })],
+        value: analyticsItem.price,
+        items: [analyticsItem],
       });
     },
 
     addItemToWishList(item, params) {
+      const analyticsItem = productToAnalyticsItem(item, undefined, { currency: currencyCode });
+
       send(MAPPED_EVENT_NAMES.addItemToWishList, {
         ...params,
         currency: currencyCode,
-        value: item.price?.actual?.amount,
-        items: [productToAnalyticsItem(item, undefined, { currency: currencyCode })],
+        value: analyticsItem.price,
+        items: [analyticsItem],
       });
     },
 
@@ -157,7 +143,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.addItemToCart, {
         ...eventParams,
         currency: currencyCode,
-        value: sumLines([{ price: configuredPrice?.actual ?? item.price?.actual?.amount, quantity }]),
+        value: getItemsValue([inputItem]),
         items: [inputItem],
       });
     },
@@ -175,21 +161,12 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     addBulkItemsToCart(items, params) {
-      const inputItems = items.map((item, index) => ({
-        index,
-        item_id: item.sku,
-        item_name: item.name,
-        affiliation: item.vendor?.name,
-        currency: item.salePrice?.currency?.code ?? item.listPrice?.currency?.code,
-        discount: item.discountAmount?.amount,
-        price: item.salePrice?.amount ?? item.listPrice?.amount,
-        quantity: item.quantity,
-      }));
+      const inputItems = items.map((item, index) => bulkLineItemToAnalyticsItem(item, index));
 
       send(MAPPED_EVENT_NAMES.addBulkItemsToCart, {
         ...params,
         currency: currencyCode,
-        value: sumLines(inputItems),
+        value: getItemsValue(inputItems),
         items: inputItems,
         items_count: inputItems.length,
       });
@@ -205,46 +182,51 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
     },
 
     removeItemsFromCart(items, params) {
-      const subtotal: number = sumBy(items, (item) => item.extendedPrice?.amount);
       const inputItems = items.map((item, index) => lineItemToAnalyticsItem(item, index));
 
       send(MAPPED_EVENT_NAMES.removeItemsFromCart, {
         ...params,
         currency: currencyCode,
-        value: subtotal,
+        value: getItemsValue(inputItems),
         items: inputItems,
         items_count: inputItems.length,
       });
     },
 
     viewCart(cart, params) {
+      const items = cart.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+
       send(MAPPED_EVENT_NAMES.viewCart, {
         ...params,
         currency: currencyCode,
-        value: cart.total.amount,
-        items: cart.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-        items_count: cart.items.length,
+        value: getItemsValue(items),
+        items,
+        items_count: items.length,
       });
     },
 
     clearCart(cart, params) {
+      const items = cart.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+
       send(MAPPED_EVENT_NAMES.clearCart, {
         ...params,
         currency: currencyCode,
-        value: cart.total.amount,
-        items: cart.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-        items_count: cart.items.length,
+        value: getItemsValue(items),
+        items,
+        items_count: items.length,
       });
     },
 
     beginCheckout(cart, params) {
       try {
+        const items = cart.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+
         send(MAPPED_EVENT_NAMES.beginCheckout, {
           ...params,
           currency: cart.currency.code,
-          value: cart.total.amount,
-          items: cart.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-          items_count: cart.items.length,
+          value: getItemsValue(items),
+          items,
+          items_count: items.length,
           coupon: cart.coupons?.[0]?.code,
         });
       } catch (e) {
@@ -270,14 +252,16 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     addPaymentInfo(cart, params, paymentGatewayCode) {
       try {
+        const items = cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+
         send(MAPPED_EVENT_NAMES.addPaymentInfo, {
           ...params,
           payment_type: paymentGatewayCode,
           currency: cart?.currency?.code,
-          value: cart?.total?.amount,
+          value: items && getItemsValue(items),
           coupon: cart?.coupons?.[0]?.code,
-          items: cart?.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-          items_count: cart?.items.length,
+          items,
+          items_count: items?.length,
         });
       } catch (e) {
         Logger.error(DEBUG_PREFIX, "addPaymentInfo", e);
@@ -286,16 +270,18 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     purchase(order, params) {
       try {
+        const items = order.items.map((item, index) => lineItemToAnalyticsItem(item, index));
+
         send(MAPPED_EVENT_NAMES.purchase, {
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
-          value: order.subTotal?.amount,
+          value: getItemsValue(items),
           coupon: order.coupons?.[0],
           shipping: order.shippingTotal?.amount,
           tax: order.taxTotal?.amount,
-          items: order.items.map((item, index) => lineItemToAnalyticsItem(item, index)),
-          items_count: order?.items?.length,
+          items,
+          items_count: items.length,
         });
       } catch (e) {
         Logger.error(DEBUG_PREFIX, "purchase", e);
@@ -304,16 +290,18 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
     placeOrder(order, params) {
       try {
+        const items = order.items?.map((item, index) => lineItemToAnalyticsItem(item, index));
+
         send(MAPPED_EVENT_NAMES.placeOrder, {
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
-          value: order.subTotal?.amount,
+          value: items && getItemsValue(items),
           coupon: order.coupons?.[0],
           shipping: order.shippingTotal?.amount,
           tax: order.taxTotal?.amount,
-          items: order.items?.map((item, index) => lineItemToAnalyticsItem(item, index)),
-          items_count: order.items?.length,
+          items,
+          items_count: items?.length,
         });
       } catch (e) {
         Logger.error(DEBUG_PREFIX, "placeOrder", e);

@@ -36,10 +36,18 @@ vi.mock("@/core/globals", () => ({
 
 type QueueOptionsType = Parameters<typeof import("./useActivityQueue").useActivityQueue>[0];
 
-const SESSION: SessionType = { id: "session-1", landing_path: "/catalog", utm_source: "newsletter" };
+const SESSION: SessionType = {
+  id: "session-1",
+  last_active_at: 0,
+  visitor: "",
+  landing_path: "/catalog",
+  utm_source: "newsletter",
+};
 
 function momentOn(path: string, query: MomentType["page"]["query"] = {}): MomentType {
-  const identity = isAuthenticated.value ? { userId: "user-1", organizationId: organization.value?.id } : undefined;
+  const identity = isAuthenticated.value
+    ? { userId: "user-1", organizationId: organization.value?.id, isOnBehalf: false }
+    : undefined;
 
   return { identity, occurredDate: new Date(), page: { path, query } };
 }
@@ -51,8 +59,9 @@ async function createQueue(options: Partial<QueueOptionsType> = {}) {
     isCollecting: () => true,
     readMoment: () => momentOn("/search"),
     // As the session module does: another organization is another session.
-    getSession: ({ identity }) =>
-      !identity || identity.organizationId === "org-1" ? SESSION : { ...SESSION, id: "session-2" },
+    getSession: ({ identity }) => ({
+      session: !identity || identity.organizationId === "org-1" ? SESSION : { ...SESSION, id: "session-2" },
+    }),
     ...options,
   });
 }
@@ -71,7 +80,7 @@ function sentProperties(): unknown[] {
 
 /** Its start delivered, by this page or an earlier one. */
 function startSessionOf(visitor: "user" | "guest"): void {
-  sessionStorage.setItem(SESSION_START_STORAGE_KEY, `session_start:session-1:${visitor}`); // nosemgrep: vc-token-in-web-storage -- the id of an event
+  localStorage.setItem(SESSION_START_STORAGE_KEY, `session_start:session-1:${visitor}`); // nosemgrep: vc-token-in-web-storage -- the id of an event
 }
 
 function blockStorage(): void {
@@ -87,7 +96,6 @@ describe("useActivityQueue", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.useFakeTimers();
-    sessionStorage.clear();
     localStorage.clear();
     hoisted.pushMock.mockReset().mockResolvedValue(undefined);
     hoisted.enabledKeys.clear();
@@ -511,14 +519,14 @@ describe("useActivityQueue", () => {
       value: `https://click.mailer.example/ls/click/${"a".repeat(4000)}`,
       configurable: true,
     });
-    const { continueSession, openSession } = await import("../session");
+    const { arrive, continueSession } = await import("../session");
     const { getPagePath } = await import("../page-path");
     const longRoute = { params: {}, matched: [], path: `/${"p".repeat(4000)}` };
     const campaign = Object.fromEntries(
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((name) => [name, "u".repeat(500)]),
     );
     const longPage = { path: getPagePath(longRoute), query: campaign };
-    openSession({ ...momentOn(""), page: longPage }, Infinity);
+    arrive({ ...momentOn(""), page: longPage });
     const { capture } = await createQueue({
       getSession: (moment) => continueSession(moment, Infinity),
       readMoment: () => ({ ...momentOn(""), page: longPage }),

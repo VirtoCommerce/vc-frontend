@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { COLLECTED_EVENTS, SESSION_START_EVENT, SESSION_STORAGE_KEY } from "./constants";
+import { COLLECTED_EVENTS, SESSION_START_EVENT } from "./constants";
 import type { TakeOverType } from "./early-actions";
-import type { InitOptionsType } from "./types";
+import type { SessionType } from "./session";
+import type { InitOptionsType, MomentType } from "./types";
 import type { CartType, CustomerOrderType, Product } from "@/core/api/graphql/types";
 import type { TrackerEventsType } from "@/core/types/analytics";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
@@ -14,6 +15,7 @@ const hoisted = vi.hoisted(() => {
 
   return {
     captureMock: vi.fn(),
+    reserveMock: vi.fn(),
     flushMock: vi.fn(),
     queueOptionsMock: vi.fn(),
     takeOverMock: vi.fn<TakeOverType>(),
@@ -31,13 +33,13 @@ const isAuthenticated = ref(false);
 const organization = ref<{ id: string } | null>(null);
 
 vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization }),
+  useUser: () => ({ isAuthenticated, user: ref({ id: "user-1" }), organization, operator: ref(null) }),
 }));
 
 vi.mock("./composables/useActivityQueue", () => ({
   useActivityQueue: (options: unknown) => {
     hoisted.queueOptionsMock(options);
-    return { capture: hoisted.captureMock, flush: hoisted.flushMock };
+    return { capture: hoisted.captureMock, reserve: hoisted.reserveMock, flush: hoisted.flushMock };
   },
 }));
 
@@ -87,6 +89,14 @@ function queueOptions(): QueueOptionsType {
   return hoisted.queueOptionsMock.mock.calls[0][0] as QueueOptionsType;
 }
 
+function guestOn(path: string): MomentType {
+  return { identity: undefined, occurredDate: new Date(), page: { path, query: {} } };
+}
+
+function sessionOf(moment: MomentType): SessionType | undefined {
+  return queueOptions().getSession(moment)?.session;
+}
+
 function sessionStarts(): number {
   return hoisted.captureMock.mock.calls.filter(([name]) => name === SESSION_START_EVENT).length;
 }
@@ -94,7 +104,7 @@ function sessionStarts(): number {
 describe("startTracker", () => {
   beforeEach(() => {
     scope = effectScope();
-    sessionStorage.clear();
+    localStorage.clear();
     isAuthenticated.value = false;
     organization.value = null;
     hoisted.timeoutMinutes = 30;
@@ -113,10 +123,10 @@ describe("startTracker", () => {
     startTracker(router);
 
     expect(hoisted.takeOverMock).toHaveBeenCalledTimes(1);
-    expect(hoisted.trackPageViewsMock).toHaveBeenCalledWith(router, hoisted.captureMock, expect.any(Function));
+    expect(hoisted.trackPageViewsMock).toHaveBeenCalledWith(router, hoisted.reserveMock);
   });
 
-  it("reads how the visit started from where it landed, even for a visitor whose events are not collected", () => {
+  it("reads how the visit started from where it landed, not from the page of its first event", () => {
     startTracker(
       createRouter({
         history: createMemoryHistory(),
@@ -126,7 +136,7 @@ describe("startTracker", () => {
       "/shared-list/3f9c-secret?utm_source=newsletter#top",
     );
 
-    expect(JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
+    expect(sessionOf(guestOn("/cart"))).toMatchObject({
       landing_path: "/shared-list/:sharingKey",
       utm_source: "newsletter",
     });
@@ -151,9 +161,7 @@ describe("startTracker", () => {
   it("ends a visit after the pause the store sets, as it is set when the next event comes", () => {
     vi.useFakeTimers();
     startTracker(buildRouter());
-    const { getSession } = queueOptions();
-    const act = (): string =>
-      getSession({ identity: undefined, occurredDate: new Date(), page: { path: "/cart", query: {} } }).id;
+    const act = (): string | undefined => sessionOf(guestOn("/cart"))?.id;
 
     const first = act();
     vi.setSystemTime(Date.now() + 29 * 60_000);
@@ -169,28 +177,13 @@ describe("startTracker", () => {
     expect(act()).toBe(second);
   });
 
-  it("starts a new visit on a page load after that pause, for a visitor not collected too", () => {
-    vi.useFakeTimers();
-    sessionStorage.setItem(
-      SESSION_STORAGE_KEY, // nosemgrep: vc-token-in-web-storage -- a visit session fixture
-      JSON.stringify({ id: "session-1", landing_path: "/catalog", last_active_at: Date.now() - 31 * 60_000 }),
-    );
-    vi.stubGlobal("performance", { getEntriesByType: () => [{ type: "navigate" }] });
-
-    startTracker(buildRouter(), {}, "/?utm_source=spring");
-
-    const stored = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null") as { id: string };
-    expect(stored).toMatchObject({ landing_path: "/", utm_source: "spring" });
-    expect(stored.id).not.toBe("session-1");
-  });
-
   it("asks for a session start at once and whenever the visitor signs in or acts for another organization", async () => {
     startTracker(buildRouter());
 
     expect(sessionStarts()).toBe(1);
 
-    isAuthenticated.value = true;
     organization.value = { id: "org-1" };
+    isAuthenticated.value = true;
     await nextTick();
 
     expect(sessionStarts()).toBe(2);
@@ -253,8 +246,7 @@ describe("startTracker", () => {
     await busEvents().viewCart?.({
       id: "cart-1",
       currency: { code: "USD" },
-      total: { amount: 1 },
-      items: [],
+      items: [{ quantity: 1, placedPrice: { amount: 1 } }],
     } as unknown as CartType);
 
     expect(capturedNow()).toEqual([["view_cart", expect.objectContaining({ value: 1 })]]);

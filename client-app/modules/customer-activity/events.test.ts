@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import type {
   BulkLineItemFragment,
+  CartType,
   CustomerOrderType,
   LineItemType,
   OrderLineItemType,
@@ -141,12 +142,13 @@ describe("createAnalyticsEvents", () => {
     expect(eventName).toBe("add_to_cart");
     expect(payload.value).toBe(240);
     expect(payload).not.toHaveProperty("configuredPrice");
-    expect(payload.items).toEqual([expect.objectContaining({ price: 100, discount: 20, quantity: 3 })]);
+    expect(payload.items).toEqual([expect.objectContaining({ price: 80, discount: 20, quantity: 3 })]);
   });
 
   it("leaves the value of add_to_cart out when the quantity or the price is not known", async () => {
     await events.addItemToCart!(buildProduct());
     await events.addItemToCart!(buildProduct({ price: undefined }), 2);
+    await events.addItemToCart!(buildProduct(), 2, { configuredPrice: { list: 0, actual: 0 } });
 
     for (const [, payload] of send.mock.calls as [string, Record<string, unknown>][]) {
       expect(payload.value).toBeUndefined();
@@ -168,31 +170,55 @@ describe("createAnalyticsEvents", () => {
     expect((payload.items as object[]).every((item) => !("quantity" in item))).toBe(true);
   });
 
-  it("values a bulk order by the price and quantity of every line, and not at all when a line has no price", async () => {
-    const line = (sku: string, price: number | undefined, quantity: number): BulkLineItemFragment =>
-      ({ sku, name: sku, quantity, salePrice: price && { amount: price } }) as unknown as BulkLineItemFragment;
+  it("values a bulk order by what every line is sold for, and not at all when a line has no price", async () => {
+    const line = (sku: string, list: number, discount: number, quantity: number): BulkLineItemFragment =>
+      ({
+        sku,
+        name: sku,
+        quantity,
+        listPrice: { amount: list },
+        discountAmount: { amount: discount },
+      }) as unknown as BulkLineItemFragment;
 
-    await events.addBulkItemsToCart!([line("SKU-A", 10, 5), line("SKU-B", 20, 3)]);
-    await events.addBulkItemsToCart!([line("SKU-A", 10, 5), line("SKU-B", undefined, 3)]);
+    await events.addBulkItemsToCart!([line("SKU-A", 12.1, 2.1, 5), line("SKU-B", 20, 0, 3)]);
+    await events.addBulkItemsToCart!([line("SKU-A", 10, 0, 5), line("SKU-B", 0, 0, 3)]);
 
     const [[, priced], [, unpriced]] = send.mock.calls as [string, Record<string, unknown>][];
-    expect(priced.value).toBe(110);
+    expect(priced).toMatchObject({ value: 110, items: [{ price: 10, discount: 2.1 }, { price: 20 }] });
     expect(unpriced.value).toBeUndefined();
   });
 
-  it("sends purchase and place_order keyed by the order id with the subtotal as value", async () => {
+  it.each(["beginCheckout", "clearCart", "viewCart", "addPaymentInfo"] as const)(
+    "values %s by the items it names, without shipping, tax and what the cart has besides them",
+    async (busEvent) => {
+      const line = (sku: string, price: number, quantity: number) =>
+        buildOrderLineItem({ sku, quantity, placedPrice: { amount: price, currency: { code: "USD" } } } as object);
+      const cart = {
+        currency: { code: "USD" },
+        total: { amount: 999 },
+        subTotal: { amount: 500 },
+        items: [line("SKU-A", 8, 3), line("SKU-B", 20, 1)],
+      } as unknown as CartType;
+
+      await events[busEvent]!(cart);
+
+      expect(sent()[1]).toMatchObject({ value: 44, items: [{ price: 8, quantity: 3 }, { price: 20 }] });
+    },
+  );
+
+  it("sends purchase and place_order keyed by the order id with what its items were sold for as value", async () => {
     await events.purchase!(buildOrder());
     await events.placeOrder!(buildOrder());
 
     expect(send).toHaveBeenNthCalledWith(
       1,
       "purchase",
-      expect.objectContaining({ transaction_id: "order-uuid-1", value: 100, items_count: 2 }),
+      expect.objectContaining({ transaction_id: "order-uuid-1", value: 150, items_count: 2 }),
     );
     expect(send).toHaveBeenNthCalledWith(
       2,
       "place_order",
-      expect.objectContaining({ transaction_id: "order-uuid-1", value: 100 }),
+      expect.objectContaining({ transaction_id: "order-uuid-1", value: 150 }),
     );
   });
 

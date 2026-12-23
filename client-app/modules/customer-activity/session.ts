@@ -1,94 +1,115 @@
 import { v4 as uuidv4 } from "uuid";
 import { Logger } from "@/core/utilities/logger";
-import {
-  DEBUG_PREFIX,
-  MAX_PATH_LENGTH,
-  MAX_UTM_VALUE_LENGTH,
-  SESSION_START_EVENT,
-  SESSION_START_STORAGE_KEY,
-  SESSION_STORAGE_KEY,
-} from "./constants";
+import { resetAnonymousId } from "./anonymous-id";
+import { readArrival, readCampaign } from "./arrival";
+import { DEBUG_PREFIX, SESSION_START_EVENT, SESSION_START_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
 import { getIdentityKey } from "./identity";
-import type { MomentType, VisitedPageType } from "./types";
-import type { LocationQuery } from "vue-router";
+import type { ArrivalType, CampaignType } from "./arrival";
+import type { MomentType } from "./types";
 
 /** How the visitor arrived. Read once, when the session starts: a later page would describe the site itself. */
 export type SessionType = {
   id: string;
-  /** When its last collected event happened. Without it the session waits for its first event, however long. */
-  last_active_at?: number;
+  /** When its last event happened, in any tab. */
+  last_active_at: number;
   /** Who it belongs to, as an identity key: empty for a guest. */
-  visitor?: string;
+  visitor: string;
   landing_path: string;
   referrer?: string;
-  utm_source?: string;
-  utm_medium?: string;
-  utm_campaign?: string;
-  utm_term?: string;
-  utm_content?: string;
+} & { [K in keyof CampaignType as `utm_${K}`]: string };
+
+export type VisitType = {
+  session: SessionType;
+  /** Of a page load that found the session going on. Given once, and not of a page opened again: it was told of then. */
+  laterArrival?: ArrivalType;
 };
 
-// With storage blocked the session lives no longer than the page does, which still groups the events of that page.
+/** Of this page load, until a session takes it. While a gate is closed it waits here: nothing is stored then. */
+let arrival: ArrivalType | undefined;
+
+/** Found as this tab met its visitor. A guest's among them is theirs to go on with; one that comes later is not. */
+let sessionIdFound: string | undefined;
+
+// With storage blocked or full the session is this tab's alone, and lasts no longer than the page does.
 let sessionWithoutStorage: SessionType | undefined;
 const sentStartIds = new Set<string>();
 
-const UTM_NAMES = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
-
-// A bidi mark or a zero-width space would make `google` a second source; the backend stores U+2028/U+2029 as six characters.
-const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
-
-/**
- * For a page load, which is an arrival: unless the tab's session goes on, one starts from where the visit landed.
- * One session per tab, in session storage, so it survives the reload a sign-in makes.
- */
-export function openSession(landing: MomentType, timeoutMs: number): void {
-  const hadSession = readSession() !== undefined;
-
-  storeSession(
-    resumeSession(landing, timeoutMs, () => (hadSession && isPageReopened() ? undefined : getExternalReferrer())),
-  );
+export function arrive({ identity, page }: MomentType): void {
+  arrival = readArrival(page, readSession() !== undefined);
+  meetVisitor(identity);
 }
 
-/** For a change of who is signed in on an open page: a sign-out ends the session also where no guest is collected. */
-export function changeVisitor(moment: MomentType, timeoutMs: number): void {
-  storeSession(resumeSession(moment, timeoutMs));
-}
+/** For a change of who is signed in on an open page. */
+export function changeVisitor(previousVisitor: string, identity: MomentType["identity"]): void {
+  if (!isOpenTo(previousVisitor, identity)) {
+    arrival = undefined;
+  }
 
-/** The session of an event that is being collected, kept alive by it. */
-export function continueSession(moment: MomentType, timeoutMs: number): SessionType {
-  const occurredAt = moment.occurredDate.getTime();
-  const session = resumeSession(moment, timeoutMs);
-  // A page view can be reported after the events that followed it.
-  const active = { ...session, last_active_at: Math.max(session.last_active_at ?? occurredAt, occurredAt) };
-
-  storeSession(active);
-
-  return active;
+  meetVisitor(identity);
 }
 
 /**
- * The tab's session, or a new one once it is over. One that starts on an open page has no referrer: the document's tells
- * how the visit before it arrived.
+ * Whoever is here now has just been read from the server, so a session that is not open to them is over: also while a
+ * gate is closed, when no other could replace it.
  */
-function resumeSession(
-  { identity, occurredDate, page }: MomentType,
-  timeoutMs: number,
-  readReferrer?: () => string | undefined,
-): SessionType {
+function meetVisitor(identity: MomentType["identity"]): void {
+  const current = readSession();
+
+  if (current && !isOpenTo(current.visitor, identity)) {
+    removeSession();
+    resetAnonymousId();
+    sessionIdFound = undefined;
+    return;
+  }
+
+  sessionIdFound = current?.id;
+}
+
+/** A guest's session goes on as they sign in themselves. Any other is one user's, for one organization and one operator. */
+function isOpenTo(owner: string, identity: MomentType["identity"]): boolean {
+  return owner === getIdentityKey(identity) || (owner === "" && !identity?.isOnBehalf);
+}
+
+/**
+ * The browser's session, for an event that is being collected and keeps it alive, or a new one once it is over. Read
+ * every time, as any tab may have ended it. None when another tab has met somebody else since: this one is stale.
+ */
+export function continueSession(moment: MomentType, timeoutMs: number): VisitType | undefined {
+  const { identity, occurredDate, page } = moment;
   const current = readSession();
   const visitor = getIdentityKey(identity);
-  const isGoingOn = current && !isTimedOut(current, occurredDate.getTime(), timeoutMs) && isOpenTo(current, visitor);
+  const occurredAt = occurredDate.getTime();
 
-  return { ...(isGoingOn ? current : startSession(page, readReferrer?.())), visitor };
+  if (current && current.visitor !== visitor && !(current.visitor === "" && current.id === sessionIdFound)) {
+    return undefined;
+  }
+
+  const isGoingOn = current !== undefined && !isTimedOut(current, occurredAt, timeoutMs);
+  const session = isGoingOn
+    ? { ...current, visitor, last_active_at: Math.max(current.last_active_at, occurredAt) }
+    : startSession(arrival ?? { path: page.path, campaign: readCampaign(page.query) }, visitor, occurredAt);
+  const laterArrival = isGoingOn && !arrival?.isReopened ? arrival : undefined;
+
+  arrival = undefined;
+  storeSession(session);
+
+  return { session, laterArrival };
 }
 
+/** By a gap either way: a clock that was ahead and is set right would keep the session alive until it catches up. */
 function isTimedOut({ last_active_at }: SessionType, now: number, timeoutMs: number): boolean {
-  return last_active_at !== undefined && now - last_active_at > timeoutMs;
+  return Math.abs(now - last_active_at) > timeoutMs;
 }
 
-/** A guest's session goes on as they sign in. That of a signed-in user is theirs alone, and of one organization. */
-function isOpenTo({ visitor: owner }: SessionType, visitor: string): boolean {
-  return !owner || owner === visitor;
+/** One that starts on an open page has no referrer: the document's tells how the visit before it arrived. */
+function startSession(
+  { path, campaign, referrer }: Pick<ArrivalType, "path" | "campaign" | "referrer">,
+  visitor: string,
+  occurredAt: number,
+): SessionType {
+  const utm = Object.fromEntries(Object.entries(campaign).map(([field, value]) => [`utm_${field}`, value]));
+
+  return { id: uuidv4(), last_active_at: occurredAt, visitor, landing_path: path, referrer, ...utm };
 }
 
 /**
@@ -105,7 +126,7 @@ export function isSessionStartSent(startId: string): boolean {
   }
 
   try {
-    return sessionStorage.getItem(SESSION_START_STORAGE_KEY) === startId;
+    return localStorage.getItem(SESSION_START_STORAGE_KEY) === startId;
   } catch (e) {
     Logger.debug(DEBUG_PREFIX, "delivered session start not read", e);
     return false;
@@ -120,7 +141,7 @@ export function markSessionStartSent(startId: string): void {
 export function markSessionStartDelivered(startId: string): void {
   try {
     // nosemgrep: vc-token-in-web-storage -- the id of an event, no credential
-    sessionStorage.setItem(SESSION_START_STORAGE_KEY, startId);
+    localStorage.setItem(SESSION_START_STORAGE_KEY, startId);
   } catch (e) {
     Logger.debug(DEBUG_PREFIX, "delivered session start kept in memory only", e);
   }
@@ -131,85 +152,50 @@ export function markSessionStartLost(startId: string): void {
 }
 
 function readSession(): SessionType | undefined {
-  // First: storage that is full still gives the session as it was when the last write went through.
-  if (sessionWithoutStorage) {
-    return sessionWithoutStorage;
-  }
-
   try {
-    const session = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null") as Partial<SessionType> | null;
+    const session = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? "null") as unknown;
 
-    if (typeof session?.id === "string" && typeof session.landing_path === "string") {
-      return session as SessionType;
+    if (isSession(session)) {
+      return session;
     }
-
-    return undefined;
   } catch (e) {
     Logger.debug(DEBUG_PREFIX, "stored session not read", e);
-    return undefined;
   }
+
+  return sessionWithoutStorage;
+}
+
+function isSession(value: unknown): value is SessionType {
+  const session = value as Partial<SessionType> | null;
+
+  return (
+    typeof session?.id === "string" &&
+    typeof session.last_active_at === "number" &&
+    typeof session.visitor === "string" &&
+    typeof session.landing_path === "string"
+  );
 }
 
 function storeSession(session: SessionType): void {
   try {
     // nosemgrep: vc-token-in-web-storage -- a visit id and its landing data, no credential
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     sessionWithoutStorage = undefined;
   } catch (e) {
     Logger.debug(DEBUG_PREFIX, "session kept in memory only", e);
+    // Full storage would go on giving the session as it was before.
+    removeSession();
     sessionWithoutStorage = session;
   }
 }
 
-function startSession({ path, query }: VisitedPageType, referrer?: string): SessionType {
-  const session: SessionType = { id: uuidv4(), landing_path: path, referrer };
-
-  for (const name of UTM_NAMES) {
-    const value = readUtmValue(query[name]);
-
-    if (value) {
-      session[name] = value;
-    }
-  }
-
-  return session;
-}
-
-/** By a reload or the back button, both of which keep the referrer the page was first opened with. */
-function isPageReopened(): boolean {
-  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-
-  return navigation?.type === "reload" || navigation?.type === "back_forward";
-}
-
-function readUtmValue(value: LocationQuery[string] | undefined): string | undefined {
-  for (const candidate of Array.isArray(value) ? value : [value]) {
-    const cleaned = (candidate ?? "").replace(UNPRINTABLE_CHARACTERS, "").trim();
-
-    if (cleaned) {
-      return cleaned.slice(0, MAX_UTM_VALUE_LENGTH).trimEnd();
-    }
-  }
-
-  return undefined;
-}
-
-/** Origin and path only: a query string of another site is not ours to store. */
-function getExternalReferrer(): string | undefined {
-  if (!document.referrer) {
-    return undefined;
-  }
+function removeSession(): void {
+  sessionWithoutStorage = undefined;
 
   try {
-    const referrer = new URL(document.referrer);
-
-    if (referrer.origin === location.origin) {
-      return undefined;
-    }
-
-    return `${referrer.origin}${referrer.pathname}`.slice(0, MAX_PATH_LENGTH);
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.removeItem(SESSION_START_STORAGE_KEY);
   } catch (e) {
-    Logger.debug(DEBUG_PREFIX, "referrer not read", e);
-    return undefined;
+    Logger.debug(DEBUG_PREFIX, "session not removed", e);
   }
 }

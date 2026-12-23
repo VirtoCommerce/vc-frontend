@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
+import type { MomentType, ReserveType } from "./types";
 import type { LocationQuery, Router } from "vue-router";
 
 const hoisted = vi.hoisted(() => ({
@@ -17,6 +18,7 @@ vi.mock("@/shared/account/composables/useUser", () => ({
     isAuthenticated: { value: true },
     user: { value: { id: "user-1" } },
     organization: { value: null },
+    operator: { value: null },
   }),
 }));
 
@@ -65,11 +67,17 @@ function deferSlugLookup(): (objectType: string) => Promise<void> {
   };
 }
 
+/** Each event is captured with the moment it was reserved for. */
+function reserveWhile(isCollecting: () => boolean): ReserveType {
+  return (moment: MomentType) =>
+    isCollecting() ? (name, properties) => void hoisted.captureMock(name, properties, moment) : undefined;
+}
+
 /** On the page the tracker starts on, as it starts after the first navigation. */
 async function startOn(path: string, isCollecting = (): boolean => true): Promise<Router> {
   const router = buildRouter();
   await router.push(path);
-  trackPageViews(router, hoisted.captureMock, isCollecting).sendPageView(
+  trackPageViews(router, reserveWhile(isCollecting)).sendPageView(
     router.currentRoute.value,
     readMoment(router.currentRoute.value),
   );
@@ -138,7 +146,10 @@ describe("trackPageViews", () => {
     const answerSlugLookup = deferSlugLookup();
     const router = buildRouter();
     await router.push("/bolts/carriage-bolt");
-    const { sendPageView, sendPendingPageView } = trackPageViews(router, hoisted.captureMock, () => true);
+    const { sendPageView, sendPendingPageView } = trackPageViews(
+      router,
+      reserveWhile(() => true),
+    );
     sendPageView(router.currentRoute.value, readMoment(router.currentRoute.value));
 
     sendPendingPageView();
@@ -200,7 +211,10 @@ describe("trackPageViews", () => {
     const router = buildRouter();
     router.beforeEach((to) => to.path !== "/sign-in");
     await router.push("/catalog");
-    trackPageViews(router, hoisted.captureMock, () => true);
+    trackPageViews(
+      router,
+      reserveWhile(() => true),
+    );
 
     await router.push("/sign-in");
 

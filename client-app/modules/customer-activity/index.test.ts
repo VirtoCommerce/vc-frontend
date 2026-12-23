@@ -82,7 +82,12 @@ vi.mock("@/core/utilities/optional-chunk", () => ({
 }));
 
 vi.mock("@/shared/account/composables/useUser", () => ({
-  useUser: () => ({ isAuthenticated: ref(true), user: ref({ id: "user-1" }), organization: ref({ id: "org-1" }) }),
+  useUser: () => ({
+    isAuthenticated: ref(true),
+    user: ref({ id: "user-1" }),
+    organization: ref({ id: "org-1" }),
+    operator: ref(null),
+  }),
 }));
 
 const { init } = await import("./index");
@@ -117,7 +122,7 @@ async function settle(): Promise<void> {
 describe("init", () => {
   beforeEach(() => {
     scope = effectScope();
-    sessionStorage.clear();
+    localStorage.clear();
     hoisted.pushMock.mockResolvedValue(undefined);
     hoisted.enabledKeys.clear();
     hoisted.enabledKeys.add(ENABLED_KEY);
@@ -215,7 +220,7 @@ describe("init", () => {
     const sent = JSON.stringify(hoisted.pushMock.mock.calls);
     expect(sent).toContain("session_start");
     expect(sent).not.toContain("3f9c-token");
-    expect(JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
+    expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
       landing_path: "/punchout/:sessionToken",
     });
   });

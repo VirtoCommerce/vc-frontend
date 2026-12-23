@@ -12,7 +12,7 @@ import { createCollectionGate } from "./gates";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
 import { trackPageViews } from "./page-views";
-import { changeVisitor, continueSession, openSession } from "./session";
+import { arrive, changeVisitor, continueSession } from "./session";
 import { getSessionTimeoutMs } from "./session-timeout";
 import type { EarlyActionType, TakeOverType } from "./early-actions";
 import type { CaptureType, InitOptionsType, MomentType } from "./types";
@@ -28,13 +28,13 @@ export function startTracker(
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const acceptedEvents = acceptExtraEvents(extraEvents);
   const isCollecting = createCollectionGate(gates);
-  const { capture, flush } = useActivityQueue({
+  const { capture, reserve, flush } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     readMoment: () => readMoment(router.currentRoute.value),
     getSession: (moment) => continueSession(moment, getSessionTimeoutMs()),
   });
-  const { sendPageView, sendPendingPageView } = trackPageViews(router, capture, isCollecting);
+  const { sendPageView, sendPendingPageView } = trackPageViews(router, reserve);
 
   function createBusEvents(moment?: MomentType): TrackerEventsType {
     const captureThen: CaptureType = (eventName, properties) => capture(eventName, properties, moment);
@@ -57,8 +57,7 @@ export function startTracker(
     }
   }
 
-  // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.
-  openSession(readMoment(router.resolve(landingLocation)), getSessionTimeoutMs());
+  arrive(readMoment(router.resolve(landingLocation)));
 
   const earlyActions = takeOver(createBusEvents());
 
@@ -66,15 +65,22 @@ export function startTracker(
   watch(
     () => getIdentityKey(getCustomerIdentity(useUser())),
     (_identityKey, previousIdentityKey) => {
+      const identity = getCustomerIdentity(useUser());
+      const isPageLoad = previousIdentityKey === undefined;
+
       // While someone is signed in, so the guest after them, by a sign-out or an expired sign-in, gets a new one.
-      if (getCustomerIdentity(useUser()) || !isEnabled(COLLECT_ANONYMOUS_KEY)) {
+      if (identity || !isEnabled(COLLECT_ANONYMOUS_KEY)) {
         resetAnonymousId();
       }
 
-      changeVisitor(readMoment(router.currentRoute.value), getSessionTimeoutMs());
-      capture(SESSION_START_EVENT, undefined, previousIdentityKey === undefined ? earlyActions[0]?.moment : undefined);
+      if (!isPageLoad) {
+        changeVisitor(previousIdentityKey, identity);
+      }
+
+      capture(SESSION_START_EVENT, undefined, isPageLoad ? earlyActions[0]?.moment : undefined);
     },
-    { immediate: true },
+    // At once: an event captured before the session knows of the change would be taken for one of a stale tab.
+    { immediate: true, flush: "sync" },
   );
 
   earlyActions.forEach(replay);

@@ -14,6 +14,10 @@ export type MomentType = {
 /** Without a moment, the action happens now. */
 export type CaptureType = (eventName: string, properties?: Record<string, unknown>, moment?: MomentType) => void;
 
+/** For an action whose event is complete only later: what it returns captures that event as of the moment. */
+export type ReserveType = (moment: MomentType) => CaptureReservedType | undefined;
+export type CaptureReservedType = (eventName: string, properties?: Record<string, unknown>) => void;
+
 export type CollectionGateType = () => boolean;
 
 export type BusEventPropertiesType = {

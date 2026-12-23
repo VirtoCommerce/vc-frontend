@@ -1,9 +1,11 @@
+import { round } from "lodash-es";
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { toCSV } from "@/core/utilities/common";
 import { Logger } from "@/core/utilities/logger";
 import { DEBUG_PREFIX } from "./constants";
 import type {
   Breadcrumb,
+  BulkLineItemFragment,
   DiscountType,
   LineItemType,
   OrderDiscountType,
@@ -43,6 +45,28 @@ type ProductToItemContextType = {
   configuredPrice?: ConfiguredPriceType;
 };
 
+/** The digits the backend keeps of a value. */
+const VALUE_PRECISION = 4;
+
+/** GA4's `value`: price times quantity over the items, or nothing rather than a wrong sum when one of them is not known. */
+export function getItemsValue(items: Pick<AnalyticsItemType, "price" | "quantity">[]): number | undefined {
+  let total = 0;
+
+  for (const { price, quantity } of items) {
+    if (price === undefined || quantity === undefined) {
+      return undefined;
+    }
+    total += price * quantity;
+  }
+
+  return round(total, VALUE_PRECISION);
+}
+
+/** The platform gives 0, not nothing, for a product without a price. One given away has a list price. */
+function getKnownPrice(list: number | undefined, paid: number | undefined): number | undefined {
+  return list || paid ? paid : undefined;
+}
+
 export function productToAnalyticsItem(
   item: Product | VariationType,
   index?: number,
@@ -52,7 +76,9 @@ export function productToAnalyticsItem(
   const categories: Record<string, string> =
     item && typeof item === "object" && "breadcrumbs" in item ? getCategories(item.breadcrumbs) : {};
 
-  const listPrice = configuredPrice?.list ?? item.price?.list?.amount;
+  const price = configuredPrice
+    ? getKnownPrice(configuredPrice.list, configuredPrice.actual)
+    : getKnownPrice(item.price?.list?.amount, item.price?.actual?.amount);
   const discount = configuredPrice
     ? Math.max(configuredPrice.list - configuredPrice.actual, 0) || undefined
     : item.price?.discountAmount?.amount;
@@ -66,9 +92,26 @@ export function productToAnalyticsItem(
     currency: context?.currency,
     item_list_id: context?.itemListId,
     item_list_name: context?.itemListName,
-    price: listPrice,
+    price,
     discount,
     ...categories,
+  };
+}
+
+/** Of a line just added in bulk, which comes without its placed price. */
+export function bulkLineItemToAnalyticsItem(item: BulkLineItemFragment, index: number): AnalyticsItemType {
+  const list = item.listPrice.amount;
+  const discount = item.discountAmount.amount;
+
+  return {
+    index,
+    item_id: item.sku,
+    item_name: item.name,
+    affiliation: item.vendor?.name,
+    currency: item.listPrice.currency?.code,
+    discount,
+    price: getKnownPrice(list, round(list - discount, VALUE_PRECISION)),
+    quantity: item.quantity,
   };
 }
 
@@ -84,8 +127,8 @@ export function lineItemToAnalyticsItem(
     item_name: item.name,
     affiliation: item.vendor?.name,
     currency: item.placedPrice?.currency?.code,
-    discount: item.discountAmount?.amount || item.discountTotal?.amount,
-    price: item && typeof item === "object" && "price" in item ? item.price?.amount : item.listPrice?.amount,
+    discount: getUnitDiscount(item),
+    price: item.placedPrice?.amount,
     quantity: item.quantity,
     promotion_id: item.discounts?.[0]?.promotionId,
     promotion_name:
@@ -103,6 +146,19 @@ export function lineItemToAnalyticsItem(
         ),
     ...categories,
   };
+}
+
+/** A line of the cart page comes with the discount of all its units only. */
+function getUnitDiscount({
+  discountAmount,
+  discountTotal,
+  quantity,
+}: LineItemType | OrderLineItemType): number | undefined {
+  if (discountAmount) {
+    return discountAmount.amount;
+  }
+
+  return discountTotal && quantity ? round(discountTotal.amount / quantity, VALUE_PRECISION) : undefined;
 }
 
 // useThemeContext() throws if accessed before theme state init — guarded.

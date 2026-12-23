@@ -16,6 +16,7 @@ vi.mock("@/shared/account/composables/useUser", () => ({
     isAuthenticated: { value: true },
     user: { value: { id: "user-1" } },
     organization: { value: null },
+    operator: { value: null },
   }),
 }));
 
@@ -59,12 +60,23 @@ describe("recordEarlyActions", () => {
     const router = buildRouter();
     const takeOver = recordEarlyActions(router, []);
     const search = vi.fn();
+    void tracker().events.search?.("nut");
 
-    takeOver({ search });
+    expect(takeOver({ search })).toHaveLength(1);
     void tracker().events.search?.("bolt");
     await router.push("/");
 
     expect(search).toHaveBeenCalledExactlyOnceWith("bolt");
+    expect(takeOver({})).toEqual([]);
+  });
+
+  it("keeps no view of a page a navigation did not reach", async () => {
+    const router = buildRouter();
+    router.beforeEach((to) => to.path === "/");
+    const takeOver = recordEarlyActions(router, []);
+
+    await router.push("/shared-list/3f9c-secret");
+
     expect(takeOver({})).toEqual([]);
   });
 

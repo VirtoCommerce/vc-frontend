@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { computed, shallowRef } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { ANONYMOUS_ID_STORAGE_KEY, COLLECT_ANONYMOUS_KEY, ENABLED_KEY, FLUSH_DELAY_MS } from "./constants";
 import type { InputPushCustomerActivityEventsType } from "./api/graphql/types";
@@ -10,7 +10,9 @@ import type { Router } from "vue-router";
 
 /** The module as a page runs it: `init`, the bus, the router, the queue and the session. Only the network is not real. */
 
-type VisitorType = { userId: string; organizationId: string } | undefined;
+type VisitorType = { userId: string; organizationId: string; operatorId?: string } | undefined;
+
+type TabType = { bus: ReturnType<typeof useAnalytics>; router: Router; visitor: ReturnType<typeof createVisitor> };
 
 type SentEventType = {
   id: string;
@@ -20,18 +22,24 @@ type SentEventType = {
   userId: string;
   organizationId: string;
   occurredDate: string;
+  properties: Record<string, unknown>;
   context: Record<string, string>;
 };
 
 const ALICE: VisitorType = { userId: "alice", organizationId: "org-1" };
 const BOB: VisitorType = { userId: "bob", organizationId: "org-1" };
+const BOB_BY_OPERATOR: VisitorType = { userId: "bob", organizationId: "org-1", operatorId: "rep" };
+
+const MINUTE_MS = 60_000;
+/** The setting's default, as no test sets it. */
+const TIMEOUT_MS = 30 * MINUTE_MS;
 
 const hoisted = vi.hoisted(() => ({
   pushMock: vi.fn(),
   queryMock: vi.fn(),
   settings: new Map<string, unknown>(),
   globals: { storeId: "store-1", userId: "", currencyCode: "USD" },
-  visitor: {} as Record<"isAuthenticated" | "user" | "organization", { value: unknown }>,
+  visitor: {},
 }));
 
 vi.mock("./api/graphql/mutations/pushCustomerActivityEvents", () => ({
@@ -69,7 +77,8 @@ vi.mock("@/shared/layout/composables/usePageLayout", () => ({
 
 const Page = { template: "<div />" };
 
-let bus: ReturnType<typeof useAnalytics>;
+/** The tab in front: the one whose visitor acts. */
+let tab: TabType;
 let listeners: [EventTarget, string, EventListenerOrEventListenerObject][] = [];
 
 function buildRouter(landingLocation: string): Router {
@@ -87,26 +96,49 @@ function buildRouter(landingLocation: string): Router {
   });
 }
 
+/** What `useUser` gives of the user, who is replaced as a whole. */
+function createVisitor(initial: VisitorType) {
+  const current = shallowRef(initial);
+
+  return {
+    current,
+    isAuthenticated: computed(() => !!current.value),
+    user: computed(() => ({ id: current.value?.userId ?? "guest-1" })),
+    organization: computed(() => (current.value ? { id: current.value.organizationId } : null)),
+    operator: computed(() => (current.value?.operatorId ? { userName: current.value.operatorId } : null)),
+  };
+}
+
 function setVisitor(visitor: VisitorType): void {
-  hoisted.visitor.user.value = { id: visitor?.userId ?? "guest-1" };
-  hoisted.visitor.organization.value = visitor ? { id: visitor.organizationId } : null;
-  hoisted.visitor.isAuthenticated.value = !!visitor;
+  tab.visitor.current.value = visitor;
+}
+
+function switchTo(next: TabType): void {
+  tab = next;
+  hoisted.visitor = next.visitor;
 }
 
 /** A page load up to the end of the first navigation: every module anew, the browser's storage as it was. */
 async function land(path: string, visitor: VisitorType, options?: InitOptionsType): Promise<Router> {
   leave();
   vi.resetModules();
-  hoisted.visitor = { isAuthenticated: ref(false), user: ref({ id: "" }), organization: ref(null) };
   hoisted.globals.userId = visitor?.userId ?? "guest-1";
-  setVisitor(visitor);
   const router = buildRouter(path);
-  bus = (await import("@/core/composables/useAnalytics")).useAnalytics();
+  const { useAnalytics } = await import("@/core/composables/useAnalytics");
+  switchTo({ bus: useAnalytics(), router, visitor: createVisitor(visitor) });
   const { init } = await import("./index");
   init(router, options);
   await router.push(path);
 
   return router;
+}
+
+/** Another tab, opened with `noopener` as the theme does: it shares the local storage, not the session storage. */
+async function openTab(path: string, visitor: VisitorType, options?: InitOptionsType): Promise<TabType> {
+  sessionStorage.clear();
+  await load(path, visitor, options);
+
+  return tab;
 }
 
 async function startTracker(): Promise<void> {
@@ -130,8 +162,12 @@ async function send(): Promise<void> {
   await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 }
 
+function pass(ms: number): void {
+  vi.setSystemTime(Date.now() + ms);
+}
+
 async function search(term: string): Promise<void> {
-  bus.analytics("search", term, [], 1);
+  tab.bus.analytics("search", term, [], 1);
   await send();
 }
 
@@ -139,10 +175,11 @@ function sent(name?: string): SentEventType[] {
   return hoisted.pushMock.mock.calls
     .map(([command]) => command as InputPushCustomerActivityEventsType)
     .flatMap(({ events, sessionId, anonymousId }) =>
-      events.map(({ context, ...event }) => ({
+      events.map(({ context, properties, ...event }) => ({
         ...event,
         sessionId,
         anonymousId: anonymousId ?? undefined,
+        properties: JSON.parse(properties ?? "") as unknown,
         context: JSON.parse(context ?? "") as unknown,
       })),
     )
@@ -151,6 +188,21 @@ function sent(name?: string): SentEventType[] {
 
 function sentNames(): string[] {
   return sent().map(({ name }) => name);
+}
+
+function sentSearches(): Record<string, SentEventType> {
+  return Object.fromEntries(sent("search").map((event) => [event.properties.search_term, event]));
+}
+
+function setNavigationType(type: NavigationTimingType): void {
+  vi.stubGlobal("performance", { now: () => Date.now(), getEntriesByType: () => [{ type }] });
+}
+
+/** What the module keeps in the browser. */
+function storedKeys(): string[] {
+  return [localStorage, sessionStorage]
+    .flatMap((storage) => Object.keys(storage))
+    .filter((key) => key.startsWith("vc-customer-activity"));
 }
 
 /** The slug lookup of the next slug page, answered when the test calls what it returns. */
@@ -185,7 +237,7 @@ beforeEach(() => {
   hoisted.settings.clear();
   hoisted.settings.set(ENABLED_KEY, true);
   hoisted.settings.set(COLLECT_ANONYMOUS_KEY, true);
-  vi.stubGlobal("performance", { now: () => Date.now(), getEntriesByType: () => [{ type: "navigate" }] });
+  setNavigationType("navigate");
 
   for (const target of [window, document]) {
     const add = target.addEventListener.bind(target);
@@ -229,6 +281,41 @@ describe("a page view that waits for its type", () => {
 
     expect(sentNames()).toEqual(["session_start"]);
   });
+
+  it("is recorded for the guest who saw it, though a user came and went before its type did", async () => {
+    await load("/cart", undefined);
+    await search("first guest");
+    const answerSlugLookup = deferSlugLookup();
+    await tab.router.push("/bolts/carriage-bolt");
+    setVisitor(ALICE);
+    setVisitor(undefined);
+    await answerSlugLookup();
+    await search("second guest");
+
+    const searches = sentSearches();
+    const [view] = sent("$pageview").filter(({ context }) => context.path === "/bolts/carriage-bolt");
+    expect(searches["second guest"].sessionId).not.toBe(searches["first guest"].sessionId);
+    expect(searches["second guest"].anonymousId).not.toBe(searches["first guest"].anonymousId);
+    expect(view).toMatchObject({
+      sessionId: searches["first guest"].sessionId,
+      anonymousId: searches["first guest"].anonymousId,
+    });
+  });
+
+  it("stays in the session it happened in, though the next one began before its type came", async () => {
+    const answerSlugLookup = deferSlugLookup();
+    await load("/bolts/carriage-bolt", ALICE);
+    const viewedAt = new Date().toISOString();
+    pass(TIMEOUT_MS + MINUTE_MS);
+    await search("back");
+    await answerSlugLookup();
+    await send();
+
+    const [start, nextStart] = sent("session_start");
+    expect(sent("$pageview")).toMatchObject([{ sessionId: start.sessionId, occurredDate: viewedAt }]);
+    expect(sent("search")).toMatchObject([{ sessionId: nextStart.sessionId }]);
+    expect(nextStart.sessionId).not.toBe(start.sessionId);
+  });
 });
 
 describe("the anonymous id", () => {
@@ -250,7 +337,7 @@ describe("the anonymous id", () => {
     await search("bolt");
     await load("/cart", undefined);
     await search("nut");
-    sessionStorage.clear();
+    pass(TIMEOUT_MS + MINUTE_MS);
     await load("/cart", undefined);
     await search("washer");
 
@@ -276,6 +363,21 @@ describe("the anonymous id", () => {
     const [guest, signedIn, expired, signedInAgain, signedOut] = sent("search").map(({ anonymousId }) => anonymousId);
     expect([signedIn, signedInAgain]).toEqual([undefined, undefined]);
     expect(new Set([guest, expired, signedOut]).size).toBe(3);
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ["on a page load", () => load("/cart", undefined)],
+    ["on the open page", async () => setVisitor(undefined)],
+  ])("is not one that was there while a user was signed in, once they leave %s", async (_case, signOut) => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before"); // nosemgrep: vc-token-in-web-storage -- an anonymous id fixture
+
+    await signOut();
+    await search("nut");
+
+    expect(sentSearches().nut.anonymousId).toMatch(/^ca_/);
+    expect(sentSearches().nut.anonymousId).not.toBe("ca_from-before");
   });
 
   it("is neither made nor kept in a store that collects nobody signed out", async () => {
@@ -333,18 +435,36 @@ describe("the anonymous id", () => {
     expect(afterSignOut).not.toBe(first);
   });
 
+  it("is gone, with the session, once a fork removes the module's keys, though storage was full before", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await load("/cart", undefined);
+    await search("full");
+    setItem.mockRestore();
+    await search("room again");
+    storedKeys().forEach((key) => localStorage.removeItem(key));
+    await search("removed");
+
+    const searches = sentSearches();
+    expect(searches["room again"].anonymousId).toBe(searches.full.anonymousId);
+    expect(searches["room again"].sessionId).toBe(searches.full.sessionId);
+    expect(searches.removed.anonymousId).not.toBe(searches.full.anonymousId);
+    expect(searches.removed.sessionId).not.toBe(searches.full.sessionId);
+  });
+
   it("is on each event the one it was captured with, though it is reset before the event is sent", async () => {
     await load("/cart", undefined);
     await search("bolt");
     const id = storedId();
 
-    bus.analytics("search", "nut", [], 1);
+    tab.bus.analytics("search", "nut", [], 1);
     setVisitor(ALICE);
     await vi.advanceTimersByTimeAsync(0);
-    bus.analytics("search", "washer", [], 1);
+    tab.bus.analytics("search", "washer", [], 1);
     setVisitor(undefined);
     await vi.advanceTimersByTimeAsync(0);
-    bus.analytics("search", "screw", [], 1);
+    tab.bus.analytics("search", "screw", [], 1);
     await send();
 
     expect(storedId()).not.toBe(id);
@@ -369,6 +489,16 @@ describe("a session", () => {
     const [guest, signedIn, reloaded] = sent("search").map(({ sessionId }) => sessionId);
     expect(signedIn).toBe(guest);
     expect(reloaded).toBe(guest);
+  });
+
+  it("goes on when a guest signs in on the open page", async () => {
+    await load("/cart", undefined);
+    await search("bolt");
+    setVisitor(ALICE);
+    await search("nut");
+
+    const [guest, signedIn] = sent("search");
+    expect(signedIn).toMatchObject({ userId: "alice", sessionId: guest.sessionId });
   });
 
   describe.each<[string, VisitorType, VisitorType]>([
@@ -400,6 +530,20 @@ describe("a session", () => {
       expect(second.sessionId).not.toBe(first.sessionId);
       expect(second.context).toMatchObject({ landing_path: "/", utm_source: "spring" });
     });
+  });
+
+  it("ends after a pause also when the clock was set back in between", async () => {
+    await load("/cart", ALICE);
+    pass(24 * 60 * MINUTE_MS);
+    await search("a day ahead");
+    pass(-24 * 60 * MINUTE_MS);
+    await search("set right");
+    pass(MINUTE_MS);
+    await search("a minute later");
+
+    const searches = sentSearches();
+    expect(searches["set right"].sessionId).not.toBe(searches["a day ahead"].sessionId);
+    expect(searches["a minute later"].sessionId).toBe(searches["set right"].sessionId);
   });
 
   it("ends with a sign-out also in a store that collects nobody signed out", async () => {
@@ -435,7 +579,7 @@ describe("a session start", () => {
     hoisted.pushMock.mockRejectedValue(new Error("offline"));
     await load("/cart", ALICE);
     await send();
-    bus.analytics("search", "bolt", [], 1);
+    tab.bus.analytics("search", "bolt", [], 1);
     await send();
     hoisted.pushMock.mockReset().mockResolvedValue(undefined);
     await send();
@@ -481,7 +625,7 @@ describe("what happens before the tracker is there", () => {
   it("is recorded with its own time and page, every page viewed included", async () => {
     const router = await land("/bolts/carriage-bolt", undefined);
     const viewedAt = new Date().toISOString();
-    bus.analytics("viewItem", product);
+    tab.bus.analytics("viewItem", product);
     vi.setSystemTime(Date.now() + 5000);
     await router.push("/cart");
     await startTracker();
@@ -498,7 +642,7 @@ describe("what happens before the tracker is there", () => {
 
   it("is not recorded for a visitor who came after", async () => {
     await land("/cart", undefined);
-    bus.analytics("search", "bolt", [], 1);
+    tab.bus.analytics("search", "bolt", [], 1);
     setVisitor(ALICE);
     await startTracker();
     await search("nut");
@@ -511,9 +655,9 @@ describe("what happens before the tracker is there", () => {
   it("is not recorded when a gate was closed then, though it opens before the tracker is there", async () => {
     let isOpen = false;
     await land("/cart", undefined, { gates: [() => isOpen] });
-    bus.analytics("search", "bolt", [], 1);
+    tab.bus.analytics("search", "bolt", [], 1);
     isOpen = true;
-    bus.analytics("search", "nut", [], 1);
+    tab.bus.analytics("search", "nut", [], 1);
     await startTracker();
     await send();
 
@@ -528,11 +672,330 @@ describe("an abandoned cart", () => {
     await send();
     hoisted.pushMock.mockClear();
 
-    bus.analytics("beginCheckout", cart);
-    bus.analytics("removeItemsFromCart", []);
-    bus.analytics("clearCart", cart);
+    tab.bus.analytics("beginCheckout", cart);
+    tab.bus.analytics("removeItemsFromCart", []);
+    tab.bus.analytics("clearCart", cart);
     await send();
 
     expect(sentNames()).toEqual(["begin_checkout", "remove_from_cart", "clear_cart"]);
+  });
+});
+
+describe("tabs of one browser", () => {
+  it("share one session, with how the visit started on the events of each", async () => {
+    await openTab("/bolts?utm_source=google", undefined);
+    await search("first tab");
+    await openTab("/bolts/carriage-bolt", undefined);
+    await search("second tab");
+    await openTab("/cart", undefined);
+    await search("third tab");
+
+    expect(new Set(sent().map(({ sessionId }) => sessionId)).size).toBe(1);
+    expect(sent("session_start")).toHaveLength(1);
+    for (const { context } of sent()) {
+      expect(context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
+    }
+  });
+
+  it("keep it alive for each other, and follow the one that starts the next", async () => {
+    const first = await openTab("/bolts", ALICE);
+    await search("first tab");
+    const second = await openTab("/cart", ALICE);
+    pass(TIMEOUT_MS - MINUTE_MS);
+    await search("second tab");
+    pass(TIMEOUT_MS - MINUTE_MS);
+    switchTo(first);
+    await search("first tab, kept alive");
+    pass(TIMEOUT_MS + MINUTE_MS);
+    switchTo(second);
+    await search("second tab, next visit");
+    switchTo(first);
+    await search("first tab, next visit");
+
+    const searches = sentSearches();
+    expect(searches["second tab"].sessionId).toBe(searches["first tab"].sessionId);
+    expect(searches["first tab, kept alive"].sessionId).toBe(searches["first tab"].sessionId);
+    expect(searches["second tab, next visit"].sessionId).not.toBe(searches["first tab"].sessionId);
+    expect(searches["first tab, next visit"].sessionId).toBe(searches["second tab, next visit"].sessionId);
+  });
+
+  it.each<[string, VisitorType]>([
+    ["another user", BOB],
+    ["the guest left by an expired sign-in", undefined],
+    ["the same user's operator", { userId: "alice", organizationId: "org-1", operatorId: "rep" }],
+  ])(
+    "record nothing from one that still shows a user after another tab met %s, whose session goes on",
+    async (_case, next) => {
+      const stale = await openTab("/cart", ALICE);
+      await search("alice");
+      const current = await openTab("/", next);
+      await search("next");
+
+      switchTo(stale);
+      await search("stale");
+      await stale.router.push("/sign-in");
+      switchTo(current);
+      await search("next again");
+
+      const searches = sentSearches();
+      expect(searches).not.toHaveProperty("stale");
+      expect(sent("$pageview").map(({ context }) => context.path)).not.toContain("/sign-in");
+      expect(searches.next.sessionId).not.toBe(searches.alice.sessionId);
+      expect(searches["next again"].sessionId).toBe(searches.next.sessionId);
+      expect(searches["next again"].anonymousId).toBe(searches.next.anonymousId);
+    },
+  );
+
+  it("record nothing from one that still shows a guest after another tab signed them in, and no guest id either", async () => {
+    const stale = await openTab("/cart", undefined);
+    await search("guest");
+    const current = await openTab("/", ALICE);
+    await search("alice");
+
+    switchTo(stale);
+    await search("stale");
+    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    setVisitor(ALICE);
+    await search("caught up");
+    switchTo(current);
+    await search("alice again");
+
+    const searches = sentSearches();
+    expect(searches).not.toHaveProperty("stale");
+    expect(searches["caught up"].sessionId).toBe(searches.guest.sessionId);
+    expect(searches["alice again"].sessionId).toBe(searches.guest.sessionId);
+  });
+
+  it("send what was captured under its own session, though another tab ended it before the request left", async () => {
+    const first = await openTab("/cart", ALICE);
+    await search("sent");
+    tab.bus.analytics("search", "queued", [], 1);
+    await openTab("/", BOB);
+    switchTo(first);
+    await send();
+
+    const searches = sentSearches();
+    expect(searches.queued).toMatchObject({ userId: "alice", sessionId: searches.sent.sessionId });
+  });
+
+  it("have a session each when local storage is not available", async () => {
+    const denied = (): never => {
+      throw new DOMException("denied", "SecurityError");
+    };
+    vi.stubGlobal("localStorage", { getItem: denied, setItem: denied, removeItem: denied });
+    const first = await openTab("/bolts?utm_source=google", ALICE);
+    await search("first tab");
+    await openTab("/cart", ALICE);
+    await search("second tab");
+    switchTo(first);
+    await search("first tab again");
+
+    const searches = sentSearches();
+    expect(searches["second tab"].sessionId).not.toBe(searches["first tab"].sessionId);
+    expect(searches["first tab again"].sessionId).toBe(searches["first tab"].sessionId);
+  });
+});
+
+describe("a sign-in on someone's behalf", () => {
+  it("does not go on with the session of the guest whose tab it was started from", async () => {
+    await load("/cart?utm_source=google", undefined);
+    await search("operator, signed out");
+    await load("/", BOB_BY_OPERATOR);
+    await search("operator as bob");
+    await load("/", BOB_BY_OPERATOR);
+    await search("operator as bob, reloaded");
+
+    const searches = sentSearches();
+    expect(searches["operator as bob"].sessionId).not.toBe(searches["operator, signed out"].sessionId);
+    expect(searches["operator as bob"].anonymousId).toBeUndefined();
+    expect(searches["operator as bob"].context).toMatchObject({ landing_path: "/" });
+    expect(searches["operator as bob"].context).not.toHaveProperty("utm_source");
+    expect(searches["operator as bob, reloaded"].sessionId).toBe(searches["operator as bob"].sessionId);
+  });
+
+  it("has a session apart from the customer's own", async () => {
+    await load("/cart", BOB);
+    await search("bob");
+    await load("/", BOB_BY_OPERATOR);
+    await search("operator as bob");
+    await load("/", BOB);
+    await search("bob again");
+
+    const searches = Object.values(sentSearches());
+    expect(new Set(searches.map(({ sessionId }) => sessionId)).size).toBe(3);
+    expect(searches.every(({ userId }) => userId === "bob")).toBe(true);
+    expect(JSON.stringify(hoisted.pushMock.mock.calls)).not.toContain("rep");
+  });
+});
+
+describe("a closed gate", () => {
+  it("keeps how the visit started off the browser's storage, and on the page for when the gate opens", async () => {
+    let isOpen = false;
+    const router = await load("/bolts?utm_source=google", ALICE, { gates: [() => isOpen] });
+    await search("not recorded");
+    await router.push("/cart");
+    pass(TIMEOUT_MS + MINUTE_MS);
+    expect(storedKeys()).toEqual([]);
+
+    isOpen = true;
+    await search("recorded");
+
+    expect(sentNames()).toEqual(["session_start", "search"]);
+    expect(sent("search")[0].context).toMatchObject({ landing_path: "/bolts", utm_source: "google", path: "/cart" });
+  });
+
+  it("does not end the session stored before, which goes on once the gate opens", async () => {
+    await load("/cart", undefined);
+    await search("bolt");
+    let isOpen = false;
+    await load("/", ALICE, { gates: [() => isOpen] });
+    await search("not recorded");
+    isOpen = true;
+    await search("nut");
+
+    const [guest, signedIn] = sent("search");
+    expect(signedIn.sessionId).toBe(guest.sessionId);
+  });
+
+  it("does not keep the session of someone who left while it was closed", async () => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    await load("/", undefined, { gates: [() => false] });
+    expect(storedKeys()).toEqual([]);
+    await load("/", ALICE);
+    await search("nut");
+
+    const [first, second] = sent("search");
+    expect(second.sessionId).not.toBe(first.sessionId);
+  });
+
+  it("does not let how a signed-in user arrived pass to the guest after them", async () => {
+    let isOpen = false;
+    const router = await load("/bolts?utm_source=google", ALICE, { gates: [() => isOpen] });
+    await router.push("/sign-in");
+    setVisitor(undefined);
+    isOpen = true;
+    await search("nut");
+
+    expect(sent("search")[0].context).toMatchObject({ landing_path: "/sign-in" });
+    expect(sent("search")[0].context).not.toHaveProperty("utm_source");
+  });
+
+  it("keeps the answer to a request that was on its way off the browser's storage", async () => {
+    let isOpen = true;
+    let answer = (): void => undefined;
+    hoisted.pushMock.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+    await load("/cart", ALICE, { gates: [() => isOpen] });
+    await send();
+    const keys = storedKeys();
+
+    isOpen = false;
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(storedKeys()).toEqual(keys);
+  });
+});
+
+describe("a signed-out visitor in a store that does not collect them", () => {
+  beforeEach(() => {
+    hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
+  });
+
+  it("brings how the visit started to the session they sign in to", async () => {
+    const router = await load("/bolts?utm_source=google", undefined);
+    pass(TIMEOUT_MS - MINUTE_MS);
+    await router.push("/cart");
+    pass(TIMEOUT_MS - MINUTE_MS);
+    await load("/", ALICE);
+    await search("bolt");
+
+    expect(sent().every(({ userId }) => userId === "alice")).toBe(true);
+    expect(sent("search")[0].context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
+  });
+
+  it("does not bring it to a later visit", async () => {
+    await load("/bolts?utm_source=google", undefined);
+    pass(TIMEOUT_MS + MINUTE_MS);
+    await load("/cart", ALICE);
+    await search("bolt");
+
+    expect(sent("search")[0].context).toMatchObject({ landing_path: "/cart" });
+    expect(sent("search")[0].context).not.toHaveProperty("utm_source");
+  });
+});
+
+describe("a later campaign", () => {
+  it("is an event of the session it arrives in, for each page load that brings one", async () => {
+    await load("/bolts?utm_source=google&utm_campaign=spring", ALICE);
+    await search("bolt");
+    await openTab(
+      "/nuts?utm_source=news%E2%80%8Bletter&utm_medium=email&utm_campaign=june&utm_term=nut&utm_content=top",
+      ALICE,
+    );
+    await search("nut");
+
+    const [first, second] = sent("search");
+    expect(second.sessionId).toBe(first.sessionId);
+    expect(second.context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
+    expect(sent("campaign_details")).toMatchObject([
+      {
+        sessionId: first.sessionId,
+        userId: "alice",
+        properties: { source: "newsletter", medium: "email", campaign: "june", term: "nut", content: "top" },
+        context: { path: "/nuts", landing_path: "/bolts" },
+      },
+    ]);
+  });
+
+  it("names the page it was on, though a guard led the visitor elsewhere", async () => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    await land("/nuts?utm_source=newsletter", ALICE);
+    await tab.router.push("/sign-in");
+    await startTracker();
+    await search("nut");
+
+    expect(sent("campaign_details")).toMatchObject([{ context: { path: "/nuts" } }]);
+  });
+
+  it("is not told by a reload, nor by a page opened inside the storefront", async () => {
+    await load("/bolts?utm_source=google", ALICE);
+    await search("bolt");
+    await tab.router.push("/nuts?utm_source=newsletter");
+    await search("nut");
+    setNavigationType("reload");
+    await load("/bolts?utm_source=google", ALICE);
+    await search("washer");
+
+    expect(sent("campaign_details")).toEqual([]);
+  });
+
+  it("waits for a gate that is closed as the page loads", async () => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    let isOpen = false;
+    await load("/nuts?utm_source=newsletter", ALICE, { gates: [() => isOpen] });
+    await tab.router.push("/cart");
+    isOpen = true;
+    await search("nut");
+    await search("washer");
+
+    expect(sent("campaign_details")).toMatchObject([
+      { properties: { source: "newsletter" }, context: { path: "/nuts" }, sessionId: sent("search")[0].sessionId },
+    ]);
+  });
+
+  it("can be a click on a Google ad, whose id is not kept", async () => {
+    await load("/bolts?gclid=click-1", ALICE);
+    await search("bolt");
+    await load("/nuts?gclid=click-2&utm_campaign=june", ALICE);
+    await search("nut");
+
+    expect(sent("search")[0].context).toMatchObject({ utm_source: "google", utm_medium: "cpc" });
+    expect(sent("campaign_details").map(({ properties }) => properties)).toEqual([
+      { source: "google", medium: "cpc", campaign: "june" },
+    ]);
+    expect(JSON.stringify([hoisted.pushMock.mock.calls, { ...localStorage }])).not.toContain("click-");
   });
 });

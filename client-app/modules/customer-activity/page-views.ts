@@ -1,7 +1,7 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
 import { readMoment } from "./moment";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
-import type { CaptureType, MomentType } from "./types";
+import type { MomentType, ReserveType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
 type PageViewsType = {
@@ -12,7 +12,7 @@ type PageViewsType = {
 };
 
 /** Sent after the navigation: only then is the route resolved, and the view can say which page it was. */
-export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): PageViewsType {
+export function trackPageViews(router: Router, reserve: ReserveType): PageViewsType {
   let sendPendingView: (() => void) | undefined;
 
   // Its moment is fixed now: by the time a view gets its type, the visitor may be on another page, or be someone else.
@@ -20,14 +20,14 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     // A slug page left before its type came back was still viewed: it goes out untyped, ahead of the next view.
     sendPendingView?.();
 
-    // Asked now, not only on capture: a view still waiting for its type must not go out once the gate opens.
-    if (!isCollecting()) {
+    const capture = reserve(viewed);
+
+    if (!capture) {
       return;
     }
 
-    function capturePageView(pageType: string | undefined): void {
-      capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType }, viewed);
-    }
+    const capturePageView = (pageType: string | undefined): void =>
+      capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType });
 
     const routePageType = getRoutePageType(route);
     const permalink = getSlugRoutePermalink(route);

@@ -17,11 +17,13 @@ export const ANONYMOUS_ID_STORAGE_KEY = "vc-customer-activity-anonymous-id";
 export const ANONYMOUS_ID_PREFIX = "ca_";
 
 export const SESSION_START_EVENT = "session_start";
+export const CAMPAIGN_DETAILS_EVENT = "campaign_details";
 
 /** Not sign-ins: the platform records them itself, with what the browser cannot see (failures, sign-ins on behalf). */
 export const COLLECTED_EVENTS: ReadonlySet<string> = new Set([
   "$pageview",
   SESSION_START_EVENT,
+  CAMPAIGN_DETAILS_EVENT,
   "search",
   "view_search_results",
   "view_item",

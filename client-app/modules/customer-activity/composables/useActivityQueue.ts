@@ -1,3 +1,4 @@
+import { isEmpty } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { globals } from "@/core/globals";
@@ -5,6 +6,7 @@ import { Logger } from "@/core/utilities/logger";
 import { getAnonymousId } from "../anonymous-id";
 import { pushCustomerActivityEvents } from "../api/graphql/mutations/pushCustomerActivityEvents";
 import {
+  CAMPAIGN_DETAILS_EVENT,
   COLLECT_ANONYMOUS_KEY,
   DEBUG_PREFIX,
   FLUSH_DELAY_MS,
@@ -24,8 +26,8 @@ import {
   markSessionStartSent,
 } from "../session";
 import type { InputCustomerActivityEventType } from "../api/graphql/types";
-import type { SessionType } from "../session";
-import type { MomentType } from "../types";
+import type { SessionType, VisitType } from "../session";
+import type { CaptureReservedType, MomentType } from "../types";
 
 type QueuedEventType = {
   event: InputCustomerActivityEventType;
@@ -34,12 +36,14 @@ type QueuedEventType = {
   attempts: number;
 };
 
+type OwnerType = Pick<QueuedEventType, "anonymousId"> & { moment: MomentType; session: SessionType };
+
 type ActivityQueueOptionsType = {
   collectedEvents: ReadonlySet<string>;
   isCollecting: () => boolean;
   readMoment: () => MomentType;
-  /** Asked for an event that is collected, and only then: being asked keeps the session alive. */
-  getSession: (moment: MomentType) => SessionType;
+  /** Asked for an event that is collected, and only then: being asked keeps the session alive. None in a stale tab. */
+  getSession: (moment: MomentType) => VisitType | undefined;
 };
 
 type FlushOptionsType = { keepalive?: boolean };
@@ -91,35 +95,70 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
       return;
     }
 
-    const now = readMoment();
-    const moment = happened ?? now;
-    const { identity } = moment;
-
-    // Not the event of who is here now, and the backend drops one that names anybody but the token's user.
-    if (getIdentityKey(identity) !== getIdentityKey(now.identity)) {
-      return;
-    }
-
-    if (!identity && !isEnabled(COLLECT_ANONYMOUS_KEY)) {
-      return;
-    }
-
     const serializedProperties = serializeProperties(properties);
+    const owner = serializedProperties === undefined ? undefined : findOwner(happened ?? readMoment());
 
-    if (serializedProperties === undefined) {
-      return;
+    if (serializedProperties !== undefined && owner) {
+      record(owner, eventName, serializedProperties);
+    }
+  }
+
+  /** The session and the guest id are settled now: by the time the event is complete, there may be others. */
+  function reserve(happened: MomentType): CaptureReservedType | undefined {
+    const owner = isCollecting() ? findOwner(happened) : undefined;
+
+    if (!owner) {
+      return undefined;
     }
 
-    const session = getSession(moment);
-    const visitor = { sessionId: session.id, anonymousId: identity ? undefined : getAnonymousId() };
-    const startId = getSessionStartId(session.id, identity);
+    return (eventName, properties) => {
+      const serializedProperties = serializeProperties(properties);
+
+      if (serializedProperties !== undefined && isCollecting() && isOfWhoIsHere(happened)) {
+        record(owner, eventName, serializedProperties);
+      }
+    };
+  }
+
+  /** The backend drops an event that names anybody but the token's user. */
+  function isOfWhoIsHere({ identity }: MomentType): boolean {
+    return getIdentityKey(identity) === getIdentityKey(readMoment().identity);
+  }
+
+  function findOwner(moment: MomentType): OwnerType | undefined {
+    if (!isOfWhoIsHere(moment)) {
+      return undefined;
+    }
+
+    // Also for a guest whose events are not collected: how the visit started is kept for when they sign in.
+    const visit = getSession(moment);
+
+    if (!visit || (!moment.identity && !isEnabled(COLLECT_ANONYMOUS_KEY))) {
+      return undefined;
+    }
+
+    const { session, laterArrival } = visit;
+    const owner = { moment, session, anonymousId: moment.identity ? undefined : getAnonymousId() };
+
+    if (laterArrival && !isEmpty(laterArrival.campaign)) {
+      const page = { ...moment.page, path: laterArrival.path };
+
+      record({ ...owner, moment: { ...moment, page } }, CAMPAIGN_DETAILS_EVENT, JSON.stringify(laterArrival.campaign));
+    }
+
+    return owner;
+  }
+
+  function record({ moment, session, anonymousId }: OwnerType, eventName: string, properties: string): void {
+    const visitor = { sessionId: session.id, anonymousId };
+    const startId = getSessionStartId(session.id, moment.identity);
 
     if (!isSessionStartSent(startId) && !queue.some(({ event }) => event.id === startId)) {
       enqueue({ ...visitor, event: { ...createEvent(SESSION_START_EVENT, "{}", moment, session), id: startId } });
     }
 
     if (eventName !== SESSION_START_EVENT) {
-      enqueue({ ...visitor, event: createEvent(eventName, serializedProperties, moment, session) });
+      enqueue({ ...visitor, event: createEvent(eventName, properties, moment, session) });
     }
   }
 
@@ -233,7 +272,9 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     }
 
     // Said only now: a request of a page being left gives no answer, so the next page sends its session start again.
-    batch.filter(isSessionStart).forEach(({ event }) => markSessionStartDelivered(event.id));
+    if (isCollecting()) {
+      batch.filter(isSessionStart).forEach(({ event }) => markSessionStartDelivered(event.id));
+    }
   }
 
   // The event ids are kept, so a batch the backend did store before the failure is not stored twice.
@@ -256,5 +297,5 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
     }
   }
 
-  return { capture, flush };
+  return { capture, reserve, flush };
 }

@@ -14,7 +14,7 @@ const landing: VisitedPageType = { path: "/catalog", query: {} };
 beforeEach(async () => {
   vi.useFakeTimers();
   vi.resetModules();
-  sessionStorage.clear();
+  localStorage.clear();
   session = await import("./session");
 });
 
@@ -32,14 +32,24 @@ function momentOn(page: VisitedPageType, occurredDate = new Date()): MomentType 
   return { identity: undefined, occurredDate, page };
 }
 
+function getSession(moment: MomentType, timeoutMs = TIMEOUT_MS): SessionType {
+  const visit = session.continueSession(moment, timeoutMs);
+
+  if (!visit) {
+    throw new Error("The session is somebody else's.");
+  }
+
+  return visit.session;
+}
+
 /** An event collected now. */
 function act(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
-  return session.continueSession(momentOn(page), timeoutMs);
+  return getSession(momentOn(page), timeoutMs);
 }
 
 /** A page load, and the first event collected on it. */
 function land(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
-  session.openSession(momentOn(page), timeoutMs);
+  session.arrive(momentOn(page));
 
   return act(page, timeoutMs);
 }
@@ -166,17 +176,17 @@ describe("a visit", () => {
     expect(land().referrer).toHaveLength(MAX_PATH_LENGTH);
   });
 
-  it("starts over when what is stored is not a session", () => {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, "{not json"); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
-    const first = land();
+  it.each(["{not json", "null", '{"landing_path":"/"}', '{"id":"session-1","landing_path":"/","visitor":""}'])(
+    "starts over when what is stored is not a session: %s",
+    (stored) => {
+      localStorage.setItem(SESSION_STORAGE_KEY, stored); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
 
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ landing_path: "/" })); // nosemgrep: vc-token-in-web-storage -- a broken visit session fixture
-    const second = land();
+      const started = land();
 
-    expect(first.id).toBeTruthy();
-    expect(second.id).toBeTruthy();
-    expect(second.id).not.toBe(first.id);
-  });
+      expect(started).toMatchObject({ landing_path: "/catalog", last_active_at: Date.now() });
+      expect(started.id).toMatch(/^[\da-f-]{36}$/);
+    },
+  );
 
   it("keeps one session for the page when storage is not available", () => {
     blockStorage();
@@ -235,7 +245,7 @@ describe("a visit's end", () => {
 
     pass(TIMEOUT_MS + 1);
 
-    expect(session.continueSession(momentOn(landing, viewedAt), TIMEOUT_MS).id).toBe(first.id);
+    expect(getSession(momentOn(landing, viewedAt)).id).toBe(first.id);
   });
 
   it("is not brought forward by an event reported after a later one", () => {
@@ -243,38 +253,23 @@ describe("a visit's end", () => {
     const viewedAt = new Date();
     pass(MINUTE_MS);
     act();
-    session.continueSession(momentOn(landing, viewedAt), TIMEOUT_MS);
+    getSession(momentOn(landing, viewedAt));
 
     pass(TIMEOUT_MS);
 
     expect(act().id).toBe(first.id);
   });
 
-  it("does not come before its first event: a visitor not collected until they sign in keeps how they arrived", () => {
-    session.openSession(momentOn({ path: "/catalog", query: { utm_source: "newsletter" } }), TIMEOUT_MS);
+  it("does not come before its first event: a page none of whose events was collected yet keeps how it was reached", () => {
+    session.arrive(momentOn({ path: "/catalog", query: { utm_source: "newsletter" } }));
 
     pass(TIMEOUT_MS * 2);
 
-    expect(land({ path: "/", query: {} })).toMatchObject({
+    expect(act({ path: "/", query: {} })).toMatchObject({
       landing_path: "/catalog",
       utm_source: "newsletter",
       referrer: "https://partner.example/deals",
     });
-  });
-
-  it("counts from now for a session stored without the time of its last event", () => {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: "session-1", landing_path: "/brands" })); // nosemgrep: vc-token-in-web-storage -- a visit session fixture
-
-    expect(land()).toEqual({
-      id: "session-1",
-      landing_path: "/brands",
-      last_active_at: Date.now(),
-      visitor: "",
-    });
-
-    pass(TIMEOUT_MS + 1);
-
-    expect(act().id).not.toBe("session-1");
   });
 
   it("is followed on a page load by a visit with that load's landing page, campaign and referrer", async () => {
@@ -283,7 +278,7 @@ describe("a visit's end", () => {
     await reloadPage();
     setReferrer("https://search.example/results?q=bolt");
 
-    session.openSession(momentOn({ path: "/brands", query: { utm_source: "spring" } }), TIMEOUT_MS);
+    session.arrive(momentOn({ path: "/brands", query: { utm_source: "spring" } }));
     const second = act({ path: "/sign-in", query: {} });
 
     expect(second.id).not.toBe(first.id);
@@ -309,6 +304,12 @@ describe("a visit's end", () => {
       expect(second.referrer).toBeUndefined();
     },
   );
+
+  it("leaves the referrer to a page reloaded before any session had it", () => {
+    setNavigationType("reload");
+
+    expect(land().referrer).toBe("https://partner.example/deals");
+  });
 
   it("comes by the same rule when storage is not available", () => {
     blockStorage();
@@ -336,7 +337,7 @@ describe("a visit's end", () => {
 });
 
 describe("a session start", () => {
-  const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1" };
+  const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1", isOnBehalf: false };
 
   it("has the same id whenever it is asked for, and one of its own per session and for its guest", () => {
     const startId = session.getSessionStartId("session-1", user);

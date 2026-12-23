@@ -3,7 +3,7 @@ import { DEFAULT_SESSION_TIMEOUT_MINUTES, MODULE_ID, SESSION_TIMEOUT_KEY } from 
 
 const MINUTE_MS = 60_000;
 
-/** `Infinity` for a store that sets 0 or less: its sessions last as long as the tab. */
+/** `Infinity` for a store that sets 0 or less: a pause never ends its sessions. */
 export function getSessionTimeoutMs(): number {
   const value = useModuleSettings(MODULE_ID).getSettingValue(SESSION_TIMEOUT_KEY);
   const minutes = typeof value === "number" ? value : DEFAULT_SESSION_TIMEOUT_MINUTES;
