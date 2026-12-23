@@ -50,9 +50,9 @@ describe("acceptExtraEvents", () => {
   it("ignores, with a warning, a handler for a name the mapping already sends on that bus event, and keeps the name", () => {
     const placeOrder = () => ({});
 
-    const accepted = acceptExtraEvents({ begin_checkout: { beginCheckout: () => ({}), placeOrder } });
+    const accepted = acceptExtraEvents({ view_cart: { viewCart: () => ({}), placeOrder } });
 
-    expect(accepted).toEqual({ begin_checkout: { placeOrder } });
+    expect(accepted).toEqual({ view_cart: { placeOrder } });
     expect(hoisted.warnMock).toHaveBeenCalledTimes(1);
   });
 

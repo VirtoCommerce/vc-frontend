@@ -210,14 +210,14 @@ describe("startTracker", () => {
     const isOpen = ref(true);
 
     startTracker(buildRouter(), {
-      extraEvents: { begin_checkout: {}, "Not-A-Name": {} },
+      extraEvents: { view_cart: {}, "Not-A-Name": {} },
       gates: [() => isOpen.value],
     });
 
     const [{ collectedEvents, isCollecting }] = hoisted.queueOptionsMock.mock.calls[0] as [
       { collectedEvents: ReadonlySet<string>; isCollecting: () => boolean },
     ];
-    expect(collectedEvents).toEqual(new Set([...COLLECTED_EVENTS, "begin_checkout"]));
+    expect(collectedEvents).toEqual(new Set([...COLLECTED_EVENTS, "view_cart"]));
     expect(isCollecting()).toBe(true);
 
     isOpen.value = false;
@@ -242,29 +242,29 @@ describe("startTracker", () => {
   it("sends an event the mapping sends on a bus event once, and on another bus event its extra handler sends it too", async () => {
     startTracker(buildRouter(), {
       extraEvents: {
-        begin_checkout: {
-          beginCheckout: (cart) => ({ cart_id: cart.id }),
+        view_cart: {
+          viewCart: (cart) => ({ cart_id: cart.id }),
           placeOrder: (order) => ({ order_id: order.id }),
         },
       },
     });
     hoisted.captureMock.mockReset();
 
-    await busEvents().beginCheckout?.({
+    await busEvents().viewCart?.({
       id: "cart-1",
       currency: { code: "USD" },
       total: { amount: 1 },
       items: [],
     } as unknown as CartType);
 
-    expect(capturedNow()).toEqual([["begin_checkout", expect.objectContaining({ value: 1 })]]);
+    expect(capturedNow()).toEqual([["view_cart", expect.objectContaining({ value: 1 })]]);
 
     hoisted.captureMock.mockReset();
     await busEvents().placeOrder?.({ id: "order-1", items: [] } as unknown as CustomerOrderType);
 
     expect(capturedNow()).toEqual([
       ["place_order", expect.objectContaining({ transaction_id: "order-1" })],
-      ["begin_checkout", { order_id: "order-1" }],
+      ["view_cart", { order_id: "order-1" }],
     ]);
   });
 

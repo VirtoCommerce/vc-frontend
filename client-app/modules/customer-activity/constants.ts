@@ -27,6 +27,9 @@ export const COLLECTED_EVENTS: ReadonlySet<string> = new Set([
   "view_item",
   "add_to_cart",
   "update_cart_item",
+  "remove_from_cart",
+  "clear_cart",
+  "begin_checkout",
 ]);
 
 /** The event names the backend accepts; it drops any other without an error. */

@@ -179,7 +179,7 @@ describe("init", () => {
     history.replaceState(null, "", "/punchout/3f9c-token?utm_source=newsletter#top");
     const { router, addLaterRoutes } = buildAppRouter();
     router.beforeEach((to) => (to.path === "/" ? true : "/"));
-    const options: InitOptionsType = { extraEvents: { begin_checkout: {} }, gates: [() => true] };
+    const options: InitOptionsType = { extraEvents: { view_cart: {} }, gates: [() => true] };
 
     init(router, options);
     addLaterRoutes();

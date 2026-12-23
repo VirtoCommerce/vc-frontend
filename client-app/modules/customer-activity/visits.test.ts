@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { ANONYMOUS_ID_STORAGE_KEY, COLLECT_ANONYMOUS_KEY, ENABLED_KEY, FLUSH_DELAY_MS } from "./constants";
 import type { InputPushCustomerActivityEventsType } from "./api/graphql/types";
 import type { InitOptionsType } from "./types";
-import type { Product } from "@/core/api/graphql/types";
+import type { CartType, Product } from "@/core/api/graphql/types";
 import type { useAnalytics } from "@/core/composables/useAnalytics";
 import type { Router } from "vue-router";
 
@@ -518,5 +518,21 @@ describe("what happens before the tracker is there", () => {
     await send();
 
     expect(sentNames()).toEqual(["session_start", "search"]);
+  });
+});
+
+describe("an abandoned cart", () => {
+  it("can be read from what is collected without any option", async () => {
+    const cart = { currency: { code: "USD" }, total: { amount: 20 }, items: [] } as unknown as CartType;
+    await load("/cart", ALICE);
+    await send();
+    hoisted.pushMock.mockClear();
+
+    bus.analytics("beginCheckout", cart);
+    bus.analytics("removeItemsFromCart", []);
+    bus.analytics("clearCart", cart);
+    await send();
+
+    expect(sentNames()).toEqual(["begin_checkout", "remove_from_cart", "clear_cart"]);
   });
 });

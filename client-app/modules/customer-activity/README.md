@@ -27,20 +27,27 @@ Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same ru
 Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends
 ([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
 
-| Event                 | When                                                                     |
-| --------------------- | ------------------------------------------------------------------------ |
-| `session_start`       | A session begins, and again as its guest signs in                        |
-| `$pageview`           | After every router navigation, with `route_name` and `page_type`         |
-| `search`              | A search submitted from the search bar, or a barcode scanned             |
-| `view_search_results` | A page of search results loaded, with `results_count` and `results_page` |
-| `view_item`           | A product page shown                                                     |
-| `add_to_cart`         | Products added to the cart                                               |
-| `update_cart_item`    | The quantity of a cart line changed                                      |
+| Event                 | When                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `session_start`       | A session begins, and again as its guest signs in                                        |
+| `$pageview`           | After every router navigation, with `route_name` and `page_type`                         |
+| `search`              | A search submitted from the search bar, or a barcode scanned                             |
+| `view_search_results` | A page of search results loaded, with `results_count` and `results_page`                 |
+| `view_item`           | A product page shown                                                                     |
+| `add_to_cart`         | Products added to the cart                                                               |
+| `update_cart_item`    | The quantity of a cart line changed                                                      |
+| `remove_from_cart`    | Lines removed on the cart page                                                           |
+| `clear_cart`          | The cart emptied at once, or by removing its last lines, then next to `remove_from_cart` |
+| `begin_checkout`      | The checkout made ready, which can be the opening of the cart page: see below            |
 
 The `value` of `add_to_cart` is the price times the quantity: for one product the price the page showed, without a
 discount the cart gives for the quantity, and for a bulk order the prices of the cart lines. A whole list added at once
 (a shopping list, the products saved for later) reaches the analytics bus without quantities, so that event has no
 `value` and its `items` no `quantity`. The same goes for a product whose price is not known.
+
+**`begin_checkout` alone is no sign of an intent to check out.** With the checkout on the cart page, which is the theme's
+default (`checkout_multistep_enabled` off) and the case of an external checkout, the storefront sends it every time the
+cart page is opened. Only with a checkout of several steps does it mean that the visitor went on to the first of them.
 
 `login` is not sent: the platform records sign-ins of storefront accounts itself, failed ones with their reason, and
 sees what the browser cannot (a sign-in on someone's behalf).
@@ -49,6 +56,10 @@ From the search bar, `search` reports the count of the bar's dropdown, which may
 number of results such a search really gave is `results_count` of `view_search_results` with `results_page` 1. A
 barcode scan looked up by exact match (a store with barcode search fields set) sends `search` from the results page,
 with the scanned code and the number of products it found; without those fields, a scan is a search bar search.
+
+So a report of the searches that found nothing counts `view_search_results` with `results_count` 0 and `results_page` 1,
+not `search` with `items_count` 0. A barcode looked up by exact match has no `view_search_results`: its `search` is the
+only event of it, and there `items_count` is the number found.
 
 `page_type` ([`page-type.ts`](./page-type.ts)) is the route name in snake_case for a named route, `home` for the root,
 and for a URL served by the slug matcher what its slug resolves to (`product`, `category`, `catalog`, `brand`, …). That
@@ -156,7 +167,7 @@ tracker takes both when it starts, after the first navigation.
 initCustomerActivity(router, {
   extraEvents: {
     // Sent by the module's own mapping already, so it needs no handler: listing it starts collecting it.
-    begin_checkout: {},
+    view_cart: {},
     // `requestQuote` is a custom bus event: see "Extending with Custom Events" in the `useAnalytics` README.
     quote_requested: {
       requestQuote: (quote) => ({ quote_id: quote.id, items_count: quote.items.length }),
@@ -169,9 +180,9 @@ initCustomerActivity(router, {
 ### `extraEvents`
 
 Each key is an event name to collect. Under it are the bus events that send it, each turning its arguments into the
-event's properties. A name the mapping already sends (`view_item_list`, `begin_checkout`, …) needs none. Its handler
+event's properties. A name the mapping already sends (`view_item_list`, `view_cart`, …) needs none. Its handler
 for a bus event the mapping sends it on is ignored, with a warning, so that bus event sends it once, with the mapping's
-properties; a handler for another bus event is kept (`begin_checkout` under `placeOrder` is sent next to
+properties; a handler for another bus event is kept (`view_cart` under `placeOrder` is sent next to
 `place_order`). A bus event can send several events: the module's own and every extra one kept for it are all sent,
 and one whose handler throws does not stop the others.
 
