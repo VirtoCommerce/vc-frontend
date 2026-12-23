@@ -63,8 +63,6 @@ const titleId = useComponentId("demo-home-why-buy");
 </script>
 
 <style lang="scss">
-@use "@/shared/demo-home/styles/demo-home-mixins" as *;
-
 .demo-home-why-buy {
   $column: "";
   $row: "";
@@ -73,28 +71,24 @@ const titleId = useComponentId("demo-home-why-buy");
   // Below `sm` everything stacks; up to `lg` the column and the narrow row share a line over the wide row; from
   // `lg` the column runs down the side of both rows.
   &__grid {
-    @include demo-home-gutter;
-
-    @apply grid;
+    @apply grid gap-5;
 
     @media (width >= theme("screens.sm")) {
       @apply grid-cols-[minmax(0,2fr)_minmax(0,1fr)];
     }
 
     @media (width >= theme("screens.lg")) {
-      @apply grid-cols-[minmax(0,374.667fr)_minmax(0,742fr)];
+      @apply grid-cols-[minmax(0,374.667fr)_minmax(0,742fr)] gap-6;
     }
   }
 
   &__column {
     $column: &;
 
-    @include demo-home-gutter;
-
-    @apply flex flex-col;
+    @apply flex flex-col gap-5;
 
     @media (width >= theme("screens.lg")) {
-      @apply row-span-2;
+      @apply row-span-2 gap-6;
     }
   }
 
@@ -102,12 +96,14 @@ const titleId = useComponentId("demo-home-why-buy");
   &__row {
     $row: &;
 
-    @include demo-home-gutter;
-
-    @apply flex flex-col;
+    @apply flex flex-col gap-5;
 
     @media (width >= theme("screens.sm")) {
       @apply min-h-[16.25rem] flex-row;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply gap-6;
     }
 
     // Up to `lg` the narrow row sits next to the column: its picture stacks over its card.

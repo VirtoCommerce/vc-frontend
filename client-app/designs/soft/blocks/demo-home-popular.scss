@@ -4,7 +4,7 @@
     @apply -mx-[--vc-plate-padding-x] flex snap-x snap-mandatory scroll-px-[--vc-plate-padding-x] gap-3 overflow-x-auto px-[--vc-plate-padding-x];
 
     @media (width >= theme("screens.lg")) {
-      @apply mx-0 grid gap-x-5 gap-y-[1.125rem] overflow-visible px-0;
+      @apply mx-0 grid gap-x-5 gap-y-4.5 overflow-visible px-0;
     }
   }
 

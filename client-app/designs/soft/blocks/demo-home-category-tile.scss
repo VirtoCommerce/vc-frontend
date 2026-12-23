@@ -1,16 +1,18 @@
 // The tile's grid, as the component writes it: the picture keeps its own corner, beside the text or under it.
 @mixin art-beside($text-min, $art-max) {
+  @apply gap-x-2;
+
   grid-template-columns: minmax($text-min, 1fr) minmax(0, $art-max);
   grid-template-rows: minmax(0, 1fr) auto auto auto auto;
   grid-template-areas: ". art" "eyebrow art" "name art" "meta art" "chips art";
-  column-gap: 0.5rem;
 }
 
 @mixin art-under($art-width, $art-min) {
+  @apply gap-x-0;
+
   grid-template-columns: minmax(0, 1fr) $art-width;
   grid-template-rows: auto auto auto auto 0.5rem minmax($art-min, 1fr);
   grid-template-areas: "eyebrow eyebrow" "name name" "meta meta" "chips chips" ". ." ". art";
-  column-gap: 0;
 }
 
 // A tone: a palette gradient that glows in its first colour on hover.

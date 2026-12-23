@@ -1,7 +1,8 @@
 <template>
   <RouterLink
     :to="to"
-    :class="['demo-home-hero-link', `demo-home-hero-link--${tone}`, `demo-home-hero-link--${corner}`]"
+    class="demo-home-hero-link"
+    :class="[`demo-home-hero-link--${tone}`, `demo-home-hero-link--${corner}`]"
   >
     <span class="demo-home-hero-link__icon">
       <VcIcon :name="icon" size="sm" />

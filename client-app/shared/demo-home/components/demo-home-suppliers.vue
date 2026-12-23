@@ -83,7 +83,7 @@ const titleId = useComponentId("demo-home-suppliers");
     background-color: color-mix(in srgb, currentColor 6%, transparent);
 
     @media (width >= theme("screens.sm")) {
-      @apply grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-0 p-[1.125rem];
+      @apply grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-0 p-4.5;
     }
   }
 

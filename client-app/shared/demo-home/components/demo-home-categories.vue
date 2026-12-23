@@ -18,7 +18,8 @@
         :art="tile.art"
         :eyebrow="tile.eyebrow"
         :meta="tile.meta"
-        :class="['demo-home-categories__tile', { 'demo-home-categories__tile--xl': tile.xl }]"
+        class="demo-home-categories__tile"
+        :class="{ 'demo-home-categories__tile--xl': tile.xl }"
       />
     </ul>
   </DemoHomePlate>

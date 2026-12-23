@@ -1,7 +1,7 @@
 <template>
   <li
+    class="demo-home-category-tile"
     :class="[
-      'demo-home-category-tile',
       `demo-home-category-tile--${tone}`,
       { 'demo-home-category-tile--xl': xl, 'demo-home-category-tile--with-art': art },
     ]"
@@ -58,9 +58,10 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
 // name or more chips make the tile taller instead.
 // The corner's width is the plate's size less the corner's reach into the padding, one value per breakpoint step,
 // so the plate is the same on every tile of a kind.
-@mixin art-beside($text-min, $art-max, $gap, $text-at: end) {
+@mixin art-beside($text-min, $art-max, $text-at: end) {
+  @apply gap-x-3;
+
   grid-template-columns: minmax($text-min, 1fr) minmax(0, $art-max);
-  column-gap: $gap;
 
   @if $text-at == end {
     grid-template-rows: minmax(0, 1fr) auto auto auto auto;
@@ -72,23 +73,25 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
 }
 
 @mixin art-under($corner) {
+  @apply gap-x-0;
+
   grid-template-columns: minmax(0, 1fr) $corner;
   grid-template-rows: auto auto auto auto 0.5rem minmax($corner, 1fr);
   grid-template-areas: "eyebrow eyebrow" "name name" "meta meta" "chips chips" ". ." ". art";
-  column-gap: 0;
 }
 
 // A wide tile on a phone: the picture beside the eyebrow and name, the meta and chips under both.
 @mixin art-by-name {
+  @apply gap-x-5;
+
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 7rem);
   grid-template-rows: minmax(0, 1fr) auto auto auto auto;
   grid-template-areas: ". art" "eyebrow art" "name art" "meta meta" "chips chips";
-  column-gap: 1.25rem;
 }
 
 // The grid sets a tile's size (demo-home-categories.vue); a tone sets its colours.
 .demo-home-category-tile {
-  $self: &;
+  $hovered: "";
   $xl: "";
   $with-art: "";
   $small: "";
@@ -111,6 +114,8 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   }
 
   &:hover {
+    $hovered: &;
+
     @apply -translate-y-[3px] shadow-md;
   }
 
@@ -143,11 +148,11 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     }
 
     @media (width >= theme("screens.lg")) {
-      @include art-beside(8rem, 5.75rem, 0.75rem);
+      @include art-beside(8rem, 5.75rem);
     }
 
     @media (width >= theme("screens.xl")) {
-      @include art-beside(8rem, 8.75rem, 0.75rem);
+      @include art-beside(8rem, 8.75rem);
     }
   }
 
@@ -159,7 +164,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     }
 
     @media (width >= theme("screens.sm")) and (width < theme("screens.lg")) {
-      @include art-beside(10rem, 11.5rem, 0.75rem, start);
+      @include art-beside(10rem, 11.5rem, start);
     }
 
     @media (width >= theme("screens.lg")) and (width < theme("screens.xl")) {
@@ -167,7 +172,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
     }
 
     @media (width >= theme("screens.xl")) {
-      @include art-beside(10.5rem, 9.5rem, 0.75rem);
+      @include art-beside(10.5rem, 9.5rem);
     }
   }
 
@@ -237,7 +242,7 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
       @apply transition-transform duration-200;
     }
 
-    #{$self}:hover & {
+    #{$hovered} & {
       @apply -translate-y-0.5 scale-[1.035];
     }
   }
@@ -261,19 +266,19 @@ const chips = computed(() => (props.category.childCategories ?? []).slice(0, pro
   }
 
   &__name {
-    @apply break-words font-heading text-[1rem] font-bold leading-tight;
+    @apply break-words font-heading text-base font-bold leading-tight;
 
     grid-area: name;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[1.25rem];
+      @apply text-xl leading-tight;
     }
 
     #{$xl} & {
-      @apply text-[1.5rem];
+      @apply text-2xl leading-tight;
 
       @media (width >= theme("screens.sm")) {
-        @apply text-[1.875rem];
+        @apply text-3xl leading-tight;
       }
     }
   }

@@ -70,7 +70,7 @@ const titleId = useComponentId("demo-home-changes");
   }
 
   &__value {
-    @apply mb-2 font-heading text-[1.5rem] font-black leading-none text-primary-500;
+    @apply mb-2 font-heading text-2xl font-black leading-none text-primary-500;
 
     @media (width >= theme("screens.sm")) {
       @apply text-[2.125rem];
@@ -84,7 +84,7 @@ const titleId = useComponentId("demo-home-changes");
   &__quote {
     @include demo-home-ink;
 
-    @apply flex flex-col gap-[1.125rem] rounded-[--vc-radius] p-5;
+    @apply flex flex-col gap-4.5 rounded-[--vc-radius] p-5;
 
     @media (width >= theme("screens.sm")) {
       @apply p-8;

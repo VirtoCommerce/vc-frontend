@@ -15,7 +15,7 @@
     @apply font-bold tracking-[-0.035em];
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[2.25rem];
+      @apply text-4xl leading-none;
     }
   }
 
@@ -32,7 +32,7 @@
   }
 
   &__text {
-    @apply text-[1.25rem] leading-[1.75rem];
+    @apply text-xl;
   }
 
   &__avatar {

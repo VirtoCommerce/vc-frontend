@@ -1,6 +1,7 @@
 <template>
   <div
-    :class="['demo-home-why-buy-card', `demo-home-why-buy-card--${tone}`, { 'demo-home-why-buy-card--large': large }]"
+    class="demo-home-why-buy-card"
+    :class="[`demo-home-why-buy-card--${tone}`, { 'demo-home-why-buy-card--large': large }]"
   >
     <h3 class="demo-home-why-buy-card__title">{{ title }}</h3>
 
@@ -48,7 +49,7 @@ defineProps<IProps>();
   }
 
   &__title {
-    @apply font-heading text-[1.25rem] font-black leading-[1.2];
+    @apply font-heading text-xl font-black leading-[1.2];
 
     @media (width >= theme("screens.sm")) {
       @apply text-[1.625rem];

@@ -29,18 +29,18 @@
   }
 
   &__value {
-    @apply text-[1.5rem] font-bold leading-none tracking-[-0.025em];
+    @apply text-2xl font-bold leading-none tracking-tight;
 
     @media (width >= theme("screens.sm")) {
-      @apply text-[1.875rem];
+      @apply text-3xl leading-none;
     }
 
     @media (width >= theme("screens.md")) {
-      @apply text-[2.25rem];
+      @apply text-4xl leading-none;
     }
 
     @media (width >= theme("screens.lg")) {
-      @apply text-[3rem];
+      @apply text-5xl leading-none;
     }
 
     #{$stat}:nth-child(2) & {

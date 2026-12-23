@@ -1,5 +1,5 @@
 <template>
-  <section :class="['demo-home-plate', `demo-home-plate--${tone}`]">
+  <section class="demo-home-plate" :class="{ 'demo-home-plate--ink': tone === 'ink' }">
     <slot />
   </section>
 </template>

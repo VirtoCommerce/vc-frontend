@@ -1,5 +1,5 @@
 <template>
-  <div :class="['demo-home-heading', { 'demo-home-heading--inverse': inverse }]">
+  <div class="demo-home-heading" :class="{ 'demo-home-heading--inverse': inverse }">
     <div class="demo-home-heading__copy">
       <p class="demo-home-heading__eyebrow">{{ eyebrow }}</p>
 

@@ -7,7 +7,7 @@
 
   // The kit's soft h1 below `lg`.
   &__title {
-    @apply mb-[1.125rem];
+    @apply mb-4.5;
 
     @media (width >= theme("screens.lg")) {
       --vc-typography-font-size: 3.125rem;
