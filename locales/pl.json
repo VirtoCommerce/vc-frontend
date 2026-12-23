@@ -1454,6 +1454,19 @@
         "key_feature_1": "Skupiony na wynikach",
         "key_feature_2": "Wiarygodny",
         "key_feature_3": "Niezawodny"
+      },
+      "feature_descriptions_block": {
+        "title": "Zarządzanie komercyjne nigdy nie było tak proste",
+        "feature_1": "Zarządzanie kontem korporacyjnym",
+        "feature_2": "Zarządzanie ofertami i negocjacjami cenowymi",
+        "feature_3": "Wiele sklepów, kanałów i lokalizacji",
+        "feature_4": "Dostosowanie B2B i zarządzanie cenami"
+      },
+      "subscription_block": {
+        "subscribe_now": "Subskrybuj teraz!",
+        "info_message": "Pozostań&nbsp;połączony&nbsp;z&nbsp;nowościami sklepu B2B!",
+        "email_placeholder": "Twój e-mail",
+        "subscribe_button": "Subskrybuj"
       }
     },
     "demo_home": {

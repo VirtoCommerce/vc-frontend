@@ -1454,6 +1454,19 @@
         "key_feature_1": "Result oriented",
         "key_feature_2": "Trustworthy",
         "key_feature_3": "Reliable"
+      },
+      "feature_descriptions_block": {
+        "title": "Commercial management has never been that easy",
+        "feature_1": "Corporate account management",
+        "feature_2": "Quote management and price negotiation",
+        "feature_3": "Multiple stores, channels, and locations",
+        "feature_4": "B2B customization and price management"
+      },
+      "subscription_block": {
+        "subscribe_now": "Subscribe now!",
+        "info_message": "Stay&nbsp;connected&nbsp;to&nbsp;B2B&nbsp;store&nbsp;news!",
+        "email_placeholder": "Your email",
+        "subscribe_button": "Subscribe"
       }
     },
     "demo_home": {

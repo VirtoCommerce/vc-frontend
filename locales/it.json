@@ -1454,6 +1454,19 @@
         "key_feature_1": "Orientato ai risultati",
         "key_feature_2": "Affidabile",
         "key_feature_3": "Affidabile"
+      },
+      "feature_descriptions_block": {
+        "title": "La gestione commerciale non è mai stata così facile",
+        "feature_1": "Gestione account aziendale",
+        "feature_2": "Gestione delle offerte e negoziazione dei prezzi",
+        "feature_3": "Molteplici negozi, canali e sedi",
+        "feature_4": "Personalizzazione B2B e gestione dei prezzi"
+      },
+      "subscription_block": {
+        "subscribe_now": "Iscriviti ora!",
+        "info_message": "Rimani&nbsp;connesso&nbsp;alle&nbsp;novità&nbsp;del&nbsp;negozio&nbsp;B2B!",
+        "email_placeholder": "La tua email",
+        "subscribe_button": "Iscriviti"
       }
     },
     "demo_home": {

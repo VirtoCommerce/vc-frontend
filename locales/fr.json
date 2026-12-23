@@ -1454,6 +1454,19 @@
         "key_feature_1": "Orienté vers les résultats",
         "key_feature_2": "Fiable",
         "key_feature_3": "Sûr"
+      },
+      "feature_descriptions_block": {
+        "title": "La gestion commerciale n'a jamais été aussi facile",
+        "feature_1": "Gestion des comptes d'entreprise",
+        "feature_2": "Gestion des devis et négociation des prix",
+        "feature_3": "Multiples magasins, canaux et emplacements",
+        "feature_4": "Personnalisation B2B et gestion des prix"
+      },
+      "subscription_block": {
+        "subscribe_now": "Abonnez-vous maintenant !",
+        "info_message": "Restez&nbsp;connecté&nbsp;aux&nbsp;actualités&nbsp;du&nbsp;magasin&nbsp;B2B !",
+        "email_placeholder": "Votre e-mail",
+        "subscribe_button": "S'abonner"
       }
     },
     "demo_home": {

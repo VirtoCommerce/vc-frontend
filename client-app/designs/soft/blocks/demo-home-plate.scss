@@ -1,4 +1,4 @@
-// The home's plates are drawn as a soft widget is, with the plate's own padding.
+// The demo home's plates are drawn as a soft widget is, with the plate's own padding.
 .demo-home-plate {
   @apply gap-y-8 rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
 

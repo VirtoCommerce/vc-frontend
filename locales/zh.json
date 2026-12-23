@@ -1454,6 +1454,19 @@
         "key_feature_1": "结果导向",
         "key_feature_2": "可信赖",
         "key_feature_3": "可靠"
+      },
+      "feature_descriptions_block": {
+        "title": "商业管理从未如此简单",
+        "feature_1": "公司账户管理",
+        "feature_2": "报价管理与价格谈判",
+        "feature_3": "多店铺、多渠道和多地点",
+        "feature_4": "B2B 自定义和价格管理"
+      },
+      "subscription_block": {
+        "subscribe_now": "立即订阅！",
+        "info_message": "保持&nbsp;与&nbsp;B2B&nbsp;商店&nbsp;新闻&nbsp;的联系！",
+        "email_placeholder": "您的电子邮件",
+        "subscribe_button": "订阅"
       }
     },
     "demo_home": {

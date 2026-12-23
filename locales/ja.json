@@ -1454,6 +1454,19 @@
         "key_feature_1": "結果重視",
         "key_feature_2": "信頼性",
         "key_feature_3": "安定性"
+      },
+      "feature_descriptions_block": {
+        "title": "これまでにない簡単な商取引管理",
+        "feature_1": "法人アカウント管理",
+        "feature_2": "見積管理と価格交渉",
+        "feature_3": "複数店舗、チャネル、拠点対応",
+        "feature_4": "B2Bカスタマイズと価格管理"
+      },
+      "subscription_block": {
+        "subscribe_now": "今すぐ登録！",
+        "info_message": "B2Bストアの最新情報をお届けします！",
+        "email_placeholder": "メールアドレス",
+        "subscribe_button": "登録"
       }
     },
     "demo_home": {

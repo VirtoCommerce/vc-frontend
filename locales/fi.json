@@ -1454,6 +1454,19 @@
         "key_feature_1": "Tulossuuntautunut",
         "key_feature_2": "Luotettava",
         "key_feature_3": "Toimiva"
+      },
+      "feature_descriptions_block": {
+        "title": "Yrityshallinta ei ole koskaan ollut näin helppoa",
+        "feature_1": "Yritystilien hallinta",
+        "feature_2": "Tarjousten hallinta ja hintaneuvottelut",
+        "feature_3": "Useat kaupat, kanavat ja sijainnit",
+        "feature_4": "B2B-mukautus ja hintojen hallinta"
+      },
+      "subscription_block": {
+        "subscribe_now": "Tilaa nyt!",
+        "info_message": "Pysy&nbsp;yhteydessä&nbsp;B2B-kaupan uutisiin!",
+        "email_placeholder": "Sähköpostiosoitteesi",
+        "subscribe_button": "Tilaa"
       }
     },
     "demo_home": {

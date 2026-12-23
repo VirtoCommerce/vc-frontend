@@ -72,6 +72,7 @@
     @include meta.load-css("blocks/mobile-menu-link");
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
+    @include meta.load-css("blocks/home");
     @include meta.load-css("blocks/demo-home");
     @include meta.load-css("blocks/demo-home-plate");
     @include meta.load-css("blocks/demo-home-heading");
