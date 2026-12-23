@@ -1,17 +1,22 @@
 import { getSlugRoutePermalink } from "@/shared/layout/composables/usePageLayout";
 import { readMoment } from "./moment";
 import { getRoutePageType, resolveSlugPageType } from "./page-type";
-import type { CaptureType } from "./types";
+import type { CaptureType, MomentType } from "./types";
 import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
-/**
- * Sent after the navigation: only then is the route resolved, and the view can say which page it was.
- * Returns what sends a view still waiting for its type at once, untyped, for a page about to be left.
- */
-export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): () => void {
+type PageViewsType = {
+  /** For a page viewed before the views were tracked, as of then. */
+  sendPageView: (route: RouteLocationNormalizedGeneric, viewed: MomentType) => void;
+  /** Sends a view still waiting for its type at once, untyped, for a page about to be left. */
+  sendPendingPageView: () => void;
+};
+
+/** Sent after the navigation: only then is the route resolved, and the view can say which page it was. */
+export function trackPageViews(router: Router, capture: CaptureType, isCollecting: () => boolean): PageViewsType {
   let sendPendingView: (() => void) | undefined;
 
-  function sendPageView(route: RouteLocationNormalizedGeneric): void {
+  // Its moment is fixed now: by the time a view gets its type, the visitor may be on another page, or be someone else.
+  function sendPageView(route: RouteLocationNormalizedGeneric, viewed: MomentType): void {
     // A slug page left before its type came back was still viewed: it goes out untyped, ahead of the next view.
     sendPendingView?.();
 
@@ -19,9 +24,6 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     if (!isCollecting()) {
       return;
     }
-
-    // Fixed now: by the time a view gets its type, the visitor may be on another page, or be someone else.
-    const viewed = readMoment(route);
 
     function capturePageView(pageType: string | undefined): void {
       capture("$pageview", { route_name: route.name ? String(route.name) : undefined, page_type: pageType }, viewed);
@@ -52,14 +54,11 @@ export function trackPageViews(router: Router, capture: CaptureType, isCollectin
     void sendWhenTyped(permalink);
   }
 
-  // Started after the first navigation, which `afterEach` no longer reports.
-  sendPageView(router.currentRoute.value);
-
   router.afterEach((to, _from, failure) => {
     if (!failure) {
-      sendPageView(to);
+      sendPageView(to, readMoment(to));
     }
   });
 
-  return () => sendPendingView?.();
+  return { sendPageView, sendPendingPageView: () => sendPendingView?.() };
 }

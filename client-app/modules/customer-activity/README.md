@@ -110,6 +110,10 @@ with storage blocked it lives no longer than the page. It goes on or ends as fol
   sent: after a sign-in that expired it is the id of the account last signed in on this browser. So in this version a
   guest's browsing does **not** join the guest's order. The link returns once the theme stops reusing an account's id
   for a guest, or through a cart id.
+- The tracker is a chunk of its own, loaded only for a store with the module on. What happens before it is there — bus
+  events and page views — is recorded from the start ([`early-actions.ts`](./early-actions.ts)), up to 50 actions, and
+  handed over with its own time, page and visitor. The gates are asked both then and at the hand-over. When the chunk
+  cannot be loaded, it is dropped.
 - Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent a second later,
   or at once when the page is hidden or left: in one request, or in one for each session and `anonymousId` among them,
   since a request names one of each. An event keeps those it was captured with, whoever is there when it is sent. Every

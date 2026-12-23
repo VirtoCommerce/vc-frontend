@@ -1,22 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { COLLECTED_EVENTS, SESSION_START_EVENT, SESSION_STORAGE_KEY, TRACKER_NAME } from "./constants";
+import { COLLECTED_EVENTS, SESSION_START_EVENT, SESSION_STORAGE_KEY } from "./constants";
+import type { TakeOverType } from "./early-actions";
 import type { InitOptionsType } from "./types";
 import type { CartType, CustomerOrderType, Product } from "@/core/api/graphql/types";
-import type { TrackerType } from "@/core/types/analytics";
-import type { Router } from "vue-router";
+import type { TrackerEventsType } from "@/core/types/analytics";
+import type { RouteLocationNormalizedGeneric, Router } from "vue-router";
 
 const hoisted = vi.hoisted(() => {
   const sendPendingPageViewMock = vi.fn();
+  const sendPageViewMock = vi.fn();
 
   return {
     captureMock: vi.fn(),
     flushMock: vi.fn(),
     queueOptionsMock: vi.fn(),
-    addTrackerMock: vi.fn(),
+    takeOverMock: vi.fn<TakeOverType>(),
     sendPendingPageViewMock,
-    trackPageViewsMock: vi.fn(() => sendPendingPageViewMock),
+    sendPageViewMock,
+    trackPageViewsMock: vi.fn(() => ({
+      sendPageView: sendPageViewMock,
+      sendPendingPageView: sendPendingPageViewMock,
+    })),
     timeoutMinutes: 30,
   };
 });
@@ -39,10 +45,6 @@ vi.mock("./page-views", () => ({
   trackPageViews: hoisted.trackPageViewsMock,
 }));
 
-vi.mock("@/core/composables/useAnalytics", () => ({
-  useAnalytics: () => ({ addTracker: hoisted.addTrackerMock }),
-}));
-
 vi.mock("@/core/composables/useModuleSettings", () => ({
   useModuleSettings: () => ({ isEnabled: () => true, getSettingValue: () => hoisted.timeoutMinutes }),
 }));
@@ -61,15 +63,22 @@ let scope = effectScope();
 
 /** In a scope, so the watchers and page listeners of one case are gone before the next one counts its own. */
 function startTracker(router: Router, options?: InitOptionsType, landingLocation = "/"): void {
-  scope.run(() => startTrackerOutsideScope(router, landingLocation, options));
+  scope.run(() => startTrackerOutsideScope(router, landingLocation, hoisted.takeOverMock, options));
 }
 
 function buildRouter() {
   return createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { template: "<div />" } }] });
 }
 
-function registeredTracker(): TrackerType {
-  return hoisted.addTrackerMock.mock.calls[0][0] as TrackerType;
+/** Name and properties: none of these events names a moment, as each happens now. */
+function capturedNow(): unknown[] {
+  return hoisted.captureMock.mock.calls.map(([name, properties, moment]) =>
+    moment === undefined ? [name, properties] : moment,
+  );
+}
+
+function busEvents(): TrackerEventsType {
+  return hoisted.takeOverMock.mock.calls[0][0];
 }
 
 type QueueOptionsType = Parameters<typeof import("./composables/useActivityQueue").useActivityQueue>[0];
@@ -89,6 +98,7 @@ describe("startTracker", () => {
     isAuthenticated.value = false;
     organization.value = null;
     hoisted.timeoutMinutes = 30;
+    hoisted.takeOverMock.mockReset().mockReturnValue([]);
   });
 
   afterEach(() => {
@@ -102,7 +112,7 @@ describe("startTracker", () => {
 
     startTracker(router);
 
-    expect(registeredTracker().meta?.name).toBe(TRACKER_NAME);
+    expect(hoisted.takeOverMock).toHaveBeenCalledTimes(1);
     expect(hoisted.trackPageViewsMock).toHaveBeenCalledWith(router, hoisted.captureMock, expect.any(Function));
   });
 
@@ -221,9 +231,9 @@ describe("startTracker", () => {
     });
     hoisted.captureMock.mockReset();
 
-    await registeredTracker().events.addItemToWishList?.({ code: "SKU-1" } as Product);
+    await busEvents().addItemToWishList?.({ code: "SKU-1" } as Product);
 
-    expect(hoisted.captureMock.mock.calls).toEqual([
+    expect(capturedNow()).toEqual([
       ["add_to_wishlist", expect.objectContaining({ items: [expect.objectContaining({ item_id: "SKU-1" })] })],
       ["wishlist_added", { item_id: "SKU-1" }],
     ]);
@@ -240,19 +250,19 @@ describe("startTracker", () => {
     });
     hoisted.captureMock.mockReset();
 
-    await registeredTracker().events.beginCheckout?.({
+    await busEvents().beginCheckout?.({
       id: "cart-1",
       currency: { code: "USD" },
       total: { amount: 1 },
       items: [],
     } as unknown as CartType);
 
-    expect(hoisted.captureMock.mock.calls).toEqual([["begin_checkout", expect.objectContaining({ value: 1 })]]);
+    expect(capturedNow()).toEqual([["begin_checkout", expect.objectContaining({ value: 1 })]]);
 
     hoisted.captureMock.mockReset();
-    await registeredTracker().events.placeOrder?.({ id: "order-1", items: [] } as unknown as CustomerOrderType);
+    await busEvents().placeOrder?.({ id: "order-1", items: [] } as unknown as CustomerOrderType);
 
-    expect(hoisted.captureMock.mock.calls).toEqual([
+    expect(capturedNow()).toEqual([
       ["place_order", expect.objectContaining({ transaction_id: "order-1" })],
       ["begin_checkout", { order_id: "order-1" }],
     ]);
@@ -262,13 +272,38 @@ describe("startTracker", () => {
     startTracker(buildRouter());
     hoisted.captureMock.mockReset();
 
-    await registeredTracker().events.search?.("bolt", [{ code: "A" }], 3);
+    await busEvents().search?.("bolt", [{ code: "A" }], 3);
 
-    expect(hoisted.captureMock).toHaveBeenCalledWith("search", {
-      search_term: "bolt",
-      items_count: 3,
-      visible_items: "A",
-    });
+    expect(hoisted.captureMock).toHaveBeenCalledWith(
+      "search",
+      { search_term: "bolt", items_count: 3, visible_items: "A" },
+      undefined,
+    );
+  });
+
+  it("records what happened before it as of then, whatever the bus event's own handlers do", () => {
+    const [first, second] = [new Date("2026-12-01T10:00:00Z"), new Date("2026-12-01T10:00:01Z")].map(
+      (occurredDate) => ({
+        identity: undefined,
+        occurredDate,
+        page: { path: "/bolts", query: {} },
+      }),
+    );
+    const viewed = buildRouter().resolve("/") as RouteLocationNormalizedGeneric;
+    hoisted.takeOverMock.mockReturnValue([
+      { viewed, moment: first },
+      { busEvent: "clearCart", args: [], moment: second },
+      { busEvent: "customEvent", args: [], moment: second },
+      { busEvent: "search", args: ["bolt", [], 3], moment: second },
+    ]);
+
+    startTracker(buildRouter());
+
+    expect(hoisted.sendPageViewMock).toHaveBeenCalledExactlyOnceWith(viewed, first);
+    expect(hoisted.captureMock.mock.calls).toEqual([
+      [SESSION_START_EVENT, undefined, first],
+      ["search", expect.objectContaining({ search_term: "bolt" }), second],
+    ]);
   });
 
   it("sends what is queued with keepalive when the page is hidden or left, a view waiting for its type first", () => {

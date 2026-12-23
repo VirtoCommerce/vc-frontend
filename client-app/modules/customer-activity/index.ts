@@ -3,6 +3,7 @@ import { IS_DEVELOPMENT } from "@/core/constants";
 import { Logger } from "@/core/utilities/logger";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { DEBUG_PREFIX, ENABLED_KEY, MODULE_ID } from "./constants";
+import { recordEarlyActions } from "./early-actions";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
 
@@ -37,12 +38,14 @@ async function checkOptions({ extraEvents }: InitOptionsType): Promise<void> {
 async function start(router: Router, options: InitOptionsType): Promise<void> {
   // Read before the first navigation: a guard may redirect it, as a store closed to guests does with every page.
   const landingLocation = router.options.history.location;
+  const takeOver = recordEarlyActions(router, options.gates);
 
   try {
     // After the first navigation: by then every module and plugin has added its routes.
     const [{ startTracker }] = await Promise.all([import("./tracker"), router.isReady()]);
-    startTracker(router, landingLocation, options);
+    startTracker(router, landingLocation, takeOver, options);
   } catch (e) {
+    takeOver({});
     ignoreChunkLoadFailure(e);
     Logger.error(DEBUG_PREFIX, "tracker not started", e);
   }

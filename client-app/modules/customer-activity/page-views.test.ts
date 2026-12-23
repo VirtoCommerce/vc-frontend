@@ -21,6 +21,7 @@ vi.mock("@/shared/account/composables/useUser", () => ({
 }));
 
 const { trackPageViews } = await import("./page-views");
+const { readMoment } = await import("./moment");
 
 const Page = { template: "<div />" };
 
@@ -68,7 +69,10 @@ function deferSlugLookup(): (objectType: string) => Promise<void> {
 async function startOn(path: string, isCollecting = (): boolean => true): Promise<Router> {
   const router = buildRouter();
   await router.push(path);
-  trackPageViews(router, hoisted.captureMock, isCollecting);
+  trackPageViews(router, hoisted.captureMock, isCollecting).sendPageView(
+    router.currentRoute.value,
+    readMoment(router.currentRoute.value),
+  );
   return router;
 }
 
@@ -134,15 +138,16 @@ describe("trackPageViews", () => {
     const answerSlugLookup = deferSlugLookup();
     const router = buildRouter();
     await router.push("/bolts/carriage-bolt");
-    const sendPendingView = trackPageViews(router, hoisted.captureMock, () => true);
+    const { sendPageView, sendPendingPageView } = trackPageViews(router, hoisted.captureMock, () => true);
+    sendPageView(router.currentRoute.value, readMoment(router.currentRoute.value));
 
-    sendPendingView();
+    sendPendingPageView();
 
     expect(pageViews()).toMatchObject([{ properties: { route_name: "Matcher" }, path: "/bolts/carriage-bolt" }]);
     expect(pageViews()[0].properties.page_type).toBeUndefined();
 
     await answerSlugLookup("CatalogProduct");
-    sendPendingView();
+    sendPendingPageView();
 
     expect(pageViews()).toHaveLength(1);
   });
@@ -198,6 +203,11 @@ describe("trackPageViews", () => {
     trackPageViews(router, hoisted.captureMock, () => true);
 
     await router.push("/sign-in");
+
+    expect(pageViews()).toHaveLength(0);
+
+    await router.push("/bolts");
+    await flushPromises();
 
     expect(pageViews()).toHaveLength(1);
   });

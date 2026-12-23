@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { ANONYMOUS_ID_STORAGE_KEY, COLLECT_ANONYMOUS_KEY, ENABLED_KEY, FLUSH_DELAY_MS } from "./constants";
 import type { InputPushCustomerActivityEventsType } from "./api/graphql/types";
 import type { InitOptionsType } from "./types";
+import type { Product } from "@/core/api/graphql/types";
 import type { useAnalytics } from "@/core/composables/useAnalytics";
 import type { Router } from "vue-router";
 
@@ -167,6 +168,8 @@ function deferSlugLookup(): () => Promise<void> {
     await vi.advanceTimersByTimeAsync(0);
   };
 }
+
+const product = { code: "SKU-1", name: "Bolt", price: { actual: { amount: 10 }, list: { amount: 10 } } } as Product;
 
 // The first import of what the module depends on is slow, and no single test's to wait for.
 beforeAll(async () => {
@@ -469,6 +472,50 @@ describe("a session start", () => {
     hoisted.pushMock.mockClear();
 
     await search("bolt");
+
+    expect(sentNames()).toEqual(["session_start", "search"]);
+  });
+});
+
+describe("what happens before the tracker is there", () => {
+  it("is recorded with its own time and page, every page viewed included", async () => {
+    const router = await land("/bolts/carriage-bolt", undefined);
+    const viewedAt = new Date().toISOString();
+    bus.analytics("viewItem", product);
+    vi.setSystemTime(Date.now() + 5000);
+    await router.push("/cart");
+    await startTracker();
+    await send();
+
+    const context = { path: "/bolts/carriage-bolt", landing_path: "/bolts/carriage-bolt" };
+    expect(sent("session_start")).toMatchObject([{ occurredDate: viewedAt, context }]);
+    expect(sent("view_item")).toMatchObject([{ occurredDate: viewedAt, context }]);
+    expect(sent("$pageview")).toMatchObject([
+      { occurredDate: viewedAt, context },
+      { occurredDate: new Date(Date.parse(viewedAt) + 5000).toISOString(), context: { path: "/cart" } },
+    ]);
+  });
+
+  it("is not recorded for a visitor who came after", async () => {
+    await land("/cart", undefined);
+    bus.analytics("search", "bolt", [], 1);
+    setVisitor(ALICE);
+    await startTracker();
+    await search("nut");
+
+    expect(sent("$pageview")).toEqual([]);
+    expect(sent("search")).toHaveLength(1);
+    expect(sent().every(({ userId }) => userId === "alice")).toBe(true);
+  });
+
+  it("is not recorded when a gate was closed then, though it opens before the tracker is there", async () => {
+    let isOpen = false;
+    await land("/cart", undefined, { gates: [() => isOpen] });
+    bus.analytics("search", "bolt", [], 1);
+    isOpen = true;
+    bus.analytics("search", "nut", [], 1);
+    await startTracker();
+    await send();
 
     expect(sentNames()).toEqual(["session_start", "search"]);
   });

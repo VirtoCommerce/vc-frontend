@@ -4,10 +4,12 @@ import { effectScope, ref } from "vue";
 import { createMemoryHistory, createRouter, createWebHistory } from "vue-router";
 import { DEBUG_PREFIX, ENABLED_KEY, SESSION_STORAGE_KEY } from "./constants";
 import type { InitOptionsType } from "./types";
+import type { TrackerType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
 
 const hoisted = vi.hoisted(() => ({
   startTrackerMock: vi.fn(),
+  addTrackerMock: vi.fn(),
   pushMock: vi.fn(),
   warnMock: vi.fn(),
   errorMock: vi.fn(),
@@ -43,11 +45,11 @@ vi.mock("./api/graphql/mutations/pushCustomerActivityEvents", () => ({
 }));
 
 vi.mock("./page-views", () => ({
-  trackPageViews: () => vi.fn(),
+  trackPageViews: () => ({ sendPageView: vi.fn(), sendPendingPageView: vi.fn() }),
 }));
 
 vi.mock("@/core/composables/useAnalytics", () => ({
-  useAnalytics: () => ({ addTracker: vi.fn() }),
+  useAnalytics: () => ({ addTracker: hoisted.addTrackerMock }),
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
@@ -139,6 +141,7 @@ describe("init", () => {
     await settle();
 
     expect(hoisted.startTrackerMock).not.toHaveBeenCalled();
+    expect(hoisted.addTrackerMock).not.toHaveBeenCalled();
   });
 
   it("checks the options in development mode, warning of a refused name, and starts nothing", async () => {
@@ -156,6 +159,7 @@ describe("init", () => {
     );
     expect(hoisted.startTrackerMock).not.toHaveBeenCalled();
     expect(hoisted.pushMock).not.toHaveBeenCalled();
+    expect(hoisted.addTrackerMock).not.toHaveBeenCalled();
   });
 
   it("checks nothing in development mode while the store has the module off", async () => {
@@ -189,6 +193,7 @@ describe("init", () => {
     expect(hoisted.startTrackerMock).toHaveBeenCalledExactlyOnceWith(
       router,
       "/punchout/3f9c-token?utm_source=newsletter#top",
+      expect.any(Function),
       options,
     );
   });
@@ -227,5 +232,6 @@ describe("init", () => {
       expect.objectContaining({ message: "chunk not loaded" }),
     );
     expect(hoisted.errorMock).toHaveBeenCalledTimes(1);
+    expect((hoisted.addTrackerMock.mock.calls[0][0] as TrackerType).events.search).toBeUndefined();
   });
 });

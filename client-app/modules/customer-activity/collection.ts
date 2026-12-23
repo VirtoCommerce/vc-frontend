@@ -1,7 +1,7 @@
 import { Logger } from "@/core/utilities/logger";
 import { COLLECTED_EVENTS, DEBUG_PREFIX, EVENT_NAME_PATTERN, SERVER_EVENT_NAMES } from "./constants";
 import { MAPPED_EVENT_NAMES } from "./events";
-import type { BusEventPropertiesType, CaptureType, CollectionGateType, ExtraEventsType } from "./types";
+import type { BusEventPropertiesType, CaptureType, ExtraEventsType } from "./types";
 import type { TrackerEventsType } from "@/core/types/analytics";
 
 type HandlerType = (...args: unknown[]) => void | Promise<void>;
@@ -54,19 +54,6 @@ function getRefusal(name: string): string | undefined {
   }
 
   return undefined;
-}
-
-export function createCollectionGate(gates: readonly CollectionGateType[] = []): () => boolean {
-  return () =>
-    gates.every((gate) => {
-      try {
-        return gate();
-      } catch (e) {
-        // Closed: a gate keeps out what must not be recorded, and a broken one must not let it through.
-        Logger.error(DEBUG_PREFIX, "collection gate failed", e);
-        return false;
-      }
-    });
 }
 
 /** Every handler of a bus event runs, the module's own first, so an extra event never takes another's place. */

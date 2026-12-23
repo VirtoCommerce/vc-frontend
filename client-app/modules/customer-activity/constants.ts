@@ -58,6 +58,12 @@ export const MAX_KEEPALIVE_BATCH_BYTES = 32 * 1024;
 /** The backend reads this many events of a request and ignores the rest. */
 export const MAX_BATCH_SIZE = 50;
 
+/**
+ * What is kept until the tracker's chunk is loaded: as many as one request carries. A page gets a handful in before it,
+ * and must not go on keeping them when the chunk never comes.
+ */
+export const MAX_EARLY_ACTIONS = 50;
+
 /** Long enough to put the events of one navigation into one request, short enough to lose little on a closed tab. */
 export const FLUSH_DELAY_MS = 1000;
 

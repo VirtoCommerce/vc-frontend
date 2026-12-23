@@ -1,24 +1,28 @@
 import { useEventListener } from "@vueuse/core";
 import { watch } from "vue";
-import { useAnalytics } from "@/core/composables/useAnalytics";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
+import { Logger } from "@/core/utilities/logger";
 import { useUser } from "@/shared/account/composables/useUser";
 import { resetAnonymousId } from "./anonymous-id";
-import { acceptExtraEvents, addExtraEvents, createCollectionGate } from "./collection";
+import { acceptExtraEvents, addExtraEvents } from "./collection";
 import { useActivityQueue } from "./composables/useActivityQueue";
-import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, MODULE_ID, SESSION_START_EVENT, TRACKER_NAME } from "./constants";
+import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, DEBUG_PREFIX, MODULE_ID, SESSION_START_EVENT } from "./constants";
 import { createAnalyticsEvents } from "./events";
+import { createCollectionGate } from "./gates";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
 import { trackPageViews } from "./page-views";
 import { changeVisitor, continueSession, openSession } from "./session";
 import { getSessionTimeoutMs } from "./session-timeout";
-import type { InitOptionsType } from "./types";
+import type { EarlyActionType, TakeOverType } from "./early-actions";
+import type { CaptureType, InitOptionsType, MomentType } from "./types";
+import type { TrackerEventsType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
 
 export function startTracker(
   router: Router,
   landingLocation: string,
+  takeOver: TakeOverType,
   { extraEvents, gates }: InitOptionsType = {},
 ): void {
   const { isEnabled } = useModuleSettings(MODULE_ID);
@@ -30,31 +34,50 @@ export function startTracker(
     readMoment: () => readMoment(router.currentRoute.value),
     getSession: (moment) => continueSession(moment, getSessionTimeoutMs()),
   });
+  const { sendPageView, sendPendingPageView } = trackPageViews(router, capture, isCollecting);
+
+  function createBusEvents(moment?: MomentType): TrackerEventsType {
+    const captureThen: CaptureType = (eventName, properties) => capture(eventName, properties, moment);
+
+    return addExtraEvents(createAnalyticsEvents(captureThen), acceptedEvents, captureThen);
+  }
+
+  function replay(action: EarlyActionType): void {
+    if ("viewed" in action) {
+      sendPageView(action.viewed, action.moment);
+      return;
+    }
+
+    const events = createBusEvents(action.moment) as Record<string, ((...args: unknown[]) => void) | undefined>;
+
+    try {
+      events[action.busEvent]?.(...action.args);
+    } catch (e) {
+      Logger.error(DEBUG_PREFIX, `early "${action.busEvent}" not recorded`, e);
+    }
+  }
 
   // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.
   openSession(readMoment(router.resolve(landingLocation)), getSessionTimeoutMs());
 
+  const earlyActions = takeOver(createBusEvents());
+
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.
   watch(
     () => getIdentityKey(getCustomerIdentity(useUser())),
-    () => {
+    (_identityKey, previousIdentityKey) => {
       // While someone is signed in, so the guest after them, by a sign-out or an expired sign-in, gets a new one.
       if (getCustomerIdentity(useUser()) || !isEnabled(COLLECT_ANONYMOUS_KEY)) {
         resetAnonymousId();
       }
 
       changeVisitor(readMoment(router.currentRoute.value), getSessionTimeoutMs());
-      capture(SESSION_START_EVENT);
+      capture(SESSION_START_EVENT, undefined, previousIdentityKey === undefined ? earlyActions[0]?.moment : undefined);
     },
     { immediate: true },
   );
 
-  useAnalytics().addTracker({
-    meta: { name: TRACKER_NAME },
-    events: addExtraEvents(createAnalyticsEvents(capture), acceptedEvents, capture),
-  });
-
-  const sendPendingPageView = trackPageViews(router, capture, isCollecting);
+  earlyActions.forEach(replay);
 
   function flushOnPageHide(): void {
     sendPendingPageView();
