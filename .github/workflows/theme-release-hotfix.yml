@@ -30,7 +30,7 @@ jobs:
           fi
 
       - name: Set up Node 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
@@ -45,12 +45,12 @@ jobs:
         uses: VirtoCommerce/.github/actions/setup-vcbuild@stable
 
       - name: Setup Git Credentials
-        uses: VirtoCommerce/.github/actions/setup-git-credentials-github@v3.1000.14
+        uses: VirtoCommerce/.github/actions/setup-git-credentials-github@v3.1000.15
         with:
           githubToken: ${{ secrets.REPO_TOKEN }}
 
       - name: Get Image Version
-        uses: VirtoCommerce/.github/actions/get-image-version@v3.1000.14
+        uses: VirtoCommerce/.github/actions/get-image-version@v3.1000.15
         id: image
         with:
           projectType: "theme"
@@ -98,7 +98,7 @@ jobs:
 
       - name: Publish to Blob
         id: blobRelease
-        uses: VirtoCommerce/.github/actions/publish-blob-release@v3.1000.14
+        uses: VirtoCommerce/.github/actions/publish-blob-release@v3.1000.15
         with:
           blobSAS: ${{ secrets.BLOB_TOKEN }}
 
