@@ -40,7 +40,15 @@ import type { IThemeConfigPreset } from "@/core/types";
 import type { ICustomSectionKitCatalog } from "@/shared/static-content/custom-sections/kit/catalog";
 import type { Router } from "vue-router";
 
-export const PREVIEW_CAPABILITIES = ["templates", "layouts", "groups", "inline-edit", "color-scheme", "inspector"];
+export const PREVIEW_CAPABILITIES = [
+  "templates",
+  "layouts",
+  "groups",
+  "inline-edit",
+  "color-scheme",
+  "inspector",
+  "design-scene",
+];
 
 const LOG_SCOPE = "[builder-preview]";
 
