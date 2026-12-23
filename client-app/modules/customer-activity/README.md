@@ -27,15 +27,15 @@ Nothing is collected or sent in development mode (`IS_DEVELOPMENT`), the same ru
 Event and property names are the GA4 ones of the mapping in [`events.ts`](./events.ts). This version sends
 ([`constants.ts`](./constants.ts), `COLLECTED_EVENTS`):
 
-| Event                 | When                                                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `session_start`       | A tab's session begins, and again whenever who is signed in changes: sign-in, sign-out, organization switch |
-| `$pageview`           | After every router navigation, with `route_name` and `page_type`                                            |
-| `search`              | A search submitted from the search bar, or a barcode scanned                                                |
-| `view_search_results` | A page of search results loaded, with `results_count` and `results_page`                                    |
-| `view_item`           | A product page shown                                                                                        |
-| `add_to_cart`         | Products added to the cart                                                                                  |
-| `update_cart_item`    | The quantity of a cart line changed                                                                         |
+| Event                 | When                                                                     |
+| --------------------- | ------------------------------------------------------------------------ |
+| `session_start`       | A session begins, and again as its guest signs in                        |
+| `$pageview`           | After every router navigation, with `route_name` and `page_type`         |
+| `search`              | A search submitted from the search bar, or a barcode scanned             |
+| `view_search_results` | A page of search results loaded, with `results_count` and `results_page` |
+| `view_item`           | A product page shown                                                     |
+| `add_to_cart`         | Products added to the cart                                               |
+| `update_cart_item`    | The quantity of a cart line changed                                      |
 
 `login` is not sent: the platform records sign-ins of storefront accounts itself, failed ones with their reason, and
 sees what the browser cannot (a sign-in on someone's behalf).
@@ -53,6 +53,38 @@ is a slug page left, or hidden, before the lookup answers: its view does not wai
 
 A page view is sent for every navigation, a change of the query string included, so paging or filtering a list
 counts as a view.
+
+## Sessions
+
+A session is one visit in one tab, by one visitor ([`session.ts`](./session.ts)). It lives in the tab's session storage;
+with storage blocked it lives no longer than the page. It goes on or ends as follows:
+
+| What happens                                                  | Session |
+| ------------------------------------------------------------- | ------- |
+| The page is reloaded                                          | Goes on |
+| A guest signs in                                              | Goes on |
+| A signed-in user signs out, or their sign-in expires          | New     |
+| Another user takes over, by a sign-in on someone's behalf too | New     |
+| The user acts for another organization                        | New     |
+| A pause longer than `CustomerActivity.SessionTimeoutMinutes`  | New     |
+
+- Only a collected event ends a pause: moving the mouse or scrolling does not, nor does an event that is dropped (a
+  closed gate, a signed-out visitor in a store that does not collect them). There is no timer: the pause is noticed at
+  the next event or page load. A session none of whose events was collected yet does not time out: it waits for the
+  first one with how the visit started.
+- How the visit started — landing page, external referrer (origin and path only), `utm_*` — is read once per session and
+  travels in the `context` of every event, together with the page path, the language and the screen size. It is read
+  from the address the page was loaded at. The tracker starts after the first navigation, so the landing page resolves
+  against every route, those of modules and plugins included; a guard that redirects the first navigation (to sign-in,
+  in a store closed to guests) does not replace it.
+- A new session reads it again. On a page already open that is the page of the event and the `utm_*` its address still
+  has, with no referrer: the browser's is the site the visit before came from. On a page load it is the address loaded
+  and, unless the page was reloaded or reached with the back or forward button, the referrer.
+- A later arrival in the same tab, through another campaign link or from another site, does not end a session: it keeps
+  its landing page, referrer and `utm_*`.
+- `session_start` is sent as a session begins, and again under the same id as its guest signs in, so a visit is counted
+  by its session id, not by `session_start`. While the visitor's events are not collected, it goes with the first event
+  that is. What was queued before a session ended is sent under the old id.
 
 ## Identity and delivery
 
@@ -82,27 +114,6 @@ counts as a view.
 - Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
   a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
-- A session ([`session.ts`](./session.ts)) lives in the tab's session storage, so it survives the reload a sign-in
-  makes; with storage blocked it lives no longer than the page. How the visit started — landing page, external referrer
-  (origin and path only), `utm_*` — is read once per session, from the address the visit landed on, and travels in the
-  `context` of every event, together with the page path, the language and the screen size. The tracker starts after the
-  first navigation, so the landing page resolves against every route, those of modules and plugins included; a guard
-  that redirects the first navigation (to sign-in, in a store closed to guests) does not replace it.
-- A session ends after a pause longer than `CustomerActivity.SessionTimeoutMinutes`, or with the tab. Only a collected
-  event is activity: moving the mouse or scrolling is not, nor is an event that is dropped (a closed gate, a signed-out
-  visitor in a store that does not collect them). There is no timer: the pause is noticed at the next event or page
-  load, which starts a new session with a new id and a `session_start`. What was queued before keeps the old id. A
-  session none of whose events was collected yet does not end: it waits for the first one with how the visit started.
-- The new session reads how the visit started again. On a page already open that is the page of the event and the
-  `utm_*` its address still has, with no referrer: the browser's is the site the visit before the pause came from. On a
-  page load it is the address loaded and, unless the page was reloaded or reached with the back or forward button, the
-  referrer.
-- Within the timeout a later arrival in the same tab, through another campaign link or from another site, stays in the
-  session and keeps its landing page, referrer and `utm_*`, with no new `session_start`.
-- `session_start` is sent when a session begins and whenever who is signed in changes: a sign-in, a sign-out, a switch
-  of organization; a reload of the page by the same visitor within the timeout sends none. A change of who is signed in
-  does not end the session, so one visit can hold several `session_start` events. While their events are not collected
-  (a closed gate, a signed-out visitor in a store that does not collect them), it goes with the first event that is.
 - A path — the page's, the landing page's — is stored without its query string and hash, and cut at 512
   characters, as is the referrer (each `utm_*` value at 128): the backend drops an event whose context is over 4 KB.
   A route with parameters of its own is stored as its pattern ([`page-path.ts`](./page-path.ts)):

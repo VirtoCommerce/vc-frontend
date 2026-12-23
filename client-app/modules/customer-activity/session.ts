@@ -7,7 +7,8 @@ import {
   SESSION_IDENTITY_STORAGE_KEY,
   SESSION_STORAGE_KEY,
 } from "./constants";
-import type { VisitedPageType } from "./types";
+import { getIdentityKey } from "./identity";
+import type { MomentType, VisitedPageType } from "./types";
 import type { LocationQuery } from "vue-router";
 
 /** How the visitor arrived. Read once, when the session starts: a later page would describe the site itself. */
@@ -15,6 +16,8 @@ export type SessionType = {
   id: string;
   /** When its last collected event happened. Without it the session waits for its first event, however long. */
   last_active_at?: number;
+  /** Who it belongs to, as an identity key: empty for a guest. */
+  visitor?: string;
   landing_path: string;
   referrer?: string;
   utm_source?: string;
@@ -35,26 +38,25 @@ const UNPRINTABLE_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 /**
  * For a page load, which is an arrival: unless the tab's session goes on, one starts from where the visit landed.
- * One session per tab, in session storage, so it survives the reload a sign-in or an organization switch makes.
+ * One session per tab, in session storage, so it survives the reload a sign-in makes.
  */
-export function openSession(landing: VisitedPageType, timeoutMs: number): void {
-  const previous = readSession();
+export function openSession(landing: MomentType, timeoutMs: number): void {
+  const hadSession = readSession() !== undefined;
 
-  if (previous && !isOver(previous, Date.now(), timeoutMs)) {
-    return;
-  }
-
-  storeSession(startSession(landing, previous && isPageReopened() ? undefined : getExternalReferrer()));
+  storeSession(
+    resumeSession(landing, timeoutMs, () => (hadSession && isPageReopened() ? undefined : getExternalReferrer())),
+  );
 }
 
-/**
- * The session of an event that is being collected, kept alive by it. After a longer pause than the timeout a new one
- * starts from the event's page, with no referrer: the document's tells how the visit before the pause arrived.
- */
-export function continueSession(page: VisitedPageType, occurredDate: Date, timeoutMs: number): SessionType {
-  const occurredAt = occurredDate.getTime();
-  const current = readSession();
-  const session = current && !isOver(current, occurredAt, timeoutMs) ? current : startSession(page);
+/** For a change of who is signed in on an open page: a sign-out ends the session also where no guest is collected. */
+export function changeVisitor(moment: MomentType, timeoutMs: number): void {
+  storeSession(resumeSession(moment, timeoutMs));
+}
+
+/** The session of an event that is being collected, kept alive by it. */
+export function continueSession(moment: MomentType, timeoutMs: number): SessionType {
+  const occurredAt = moment.occurredDate.getTime();
+  const session = resumeSession(moment, timeoutMs);
   // A page view can be reported after the events that followed it.
   const active = { ...session, last_active_at: Math.max(session.last_active_at ?? occurredAt, occurredAt) };
 
@@ -63,8 +65,29 @@ export function continueSession(page: VisitedPageType, occurredDate: Date, timeo
   return active;
 }
 
-function isOver({ last_active_at }: SessionType, now: number, timeoutMs: number): boolean {
+/**
+ * The tab's session, or a new one once it is over. One that starts on an open page has no referrer: the document's tells
+ * how the visit before it arrived.
+ */
+function resumeSession(
+  { identity, occurredDate, page }: MomentType,
+  timeoutMs: number,
+  readReferrer?: () => string | undefined,
+): SessionType {
+  const current = readSession();
+  const visitor = getIdentityKey(identity);
+  const isGoingOn = current && !isTimedOut(current, occurredDate.getTime(), timeoutMs) && isOpenTo(current, visitor);
+
+  return { ...(isGoingOn ? current : startSession(page, readReferrer?.())), visitor };
+}
+
+function isTimedOut({ last_active_at }: SessionType, now: number, timeoutMs: number): boolean {
   return last_active_at !== undefined && now - last_active_at > timeoutMs;
+}
+
+/** A guest's session goes on as they sign in. That of a signed-in user is theirs alone, and of one organization. */
+function isOpenTo({ visitor: owner }: SessionType, visitor: string): boolean {
+  return !owner || owner === visitor;
 }
 
 export function isSessionStartedFor(identityKey: string): boolean {

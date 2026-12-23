@@ -135,9 +135,10 @@ export function useActivityQueue({ collectedEvents, isCollecting, readMoment, ge
       properties,
       context: JSON.stringify({
         ...session,
-        // The session id travels once per request, not in every event; its last activity is the tracker's own.
+        // The session id travels once per request, not in every event; the other two are the tracker's own.
         id: undefined,
         last_active_at: undefined,
+        visitor: undefined,
         path: page.path,
         language: navigator.language,
         screen: `${screen.width}x${screen.height}`,

@@ -23,6 +23,7 @@ type SentEventType = {
 };
 
 const ALICE: VisitorType = { userId: "alice", organizationId: "org-1" };
+const BOB: VisitorType = { userId: "bob", organizationId: "org-1" };
 
 const hoisted = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -70,9 +71,12 @@ const Page = { template: "<div />" };
 let bus: ReturnType<typeof useAnalytics>;
 let listeners: [EventTarget, string, EventListenerOrEventListenerObject][] = [];
 
-function buildRouter(): Router {
+function buildRouter(landingLocation: string): Router {
+  const history = createMemoryHistory();
+  history.replace(landingLocation);
+
   return createRouter({
-    history: createMemoryHistory(),
+    history,
     routes: [
       { path: "/", name: "Home", component: Page },
       { path: "/cart", name: "Cart", component: Page },
@@ -95,7 +99,7 @@ async function land(path: string, visitor: VisitorType, options?: InitOptionsTyp
   hoisted.visitor = { isAuthenticated: ref(false), user: ref({ id: "" }), organization: ref(null) };
   hoisted.globals.userId = visitor?.userId ?? "guest-1";
   setVisitor(visitor);
-  const router = buildRouter();
+  const router = buildRouter(path);
   bus = (await import("@/core/composables/useAnalytics")).useAnalytics();
   const { init } = await import("./index");
   init(router, options);
@@ -347,5 +351,64 @@ describe("the anonymous id", () => {
       ["alice", undefined],
       ["", storedId()],
     ]);
+  });
+});
+
+describe("a session", () => {
+  it("goes on when a guest signs in, and through a reload", async () => {
+    await load("/cart", undefined);
+    await search("bolt");
+    await load("/", ALICE);
+    await search("nut");
+    await load("/", ALICE);
+    await search("washer");
+
+    const [guest, signedIn, reloaded] = sent("search").map(({ sessionId }) => sessionId);
+    expect(signedIn).toBe(guest);
+    expect(reloaded).toBe(guest);
+  });
+
+  describe.each<[string, VisitorType, VisitorType]>([
+    ["a user signs out or their sign-in expires", ALICE, undefined],
+    ["another user takes over", ALICE, BOB],
+    ["the user acts for another organization", ALICE, { userId: "alice", organizationId: "org-2" }],
+  ])("when %s", (_case, before, after) => {
+    it("ends on the open page, and the next one starts there", async () => {
+      const router = await load("/cart?utm_source=newsletter", before);
+      await search("bolt");
+      await router.push("/sign-in");
+      setVisitor(after);
+      await search("nut");
+
+      const [first, second] = sent("search");
+      expect(second.sessionId).not.toBe(first.sessionId);
+      expect(second.context.landing_path).toBe("/sign-in");
+      expect(second.context).not.toHaveProperty("utm_source");
+      expect(sent("session_start").map(({ sessionId }) => sessionId)).toEqual([first.sessionId, second.sessionId]);
+    });
+
+    it("ends on a page load, and the next one starts from it", async () => {
+      await load("/cart?utm_source=newsletter", before);
+      await search("bolt");
+      await load("/?utm_source=spring", after);
+      await search("nut");
+
+      const [first, second] = sent("search");
+      expect(second.sessionId).not.toBe(first.sessionId);
+      expect(second.context).toMatchObject({ landing_path: "/", utm_source: "spring" });
+    });
+  });
+
+  it("ends with a sign-out also in a store that collects nobody signed out", async () => {
+    hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
+    await load("/cart", ALICE);
+    await search("bolt");
+    setVisitor(undefined);
+    await search("not collected");
+    setVisitor(ALICE);
+    await search("nut");
+
+    const [first, second] = sent("search");
+    expect(second.sessionId).not.toBe(first.sessionId);
   });
 });

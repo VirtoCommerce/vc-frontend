@@ -10,9 +10,8 @@ import { COLLECT_ANONYMOUS_KEY, COLLECTED_EVENTS, MODULE_ID, SESSION_START_EVENT
 import { createAnalyticsEvents } from "./events";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
-import { getVisitedPage } from "./page-path";
 import { trackPageViews } from "./page-views";
-import { continueSession, openSession } from "./session";
+import { changeVisitor, continueSession, openSession } from "./session";
 import { getSessionTimeoutMs } from "./session-timeout";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
@@ -29,11 +28,11 @@ export function startTracker(
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     readMoment: () => readMoment(router.currentRoute.value),
-    getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, getSessionTimeoutMs()),
+    getSession: (moment) => continueSession(moment, getSessionTimeoutMs()),
   });
 
   // Stored now, also for a visitor not collected until they sign in: the reload a sign-in makes lands elsewhere.
-  openSession(getVisitedPage(router.resolve(landingLocation)), getSessionTimeoutMs());
+  openSession(readMoment(router.resolve(landingLocation)), getSessionTimeoutMs());
 
   // Watched, not read once: a sign-in in another tab replaces the user in place, without a reload.
   watch(
@@ -44,6 +43,7 @@ export function startTracker(
         resetAnonymousId();
       }
 
+      changeVisitor(readMoment(router.currentRoute.value), getSessionTimeoutMs());
       capture(SESSION_START_EVENT);
     },
     { immediate: true },

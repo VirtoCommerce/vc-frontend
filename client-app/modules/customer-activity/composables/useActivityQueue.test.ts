@@ -515,9 +515,9 @@ describe("useActivityQueue", () => {
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((name) => [name, "u".repeat(500)]),
     );
     const longPage = { path: getPagePath(longRoute), query: campaign };
-    openSession(longPage, Infinity);
+    openSession({ ...momentOn(""), page: longPage }, Infinity);
     const { capture } = await createQueue({
-      getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, Infinity),
+      getSession: (moment) => continueSession(moment, Infinity),
       readMoment: () => ({ ...momentOn(""), page: longPage }),
     });
 
@@ -541,7 +541,7 @@ describe("useActivityQueue", () => {
     async function createQueueWithTimeout(options: Partial<QueueOptionsType> = {}) {
       const { continueSession } = await import("../session");
       return createQueue({
-        getSession: ({ page, occurredDate }) => continueSession(page, occurredDate, TIMEOUT_MS),
+        getSession: (moment) => continueSession(moment, TIMEOUT_MS),
         readMoment: () => momentOn(visitedPath),
         ...options,
       });

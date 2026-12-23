@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PATH_LENGTH, MAX_UTM_VALUE_LENGTH, SESSION_STORAGE_KEY } from "./constants";
 import type { SessionType } from "./session";
-import type { VisitedPageType } from "./types";
+import type { MomentType, VisitedPageType } from "./types";
 
 const MINUTE_MS = 60_000;
 const TIMEOUT_MS = 30 * MINUTE_MS;
@@ -28,14 +28,18 @@ function pass(ms: number): void {
   vi.setSystemTime(Date.now() + ms);
 }
 
+function momentOn(page: VisitedPageType, occurredDate = new Date()): MomentType {
+  return { identity: undefined, occurredDate, page };
+}
+
 /** An event collected now. */
 function act(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
-  return session.continueSession(page, new Date(), timeoutMs);
+  return session.continueSession(momentOn(page), timeoutMs);
 }
 
 /** A page load, and the first event collected on it. */
 function land(page: VisitedPageType = landing, timeoutMs = TIMEOUT_MS): SessionType {
-  session.openSession(page, timeoutMs);
+  session.openSession(momentOn(page), timeoutMs);
 
   return act(page, timeoutMs);
 }
@@ -82,6 +86,7 @@ describe("a visit", () => {
     expect(started).toEqual({
       id: started.id,
       last_active_at: Date.now(),
+      visitor: "",
       landing_path: "/catalog",
       referrer: "https://partner.example/deals",
       utm_source: "newsletter",
@@ -213,6 +218,7 @@ describe("a visit's end", () => {
     expect(second).toEqual({
       id: second.id,
       last_active_at: Date.now(),
+      visitor: "",
       landing_path: "/cart",
       utm_source: "spring",
     });
@@ -234,7 +240,7 @@ describe("a visit's end", () => {
 
     pass(TIMEOUT_MS + 1);
 
-    expect(session.continueSession(landing, viewedAt, TIMEOUT_MS).id).toBe(first.id);
+    expect(session.continueSession(momentOn(landing, viewedAt), TIMEOUT_MS).id).toBe(first.id);
   });
 
   it("is not brought forward by an event reported after a later one", () => {
@@ -242,7 +248,7 @@ describe("a visit's end", () => {
     const viewedAt = new Date();
     pass(MINUTE_MS);
     act();
-    session.continueSession(landing, viewedAt, TIMEOUT_MS);
+    session.continueSession(momentOn(landing, viewedAt), TIMEOUT_MS);
 
     pass(TIMEOUT_MS);
 
@@ -250,7 +256,7 @@ describe("a visit's end", () => {
   });
 
   it("does not come before its first event: a visitor not collected until they sign in keeps how they arrived", () => {
-    session.openSession({ path: "/catalog", query: { utm_source: "newsletter" } }, TIMEOUT_MS);
+    session.openSession(momentOn({ path: "/catalog", query: { utm_source: "newsletter" } }), TIMEOUT_MS);
 
     pass(TIMEOUT_MS * 2);
 
@@ -264,7 +270,12 @@ describe("a visit's end", () => {
   it("counts from now for a session stored without the time of its last event", () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: "session-1", landing_path: "/brands" })); // nosemgrep: vc-token-in-web-storage -- a visit session fixture
 
-    expect(land()).toEqual({ id: "session-1", landing_path: "/brands", last_active_at: Date.now() });
+    expect(land()).toEqual({
+      id: "session-1",
+      landing_path: "/brands",
+      last_active_at: Date.now(),
+      visitor: "",
+    });
 
     pass(TIMEOUT_MS + 1);
 
@@ -278,7 +289,7 @@ describe("a visit's end", () => {
     await reloadPage();
     setReferrer("https://search.example/results?q=bolt");
 
-    session.openSession({ path: "/brands", query: { utm_source: "spring" } }, TIMEOUT_MS);
+    session.openSession(momentOn({ path: "/brands", query: { utm_source: "spring" } }), TIMEOUT_MS);
     const second = act({ path: "/sign-in", query: {} });
 
     expect(second.id).not.toBe(first.id);
