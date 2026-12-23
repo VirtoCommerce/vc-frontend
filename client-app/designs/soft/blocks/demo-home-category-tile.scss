@@ -39,12 +39,6 @@ $tone-angle: 122deg;
   $sand-light: "";
   $ink: "";
 
-  @apply p-4;
-
-  @media (width >= theme("screens.sm")) {
-    @apply p-6;
-  }
-
   &--xl {
     $xl: &;
 
@@ -166,7 +160,7 @@ $tone-angle: 122deg;
     }
 
     #{$ink} & {
-      @apply text-primary-300;
+      @apply text-primary-400;
     }
   }
 

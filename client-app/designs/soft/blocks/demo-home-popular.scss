@@ -1,10 +1,10 @@
-// Below `lg` the cards scroll sideways, edge to edge of the plate.
+// Below `lg` the cards scroll sideways, edge to edge of the plate; the block padding keeps their shadow unclipped.
 .demo-home-popular {
   &__list {
-    @apply -mx-[--vc-plate-padding-x] flex snap-x snap-mandatory scroll-px-[--vc-plate-padding-x] gap-3 overflow-x-auto px-[--vc-plate-padding-x];
+    @apply -mx-[--vc-plate-padding-x] -my-5 flex snap-x snap-mandatory scroll-px-[--vc-plate-padding-x] gap-3 overflow-x-auto px-[--vc-plate-padding-x] py-5;
 
     @media (width >= theme("screens.lg")) {
-      @apply mx-0 grid gap-x-5 gap-y-4.5 overflow-visible px-0;
+      @apply m-0 grid gap-x-5 gap-y-4.5 overflow-visible p-0;
     }
   }
 

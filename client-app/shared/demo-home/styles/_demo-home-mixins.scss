@@ -10,7 +10,6 @@
 @mixin demo-home-title {
   --vc-typography-font-size: 1.625rem;
   --vc-typography-line-height: 1.8125rem;
-  --vc-typography-font-weight: 700;
   --vc-typography-letter-spacing: -0.01em;
 
   @media (width >= theme("screens.lg")) {

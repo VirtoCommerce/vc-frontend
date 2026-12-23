@@ -1,4 +1,4 @@
 // The plates stand in the frame's gutters and width, a frame gap apart.
 .demo-home {
-  @apply box-border max-w-[--vc-frame-max-width] gap-[--vc-frame-gap] px-[--vc-frame-padding-x] py-0;
+  @apply box-border max-w-[calc(var(--vc-frame-max-width)+var(--vc-frame-padding-x)*2)] gap-[--vc-frame-gap] px-[--vc-frame-padding-x] py-0;
 }

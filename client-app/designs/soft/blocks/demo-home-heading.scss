@@ -17,7 +17,7 @@
     @apply mb-1.5 tracking-[0.14em] text-primary-600;
 
     #{$inverse} & {
-      @apply text-primary-400;
+      color: color-mix(in srgb, currentColor 60%, transparent);
     }
   }
 

@@ -33,7 +33,7 @@
     @apply aspect-auto h-[25rem];
 
     @media (width >= theme("screens.lg")) {
-      @apply h-auto min-h-[26.25rem];
+      @apply h-auto;
     }
   }
 }

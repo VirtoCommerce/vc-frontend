@@ -3,10 +3,10 @@
   $ink: "";
 
   --demo-home-hero-link-bg-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+  --demo-home-hero-link-fillet-radius: 1.125rem;
   --demo-home-hero-link-radius: 1.125rem;
 
   @media (width >= theme("screens.sm")) {
-    --demo-home-hero-link-fillet-radius: 1.125rem;
     --demo-home-hero-link-radius: 1.25rem;
   }
 
@@ -20,18 +20,22 @@
   }
 
   &__icon {
-    @apply size-[2.125rem] rounded-[0.625rem];
+    @apply size-8 rounded-[calc(var(--vc-radius)-0.125rem)];
 
-    @media (width >= theme("screens.sm")) {
-      @apply size-10 rounded-[--vc-radius];
+    @media (width >= theme("screens.lg")) {
+      @apply size-9 rounded-[--vc-radius];
     }
 
     #{$ink} & {
-      @apply bg-neutral-950 text-additional-50;
+      @apply bg-neutral-900 text-additional-50;
     }
   }
 
   &__title {
-    @apply font-semibold tracking-[-0.015em];
+    @apply text-sm font-semibold leading-tight tracking-[-0.015em];
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-base leading-tight;
+    }
   }
 }
