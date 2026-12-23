@@ -19,19 +19,20 @@
     }
   }
 
-  // The kit's dark tonal hover and press ignore the tonal tokens: the outline button tints the plate's own colour.
+  // The kit's dark tonal hover and press ignore the tonal tokens. The outline button tints the plate towards
+  // primary-200, which lies on the far side of the plate from the label in every dark preset.
   &__action--sales {
     &:hover,
     &:active {
-      color: inherit;
+      @apply text-inherit;
     }
 
     &:hover {
-      background-color: color-mix(in srgb, currentColor 12%, transparent);
+      background-color: color-mix(in srgb, var(--color-primary-200) 50%, transparent);
     }
 
     &:active {
-      background-color: color-mix(in srgb, currentColor 20%, transparent);
+      @apply bg-primary-200;
     }
   }
 }
