@@ -94,6 +94,20 @@ export interface IThemeDesign {
   preset: IThemePalette;
 }
 
+/**
+ * A design bundled with the storefront that the theme picks by name, in place of the storefront's own choice: it has no
+ * CSS and no preset of its own, so the theme's palette and styles still apply.
+ */
+export interface IThemeBuiltInDesign {
+  /** `classic` or a folder of `client-app/designs/`: the catalog's `theme.designs`. */
+  name: string;
+  /** Always empty: the bundled design loads its own fonts. */
+  fonts: string[];
+  /** Never set: what tells it from an own design. */
+  css?: undefined;
+  cssUrl?: undefined;
+}
+
 /** The published theme's design, or in the preview the one built from the designer's sources, with its CSS inline. */
 export interface IThemeViewDesign {
   name: string;
@@ -144,12 +158,12 @@ export interface IThemeSnapshot {
   header?: IThemeSectionGroup;
   footer?: IThemeSectionGroup;
   brand?: IThemeBrand;
-  /** Ignored with a `design`. */
+  /** Ignored with an own `design` once its CSS shows. */
   palette?: IThemePalette;
-  /** Ignored with a `design`. */
+  /** Ignored with an own `design` once its CSS shows. */
   styles?: IThemeStyles;
   /** Kept only when valid; outranks the bundled design. */
-  design?: IThemeDesign;
+  design?: IThemeDesign | IThemeBuiltInDesign;
   /** Keyed by section type. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's public base URL: a custom section's images come only from under it. */
@@ -184,6 +198,11 @@ export interface IThemeDraft {
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
   assetsBaseUrl?: string;
+  /**
+   * A bundled design the theme picks, over the design built from the designer's sources and the published one; `null`:
+   * the storefront's own design. Left out, or anything else: the built design, else the published one.
+   */
+  design?: IThemeBuiltInDesign | null;
 }
 
 export interface IThemeSlugPage {
@@ -223,8 +242,8 @@ export interface IThemeView {
   brand: IThemeBrand;
   palette?: IThemePalette;
   styles?: IThemeStyles;
-  /** With it, `palette` and `styles` are left out. */
-  design?: IThemeViewDesign;
+  /** An own design leaves `palette` and `styles` out once its CSS shows; a bundled one keeps them. */
+  design?: IThemeViewDesign | IThemeBuiltInDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;

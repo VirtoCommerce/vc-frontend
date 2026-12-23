@@ -511,8 +511,16 @@ designs/<theme>/dark/*.scss
   `data:` URI. Site Builder refuses a theme that does not; the preview reads the CSS with the same rules.
 - A theme is built against one storefront version (breakpoints and Tailwind are baked in): after an upgrade the
   designer builds it again before it is published.
-- The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers, blocks and tokens
-  and soft as an example folder, `sb-example`.
+- The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers, blocks and tokens;
+  `designs`, the bundled designs (classic first, then each folder of `client-app/designs/`); and `examples`, per
+  bundled design the folder `sb-example` an own design starts from, with the classic default preset. Classic's
+  is only its base font and radius on `_tokens.scss`. `example`, soft's, stays for designers that do not read
+  `examples`.
+- A theme may show a bundled design instead of its own: `design` is then `{ "name": "<bundled design>",
+  "fonts": [] }`, with no `css` or `cssUrl`, in the published snapshot and in the preview's `draft` message (where
+  `null` picks the storefront's own design). The storefront loads that design's styles and fonts and keeps the
+  active preset and the theme's palette and styles, at boot within the same 1.5 s and live in the preview. A name
+  that is not a bundled design keeps the storefront's own, with a warning in development.
 
 ---
 

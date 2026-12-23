@@ -213,7 +213,11 @@ async function loadStyles(styles: DesignStylesType, name: string, owner: "design
  */
 export async function loadDesignStyles(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<void> {
   loadDesignFonts(design);
+  await loadDesignChunk(design, styles);
+}
 
+/** A design's styles without its fonts, for a switch that changes the fonts only once the styles are in. Never rejects. */
+export async function loadDesignChunk(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<void> {
   if (design === CLASSIC_DESIGN) {
     return;
   }

@@ -3,6 +3,7 @@ import { computed, readonly, ref, shallowRef } from "vue";
 import { useLanguages } from "@/core/composables/useLanguages";
 import { toNonEmptyString } from "@/core/utilities/common";
 import { isSiteBuilderEnabled } from "./enabled";
+import { readDraftDesign } from "./request";
 import { resolveTranslatableValues } from "./translatable";
 import type { IPublishedTheme, IThemeDraft, IThemeView, IThemeViewDesign } from "./types";
 
@@ -30,8 +31,12 @@ function _useThemeSnapshot() {
       return undefined;
     }
 
-    const publishedDesign = snapshot?.design?.cssUrl === rejectedCssUrl.value ? undefined : snapshot?.design;
-    const design = builtDesign.value ?? publishedDesign;
+    // A bundled design has no CSS of its own to fail.
+    const isDesignRejected = rejectedCssUrl.value !== undefined && snapshot?.design?.cssUrl === rejectedCssUrl.value;
+    const publishedDesign = isDesignRejected ? undefined : snapshot?.design;
+    // The designer's pick of a bundled design outranks the design built from its sources; `null` picks the storefront's.
+    const draftDesign = readDraftDesign(parts?.design);
+    const design = draftDesign === undefined ? (builtDesign.value ?? publishedDesign) : (draftDesign ?? undefined);
     const palette = parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined);
     const styles = parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined);
 
@@ -41,7 +46,7 @@ function _useThemeSnapshot() {
       header: parts?.header ?? snapshot?.header,
       footer: parts?.footer ?? snapshot?.footer,
       brand: parts?.brand ?? snapshot?.brand ?? {},
-      // A design brings its own preset and styles, once its CSS is shown.
+      // An own design brings its own preset and styles, once its CSS is shown; a bundled one keeps the theme's.
       palette: shownDesign.value ? undefined : palette,
       styles: shownDesign.value ? undefined : styles,
       design,
