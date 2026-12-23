@@ -532,6 +532,18 @@ describe("a session", () => {
     });
   });
 
+  it("does not give the guest after a sign-out the referrer of the user before them", async () => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue("https://partner.example/deals");
+    await load("/cart", ALICE);
+    await search("bolt");
+    setNavigationType("reload");
+    await load("/cart", undefined);
+    await search("nut");
+
+    expect(sentSearches().bolt.context).toMatchObject({ referrer: "https://partner.example/deals" });
+    expect(sentSearches().nut.context).not.toHaveProperty("referrer");
+  });
+
   it("ends after a pause also when the clock was set back in between", async () => {
     await load("/cart", ALICE);
     pass(24 * 60 * MINUTE_MS);
@@ -766,6 +778,19 @@ describe("tabs of one browser", () => {
     expect(searches["alice again"].sessionId).toBe(searches.guest.sessionId);
   });
 
+  it("record nothing from one that shows a user who left, though the session of the one after them has timed out", async () => {
+    const stale = await openTab("/cart", ALICE);
+    await search("alice");
+    await openTab("/", BOB);
+    await search("bob");
+    pass(TIMEOUT_MS + MINUTE_MS);
+
+    switchTo(stale);
+    await search("stale");
+
+    expect(sentSearches()).not.toHaveProperty("stale");
+  });
+
   it("send what was captured under its own session, though another tab ended it before the request left", async () => {
     const first = await openTab("/cart", ALICE);
     await search("sent");
@@ -914,6 +939,17 @@ describe("a signed-out visitor in a store that does not collect them", () => {
     expect(sent("search")[0].context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
   });
 
+  it("tells no later campaign when a guard's sign-in leads back to the landing page", async () => {
+    await land("/bolts?utm_source=google", undefined);
+    await tab.router.push("/sign-in");
+    await startTracker();
+    await load("/bolts?utm_source=google", ALICE);
+    await search("bolt");
+
+    expect(sentNames()).not.toContain("campaign_details");
+    expect(sent("search")[0].context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
+  });
+
   it("does not bring it to a later visit", async () => {
     await load("/bolts?utm_source=google", undefined);
     pass(TIMEOUT_MS + MINUTE_MS);
@@ -971,6 +1007,20 @@ describe("a later campaign", () => {
     expect(sent("campaign_details")).toEqual([]);
   });
 
+  it("is not told by a page load without one, nor by one with the campaign the session began with", async () => {
+    await load("/bolts?utm_source=google&utm_medium=cpc", undefined);
+    await search("bolt");
+    await load("/cart", undefined);
+    await search("nut");
+    await load("/bolts?utm_source=google&utm_medium=cpc", ALICE);
+    await search("washer");
+    expect(sent("campaign_details")).toEqual([]);
+
+    await load("/bolts?utm_source=google&utm_medium=email", ALICE);
+    await search("screw");
+    expect(sent("campaign_details")).toMatchObject([{ properties: { source: "google", medium: "email" } }]);
+  });
+
   it("waits for a gate that is closed as the page loads", async () => {
     await load("/cart", ALICE);
     await search("bolt");
@@ -997,5 +1047,12 @@ describe("a later campaign", () => {
       { source: "google", medium: "cpc", campaign: "june" },
     ]);
     expect(JSON.stringify([hoisted.pushMock.mock.calls, { ...localStorage }])).not.toContain("click-");
+  });
+
+  it("is the one an address names itself, though it has the id of a Google ad too", async () => {
+    await load("/bolts?gclid=click-1&utm_source=partner&utm_medium=banner", ALICE);
+    await search("bolt");
+
+    expect(sent("search")[0].context).toMatchObject({ utm_source: "partner", utm_medium: "banner" });
   });
 });

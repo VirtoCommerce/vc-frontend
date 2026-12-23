@@ -181,6 +181,18 @@ describe("lineItemToAnalyticsItem", () => {
     expect(item).toMatchObject({ price: 8, discount: 2, quantity: 3 });
   });
 
+  it("takes the discount of one unit as it is when the line has it", () => {
+    const item = lineItemToAnalyticsItem(
+      buildLineItem({
+        discountAmount: { amount: 3 },
+        discountTotal: { amount: 10 },
+        quantity: 2,
+      } as unknown as Partial<LineItemType>),
+    );
+
+    expect(item.discount).toBe(3);
+  });
+
   it("leaves promotions undefined for a line without discounts", () => {
     expect(lineItemToAnalyticsItem(buildLineItem()).promotions).toBeUndefined();
   });

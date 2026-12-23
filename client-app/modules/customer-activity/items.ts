@@ -48,11 +48,22 @@ type ProductToItemContextType = {
 /** The digits the backend keeps of a value. */
 const VALUE_PRECISION = 4;
 
-/** GA4's `value`: price times quantity over the items, or nothing rather than a wrong sum when one of them is not known. */
-export function getItemsValue(items: Pick<AnalyticsItemType, "price" | "quantity">[]): number | undefined {
+/**
+ * GA4's `value`: price times quantity over the items, or nothing rather than a wrong sum when one of them is not known.
+ * A cart can hold lines in other currencies than its own, as those paid in points: they are no part of the sum.
+ */
+export function getItemsValue(
+  items: Pick<AnalyticsItemType, "currency" | "price" | "quantity">[],
+  currency: string | undefined,
+): number | undefined {
+  const summed = items.filter((item) => !item.currency || item.currency === currency);
   let total = 0;
 
-  for (const { price, quantity } of items) {
+  if (items.length && !summed.length) {
+    return undefined;
+  }
+
+  for (const { price, quantity } of summed) {
     if (price === undefined || quantity === undefined) {
       return undefined;
     }
@@ -89,7 +100,8 @@ export function productToAnalyticsItem(
     item_name: item.name,
     item_brand: getProductBrand(item),
     affiliation: item.vendor?.name ?? getStoreNameAffiliation(),
-    currency: context?.currency,
+    // A product paid in points has its price in them, whatever the store's currency.
+    currency: item.price?.currency || context?.currency,
     item_list_id: context?.itemListId,
     item_list_name: context?.itemListName,
     price,

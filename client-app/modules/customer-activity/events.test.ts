@@ -135,6 +135,22 @@ describe("createAnalyticsEvents", () => {
     expect((payload.items as { currency: string }[])[0].currency).toBe("USD");
   });
 
+  it("values a product paid in points in points, with the event in them too", async () => {
+    const inPoints = buildProduct({
+      price: { list: { amount: 500 }, actual: { amount: 500 }, currency: "PTS" },
+    } as unknown as Partial<Product>);
+
+    await events.viewItem!(inPoints);
+    await events.addItemToWishList!(inPoints);
+    await events.addItemToCart!(inPoints, 2);
+
+    expect(send.mock.calls.map(([, payload]) => payload as unknown)).toMatchObject([
+      { currency: "PTS", value: 500, items: [{ currency: "PTS" }] },
+      { currency: "PTS", value: 500, items: [{ currency: "PTS" }] },
+      { currency: "PTS", value: 1000, items: [{ currency: "PTS" }] },
+    ]);
+  });
+
   it("values add_to_cart by the configured price and quantity", async () => {
     await events.addItemToCart!(buildProduct(), 3, { configuredPrice: { list: 100, actual: 80 } });
 
@@ -205,6 +221,49 @@ describe("createAnalyticsEvents", () => {
       expect(sent()[1]).toMatchObject({ value: 44, items: [{ price: 8, quantity: 3 }, { price: 20 }] });
     },
   );
+
+  it.each(["beginCheckout", "clearCart", "viewCart", "addPaymentInfo", "purchase", "placeOrder"] as const)(
+    "leaves lines in another currency out of the value of %s",
+    async (busEvent) => {
+      const line = (code: string, price: number) =>
+        buildOrderLineItem({ placedPrice: { amount: price, currency: { code } } } as object);
+      const withItems = (items: OrderLineItemType[]) =>
+        ({ currency: { code: "USD" }, items }) as unknown as CartType & CustomerOrderType;
+
+      await events[busEvent]!(withItems([line("USD", 20), line("PTS", 500)]));
+      await events[busEvent]!(withItems([line("PTS", 500)]));
+
+      const [[, mixed], [, inPoints]] = send.mock.calls as [string, Record<string, unknown>][];
+      expect(mixed).toMatchObject({ currency: "USD", value: 20, items: [{ currency: "USD" }, { currency: "PTS" }] });
+      expect(inPoints.value).toBeUndefined();
+    },
+  );
+
+  it("leaves them out of the value of the lines added in bulk or removed too", async () => {
+    const added = (code: string, amount: number) =>
+      ({
+        sku: code,
+        quantity: 1,
+        listPrice: { amount, currency: { code } },
+        discountAmount: { amount: 0 },
+      }) as BulkLineItemFragment;
+    const removed = (code: string, amount: number) =>
+      buildOrderLineItem({ placedPrice: { amount, currency: { code } } } as object) as unknown as LineItemType;
+
+    await events.addBulkItemsToCart!([added("USD", 20), added("PTS", 500)]);
+    await events.removeItemsFromCart!([removed("USD", 20), removed("PTS", 500)]);
+
+    expect(send.mock.calls.map(([, payload]) => payload as unknown)).toMatchObject([
+      { currency: "USD", value: 20 },
+      { currency: "USD", value: 20 },
+    ]);
+  });
+
+  it("counts a cart without lines as 0", async () => {
+    await events.viewCart!({ currency: { code: "USD" }, items: [] } as unknown as CartType);
+
+    expect(sent()[1]).toMatchObject({ currency: "USD", value: 0 });
+  });
 
   it("sends purchase and place_order keyed by the order id with what its items were sold for as value", async () => {
     await events.purchase!(buildOrder());

@@ -114,7 +114,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.viewItem, {
         ...params,
-        currency: currencyCode,
+        currency: analyticsItem.currency,
         value: analyticsItem.price,
         items: [analyticsItem],
       });
@@ -125,7 +125,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
 
       send(MAPPED_EVENT_NAMES.addItemToWishList, {
         ...params,
-        currency: currencyCode,
+        currency: analyticsItem.currency,
         value: analyticsItem.price,
         items: [analyticsItem],
       });
@@ -137,13 +137,13 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
         unknown
       >;
 
-      const inputItem = productToAnalyticsItem(item, undefined, { configuredPrice });
+      const inputItem = productToAnalyticsItem(item, undefined, { configuredPrice, currency: currencyCode });
       inputItem.quantity = quantity;
 
       send(MAPPED_EVENT_NAMES.addItemToCart, {
         ...eventParams,
-        currency: currencyCode,
-        value: getItemsValue([inputItem]),
+        currency: inputItem.currency,
+        value: getItemsValue([inputItem], inputItem.currency),
         items: [inputItem],
       });
     },
@@ -166,7 +166,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.addBulkItemsToCart, {
         ...params,
         currency: currencyCode,
-        value: getItemsValue(inputItems),
+        value: getItemsValue(inputItems, currencyCode),
         items: inputItems,
         items_count: inputItems.length,
       });
@@ -187,7 +187,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.removeItemsFromCart, {
         ...params,
         currency: currencyCode,
-        value: getItemsValue(inputItems),
+        value: getItemsValue(inputItems, currencyCode),
         items: inputItems,
         items_count: inputItems.length,
       });
@@ -199,7 +199,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.viewCart, {
         ...params,
         currency: currencyCode,
-        value: getItemsValue(items),
+        value: getItemsValue(items, currencyCode),
         items,
         items_count: items.length,
       });
@@ -211,7 +211,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.clearCart, {
         ...params,
         currency: currencyCode,
-        value: getItemsValue(items),
+        value: getItemsValue(items, currencyCode),
         items,
         items_count: items.length,
       });
@@ -224,7 +224,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
         send(MAPPED_EVENT_NAMES.beginCheckout, {
           ...params,
           currency: cart.currency.code,
-          value: getItemsValue(items),
+          value: getItemsValue(items, cart.currency.code),
           items,
           items_count: items.length,
           coupon: cart.coupons?.[0]?.code,
@@ -258,7 +258,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
           ...params,
           payment_type: paymentGatewayCode,
           currency: cart?.currency?.code,
-          value: items && getItemsValue(items),
+          value: items && getItemsValue(items, cart?.currency?.code),
           coupon: cart?.coupons?.[0]?.code,
           items,
           items_count: items?.length,
@@ -276,7 +276,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
-          value: getItemsValue(items),
+          value: getItemsValue(items, order.currency?.code),
           coupon: order.coupons?.[0],
           shipping: order.shippingTotal?.amount,
           tax: order.taxTotal?.amount,
@@ -296,7 +296,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
           ...params,
           currency: order.currency?.code,
           transaction_id: order.id,
-          value: items && getItemsValue(items),
+          value: items && getItemsValue(items, order.currency?.code),
           coupon: order.coupons?.[0],
           shipping: order.shippingTotal?.amount,
           tax: order.taxTotal?.amount,

@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { Logger } from "@/core/utilities/logger";
 import { resetAnonymousId } from "./anonymous-id";
-import { readArrival, readCampaign } from "./arrival";
+import { CAMPAIGN_FIELDS, readArrival, readCampaign } from "./arrival";
 import { DEBUG_PREFIX, SESSION_START_EVENT, SESSION_START_STORAGE_KEY, SESSION_STORAGE_KEY } from "./constants";
 import { getIdentityKey } from "./identity";
 import type { ArrivalType, CampaignType } from "./arrival";
@@ -65,7 +65,10 @@ function meetVisitor(identity: MomentType["identity"]): void {
   sessionIdFound = current?.id;
 }
 
-/** A guest's session goes on as they sign in themselves. Any other is one user's, for one organization and one operator. */
+/**
+ * A guest's session goes on as they sign in themselves. Any other is one user's, for one organization, and either their
+ * own or an operator's on their behalf.
+ */
 function isOpenTo(owner: string, identity: MomentType["identity"]): boolean {
   return owner === getIdentityKey(identity) || (owner === "" && !identity?.isOnBehalf);
 }
@@ -88,12 +91,17 @@ export function continueSession(moment: MomentType, timeoutMs: number): VisitTyp
   const session = isGoingOn
     ? { ...current, visitor, last_active_at: Math.max(current.last_active_at, occurredAt) }
     : startSession(arrival ?? { path: page.path, campaign: readCampaign(page.query) }, visitor, occurredAt);
-  const laterArrival = isGoingOn && !arrival?.isReopened ? arrival : undefined;
+  const laterArrival = isGoingOn && !arrival?.isReopened && !isOwnCampaign(session, arrival) ? arrival : undefined;
 
   arrival = undefined;
   storeSession(session);
 
   return { session, laterArrival };
+}
+
+/** The one the session began with is met again when a sign-in leads back to the page the visitor landed on. */
+function isOwnCampaign(session: SessionType, { campaign }: Pick<ArrivalType, "campaign"> = { campaign: {} }): boolean {
+  return CAMPAIGN_FIELDS.every((field) => campaign[field] === session[`utm_${field}`]);
 }
 
 /** By a gap either way: a clock that was ahead and is set right would keep the session alive until it catches up. */

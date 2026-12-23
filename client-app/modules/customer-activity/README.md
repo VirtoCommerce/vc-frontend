@@ -42,16 +42,21 @@ Event and property names are the GA4 ones of the mapping in [`events.ts`](./even
 | `clear_cart`          | The cart emptied at once, or by removing its last lines, then next to `remove_from_cart` |
 | `begin_checkout`      | The checkout made ready, which can be the opening of the cart page: see below            |
 
-The `price` of an item is what one unit is sold for, `discount` what was taken off its list price, and `value` the sum of
-`price` times `quantity` over the event's `items`, without shipping and tax, as GA4 defines them. So the `value` of
+The `price` of an item is what one unit is sold for, `discount` what was taken off its list price, and `value` the sum
+of `price` times `quantity` over the event's `items`, without shipping and tax, as GA4 defines them. So the `value` of
 `clear_cart` and `begin_checkout` is not the cart's total or its subtotal, which is before discounts, but the placed
 prices of the lines in the event, for `begin_checkout` those selected for checkout. For one product added to the cart it
 is the price the page showed, without a discount the cart gives for the quantity.
 
+A `value` is in the `currency` of its event. Lines in another one, as products paid in points can be, keep it on their
+item and are no part of the sum; when no line is in the event's currency, there is no `value`. An event of one product
+is in the currency of its price.
+
 A sum that is not known is left out. A whole list added at once (a shopping list, the products saved for later) reaches
 the analytics bus without quantities, so that `add_to_cart` has no `value` and its `items` no `quantity`. A product
 without a price has no `price` either, and no `value`: the platform gives such a product 0 for both its list price and
-its price, and that is what the module goes by. A product given away has a list price, and counts as 0.
+its price, and that is what the module goes by. A product given away has a list price, and counts as 0. A line already
+in the cart or in an order counts with the price it has there, 0 included.
 
 **`begin_checkout` alone is no sign of an intent to check out.** With the checkout on the cart page, which is the theme's
 default (`checkout_multistep_enabled` off) and the case of an external checkout, the storefront sends it every time the
@@ -103,10 +108,12 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   There is no timer: the pause is noticed at the next event or page load. A gap that is longer than the timeout the
   other way, after the computer's clock was set back, ends the session too.
 - A tab can go on showing a visitor who is not there any more: another tab signed somebody in, or found a sign-in
-  expired. Such a tab records nothing until it learns who is there, by a reload or by the storefront's own refresh of the
-  user. It knows by the session: at a page load and at every change of its user a tab ends a session that is not open to
-  that user, so a session of somebody else found later is another tab's. Two tabs that start a session in the same
-  instant each send a `session_start`, and both go on with the one stored last.
+  expired. Such a tab records nothing until it learns who is there, by a reload or by the storefront's own refresh of
+  the user. It knows by the session: at a page load and at every change of its user a tab ends a session that is not
+  open to that user, so a session of somebody else found later is another tab's. With no session stored, as after a
+  sign-in that expired behind a closed gate, it cannot know; the backend then drops what it sends for a user the token
+  does not name. Two tabs that start a session in the same instant each send a `session_start`, and both go on with the
+  one stored last.
 - How the visit started — landing page, external referrer (origin and path only), `utm_*` — is read once per session and
   travels in the `context` of every event, together with the page path, the language and the screen size. It is read
   from the address the page was loaded at. The tracker starts after the first navigation, so the landing page resolves
@@ -118,14 +125,16 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   browser had a session already.
 - A later arrival through another campaign link does not end a session, which keeps its landing page, referrer and
   `utm_*`. The page load that brings the campaign sends one `campaign_details` with the campaign as `source`, `medium`,
-  `campaign`, `term` and `content`, and the page it was loaded at as the path of its `context`. The load that started the
-  session sends none, nor does one that was a reload or the back or forward button. A later arrival from another site
+  `campaign`, `term` and `content`, and the page it was loaded at as the path of its `context`. The load that started
+  the session sends none, nor does one that was a reload or the back or forward button, nor one with the very campaign
+  the session began with, as after a sign-in that leads back to the landing page. A later arrival from another site
   without a campaign is recorded nowhere.
 - An address with a `gclid` and no `utm_source` counts as source `google` and medium `cpc`, in a session and in
   `campaign_details` alike. This is an inference: Google adds that parameter to a click on an ad. The click id itself is
   not stored.
 - In a store that does not collect signed-out visitors, how their visit started is kept in the session all the same, and
-  their events keep it alive without being sent, so an account signed in to within the visit has the visit's campaign.
+  their events keep it alive without being sent, so an account signed in to within the visit has the visit's campaign. A
+  later campaign that arrives while they are signed out is not told.
 - `session_start` is sent as a session begins, and again under the same id as its guest signs in, so a visit is counted
   by its session id, not by `session_start`. While the visitor's events are not collected, it goes with the first event
   that is. What was queued before a session ended is sent under the old id.
