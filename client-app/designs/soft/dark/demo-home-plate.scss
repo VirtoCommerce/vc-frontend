@@ -2,6 +2,6 @@
   &--ink {
     @apply border-transparent text-neutral-950;
 
-    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    background-color: var(--vc-plate-bg-color, var(--color-additional-50));
   }
 }
