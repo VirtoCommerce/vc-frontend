@@ -37,6 +37,11 @@ Event and property names are the GA4 ones of the mapping in [`events.ts`](./even
 | `add_to_cart`         | Products added to the cart                                               |
 | `update_cart_item`    | The quantity of a cart line changed                                      |
 
+The `value` of `add_to_cart` is the price times the quantity: for one product the price the page showed, without a
+discount the cart gives for the quantity, and for a bulk order the prices of the cart lines. A whole list added at once
+(a shopping list, the products saved for later) reaches the analytics bus without quantities, so that event has no
+`value` and its `items` no `quantity`. The same goes for a product whose price is not known.
+
 `login` is not sent: the platform records sign-ins of storefront accounts itself, failed ones with their reason, and
 sees what the browser cannot (a sign-in on someone's behalf).
 

@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { CustomerOrderType, LineItemType, OrderLineItemType, Product } from "@/core/api/graphql/types";
+import type {
+  BulkLineItemFragment,
+  CustomerOrderType,
+  LineItemType,
+  OrderLineItemType,
+  Product,
+} from "@/core/api/graphql/types";
 
 const hoisted = vi.hoisted(() => ({
   currentCurrencyRef: { value: { code: "USD" } },
@@ -136,6 +142,42 @@ describe("createAnalyticsEvents", () => {
     expect(payload.value).toBe(240);
     expect(payload).not.toHaveProperty("configuredPrice");
     expect(payload.items).toEqual([expect.objectContaining({ price: 100, discount: 20, quantity: 3 })]);
+  });
+
+  it("leaves the value of add_to_cart out when the quantity or the price is not known", async () => {
+    await events.addItemToCart!(buildProduct());
+    await events.addItemToCart!(buildProduct({ price: undefined }), 2);
+
+    for (const [, payload] of send.mock.calls as [string, Record<string, unknown>][]) {
+      expect(payload.value).toBeUndefined();
+    }
+    expect((send.mock.calls[0] as [string, { items: { quantity?: number }[] }])[1].items[0].quantity).toBeUndefined();
+  });
+
+  it("leaves it out for several products, which come without quantities, and keeps each one's price", async () => {
+    await events.addItemsToCart!([buildProduct({ code: "SKU-A" }), buildProduct({ code: "SKU-B" })]);
+
+    const [eventName, payload] = sent();
+    expect(eventName).toBe("add_to_cart");
+    expect(payload.value).toBeUndefined();
+    expect(payload).toMatchObject({ currency: "USD", items_count: 2 });
+    expect(payload.items).toEqual([
+      expect.objectContaining({ item_id: "SKU-A", price: 99.99 }),
+      expect.objectContaining({ item_id: "SKU-B", price: 99.99 }),
+    ]);
+    expect((payload.items as object[]).every((item) => !("quantity" in item))).toBe(true);
+  });
+
+  it("values a bulk order by the price and quantity of every line, and not at all when a line has no price", async () => {
+    const line = (sku: string, price: number | undefined, quantity: number): BulkLineItemFragment =>
+      ({ sku, name: sku, quantity, salePrice: price && { amount: price } }) as unknown as BulkLineItemFragment;
+
+    await events.addBulkItemsToCart!([line("SKU-A", 10, 5), line("SKU-B", 20, 3)]);
+    await events.addBulkItemsToCart!([line("SKU-A", 10, 5), line("SKU-B", undefined, 3)]);
+
+    const [[, priced], [, unpriced]] = send.mock.calls as [string, Record<string, unknown>][];
+    expect(priced.value).toBe(110);
+    expect(unpriced.value).toBeUndefined();
   });
 
   it("sends purchase and place_order keyed by the order id with the subtotal as value", async () => {

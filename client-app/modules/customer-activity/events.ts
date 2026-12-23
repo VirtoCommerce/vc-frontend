@@ -1,4 +1,4 @@
-import { sumBy } from "lodash-es";
+import { round, sumBy } from "lodash-es";
 import { useCurrency } from "@/core/composables/useCurrency";
 import { globals } from "@/core/globals";
 import { toCSV } from "@/core/utilities/common";
@@ -60,6 +60,23 @@ export const MAPPED_EVENT_NAMES: Record<keyof IBasicAnalyticsEventMap, Analytics
   login: "login",
   signUp: "sign_up",
 };
+
+/** The digits the backend keeps of a value. */
+const VALUE_PRECISION = 4;
+
+/** Nothing rather than a wrong sum when a price or a quantity is not known. */
+function sumLines(lines: { price?: number; quantity?: number }[]): number | undefined {
+  let total = 0;
+
+  for (const { price, quantity } of lines) {
+    if (price === undefined || quantity === undefined) {
+      return undefined;
+    }
+    total += price * quantity;
+  }
+
+  return round(total, VALUE_PRECISION);
+}
 
 /** Every bus event, collected or not: an extra event under one of these names needs no handler of its own. */
 export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEventsType {
@@ -137,36 +154,27 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       const inputItem = productToAnalyticsItem(item, undefined, { configuredPrice });
       inputItem.quantity = quantity;
 
-      const unitPrice = configuredPrice?.actual ?? item.price?.actual?.amount ?? 0;
-
       send(MAPPED_EVENT_NAMES.addItemToCart, {
         ...eventParams,
         currency: currencyCode,
-        value: unitPrice * (quantity ?? 1),
+        value: sumLines([{ price: configuredPrice?.actual ?? item.price?.actual?.amount, quantity }]),
         items: [inputItem],
       });
     },
 
     addItemsToCart(items, params) {
-      const subtotal: number = sumBy(items, (item) => item?.price?.actual?.amount);
       const inputItems = items.filter(Boolean).map((item) => productToAnalyticsItem(item));
 
+      // Without a value: the bus event names the products, not how many of each.
       send(MAPPED_EVENT_NAMES.addItemsToCart, {
         ...params,
         currency: currencyCode,
-        value: subtotal,
         items: inputItems,
         items_count: inputItems.length,
       });
     },
 
     addBulkItemsToCart(items, params) {
-      const subtotal = items.reduce(
-        (acc, item) => acc + (item.salePrice?.amount ?? item.listPrice?.amount ?? 0) * item.quantity,
-        0,
-      );
-      const subtotalRound = Math.round(subtotal * 100) / 100;
-
       const inputItems = items.map((item, index) => ({
         index,
         item_id: item.sku,
@@ -181,7 +189,7 @@ export function createAnalyticsEvents(send: AnalyticsEventSenderType): TrackerEv
       send(MAPPED_EVENT_NAMES.addBulkItemsToCart, {
         ...params,
         currency: currencyCode,
-        value: subtotalRound,
+        value: sumLines(inputItems),
         items: inputItems,
         items_count: inputItems.length,
       });
