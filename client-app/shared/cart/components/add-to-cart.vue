@@ -213,9 +213,9 @@ async function onConfigurableSubmit() {
           : undefined,
       });
       void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+      markConfigurationAsSaved();
     }
 
-    markConfigurationAsSaved();
     const newItem = updatedCart?.items?.find(
       (item) => item.productId === product.value.id && !existingItemIds.has(item.id),
     );

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   addToCart: vi.fn(),
   trackAddItemToCart: vi.fn(),
   pushHistoricalEvent: vi.fn(),
+  markConfigurationAsSaved: vi.fn(),
 }));
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
@@ -45,7 +46,7 @@ vi.mock("@/shared/catalog/composables", () => ({
   useConfigurableProduct: () => ({
     selectedConfigurationInput: ref([]),
     changeCartConfiguredItem: vi.fn(),
-    markConfigurationAsSaved: vi.fn(),
+    markConfigurationAsSaved: mocks.markConfigurationAsSaved,
     validateSections: () => true,
     configuredLineItem: ref({ listPrice: { amount: 12 }, salePrice: { amount: 9 } }),
     isRequiredConfigurationComplete: ref(true),
@@ -127,7 +128,7 @@ describe("AddToCart", () => {
       return product;
     }
 
-    it("is reported at the price of its configuration when the cart took it", async () => {
+    it("is reported at the price of its configuration, which is saved by then, when the cart took it", async () => {
       mocks.addToCart.mockResolvedValue(taken);
 
       const product = await add();
@@ -136,12 +137,13 @@ describe("AddToCart", () => {
         configuredPrice: { list: 12, actual: 9 },
       });
       expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productId: "product-1" });
+      expect(mocks.markConfigurationAsSaved).toHaveBeenCalledOnce();
     });
 
     it.each([
       ["refused its configuration", { items: [], validationErrors: [{ objectType: "LineItem" }] }],
       ["did not answer", undefined],
-    ])("is not reported when the cart %s", async (_outcome, updatedCart) => {
+    ])("is neither reported nor taken for saved when the cart %s", async (_outcome, updatedCart) => {
       mocks.addToCart.mockResolvedValue(updatedCart);
 
       await add();
@@ -149,6 +151,7 @@ describe("AddToCart", () => {
       expect(mocks.addToCart).toHaveBeenCalledOnce();
       expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
       expect(mocks.pushHistoricalEvent).not.toHaveBeenCalled();
+      expect(mocks.markConfigurationAsSaved).not.toHaveBeenCalled();
     });
   });
 });
