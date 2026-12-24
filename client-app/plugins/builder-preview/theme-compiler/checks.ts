@@ -9,6 +9,7 @@ import {
   dropShadowSteps,
   isCustomProperty,
   isOnPresetRoot,
+  isOwnToken,
   OS_COLOR_SCHEME,
   readColorSemantics,
   stripPrefix,
@@ -155,7 +156,35 @@ function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType)
   }
 }
 
-function declarationProblem(node: Declaration, { kind, block }: IPlace, theme: string): string | undefined {
+/** The app block whose own tokens a file sets: a block or dark file's in `vc.design.app`. */
+function ownBlockOf({ layer, block }: IPlace): string | undefined {
+  return layer === "vc.design.app" ? block : undefined;
+}
+
+/** The app blocks' own tokens the theme sets, each in its block's own file: its other files read them as semantics. */
+function ownTokens(root: Root, placeOfNode: (node: AnyNode) => IPlace | undefined): Set<string> {
+  const names = new Set<string>();
+
+  root.walkDecls((node) => {
+    const at = placeOfNode(node);
+    const name = unescapeIdent(node.prop);
+
+    if (at && isOwnToken(name, ownBlockOf(at))) {
+      names.add(name);
+    }
+  });
+
+  return names;
+}
+
+function declarationProblem(
+  node: Declaration,
+  place: IPlace,
+  theme: string,
+  reads: ReadonlySet<string>,
+): string | undefined {
+  const { kind } = place;
+
   if (kind === "tokens" && !isCustomProperty(node.prop)) {
     return "_tokens.scss sets custom properties only";
   }
@@ -167,10 +196,10 @@ function declarationProblem(node: Declaration, { kind, block }: IPlace, theme: s
   }
 
   if (kind === "tokens") {
-    return colorProblem(node, SEMANTICS, { noPrivate: true, tokenBlocks: BLOCKS }, DROPS);
+    return colorProblem(node, reads, { noPrivate: true, tokenBlocks: BLOCKS }, DROPS);
   }
 
-  return colorProblem(node, SEMANTICS, { ownBlock: KIT_BLOCKS.has(block) ? undefined : block }, DROPS);
+  return colorProblem(node, reads, { ownBlock: ownBlockOf(place) }, DROPS);
 }
 
 /** A block or dark file named after no component's block. */
@@ -191,6 +220,7 @@ function blockHints(paths: string[], files: IThemeFiles): IThemeViolation[] {
 function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: ReportType): void {
   const files = getThemeFiles(theme);
   const place = (node: AnyNode) => placeOf(locate(node).file, files);
+  const reads = new Set([...SEMANTICS, ...ownTokens(root, place)]);
 
   root.walkRules((rule) => {
     const at = place(rule);
@@ -202,7 +232,7 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
 
   root.walkDecls((node) => {
     const at = place(node);
-    const problem = at && declarationProblem(node, at, theme);
+    const problem = at && declarationProblem(node, at, theme, reads);
 
     if (problem) {
       report(node, `${HINT}color`, `${node.prop}: ${problem}`);
