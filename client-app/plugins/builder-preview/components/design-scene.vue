@@ -1,7 +1,7 @@
 <template>
   <div class="design-scene">
     <div class="design-scene__header">
-      <span class="design-scene__logo" />
+      <AppLogo class="design-scene__logo" />
 
       <div class="design-scene__links">
         <BottomHeaderLink v-for="link in links" :key="link.id" :link="link">
@@ -9,7 +9,7 @@
         </BottomHeaderLink>
       </div>
 
-      <BottomHeaderLink :link="cartLink" :count="2">
+      <BottomHeaderLink :link="cartLink" :count="QUANTITY">
         {{ cartLink.title }}
       </BottomHeaderLink>
     </div>
@@ -20,18 +20,52 @@
           <VcProductImage :alt="productName" :lazy="false" />
         </template>
 
-        <VcProductTitle :title="productName" lines-number="2" fix-height />
+        <VcProductTitle :title="productName" lines-number="1" />
 
         <VcProductPrice :actual-price="actualPrice" :list-price="listPrice" />
 
-        <VcButton full-width>
-          {{ $t("ui_kit.buttons.add_to_cart") }}
-        </VcButton>
+        <VcProductButton :button-text="$t('ui_kit.buttons.add_to_cart')" variant="solid" />
       </VcProductCard>
 
-      <VcButton variant="outline" color="secondary">
-        {{ $t("ui_kit.buttons.see_more") }}
-      </VcButton>
+      <div class="design-scene__aside">
+        <VcTypography tag="div" variant="h1">
+          {{ $t("common.links.catalog") }}
+        </VcTypography>
+
+        <VcWidget :title="$t('common.titles.order_summary')" size="sm">
+          <div class="design-scene__totals">
+            <div class="design-scene__total">
+              <span>{{ $t("common.labels.subtotal") }}</span>
+
+              <span>{{ $n(LIST_PRICE * QUANTITY, "currency") }}</span>
+            </div>
+
+            <div class="design-scene__total">
+              <span>{{ $t("common.labels.discount") }}</span>
+
+              <span>{{ $n((ACTUAL_PRICE - LIST_PRICE) * QUANTITY, "currency") }}</span>
+            </div>
+
+            <div class="design-scene__total design-scene__total--main">
+              <span>{{ $t("common.labels.total") }}</span>
+
+              <span>{{ $n(ACTUAL_PRICE * QUANTITY, "currency") }}</span>
+            </div>
+          </div>
+
+          <template #footer>
+            <div class="design-scene__buttons">
+              <VcButton size="sm">
+                {{ $t("common.buttons.go_to_checkout") }}
+              </VcButton>
+
+              <VcButton size="sm" variant="outline" color="secondary">
+                {{ $t("ui_kit.buttons.see_more") }}
+              </VcButton>
+            </div>
+          </template>
+        </VcWidget>
+      </div>
     </div>
   </div>
 </template>
@@ -40,10 +74,12 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ExtendedMenuLinkType } from "@/core/types";
+import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 import BottomHeaderLink from "@/shared/layout/components/header/_internal/bottom-header-link.vue";
 
 const ACTUAL_PRICE = 129;
 const LIST_PRICE = 159;
+const QUANTITY = 2;
 
 const { t, n } = useI18n();
 
@@ -59,27 +95,52 @@ const listPrice = computed(() => ({ amount: LIST_PRICE, formattedAmount: n(LIST_
 </script>
 
 <style lang="scss">
+// Laid out at 640px and zoomed to 480px, the width of the design gallery's 3:2 frame, whose 320px all of it must fit.
 .design-scene {
-  @apply flex w-[40rem] flex-col bg-additional-50;
+  --app-logo-bg-color: var(--header-bottom-bg-color);
+
+  @apply flex min-h-[26.75rem] w-[40rem] flex-col bg-additional-50 [zoom:0.75];
 
   &__header {
-    @apply flex items-center gap-5 bg-[--header-bottom-bg-color] px-5 py-3 text-[--header-bottom-text-color];
+    @apply flex items-center gap-5 bg-[--header-bottom-bg-color] px-5 py-2 text-[--header-bottom-text-color];
   }
 
   &__logo {
-    @apply h-8 w-28 rounded bg-neutral-200;
+    --vc-image-object-fit: contain;
+
+    @apply h-8 max-w-40 flex-none;
   }
 
   &__links {
-    @apply -mx-2 flex grow items-center;
+    @apply -mx-2 flex min-w-0 grow items-center;
   }
 
   &__body {
-    @apply flex items-start gap-5 p-5;
+    @apply flex items-start gap-5 px-5 py-3;
   }
 
   &__card {
-    @apply w-56;
+    @apply w-[10.5rem] flex-none;
+  }
+
+  &__aside {
+    @apply flex min-w-0 grow flex-col gap-4;
+  }
+
+  &__totals {
+    @apply flex flex-col gap-2 text-sm;
+  }
+
+  &__total {
+    @apply flex justify-between gap-3;
+
+    &--main {
+      @apply text-base font-bold;
+    }
+  }
+
+  &__buttons {
+    @apply flex gap-3;
   }
 }
 </style>
