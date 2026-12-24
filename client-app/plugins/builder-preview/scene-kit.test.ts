@@ -89,4 +89,29 @@ describe("answerDesignGallery", () => {
     expect(scene.querySelector(".design-scene__header img")?.getAttribute("src")).toMatch(/^http.*\/logo\.svg$/);
     expect(scene.querySelector(".design-scene__aside .vc-widget")).not.toBeNull();
   });
+
+  it("embeds the font files Cloudflare serves from the storefront's own address, without CORS headers", async () => {
+    const style = document.createElement("style");
+    style.textContent =
+      "@font-face {font-family:'Lato';font-style:normal;font-weight:400;src:url(/cf-fonts/s/lato/5.2.7/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131;font-display:swap;}";
+    document.head.append(style);
+    fetchMock.mockImplementation(() =>
+      Promise.resolve({
+        ok: true,
+        text: () => Promise.resolve(""),
+        blob: () => Promise.resolve(new Blob(["font"], { type: "font/woff2" })),
+      } as Response),
+    );
+
+    await answerDesignGallery(createStorefront(), { type: "sceneKit" }, post);
+    style.remove();
+
+    const { css } = post.mock.calls[0][1];
+    expect(css).toMatch(/font-family: ?"?'?Lato/);
+    expect(css).toContain("data:font/woff2;base64,Zm9udA==");
+    expect(css).not.toContain("/cf-fonts/");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain(
+      new URL("/cf-fonts/s/lato/5.2.7/latin/400/normal.woff2", document.baseURI).href,
+    );
+  });
 });
