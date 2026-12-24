@@ -6,7 +6,7 @@ import { useWhiteLabeling } from "@/core/composables/useWhiteLabeling";
 import { globals, setGlobals } from "@/core/globals";
 import { getThemeVariableName } from "@/core/plugins/config.plugin";
 import { getBuilderOrigin, isSiteBuilderEnabled, isPreviewV2Frame, PREVIEW_PROTOCOL } from "@/core/theme-snapshot";
-import { DESIGNER_PREVIEW_PATH } from "@/core/theme-snapshot/query";
+import { DESIGNER_PREVIEW_PATH, THEME_PREVIEW_PARAMS } from "@/core/theme-snapshot/query";
 import { Logger } from "@/core/utilities";
 import { useStaticPage } from "@/shared/static-content";
 import { templateBlocks } from "@/shared/static-content/components";
@@ -689,6 +689,13 @@ export default {
       if (cultureName) {
         query.set("cultureName", cultureName);
       }
+      const current = new URLSearchParams(globalThis.location.search);
+      Object.values(THEME_PREVIEW_PARAMS).forEach((name) => {
+        const value = current.get(name);
+        if (value) {
+          query.set(name, value);
+        }
+      });
       await options.router.push(`${DESIGNER_PREVIEW_PATH}?${query.toString()}`);
     }
   },

@@ -9,6 +9,7 @@ import {
   requestThemeSnapshot,
   takeBootThemeSnapshotRequest,
 } from "./request";
+import { setupThemePreview } from "./theme-preview";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeSnapshotRequest } from "./request";
 import type { IPublishedTheme } from "./types";
@@ -40,6 +41,7 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
   const request = takeBootThemeSnapshotRequest() ?? requestThemeSnapshot(fallback);
   let outcome: OutcomeType | undefined;
   let refetch: Promise<OutcomeType> | undefined;
+  let preview: Promise<void> | undefined;
   const settled = readOutcome(request).then((value) => {
     outcome = value;
     return value;
@@ -52,6 +54,7 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
 
   return {
     prepare(context) {
+      preview = setupThemePreview(context.storeId);
       void settled.then((value) => {
         if (isForOtherContext(value, context)) {
           void getRefetch(context)();
@@ -59,6 +62,8 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
       });
     },
     async settle(context) {
+      await preview;
+
       if (!outcome) {
         void settled.then((value) => acceptLate(value, context, getRefetch(context)));
         return;

@@ -168,7 +168,7 @@ function toCssUrl(value: unknown): string | undefined {
 }
 
 /** A design has both presets; the server leaves out, or writes as `null`, the one without colours. */
-function readPreset(value: unknown): IThemePalette | undefined {
+export function readPreset(value: unknown): IThemePalette | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
