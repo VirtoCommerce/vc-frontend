@@ -1,5 +1,5 @@
 // Where soft's catalog card places its parts, through their public tokens and their place in the card's flow. The
-// list row's areas are ui-kit's (ui-kit/styles/designs/soft/blocks/vc-product-card.scss).
+// list row's areas are the kit card's (blocks/vc-product-card.scss).
 .product-card {
   $grid: "";
   $list: "";
@@ -106,6 +106,24 @@
       @container (min-width: theme("containers.4xl")) {
         @apply w-[#{$cart-width}];
       }
+    }
+  }
+
+  // The card's stepper sets its figure at 14px bold between 28px buttons; the size goes through the kit button's
+  // `--size`, which also sets its content's minimum height.
+  &__add-to-cart {
+    .vc-quantity-stepper__input .vc-input__input {
+      @apply text-sm font-bold;
+    }
+
+    .vc-quantity-stepper__decrement,
+    .vc-quantity-stepper__increment {
+      --size: theme("spacing.7");
+    }
+
+    // Side padding that puts the buttons about as far from the field's sides as the field's height puts them from its top.
+    .vc-quantity-stepper__input .vc-input__container {
+      @apply px-1;
     }
   }
 }

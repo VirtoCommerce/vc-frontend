@@ -1,0 +1,18 @@
+#import "../../fragments/purchasedProductOrder.graphql"
+
+query GetPurchasedProductOrders($storeId: String!, $currencyCode: String, $cultureName: String, $productId: String!) {
+  purchasedProducts(
+    storeId: $storeId
+    currencyCode: $currencyCode
+    cultureName: $cultureName
+    productIds: [$productId]
+    first: 1
+  ) {
+    items {
+      productId
+      orders {
+        ...purchasedProductOrder
+      }
+    }
+  }
+}

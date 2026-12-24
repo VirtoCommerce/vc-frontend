@@ -57,7 +57,8 @@ function createImporter(files: Record<string, string>): Importer<"sync"> {
     load(url) {
       const path = url.pathname.slice(1);
 
-      return Object.hasOwn(files, path) ? { contents: files[path], syntax: "scss" } : null;
+      // Without its URL the source map names a file by a `data:` URL of its text.
+      return Object.hasOwn(files, path) ? { contents: files[path], syntax: "scss", sourceMapUrl: url } : null;
     },
   };
 }

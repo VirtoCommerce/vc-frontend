@@ -1,0 +1,22 @@
+// The light theme's secondary-900 nearly matches the dark plate: the ramp's light end instead.
+.demo-home-heading {
+  $inverse: "";
+
+  &--inverse {
+    $inverse: &;
+  }
+
+  &__copy {
+    @apply text-neutral-950;
+
+    #{$inverse} & {
+      @apply text-inherit;
+    }
+  }
+
+  &__eyebrow {
+    #{$inverse} & {
+      @apply text-primary-700;
+    }
+  }
+}

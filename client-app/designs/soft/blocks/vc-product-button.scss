@@ -1,0 +1,6 @@
+// Soft's product button text wraps instead of truncating, so a narrow cell shows all of it.
+.vc-product-button {
+  &__text {
+    @apply whitespace-normal break-words;
+  }
+}

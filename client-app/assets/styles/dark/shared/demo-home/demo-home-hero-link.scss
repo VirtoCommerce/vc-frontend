@@ -1,0 +1,14 @@
+// The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
+.demo-home-hero-link {
+  $ink: "";
+
+  &--ink {
+    $ink: &;
+  }
+
+  &__icon {
+    #{$ink} & {
+      @apply bg-[--body-bg-color] text-neutral-950;
+    }
+  }
+}

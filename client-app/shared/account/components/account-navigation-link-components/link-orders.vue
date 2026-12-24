@@ -1,26 +1,21 @@
 <template>
   <AccountNavigationItem class="link-orders" :item="item">
-    <div v-if="isOrdersPage && statusFacet?.items" class="link-orders__wrapper">
+    <div v-if="isOrdersPage && canViewOrganizationOrders" class="link-orders__wrapper">
       <VcMenuItem
-        v-for="facet in statusFacet.items"
-        :key="facet.term"
-        :active="isSelectedOrderStatus(facet.term)"
+        v-for="scope in ORDER_SCOPES"
+        :key="scope.value"
+        :active="orderScope === scope.value"
         class="link-orders__item"
         size="xs"
         color="secondary"
-        @click="applyOrderFilter(facet.term)"
+        :data-test-id="`account-menu-${scope.value}-orders-button`"
+        @click="setOrderScope(scope.value)"
       >
         <template #prepend>
           <VcIcon size="xs" name="minus" />
         </template>
 
-        {{ facet.label }}
-
-        <template #append>
-          <VcBadge variant="outline" size="xs" color="secondary" rounded>
-            {{ facet.count }}
-          </VcBadge>
-        </template>
+        {{ $t(scope.label) }}
       </VcMenuItem>
     </div>
   </AccountNavigationItem>
@@ -29,9 +24,8 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
 import { useRoute } from "vue-router";
-import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
-import { facets } from "@/shared/account/composables/useUserOrders";
-import { useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
+import { useOrderScope } from "@/shared/account/composables/useOrderScope";
+import { ORDER_SCOPES } from "@/shared/account/constants";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import AccountNavigationItem from "@/shared/account/components/account-navigation-item.vue";
 
@@ -44,20 +38,9 @@ const props = defineProps<IProps>();
 const item = toRef(props, "item");
 
 const route = useRoute();
+const { orderScope, canViewOrganizationOrders, setOrderScope } = useOrderScope();
 
 const isOrdersPage = computed(() => route.name === "Orders");
-const { filterData, applyFilters } = useUserOrdersFilter();
-
-const statusFacet = computed(() => facets.value?.find((facet) => facet.name === STATUS_ORDERS_FACET_NAME));
-
-function isSelectedOrderStatus(status: string): boolean {
-  return filterData.value.statuses.indexOf(status) !== -1;
-}
-
-function applyOrderFilter(status: string): void {
-  filterData.value.statuses = [status];
-  applyFilters();
-}
 </script>
 
 <style lang="scss">

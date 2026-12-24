@@ -1,0 +1,17 @@
+.demo-home-plate {
+  $ink: "";
+
+  // The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
+  &--ink {
+    $ink: &;
+
+    --vc-widget-bg-color: var(--body-bg-color);
+    --vc-widget-border-color: var(--body-bg-color);
+  }
+
+  &__content {
+    #{$ink} & {
+      @apply text-neutral-950;
+    }
+  }
+}

@@ -22,23 +22,14 @@ export interface IThemeCatalog {
 
 const SOFT = "soft";
 const EXAMPLE = "sb-example";
-const LOAD = /meta\.load-css\("(blocks|dark)\/([\w-]+)"\)/g;
 /** Classic's own values of the tokens its example sets, as the storefront falls back to them. */
 const CLASSIC_EXAMPLE_TOKENS = ["--vc-base-font-family", "--vc-radius"];
 
-type FolderType = "blocks" | "dark";
-
-const appSources = import.meta.glob<string>("@/designs/*/**/*.scss", {
+const designSources = import.meta.glob<string>("@/designs/*/**/*.scss", {
   query: "?raw",
   import: "default",
   eager: true,
 });
-const kitSources = import.meta.glob<string>("@/ui-kit/styles/designs/*/**/*.scss", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
 /** A design's sources by their path in its folder: `index.scss`, `blocks/app-header.scss`. */
 function byDesignPath(sources: Record<string, string>, design: string): Record<string, string> {
   const folder = `/designs/${design}/`;
@@ -60,21 +51,6 @@ function toJsonFile(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-function loadsOf(index: string | undefined, folder: FolderType): string[] {
-  return [...(index ?? "").matchAll(LOAD)].filter(([, kind]) => kind === folder).map(([, , name]) => name);
-}
-
-/** One `@layer` of the example's index: its blocks under `html`, their dark values under `html.dark`. */
-function layerSource(layer: string, index: string | undefined): string {
-  const rule = (html: string, folder: FolderType) => [
-    `  ${html}[data-design="${EXAMPLE}"] {`,
-    ...loadsOf(index, folder).map((name) => `    @include meta.load-css("${folder}/${name}");`),
-    "  }",
-  ];
-
-  return [`@layer ${layer} {`, ...rule("html", "blocks"), "", ...rule("html.dark", "dark"), "}"].join("\n");
-}
-
 function sortByPath(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -86,23 +62,16 @@ function presetFiles(): Record<string, string> {
   return { [files.preset]: toJsonFile(presets.default), [files.darkPreset]: toJsonFile(darkPresets.default) };
 }
 
-/** A bundled design's two folders, ui-kit's and the app's, as one theme folder: one index, one `_tokens.scss`, one `blocks/`. */
+/** A bundled design's folder as a theme folder. */
 function getDesignExample(design: string): Record<string, string> {
-  const app = byDesignPath(appSources, design);
-  const kit = byDesignPath(kitSources, design);
+  const sources = byDesignPath(designSources, design);
   const files = getThemeFiles(EXAMPLE);
 
-  if (app["index.scss"] === undefined) {
+  if (sources["index.scss"] === undefined) {
     return {};
   }
 
-  const index = [
-    '@use "sass:meta";',
-    '@layer theme {\n  @include meta.load-css("tokens");\n}',
-    layerSource("vc.design.kit", kit["index.scss"]),
-    layerSource("vc.design.app", app["index.scss"]),
-  ].join("\n\n");
-  const blocks = [...Object.entries(kit), ...Object.entries(app)].flatMap(([path, text]): [string, string][] => {
+  const blocks = Object.entries(sources).flatMap(([path, text]): [string, string][] => {
     const folder = (["blocks", "dark"] as const).find((name) => path.startsWith(`${name}/`));
 
     return folder ? [[`${files[folder]}${path.slice(folder.length + 1)}`, toExample(text, design)]] : [];
@@ -112,8 +81,8 @@ function getDesignExample(design: string): Record<string, string> {
     ...Object.fromEntries(blocks),
     ...presetFiles(),
     [files.config]: toJsonFile({ fonts: getDesignFonts(design) }),
-    [files.index]: `${index}\n`,
-    [files.tokens]: toExample([kit["_tokens.scss"], app["_tokens.scss"]].filter(Boolean).join("\n"), design),
+    [files.index]: toExample(sources["index.scss"], design),
+    [files.tokens]: toExample(sources["_tokens.scss"] ?? "", design),
   });
 }
 

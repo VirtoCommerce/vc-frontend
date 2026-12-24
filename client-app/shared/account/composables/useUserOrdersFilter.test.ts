@@ -178,3 +178,40 @@ describe("getFilterExpression", () => {
     );
   });
 });
+
+describe("useUserOrdersFilter — status chips", () => {
+  beforeEach(() => {
+    useUserOrdersFilter().resetFilterData();
+  });
+
+  it("applies a status at once and lets the filters popover start from it", () => {
+    const { toggleStatusFilter, appliedFilterData, filterData, isFilterDirty } = useUserOrdersFilter();
+
+    toggleStatusFilter("New");
+    toggleStatusFilter("Completed");
+
+    expect(appliedFilterData.value.statuses).toEqual(["New", "Completed"]);
+    expect(filterData.value.statuses).toEqual(["New", "Completed"]);
+    expect(isFilterDirty.value).toBe(false);
+  });
+
+  it("clears a selected status on a second click", () => {
+    const { toggleStatusFilter, appliedFilterData } = useUserOrdersFilter();
+
+    toggleStatusFilter("New");
+    toggleStatusFilter("Completed");
+    toggleStatusFilter("New");
+
+    expect(appliedFilterData.value.statuses).toEqual(["Completed"]);
+  });
+
+  it("keeps the other filters when a status changes", () => {
+    const { toggleStatusFilter, appliedFilterData, filterData, applyFilters } = useUserOrdersFilter();
+
+    filterData.value.customerNames = ["Acme"];
+    applyFilters();
+    toggleStatusFilter("New");
+
+    expect(appliedFilterData.value.customerNames).toEqual(["Acme"]);
+  });
+});

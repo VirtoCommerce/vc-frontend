@@ -1,8 +1,0 @@
-// Soft's stepper draws its minus and plus at 14px and keeps its stock chips 6px under it.
-.vc-quantity-stepper {
-  --vc-button-icon-size: 0.875rem;
-
-  &__badges {
-    @apply mt-1.5;
-  }
-}

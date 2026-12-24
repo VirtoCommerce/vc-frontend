@@ -12,7 +12,12 @@
     variant="outline-dark"
     :color="isLowStock ? 'warning' : 'success'"
     rounded
-    :title="isLowStock ? undefined : $t('common.labels.in_stock')"
+    :nowrap="false"
+    :title="
+      isLowStock || textEnabled || !quantity
+        ? undefined
+        : $t('shared.catalog.in_stock.in_stock', { quantity: inStockQuantityLabel })
+    "
   >
     <VcIcon name="cube" variant="solid" />
 
@@ -21,8 +26,20 @@
         {{ $t("shared.catalog.in_stock.low_stock", { quantity: inStockQuantityLabel }) }}
       </template>
 
+      <template v-else-if="!quantity">
+        {{ $t("common.labels.in_stock") }}
+      </template>
+
+      <template v-else-if="textEnabled">
+        {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+      </template>
+
       <template v-else>
-        {{ quantity ? inStockQuantityLabel : $t("common.labels.in_stock") }}
+        <span aria-hidden="true">{{ inStockQuantityLabel }}</span>
+
+        <span class="in-stock__spoken">
+          {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+        </span>
       </template>
     </span>
   </VcChip>
@@ -55,6 +72,7 @@ interface IProps {
   isDigital?: boolean;
   quantity?: number | null;
   size?: VcChipSizeType;
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock: N". */
   textEnabled?: boolean;
   /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
   showLowStock?: boolean;
@@ -80,6 +98,11 @@ const inStockQuantityLabel = computed<string>(() =>
 .in-stock {
   &__count {
     @apply inline-block min-w-3 text-center;
+  }
+
+  // A bare count is only a number to the eye; a screen reader hears it named.
+  &__spoken {
+    @apply sr-only;
   }
 }
 </style>

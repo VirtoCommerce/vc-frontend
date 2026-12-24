@@ -256,6 +256,7 @@ describe("product card structure", () => {
     setup(_props, { slots }) {
       return () =>
         h("div", [
+          slots.media?.(),
           slots.eyebrow ? h("div", { "data-slot": "eyebrow" }, slots.eyebrow()) : null,
           slots.default?.(),
           slots.status ? h("div", { "data-slot": "status" }, slots.status()) : null,
@@ -454,6 +455,12 @@ describe("product card structure", () => {
     });
   });
 
+  it("hides the photo's carousel dots from lg up", () => {
+    const image = mountStructure(createSimpleProduct()).getComponent({ name: "VcProductImage" });
+
+    expect(image.props("hidePaginationFrom")).toBe("lg");
+  });
+
   describe("stock", () => {
     function stockChip(wrapper: VueWrapper) {
       return wrapper.getComponent({ name: "InStock" }).getComponent({ name: "VcChip" });
@@ -477,12 +484,23 @@ describe("product card structure", () => {
       }
     });
 
-    it("reads the count as before when the stock is not low", () => {
+    it("reads In stock: N above the threshold in the list", () => {
       for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
         const chip = stockChip(mountStructure(productWithStock(quantity), "list"));
 
-        expect(chip.text()).toBe(String(quantity));
+        expect(chip.text()).toBe(`In stock: ${quantity}`);
         expect(chip.props("color")).toBe("success");
+        expect(chip.attributes("title")).toBeUndefined();
+      }
+    });
+
+    it("reads the bare count above the threshold in the grid, titled In stock: N", () => {
+      for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
+        const chip = stockChip(mountStructure(productWithStock(quantity), "grid"));
+
+        expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe(String(quantity));
+        expect(chip.props("color")).toBe("success");
+        expect(chip.attributes("title")).toBe(`In stock: ${quantity}`);
       }
     });
 

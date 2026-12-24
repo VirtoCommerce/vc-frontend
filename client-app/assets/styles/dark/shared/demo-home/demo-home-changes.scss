@@ -1,0 +1,6 @@
+// The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
+.demo-home-changes {
+  &__quote {
+    @apply bg-[--body-bg-color] text-neutral-950;
+  }
+}
