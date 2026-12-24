@@ -115,7 +115,7 @@ interface IProps {
 }
 
 const { products, fetchProducts } = useProducts();
-const { addItemsToCart } = useShortCart();
+const { cart, addItemsToCart } = useShortCart();
 const { trackAddItemToCart } = useAnalyticsUtils();
 const { translate } = useErrorsTranslator<ValidationErrorType>("validation_error");
 
@@ -157,6 +157,7 @@ async function addDuplicateSkuItemsToCart(itemsToAdd: DuplicateSkuProductType[])
       }) as InputNewCartItemType,
   );
 
+  const previousCart = cart.value;
   const result = await addItemsToCart(productsToAdd);
 
   addingToCart.value = false;
@@ -164,7 +165,7 @@ async function addDuplicateSkuItemsToCart(itemsToAdd: DuplicateSkuProductType[])
   itemsToAdd.forEach(({ productId, quantity }) => {
     const product = products.value.find(({ id }) => id === productId);
 
-    if (product && isAddedToCart(result, product.id)) {
+    if (product && isAddedToCart(result, product.id, previousCart)) {
       trackAddItemToCart(product, quantity);
     }
   });

@@ -274,7 +274,7 @@ describe("SharedList", () => {
     });
 
     it("reports the conversion when the product is genuinely added", async () => {
-      mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1" }], validationErrors: [] });
+      mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1", quantity: 3 }], validationErrors: [] });
       await shoppableList();
 
       lineItemsSpy.emit!({ productId: "prod-1" }, 3);

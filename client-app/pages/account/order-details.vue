@@ -281,13 +281,15 @@ function coordsToGoogleMapsLink(geoLocation?: string) {
 async function reorderItems() {
   const items = order.value!.items.filter((item) => !item.isGift);
 
+  const previousCart = cart.value;
+
   loadingAddItemsToCart.value = true;
 
   const updatedCart = await addItemsToCart(items.map(({ productId, quantity }) => ({ productId, quantity })));
 
   // Without a price: the order has the one paid then, not today's.
   const addedProducts = items
-    .filter((item) => isAddedToCart(updatedCart, item.productId))
+    .filter((item) => isAddedToCart(updatedCart, item.productId, previousCart))
     .flatMap(({ product, sku, name }) => (product ? [{ ...product, code: sku, name }] : []));
 
   if (addedProducts.length) {
@@ -297,7 +299,7 @@ async function reorderItems() {
   openModal({
     component: AddBulkItemsToCartResultsModal,
     props: {
-      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!),
+      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!, previousCart),
       listName: t("pages.account.order_details.title", [order.value?.number]),
     },
   });

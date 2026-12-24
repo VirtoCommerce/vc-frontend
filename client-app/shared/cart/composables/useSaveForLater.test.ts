@@ -20,25 +20,25 @@ describe("moveFromSavedForLater", () => {
     mocks.error.mockReset();
   });
 
-  it("tells that the items were moved, and keeps what is left of the list", async () => {
-    const list = { id: "list-1", items: [] };
+  it("tells which items were moved, and keeps what is left of the list", async () => {
+    const list = { id: "list-1", items: [{ id: "line-2" }] };
     mocks.mutate.mockResolvedValue({ data: { moveFromSavedForLater: { list } } });
     const { moveFromSavedForLater, savedForLaterList } = useSavedForLater();
 
-    await expect(moveFromSavedForLater("cart-1", ["line-1"])).resolves.toBe(true);
+    await expect(moveFromSavedForLater("cart-1", ["line-1", "line-2"])).resolves.toEqual(["line-1"]);
     expect(savedForLaterList.value).toEqual(list);
   });
 
-  it("tells that they were not when the request failed", async () => {
+  it("tells of none when the request failed", async () => {
     mocks.mutate.mockRejectedValue(new Error("offline"));
 
-    await expect(useSavedForLater().moveFromSavedForLater("cart-1", ["line-1"])).resolves.toBe(false);
+    await expect(useSavedForLater().moveFromSavedForLater("cart-1", ["line-1"])).resolves.toEqual([]);
     expect(mocks.error).toHaveBeenCalledOnce();
   });
 
-  it("tells that they were not when the answer has no result", async () => {
+  it("tells of none when the answer has no result", async () => {
     mocks.mutate.mockResolvedValue({ data: {} });
 
-    await expect(useSavedForLater().moveFromSavedForLater("cart-1", ["line-1"])).resolves.toBe(false);
+    await expect(useSavedForLater().moveFromSavedForLater("cart-1", ["line-1"])).resolves.toEqual([]);
   });
 });

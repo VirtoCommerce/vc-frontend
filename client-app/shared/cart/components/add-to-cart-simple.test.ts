@@ -36,6 +36,8 @@ vi.mock("@/shared/cart/composables", () => ({
   useShortCart: () => ({ cart, updateItemCartQuantity: mocks.updateItemCartQuantity }),
 }));
 
+const line = { id: "line-1", productId: "product-1", sku: "SKU-1", quantity: 2, currencyCode: "USD" };
+
 const product = {
   id: "product-1",
   code: "SKU-1",
@@ -43,26 +45,68 @@ const product = {
   availabilityData: { isAvailable: true, isBuyable: true, availableQuantity: 10 },
 } as unknown as Product;
 
-async function enterQuantity(quantity: number): Promise<void> {
+/** The cart as the platform answers it, with that many of the product. */
+function answerWith(quantity: number): void {
+  const items = quantity ? [{ ...line, quantity }] : [];
+
+  mocks.updateItemCartQuantity.mockResolvedValue({ data: { updateCartQuantity: { items } } });
+}
+
+/** As the platform's queue does with quick changes: the cart shows each at once, and one answer comes to them all. */
+function holdAnswers(): { answer: (quantity: number) => Promise<void> } {
+  let waiting: ((result: object) => void)[] = [];
+
+  mocks.updateItemCartQuantity.mockImplementation((productId: string, quantity: number) => {
+    cart.value = { items: quantity ? [{ ...line, id: "optimistic", sku: "", productId, quantity }] : [] };
+
+    return new Promise((resolve) => {
+      waiting.push(resolve);
+    });
+  });
+
+  return {
+    answer: async (quantity) => {
+      const items = quantity ? [{ ...line, quantity }] : [];
+      const answered = waiting;
+
+      waiting = [];
+      cart.value = { items };
+      answered.forEach((resolve) => resolve({ data: { updateCartQuantity: { items } } }));
+      await flushPromises();
+    },
+  };
+}
+
+function mountControl() {
   const wrapper = shallowMount(AddToCartSimple, {
     props: { product },
     global: { mocks: { $cfg: { product_quantity_control: "stepper" } } },
   });
   const control = wrapper.getComponent(QuantityControl);
 
-  control.vm.$emit("update:modelValue", quantity);
-  control.vm.$emit("update:cartItemQuantity", quantity);
-  await flushPromises();
+  return {
+    wrapper,
+    enter: async (quantity: number) => {
+      control.vm.$emit("update:modelValue", quantity);
+      control.vm.$emit("update:cartItemQuantity", quantity);
+      await flushPromises();
+    },
+  };
+}
+
+async function enterQuantity(quantity: number): Promise<void> {
+  await mountControl().enter(quantity);
 }
 
 describe("AddToCartSimple", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.updateItemCartQuantity.mockResolvedValue({});
     cart.value = { items: [] };
   });
 
   it("reports a product added to the cart", async () => {
+    answerWith(3);
+
     await enterQuantity(3);
 
     expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(product, 3);
@@ -71,9 +115,8 @@ describe("AddToCartSimple", () => {
   });
 
   it("reports the changed quantity of a product in the cart", async () => {
-    cart.value = {
-      items: [{ id: "line-1", productId: "product-1", sku: "SKU-1", quantity: 2, currencyCode: "USD" }],
-    };
+    cart.value = { items: [line] };
+    answerWith(0);
 
     await enterQuantity(0);
 
@@ -81,12 +124,119 @@ describe("AddToCartSimple", () => {
     expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
   });
 
-  it("reports nothing when none of a product was added", async () => {
-    await enterQuantity(0);
+  it.each([
+    ["none of a product was added", 0, 0],
+    ["the cart did not take a product", 3, 0],
+    ["the cart answered nothing", 3, undefined],
+  ])("reports nothing when %s", async (_case, quantity, answered) => {
+    if (answered === undefined) {
+      mocks.updateItemCartQuantity.mockResolvedValue({});
+    } else {
+      answerWith(answered);
+    }
+
+    await enterQuantity(quantity);
 
     expect(mocks.updateItemCartQuantity).toHaveBeenCalledOnce();
     expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
     expect(mocks.pushHistoricalEvent).not.toHaveBeenCalled();
+  });
+
+  it("reports nothing when the cart kept the quantity it had", async () => {
+    cart.value = { items: [line] };
+    answerWith(line.quantity);
+
+    await enterQuantity(5);
+
+    expect(mocks.updateItemCartQuantity).toHaveBeenCalledOnce();
+    expect(mocks.analytics).not.toHaveBeenCalled();
+    expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+  });
+
+  describe("with quick changes that share an answer", () => {
+    it("reports one addition, of what the cart took", async () => {
+      const { answer } = holdAnswers();
+      const { enter } = mountControl();
+
+      await enter(1);
+      await enter(2);
+      await enter(3);
+      await answer(3);
+
+      expect(mocks.updateItemCartQuantity).toHaveBeenCalledTimes(3);
+      expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(product, 3);
+      expect(mocks.pushHistoricalEvent).toHaveBeenCalledOnce();
+      expect(mocks.analytics).not.toHaveBeenCalled();
+    });
+
+    it("reports one change from what the cart had before the first of them", async () => {
+      const { answer } = holdAnswers();
+      cart.value = { items: [line] };
+      const { enter } = mountControl();
+
+      await enter(3);
+      await enter(4);
+      await answer(4);
+
+      expect(mocks.analytics).toHaveBeenCalledExactlyOnceWith("updateCartItem", "SKU-1", 4, 2);
+    });
+
+    it.each([
+      ["the cart refused them", [line], [5, 6], line.quantity],
+      ["the last one took the product off again", [], [1, 0], 0],
+    ])("reports nothing when %s", async (_case, items, quantities, answered) => {
+      const { answer } = holdAnswers();
+      cart.value = { items };
+      const { enter } = mountControl();
+
+      await enter(quantities[0]);
+      await enter(quantities[1]);
+      await answer(answered);
+
+      expect(mocks.updateItemCartQuantity).toHaveBeenCalledTimes(2);
+      expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+      expect(mocks.analytics).not.toHaveBeenCalled();
+    });
+
+    it("compares one made while a request is under way with the answer to that request", async () => {
+      const queue = holdAnswers();
+      const { enter } = mountControl();
+      await enter(2);
+      const underWay = queue.answer;
+      const { answer } = holdAnswers();
+
+      await enter(4);
+      await underWay(2);
+      await answer(4);
+
+      expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(product, 2);
+      expect(mocks.analytics).toHaveBeenCalledExactlyOnceWith("updateCartItem", "SKU-1", 4, 2);
+    });
+  });
+
+  it("compares a change made after the answer with the cart, which may have changed elsewhere", async () => {
+    const { answer } = holdAnswers();
+    const { enter } = mountControl();
+    await enter(2);
+    await answer(2);
+    vi.clearAllMocks();
+    cart.value = { items: [{ ...line, quantity: 7 }] };
+
+    await enter(8);
+    await answer(8);
+
+    expect(mocks.analytics).toHaveBeenCalledExactlyOnceWith("updateCartItem", "SKU-1", 8, 7);
+  });
+
+  it("reports the product it added when the page shows another by the time of the answer", async () => {
+    const { answer } = holdAnswers();
+    const { enter, wrapper } = mountControl();
+    await enter(3);
+
+    await wrapper.setProps({ product: { ...product, id: "product-2" } });
+    await answer(3);
+
+    expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(product, 3);
   });
 
   it("reports nothing when the request failed", async () => {

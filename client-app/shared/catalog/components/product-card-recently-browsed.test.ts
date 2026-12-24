@@ -64,7 +64,7 @@ describe("ProductCardRecentlyBrowsed", () => {
   });
 
   it("reports a product the cart took, with the block it was added from", async () => {
-    mocks.addToCart.mockResolvedValue({ items: [{ productId: "product-1" }], validationErrors: [] });
+    mocks.addToCart.mockResolvedValue({ items: [{ productId: "product-1", quantity: 2 }], validationErrors: [] });
 
     await add(2);
 

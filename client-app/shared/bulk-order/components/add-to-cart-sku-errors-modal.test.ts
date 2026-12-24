@@ -7,6 +7,8 @@ import type { OutputBulkItemType } from "@/shared/cart";
 
 const mocks = vi.hoisted(() => ({ addItemsToCart: vi.fn(), trackAddItemToCart: vi.fn() }));
 
+const cart = ref<{ items: object[] }>();
+
 const products = [
   { id: "product-1", code: "SKU-1", name: "Bolt" },
   { id: "product-2", code: "SKU-1", name: "Another bolt" },
@@ -21,7 +23,7 @@ vi.mock("@/core/composables/useAnalyticsUtils", () => ({
 
 vi.mock("@/shared/cart", async () => ({
   isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
-  useShortCart: () => ({ addItemsToCart: mocks.addItemsToCart }),
+  useShortCart: () => ({ cart, addItemsToCart: mocks.addItemsToCart }),
 }));
 
 vi.mock("@/shared/catalog", () => ({ useProducts: () => ({ products: ref(products), fetchProducts: vi.fn() }) }));
@@ -63,11 +65,15 @@ describe("AddToCartSkuErrorsModal", () => {
   beforeEach(() => {
     mocks.addItemsToCart.mockReset();
     mocks.trackAddItemToCart.mockReset();
+    cart.value = undefined;
   });
 
   it("reports the products picked, with their quantities", async () => {
     mocks.addItemsToCart.mockResolvedValue({
-      items: [{ productId: "product-2" }, { productId: "product-3" }],
+      items: [
+        { productId: "product-2", quantity: 3 },
+        { productId: "product-3", quantity: 1 },
+      ],
       validationErrors: [],
     });
 
@@ -82,7 +88,7 @@ describe("AddToCartSkuErrorsModal", () => {
 
   it("does not report a product the cart refused", async () => {
     mocks.addItemsToCart.mockResolvedValue({
-      items: [{ productId: "product-3" }],
+      items: [{ productId: "product-3", quantity: 1 }],
       validationErrors: [{ objectType: "CatalogProduct", objectId: "product-2" }],
     });
 
@@ -90,5 +96,20 @@ describe("AddToCartSkuErrorsModal", () => {
 
     expect(mocks.trackAddItemToCart.mock.calls).toEqual([[products[2], 1]]);
     expect(wrapper.emitted("confirm")).toBeUndefined();
+  });
+
+  it("does not report a product of which the cart has as many as before", async () => {
+    cart.value = { items: [{ productId: "product-2", quantity: 5 }] };
+    mocks.addItemsToCart.mockResolvedValue({
+      items: [
+        { productId: "product-2", quantity: 5 },
+        { productId: "product-3", quantity: 1 },
+      ],
+      validationErrors: [{ objectType: "LineItem" }],
+    });
+
+    await addPicked(["product-2", "product-3"]);
+
+    expect(mocks.trackAddItemToCart.mock.calls).toEqual([[products[2], 1]]);
   });
 });

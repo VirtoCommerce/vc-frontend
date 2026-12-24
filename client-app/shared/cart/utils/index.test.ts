@@ -34,7 +34,7 @@ describe("isAddedToCart", () => {
   type AnsweredCartType = Pick<ShortCartFragment, "items" | "validationErrors">;
 
   function cartWith(productIds: string[], validationErrors: AnsweredCartType["validationErrors"] = []) {
-    return { items: productIds.map((productId) => ({ productId })), validationErrors } as AnsweredCartType;
+    return { items: productIds.map((productId) => ({ productId, quantity: 1 })), validationErrors } as AnsweredCartType;
   }
 
   it("is true for a product in the cart, whatever is wrong with other products and with its line", () => {
@@ -65,6 +65,17 @@ describe("isAddedToCart", () => {
     const refusal = { objectType: ValidationErrorObjectType.LineItem, errorCode: "CONFIGURATION_SECTION_REQUIRED" };
 
     expect(isAddedToCart(cartWith(["product-2"], [refusal]), "product-1")).toBe(false);
+    expect(isAddedToCart(cartWith(["product-1"], [refusal]), "product-1", cartWith(["product-1"]))).toBe(false);
+  });
+
+  it("is true for more of a product the cart had already, also on a line of another configuration", () => {
+    const [previousCart, more] = [2, 3].map((quantity) => ({
+      ...cartWith([]),
+      items: [{ id: "line-1", productId: "product-1", sku: "SKU-1", currencyCode: "USD", quantity }],
+    }));
+
+    expect(isAddedToCart(more, "product-1", previousCart)).toBe(true);
+    expect(isAddedToCart(cartWith(["product-1", "product-1"]), "product-1", cartWith(["product-1"]))).toBe(true);
   });
 
   it("is false when the addition answered with no cart", () => {

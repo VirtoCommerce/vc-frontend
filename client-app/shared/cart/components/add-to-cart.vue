@@ -193,7 +193,8 @@ async function onConfigurableSubmit() {
 
     // TODO: Workaround - comparing cart items before/after to find the newly added lineItemId.
     // Replace once backend provides the lineItemId directly (new mutation or updated response).
-    const existingItemIds = new Set(cart.value?.items?.map((item) => item.id));
+    const previousCart = cart.value;
+    const existingItemIds = new Set(previousCart?.items?.map((item) => item.id));
     const updatedCart = await addToCart(product.value.id, minQty.value, selectedConfigurationInput.value);
     const validationMessages = getConfigurableValidationErrors(updatedCart);
     if (validationMessages.length) {
@@ -203,7 +204,7 @@ async function onConfigurableSubmit() {
 
     // configuredLineItem reflects the latest price preview from CreateConfiguredLineItem mutation.
     // ShortLineItemFragment in the cart response does not include price data.
-    if (isAddedToCart(updatedCart, product.value.id)) {
+    if (isAddedToCart(updatedCart, product.value.id, previousCart)) {
       trackAddItemToCart(product.value, minQty.value, {
         configuredPrice: configuredLineItem.value
           ? {

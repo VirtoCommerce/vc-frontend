@@ -5,6 +5,8 @@ import AddToCart from "./add-to-cart.vue";
 import type { Product } from "@/core/api/graphql/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
+const cart = ref<{ items: object[] }>({ items: [] });
+
 const mocks = vi.hoisted(() => ({
   addToCart: vi.fn(),
   trackAddItemToCart: vi.fn(),
@@ -33,7 +35,7 @@ vi.mock("@/core/utilities", () => ({ Logger: { error: vi.fn() } }));
 
 vi.mock("@/shared/cart/composables", () => ({
   useShortCart: () => ({
-    cart: ref({ items: [] }),
+    cart,
     addToCart: mocks.addToCart,
     changeItemQuantityBatched: vi.fn(),
     addToCartLoading: ref(false),
@@ -81,6 +83,7 @@ function mountFor(isConfigurable: boolean) {
 describe("AddToCart", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cart.value = { items: [] };
   });
 
   describe("an ordinary product", () => {
@@ -138,6 +141,17 @@ describe("AddToCart", () => {
       });
       expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productId: "product-1" });
       expect(mocks.markConfigurationAsSaved).toHaveBeenCalledOnce();
+    });
+
+    it("is not reported when the cart refused it and has only the configuration it had", async () => {
+      cart.value = { items: taken.items };
+      mocks.addToCart.mockResolvedValue({ ...taken, validationErrors: [{ objectType: "LineItem" }] });
+
+      await add();
+
+      expect(mocks.addToCart).toHaveBeenCalledOnce();
+      expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+      expect(mocks.markConfigurationAsSaved).not.toHaveBeenCalled();
     });
 
     it.each([

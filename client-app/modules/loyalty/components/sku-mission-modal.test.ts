@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   analytics: vi.fn(),
   trackAddItemToCart: vi.fn(),
   updateItemCartQuantity: vi.fn(),
+  success: vi.fn(),
+  error: vi.fn(),
 }));
 
 const cart = ref();
@@ -23,7 +25,7 @@ vi.mock("@/core/composables/useAnalyticsUtils", () => ({
   useAnalyticsUtils: () => ({ trackAddItemToCart: mocks.trackAddItemToCart }),
 }));
 
-vi.mock("@/core/utilities", () => ({ getProductRoute: () => "/product" }));
+vi.mock("@/core/utilities", () => ({ getProductRoute: () => "/product", Logger: { error: vi.fn() } }));
 
 vi.mock("@/shared/cart/composables", () => ({
   useShortCart: () => ({ cart, updateItemCartQuantity: mocks.updateItemCartQuantity, changing: ref(false) }),
@@ -37,7 +39,7 @@ vi.mock("@/shared/common/components/quantity-control.vue", () => ({
 
 vi.mock("@/shared/modal/composables/useCloseModalOnRouteChange", () => ({ useCloseModalOnRouteChange: vi.fn() }));
 
-vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: mocks.success, error: mocks.error }) }));
 
 vi.mock("../composables", () => ({
   MISSION_STATUS: { Completed: "Completed" },
@@ -96,7 +98,7 @@ describe("SkuMissionModal", () => {
           { productId, quantity },
         ],
       };
-      return Promise.resolve();
+      return Promise.resolve({ data: { updateCartQuantity: cart.value } });
     });
   });
 
@@ -105,6 +107,42 @@ describe("SkuMissionModal", () => {
 
     expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(bolt, 3, { source_block: "sku-mission" });
     expect(mocks.analytics).toHaveBeenCalledExactlyOnceWith("updateCartItem", "SKU-2", 4, 2);
+    expect(mocks.success).toHaveBeenCalledOnce();
+    expect(mocks.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the cart kept as it was", { data: { updateCartQuantity: { items: [{ productId: "product-2", quantity: 2 }] } } }],
+    ["was not answered", {}],
+    ["failed", new Error("offline")],
+  ])("reports the product the cart took when another %s, and tells of that", async (_case, answer) => {
+    mocks.updateItemCartQuantity.mockImplementation((productId: string, quantity: number) => {
+      if (productId === "product-1") {
+        return Promise.resolve({ data: { updateCartQuantity: { items: [{ productId, quantity }] } } });
+      }
+
+      return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
+    });
+
+    await addQuantities({ "product-1": 3, "product-2": 4 });
+
+    expect(mocks.updateItemCartQuantity).toHaveBeenCalledTimes(2);
+    expect(mocks.trackAddItemToCart).toHaveBeenCalledExactlyOnceWith(bolt, 3, { source_block: "sku-mission" });
+    expect(mocks.analytics).not.toHaveBeenCalled();
+    expect(mocks.error).toHaveBeenCalledOnce();
+    expect(mocks.success).not.toHaveBeenCalled();
+  });
+
+  it("reports nothing of a product the cart did not take, nor of a line that stayed as it was", async () => {
+    mocks.updateItemCartQuantity.mockResolvedValue({ data: { updateCartQuantity: cart.value } });
+
+    await addQuantities({ "product-1": 3, "product-2": 4 });
+
+    expect(mocks.updateItemCartQuantity).toHaveBeenCalledTimes(2);
+    expect(mocks.trackAddItemToCart).not.toHaveBeenCalled();
+    expect(mocks.analytics).not.toHaveBeenCalled();
+    expect(mocks.error).toHaveBeenCalledOnce();
+    expect(mocks.success).not.toHaveBeenCalled();
   });
 
   it("reports nothing when the request fails", async () => {

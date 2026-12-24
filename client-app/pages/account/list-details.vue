@@ -162,6 +162,7 @@ import type {
   InputUpdateWishlistLineItemType,
   LineItemType,
   Product,
+  ShortCartFragment,
 } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
@@ -277,10 +278,11 @@ async function addAllListItemsToCart(): Promise<void> {
   }
 
   const newCartItems = wishlistItems.value.map(({ productId, quantity }) => ({ productId, quantity }));
+  const previousCart = cart.value;
   const updatedCart = await addItemsToCart(newCartItems);
 
   const products = wishlistItems.value
-    .filter((item) => isAddedToCart(updatedCart, item.productId))
+    .filter((item) => isAddedToCart(updatedCart, item.productId, previousCart))
     .map((item) => item.product)
     .filter((product): product is NonNullable<typeof product> => !!product);
 
@@ -289,7 +291,7 @@ async function addAllListItemsToCart(): Promise<void> {
     void pushHistoricalEvent({ eventType: "addToCart", productIds: products.map((product) => product.id) });
   }
 
-  showResultModal(wishlistItems.value);
+  showResultModal(wishlistItems.value, previousCart);
 }
 
 async function updateItems() {
@@ -326,12 +328,12 @@ async function openSaveChangesModal(): Promise<boolean> {
   });
 }
 
-function showResultModal(items: LineItemType[]) {
+function showResultModal(items: LineItemType[], previousCart?: ShortCartFragment) {
   openModal({
     component: AddBulkItemsToCartResultsModal,
     props: {
       listName: list.value?.name,
-      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!),
+      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!, previousCart),
     },
   });
 }

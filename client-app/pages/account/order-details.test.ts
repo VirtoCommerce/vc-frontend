@@ -113,7 +113,7 @@ async function reorder(updatedCart: typeof cart.value | undefined): Promise<void
 }
 
 function cartWith(productIds: string[], validationErrors: object[] = []): typeof cart.value {
-  return { items: productIds.map((productId) => ({ productId })), validationErrors } as typeof cart.value;
+  return { items: productIds.map((productId) => ({ productId, quantity: 1 })), validationErrors } as typeof cart.value;
 }
 
 function shownResults(): Record<string, boolean> {
@@ -154,7 +154,20 @@ describe("OrderDetails", () => {
     expect(shownResults()).toEqual({ a: true, b: false, deleted: true });
   });
 
+  it("neither reports nor shows as added a product the cart refused more of than it had", async () => {
+    cart.value = cartWith(["b"]);
+
+    await reorder(cartWith(["a", "b"], [{ objectType: "LineItem", objectId: undefined }]));
+
+    expect(mocks.trackAddItemsToCart).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: "a" })], {
+      source_block: "reorder",
+    });
+    expect(shownResults()).toEqual({ a: true, b: false, deleted: false });
+  });
+
   it("neither reports nor shows as added anything when the request failed", async () => {
+    cart.value = cartWith(["b"]);
+
     await reorder(undefined);
 
     expect(mocks.addItemsToCart).toHaveBeenCalledOnce();

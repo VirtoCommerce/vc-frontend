@@ -151,7 +151,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAnalytics, useBrowserTarget } from "@/core/composables";
 import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
-import { getProductRoute } from "@/core/utilities";
+import { getProductRoute, Logger } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart/composables";
 import { CountInCart, InStock } from "@/shared/catalog/components";
 import { useCloseModalOnRouteChange } from "@/shared/modal";
@@ -159,7 +159,7 @@ import { useNotifications } from "@/shared/notification";
 import { MISSION_STATUS, MISSION_TYPE, useMissionCard } from "../composables";
 import MissionDateBadge from "./mission-date-badge.vue";
 import type { MissionDataType } from "../composables";
-import type { MoneyType, Product, Property } from "@/core/api/graphql/types";
+import type { MoneyType, Product, Property, ShortLineItemFragment } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -186,9 +186,13 @@ const rowValidity = ref<Record<string, boolean>>({});
 
 const items = computed(() => (props.mission.items ?? []).filter((item) => item != null));
 
-function getCartQuantity(productId: string, currencyCode?: string): number {
+function getCartQuantity(
+  cartItems: ShortLineItemFragment[] | undefined,
+  productId: string,
+  currencyCode?: string,
+): number {
   return (
-    cart.value?.items.find(
+    cartItems?.find(
       (cartItem) => cartItem.productId === productId && (!currencyCode || cartItem.currencyCode === currencyCode),
     )?.quantity ?? 0
   );
@@ -199,7 +203,7 @@ const rows = computed(() =>
     const id = item?.productId ?? "";
     const target = item?.targetQuantity ?? 0;
     const current = item?.currentQuantity ?? 0;
-    const inCart = getCartQuantity(id, item?.product?.price?.actual.currency.code);
+    const inCart = getCartQuantity(cart.value?.items, id, item?.product?.price?.actual.currency.code);
     const quantity = quantities.value[id] ?? inCart;
 
     const remaining = Math.max(target - current, 0);
@@ -231,6 +235,8 @@ const rows = computed(() =>
     };
   }),
 );
+
+type RowType = (typeof rows.value)[number];
 
 const rowsById = computed(() => Object.fromEntries(rows.value.map((row) => [row.id, row])));
 
@@ -297,10 +303,11 @@ const hasItemsToAdd = computed(
   () => changedRows.value.length > 0 && changedRows.value.every((row) => rowValidity.value[row.id] !== false),
 );
 
-function trackSubmittedRow({ id, quantity, inCart }: (typeof rows.value)[number]): void {
+/** @param quantity - what the cart has by its answer: it can refuse a quantity without an error */
+function trackSubmittedRow({ id, inCart }: RowType, quantity: number): void {
   const product = items.value.find((item) => item?.productId === id)?.product;
 
-  if (!product) {
+  if (!product || quantity === inCart) {
     return;
   }
 
@@ -308,6 +315,28 @@ function trackSubmittedRow({ id, quantity, inCart }: (typeof rows.value)[number]
     analytics("updateCartItem", product.code, quantity, inCart);
   } else {
     trackAddItemToCart(product as Product, quantity, { source_block: "sku-mission" });
+  }
+}
+
+/** @returns whether the cart has the quantity asked for */
+async function submitRow(row: RowType): Promise<boolean> {
+  const currencyCode = row.price?.actual.currency.code;
+
+  try {
+    const result = await updateItemCartQuantity(row.id, row.quantity, currencyCode);
+    const updatedCart = result?.data?.updateCartQuantity;
+
+    if (!updatedCart) {
+      return false;
+    }
+
+    const quantity = getCartQuantity(updatedCart.items, row.id, currencyCode);
+    trackSubmittedRow(row, quantity);
+
+    return quantity === row.quantity;
+  } catch (e) {
+    Logger.error("[loyalty] adding a mission product failed:", e);
+    return false;
   }
 }
 
@@ -319,17 +348,15 @@ async function addProductsToCart(close: () => void) {
     return;
   }
 
-  try {
-    await Promise.all(
-      submittedRows.map((row) => updateItemCartQuantity(row.id, row.quantity, row.price?.actual.currency.code)),
-    );
-    submittedRows.forEach(trackSubmittedRow);
+  const isTaken = await Promise.all(submittedRows.map(submitRow));
+
+  if (isTaken.every(Boolean)) {
     notifications.success({
       text: t("pages.account.missions.sku_modal.added_to_cart"),
       duration: 10000,
     });
     close();
-  } catch {
+  } else {
     notifications.error({
       text: t("pages.account.missions.sku_modal.add_to_cart_error"),
       duration: 10000,

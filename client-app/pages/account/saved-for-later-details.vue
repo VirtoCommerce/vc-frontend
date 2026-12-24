@@ -113,13 +113,13 @@ import { PAGE_LIMIT } from "@/core/constants";
 import { getProductListIndex, prepareLineItem, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
-import { useShortCart, getItemsForAddBulkItemsToCartResultsModal } from "@/shared/cart";
+import { getAddedQuantity, getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { useSavedForLater } from "@/shared/cart/composables/useSaveForLater";
 import { SaveChangesModal } from "@/shared/common";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import { DeleteWishlistProductModal, WishlistLineItems, WishlistProductsSkeleton } from "@/shared/wishlists";
-import type { LineItemType, Product } from "@/core/api/graphql/types";
+import type { LineItemType, Product, ShortCartFragment } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
@@ -183,24 +183,24 @@ const savedForLaterListProperties = computed(() => ({
 
 const isMobile = breakpoints.smaller("lg");
 
-async function moveLineItemsToCart(lineItemIds: string[]): Promise<boolean> {
+/** @returns the cart as it was before the move, to tell by it what the cart took */
+async function moveLineItemsToCart(lineItemIds: string[]): Promise<ShortCartFragment | undefined> {
   if (!cart.value?.id) {
     await refetchCart();
   }
 
   if (!cart.value?.id) {
     Logger.error(`${moveLineItemsToCart.name}: cart is not available`);
-    return false;
+    return undefined;
   }
 
-  const isMoved = await moveFromSavedForLater(cart.value.id, lineItemIds);
+  const previousCart = cart.value;
+  const movedIds = await moveFromSavedForLater(previousCart.id, lineItemIds);
   await Promise.all([getSavedForLater(), refetchCart()]);
 
-  if (isMoved) {
-    savedForLaterItems.value = savedForLaterItems.value.filter((item) => !lineItemIds.includes(item.id));
-  }
+  savedForLaterItems.value = savedForLaterItems.value.filter((item) => !movedIds.includes(item.id));
 
-  return isMoved;
+  return previousCart;
 }
 
 async function addAllListItemsToCart(): Promise<void> {
@@ -210,18 +210,19 @@ async function addAllListItemsToCart(): Promise<void> {
 
   const itemsToMove = savedForLaterItems.value;
 
-  const isMoved = await moveLineItemsToCart(itemsToMove.map((item) => item.id));
+  const previousCart = await moveLineItemsToCart(itemsToMove.map((item) => item.id));
 
   const products = itemsToMove
+    .filter((item) => getAddedQuantity(cart.value, item.productId, previousCart) > 0)
     .map((item) => item.product)
     .filter((product): product is NonNullable<typeof product> => !!product);
 
-  if (isMoved && products.length) {
+  if (products.length) {
     trackAddItemsToCart(products);
     void pushHistoricalEvent({ eventType: "addToCart", productIds: products.map((product) => product.id) });
   }
 
-  showResultModal(itemsToMove);
+  showResultModal(itemsToMove, previousCart);
 }
 
 async function updateItems() {
@@ -269,12 +270,12 @@ async function openSaveChangesModal(): Promise<boolean> {
   });
 }
 
-function showResultModal(items: LineItemType[]) {
+function showResultModal(items: LineItemType[], previousCart?: ShortCartFragment) {
   openModal({
     component: AddBulkItemsToCartResultsModal,
     props: {
       listName: t("pages.cart.saved_for_later"),
-      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!),
+      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!, previousCart),
     },
   });
 }
@@ -304,10 +305,12 @@ async function addOrUpdateCartItem(item: PreparedLineItemType, quantity: number)
         await changeItemQuantity(itemInCart.id, quantity);
       }
     } else {
-      const isMoved = await moveLineItemsToCart([lineItem.id]);
+      const previousCart = await moveLineItemsToCart([lineItem.id]);
+      // The line moves with the quantity it was saved with, whatever was entered here.
+      const addedQuantity = getAddedQuantity(cart.value, lineItem.productId, previousCart);
 
-      if (isMoved) {
-        trackAddItemToCart(lineItem.product, quantity);
+      if (addedQuantity) {
+        trackAddItemToCart(lineItem.product, addedQuantity);
         void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
       }
     }

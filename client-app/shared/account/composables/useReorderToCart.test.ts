@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   warning: vi.fn(),
 }));
 
+const cart = ref<{ items: object[] }>();
+
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string, params?: unknown) => `${key}${JSON.stringify(params ?? {})}` }),
 }));
@@ -19,7 +21,7 @@ vi.mock("@/core/composables/useAnalytics", () => ({ useAnalytics: () => ({ analy
 
 vi.mock("@/shared/cart", async () => ({
   isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
-  useShortCart: () => ({ addItemsToCart: mocks.addItemsToCart, changing: ref(false) }),
+  useShortCart: () => ({ cart, addItemsToCart: mocks.addItemsToCart, changing: ref(false) }),
 }));
 
 vi.mock("@/shared/notification", () => ({
@@ -41,7 +43,7 @@ function line(productId: string, quantity: number, orderedQuantity = quantity, m
 /** The answer to an addition of the products "a" and "b". */
 function cartWithErrors(refusedProductIds: string[] = []) {
   return {
-    items: ["a", "b"].filter((id) => !refusedProductIds.includes(id)).map((productId) => ({ productId })),
+    items: ["a", "b"].filter((id) => !refusedProductIds.includes(id)).map((productId) => ({ productId, quantity: 1 })),
     validationErrors: refusedProductIds.map((objectId) => ({
       objectId,
       objectType: ValidationErrorObjectType.CatalogProduct,
@@ -52,6 +54,7 @@ function cartWithErrors(refusedProductIds: string[] = []) {
 describe("useReorderToCart", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cart.value = undefined;
   });
 
   it("adds every line in one request and reports how many were added", async () => {
@@ -79,6 +82,17 @@ describe("useReorderToCart", () => {
     expect(mocks.warning).toHaveBeenCalledWith(
       expect.objectContaining({ group: "group-skipped", text: expect.stringContaining("Item b") }),
     );
+  });
+
+  it("counts a line as skipped when the cart has no more of its product than before, though no error names it", async () => {
+    cart.value = { items: [{ productId: "b", quantity: 1 }] };
+    mocks.addItemsToCart.mockResolvedValue(cartWithErrors());
+    const { addReorderLines } = useReorderToCart("group");
+
+    await addReorderLines([line("a", 2), line("b", 1)], (count) => `added ${count}`);
+
+    expect(mocks.success).toHaveBeenCalledWith(expect.objectContaining({ text: "added 1" }));
+    expect(mocks.warning).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Item b") }));
   });
 
   it("warns about an added line whose quantity was cut to the limits", async () => {

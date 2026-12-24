@@ -24,7 +24,8 @@ const mocks = await vi.hoisted(async () => {
     listLoading: ref(false),
     fetchWishList: vi.fn(),
     updateItemsInWishlist: vi.fn(),
-    cart: ref(undefined),
+    cart: ref<object | undefined>(undefined),
+    openModal: vi.fn(),
     isCorporateMember: ref(false),
     addToCart: vi.fn(),
     addItemsToCart: vi.fn(),
@@ -85,7 +86,7 @@ vi.mock("@/shared/account/composables", () => ({ useUser: () => ({ isCorporateMe
 vi.mock("@/shared/broadcast", () => ({ dataChangedEvent: "dataChanged", useBroadcast: () => ({ emit: vi.fn() }) }));
 
 vi.mock("@/shared/cart", async () => ({
-  isAddedToCart: (await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")).isAddedToCart,
+  ...(await vi.importActual<typeof import("@/shared/cart/utils")>("@/shared/cart/utils")),
   useShortCart: () => ({
     loading: mocks.listLoading,
     changing: mocks.listLoading,
@@ -96,12 +97,11 @@ vi.mock("@/shared/cart", async () => ({
     createCartFromWishlist: vi.fn(),
     createCartFromWishlistLoading: mocks.isCorporateMember,
   }),
-  getItemsForAddBulkItemsToCartResultsModal: vi.fn(),
 }));
 
 vi.mock("@/shared/common", () => ({ SaveChangesModal: mocks.Empty }));
 vi.mock("@/shared/layout", () => ({ BackButtonInHeader: mocks.Empty }));
-vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn() }) }));
+vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: mocks.openModal }) }));
 
 vi.mock("@/shared/wishlists", () => ({
   useWishlists: () => ({
@@ -173,6 +173,8 @@ function skeleton() {
 beforeEach(() => {
   mocks.list.value = undefined;
   mocks.listLoading.value = false;
+  mocks.cart.value = { items: [], validationErrors: [] };
+  mocks.openModal.mockReset();
   mocks.fetchWishList.mockReset().mockResolvedValue(undefined);
   mocks.addToCart.mockReset();
   mocks.addItemsToCart.mockReset();
@@ -233,7 +235,7 @@ describe("the products skeleton", () => {
 
 describe("adding to the cart", () => {
   const refusal = {
-    items: [{ productId: "prod-2" }],
+    items: [{ productId: "prod-2", quantity: 1 }],
     validationErrors: [{ objectType: "CatalogProduct", objectId: "prod-1" }],
   };
 
@@ -246,7 +248,7 @@ describe("adding to the cart", () => {
   }
 
   it("reports a product the cart took", async () => {
-    mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1" }], validationErrors: [] });
+    mocks.addToCart.mockResolvedValue({ items: [{ productId: "prod-1", quantity: 3 }], validationErrors: [] });
     await renderList();
 
     mocks.lineItemsSpy.updateCartItem!({ productId: "prod-1" }, 3);
@@ -280,5 +282,26 @@ describe("adding to the cart", () => {
 
     expect(mocks.trackAddItemsToCart).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: "prod-2" })]);
     expect(mocks.pushHistoricalEvent).toHaveBeenCalledWith({ eventType: "addToCart", productIds: ["prod-2"] });
+  });
+
+  // As the platform refuses a configurable product added without its options.
+  it("neither reports nor shows as added a product of which the cart has as many as before", async () => {
+    mocks.cart.value = { items: [{ productId: "prod-1", quantity: 5 }], validationErrors: [] };
+    mocks.addItemsToCart.mockImplementation(() => {
+      const items = [...(mocks.cart.value as { items: object[] }).items, { productId: "prod-2", quantity: 1 }];
+      mocks.cart.value = { items, validationErrors: [] };
+
+      return Promise.resolve(mocks.cart.value);
+    });
+    await renderList();
+
+    await fireEvent.click(screen.getByTestId("add-all-to-cart-button"));
+    await flushPromises();
+
+    expect(mocks.trackAddItemsToCart).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: "prod-2" })]);
+    expect(mocks.openModal.mock.lastCall?.[0].props.items).toEqual([
+      expect.objectContaining({ productId: "prod-1", isAddedToCart: false }),
+      expect.objectContaining({ productId: "prod-2", isAddedToCart: true }),
+    ]);
   });
 });

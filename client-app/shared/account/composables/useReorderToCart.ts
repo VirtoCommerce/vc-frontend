@@ -17,21 +17,25 @@ const PRICE_PRECISION = 4;
 export function useReorderToCart(notificationsGroup: string) {
   const { t } = useI18n();
   const { analytics } = useAnalytics();
-  const { addItemsToCart, changing } = useShortCart();
+  const { cart, addItemsToCart, changing } = useShortCart();
   const notifications = useNotifications();
 
   /**
    * @returns whether the cart answered, so a dialog can close
    */
   async function addReorderLines(lines: ReorderLineType[], getAddedText: (count: number) => string): Promise<boolean> {
-    try {
-      const cart = await addItemsToCart(lines.map((line) => ({ productId: line.productId, quantity: line.quantity })));
+    const previousCart = cart.value;
 
-      if (!cart) {
+    try {
+      const updatedCart = await addItemsToCart(
+        lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+      );
+
+      if (!updatedCart) {
         return false;
       }
 
-      const added = lines.filter((line) => isAddedToCart(cart, line.productId));
+      const added = lines.filter((line) => isAddedToCart(updatedCart, line.productId, previousCart));
       const skipped = lines.filter((line) => !added.includes(line));
 
       trackAddedLines(added);
