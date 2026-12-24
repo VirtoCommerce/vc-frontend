@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { computed, shallowRef } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { ANONYMOUS_ID_STORAGE_KEY, COLLECT_ANONYMOUS_KEY, ENABLED_KEY, FLUSH_DELAY_MS } from "./constants";
+import { readStored, writeStored } from "./storage";
 import type { InputPushCustomerActivityEventsType } from "./api/graphql/types";
 import type { InitOptionsType } from "./types";
 import type { CartType, Product } from "@/core/api/graphql/types";
@@ -198,6 +199,12 @@ function setNavigationType(type: NavigationTimingType): void {
   vi.stubGlobal("performance", { now: () => Date.now(), getEntriesByType: () => [{ type }] });
 }
 
+/** Of the modules of the page loaded last. */
+async function resetTracking(): Promise<void> {
+  const module = await import("./index");
+  module.resetTracking();
+}
+
 /** What the module keeps in the browser. */
 function storedKeys(): string[] {
   return [localStorage, sessionStorage]
@@ -320,7 +327,7 @@ describe("a page view that waits for its type", () => {
 
 describe("the anonymous id", () => {
   function storedId(): string | null {
-    return localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY);
+    return readStored(ANONYMOUS_ID_STORAGE_KEY);
   }
 
   it("is the tracker's own, never the guest id of the theme", async () => {
@@ -371,7 +378,7 @@ describe("the anonymous id", () => {
   ])("is not one that was there while a user was signed in, once they leave %s", async (_case, signOut) => {
     await load("/cart", ALICE);
     await search("bolt");
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
+    writeStored(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
 
     await signOut();
     await search("nut");
@@ -381,7 +388,7 @@ describe("the anonymous id", () => {
   });
 
   it("is neither made nor kept in a store that collects nobody signed out", async () => {
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
+    writeStored(ANONYMOUS_ID_STORAGE_KEY, "ca_from-before");
     hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
 
     await load("/cart", undefined);
@@ -435,24 +442,6 @@ describe("the anonymous id", () => {
     expect(afterSignOut).not.toBe(first);
   });
 
-  it("is gone, with the session, once a fork removes the module's keys, though storage was full before", async () => {
-    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("full", "QuotaExceededError");
-    });
-    await load("/cart", undefined);
-    await search("full");
-    setItem.mockRestore();
-    await search("room again");
-    storedKeys().forEach((key) => localStorage.removeItem(key));
-    await search("removed");
-
-    const searches = sentSearches();
-    expect(searches["room again"].anonymousId).toBe(searches.full.anonymousId);
-    expect(searches["room again"].sessionId).toBe(searches.full.sessionId);
-    expect(searches.removed.anonymousId).not.toBe(searches.full.anonymousId);
-    expect(searches.removed.sessionId).not.toBe(searches.full.sessionId);
-  });
-
   it("is on each event the one it was captured with, though it is reset before the event is sent", async () => {
     await load("/cart", undefined);
     await search("bolt");
@@ -471,7 +460,6 @@ describe("the anonymous id", () => {
     expect(sent("search").map(({ userId, anonymousId }) => [userId, anonymousId])).toEqual([
       ["", id],
       ["", id],
-      ["alice", undefined],
       ["", storedId()],
     ]);
   });
@@ -766,7 +754,7 @@ describe("tabs of one browser", () => {
 
     switchTo(stale);
     await search("stale");
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
     setVisitor(ALICE);
     await search("caught up");
     switchTo(current);
@@ -850,6 +838,182 @@ describe("a sign-in on someone's behalf", () => {
     expect(new Set(searches.map(({ sessionId }) => sessionId)).size).toBe(3);
     expect(searches.every(({ userId }) => userId === "bob")).toBe(true);
     expect(JSON.stringify(hoisted.pushMock.mock.calls)).not.toContain("rep");
+  });
+
+  it("takes nothing over that the customer did before it on the open page", async () => {
+    await load("/", BOB);
+    await search("bob");
+    tab.bus.analytics("search", "bob, not sent yet", [], 1);
+    setVisitor(BOB_BY_OPERATOR);
+    await search("operator as bob");
+
+    expect(Object.keys(sentSearches())).toEqual(["bob", "operator as bob"]);
+  });
+
+  it("has a session for each operator", async () => {
+    await load("/", BOB_BY_OPERATOR);
+    await search("operator");
+    await load("/", { userId: "bob", organizationId: "org-1", operatorId: "another rep" });
+    await search("another operator");
+
+    const searches = sentSearches();
+    expect(searches["another operator"].sessionId).not.toBe(searches.operator.sessionId);
+  });
+});
+
+describe("two stores on one origin", () => {
+  afterEach(() => {
+    hoisted.globals.storeId = "store-1";
+  });
+
+  it("have a visit and a guest each", async () => {
+    await load("/bolts?utm_source=google", undefined);
+    await search("first store");
+    hoisted.globals.storeId = "store-2";
+    await load("/cart", undefined);
+    await search("second store");
+    hoisted.globals.storeId = "store-1";
+    await load("/", undefined);
+    await search("first store again");
+
+    const searches = sentSearches();
+    expect(searches["second store"].sessionId).not.toBe(searches["first store"].sessionId);
+    expect(searches["second store"].anonymousId).not.toBe(searches["first store"].anonymousId);
+    expect(searches["second store"].context).toMatchObject({ landing_path: "/cart" });
+    expect(searches["second store"].context).not.toHaveProperty("utm_source");
+    expect(searches["first store again"]).toMatchObject({
+      sessionId: searches["first store"].sessionId,
+      anonymousId: searches["first store"].anonymousId,
+    });
+  });
+});
+
+describe("a reset", () => {
+  let isAllowed: boolean;
+  const options: InitOptionsType = { gates: [() => isAllowed] };
+
+  beforeEach(() => {
+    isAllowed = true;
+  });
+
+  /** A consent taken back and given again at once, before anything on its way comes to an end. */
+  async function withdrawAndAgree(): Promise<void> {
+    isAllowed = false;
+    await resetTracking();
+    isAllowed = true;
+  }
+
+  it("leaves nothing in the browser, and the next event has a session and a guest id of its own", async () => {
+    await load("/bolts?utm_source=google", undefined, options);
+    await search("before");
+    await tab.router.push("/cart");
+    await send();
+    isAllowed = false;
+    await resetTracking();
+    expect(storedKeys()).toEqual([]);
+
+    isAllowed = true;
+    await search("after");
+
+    const searches = sentSearches();
+    expect(searches.after.sessionId).not.toBe(searches.before.sessionId);
+    expect(searches.after.anonymousId).not.toBe(searches.before.anonymousId);
+    expect(searches.after.context).toMatchObject({ landing_path: "/cart" });
+    expect(searches.after.context).not.toHaveProperty("utm_source");
+  });
+
+  it("also ends a session and a guest id that the page keeps itself, with storage full", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await load("/cart", undefined, options);
+    await search("before");
+    await withdrawAndAgree();
+    await search("after");
+
+    const searches = sentSearches();
+    expect(searches.after.sessionId).not.toBe(searches.before.sessionId);
+    expect(searches.after.anonymousId).not.toBe(searches.before.anonymousId);
+  });
+
+  it("drops what has not been sent yet", async () => {
+    await load("/cart", undefined, options);
+    await send();
+    tab.bus.analytics("search", "before", [], 1);
+    await withdrawAndAgree();
+    await search("after");
+
+    expect(Object.keys(sentSearches())).toEqual(["after"]);
+  });
+
+  it("drops a page view that waits for its type", async () => {
+    await load("/cart", undefined, options);
+    await send();
+    const answerSlugLookup = deferSlugLookup();
+    await tab.router.push("/bolts/carriage-bolt");
+    await withdrawAndAgree();
+    await answerSlugLookup();
+    await search("after");
+
+    expect(sent("$pageview").map(({ context }) => context.path)).toEqual(["/cart"]);
+  });
+
+  it("drops the retry of a request that was on its way", async () => {
+    await load("/cart", undefined, options);
+    await send();
+    let fail = (): void => undefined;
+    hoisted.pushMock.mockReturnValueOnce(
+      new Promise((_resolve, reject) => (fail = () => reject(new Error("offline")))),
+    );
+    await search("before");
+    await withdrawAndAgree();
+    fail();
+    await search("after");
+
+    expect(sent("search").map(({ properties }) => properties.search_term)).toEqual(["before", "after"]);
+  });
+
+  it("keeps the answer to a request that was on its way off the browser's storage", async () => {
+    let answer = (): void => undefined;
+    hoisted.pushMock.mockReturnValueOnce(new Promise<void>((resolve) => (answer = resolve)));
+    await load("/cart", undefined, options);
+    await send();
+    await withdrawAndAgree();
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(storedKeys()).toEqual([]);
+  });
+
+  it("drops what happened before the tracker is there", async () => {
+    await land("/cart", undefined, options);
+    tab.bus.analytics("search", "before", [], 1);
+    await withdrawAndAgree();
+    await startTracker();
+    await search("after");
+
+    expect(Object.keys(sentSearches())).toEqual(["after"]);
+    expect(sent("$pageview")).toEqual([]);
+  });
+
+  it("keeps how the visit started for a visitor who refused at first and agrees on the same page load", async () => {
+    isAllowed = false;
+    await load("/bolts?utm_source=google", undefined, options);
+    await withdrawAndAgree();
+    await search("after");
+
+    expect(sentSearches().after.context).toMatchObject({ landing_path: "/bolts", utm_source: "google" });
+  });
+
+  it("removes what a visit before left in a store that has the module off", async () => {
+    await load("/cart", undefined);
+    await search("bolt");
+    hoisted.settings.set(ENABLED_KEY, false);
+    await load("/cart", undefined);
+    expect(storedKeys()).not.toEqual([]);
+    await resetTracking();
+
+    expect(storedKeys()).toEqual([]);
   });
 });
 

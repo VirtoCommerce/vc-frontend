@@ -14,7 +14,7 @@ import {
   SESSION_START_STORAGE_KEY,
 } from "../constants";
 import { createVisitSession } from "../session";
-import { writeStored } from "../storage";
+import { readStored, writeStored } from "../storage";
 import { getVisitedPage } from "../visited-page";
 import { useActivityQueue } from "./useActivityQueue";
 import type { InputPushCustomerActivityEventsType } from "../api/graphql/types";
@@ -26,6 +26,7 @@ const hoisted = vi.hoisted(() => ({ pushMock: vi.fn() }));
 
 const isAuthenticated = ref(true);
 const organization = ref<{ id: string } | null>({ id: "org-1" });
+const operatorName = ref<string>();
 
 let isGuestCollected = false;
 
@@ -49,7 +50,7 @@ const SESSION: SessionType = {
 
 function momentOn(path: string, query: MomentType["page"]["query"] = {}): MomentType {
   const identity = isAuthenticated.value
-    ? { userId: "user-1", organizationId: organization.value?.id, isOnBehalf: false }
+    ? { userId: "user-1", organizationId: organization.value?.id, operatorName: operatorName.value }
     : undefined;
 
   return { identity, occurredDate: new Date(), page: { path, query } };
@@ -109,6 +110,7 @@ describe("useActivityQueue", () => {
     isGuestCollected = false;
     isAuthenticated.value = true;
     organization.value = { id: "org-1" };
+    operatorName.value = undefined;
   });
 
   afterEach(() => {
@@ -233,14 +235,33 @@ describe("useActivityQueue", () => {
       expect(sentProperties()).toEqual([{ quote_id: "Q-1" }]);
     });
 
-    it("reads the identity when the action happens, not when the batch leaves", async () => {
+    it.each<[string, () => void]>([
+      ["signed out", () => (isAuthenticated.value = false)],
+      ["took on another organization", () => (organization.value = { id: "org-2" })],
+      ["gave way to an operator on their behalf", () => (operatorName.value = "rep")],
+    ])("sends nothing of a user who %s before the batch left", async (_case, change) => {
+      isGuestCollected = true;
       const { capture } = createQueue();
 
       capture("search", { search_term: "bolt" });
-      organization.value = { id: "org-2" };
+      change();
+      capture("search", { search_term: "nut" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
-      expect(sentCommands()[0].events[0].organizationId).toBe("org-1");
+      const searches = sentCommands().flatMap(({ events }) => events.filter(({ name }) => name === "search"));
+      expect(searches.map(({ properties }) => properties)).toEqual(['{"search_term":"nut"}']);
+    });
+
+    it("drops a failed batch of a user who left before its retry", async () => {
+      hoisted.pushMock.mockRejectedValueOnce(new Error("offline"));
+      const { capture } = createQueue();
+
+      capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      operatorName.value = "rep";
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3);
+
+      expect(hoisted.pushMock).toHaveBeenCalledOnce();
     });
 
     it("sends at once on flush, without keepalive, and has nothing left to send afterwards", async () => {
@@ -254,28 +275,6 @@ describe("useActivityQueue", () => {
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3);
 
       expect(hoisted.pushMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("sends the events of a guest and of a signed-in user apart, each in the order they happened", async () => {
-      isGuestCollected = true;
-      const { capture } = createQueue();
-
-      isAuthenticated.value = false;
-      capture("search", { search_term: "bolt" });
-      capture("search", { search_term: "nut" });
-      isAuthenticated.value = true;
-      capture("search", { search_term: "washer" });
-      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
-
-      expect(
-        sentCommands().map(({ anonymousId, events }) => [
-          anonymousId,
-          events.filter(({ name }) => name === "search").map(({ properties }) => properties),
-        ]),
-      ).toEqual([
-        [expect.stringMatching(/^ca_/), ['{"search_term":"bolt"}', '{"search_term":"nut"}']],
-        [undefined, ['{"search_term":"washer"}']],
-      ]);
     });
 
     it("splits a long queue into requests the backend reads whole", async () => {
@@ -549,8 +548,10 @@ describe("useActivityQueue", () => {
       const { capture } = createQueue();
 
       capture("search", { search_term: "bolt" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       organization.value = { id: "org-2" };
       capture("search", { search_term: "nut" });
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
       isAuthenticated.value = false;
       capture("search", { search_term: "washer" });
       await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
@@ -794,14 +795,14 @@ describe("useActivityQueue", () => {
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
     expect(hoisted.pushMock).not.toHaveBeenCalled();
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
 
     isGuestCollected = true;
     capture("search", { search_term: "nut" });
     await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
 
     const [command] = sentCommands();
-    expect(command.anonymousId).toBe(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY));
+    expect(command.anonymousId).toBe(readStored(ANONYMOUS_ID_STORAGE_KEY));
     expect(command.anonymousId).toMatch(/^ca_/);
     expect(command.events[0]).toMatchObject({ name: "search", userId: "", organizationId: "" });
   });

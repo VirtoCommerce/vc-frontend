@@ -133,21 +133,27 @@ export function createVisitSession({ getTimeoutMs, isGuestCollected }: VisitSess
     sessionWithoutStorage = isStored ? undefined : session;
   }
 
+  /** How this page load was reached still waits, if no session has taken it yet: it is not stored. */
+  function reset(): void {
+    removeSession();
+    anonymousId.reset();
+  }
+
   function removeSession(): void {
     sessionWithoutStorage = undefined;
     removeStored(SESSION_STORAGE_KEY);
     removeStored(SESSION_START_STORAGE_KEY);
   }
 
-  return { arrive, changeVisitor, continueSession, rememberCampaign, getAnonymousId };
+  return { arrive, changeVisitor, continueSession, rememberCampaign, getAnonymousId, reset };
 }
 
 /**
  * A guest's session goes on as they sign in themselves. Any other belongs to one user in one organization, and either
- * to the user or to an operator on their behalf.
+ * to the user or to one operator on their behalf.
  */
 function isOpenTo(owner: string, identity: MomentType["identity"]): boolean {
-  return owner === getIdentityKey(identity) || (owner === "" && !identity?.isOnBehalf);
+  return owner === getIdentityKey(identity) || (owner === "" && !identity?.operatorName);
 }
 
 /** The campaign reported last comes back when a sign-in leads back to its page, or when its link is opened twice. */

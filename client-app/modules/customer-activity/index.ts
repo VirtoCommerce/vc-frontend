@@ -7,6 +7,8 @@ import { recordEarlyActions } from "./early-actions";
 import type { InitOptionsType } from "./types";
 import type { Router } from "vue-router";
 
+export { resetTracking } from "./reset";
+
 const canUseDOM = !!(typeof window !== "undefined" && window.document?.createElement);
 
 export function init(router: Router, options: InitOptionsType = {}): void {

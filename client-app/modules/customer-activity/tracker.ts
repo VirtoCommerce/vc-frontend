@@ -11,6 +11,7 @@ import { createCollectionGate } from "./gates";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
 import { trackPageViews } from "./page-views";
+import { onTrackingReset } from "./reset";
 import { createVisitSession } from "./session";
 import { getSessionTimeoutMs } from "./session-timeout";
 import type { EarlyActionType, TakeOverType } from "./early-actions";
@@ -31,7 +32,7 @@ export function startTracker(
     getTimeoutMs: getSessionTimeoutMs,
     isGuestCollected: () => isEnabled(COLLECT_ANONYMOUS_KEY),
   });
-  const { capture, reserve, ensureSessionStarted, flush } = useActivityQueue({
+  const { capture, reserve, ensureSessionStarted, flush, clear } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     readMoment: () => readMoment(router.currentRoute.value),
@@ -59,6 +60,11 @@ export function startTracker(
       Logger.error(DEBUG_PREFIX, `early "${action.busEvent}" not recorded`, e);
     }
   }
+
+  onTrackingReset(() => {
+    visitSession.reset();
+    clear();
+  });
 
   visitSession.arrive(readMoment(router.resolve(landingLocation)));
 

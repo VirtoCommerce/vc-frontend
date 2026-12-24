@@ -5,7 +5,7 @@ import type { CustomerIdentitySourceType } from "./identity";
 function source(
   user: { id: string } | undefined,
   organization?: { id: string },
-  operator?: object,
+  operator?: { userName: string },
 ): CustomerIdentitySourceType {
   return {
     isAuthenticated: { value: Boolean(user) },
@@ -31,17 +31,16 @@ describe("getCustomerIdentity", () => {
     expect(getCustomerIdentity(source({ id: "user-1" }, { id: "org-1" }))).toEqual({
       userId: "user-1",
       organizationId: "org-1",
-      isOnBehalf: false,
     });
   });
 
-  it("tells that an operator acts for the user, not who", () => {
-    const [identity, onBehalf] = [undefined, { userName: "rep" }].map((operator) =>
+  it("tells the user from each operator who acts for them", () => {
+    const identities = [undefined, { userName: "rep" }, { userName: "another rep" }].map((operator) =>
       getCustomerIdentity(source({ id: "user-1" }, { id: "org-1" }, operator)),
     );
 
-    expect(onBehalf).toEqual({ ...identity, isOnBehalf: true });
-    expect(getIdentityKey(onBehalf)).not.toBe(getIdentityKey(identity));
+    expect(identities.map((identity) => identity?.operatorName)).toEqual([undefined, "rep", "another rep"]);
+    expect(new Set(identities.map(getIdentityKey)).size).toBe(3);
   });
 
   it("leaves the organization undefined, not empty, when absent", () => {

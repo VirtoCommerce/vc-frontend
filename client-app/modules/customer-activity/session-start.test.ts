@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSessionStarts, getSessionStartId } from "./session-start";
 import type { MomentType } from "./types";
 
-const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1", isOnBehalf: false };
+const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1" };
 const startId = getSessionStartId("session-1", user);
 
 describe("a session start", () => {

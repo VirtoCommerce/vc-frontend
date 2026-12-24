@@ -1,3 +1,4 @@
+import { partition } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
 import { globals } from "@/core/globals";
 import { Logger } from "@/core/utilities/logger";
@@ -22,6 +23,8 @@ import type { CaptureReservedType, MomentType, VisitedPageType } from "../types"
 
 type QueuedEventType = {
   event: InputCustomerActivityEventType;
+  /** The identity key of whoever it is an event of. */
+  visitor: string;
   sessionId: string;
   anonymousId?: string;
   attempts: number;
@@ -105,6 +108,8 @@ export function useActivityQueue({
   const sessionStarts = createSessionStarts();
   const encoder = new TextEncoder();
 
+  // Aborted by `clear`, for what is under way and would come to the queue or the storage after it.
+  let collection = new AbortController();
   let queue: QueuedEventType[] = [];
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -129,10 +134,12 @@ export function useActivityQueue({
       return undefined;
     }
 
+    const { signal } = collection;
+
     return (properties) => {
       const serializedProperties = serializeProperties(properties);
 
-      if (serializedProperties !== undefined && isCollecting() && isOfWhoIsHere(happened)) {
+      if (serializedProperties !== undefined && !signal.aborted && isCollecting() && isOfWhoIsHere(happened)) {
         record(owner, eventName, serializedProperties);
       }
     };
@@ -151,9 +158,13 @@ export function useActivityQueue({
     return collectedEvents.has(eventName) && isCollecting();
   }
 
-  /** The backend drops an event that names anybody but the token's user. */
+  /** The backend takes an event for one of the token's user and operator, whoever they are by the time it comes. */
   function isOfWhoIsHere({ identity }: MomentType): boolean {
-    return getIdentityKey(identity) === getIdentityKey(readMoment().identity);
+    return getIdentityKey(identity) === getVisitor();
+  }
+
+  function getVisitor(): string {
+    return getIdentityKey(readMoment().identity);
   }
 
   /** Continues or starts the session, so ask only for an event that is collected. */
@@ -203,13 +214,13 @@ export function useActivityQueue({
     }
   }
 
-  function enqueue({ session, anonymousId }: OwnerType, event: InputCustomerActivityEventType): void {
+  function enqueue({ moment, session, anonymousId }: OwnerType, event: InputCustomerActivityEventType): void {
     // Asked for every event here, as a session start and a campaign come along with an event of another name.
     if (!collectedEvents.has(event.name)) {
       return;
     }
 
-    queue.push({ event, sessionId: session.id, anonymousId, attempts: 0 });
+    queue.push({ event, visitor: getIdentityKey(moment.identity), sessionId: session.id, anonymousId, attempts: 0 });
 
     if (queue.length >= MAX_BATCH_SIZE) {
       flush();
@@ -222,12 +233,7 @@ export function useActivityQueue({
     clearTimeout(flushTimer);
     flushTimer = undefined;
 
-    // Asked again: what was queued before a gate closed must not leave while it is closed.
-    if (!isCollecting()) {
-      loseSessionStarts(queue);
-      queue = [];
-      return;
-    }
+    dropUnsendable();
 
     const batch = takeBatch(keepalive);
 
@@ -240,6 +246,15 @@ export function useActivityQueue({
     if (queue.length) {
       flushTimer = setTimeout(() => flush(), FLUSH_DELAY_MS);
     }
+  }
+
+  /** What was queued before a gate closed must not leave while it is closed, nor under somebody else's token. */
+  function dropUnsendable(): void {
+    const visitor = isCollecting() ? getVisitor() : undefined;
+    const [sendable, dropped] = partition(queue, (queued) => queued.visitor === visitor);
+
+    loseSessionStarts(dropped);
+    queue = sendable;
   }
 
   // A browser refuses a keepalive request over its size limit, so the batch of a page being left is cut by size.
@@ -274,6 +289,7 @@ export function useActivityQueue({
 
   async function send(batch: QueuedEventType[], keepalive: boolean): Promise<void> {
     const [{ sessionId, anonymousId }] = batch;
+    const { signal } = collection;
 
     try {
       await pushCustomerActivityEvents(
@@ -287,12 +303,16 @@ export function useActivityQueue({
       );
     } catch (e) {
       Logger.debug(DEBUG_PREFIX, "batch not delivered", e);
-      offerAgain(batch);
+
+      if (!signal.aborted) {
+        offerAgain(batch);
+      }
+
       return;
     }
 
     // Said only now: a request of a page being left gives no answer, so the next page sends its session start again.
-    if (isCollecting()) {
+    if (!signal.aborted && isCollecting()) {
       batch.filter(isSessionStart).forEach(({ event }) => sessionStarts.markDelivered(event.id));
     }
   }
@@ -322,5 +342,14 @@ export function useActivityQueue({
     dropped.filter(isSessionStart).forEach(({ event }) => sessionStarts.markLost(event.id));
   }
 
-  return { capture, reserve, ensureSessionStarted, flush };
+  /** Also of what is under way: an event waiting to be completed, and the retry of a request. */
+  function clear(): void {
+    collection.abort();
+    collection = new AbortController();
+    clearTimeout(flushTimer);
+    flushTimer = undefined;
+    queue = [];
+  }
+
+  return { capture, reserve, ensureSessionStarted, flush, clear };
 }

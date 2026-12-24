@@ -2,8 +2,8 @@ export type CustomerIdentityType = {
   /** The platform user id: what the backend sends its events under. */
   userId: string;
   organizationId?: string;
-  /** Whether an operator acts for the user. Not who: the backend takes that from the token. */
-  isOnBehalf: boolean;
+  /** The user name of the operator who acts for the user. Never sent: the backend takes the operator from the token. */
+  operatorName?: string;
 };
 
 type ReadableRefType<T> = { readonly value: T };
@@ -13,7 +13,7 @@ export type CustomerIdentitySourceType = {
   isAuthenticated: ReadableRefType<boolean>;
   user: ReadableRefType<{ id: string }>;
   organization: ReadableRefType<{ id: string } | null | undefined>;
-  operator: ReadableRefType<object | null | undefined>;
+  operator: ReadableRefType<{ userName: string } | null | undefined>;
 };
 
 export function getCustomerIdentity(source: CustomerIdentitySourceType): CustomerIdentityType | undefined {
@@ -24,13 +24,11 @@ export function getCustomerIdentity(source: CustomerIdentitySourceType): Custome
   return {
     userId: source.user.value.id,
     organizationId: source.organization.value?.id || undefined,
-    isOnBehalf: !!source.operator.value,
+    operatorName: source.operator.value?.userName,
   };
 }
 
 /** Empty for a guest. */
 export function getIdentityKey(identity: CustomerIdentityType | undefined): string {
-  return identity
-    ? [identity.userId, identity.organizationId ?? "", identity.isOnBehalf ? "on-behalf" : ""].join("|")
-    : "";
+  return identity ? [identity.userId, identity.organizationId ?? "", identity.operatorName ?? ""].join("|") : "";
 }

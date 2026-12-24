@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, ref } from "vue";
 import { createMemoryHistory, createRouter, createWebHistory } from "vue-router";
 import { DEBUG_PREFIX, ENABLED_KEY, SESSION_STORAGE_KEY } from "./constants";
+import { readStored } from "./storage";
 import type { InitOptionsType } from "./types";
 import type { TrackerType } from "@/core/types/analytics";
 import type { Router } from "vue-router";
@@ -220,7 +221,7 @@ describe("init", () => {
     const sent = JSON.stringify(hoisted.pushMock.mock.calls);
     expect(sent).toContain("session_start");
     expect(sent).not.toContain("3f9c-token");
-    expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
+    expect(JSON.parse(readStored(SESSION_STORAGE_KEY) ?? "null")).toMatchObject({
       start: { path: "/punchout/:sessionToken" },
     });
   });

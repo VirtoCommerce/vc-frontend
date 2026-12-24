@@ -61,12 +61,15 @@ without a price has no `price` either, and no `value`: the platform gives such a
 its price, and that is what the module goes by. A product given away has a list price, and counts as 0. A line already
 in the cart or in an order counts with the price it has there, 0 included.
 
-`add_to_cart` counts only what the cart took: a product it refused is left out, and an addition whose request failed
-sends nothing. The refusal of a configurable product without its options does not name the product, so it is known by the
-product not being in the cart, and is missed when the cart had the product already. A reorder sends one with
-`source_block` `reorder`: from the list of orders and from the purchased products with today's prices and the quantities;
-from the page of an order as a whole list is, without quantities, and without prices, since that page knows only what was
-paid then. Moving a line between the cart and the products saved for later on the cart page sends no event.
+`add_to_cart` counts only what the cart took, known by its answer: a product counts when the cart has more of it than
+before the request, so one it refused is left out, also when it was in the cart already, and an addition whose request
+failed sends nothing. Of the products saved for later, the event has the quantity the cart took, which is the saved one.
+Of the products of a loyalty mission each is told by itself, whatever became of the others. Quick changes of a quantity
+in a list of products go in one request, so they are one event, with what the cart had before the first of them.
+
+A reorder sends an `add_to_cart` with `source_block` `reorder`: from the list of orders and from the purchased products
+with today's prices and the quantities; from the page of an order as a whole list is, without quantities, and without
+prices, since that page knows only what was paid then. Moving a line between the cart and the products saved for later on the cart page sends no event.
 
 **`begin_checkout` alone is no sign of an intent to check out.** With the checkout on the cart page, which is the theme's
 default (`checkout_multistep_enabled` off) and the case of an external checkout, the storefront sends it every time the
@@ -109,11 +112,12 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 | Another user takes over                                      | New     |
 | The user acts for another organization                       | New     |
 | Someone signs in on a user's behalf, or goes back from it    | New     |
+| Another operator signs in on the same user's behalf          | New     |
 | A pause longer than `CustomerActivity.SessionTimeoutMinutes` | New     |
 
 - An operator's sign-in on a user's behalf never goes on with the session it was started from, a guest's included, so
-  what the operator did signed out is not taken for the customer's. The user's own session and that of an operator on
-  their behalf are two.
+  what the operator did signed out is not taken for the customer's. The user's own session and that of each operator on
+  their behalf are separate ones.
 - The pause is counted from the last collected event of any tab: moving the mouse or scrolling does not end it, nor does
   an event that is dropped, except those of a signed-out visitor in a store that does not collect them (see below).
   There is no timer: the pause is noticed at the next event or page load. A gap that is longer than the timeout the
@@ -150,7 +154,7 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   later campaign that arrives while they are signed out is told only if the sign-in leads back to its page.
 - `session_start` is sent as a session begins, and again under the same id as its guest signs in, so a visit is counted
   by its session id, not by `session_start`. While the visitor's events are not collected, it goes with the first event
-  that is. What was queued before a session ended is sent under the old id.
+  that is. What was queued before a pause ended the session is sent under the old id.
 - A `session_start` counts as delivered only once its request is answered. When the request and its retry are lost, it
   goes again with the next event of the session, and when a page is left before the answer comes, the next page sends it
   again. Its event id is made of the session id, so one that did arrive is stored once.
@@ -160,7 +164,10 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 - The user, their member (the contact), the organization and the operator are **not** sent as identity: the backend
   takes them from the token. Each event only states who the browser believed was signed in when the action happened,
   and the backend drops an event whose user or organization differs from the token (the session changed before the
-  batch left). An event captured later than it happened, as the view of a page that waits for its `page_type`, is
+  batch left). The tracker drops one itself, a retry included, once the page knows that somebody else is there: another
+  user or organization, or an operator on the user's behalf. The backend cannot see the last of these, as the user and
+  the organization stay the same. So a request that leaves after the token changed and before the page knows, from a
+  second tab for one, records a customer's event as the operator's, or the other way round. An event captured later than it happened, as the view of a page that waits for its `page_type`, is
   recorded as of the moment it happened: with the session and the guest id of that moment, though a new session or
   another guest may have come meanwhile. It is dropped if somebody else is there by then.
 - A signed-out visitor's events carry, as `anonymousId`, an id of the tracker's own
@@ -185,8 +192,8 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   cannot be loaded, it is dropped.
 - Events are queued ([`composables/useActivityQueue.ts`](./composables/useActivityQueue.ts)) and sent a second later,
   or at once when the page is hidden or left: in one request, or in one for each session and `anonymousId` among them,
-  since a request names one of each. An event keeps those it was captured with, whoever is there when it is sent. Every
-  event carries its own id, so a retried request is stored once. A failed request is offered once more and then dropped.
+  since a request names one of each: those the event was captured with, though there may be others by then. Every event
+  carries its own id, so a retried request is stored once. A failed request is offered once more and then dropped.
 - Only the request sent as the page is hidden or left uses `keepalive`, so it can outlive the page. A browser refuses
   a `keepalive` body over 64 KB, shared by all such requests of the page, so that request carries the queued events
   that fit in 32 KB, passing over one that does not; the rest leaves in the next requests if the page stays open.
@@ -204,16 +211,18 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 
 ## Browser storage
 
-All of it is local storage, which the tabs share. The module sets no cookie and uses no session storage.
+All of it is local storage, which the tabs share. The module sets no cookie and uses no session storage. Stores on one
+origin share the storage too, so each key ends with the id of the store, and a visitor of two stores has a session and a
+guest id in each, as GA4 has a session cookie for each property.
 
-| Key                                  | What it keeps                                                                                                                                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vc-customer-activity-session`       | The session: its id, the time of its last event, landing page, referrer, `utm_*`, the campaign told last, the ids of the user and organization it belongs to, and whether an operator acts for them |
-| `vc-customer-activity-session-start` | The event id of the last `session_start` delivered                                                                                                                                                  |
-| `vc-customer-activity-anonymous-id`  | The id of a signed-out visitor                                                                                                                                                                      |
+| Key                                             | What it keeps                                                                                                                                                                                                    |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vc-customer-activity-session:<store id>`       | The session: its id, the time of its last event, landing page, referrer, `utm_*`, the campaign told last, the ids of the user and organization it belongs to, and the user name of an operator who acts for them |
+| `vc-customer-activity-session-start:<store id>` | The event id of the last `session_start` delivered                                                                                                                                                               |
+| `vc-customer-activity-anonymous-id:<store id>`  | The id of a signed-out visitor                                                                                                                                                                                   |
 
-The user, the organization, the operator mark and the campaign told last leave the browser with no session: they are only
-compared.
+The user, the organization, the operator's name and the campaign told last leave the browser with no session: they are
+only compared.
 
 The first key is written for every visitor of a store with `CustomerActivity.Enabled` on, also for a signed-out one
 while `CustomerActivity.CollectAnonymous` is off: nothing of theirs is sent while they are signed out, but their landing
@@ -228,7 +237,22 @@ somebody else than who is there now, as it removes the guest id while someone is
 
 **A visitor who refuses, or takes a consent back.** A gate only answers yes or no, so a refusal looks the same as a
 question not answered yet, and the module deletes nothing because of it: it stops writing, as GA4 stops reading and
-writing its cookies when its storage consent is denied. A fork with a consent gate removes the three keys itself, after the gate has closed.
+writing its cookies when its storage consent is denied. A fork with a consent gate calls `resetTracking()` as well:
+
+```ts
+import { resetTracking } from "@/modules/customer-activity";
+
+hasAnalyticsConsent.value = false; // what the gate reads
+resetTracking();
+```
+
+It removes the store's three keys, and drops what the page still holds: the events queued, a page view that waits for
+its `page_type`, the retry of a request, and what was recorded before the tracker's chunk was there. None of it is sent,
+also when the gate opens again. Close the gate first, or the next event starts a session and writes the keys anew. Two
+things it cannot do: call back a request already on its way, and empty the queue of another tab. That one sends nothing
+while its gate is closed, so a gate has to read a consent all tabs share. How the visit started goes with the session. If
+the visitor agrees again, the next session starts as one on a page already open: see [Sessions](#sessions). Only if none
+had started on this page load does it stay on the page, as with any closed gate.
 
 **The price of writing nothing before consent.** A visitor who agrees on the page they landed on, or later without a page
 load, keeps the campaign of their visit. One who first reloads, signs in with a reload or opens a product in a new tab
@@ -245,6 +269,7 @@ The rules follow GA4 where it has one. Where the numbers of the two differ, it i
 - A session also ends at a sign-out, an expired sign-in, a sign-in on someone's behalf and a change of user or
   organization. In GA4 only a pause ends it.
 - The guest id is reset at a sign-in and a sign-out. GA4 keeps its client id through both.
+- Each store has a guest id of its own. GA4 has one client id for all properties of a site.
 - A visit in which a guest signs in has two `session_start` events under one session id: count sessions by the id.
 - A changed quantity is an `update_cart_item`, which GA4 does not have. A line removed by setting its quantity to 0 is
   one with `new_quantity` 0, not a `remove_from_cart`.
@@ -326,5 +351,5 @@ whatever else happened until then. It does not cost the session: one the gate ke
 event collected after it opens, with how the visit started, and one stored before goes on. A campaign that a page load
 brought to such a session goes with that event too, as a `campaign_details` of its time.
 
-What stays in the browser's storage while a gate is closed, and what a fork removes on a refusal, is under
-[Browser storage](#browser-storage).
+What stays in the browser's storage while a gate is closed, and how a fork removes it on a refusal with
+`resetTracking()`, is under [Browser storage](#browser-storage).

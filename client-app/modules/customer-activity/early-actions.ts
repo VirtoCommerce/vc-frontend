@@ -2,6 +2,7 @@ import { useAnalytics } from "@/core/composables/useAnalytics";
 import { MAX_EARLY_ACTIONS, TRACKER_NAME } from "./constants";
 import { createCollectionGate } from "./gates";
 import { readMoment } from "./moment";
+import { onTrackingReset } from "./reset";
 import { onPageShown } from "./visited-page";
 import type { InitOptionsType, MomentType } from "./types";
 import type { TrackerEventsType, TrackerType } from "@/core/types/analytics";
@@ -45,6 +46,9 @@ export function recordEarlyActions(router: Router, gates: InitOptionsType["gates
   const stopRecordingViews = onPageShown(router, (route) => record({ viewed: route }));
 
   useAnalytics().addTracker(tracker);
+  onTrackingReset(() => {
+    recorded = [];
+  });
 
   return (events) => {
     const actions = recorded;

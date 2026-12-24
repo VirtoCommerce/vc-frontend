@@ -13,6 +13,9 @@ export const SESSION_STORAGE_KEY = "vc-customer-activity-session";
 export const SESSION_START_STORAGE_KEY = "vc-customer-activity-session-start";
 
 export const ANONYMOUS_ID_STORAGE_KEY = "vc-customer-activity-anonymous-id";
+
+export const STORAGE_KEYS = [SESSION_STORAGE_KEY, SESSION_START_STORAGE_KEY, ANONYMOUS_ID_STORAGE_KEY] as const;
+
 /** Tells the tracker's ids from the platform's, the guest id of the theme among them. */
 export const ANONYMOUS_ID_PREFIX = "ca_";
 

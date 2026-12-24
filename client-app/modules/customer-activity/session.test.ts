@@ -7,7 +7,7 @@ import {
   SESSION_STORAGE_KEY,
 } from "./constants";
 import { createVisitSession } from "./session";
-import { writeStored } from "./storage";
+import { readStored, writeStored } from "./storage";
 import type { CampaignType } from "./arrival";
 import type { SessionType, VisitSessionType } from "./session";
 import type { MomentType, VisitedPageType } from "./types";
@@ -16,7 +16,7 @@ const MINUTE_MS = 60_000;
 const TIMEOUT_MS = 30 * MINUTE_MS;
 
 const landing: VisitedPageType = { path: "/catalog", query: {} };
-const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1", isOnBehalf: false };
+const user: MomentType["identity"] = { userId: "user-1", organizationId: "org-1" };
 
 let timeoutMs = TIMEOUT_MS;
 let isGuestCollected = true;
@@ -357,7 +357,7 @@ describe("a guest's id", () => {
 
   it("is made when first asked for, and is the same after that, also on the next page", () => {
     arriveAs();
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
 
     const id = session.getAnonymousId();
     reloadPage();
@@ -372,7 +372,7 @@ describe("a guest's id", () => {
     const id = session.getAnonymousId();
 
     session.changeVisitor("", user);
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
     session.changeVisitor("user-1|org-1|", undefined);
 
     expect(session.getAnonymousId()).toMatch(/^ca_/);
@@ -383,12 +383,12 @@ describe("a guest's id", () => {
     arriveAs(user);
     getSession({ ...momentOn(landing), identity: user });
     // The tab of another visitor made one meanwhile.
-    localStorage.setItem(ANONYMOUS_ID_STORAGE_KEY, "ca_other");
+    writeStored(ANONYMOUS_ID_STORAGE_KEY, "ca_other");
     reloadPage();
 
     arriveAs();
 
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
   });
 
   it("is neither made nor kept in a store that does not collect guests", () => {
@@ -400,7 +400,7 @@ describe("a guest's id", () => {
     arriveAs();
 
     expect(session.getAnonymousId()).toBeUndefined();
-    expect(localStorage.getItem(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
+    expect(readStored(ANONYMOUS_ID_STORAGE_KEY)).toBeNull();
   });
 
   it("is kept for the page when storage is not available", () => {
