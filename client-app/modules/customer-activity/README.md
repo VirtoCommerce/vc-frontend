@@ -5,6 +5,8 @@ tracker on the analytics bus ([`useAnalytics`](../../core/composables/useAnalyti
 [Google Analytics](../google-analytics/README.md): what the storefront reports there goes to both, and no third-party
 service takes part. The platform adds what it knows itself (sign-ins, registrations, orders, payments) to the same store.
 
+What was decided and why is in the [design spec](./specs/VCST-7003-customer-activity-tracker/2026-12-24-customer-activity-tracker-design.md).
+
 ## Configuration
 
 Store-level settings of the `VirtoCommerce.CustomerActivity` module:
