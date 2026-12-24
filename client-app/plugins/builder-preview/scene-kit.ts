@@ -149,13 +149,13 @@ async function waitForIcons(root: Element): Promise<void> {
 function toStaticMarkup(root: Element): string {
   const copy = root.cloneNode(true) as Element;
   const comments = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT);
-  const removed: Node[] = [];
+  const removed: Comment[] = [];
 
   while (comments.nextNode()) {
-    removed.push(comments.currentNode);
+    removed.push(comments.currentNode as Comment);
   }
 
-  removed.forEach((node) => node.parentNode?.removeChild(node));
+  removed.forEach((comment) => comment.remove());
   copy.querySelectorAll("script").forEach((script) => script.remove());
 
   for (const element of [copy, ...copy.querySelectorAll("*")]) {

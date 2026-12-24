@@ -94,8 +94,8 @@ function isFaceNeeded(face: string, text: string): boolean {
     .map((range) => RANGE_REGEX.exec(range.trim()))
     .filter((range) => range !== null)
     .map(([, start, end]) => [
-      parseInt(start.replaceAll("?", "0"), 16),
-      parseInt(end ?? start.replaceAll("?", "f"), 16),
+      Number.parseInt(start.replaceAll("?", "0"), 16),
+      Number.parseInt(end ?? start.replaceAll("?", "f"), 16),
     ]);
 
   return (
