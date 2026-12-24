@@ -55,13 +55,15 @@ export type PreviewV2MessageType =
   | { type: "presets" }
   | ISceneLookMessage;
 
-/** A design's look for the design gallery's scene: its palette, the dark one and its `styles.json`. */
+/** A design's look for the design gallery's scene: its palette, the dark one, its `styles.json` and `design.json` fonts. */
 export interface ISceneLookMessage {
   type: "sceneLook";
   id: string;
   preset: Record<string, string>;
   darkPreset?: Record<string, string>;
   styles?: IThemeStyles;
+  /** An own design's font stylesheets, Google's only: the answer's CSS then holds these fonts too. */
+  fonts?: string[];
 }
 
 /** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
@@ -96,17 +98,17 @@ export interface ISceneKitData {
   builtWith: string;
   /** The scene's markup: one root element, without scripts or event attributes. */
   html: string;
-  /** The storefront's stylesheets, without the theme's and the designs' own. */
+  /** The storefront's stylesheets, without the theme's and the designs' own; the font files the scene needs are in it. */
   css: string;
-  /** Stylesheets of another origin, which cannot be read here. */
+  /** Stylesheets of another origin, which cannot be read here, but Google's fonts: `css` holds those. */
   cssHrefs?: string[];
   /** A bundled design's CSS, under `html[data-design="<name>"]`; `""` for the classic design. */
   designs: Record<string, string>;
-  /** The stylesheets of a bundled design's fonts, which its CSS does not load. */
+  /** A bundled design's font stylesheets that could not be put in its CSS, for the frame to link. */
   designFonts: Record<string, string[]>;
 }
 
-/** The answer to `sceneLook`: what the storefront writes for the look, as stylesheet text, `@import`s first. */
+/** The answer to `sceneLook`: what the storefront writes for the look, as stylesheet text, its fonts included. */
 export interface ISceneLookData {
   id: string;
   css: string;
@@ -184,7 +186,9 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
         isNonEmptyString(value.id) &&
         isStringRecord(value.preset) &&
         (value.darkPreset === undefined || isStringRecord(value.darkPreset)) &&
-        (value.styles === undefined || isRecord(value.styles))
+        (value.styles === undefined || isRecord(value.styles)) &&
+        (value.fonts === undefined ||
+          (Array.isArray(value.fonts) && value.fonts.every((href) => typeof href === "string")))
       );
     default:
       return value.scheme === "light" || value.scheme === "dark";
