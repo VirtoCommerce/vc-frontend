@@ -15,8 +15,25 @@ import {
   collectIconNames,
   collectMaskNames,
   designFactsDefine,
+  findFunctionKeys,
   readTokenFallbacks,
 } from "./vite.site-builder-design.js";
+
+describe("findFunctionKeys", () => {
+  it("names each function, nested ones and those in a list included", () => {
+    const extend = {
+      colors: { brand: () => "red", plain: "blue" },
+      spacing: () => ({}),
+      fontFamily: { sans: ["Lato", () => "x"] },
+    };
+
+    expect(findFunctionKeys(extend, "theme.extend")).toEqual([
+      "theme.extend.colors.brand",
+      "theme.extend.spacing",
+      "theme.extend.fontFamily.sans.1",
+    ]);
+  });
+});
 
 describe("readTokenFallbacks", () => {
   it("reads each token's fallback, nested parentheses and commas included", () => {

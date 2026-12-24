@@ -10,7 +10,6 @@ import loadConfig from "tailwindcss/loadConfig.js";
 import resolveConfig from "tailwindcss/resolveConfig.js";
 import {
   checkBlockSelector,
-  checkColorValue,
   checkPresetSelector,
   checkStyledBlock,
   checkTokensSelector,
@@ -25,7 +24,7 @@ import {
   stripPrefix,
   unescapeIdent,
 } from "../client-app/core/utilities/design/rules.js";
-import { collectBlocks, definedBlocks, sourceBlocks } from "./design-blocks.js";
+import { collectBlocks } from "./design-blocks.js";
 import type { FileKindType, IColorPlace } from "../client-app/core/utilities/design/rules.js";
 import type { Dirent } from "node:fs";
 import type { AtRule, ChildNode, Container, CssSyntaxError, Declaration, Root, Rule } from "postcss";
@@ -33,8 +32,14 @@ import type { Exception, Importer } from "sass";
 
 // The rules are in client-app/assets/styles/README.md; `yarn lint` does not parse SCSS, so this runs in CI.
 
-export { checkBlockSelector, checkColorValue, checkPresetSelector, checkStyledBlock, checkTokensSelector };
-export { definedBlocks, sourceBlocks };
+export {
+  checkBlockSelector,
+  checkColorValue,
+  checkPresetSelector,
+  checkStyledBlock,
+  checkTokensSelector,
+} from "../client-app/core/utilities/design/rules.js";
+export { definedBlocks, sourceBlocks } from "./design-blocks.js";
 
 export interface ICheckOptions {
   /** The blocks the stylesheets and components define, from `sourceBlocks`. */

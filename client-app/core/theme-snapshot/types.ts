@@ -206,6 +206,8 @@ export interface IThemeDraft {
    * the storefront's own design. Left out, or anything else: the built design, else the published one.
    */
   design?: IThemeBuiltInDesign | null;
+  /** A version from the history: it shows with the published design, whatever `design` says. */
+  isVersion?: boolean;
 }
 
 export interface IThemeSlugPage {

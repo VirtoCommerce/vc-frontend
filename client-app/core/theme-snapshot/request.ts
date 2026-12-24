@@ -17,7 +17,6 @@ import type {
   IThemeSlug,
   IThemeSlugPage,
   IThemeSnapshot,
-  IThemeStyles,
 } from "./types";
 
 export interface IThemeSnapshotVariables {
@@ -168,15 +167,16 @@ function toCssUrl(value: unknown): string | undefined {
   }
 }
 
+/** A design has both presets; the server leaves out, or writes as `null`, the one without colours. */
 function readPreset(value: unknown): IThemePalette | undefined {
-  const light = isRecord(value) ? value.light : undefined;
-  const dark = isRecord(value) ? value.dark : undefined;
-
-  if (!isStringRecord(light) || (dark !== undefined && !isStringRecord(dark))) {
+  if (!isRecord(value)) {
     return undefined;
   }
 
-  return isStringRecord(dark) ? { light, dark } : { light };
+  const light = value.light ?? {};
+  const dark = value.dark ?? {};
+
+  return isStringRecord(light) && isStringRecord(dark) ? { light, dark } : undefined;
 }
 
 function toThemeDesign(value: unknown): IThemeDesign | undefined {
@@ -197,7 +197,7 @@ function toThemeDesign(value: unknown): IThemeDesign | undefined {
     fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
     preset,
     // Applied as the theme's styles are: what is not a known font or token is skipped then.
-    ...(isRecord(value.styles) ? { styles: value.styles as IThemeStyles } : {}),
+    ...(isRecord(value.styles) ? { styles: value.styles } : {}),
   };
 }
 

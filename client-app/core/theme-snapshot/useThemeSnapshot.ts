@@ -36,7 +36,9 @@ function _useThemeSnapshot() {
     const publishedDesign = isDesignRejected ? undefined : snapshot?.design;
     // The designer's pick of a bundled design outranks the design built from its sources; `null` picks the storefront's.
     const draftDesign = readDraftDesign(parts?.design);
-    const design = draftDesign === undefined ? (builtDesign.value ?? publishedDesign) : (draftDesign ?? undefined);
+    const chosenDesign =
+      draftDesign === undefined ? (builtDesign.value ?? publishedDesign) : (draftDesign ?? undefined);
+    const design = parts?.isVersion ? publishedDesign : chosenDesign;
     const palette = parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined);
     const styles = parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined);
 

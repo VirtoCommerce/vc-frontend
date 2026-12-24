@@ -161,7 +161,28 @@ function readTailwindExtend(): Record<string, unknown> {
     );
   }
 
-  return config.theme?.extend ?? {};
+  const extend = config.theme?.extend ?? {};
+  const functions = findFunctionKeys(extend, "theme.extend");
+
+  if (functions.length) {
+    console.warn(
+      `tailwind.config.ts sets a function in ${functions.join(", ")}, which the Site Builder theme compiler does not ` +
+        "get, so a theme's preview can differ from the storefront. To match, set plain values there.",
+    );
+  }
+
+  return extend;
+}
+
+/** `JSON.stringify` drops a function without a word. */
+export function findFunctionKeys(value: unknown, key: string): string[] {
+  if (typeof value === "function") {
+    return [key];
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([name, item]) => findFunctionKeys(item, `${key}.${name}`))
+    : [];
 }
 
 /**
