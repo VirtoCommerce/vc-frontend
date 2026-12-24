@@ -5,7 +5,7 @@
     tabindex="-1"
     :aria-labelledby="LOYALTY_VALIDATION_ALERT_ELEMENT_ID"
     aria-live="polite"
-    class="flex flex-col gap-y-2"
+    class="loyalty-validation-alert"
   >
     <VcAlert
       v-for="message in messages"
@@ -39,3 +39,9 @@ const messages = computed(() =>
   }),
 );
 </script>
+
+<style lang="scss">
+.loyalty-validation-alert {
+  @apply flex flex-col gap-y-2;
+}
+</style>
