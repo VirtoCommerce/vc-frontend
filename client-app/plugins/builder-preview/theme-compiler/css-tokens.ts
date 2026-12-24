@@ -66,7 +66,11 @@ function isValidEscape(first: string, second: string): boolean {
 }
 
 function isNonPrintable(char: string): boolean {
-  const code = char.charCodeAt(0);
+  const code = char.codePointAt(0);
+
+  if (code === undefined) {
+    return false;
+  }
 
   return code <= 0x08 || code === 0x0b || (code >= 0x0e && code <= 0x1f) || code === 0x7f;
 }

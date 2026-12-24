@@ -1,6 +1,25 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
-import { isThemeForLanguage } from "./request";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isThemeForLanguage, readThemeDesign } from "./request";
+
+describe("readThemeDesign", () => {
+  const DESIGN = { name: "sb-test", cssUrl: "/api/site-builder/theme/css/abc.css" };
+
+  beforeEach(() => {
+    vi.stubGlobal("window", { location: { origin: "https://shop.example" } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["left out", {}],
+    ["written as null", { light: null, dark: null }],
+  ])("takes a design whose presets have no colours and are %s", (_name, preset) => {
+    expect(readThemeDesign({ ...DESIGN, preset })?.preset).toEqual({ light: {}, dark: {} });
+  });
+});
 
 describe("isThemeForLanguage", () => {
   it.each([

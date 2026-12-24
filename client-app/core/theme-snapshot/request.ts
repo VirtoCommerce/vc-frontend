@@ -165,15 +165,16 @@ function toCssUrl(value: unknown): string | undefined {
   }
 }
 
+/** A design has both presets; the server leaves out, or writes as `null`, the one without colours. */
 function readPreset(value: unknown): IThemePalette | undefined {
-  const light = isRecord(value) ? value.light : undefined;
-  const dark = isRecord(value) ? value.dark : undefined;
-
-  if (!isStringRecord(light) || (dark !== undefined && !isStringRecord(dark))) {
+  if (!isRecord(value)) {
     return undefined;
   }
 
-  return isStringRecord(dark) ? { light, dark } : { light };
+  const light = value.light ?? {};
+  const dark = value.dark ?? {};
+
+  return isStringRecord(light) && isStringRecord(dark) ? { light, dark } : undefined;
 }
 
 function toThemeDesign(value: unknown): IThemeDesign | undefined {

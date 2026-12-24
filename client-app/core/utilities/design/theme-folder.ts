@@ -2,6 +2,8 @@
 
 const THEME_NAME = /^sb-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THEME_NAME_MAX_LENGTH = 40;
+/** Site Builder's storage marks a draft by it in a file's name. */
+export const DRAFT_MARKER = "-draft";
 const GOOGLE_FONTS_HOST = "fonts.googleapis.com";
 /** Site Builder's font rule: Google Fonts only; an asset library font goes in an `@font-face` of the design. */
 export const THEME_FONTS_PREFIX = `https://${GOOGLE_FONTS_HOST}/`;
@@ -25,9 +27,14 @@ export interface IThemeFiles {
   dark: string;
 }
 
-/** `sb-` and lowercase words joined by `-`: a theme never takes a bundled design's name. */
+/** `sb-` and lowercase words joined by `-`, without `-draft`: a theme never takes a bundled design's name. */
 export function isThemeName(value: unknown): value is string {
-  return typeof value === "string" && value.length <= THEME_NAME_MAX_LENGTH && THEME_NAME.test(value);
+  return (
+    typeof value === "string" &&
+    value.length <= THEME_NAME_MAX_LENGTH &&
+    THEME_NAME.test(value) &&
+    !value.includes(DRAFT_MARKER)
+  );
 }
 
 /** A stylesheet URL a theme's `design.json` may list, as Site Builder admits it. */

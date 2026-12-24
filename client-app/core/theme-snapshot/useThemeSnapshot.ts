@@ -31,7 +31,7 @@ function _useThemeSnapshot() {
     }
 
     const publishedDesign = snapshot?.design?.cssUrl === rejectedCssUrl.value ? undefined : snapshot?.design;
-    const design = builtDesign.value ?? publishedDesign;
+    const design = parts?.isVersion ? publishedDesign : (builtDesign.value ?? publishedDesign);
     const palette = parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined);
     const styles = parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined);
 

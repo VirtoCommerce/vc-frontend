@@ -102,7 +102,7 @@ function split(prelude: ICssToken[], separator: CssTokenKindType): ICssToken[][]
     }
 
     track(open, token.kind);
-    items[items.length - 1].push(token);
+    items.at(-1)?.push(token);
   }
 
   return items;

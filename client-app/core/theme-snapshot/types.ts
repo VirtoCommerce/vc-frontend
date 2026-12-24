@@ -184,6 +184,8 @@ export interface IThemeDraft {
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
   assetsBaseUrl?: string;
+  /** A version from the history: it shows with the published design, as a design's sources have no history. */
+  isVersion?: boolean;
 }
 
 export interface IThemeSlugPage {
