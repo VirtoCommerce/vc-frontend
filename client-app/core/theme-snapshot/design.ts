@@ -76,8 +76,8 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
  * unless white-labeling sets the preset; its fonts; its CSS. A design whose CSS fails to load gives way to the
  * bundled one. Its preset and styles replace the theme's palette and styles only once its CSS is shown; the shown
  * design's new preset or styles, with the same CSS and fonts, apply at once. A bundled design the theme picks by name
- * shows once its styles are in, with the active preset and the theme's palette and styles; an unknown name keeps
- * `bundledDesign`. The promise settles once the first design's styles have loaded or failed, or after 1.5 s with the
+ * shows once its styles are in, with the active preset and the theme's palette and styles; an unknown name, or styles
+ * that fail to load, keep `bundledDesign`. The promise settles once the first design's styles have loaded or failed, or after 1.5 s with the
  * bundled design still shown; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
@@ -114,13 +114,23 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
     return bundledDesign;
   }
 
-  async function showBundledDesign(design: IThemeBuiltInDesign | undefined): Promise<void> {
-    const name = toBundledName(design);
-    const isSwitch = !!shownDesign.value || name !== bundledShown;
+  /** The first design whose styles load: the asked one, the storefront's, then classic, which has none to fail. */
+  async function loadBundledDesign(name: string): Promise<string> {
+    for (const candidate of [name, bundledDesign]) {
+      if (await loadDesignChunk(candidate)) {
+        return candidate;
+      }
+    }
 
-    if (isSwitch) {
+    return CLASSIC_DESIGN;
+  }
+
+  async function showBundledDesign(design: IThemeBuiltInDesign | undefined): Promise<void> {
+    let name = toBundledName(design);
+
+    if (shownDesign.value || name !== bundledShown) {
       // Its rules match nothing until `html[data-design]` names it, so the shown design stays until they are in.
-      await loadDesignChunk(name);
+      name = await loadBundledDesign(name);
 
       if (wanted !== design) {
         return;
@@ -130,7 +140,7 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
     removeDesignLink();
     setDesignStyle(undefined);
 
-    if (!isSwitch) {
+    if (!shownDesign.value && name === bundledShown) {
       return;
     }
 

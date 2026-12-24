@@ -12,6 +12,7 @@ import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import DesignScene from "./components/design-scene.vue";
 import { embedFontFiles, embedFontStylesheets, getFontsSignal } from "./scene-fonts";
 import type {
+  GalleryMessageType,
   IPresetData,
   IPresetsData,
   ISceneKitData,
@@ -21,7 +22,6 @@ import type {
 import type { IThemeConfigPreset } from "@/core/types";
 import type { App } from "vue";
 
-type GalleryMessageType = { type: "sceneKit" } | ISceneLookMessage | { type: "presets" };
 type GalleryPostType = (type: GalleryMessageType["type"], data: ISceneKitData | ISceneLookData | IPresetsData) => void;
 
 const LOG_SCOPE = "[builder-preview]";

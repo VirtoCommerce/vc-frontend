@@ -193,17 +193,20 @@ function reportStylesFailure(error: unknown, owner: "design" | "preset"): void {
   Logger.error(`Failed to load the ${owner} styles.`, error);
 }
 
-async function loadStyles(styles: DesignStylesType, name: string, owner: "design" | "preset"): Promise<void> {
+/** `false` when the styles failed to load; a name without styles has nothing to fail. */
+async function loadStyles(styles: DesignStylesType, name: string, owner: "design" | "preset"): Promise<boolean> {
   const load = ownValue(styles, name);
 
   if (!load) {
-    return;
+    return true;
   }
 
   try {
     await load();
+    return true;
   } catch (error) {
     reportStylesFailure(error, owner);
+    return false;
   }
 }
 
@@ -216,13 +219,12 @@ export async function loadDesignStyles(design: string, styles: DesignStylesType 
   await loadDesignChunk(design, styles);
 }
 
-/** A design's styles without its fonts, for a switch that changes the fonts only once the styles are in. Never rejects. */
-export async function loadDesignChunk(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<void> {
-  if (design === CLASSIC_DESIGN) {
-    return;
-  }
-
-  await loadStyles(styles, design, "design");
+/**
+ * A design's styles without its fonts, for a switch that changes the fonts only once the styles are in. Resolves to
+ * `false` when they fail to load; never rejects.
+ */
+export async function loadDesignChunk(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<boolean> {
+  return design === CLASSIC_DESIGN || loadStyles(styles, design, "design");
 }
 
 /**

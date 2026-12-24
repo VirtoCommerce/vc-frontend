@@ -51,9 +51,7 @@ export type PreviewV2MessageType =
   | { type: "inspector"; enabled: boolean }
   | { type: "colorScheme"; scheme: "light" | "dark" }
   | { type: "themeSources"; theme: string; files: Record<string, string> }
-  | { type: "sceneKit" }
-  | { type: "presets" }
-  | ISceneLookMessage;
+  | GalleryMessageType;
 
 /** A design's look for the design gallery's scene: its palette, the dark one, its `styles.json` and `design.json` fonts. */
 export interface ISceneLookMessage {
@@ -65,6 +63,9 @@ export interface ISceneLookMessage {
   /** An own design's font stylesheets, Google's only: the answer's CSS then holds these fonts too. */
   fonts?: string[];
 }
+
+/** What the design gallery asks for. */
+export type GalleryMessageType = { type: "sceneKit" } | ISceneLookMessage | { type: "presets" };
 
 /** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
 export interface IThemeViolation {
@@ -153,6 +154,10 @@ const PREVIEW_V2_TYPES = new Set([
 
 export function isPreviewV2Type(type: string): boolean {
   return PREVIEW_V2_TYPES.has(type);
+}
+
+export function isGalleryMessage(message: { type: string }): message is GalleryMessageType {
+  return message.type === "sceneKit" || message.type === "sceneLook" || message.type === "presets";
 }
 
 export function isPreviewV2Message(value: unknown): value is PreviewV2MessageType & { source: "builder" } {

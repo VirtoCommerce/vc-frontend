@@ -13,6 +13,7 @@ import { templateBlocks } from "@/shared/static-content/components";
 import {
   addBuilderMessageListener,
   createPreviewLoadedNotifier,
+  isGalleryMessage,
   isPreviewV2Type,
   withPreviewId,
 } from "./builder-preview.protocol";
@@ -28,7 +29,12 @@ import {
   normalizeSharedComponentBoundaries,
 } from "./shared-component-overlay";
 import { getPreviewCultureName, getPreviewPageId, guardPreviewNavigation, installPageInputGuard } from "./utils";
-import type { IRenderMessage, PreviewV2MessageType, TransferDataType } from "./builder-preview.protocol";
+import type {
+  GalleryMessageType,
+  IRenderMessage,
+  PreviewV2MessageType,
+  TransferDataType,
+} from "./builder-preview.protocol";
 import type { PageBuilderPluginOptionsType } from "./models/PageBuilderPluginOptionsType";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { PreviewV2Type } from "./preview-v2";
@@ -331,6 +337,14 @@ function toTransferData(message: IRenderMessage): TransferDataType {
   };
 }
 
+function answerGallery(context: IPreviewContext, data: GalleryMessageType): void {
+  void import("./scene-kit")
+    .then(({ answerDesignGallery }) =>
+      answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
+    )
+    .catch((error) => Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error));
+}
+
 async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2MessageType): Promise<void> {
   const previewV2 = getPreviewV2(context);
 
@@ -361,12 +375,7 @@ async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2M
     case "sceneKit":
     case "sceneLook":
     case "presets":
-      // Off the queue too: the design gallery asks for its scenes and presets while the page renders.
-      void import("./scene-kit")
-        .then(({ answerDesignGallery }) =>
-          answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
-        )
-        .catch((error) => Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error));
+      answerGallery(context, data);
       break;
   }
 }
@@ -570,6 +579,12 @@ function createMessageQueue(): (task: () => Promise<void>) => void {
 
 function handleMessages(context: IPreviewContext) {
   return addBuilderMessageListener(window, context.builderOrigin, window.parent, (data) => {
+    // The design gallery gives up on an answer after a time, so it does not wait for the renders before it.
+    if (context.previewV2 && isGalleryMessage(data)) {
+      answerGallery(context, data);
+      return;
+    }
+
     context.enqueue(() => handleMessage(context, data));
   });
 }
