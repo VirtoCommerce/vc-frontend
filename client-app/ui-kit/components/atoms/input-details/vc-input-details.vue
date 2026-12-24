@@ -69,43 +69,4 @@ const isAtLimit = computed(() => {
 });
 </script>
 
-<style lang="scss">
-.vc-input-details {
-  $error: "";
-  $singleLine: "";
-
-  @apply flex mt-1 gap-2 min-h-3 text-xxs;
-
-  &--error {
-    $error: &;
-  }
-
-  &--single-line {
-    $singleLine: &;
-  }
-
-  &--hide-empty {
-    @apply empty:hidden;
-  }
-
-  &__message {
-    @apply grow text-neutral-500;
-
-    #{$error} & {
-      @apply text-danger;
-    }
-
-    #{$singleLine} & {
-      @apply line-clamp-1;
-    }
-  }
-
-  &__counter {
-    @apply ms-auto text-right whitespace-nowrap;
-
-    &--limit {
-      @apply text-danger;
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-input-details.scss"></style>

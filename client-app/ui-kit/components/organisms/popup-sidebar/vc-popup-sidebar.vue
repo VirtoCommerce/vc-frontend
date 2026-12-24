@@ -69,18 +69,4 @@ function onHide() {
 }
 </script>
 
-<style lang="scss">
-.vc-popup-sidebar {
-  &__backdrop {
-    @apply fixed inset-0 z-50 size-full bg-neutral-900/30;
-  }
-
-  &__dialog {
-    @apply fixed inset-y-2 left-2 z-50 w-[calc(100%-1rem)] max-w-[21.25rem];
-  }
-
-  &__footer {
-    @apply flex flex-wrap items-center gap-x-3.5 gap-y-2 w-full;
-  }
-}
-</style>
+<style lang="scss" src="./vc-popup-sidebar.scss"></style>

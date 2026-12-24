@@ -1,5 +1,5 @@
 <template>
-  <VcContainer>
+  <VcContainer class="favorite-products">
     <VcWidget
       size="lg"
       :class="background"
@@ -12,14 +12,14 @@
         <VcTypography tag="h3">
           <span :style="{ color: title?.color }">{{ title?.text }}</span>
 
-          <span class="text-primary-400"> / </span>
+          <span class="favorite-products__separator"> / </span>
 
           <span :style="{ color: subtitle?.color }">{{ subtitle?.text }}</span>
         </VcTypography>
       </template>
 
       <div
-        class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        class="favorite-products__grid"
         v-track-item="products"
         data-vc-track="product-list"
         data-list-id="favorite_products"
@@ -106,8 +106,22 @@ watchEffect(async () => {
 });
 </script>
 
-<style scoped lang="scss">
-.vc-typography--variant--h1 {
-  @apply normal-case;
+<style lang="scss">
+.favorite-products {
+  &__separator {
+    @apply text-primary-400;
+  }
+
+  &__grid {
+    @apply grid gap-6;
+
+    @media (width >= theme("screens.sm")) {
+      @apply grid-cols-2;
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply grid-cols-4;
+    }
+  }
 }
 </style>

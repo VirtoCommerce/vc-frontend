@@ -1,0 +1,7 @@
+// Soft's line item: the eyebrow over the name is the list card's in vc-product-card.scss, bold capitals spaced out in
+// a muted ink. A design file shares no Sass with another block, so a change there comes here as well.
+.vc-line-item {
+  &__eyebrow {
+    @apply gap-2 uppercase leading-[1.125rem] tracking-[0.06em] text-neutral-600;
+  }
+}

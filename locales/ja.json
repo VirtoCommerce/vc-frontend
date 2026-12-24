@@ -707,6 +707,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "適用中"
       }
     },
     "sign_in": {
@@ -851,6 +854,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "在庫状況",
+        "unit_price": "単価"
+      },
       "view_mode": {
         "grid_label": "グリッド表示",
         "list_label": "リスト表示",
@@ -983,7 +990,11 @@
         "configurable": "カスタマイズ可能"
       },
       "in_stock": {
+        "in_stock": "在庫あり：{quantity}",
         "low_stock": "在庫わずか：{quantity}"
+      },
+      "price_filter": {
+        "heading": "{label}（{currency}）"
       },
       "branches_modal": {
         "title": "店舗を選択",
@@ -1476,6 +1487,124 @@
         "subscribe_button": "登録"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "一つのカタログ · 認定サプライヤー多数",
+        "title": "ビジネスの購買方法に合わせて電子機器を調達する。",
+        "subtitle": "認定ディストリビューターの在庫をリアルタイムで確認。検索から請求書まで契約価格を適用し、地域倉庫にある商品は翌日出荷します。",
+        "browse_catalog": "カタログを見る",
+        "request_quote": "見積もりを依頼",
+        "notches": {
+          "search": {
+            "title": "カタログ全体を検索・閲覧",
+            "text": "製品名、ブランド、自社の品番から"
+          },
+          "guest_cart": {
+            "title": "ログインなしでカートを作成",
+            "text": "サインイン後もそのまま引き継がれます"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "認定ディストリビューターネットワーク",
+        "title": "サプライヤーから探す",
+        "authorized": "認定ディストリビューター",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84,000+",
+            "label": "カタログ掲載SKU数"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "認定サプライヤー"
+          },
+          "fulfillment": {
+            "value": "24時間",
+            "label": "在庫品の出荷対応"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "品揃えを見る",
+        "title": "カテゴリーから探す",
+        "all_categories": "すべてのカテゴリー",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "定番の人気",
+            "meta": "スマートホーム機器からホームシアターまで — 接続・ペアリング済みですぐに出荷"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "売れ筋",
+            "meta": "5Gスマートフォンから車載ホルダーまで — ケース装着・充電済みで大口出荷に対応。"
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "アカウントなしで購入",
+        "title": "バイヤーに人気",
+        "see_all": "すべて見る"
+      },
+      "why_buy": {
+        "eyebrow": "選ばれる理由",
+        "title": "明快な条件と、実在する在庫",
+        "cards": {
+          "stock": {
+            "title": "リアルタイム在庫",
+            "text": "倉庫ごとの在庫数を表示。取り寄せが必要な場合はリードタイムも確認できます。"
+          },
+          "pricing": {
+            "title": "どこでも契約価格",
+            "text": "交渉済みの価格が検索から請求書まで表示されます。税・送料込みです。"
+          },
+          "fulfillment": {
+            "title": "翌日出荷",
+            "text": "在庫品のご注文は当日出荷。メーカー保証付きで、30日以内の返品は無料です。"
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "何が変わるか",
+        "title": "月曜の朝を数字で",
+        "stats": {
+          "reorder": {
+            "value": "2クリック",
+            "label": "先月の納品分を、明細の数量ごと再注文"
+          },
+          "trail": {
+            "value": "1つの履歴",
+            "label": "保存リストから発注まで、承認履歴つきで一貫管理"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "表示価格はすべてお客様の契約価格。税・送料込み"
+          },
+          "calls": {
+            "value": "0件の電話",
+            "label": "注文・追跡・書類の確認まで — 電話の自動応答は不要"
+          }
+        },
+        "quote": {
+          "text": "「価格表のスプレッドシートを管理する必要がなくなりました — サイトに自社の価格が表示されるからです。」",
+          "name": "調達責任者",
+          "role": "施設管理グループ · 6拠点"
+        }
+      },
+      "brands": {
+        "eyebrow": "正規取扱ブランド"
+      },
+      "cta": {
+        "title": "お取引を始める",
+        "text": "契約価格、合意済みの支払条件、発注書での決済 — 通常1営業日以内に承認されます。",
+        "become_customer": "お取引を始める",
+        "talk_to_sales": "営業に相談する"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "パスワードをお忘れの方"
@@ -1584,7 +1713,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "番号、名前、その他で検索",
+        "search_placeholder": "商品、SKU、注文番号で検索",
         "title": "注文履歴",
         "order_number_label": "注文番号",
         "purchase_number_label": "発注番号",
@@ -1597,7 +1726,8 @@
         "no_orders_img_alt": "注文なし",
         "buttons": {
           "no_orders": "買い物を続ける",
-          "reset_search": "検索をリセット"
+          "reset_search": "検索をリセット",
+          "find_in_catalog": "カタログで探す"
         },
         "empty_states": {
           "no_data": {
@@ -1607,7 +1737,82 @@
           "no_results": {
             "title": "検索条件に一致する注文はありません",
             "description": "注文番号を確認するか、商品名または発注番号で検索してください。"
+          },
+          "not_ordered": {
+            "title": "「{keyword}」はまだ注文されていません",
+            "description": "綴りを確認するか、カタログで商品を探してください。"
           }
+        },
+        "quick_list": {
+          "order_label": "注文",
+          "purchase_order": "発注番号 {number}",
+          "invoice": "請求書 {number}",
+          "contains": "含む商品",
+          "quantity": "×{quantity}",
+          "items": "商品なし | {n} 点 | {n} 点",
+          "items_summary": "商品なし | {n} 点: {names} | {n} 点: {names}",
+          "units": "数量なし | {n} 個 | {n} 個",
+          "items_and_units": "{items} · {units}",
+          "more_items": "他{n}件",
+          "search_summary": "「{keyword}」の注文はありません | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示 | 「{keyword}」の注文 {n} 件 · 一致する商品を先頭に表示",
+          "list_separator": "、",
+          "details_separator": "・"
+        },
+        "reorder": {
+          "button": "再注文",
+          "title": "注文 #{number} を再注文",
+          "note": "価格と在庫は {date} 時点ではなく現在のものです。数量は注文時のものです。追加する前に変更してください。",
+          "load_error": "現在の価格と在庫を読み込めませんでした。後でもう一度お試しください。",
+          "prices_error": "現在の価格を読み込めませんでした。数量を変更して再試行するか、商品を追加してください。価格はカートに表示されます。",
+          "select_all": "すべて選択",
+          "quantity_label": "{name} の数量",
+          "ordered_label": "注文数",
+          "price_up": "値上がり",
+          "price_down": "値下がり",
+          "was_price": "以前 {price}",
+          "unavailable_title": "商品なし | ここから追加できない商品: {n} 点 | ここから追加できない商品: {n} 点",
+          "configurable": "商品ページでオプションを選択してください。",
+          "add_items": "カートに追加 | {n} 点をカートに追加 | {n} 点をカートに追加",
+          "added": "商品は追加されませんでした | 注文 #{number} の商品 {n} 点をカートに追加しました | 注文 #{number} の商品 {n} 点をカートに追加しました",
+          "limited": "在庫または数量の上限により、注文数より少なく追加しました: {names}",
+          "skipped": "カートに追加されなかった商品: {names}"
+        },
+        "by_item": {
+          "view_label": "注文の表示",
+          "view_orders": "注文",
+          "view_items": "商品",
+          "search_placeholder": "商品名、SKU、ブランドで検索",
+          "search_button": "商品を検索",
+          "filters_label": "クイックフィルター",
+          "quick_filters": {
+            "all": "すべての商品",
+            "reorder_due": "再注文の時期",
+            "price_changed": "価格変更あり",
+            "low_stock": "在庫わずか"
+          },
+          "item_label": "商品",
+          "ordered_label": "注文",
+          "last_ordered": "最終注文日",
+          "last_ordered_on": "最終注文日 {date}",
+          "price_label": "価格",
+          "quantity_label": "数量",
+          "orders_count": "注文なし | {n}件の注文 | {n}件の注文",
+          "same_price": "前回と同じ",
+          "select_item": "{name}を選択",
+          "selected": "商品が選択されていません | {n}点を選択中 | {n}点を選択中",
+          "clear_selection": "クリア",
+          "added": "商品は追加されていません | {n}点をカートに追加しました | {n}点をカートに追加しました",
+          "choose_options": "オプションを選択",
+          "history_toggle": "{name}の注文履歴",
+          "history_title": "この商品を含む注文",
+          "history_load_error": "この商品を含む注文を読み込めませんでした。後でもう一度お試しください。",
+          "show_orders": "これらの注文を表示 | この注文を表示 | これら{n}件の注文を表示",
+          "empty": {
+            "no_data": "まだ商品を注文していません",
+            "no_results": "商品が見つかりません",
+            "no_results_description": "別の検索語またはフィルターをお試しください。"
+          },
+          "table_description": "注文した商品"
         }
       },
       "order_details": {

@@ -3,13 +3,13 @@
     <Error404 v-if="isCategoryNotFound" />
 
     <template v-else>
-      <!-- Popup sidebar for mobile and horizontal desktop view -->
+      <!-- Popup sidebar below lg and for the horizontal desktop view -->
       <FiltersPopupSidebar
-        v-if="!hideSidebar && !isBarcodeLookup && (isMobile || isHorizontalFilters)"
+        v-if="!hideSidebar && !isBarcodeLookup && (isMobileLg || isHorizontalFilters)"
         :is-exist-selected-facets="hasSelectedFacets"
         :popup-sidebar-filters="filtersToShow"
         :facets-loading="fetchingFacets"
-        :is-mobile="isMobile"
+        :is-mobile="isMobileLg"
         :is-visible="isFiltersSidebarVisible"
         :loading="fetchingProducts"
         :hide-controls="hideControls"
@@ -46,65 +46,73 @@
             barcodeQueryParam ||
             searchParams.keyword
           "
-          class="category__heading"
+          class="category__intro"
+          :class="{ 'category__intro--pictured': categoryImageUrl }"
+          data-test-id="category-intro"
         >
-          <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
-            <slot name="breadcrumbs" />
+          <div class="category__heading">
+            <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
+              <slot name="breadcrumbs" />
+            </div>
+
+            <VcTypography tag="h1" class="category__title">
+              <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
+              <i18n-t
+                v-if="!categoryId && !isRoot && barcodeQueryParam"
+                :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
+                tag="span"
+              >
+                <template #barcode>
+                  <strong>{{ barcodeQueryParam }}</strong>
+                </template>
+              </i18n-t>
+
+              <i18n-t
+                v-else-if="!categoryId && !isRoot && searchParams.keyword"
+                :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
+                tag="span"
+              >
+                <template #keyword>
+                  <strong>{{ searchParams.keyword }}</strong>
+                </template>
+              </i18n-t>
+
+              <!-- Skeleton -->
+              <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
+
+              <span v-else-if="title">
+                {{ title }}
+              </span>
+
+              <span v-else-if="currentCategory && searchQueryParam">
+                {{
+                  $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name })
+                }}
+              </span>
+
+              <span v-else>
+                {{ currentCategory?.name }}
+              </span>
+
+              <sup v-if="showProductsCount" class="category__products-count">
+                <b class="category__products-total" data-test-id="products-count-label">
+                  {{ $n(totalProductsCount, "decimal") }}
+                </b>
+
+                <template v-if="currentCategory && searchQueryParam">
+                  {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
+                </template>
+
+                <template v-else>
+                  {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
+                </template>
+              </sup>
+            </VcTypography>
           </div>
 
-          <VcTypography tag="h1" class="category__title">
-            <!-- The scanned code filters instead of being a keyword, so the heading is the only place it shows. -->
-            <i18n-t
-              v-if="!categoryId && !isRoot && barcodeQueryParam"
-              :keypath="emptyViewSearchOnly ? 'pages.search.header_barcode_empty' : 'pages.search.header_barcode'"
-              tag="span"
-            >
-              <template #barcode>
-                <strong>{{ barcodeQueryParam }}</strong>
-              </template>
-            </i18n-t>
-
-            <i18n-t
-              v-else-if="!categoryId && !isRoot && searchParams.keyword"
-              :keypath="emptyViewSearchOnly ? 'pages.search.header_empty' : 'pages.search.header'"
-              tag="span"
-            >
-              <template #keyword>
-                <strong>{{ searchParams.keyword }}</strong>
-              </template>
-            </i18n-t>
-
-            <!-- Skeleton -->
-            <span v-else-if="!currentCategory && loadingCategory" class="category__title-skeleton"> &nbsp; </span>
-
-            <span v-else-if="title">
-              {{ title }}
-            </span>
-
-            <span v-else-if="currentCategory && searchQueryParam">
-              {{
-                $t("pages.catalog.search_in_category", { keyword: searchQueryParam, category: currentCategory.name })
-              }}
-            </span>
-
-            <span v-else>
-              {{ currentCategory?.name }}
-            </span>
-
-            <sup v-if="showProductsCount" class="category__products-count">
-              <b class="category__products-total" data-test-id="products-count-label">
-                {{ $n(totalProductsCount, "decimal") }}
-              </b>
-
-              <template v-if="currentCategory && searchQueryParam">
-                {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
-              </template>
-
-              <template v-else>
-                {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
-              </template>
-            </sup>
-          </VcTypography>
+          <div v-if="categoryImageUrl" class="category__picture">
+            <VcImage :src="categoryImageUrl" alt="" class="category__image" lazy />
+          </div>
         </div>
 
         <div class="category__listing">
@@ -112,11 +120,16 @@
 
           <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
           <template v-if="!hideAllControls">
-            <div class="category__filters" :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }">
+            <div
+              class="category__filters"
+              :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }"
+              data-test-id="category-toolbar"
+            >
               <!-- Popup sidebar filters toggler -->
               <VcButton
                 v-if="!hideSidebar && !isBarcodeLookup"
                 class="category__facets-button"
+                data-test-id="category-filters-button"
                 icon="filter"
                 size="sm"
                 :aria-label="$t('common.accessibility.open_filters')"
@@ -173,7 +186,7 @@
 
             <!-- Horizontal filters -->
             <CategoryHorizontalFilters
-              v-if="isHorizontalFilters && !isMobile && !isBarcodeLookup"
+              v-if="isHorizontalFilters && !isBarcodeLookup"
               :facets-loading="fetchingFacets"
               :sortings="sortings"
               :loading="fetchingProducts || fetchingFacets"
@@ -348,6 +361,8 @@ const currencyCode = computed(() => props.currencyCodeOverride || defaultCurrenc
 
 const breakpoints = useBreakpoints(BREAKPOINTS);
 const isMobile = breakpoints.smaller("md");
+// Below lg the filters live in the popup sidebar, opened by the toolbar's filters button.
+const isMobileLg = breakpoints.smaller("lg");
 
 const isCategoryNotFound = ref(false);
 
@@ -435,6 +450,7 @@ const {
   catalogPaginationMode: catalogPaginationMode.value,
   facetsToHide: normalizedFacetsToHide.value,
   currencyCodeOverride: () => props.currencyCodeOverride,
+  preserveProductsWhileFetching: true,
 });
 const {
   loading: loadingCategory,
@@ -450,13 +466,16 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const itemsPerPage = ref(DEFAULT_PAGE_SIZE);
+// Whole rows of the grid at any width, so `?page=N` starts at the same card on every screen: 12 cards are whole
+// rows of 1, 2, 3 and 4 columns, every count the grid shows.
+const GRID_ROWS_MULTIPLE = 12;
+const itemsPerPage = ref(Math.ceil(DEFAULT_PAGE_SIZE / GRID_ROWS_MULTIPLE) * GRID_ROWS_MULTIPLE);
 
 const stickyMobileHeaderAnchor = shallowRef<HTMLElement | null>(null);
 const stickyMobileHeaderAnchorIsVisible = useElementVisibility(stickyMobileHeaderAnchor);
 const stickyMobileHeaderIsVisible = computed<boolean>(() => !stickyMobileHeaderAnchorIsVisible.value && isMobile.value);
 
-const isHorizontalFilters = computed(() => !isMobile.value && props.filtersOrientation === "horizontal");
+const isHorizontalFilters = computed(() => !isMobileLg.value && props.filtersOrientation === "horizontal");
 const hideViewModeSelector = computed(() => {
   return !!props.viewMode && viewModes.includes(props.viewMode);
 });
@@ -482,7 +501,12 @@ const hideAllControls = computed(() => {
   return emptyViewSearchOnly.value;
 });
 const shouldShowControls = computed(() => {
-  return !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !isHorizontalFilters.value;
+  // Below lg the popup sidebar carries them; when the page hides it, the bar does from md.
+  const controlsInPopup = isMobileLg.value && !props.hideSidebar;
+
+  return (
+    !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !controlsInPopup && !isHorizontalFilters.value
+  );
 });
 const shouldShowSorting = computed(() => {
   return !props.hideSorting && (!isHorizontalFilters.value || isBarcodeLookup.value);
@@ -491,7 +515,7 @@ const shouldShowSorting = computed(() => {
 const isSidebarVisible = computed(() => {
   return (
     !props.hideSidebar &&
-    !isMobile.value &&
+    !isMobileLg.value &&
     !isHorizontalFilters.value &&
     !emptyViewSearchOnly.value &&
     !isBarcodeLookup.value
@@ -500,6 +524,8 @@ const isSidebarVisible = computed(() => {
 const showProductsCount = computed(() => {
   return !fetchingProducts.value && !props.hideTotal && !props.fixedProductsCount && !emptyViewSearchOnly.value;
 });
+// The category's first image, the one its SEO image is taken from too (`useCategorySeo`).
+const categoryImageUrl = computed(() => currentCategory.value?.images?.[0]?.url);
 
 const activeControls = computed(() => {
   // A barcode lookup does not apply them, so no chip (nor "Reset filters") may claim one.
@@ -616,7 +642,8 @@ function applyFilters(newFilters: ProductsFiltersType): void {
 }
 
 async function changeProductsPage(pageNumber: number): Promise<void> {
-  if (pageNumber > pagesCount.value) {
+  // While a new query loads, the kept cards and page count still answer the old one.
+  if (fetchingProducts.value || pageNumber > pagesCount.value) {
     return;
   }
 
@@ -792,12 +819,10 @@ function isRouteLocationRaw(value: unknown): value is RouteLocationRaw {
   return false;
 }
 
-whenever(() => !isMobile.value, hideFiltersSidebar);
+whenever(() => !isMobileLg.value, hideFiltersSidebar);
 const { addScopeItem, removeScopeItemByType, setQueryScope, prepareScope } = useSearchScore();
 
 const { clearSearchResults } = useSearchBar();
-
-const isMobileLg = breakpoints.smaller("lg");
 
 watch(
   () => props.categoryId,
@@ -928,6 +953,17 @@ onMounted(() => {
 
 <style lang="scss">
 .category {
+  // Draws nothing unless the category has a picture: then, from md, the heading and the picture share a row.
+  &__intro {
+    @apply contents;
+
+    &--pictured {
+      @media (min-width: theme("screens.md")) {
+        @apply grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-x-5;
+      }
+    }
+  }
+
   // Plain containers that draw nothing. Below md the layout's column has no box and its items are the layout's flex
   // items, whose margins do not collapse; these have no box there either, so their items keep that spacing.
   &__heading,
@@ -958,19 +994,48 @@ onMounted(() => {
   }
 
   &__title-skeleton {
-    @apply inline-block w-48 bg-neutral-200 md:w-64;
+    @apply inline-block w-48 bg-neutral-200;
+
+    @media (min-width: theme("screens.md")) {
+      @apply w-64;
+    }
   }
 
   &__products-count {
-    @apply -top-1 ml-2 whitespace-nowrap text-sm font-normal normal-case text-neutral lg:top-[-0.5em] lg:text-base;
+    @apply -top-1 ms-2 whitespace-nowrap text-sm font-normal normal-case text-neutral;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply top-[-0.5em] text-base;
+    }
   }
 
   &__products-total {
     @apply me-1;
   }
 
+  // Decorative, from md only (lazy, so a phone does not download it). At least as tall as soft's heading plate, and as
+  // tall as the heading when that grows.
+  &__picture {
+    @apply relative hidden min-h-[8.75rem] overflow-hidden rounded-[--vc-radius];
+
+    @media (min-width: theme("screens.md")) {
+      @apply block;
+    }
+  }
+
+  // Out of the flow: the image's own size never sets the row's height.
+  &__image {
+    --vc-image-object-fit: cover;
+
+    @apply absolute inset-0 size-full;
+  }
+
   &__filters {
-    @apply flex items-center gap-3 my-3 empty:h-2;
+    @apply flex items-center gap-3 my-3;
+
+    &:empty {
+      @apply h-2;
+    }
 
     @media (min-width: theme("screens.md")) {
       @apply mb-3.5 mt-3 flex-wrap;
@@ -980,13 +1045,18 @@ onMounted(() => {
       @apply gap-x-6;
     }
 
+    // Pinned flush under the sticky app header, which publishes its height. It stays under the header's layer, so the
+    // header's own overlays (the search panel) cover it.
     &--sticky {
-      @apply z-40 sticky top-[2.1rem] -mx-6 bg-additional-50 px-5 py-3 shadow-lg;
+      @apply sticky top-[var(--vc-app-header-height,0px)] z-30 -mx-6 bg-additional-50 px-5 py-3 shadow-lg;
     }
   }
 
+  // Opens the popup sidebar, where the filters live below lg; it leads the bar's row.
   &__facets-button {
-    @media (min-width: theme("screens.md")) {
+    @apply order-first;
+
+    @media (min-width: theme("screens.lg")) {
       @apply hidden;
     }
   }

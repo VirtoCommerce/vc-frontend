@@ -1,0 +1,61 @@
+// The notch takes the soft plate's rounder corners.
+.demo-home-hero-link {
+  $ink: "";
+
+  &::before,
+  &::after {
+    @apply size-4.5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply size-6;
+    }
+  }
+
+  &--top-right {
+    @apply rounded-bl-[1.125rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-bl-[1.25rem];
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply rounded-bl-[1.625rem];
+    }
+  }
+
+  &--bottom-left {
+    @apply rounded-tr-[1.125rem];
+
+    @media (width >= theme("screens.sm")) {
+      @apply rounded-tr-[1.25rem];
+    }
+
+    @media (width >= theme("screens.lg")) {
+      @apply rounded-tr-[1.625rem];
+    }
+  }
+
+  &--ink {
+    $ink: &;
+  }
+
+  &__icon {
+    @apply size-8 rounded-[calc(var(--vc-radius)-0.125rem)];
+
+    @media (width >= theme("screens.lg")) {
+      @apply size-9 rounded-[--vc-radius];
+    }
+
+    #{$ink} & {
+      @apply bg-neutral-900 text-additional-50;
+    }
+  }
+
+  &__title {
+    @apply text-sm font-semibold;
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-base;
+    }
+  }
+}

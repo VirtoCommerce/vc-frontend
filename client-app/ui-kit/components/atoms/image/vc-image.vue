@@ -89,13 +89,4 @@ watch(
 );
 </script>
 
-<style lang="scss">
-.vc-image {
-  object-fit: var(--vc-image-object-fit, fill);
-  object-position: var(--vc-image-object-position, 50% 50%);
-
-  &--fallback {
-    object-fit: var(--vc-image-fallback-object-fit, var(--vc-image-object-fit, scale-down));
-  }
-}
-</style>
+<style lang="scss" src="./vc-image.scss"></style>

@@ -1,0 +1,6 @@
+// The logos are drawn for a light ground: each stands on a light plate.
+.demo-home-brands {
+  &__brand {
+    @apply rounded-[--vc-radius] bg-neutral-950 px-4 py-3;
+  }
+}

@@ -1,0 +1,6 @@
+// Soft's slider keeps its track 14px under the histogram, so the handles do not cover the bars.
+.vc-slider {
+  &__cols {
+    @apply mb-3.5;
+  }
+}

@@ -1,3 +1,4 @@
+import { escapeRegExp } from "lodash-es";
 import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 // Totals to show in the Total column/cell: the primary-currency total first, then the rest.
@@ -13,3 +14,42 @@ export function getDisplayTotals(order: CustomerOrderType): MoneyType[] {
 
   return totals.map((total) => total.total);
 }
+
+export type TextSegmentType = {
+  text: string;
+  matched: boolean;
+};
+
+const QUOTED_PHRASE = /^"(.*)"$/s;
+
+/** The keyword as the shopper reads it: a phrase typed in quotes, without its quotes and escapes. */
+export function getKeywordText(keyword: string): string {
+  const phrase = QUOTED_PHRASE.exec(keyword.trim())?.[1];
+
+  return phrase === undefined ? keyword : phrase.replaceAll(/\\(.)/g, "$1");
+}
+
+// A quoted phrase is one term, as the search reads it; a plain keyword matches word by word.
+function getKeywordWords(keyword: string): string[] {
+  const text = getKeywordText(keyword).toLowerCase();
+
+  return text === keyword.toLowerCase() ? text.split(/\s+/).filter(Boolean) : [text].filter(Boolean);
+}
+
+export function splitTextByKeyword(text: string, keyword: string): TextSegmentType[] {
+  const words = getKeywordWords(keyword);
+
+  if (!text || !words.length) {
+    return [{ text, matched: false }];
+  }
+
+  // Longest first, so a word that starts another one does not cut the longer match short.
+  const alternatives = [...words].sort((a, b) => b.length - a.length).map((word) => escapeRegExp(word));
+  const pattern = new RegExp(`(${alternatives.join("|")})`, "gi");
+
+  return text
+    .split(pattern)
+    .filter(Boolean)
+    .map((part) => ({ text: part, matched: words.includes(part.toLowerCase()) }));
+}
+export * from "./reorder";

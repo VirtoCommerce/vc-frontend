@@ -178,31 +178,4 @@ provide(vcTabSwitchGroupKey, {
 });
 </script>
 
-<style lang="scss">
-.vc-tab-switch-group {
-  --gap: var(--vc-tab-switch-group-gap, theme("spacing.1"));
-  --padding: var(--vc-tab-switch-group-padding, 0px);
-  --radius: var(--vc-tab-switch-group-radius, var(--vc-radius, 0.5rem));
-  --bg-color: var(--vc-tab-switch-group-bg-color, transparent);
-
-  // isolate: the pill sits under the items but above the track.
-  @apply relative isolate [display:var(--display)] max-w-full gap-[--gap] p-[--padding] rounded-[--radius] bg-[--bg-color];
-
-  &--direction {
-    &--horizontal {
-      --display: inline-flex;
-    }
-
-    // Block-level: the stack fills its container in normal flow.
-    &--vertical {
-      --display: flex;
-
-      @apply flex-col;
-    }
-  }
-
-  &__pill {
-    @apply absolute -z-10 hidden pointer-events-none;
-  }
-}
-</style>
+<style lang="scss" src="./vc-tab-switch-group.scss"></style>

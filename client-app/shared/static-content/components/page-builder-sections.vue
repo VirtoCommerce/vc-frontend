@@ -7,6 +7,7 @@
       :id="getAnchorId(item)"
       :context="context"
       :lazy="lazy"
+      class="page-builder-sections__item"
     />
   </div>
 </template>

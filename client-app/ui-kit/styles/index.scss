@@ -12,6 +12,7 @@
 
 @layer vc.kit {
   @include meta.load-css("popover-host");
+  @include meta.load-css("focus-zone");
   @include meta.load-css("dark-kit");
 }
 

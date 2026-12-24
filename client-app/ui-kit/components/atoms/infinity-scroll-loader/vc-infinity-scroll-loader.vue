@@ -84,12 +84,4 @@ onBeforeUnmount(() => {
 watch([resolvedViewport, () => props.distance], initObserver);
 </script>
 
-<style lang="scss">
-.vc-infinity-scroll-loader {
-  @apply flex items-center justify-center gap-2 text-base;
-
-  &__icon {
-    @apply size-7 text-primary;
-  }
-}
-</style>
+<style lang="scss" src="./vc-infinity-scroll-loader.scss"></style>

@@ -1,18 +1,18 @@
 <template>
   <div
-    class="products-block py-10 lg:py-24"
+    class="products-block"
     :class="background"
     v-track-item="displayProducts"
     data-vc-track="product-list"
     data-list-id="products_block"
     :data-list-name="title"
   >
-    <div class="mx-auto w-full max-w-screen-xl px-5 md:px-12">
-      <VcTypography tag="h2" variant="h1" class="mb-2 text-center lg:mb-4">
+    <div class="products-block__container">
+      <VcTypography tag="h2" variant="h1" class="products-block__title">
         {{ title }}
       </VcTypography>
 
-      <div class="mb-8 text-center lg:text-lg">{{ subtitle }}</div>
+      <div class="products-block__subtitle">{{ subtitle }}</div>
 
       <VcProductsGrid
         :columns="{
@@ -100,14 +100,43 @@ watchEffect(async () => {
 });
 </script>
 
-<style scoped lang="scss">
-.vc-typography--variant--h1 {
-  @apply normal-case;
-}
-
+<style lang="scss">
 .products-block {
+  @apply py-10;
+
+  @media (width >= theme("screens.lg")) {
+    @apply py-24;
+  }
+
+  // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+  }
+
+  &__container {
+    @apply mx-auto w-full max-w-screen-xl px-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply px-12;
+    }
+  }
+
+  &__title {
+    --vc-typography-text-transform: none;
+
+    @apply mb-2 text-center;
+
+    @media (width >= theme("screens.lg")) {
+      @apply mb-4;
+    }
+  }
+
+  &__subtitle {
+    @apply mb-8 text-center;
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-lg;
+    }
   }
 }
 </style>

@@ -95,6 +95,10 @@
             <template #after-title>
               <slot name="after-title" v-bind="{ item }" />
             </template>
+
+            <template #eyebrow>
+              <slot name="eyebrow" v-bind="{ item }" />
+            </template>
           </VcLineItem>
         </slot>
       </div>
@@ -232,128 +236,4 @@ watchEffect(() => {
 });
 </script>
 
-<style lang="scss">
-.vc-line-items {
-  --subtotal-color: var(--vc-line-items-subtotal-color, theme("colors.neutral.900"));
-
-  @apply @container;
-
-  &__container {
-    @container (width > theme("containers.2xl")) {
-      @apply border rounded-[--vc-radius] divide-y;
-    }
-  }
-
-  &__head {
-    @apply hidden;
-
-    @container (width > theme("containers.2xl")) {
-      @apply flex items-center gap-3 py-0.5 px-4 min-h-[2.75rem] text-sm font-bold;
-    }
-  }
-
-  &__product {
-    @apply flex-grow;
-  }
-
-  &__properties {
-    @apply flex-none;
-
-    @container (width > theme("containers.2xl")) {
-      @apply w-40;
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply w-[11.875rem];
-    }
-
-    &--wide {
-      @container (width > theme("containers.4xl")) {
-        @apply w-[15.5rem];
-      }
-    }
-  }
-
-  &__price {
-    @apply hidden;
-
-    @container (width > theme("containers.4xl")) {
-      @apply flex-none block w-[8.25rem] text-end;
-    }
-  }
-
-  &__total {
-    @apply text-end;
-
-    @container (width > theme("containers.2xl")) {
-      @apply shrink-0 w-[6.5rem];
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply w-[8.625rem];
-    }
-  }
-
-  &__removable {
-    @apply w-7;
-  }
-
-  &__body {
-    @apply flex flex-col gap-4;
-
-    @container (width > theme("containers.2xl")) {
-      @apply gap-0 space-y-0 divide-y;
-
-      &:first-child {
-        @apply rounded-t-[inherit];
-      }
-
-      &:last-child {
-        @apply rounded-b-[inherit];
-      }
-    }
-  }
-
-  &__foot {
-    @apply flex justify-end py-2.5;
-
-    @container (width > theme("containers.2xl")) {
-      @apply px-3;
-    }
-
-    &:empty {
-      @apply hidden;
-    }
-  }
-
-  &__button {
-    @apply me-1;
-
-    &--mobile {
-      @container (width > theme("containers.2xl")) {
-        @apply hidden;
-      }
-    }
-
-    &--desktop {
-      @apply hidden;
-
-      @container (width > theme("containers.2xl")) {
-        @apply inline-block;
-      }
-    }
-  }
-
-  &__subtotal {
-    @apply ms-auto justify-self-end flex items-center gap-2 text-[--subtotal-color];
-  }
-
-  &__subtotal-label {
-    @apply text-xs font-bold;
-  }
-
-  &__subtotal-sum {
-    @apply text-base font-black;
-  }
-}
-</style>
+<style lang="scss" src="./vc-line-items.scss"></style>

@@ -1,9 +1,36 @@
 @use "sass:meta";
 
-@include meta.load-css("@/ui-kit/styles/designs/soft");
-
 @layer theme {
   @include meta.load-css("tokens");
+}
+
+@layer vc.design.kit {
+  html[data-design="soft"] {
+    @include meta.load-css("blocks/vc-container");
+    @include meta.load-css("blocks/vc-line-item");
+    @include meta.load-css("blocks/vc-product-actions");
+    @include meta.load-css("blocks/vc-product-button");
+    @include meta.load-css("blocks/vc-product-card");
+    @include meta.load-css("blocks/vc-product-image");
+    @include meta.load-css("blocks/vc-product-price");
+    @include meta.load-css("blocks/vc-product-properties");
+    @include meta.load-css("blocks/vc-product-title");
+    @include meta.load-css("blocks/vc-property");
+    @include meta.load-css("blocks/vc-quantity-stepper");
+    @include meta.load-css("blocks/vc-slider");
+    @include meta.load-css("blocks/vc-tab-switch-group");
+    @include meta.load-css("blocks/vc-typography");
+    @include meta.load-css("blocks/vc-widget");
+  }
+
+  html.dark[data-design="soft"] {
+    @include meta.load-css("dark/vc-line-item");
+    @include meta.load-css("dark/vc-product-card");
+    @include meta.load-css("dark/vc-product-image");
+    @include meta.load-css("dark/vc-product-price");
+    @include meta.load-css("dark/vc-property");
+    @include meta.load-css("dark/vc-tab-switch-group");
+  }
 }
 
 @layer vc.design.app {
@@ -32,6 +59,7 @@
     @include meta.load-css("blocks/category");
     @include meta.load-css("blocks/category-controls");
     @include meta.load-css("blocks/category-products");
+    @include meta.load-css("blocks/category-products-head");
     @include meta.load-css("blocks/category-selector");
     @include meta.load-css("blocks/facet-filter-widget");
     @include meta.load-css("blocks/product-card");
@@ -44,6 +72,36 @@
     @include meta.load-css("blocks/mobile-menu-link");
     @include meta.load-css("blocks/main-menu");
     @include meta.load-css("blocks/mobile-menu");
+    @include meta.load-css("blocks/home");
+    @include meta.load-css("blocks/demo-home");
+    @include meta.load-css("blocks/demo-home-plate");
+    @include meta.load-css("blocks/demo-home-heading");
+    @include meta.load-css("blocks/demo-home-hero");
+    @include meta.load-css("blocks/demo-home-hero-link");
+    @include meta.load-css("blocks/demo-home-category-tile");
+    @include meta.load-css("blocks/demo-home-popular");
+    @include meta.load-css("blocks/demo-home-suppliers");
+    @include meta.load-css("blocks/demo-home-why-buy-card");
+    @include meta.load-css("blocks/demo-home-changes");
+    @include meta.load-css("blocks/demo-home-brands");
+    @include meta.load-css("blocks/demo-home-cta");
+    @include meta.load-css("blocks/page-builder-page");
+    @include meta.load-css("blocks/page-builder-sections");
+    @include meta.load-css("blocks/page-heading");
+    @include meta.load-css("blocks/page-breadcrumbs");
+    @include meta.load-css("blocks/slider-block");
+    @include meta.load-css("blocks/call-to-action-block");
+    @include meta.load-css("blocks/call-to-action-with-image-block");
+    @include meta.load-css("blocks/features-block");
+    @include meta.load-css("blocks/products-block");
+    @include meta.load-css("blocks/products-carousel");
+    @include meta.load-css("blocks/block-subscribe-form");
+    @include meta.load-css("blocks/text-block");
+    @include meta.load-css("blocks/title-block");
+    @include meta.load-css("blocks/image-block");
+    @include meta.load-css("blocks/promo-text");
+    @include meta.load-css("blocks/demo-product-list-block");
+    @include meta.load-css("blocks/favorite-products");
   }
 
   html.dark[data-design="soft"] {
@@ -58,5 +116,13 @@
     @include meta.load-css("dark/product-card");
     @include meta.load-css("dark/product-skeleton-grid");
     @include meta.load-css("dark/product-skeleton-list");
+    @include meta.load-css("dark/demo-home-plate");
+    @include meta.load-css("dark/demo-home-heading");
+    @include meta.load-css("dark/demo-home-hero");
+    @include meta.load-css("dark/demo-home-category-tile");
+    @include meta.load-css("dark/demo-home-suppliers");
+    @include meta.load-css("dark/demo-home-why-buy-card");
+    @include meta.load-css("dark/demo-home-changes");
+    @include meta.load-css("dark/demo-home-cta");
   }
 }

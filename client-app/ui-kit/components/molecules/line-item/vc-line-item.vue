@@ -45,6 +45,10 @@
         ]"
       >
         <div class="vc-line-item__name-container">
+          <div v-if="hasSlotContent(slots.eyebrow?.())" class="vc-line-item__eyebrow" data-test-id="line-item-eyebrow">
+            <slot name="eyebrow" />
+          </div>
+
           <VcProductTitle
             class="vc-line-item__name"
             :disabled="disabled || deleted"
@@ -147,7 +151,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
+import { hasSlotContent } from "@/ui-kit/utilities";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
@@ -186,7 +191,24 @@ const props = withDefaults(defineProps<IProps>(), {
   browserTarget: "_blank",
 });
 
-const slots = useSlots();
+const slots = defineSlots<{
+  /** Content above the row, e.g. a notice about the item. */
+  before?: () => unknown;
+  /** The item's controls, e.g. an add-to-cart or a quantity input. */
+  default?: () => unknown;
+  /** Content under the row, e.g. validation messages. */
+  after?: () => unknown;
+  /** Content under the image in a row up to `containers.2xl` wide. */
+  "after-image"?: () => unknown;
+  /** Content under the name in a row wider than `containers.2xl`. */
+  "after-title"?: () => unknown;
+  /**
+   * The eyebrow, the short line above the product name: the maker line (the vendor or the brand) and short badges
+   * beside it, as in `VcProductCard`. A slot that renders only comments or blank text, such as content under a
+   * `v-if` that is off, does not fill it.
+   */
+  eyebrow?: () => unknown;
+}>();
 
 const hasImageContainer = computed(() => !!slots["after-image"] || props.withImage);
 
@@ -218,297 +240,4 @@ watchEffect(() => {
 });
 </script>
 
-<style lang="scss">
-.vc-line-item {
-  $selected: "";
-  $removable: "";
-  $removed: "";
-  $deleted: "";
-  $disabled: "";
-
-  --bg-color: var(--color-additional-50);
-  --selected-edge-color: var(--vc-line-item-selected-edge-color, var(--color-primary-500));
-
-  @apply relative flex flex-col gap-2 p-3 rounded-[--vc-radius] border shadow-md bg-[--bg-color];
-
-  @container (width > theme("containers.2xl")) {
-    @apply p-4 rounded-none border-0 shadow-none;
-  }
-
-  &--selected {
-    $selected: &;
-
-    &::before {
-      @apply content-[''] absolute inset-0 z-[2] rounded-[inherit] border-s-4 border-s-[--selected-edge-color] pointer-events-none;
-    }
-  }
-
-  &--removable {
-    $removable: &;
-  }
-
-  &--deleted {
-    $deleted: &;
-  }
-
-  &--removed {
-    $removed: &;
-  }
-
-  &--disabled {
-    $disabled: &;
-  }
-
-  &__before,
-  &__after {
-    &:empty {
-      @apply hidden;
-    }
-  }
-
-  &:first-child {
-    @container (width > theme("containers.2xl")) {
-      @apply rounded-t-[inherit];
-    }
-  }
-
-  &:last-child {
-    @container (width > theme("containers.2xl")) {
-      @apply rounded-b-[inherit];
-    }
-  }
-
-  &__main {
-    @apply flex items-start min-h-[1.25rem];
-
-    @container (width > theme("containers.2xl")) {
-      @apply items-center gap-3;
-    }
-  }
-
-  &__checkbox {
-    @apply flex-none z-[1] absolute top-0.5 left-0.5 p-2 rounded bg-[--bg-color];
-
-    @container (width > theme("containers.2xl")) {
-      @apply static top-auto left-auto -m-2;
-    }
-  }
-
-  &__img-container {
-    @apply flex flex-col shrink-0 size-16;
-
-    @container (width > theme("containers.2xl")) {
-      @apply size-12;
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply size-16;
-    }
-  }
-
-  &__img {
-    --vc-image-object-fit: contain;
-
-    @apply shrink-0 size-16 rounded-[--vc-radius] border;
-
-    @container (width > theme("containers.2xl")) {
-      @apply size-12;
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply size-16;
-    }
-
-    #{$disabled} &,
-    #{$deleted} & {
-      @apply opacity-50;
-    }
-  }
-
-  &__img-actions {
-    @container (width > theme("containers.2xl")) {
-      @apply hidden;
-    }
-
-    #{$deleted} & {
-      @apply hidden;
-    }
-  }
-
-  &__content {
-    @apply w-full;
-
-    @container (width > theme("containers.2xl")) {
-      @apply contents;
-    }
-
-    &--with-image {
-      @apply w-[calc(100%-theme(width.16))] ps-3;
-    }
-
-    &--selectable {
-      @apply ps-8;
-    }
-  }
-
-  &__name-container {
-    @apply flex flex-col;
-
-    @container (width > theme("containers.2xl")) {
-      @apply grow min-h-0;
-    }
-
-    #{$removable} & {
-      @apply pr-10;
-
-      @container (width > theme("containers.2xl")) {
-        @apply pr-0;
-      }
-    }
-  }
-
-  &__name {
-    @apply text-sm;
-  }
-
-  &__name-actions {
-    @container (width <= theme("containers.2xl")) {
-      @apply hidden;
-    }
-
-    #{$deleted} & {
-      @apply hidden;
-    }
-  }
-
-  &__properties {
-    @apply flex-none mt-3;
-
-    @container (width > theme("containers.2xl")) {
-      @apply mt-0 w-40;
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply w-[11.875rem];
-    }
-
-    &--wide {
-      @container (width > theme("containers.4xl")) {
-        @apply w-[15.5rem];
-      }
-    }
-
-    &--hide {
-      @container (width > theme("containers.4xl")) {
-        @apply hidden;
-      }
-    }
-  }
-
-  &__property-price {
-    --vc-product-price-line-height: 1.5;
-
-    @container (width > theme("containers.4xl")) {
-      @apply hidden;
-    }
-  }
-
-  &__price {
-    --vc-product-price-font-size: theme(fontSize.sm);
-
-    @container (width <= theme("containers.4xl")) {
-      @apply hidden;
-    }
-
-    @container (width > theme("containers.4xl")) {
-      @apply shrink-0 w-[8.25rem];
-    }
-
-    #{$deleted} & {
-      @container (width > theme("containers.4xl")) {
-        @apply invisible;
-      }
-    }
-  }
-
-  &__mobile-row {
-    @apply contents;
-
-    @container (width <= theme("containers.2xl")) {
-      @apply flex items-center gap-3 mt-3;
-    }
-  }
-
-  &__slot {
-    @apply flex-none empty:hidden;
-
-    &:has(.vc-add-to-cart--hide-button, * .vc-add-to-cart--hide-button) {
-      @apply w-[6.5rem];
-    }
-
-    &:has(.vc-quantity-stepper, * .vc-quantity-stepper) {
-      @apply w-32;
-    }
-
-    &:has(
-      .vc-add-to-cart:not(.vc-add-to-cart--hide-button),
-      * .vc-add-to-cart:not(.vc-add-to-cart--hide-button),
-      .vc-product-button
-    ) {
-      @apply w-full;
-
-      @container (width > theme("containers.md")) {
-        @apply w-72;
-      }
-
-      @container (width > theme("containers.2xl")) {
-        @apply w-48;
-      }
-
-      @container (width > theme("containers.3xl")) {
-        @apply w-[15.7rem];
-      }
-    }
-
-    #{$deleted} & {
-      @container (width <= theme("containers.2xl")) {
-        @apply hidden;
-      }
-
-      @container (width > theme("containers.2xl")) {
-        @apply invisible;
-      }
-    }
-  }
-
-  &__total {
-    --vc-product-price-font-size: theme(fontSize.sm);
-
-    @apply w-full min-w-0;
-
-    @container (width > theme("containers.2xl")) {
-      --vc-product-price-font-size: theme(fontSize.sm);
-
-      @apply shrink-0 w-[6.5rem];
-    }
-
-    @container (width > theme("containers.4xl")) {
-      --vc-product-price-font-size: theme(fontSize.base);
-
-      @apply w-[8.625rem];
-    }
-  }
-
-  &__remove-button {
-    @apply shrink-0;
-
-    @container (width <= theme("containers.2xl")) {
-      @apply top-0.5 right-0.5 absolute;
-    }
-
-    @container (width > theme("containers.2xl")) {
-      @apply -my-2 -me-2;
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-line-item.scss"></style>

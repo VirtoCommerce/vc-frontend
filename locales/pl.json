@@ -707,6 +707,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "zastosowany"
       }
     },
     "sign_in": {
@@ -851,6 +854,10 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Dostępność",
+        "unit_price": "Cena jednostkowa"
+      },
       "view_mode": {
         "grid_label": "Siatka",
         "list_label": "Lista",
@@ -983,7 +990,11 @@
         "configurable": "Konfigurowalny"
       },
       "in_stock": {
+        "in_stock": "W magazynie: {quantity}",
         "low_stock": "Niski stan: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
       },
       "branches_modal": {
         "title": "Wybierz oddział",
@@ -1476,6 +1487,124 @@
         "subscribe_button": "Subskrybuj"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Jeden katalog · wielu zweryfikowanych dostawców",
+        "title": "Pozyskuj elektronikę tak, jak kupuje Twoja firma.",
+        "subtitle": "Informacje o stanie magazynowym w czasie rzeczywistym u autoryzowanych dystrybutorów, Twoje ceny kontraktowe od wyszukiwania do faktury i dostawa następnego dnia wszystkiego, co jest na stanie lokalnie.",
+        "browse_catalog": "Przeglądaj katalog",
+        "request_quote": "Poproś o ofertę",
+        "notches": {
+          "search": {
+            "title": "Wyszukaj lub przejrzyj cały katalog",
+            "text": "Według produktu, marki lub własnego SKU"
+          },
+          "guest_cart": {
+            "title": "Zbuduj koszyk jako gość",
+            "text": "Przenosi się po zalogowaniu"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Sieć autoryzowanych dystrybutorów",
+        "title": "Kupuj według dostawcy",
+        "authorized": "Autoryzowany dystrybutor",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU w katalogu"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Autoryzowani dostawcy"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Dostawa linii w magazynie"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Przeglądaj asortyment",
+        "title": "Kupuj według kategorii",
+        "all_categories": "Wszystkie kategorie",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Ulubione przez klientów",
+            "meta": "Od inteligentnych gadżetów domowych po kino domowe — podłączone, sparowane i gotowe do wysyłki"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Najlepiej sprzedające się",
+            "meta": "Od smartfonów 5G po uchwyty samochodowe — zapakowane, naładowane i gotowe do masowej wysyłki."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Kupuj bez konta",
+        "title": "Popularne wśród kupujących",
+        "see_all": "Zobacz wszystko"
+      },
+      "why_buy": {
+        "eyebrow": "Dlaczego warto u nas kupować",
+        "title": "Proste warunki, rzeczywisty stan magazynowy",
+        "cards": {
+          "stock": {
+            "title": "Informacje o stanie magazynowym w czasie rzeczywistym",
+            "text": "Ilość na stanie w każdym magazynie, z czasem realizacji, gdy trzeba ją pozyskać."
+          },
+          "pricing": {
+            "title": "Ceny kontraktowe wszędzie",
+            "text": "Twoja negocjowana cena jest widoczna od wyszukiwania do faktury, w tym podatki i fracht."
+          },
+          "fulfillment": {
+            "title": "Dostawa następnego dnia",
+            "text": "Zamówienia w magazynie są wysyłane tego samego dnia, z gwarancją producenta i bezpłatnymi zwrotami w ciągu 30 dni."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Co to zmienia",
+        "title": "Poniedziałkowy poranek, w liczbach",
+        "stats": {
+          "reorder": {
+            "value": "2 kliknięcia",
+            "label": "Aby ponownie zamówić dostawę z zeszłego miesiąca, w tym ilości linii"
+          },
+          "trail": {
+            "value": "1 ścieżka",
+            "label": "Od zapisanej listy do złożonego zamówienia z historią zatwierdzeń"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Cen widocznych to Twoje ceny kontraktowe, w tym podatki i fracht"
+          },
+          "calls": {
+            "value": "0 połączeń",
+            "label": "Zamawianie, śledzenie i wyszukiwanie dokumentów — bez drzewa telefonicznego"
+          }
+        },
+        "quote": {
+          "text": "„Przestaliśmy prowadzić arkusz kalkulacyjny z cenami — strona pokazuje nasze.”",
+          "name": "Kierownik ds. zaopatrzenia",
+          "role": "Grupa ds. obiektów · 6 lokalizacji"
+        }
+      },
+      "brands": {
+        "eyebrow": "Autoryzowany dystrybutor dla"
+      },
+      "cta": {
+        "title": "Zostań klientem",
+        "text": "Ceny kontraktowe, uzgodnione warunki płatności i płatność PO — zazwyczaj zatwierdzane w ciągu jednego dnia roboczego.",
+        "become_customer": "Zostań klientem",
+        "talk_to_sales": "Porozmawiaj ze sprzedażą"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Zapomniałeś hasła"
@@ -1584,7 +1713,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Szukaj po numerze, nazwisku lub innych danych",
+        "search_placeholder": "Produkt, SKU lub nr zamówienia",
         "title": "Zamówienia",
         "order_number_label": "Numer zamówienia",
         "purchase_number_label": "Numer zamówienia",
@@ -1597,7 +1726,8 @@
         "no_orders_img_alt": "Brak zamówień",
         "buttons": {
           "no_orders": "Kontynuuj przeglądanie",
-          "reset_search": "Resetuj wyszukiwanie"
+          "reset_search": "Resetuj wyszukiwanie",
+          "find_in_catalog": "Znajdź w katalogu"
         },
         "empty_states": {
           "no_data": {
@@ -1607,7 +1737,82 @@
           "no_results": {
             "title": "Żadne zamówienia nie pasują do wyszukiwania",
             "description": "Sprawdź numer zamówienia lub wyszukaj według nazwy produktu albo numeru zamówienia zakupowego."
+          },
+          "not_ordered": {
+            "title": "Nie zamawiano jeszcze „{keyword}”",
+            "description": "Sprawdź pisownię lub znajdź produkt w katalogu."
           }
+        },
+        "quick_list": {
+          "order_label": "Zamówienie",
+          "purchase_order": "Zamówienie zakupu {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Zawiera",
+          "quantity": "×{quantity}",
+          "items": "Brak produktów | {n} produkt | {n} produkty | {n} produktów",
+          "items_summary": "Brak produktów | {n} produkt: {names} | {n} produkty: {names} | {n} produktów: {names}",
+          "units": "Brak sztuk | {n} sztuka | {n} sztuki | {n} sztuk",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
+          "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Zamów ponownie",
+          "title": "Zamów ponownie zamówienie nr {number}",
+          "note": "Ceny i stany magazynowe są aktualne, a nie z {date}. Ilości pochodzą z zamówienia — zmień je przed dodaniem.",
+          "load_error": "Nie udało się wczytać aktualnych cen i stanów magazynowych. Spróbuj ponownie później.",
+          "prices_error": "Nie udało się wczytać aktualnych cen. Zmień ilość, aby spróbować ponownie, lub dodaj produkty: koszyk pokaże ich ceny.",
+          "select_all": "Zaznacz wszystko",
+          "quantity_label": "Ilość: {name}",
+          "ordered_label": "Zamówiono",
+          "price_up": "Cena wzrosła",
+          "price_down": "Cena spadła",
+          "was_price": "wcześniej {price}",
+          "unavailable_title": "Brak produktów | {n} produktu nie można dodać stąd | {n} produktów nie można dodać stąd | {n} produktów nie można dodać stąd",
+          "configurable": "Wybierz jego opcje na stronie produktu.",
+          "add_items": "Dodaj do koszyka | Dodaj {n} produkt do koszyka | Dodaj {n} produkty do koszyka | Dodaj {n} produktów do koszyka",
+          "added": "Nie dodano produktów | {n} produkt z zamówienia nr {number} dodano do koszyka | {n} produkty z zamówienia nr {number} dodano do koszyka | {n} produktów z zamówienia nr {number} dodano do koszyka",
+          "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego lub limitu ilości: {names}",
+          "skipped": "Nie dodano do koszyka: {names}"
+        },
+        "by_item": {
+          "view_label": "Widok zamówień",
+          "view_orders": "Zamówienia",
+          "view_items": "Produkty",
+          "search_placeholder": "Szukaj po nazwie, SKU lub marce",
+          "search_button": "Szukaj produktów",
+          "filters_label": "Szybkie filtry",
+          "quick_filters": {
+            "all": "Wszystkie produkty",
+            "reorder_due": "Czas zamówić",
+            "price_changed": "Zmiana ceny",
+            "low_stock": "Mało w magazynie"
+          },
+          "item_label": "Produkt",
+          "ordered_label": "Zamówiono",
+          "last_ordered": "Ostatnie zamówienie",
+          "last_ordered_on": "Ostatnie zamówienie: {date}",
+          "price_label": "Cena",
+          "quantity_label": "Ilość",
+          "orders_count": "Brak zamówień | {n} zamówienie | {n} zamówienia | {n} zamówień",
+          "same_price": "Jak ostatnio",
+          "select_item": "Wybierz {name}",
+          "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
+          "clear_selection": "Wyczyść",
+          "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
+          "choose_options": "Wybierz opcje",
+          "history_toggle": "Historia zamówień: {name}",
+          "history_title": "Zamówienia z tym produktem",
+          "history_load_error": "Nie udało się wczytać zamówień z tym produktem. Spróbuj ponownie później.",
+          "show_orders": "Pokaż te zamówienia | Pokaż to zamówienie | Pokaż te {n} zamówienia | Pokaż tych {n} zamówień",
+          "empty": {
+            "no_data": "Nie zamówiono jeszcze żadnych produktów",
+            "no_results": "Nie znaleziono produktów",
+            "no_results_description": "Spróbuj innego wyszukiwania lub filtra."
+          },
+          "table_description": "Zamówione produkty"
         }
       },
       "order_details": {

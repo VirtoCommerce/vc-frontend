@@ -55,7 +55,7 @@
 
     <template #title>
       <span class="facet-filter-widget__title">
-        <span class="facet-filter-widget__title-label">{{ facet.label }}</span>
+        <span class="facet-filter-widget__title-label">{{ label }}</span>
 
         <VcBadge
           v-if="hasSelected"
@@ -91,7 +91,7 @@
         variant="outline"
         v-bind="triggerProps"
       >
-        {{ facet.label }}
+        {{ label }}
 
         <template #append>
           <span class="facet-filter-dropdown__append">
@@ -154,6 +154,7 @@
 import { breakpointsTailwind, useBreakpoints, useElementVisibility } from "@vueuse/core";
 import { computed, ref, shallowRef, toRef, watch } from "vue";
 import { areStringOrNumberEqual } from "@/core/utilities";
+import { useFacetLabel } from "@/shared/catalog/composables/useFacetLabel";
 import type {
   SearchProductFilterRangeValue,
   SearchProductFilterResult,
@@ -178,6 +179,7 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const facet = toRef(props, "facet");
+const label = useFacetLabel(facet);
 
 const breakpoints = useBreakpoints(breakpointsTailwind);
 

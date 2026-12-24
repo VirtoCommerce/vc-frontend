@@ -1,0 +1,6 @@
+.page-builder-page {
+  // The page's own heading and breadcrumbs line up with its sections, in the frame's gutters and width.
+  &__header {
+    @apply max-w-[calc(var(--vc-frame-max-width)+var(--vc-frame-padding-x)*2)] px-[--vc-frame-padding-x];
+  }
+}
