@@ -10,6 +10,10 @@ export function getSessionStartId(sessionId: string, identity: MomentType["ident
   return `${SESSION_START_EVENT}:${sessionId}:${identity ? "user" : "guest"}`;
 }
 
+function markDelivered(startId: string): void {
+  writeStored(SESSION_START_STORAGE_KEY, startId);
+}
+
 /** Which `session_start` events need no sending any more. */
 export function createSessionStarts() {
   // Sent by this page. The request may still be lost, so the next page does not know of them until they are delivered.
@@ -25,10 +29,6 @@ export function createSessionStarts() {
 
   function markLost(startId: string): void {
     sentIds.delete(startId);
-  }
-
-  function markDelivered(startId: string): void {
-    writeStored(SESSION_START_STORAGE_KEY, startId);
   }
 
   return { isSent, markSent, markLost, markDelivered };
