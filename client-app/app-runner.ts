@@ -288,6 +288,10 @@ export default async () => {
     void fetchCatalogMenu();
   }
 
+  // Shows the security check whenever the backend asks for one, then repeats the request.
+  // Before the modules: a module that sets its own handler in `init()` replaces this one.
+  installCaptchaChallengeHandler();
+
   // The account dashboard's blocks, before the app mounts — as each module below registers its own in `init()`.
   registerAccountDashboardBlocks();
 
@@ -386,9 +390,6 @@ export default async () => {
 
     Logger.warn(message, traceDetails);
   };
-
-  // Shows the security check whenever the backend asks for one, then repeats the request
-  installCaptchaChallengeHandler();
 
   await Promise.all([designStylesReady, presetStylesReady]);
 

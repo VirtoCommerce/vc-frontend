@@ -2,7 +2,7 @@
   <div class="captcha-widget">
     <VcLoaderWithText v-if="isLoading" class="captcha-widget__loader" :text="$t('shared.captcha.widget.loading')" />
 
-    <VcAlert v-if="hasError" class="captcha-widget__error" color="danger" size="sm" variant="solid-light" icon>
+    <VcAlert v-if="hasError" class="captcha-widget__error" color="danger" size="sm" variant="soft" icon>
       {{ $t("shared.captcha.widget.load_error") }}
 
       <template #actions>
@@ -34,8 +34,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { useDarkMode } from "@/core/composables";
 import { renderCaptchaWidget } from "../utils/providers";
 import type { CaptchaWidgetHandleType } from "../utils/providers";
 import type { CaptchaChallengeType } from "@/core/captcha";
@@ -51,8 +52,9 @@ interface IEmits {
 const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 const { locale } = useI18n();
+const { isDark } = useDarkMode();
 
-const container = ref<HTMLElement>();
+const container = useTemplateRef<HTMLElement>("container");
 const isLoading = ref(false);
 const hasError = ref(false);
 let widget: CaptchaWidgetHandleType | undefined;
@@ -81,6 +83,7 @@ async function render(): Promise<void> {
   try {
     const rendered = await renderCaptchaWidget(container.value, props.challenge, {
       language: locale.value,
+      theme: isDark.value ? "dark" : "light",
       onToken: (token) => emit("token", token),
       onExpired: () => void render(),
       onError: () => {

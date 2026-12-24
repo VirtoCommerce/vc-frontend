@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue";
+import { onBeforeUnmount, useTemplateRef } from "vue";
 import { useCloseModalOnRouteChange } from "@/shared/modal";
 import CaptchaWidget from "./captcha-widget.vue";
 import type { CaptchaChallengeType } from "@/core/captcha";
@@ -40,7 +40,7 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const modal = ref<{ close: () => void }>();
+const modal = useTemplateRef<{ close: () => void }>("modal");
 
 // Leaving the page closes the check; the request that asked for it is refused
 useCloseModalOnRouteChange(() => modal.value?.close());

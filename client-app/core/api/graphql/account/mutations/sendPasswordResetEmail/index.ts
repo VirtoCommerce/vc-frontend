@@ -6,8 +6,12 @@ import type {
   Mutations,
   MutationsSendPasswordResetEmailArgs,
 } from "@/core/api/graphql/types";
+import type { HandlesCaptchaErrorsContextType } from "@/core/captcha";
 
-export async function sendPasswordResetEmail(payload: SendPasswordResetEmailCommandType): Promise<boolean | undefined> {
+export async function sendPasswordResetEmail(
+  payload: SendPasswordResetEmailCommandType,
+  context?: HandlesCaptchaErrorsContextType,
+): Promise<boolean | undefined> {
   const { storeId, cultureName } = globals;
 
   const { data } = await graphqlClient.mutate<
@@ -15,8 +19,6 @@ export async function sendPasswordResetEmail(payload: SendPasswordResetEmailComm
     MutationsSendPasswordResetEmailArgs
   >({
     mutation: mutationDocument,
-    // The forms show a closed or failed security check themselves
-    context: { handlesCaptchaErrors: true },
     variables: {
       command: {
         cultureName,
@@ -24,6 +26,7 @@ export async function sendPasswordResetEmail(payload: SendPasswordResetEmailComm
         ...payload,
       },
     },
+    context,
   });
 
   return data?.sendPasswordResetEmail;

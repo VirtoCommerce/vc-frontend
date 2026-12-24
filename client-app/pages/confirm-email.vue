@@ -56,16 +56,11 @@
       </span>
     </div>
 
-    <VcAlert
-      v-if="captchaError"
-      class="confirm-email__captcha-error"
-      color="danger"
-      size="sm"
-      variant="solid-light"
-      icon
-    >
-      {{ captchaError }}
-    </VcAlert>
+    <div role="alert">
+      <VcAlert v-if="captchaError" class="confirm-email__captcha-error" color="danger" size="sm" variant="soft" icon>
+        {{ captchaError }}
+      </VcAlert>
+    </div>
 
     <VcButton :loading="loading" min-width="12rem" @click="resendLink">
       {{ $t("common.buttons.resend_link") }}
@@ -80,9 +75,9 @@
 import { invoke } from "@vueuse/core";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { CaptchaErrorCode, getCaptchaErrorCode } from "@/core/captcha";
 import { usePageHead, useRouteQueryParam } from "@/core/composables";
 import { useUser } from "@/shared/account";
+import { getCaptchaErrorMessageKey } from "@/shared/captcha";
 import type { CustomIdentityResultType } from "@/core/api/graphql/types";
 
 const { t } = useI18n();
@@ -106,19 +101,15 @@ async function resendLink(): Promise<void> {
   captchaError.value = undefined;
 
   try {
-    linkSentSuccessfully.value = await sendVerifyEmail(userId.value);
+    linkSentSuccessfully.value = await sendVerifyEmail(userId.value, { handlesCaptchaErrors: true });
   } catch (error) {
     // The security check was closed, failed or is down: say so on the page, the button sends again
-    const captchaCode = getCaptchaErrorCode(error);
-    if (!captchaCode) {
+    const messageKey = getCaptchaErrorMessageKey(error);
+    if (!messageKey) {
       throw error;
     }
 
-    captchaError.value = t(
-      captchaCode === CaptchaErrorCode.Unavailable
-        ? "common.messages.captcha_unavailable"
-        : "common.messages.captcha_failed",
-    );
+    captchaError.value = t(messageKey);
     linkSentSuccessfully.value = false;
   }
 

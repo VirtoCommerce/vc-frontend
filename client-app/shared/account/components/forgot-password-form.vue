@@ -14,28 +14,16 @@
     />
 
     <div class="forgot-password-form__actions">
-      <VcAlert
-        v-if="captchaError"
-        color="danger"
-        size="sm"
-        variant="solid-light"
-        class="forgot-password-form__error"
-        icon
-      >
-        {{ captchaError }}
-      </VcAlert>
+      <div role="alert">
+        <VcAlert v-if="captchaError" color="danger" size="sm" variant="soft" class="forgot-password-form__error" icon>
+          {{ captchaError }}
+        </VcAlert>
 
-      <VcAlert
-        v-else-if="isError"
-        color="danger"
-        size="sm"
-        variant="solid-light"
-        class="forgot-password-form__error"
-        icon
-      >
-        {{ $t("shared.account.forgot_password_form.error_alert") }}
-        <ContactAdministratorLink />
-      </VcAlert>
+        <VcAlert v-else-if="isError" color="danger" size="sm" variant="soft" class="forgot-password-form__error" icon>
+          {{ $t("shared.account.forgot_password_form.error_alert") }}
+          <ContactAdministratorLink />
+        </VcAlert>
+      </div>
 
       <VcButton
         type="submit"
@@ -56,7 +44,7 @@ import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { object, string } from "yup";
-import { CaptchaErrorCode, getCaptchaErrorCode } from "@/core/captcha";
+import { getCaptchaErrorMessageKey } from "@/shared/captcha";
 import { ContactAdministratorLink } from "@/shared/common";
 import { useUser } from "../composables";
 
@@ -96,22 +84,21 @@ const onSubmit = handleSubmit(async (data) => {
 
   let result: boolean;
   try {
-    result = await forgotPassword({
-      email: `${data.email}`,
-      resetPasswordUrlPath,
-    });
+    result = await forgotPassword(
+      {
+        email: `${data.email}`,
+        resetPasswordUrlPath,
+      },
+      { handlesCaptchaErrors: true },
+    );
   } catch (error) {
     // The security check was closed, failed or is down: say so here, the user can send the form again
-    const captchaCode = getCaptchaErrorCode(error);
-    if (!captchaCode) {
+    const messageKey = getCaptchaErrorMessageKey(error);
+    if (!messageKey) {
       throw error;
     }
 
-    captchaError.value = t(
-      captchaCode === CaptchaErrorCode.Unavailable
-        ? "common.messages.captcha_unavailable"
-        : "common.messages.captcha_failed",
-    );
+    captchaError.value = t(messageKey);
     return;
   }
 

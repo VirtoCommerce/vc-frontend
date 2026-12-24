@@ -57,7 +57,7 @@ export const captchaLink = new ApolloLink((operation, forward) => {
       observer.error(error);
     }
 
-    // Closes the check when the caller gives up on the request (unsubscribes or aborts it)
+    // Closes the check when the caller gives up on the request (unsubscribes)
     const checkClosed = new AbortController();
 
     async function retry(challenge: CaptchaChallengeType, error: ServerErrorType): Promise<void> {

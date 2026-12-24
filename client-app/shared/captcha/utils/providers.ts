@@ -7,7 +7,7 @@ type WidgetCallbacksType = {
   onError: () => void;
 };
 
-type RenderOptionsType = WidgetCallbacksType & { language?: string };
+type RenderOptionsType = WidgetCallbacksType & { language?: string; theme?: "light" | "dark" };
 
 type ExplicitWidgetApiType = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string | number;
@@ -51,7 +51,7 @@ export async function renderCaptchaWidget(
       const id = window.turnstile!.render(container, {
         sitekey: challenge.siteKey,
         action: challenge.action,
-        theme: "auto",
+        theme: options.theme,
         size: "flexible",
         language: options.language ?? "auto",
         ...callbacks,
@@ -65,6 +65,7 @@ export async function renderCaptchaWidget(
       const id = window.hcaptcha!.render(container, {
         sitekey: challenge.siteKey,
         hl: options.language ?? "en",
+        theme: options.theme,
         ...callbacks,
       });
       return { dispose: () => window.hcaptcha?.remove?.(id) };

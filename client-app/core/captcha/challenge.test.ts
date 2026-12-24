@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Logger } from "@/core/utilities";
 import {
   getCaptchaChallenge,
   getCaptchaErrorCode,
@@ -57,5 +58,18 @@ describe("captcha challenge", () => {
 
     expect(tokens).toEqual(["a", "b"]);
     expect(order).toEqual(["start a", "end a", "start b", "end b"]);
+  });
+
+  it("logs a handler that throws and refuses the request, and the next check still runs", async () => {
+    const logged = vi.spyOn(Logger, "error").mockImplementation(() => undefined);
+    const failure = new Error("dialog failed");
+    setCaptchaChallengeHandler(() => Promise.reject(failure));
+
+    await expect(requestCaptchaToken(extensions.captcha)).resolves.toBeNull();
+    expect(logged).toHaveBeenCalledWith("requestCaptchaToken", failure);
+
+    setCaptchaChallengeHandler(() => Promise.resolve("token"));
+    await expect(requestCaptchaToken(extensions.captcha)).resolves.toBe("token");
+    logged.mockRestore();
   });
 });

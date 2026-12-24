@@ -6,20 +6,21 @@ import type {
   Mutations,
   MutationsRequestRegistrationArgs,
 } from "@/core/api/graphql/types";
+import type { HandlesCaptchaErrorsContextType } from "@/core/captcha";
 
 export async function registerAccount(
   registrationData: InputRequestRegistrationType,
+  context?: HandlesCaptchaErrorsContextType,
 ): Promise<RequestRegistrationType> {
   const { data } = await graphqlClient.mutate<
     Required<Pick<Mutations, "requestRegistration">>,
     MutationsRequestRegistrationArgs
   >({
     mutation: mutationDocument,
-    // The forms show a closed or failed security check themselves
-    context: { handlesCaptchaErrors: true },
     variables: {
       command: registrationData,
     },
+    context,
   });
 
   return data!.requestRegistration;

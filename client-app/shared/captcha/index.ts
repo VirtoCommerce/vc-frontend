@@ -37,3 +37,4 @@ export function installCaptchaChallengeHandler(): void {
 
 export { default as CaptchaModal } from "./components/captcha-modal.vue";
 export { default as CaptchaWidget } from "./components/captcha-widget.vue";
+export { getCaptchaErrorMessageKey } from "./utils/error-message";

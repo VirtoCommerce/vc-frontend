@@ -1,3 +1,4 @@
+import { Logger } from "@/core/utilities";
 import { CaptchaErrorCode } from "./constants";
 import type { CaptchaChallengeHandlerType, CaptchaChallengeType } from "./types";
 
@@ -19,7 +20,12 @@ export function requestCaptchaToken(challenge: CaptchaChallengeType, signal?: Ab
     return Promise.resolve(null);
   }
 
-  const result = pending.then(() => (signal?.aborted ? null : handler(challenge, signal))).catch(() => null);
+  const result = pending
+    .then(() => (signal?.aborted ? null : handler(challenge, signal)))
+    .catch((error: unknown) => {
+      Logger.error(requestCaptchaToken.name, error);
+      return null;
+    });
   pending = result;
   return result;
 }
