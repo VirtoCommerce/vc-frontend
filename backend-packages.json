@@ -297,7 +297,7 @@
         },
         {
           "Id": "VirtoCommerce.XOrder",
-          "Version": "3.1021.0"
+          "Version": "3.1022.0"
         },
         {
           "Id": "VirtoCommerce.NativePaymentMethods",
@@ -305,7 +305,7 @@
         },
         {
           "Id": "VirtoCommerce.XCart",
-          "Version": "3.1054.0"
+          "Version": "3.1055.0"
         },
         {
           "Id": "VirtoCommerce.Xapi",
@@ -341,7 +341,7 @@
         },
         {
           "Id": "VirtoCommerce.Orders",
-          "Version": "3.1027.0"
+          "Version": "3.1029.0"
         },
         {
           "Id": "VirtoCommerce.Skyflow",

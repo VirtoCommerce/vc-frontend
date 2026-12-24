@@ -101,12 +101,11 @@ export function blockOf(className: string): string | undefined {
   return block && !NOT_A_BLOCK.test(block) ? block : undefined;
 }
 
-function belongsToBlock(className: string, block: string): boolean {
-  return className === block || className.startsWith(`${block}__`) || className.startsWith(`${block}--`);
-}
+/** `null` when a selector's last compound has a class of a component's block, otherwise why not. */
+function checkLastCompound(selector: string, compound: selectorParser.Node[], blocks: Set<string>): string | null {
+  const isStyled = compound.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
 
-function hasBlockClass(compound: selectorParser.Node[], block: string): boolean {
-  return compound.some((node) => node.type === "class" && belongsToBlock(node.value, block));
+  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
 }
 
 function isHtml(node: selectorParser.Node): boolean {
@@ -176,47 +175,24 @@ function isUnreadableClassMatch(node: selectorParser.Node): boolean {
   return isClassAttribute(node) && node.operator !== "=" && node.operator !== "~=";
 }
 
-/** The classes a node names: a class selector, or `[class="…"]` / `[class~="…"]` read as classes. */
-function classNames(node: selectorParser.Node): string[] {
-  if (node.type === "class") {
-    return [node.value];
-  }
-
-  if (!isClassAttribute(node) || isUnreadableClassMatch(node)) {
-    return [];
-  }
-
-  return (node.insensitive ? node.value!.toLowerCase() : node.value!).split(/\s+/).filter(Boolean);
-}
-
-/** `null`, or why a selector names another block outside `:not()` or matches `[class]` by presence, prefix or substring. */
-export function checkForeignBlocks(selector: string, own: string, blocks: Set<string>): string | null {
-  let problem: string | null = null;
+/**
+ * `null`, or why a block or dark file's selector matches `[class]` by presence, prefix or substring outside `:not()`,
+ * or styles no block. Any component's block counts, not only the file's own: a design may restyle any component.
+ */
+export function checkStyledBlock(selector: string, blocks: Set<string>): string | null {
+  let matchesClass = false;
 
   selectorParser((root) => {
     root.walk((node) => {
-      if (problem || isNegated(node)) {
-        return;
-      }
-
-      if (isUnreadableClassMatch(node)) {
-        problem = `"${selector}" matches [class] by presence, prefix or substring; name the class`;
-        return;
-      }
-
-      const foreign = classNames(node).find((name) => {
-        const block = blockOf(name);
-
-        return block !== undefined && block !== own && blocks.has(block);
-      });
-
-      if (foreign) {
-        problem = `"${selector}" names .${foreign}, another block; a block file restyles only its own block`;
+      if (isUnreadableClassMatch(node) && !isNegated(node)) {
+        matchesClass = true;
       }
     });
   }).processSync(selector);
 
-  return problem;
+  return matchesClass
+    ? `"${selector}" matches [class] by presence, prefix or substring; name the class`
+    : checkLastCompound(selector, splitCompounds(selector).at(-1)!, blocks);
 }
 
 /** The design's or the preset's html alone (`html[data-design="<name>"]`, `html.dark[data-preset="<name>"]`). */
@@ -232,7 +208,7 @@ export function checkTokensSelector(selector: string, design: string): string | 
     : `"${selector}": _tokens.scss sets tokens only on html[data-design="${design}"] or html.dark[data-design="${design}"]`;
 }
 
-/** `null` when a block or dark file's selector is allowed, otherwise why it is not. */
+/** `null` when a block or dark file's selector leaves `html`, `[data-design]` and `.dark` to index.scss, else why. */
 export function checkBlockSelector(
   selector: string,
   block: string,
@@ -264,9 +240,7 @@ export function checkBlockSelector(
       : `"${selector}": a block file names no .dark; put dark rules in dark/${block}.scss`;
   }
 
-  return hasBlockClass(splitCompounds(selector).at(-1)!, block)
-    ? null
-    : `"${selector}" does not style .${block}: its last compound has no .${block}, .${block}__* or .${block}--* class`;
+  return null;
 }
 
 function isWiring(node: selectorParser.Node): boolean {
@@ -293,9 +267,7 @@ export function checkPresetSelector(selector: string, preset: string, blocks: Se
     return `"${selector}": html, .dark, [data-preset] and [data-design] belong to the prefix only`;
   }
 
-  const isStyled = below.at(-1)!.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
-
-  return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
+  return checkLastCompound(selector, below.at(-1)!, blocks);
 }
 
 /** The selector below the prefix; `keepCombinator` keeps a child or sibling combinator the file wrote first. */
@@ -473,22 +445,25 @@ function presetProblem(prop: string, text: string): string {
 /** Where a declaration stands, for `colorProblem`. */
 export interface IColorPlace {
   isPreset?: boolean;
-  /** No private variable at all, colour or not: in a preset stylesheet and in a ui-kit design's `_tokens.scss`. */
+  /** No private variable at all, colour or not: in a preset stylesheet and a design's `_tokens.scss`. */
   noPrivate?: boolean;
   /** In an app block's own file, that block (`ownBlockOf`): its own tokens are no private variables. */
   ownBlock?: string;
+  /** In `_tokens.scss`, the blocks whose own tokens it may set, but for a colour (`--app-header-transition`). */
+  tokenBlocks?: ReadonlySet<string>;
 }
 
 /**
  * Why a declaration breaks the colour rules, or `undefined`. A colour (`isDesignColor`) comes only from preset
  * variables, and no private variable carries one, whatever its name; in an app block's own file, the block's own
- * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`); it and a
- * ui-kit design's `_tokens.scss` set no private variable at all. `drops` are the theme's `dropShadowSteps`.
+ * token is no private one. A preset stylesheet sets colour longhands and tokens only (`isPresetColor`) and no
+ * private variable at all; nor does a design's `_tokens.scss`, but for a block's own token that holds no colour.
+ * `drops` are the theme's `dropShadowSteps`.
  */
 export function colorProblem(
   { prop, value }: { prop: string; value: string },
   semantics: ReadonlySet<string>,
-  { isPreset = false, noPrivate = isPreset, ownBlock }: IColorPlace = {},
+  { isPreset = false, noPrivate = isPreset, ownBlock, tokenBlocks = new Set() }: IColorPlace = {},
   drops: ReadonlySet<string> = new Set(),
 ): string | undefined {
   const name = unescapeIdent(prop);
@@ -504,7 +479,7 @@ export function colorProblem(
   const valueProblem = isColor ? checkColorValue(colors, semantics) : null;
   const privateProblem = "a private variable; set the component's public --vc-* token, or the property itself";
 
-  if (isPrivate && noPrivate) {
+  if (isPrivate && noPrivate && ![...tokenBlocks].some((block) => isOwnToken(name, block))) {
     return privateProblem;
   }
 

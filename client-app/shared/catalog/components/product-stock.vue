@@ -1,6 +1,7 @@
 <template>
   <InStock
     show-low-stock
+    :text-enabled="textEnabled"
     :is-in-stock="product.availabilityData?.isInStock"
     :is-digital="product.productType === ProductType.Digital"
     :quantity="product.availabilityData?.availableQuantity"
@@ -18,7 +19,11 @@ import type { Product } from "@/core/api/graphql/types";
 
 interface IProps {
   product: Product;
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
+  textEnabled?: boolean;
 }
 
-defineProps<IProps>();
+withDefaults(defineProps<IProps>(), {
+  textEnabled: true,
+});
 </script>

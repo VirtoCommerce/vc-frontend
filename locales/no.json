@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "i bruk"
       }
     },
     "sign_in": {
@@ -982,6 +985,7 @@
         "configurable": "Konfigurerbar"
       },
       "in_stock": {
+        "in_stock": "På lager: {quantity}",
         "low_stock": "Lav beholdning: {quantity}"
       },
       "price_filter": {
@@ -1465,6 +1469,124 @@
         "subscribe_button": "Abonner"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Én katalog · mange verifiserte leverandører",
+        "title": "Kjøp elektronikk slik din bedrift handler.",
+        "subtitle": "Sanntidslager hos autoriserte distributører, dine avtalepriser fra søk til faktura, og levering neste dag på alt som er lokalt på lager.",
+        "browse_catalog": "Se katalogen",
+        "request_quote": "Be om tilbud",
+        "notches": {
+          "search": {
+            "title": "Søk eller bla i hele katalogen",
+            "text": "Etter produkt, merke eller din egen SKU"
+          },
+          "guest_cart": {
+            "title": "Bygg en handlekurv som gjest",
+            "text": "Den overføres når du logger inn"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Autorisert distributørnettverk",
+        "title": "Handle etter leverandør",
+        "authorized": "Autorisert distributør",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "Varenumre i katalogen"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Autoriserte leverandører"
+          },
+          "fulfillment": {
+            "value": "24t",
+            "label": "Levering på varer på lager"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Utforsk sortimentet",
+        "title": "Handle etter kategori",
+        "all_categories": "Alle kategorier",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Folkets favoritter",
+            "meta": "Fra smarthusenheter til hjemmekino – koblet til, paret og klar for forsendelse"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Toppselgere",
+            "meta": "Fra 5G-smarttelefoner til bilholdere – dekket, ladet og klar for forsendelse i bulk."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Handle uten konto",
+        "title": "Populært blant kjøpere",
+        "see_all": "Se alle"
+      },
+      "why_buy": {
+        "eyebrow": "Hvorfor handle hos oss",
+        "title": "Enkle vilkår, reelt lager",
+        "cards": {
+          "stock": {
+            "title": "Sanntidslager",
+            "text": "Antall på lager per lager, med leveringstid når det må hentes."
+          },
+          "pricing": {
+            "title": "Avtalepriser overalt",
+            "text": "Din forhandlede pris vises fra søk til faktura, inkludert skatt og frakt."
+          },
+          "fulfillment": {
+            "title": "Levering neste dag",
+            "text": "Varer på lager sendes samme dag, med produsentgaranti og gratis retur innen 30 dager."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Hva det endrer",
+        "title": "Mandag morgen, i tall",
+        "stats": {
+          "reorder": {
+            "value": "2 klikk",
+            "label": "For å bestille forrige måneds levering, inkludert antall"
+          },
+          "trail": {
+            "value": "1 spor",
+            "label": "Fra en lagret liste til en bestilling med godkjenningshistorikk"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Av viste priser er dine avtalepriser, inkludert skatt og frakt"
+          },
+          "calls": {
+            "value": "0 anrop",
+            "label": "Bestilling, sporing og dokumentoppslag – ingen telefonsløyfe"
+          }
+        },
+        "quote": {
+          "text": "\"Vi sluttet å føre et regneark med priser – nettstedet viser våre.\"",
+          "name": "Innkjøpssjef",
+          "role": "Fasilitetsgruppe · 6 lokasjoner"
+        }
+      },
+      "brands": {
+        "eyebrow": "Autorisert distributør for"
+      },
+      "cta": {
+        "title": "Bli kunde",
+        "text": "Avtalepriser, avtalte betalingsbetingelser og PO-kasse – vanligvis godkjent innen én virkedag.",
+        "become_customer": "Bli kunde",
+        "talk_to_sales": "Snakk med salg"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Glemt passord"
@@ -1573,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Søk etter nummer, navn eller andre data",
+        "search_placeholder": "Søk etter produkt, SKU eller ordrenr.",
         "title": "Bestillinger",
         "order_number_label": "Bestillingsnummer",
         "purchase_number_label": "Innkjøpsordre",
@@ -1586,7 +1708,8 @@
         "no_orders_img_alt": "Ingen bestillinger",
         "buttons": {
           "no_orders": "Fortsett å bla",
-          "reset_search": "Tilbakestill søk"
+          "reset_search": "Tilbakestill søk",
+          "find_in_catalog": "Finn i katalogen"
         },
         "empty_states": {
           "no_data": {
@@ -1596,7 +1719,82 @@
           "no_results": {
             "title": "Ingen bestillinger samsvarer med søket",
             "description": "Sjekk bestillingsnummeret eller søk etter produktnavn eller innkjøpsordrenummer."
+          },
+          "not_ordered": {
+            "title": "«{keyword}» er ikke bestilt ennå",
+            "description": "Sjekk stavemåten, eller finn produktet i katalogen."
           }
+        },
+        "quick_list": {
+          "order_label": "Ordre",
+          "purchase_order": "Innkjøpsordre {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Inneholder",
+          "quantity": "×{quantity}",
+          "items": "Ingen varer | {n} vare | {n} varer",
+          "items_summary": "Ingen varer | {n} vare: {names} | {n} varer: {names}",
+          "units": "Ingen enheter | {n} enhet | {n} enheter",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} vare til | +{n} varer til",
+          "search_summary": "Ingen ordrer for «{keyword}» | {n} ordre for «{keyword}» · samsvarende varer vises først | {n} ordrer for «{keyword}» · samsvarende varer vises først",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Bestill på nytt",
+          "title": "Bestill ordre #{number} på nytt",
+          "note": "Priser og lager er gjeldende, ikke fra {date}. Antallene kommer fra ordren — endre dem før du legger til.",
+          "load_error": "Kunne ikke laste gjeldende priser og lager. Prøv igjen senere.",
+          "prices_error": "Kunne ikke laste inn gjeldende priser. Endre et antall for å prøve igjen, eller legg til varene: handlekurven viser prisene.",
+          "select_all": "Velg alle",
+          "quantity_label": "Antall av {name}",
+          "ordered_label": "Bestilt",
+          "price_up": "Prisen har økt",
+          "price_down": "Prisen har sunket",
+          "was_price": "før {price}",
+          "unavailable_title": "Ingen varer | {n} vare kan ikke legges til herfra | {n} varer kan ikke legges til herfra",
+          "configurable": "Velg alternativene på produktsiden.",
+          "add_items": "Legg i handlekurven | Legg {n} vare i handlekurven | Legg {n} varer i handlekurven",
+          "added": "Ingen varer lagt til | {n} vare fra ordre #{number} er lagt i handlekurven | {n} varer fra ordre #{number} er lagt i handlekurven",
+          "limited": "Lagt til færre enn bestilt på grunn av lagerbeholdningen eller antallsgrensen: {names}",
+          "skipped": "Ikke lagt i handlekurven: {names}"
+        },
+        "by_item": {
+          "view_label": "Ordrevisning",
+          "view_orders": "Ordrer",
+          "view_items": "Varer",
+          "search_placeholder": "Søk etter varenavn, SKU eller merke",
+          "search_button": "Søk etter varer",
+          "filters_label": "Hurtigfiltre",
+          "quick_filters": {
+            "all": "Alle varer",
+            "reorder_due": "Tid for ny bestilling",
+            "price_changed": "Pris endret",
+            "low_stock": "Lav beholdning"
+          },
+          "item_label": "Vare",
+          "ordered_label": "Bestilt",
+          "last_ordered": "Sist bestilt",
+          "last_ordered_on": "Sist bestilt {date}",
+          "price_label": "Pris",
+          "quantity_label": "Antall",
+          "orders_count": "Ingen ordrer | {n} ordre | {n} ordrer",
+          "same_price": "Samme som sist",
+          "select_item": "Velg {name}",
+          "selected": "Ingen varer valgt | {n} vare valgt | {n} varer valgt",
+          "clear_selection": "Tøm",
+          "added": "Ingen varer lagt til | {n} vare lagt i handlekurven | {n} varer lagt i handlekurven",
+          "choose_options": "Velg alternativer",
+          "history_toggle": "Ordrehistorikk for {name}",
+          "history_title": "Ordrer med denne varen",
+          "history_load_error": "Kunne ikke laste ordrene med denne varen. Prøv igjen senere.",
+          "show_orders": "Vis disse ordrene | Vis denne ordren | Vis disse {n} ordrene",
+          "empty": {
+            "no_data": "Du har ikke bestilt noen varer ennå",
+            "no_results": "Fant ingen varer",
+            "no_results_description": "Prøv et annet søk eller filter."
+          },
+          "table_description": "Bestilte varer"
         }
       },
       "order_details": {

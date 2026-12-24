@@ -11,7 +11,6 @@ const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/g;
 /** Design, preset, dark and print styles restyle blocks; they define none. */
 const NOT_BLOCK_SOURCES = [
   "client-app/designs/**",
-  "client-app/ui-kit/styles/designs/**",
   "client-app/assets/presets/**",
   "client-app/ui-kit/presets/**",
   "client-app/assets/styles/dark/**",

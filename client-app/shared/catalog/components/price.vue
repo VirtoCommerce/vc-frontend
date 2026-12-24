@@ -18,8 +18,10 @@
 import { shouldUseActualPrice } from "@/ui-kit/utilities";
 import type { MoneyType, PriceType } from "@/core/api/graphql/types";
 
+type DisplayedMoneyType = Pick<MoneyType, "amount" | "formattedAmount">;
+
 interface IProps {
-  value?: PriceType | { list: MoneyType; actual: MoneyType };
+  value?: PriceType | { list: DisplayedMoneyType; actual: DisplayedMoneyType };
   loading?: boolean;
 }
 

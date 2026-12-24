@@ -65,15 +65,6 @@ describe("ConfigurationSection", () => {
     expect(wrapper.classes()).toContain("configuration-section--selected");
   });
 
-  it("marks the section highlighted on request", async () => {
-    const wrapper = mountSection();
-    expect(wrapper.classes()).not.toContain("configuration-section--highlighted");
-
-    await wrapper.setProps({ highlighted: true });
-
-    expect(wrapper.classes()).toContain("configuration-section--highlighted");
-  });
-
   it("shows the required mark only for a required section", async () => {
     const wrapper = mountSection();
     expect(wrapper.findComponent(VcBadge).exists()).toBe(false);

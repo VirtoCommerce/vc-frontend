@@ -222,6 +222,16 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     selectedDateFilterType.value.endDate = undefined;
   }
 
+  // A status chip applies at once, and the filters popover picks the change up as its own starting point.
+  function toggleStatusFilter(status: string): void {
+    const statuses = appliedFilterData.value.statuses.includes(status)
+      ? appliedFilterData.value.statuses.filter((item) => item !== status)
+      : [...appliedFilterData.value.statuses, status];
+
+    appliedFilterData.value = { ...appliedFilterData.value, statuses };
+    filterData.value = { ...filterData.value, statuses: [...statuses] };
+  }
+
   function removeFilterChipsItem(item: OrdersFilterChipsItemType) {
     if (item.fieldName === "statuses") {
       appliedFilterData.value.statuses.splice(appliedFilterData.value.statuses.indexOf(item.value as string), 1);
@@ -264,6 +274,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     resetFilters,
     resetFilterData,
     removeFilterChipsItem,
+    toggleStatusFilter,
     setFacetsLocalization,
     selectedDateFilterType,
     handleOrdersDateFilterChange,

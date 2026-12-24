@@ -2,8 +2,8 @@ import postcss from "postcss";
 import colorsSource from "@/assets/styles/_colors.scss?raw";
 import {
   checkBlockSelector,
-  checkForeignBlocks,
   checkPresetSelector,
+  checkStyledBlock,
   checkTokensSelector,
   colorProblem,
   dropShadowSteps,
@@ -29,8 +29,6 @@ const HINT = "style/";
 const BLOCKS = new Set(__SB_THEME_FACTS__.blocks);
 const KIT_BLOCKS = new Set(__SB_THEME_FACTS__.kitBlocks);
 const SEMANTICS: ReadonlySet<string> = readColorSemantics(colorsSource);
-// ui-kit renders without the app, so a kit block's file reads no app colour.
-const NO_SEMANTICS: ReadonlySet<string> = new Set();
 const DROPS = dropShadowSteps(getDropShadows());
 
 /** Where a compiled node comes from in the theme folder. */
@@ -132,7 +130,8 @@ function selectorProblem(selector: string, { kind, block }: IPlace, theme: strin
     return `"${selector}": a ${kind} file's rules sit below ${html}[data-design="${theme}"], where index.scss loads it`;
   }
 
-  return checkBlockSelector(below, block, kind) ?? checkForeignBlocks(below, block, BLOCKS);
+  // The file's own block counts even where no component defines it: `blockHints` reports that, by its name.
+  return checkBlockSelector(below, block, kind) ?? checkStyledBlock(below, new Set([...BLOCKS, block]));
 }
 
 function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType): void {
@@ -167,10 +166,11 @@ function declarationProblem(node: Declaration, { kind, block }: IPlace, theme: s
       : colorProblem(node, SEMANTICS, { isPreset: true }, DROPS);
   }
 
-  const isKitBlock = kind !== "tokens" && KIT_BLOCKS.has(block);
-  const ownBlock = kind === "tokens" || isKitBlock ? undefined : block;
+  if (kind === "tokens") {
+    return colorProblem(node, SEMANTICS, { noPrivate: true, tokenBlocks: BLOCKS }, DROPS);
+  }
 
-  return colorProblem(node, isKitBlock ? NO_SEMANTICS : SEMANTICS, { ownBlock }, DROPS);
+  return colorProblem(node, SEMANTICS, { ownBlock: KIT_BLOCKS.has(block) ? undefined : block }, DROPS);
 }
 
 /** A block or dark file named after no component's block. */

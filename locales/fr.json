@@ -702,6 +702,9 @@
             }
           }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "appliqué"
       }
     },
     "sign_in": {
@@ -982,6 +985,7 @@
         "configurable": "Configurable"
       },
       "in_stock": {
+        "in_stock": "En stock : {quantity}",
         "low_stock": "Stock faible : {quantity}"
       },
       "price_filter": {
@@ -1465,6 +1469,124 @@
         "subscribe_button": "S'abonner"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Un catalogue · de nombreux fournisseurs vérifiés",
+        "title": "Sourcez des produits électroniques comme votre entreprise achète.",
+        "subtitle": "Stock en temps réel sur les distributeurs autorisés, vos prix contractuels de la recherche à la facture, et livraison le lendemain sur tout ce qui est en stock localement.",
+        "browse_catalog": "Parcourir le catalogue",
+        "request_quote": "Demander un devis",
+        "notches": {
+          "search": {
+            "title": "Recherchez ou parcourez le catalogue complet",
+            "text": "Par produit, marque ou votre propre SKU"
+          },
+          "guest_cart": {
+            "title": "Créez un panier en tant qu'invité",
+            "text": "Il est conservé lorsque vous vous connectez"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Réseau de distributeurs autorisés",
+        "title": "Achetez par fournisseur",
+        "authorized": "Distributeur agréé",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU dans le catalogue"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Fournisseurs autorisés"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Livraison sur les articles en stock"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Parcourez l'assortiment",
+        "title": "Achetez par catégorie",
+        "all_categories": "Toutes les catégories",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Favoris du public",
+            "meta": "Des gadgets domotiques au home cinéma — connectés, jumelés et prêts à être expédiés"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Meilleures ventes",
+            "meta": "Des smartphones 5G aux supports de voiture — emballés, chargés et prêts à être expédiés en gros."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Achetez sans compte",
+        "title": "Populaire auprès des acheteurs",
+        "see_all": "Voir tout"
+      },
+      "why_buy": {
+        "eyebrow": "Pourquoi acheter chez nous",
+        "title": "Conditions claires, inventaire réel",
+        "cards": {
+          "stock": {
+            "title": "Stock en temps réel",
+            "text": "Quantité en stock par entrepôt, avec le délai de livraison lorsqu'il doit être approvisionné."
+          },
+          "pricing": {
+            "title": "Prix contractuels partout",
+            "text": "Votre prix négocié s'affiche de la recherche à la facture, taxes et fret inclus."
+          },
+          "fulfillment": {
+            "title": "Livraison le lendemain",
+            "text": "Les commandes en stock sont expédiées le jour même, avec garantie fabricant et retours gratuits sous 30 jours."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Ce que cela change",
+        "title": "Lundi matin, en chiffres",
+        "stats": {
+          "reorder": {
+            "value": "2 clics",
+            "label": "Pour recommander la livraison du mois dernier, quantités incluses"
+          },
+          "trail": {
+            "value": "1 piste",
+            "label": "D'une liste enregistrée à une commande passée avec un historique d'approbation"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Des prix affichés sont vos prix contractuels, taxes et fret inclus"
+          },
+          "calls": {
+            "value": "0 appels",
+            "label": "Commandes, suivi et recherche de documents — pas d'arborescence téléphonique"
+          }
+        },
+        "quote": {
+          "text": "« Nous avons arrêté de tenir une feuille de calcul des prix — le site affiche les nôtres. »",
+          "name": "Responsable des achats",
+          "role": "Groupe des installations · 6 sites"
+        }
+      },
+      "brands": {
+        "eyebrow": "Distributeur agréé pour"
+      },
+      "cta": {
+        "title": "Devenez client",
+        "text": "Prix contractuels, conditions de paiement convenues et paiement par PO — généralement approuvé dans un délai d'un jour ouvrable.",
+        "become_customer": "Devenir client",
+        "talk_to_sales": "Parler aux ventes"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Mot de passe oublié"
@@ -1573,7 +1695,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Rechercher par numéro, nom ou autres données",
+        "search_placeholder": "Rechercher un produit, un SKU ou un n° de commande",
         "title": "Commandes",
         "order_number_label": "Numéro de commande",
         "purchase_number_label": "Numéro de commande d'achat",
@@ -1586,7 +1708,8 @@
         "no_orders_img_alt": "Aucune commande",
         "buttons": {
           "no_orders": "Continuer à naviguer",
-          "reset_search": "Réinitialiser la recherche"
+          "reset_search": "Réinitialiser la recherche",
+          "find_in_catalog": "Rechercher dans le catalogue"
         },
         "empty_states": {
           "no_data": {
@@ -1596,7 +1719,82 @@
           "no_results": {
             "title": "Aucune commande ne correspond à votre recherche",
             "description": "Vérifiez le numéro de commande ou recherchez par nom de produit ou numéro de commande d’achat."
+          },
+          "not_ordered": {
+            "title": "« {keyword} » n'a pas encore été commandé",
+            "description": "Vérifiez l'orthographe ou recherchez le produit dans le catalogue."
           }
+        },
+        "quick_list": {
+          "order_label": "Commande",
+          "purchase_order": "BC {number}",
+          "invoice": "Facture {number}",
+          "contains": "Contient",
+          "quantity": "×{quantity}",
+          "items": "Aucun article | {n} article | {n} articles",
+          "items_summary": "Aucun article | {n} article : {names} | {n} articles : {names}",
+          "units": "Aucune unité | {n} unité | {n} unités",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} autre article | +{n} autres articles",
+          "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Recommander",
+          "title": "Commander à nouveau la commande n° {number}",
+          "note": "Les prix et le stock sont actuels, pas ceux du {date}. Les quantités viennent de la commande : modifiez-les avant d'ajouter.",
+          "load_error": "Impossible de charger les prix et le stock actuels. Réessayez plus tard.",
+          "prices_error": "Impossible de charger les prix actuels. Modifiez une quantité pour réessayer, ou ajoutez les articles : le panier affiche leurs prix.",
+          "select_all": "Tout sélectionner",
+          "quantity_label": "Quantité de {name}",
+          "ordered_label": "Commandé",
+          "price_up": "Prix en hausse",
+          "price_down": "Prix en baisse",
+          "was_price": "avant {price}",
+          "unavailable_title": "Aucun article | {n} article ne peut pas être ajouté d'ici | {n} articles ne peuvent pas être ajoutés d'ici",
+          "configurable": "Choisissez ses options sur la page du produit.",
+          "add_items": "Ajouter au panier | Ajouter {n} article au panier | Ajouter {n} articles au panier",
+          "added": "Aucun article ajouté | {n} article de la commande n° {number} ajouté au panier | {n} articles de la commande n° {number} ajoutés au panier",
+          "limited": "Ajouté en quantité inférieure à la commande en raison du stock ou de la quantité maximale : {names}",
+          "skipped": "Non ajoutés au panier : {names}"
+        },
+        "by_item": {
+          "view_label": "Vue des commandes",
+          "view_orders": "Commandes",
+          "view_items": "Articles",
+          "search_placeholder": "Rechercher par nom, SKU ou marque",
+          "search_button": "Rechercher des articles",
+          "filters_label": "Filtres rapides",
+          "quick_filters": {
+            "all": "Tous les articles",
+            "reorder_due": "À recommander",
+            "price_changed": "Prix modifié",
+            "low_stock": "Stock faible"
+          },
+          "item_label": "Article",
+          "ordered_label": "Commandé",
+          "last_ordered": "Dernière commande",
+          "last_ordered_on": "Dernière commande le {date}",
+          "price_label": "Prix",
+          "quantity_label": "Qté",
+          "orders_count": "Aucune commande | {n} commande | {n} commandes",
+          "same_price": "Comme la dernière fois",
+          "select_item": "Sélectionner {name}",
+          "selected": "Aucun article sélectionné | {n} article sélectionné | {n} articles sélectionnés",
+          "clear_selection": "Effacer",
+          "added": "Aucun article ajouté | {n} article ajouté au panier | {n} articles ajoutés au panier",
+          "choose_options": "Choisir les options",
+          "history_toggle": "Historique des commandes de {name}",
+          "history_title": "Commandes avec cet article",
+          "history_load_error": "Impossible de charger les commandes avec cet article. Réessayez plus tard.",
+          "show_orders": "Afficher ces commandes | Afficher cette commande | Afficher ces {n} commandes",
+          "empty": {
+            "no_data": "Vous n'avez encore commandé aucun article",
+            "no_results": "Aucun article trouvé",
+            "no_results_description": "Essayez une autre recherche ou un autre filtre."
+          },
+          "table_description": "Articles commandés"
         }
       },
       "order_details": {

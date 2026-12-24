@@ -9,6 +9,15 @@
 
   @apply relative z-0 max-w-full aspect-square border border-neutral-200 rounded-[--radius];
 
+  // One modifier per name of BREAKPOINTS (`hidePaginationFrom`); vc-product-image.test.ts holds the list to it.
+  @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
+    &--hide-pagination-from--#{$breakpoint} #{$self}__carousel-bullets {
+      @media (min-width: theme("screens.#{$breakpoint}")) {
+        @apply hidden;
+      }
+    }
+  }
+
   &__carousel {
     @apply h-full w-full;
   }

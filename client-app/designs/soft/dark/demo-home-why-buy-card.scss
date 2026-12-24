@@ -1,0 +1,19 @@
+.demo-home-why-buy-card {
+  $neutral: "";
+
+  &--neutral {
+    $neutral: &;
+
+    @apply bg-neutral-950 text-secondary-50;
+  }
+
+  &--ink {
+    @apply bg-secondary-400 text-secondary-950;
+  }
+
+  &__text {
+    #{$neutral} & {
+      color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-50));
+    }
+  }
+}

@@ -7,9 +7,9 @@ import {
   checkBlockSelector,
   checkColorValue,
   checkDesigns,
-  checkForeignBlocks,
   checkPresets,
   checkPresetSelector,
+  checkStyledBlock,
   checkTokensSelector,
   colorSemantics,
   definedBlocks,
@@ -35,6 +35,7 @@ describe("check-designs", () => {
       ".vc-button .vc-button__icon::before",
       ".vc-button:has(.x)",
       ".vc-button--a .vc-button__icon",
+      ".vc-card .vc-button__icon",
     ])("allows %s", (selector) => {
       expect(checkBlockSelector(selector, "vc-button")).toBeNull();
     });
@@ -68,6 +69,47 @@ describe("check-designs", () => {
         );
       },
     );
+  });
+
+  describe("checkStyledBlock", () => {
+    const blocks = new Set(["vc-button", "vc-card", "vc-input", "vc-quantity-stepper", "cart-page", "product-card"]);
+
+    it.each([
+      ".vc-button",
+      ".vc-button__icon",
+      ".vc-button--primary:hover",
+      ".vc-button .vc-button__icon::before",
+      ".vc-button:has(.x)",
+      ".cart-page__x .cart-page--y",
+      ".cart-page:not(.vc-button)",
+      '.cart-page:not([class*="vc-"])',
+    ])("allows %s", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBeNull();
+    });
+
+    it.each([
+      ".vc-card .vc-button",
+      ".vc-button .vc-card__body",
+      ".cart-page .product-card",
+      ".cart-page:has(.vc-button)",
+      ".cart-page:is(.x, .vc-card)",
+      ".cart-page:not(:not(.vc-button))",
+      ".product-card__add-to-cart .vc-quantity-stepper__input .vc-input__input",
+      ".product-card__add-to-cart .vc-quantity-stepper__decrement",
+    ])("allows %s, which names or styles another component's block", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBeNull();
+    });
+
+    it.each([
+      '.cart-page [class*="vc-button"]',
+      '.cart-page [class^="vc-"]',
+      '.cart-page [class$="button"]',
+      '.cart-page [class|="vc"]',
+      ".cart-page [class]",
+      '.cart-page [CLASS*="VC-BUTTON" i]',
+    ])("rejects a [class] match it cannot read as classes: %s", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toContain("matches [class] by presence");
+    });
 
     it.each([
       ".vc-button > .x",
@@ -81,55 +123,20 @@ describe("check-designs", () => {
       ".x:is(.vc-button)",
       ".vc-buttons",
       ":root",
-    ])("rejects %s, which does not style the block", (selector) => {
-      expect(checkBlockSelector(selector, "vc-button")).toContain("does not style .vc-button");
-    });
-  });
-
-  describe("checkForeignBlocks", () => {
-    const blocks = new Set(["vc-button", "vc-card", "cart-page", "product-card"]);
-
-    it.each([
-      [".vc-card .vc-button", "vc-card", "vc-button"],
-      [".vc-button .vc-card__body", "vc-button", "vc-card__body"],
-      [".cart-page .vc-button", "cart-page", "vc-button"],
-      [".cart-page .product-card", "cart-page", "product-card"],
-      [".cart-page:has(.vc-button)", "cart-page", "vc-button"],
-      [".cart-page:is(.x, .vc-card)", "cart-page", "vc-card"],
-      [".cart-page:not(:not(.vc-button))", "cart-page", "vc-button"],
-      ['.cart-page [class~="vc-button"]', "cart-page", "vc-button"],
-      ['.cart-page [class="x vc-button--primary"]', "cart-page", "vc-button--primary"],
-      ['.cart-page [CLASS~="VC-BUTTON" i]', "cart-page", "vc-button"],
-    ])("rejects %s in the file of .%s", (selector, own, named) => {
-      expect(checkForeignBlocks(selector, own, blocks)).toContain(
-        `names .${named}, another block; a block file restyles only its own block`,
+      ".cart-page .unknown",
+    ])("rejects %s, whose last compound has no class of a component's block", (selector) => {
+      expect(checkStyledBlock(selector, blocks)).toBe(
+        `"${selector}" styles no block: its last compound has no class of a component's block`,
       );
     });
 
-    it.each([
-      '.cart-page [class*="vc-button"]',
-      '.cart-page [class^="vc-"]',
-      '.cart-page [class$="button"]',
-      '.cart-page [class|="vc"]',
-      ".cart-page [class]",
-      '.cart-page [CLASS*="VC-BUTTON" i]',
-    ])("rejects a [class] match it cannot read as classes: %s", (selector) => {
-      expect(checkForeignBlocks(selector, "cart-page", blocks)).toContain("matches [class] by presence");
-    });
-
-    it.each([
-      ".cart-page__x .cart-page--y",
-      ".cart-page:not(.vc-button)",
-      '.cart-page:not([class*="vc-"])',
-      ".cart-page .unknown",
-    ])("allows %s", (selector) => {
-      expect(checkForeignBlocks(selector, "cart-page", blocks)).toBeNull();
-    });
-
     it.each(["fade-enter-active", "list-leave-to", "list-move", "is-visible", "has-items"])(
-      "allows the transition or state class .%s, even where a source defines it",
+      "reads the transition or state class .%s as no block, even where a source defines it",
       (name) => {
-        expect(checkForeignBlocks(`.vc-button.${name}`, "vc-button", new Set([...blocks, name]))).toBeNull();
+        const withName = new Set([...blocks, name]);
+
+        expect(checkStyledBlock(`.vc-button.${name}`, withName)).toBeNull();
+        expect(checkStyledBlock(`.${name}`, withName)).toContain("styles no block");
       },
     );
   });
@@ -285,54 +292,48 @@ describe("check-designs", () => {
       "src/fade.scss": ".fade-enter-active { transition: opacity 0.2s; }",
     };
 
-    // A design folder is designs/<design>, so this reaches the kit's designs folder next to designs/.
-    const KIT_REF = "../../kit-designs";
-
     function write(file: string, text: string): void {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, text);
     }
 
-    /** The `index.scss` of a design folder or, with `owner` "kit", of its ui-kit folder, loading `files`. */
-    function wiring(design: string, files: string[], owner: "app" | "kit" = "app", loadsKit = false): string {
-      const loads = (dir: string) =>
+    /** The `index.scss` of a design folder, loading `files`: a ui-kit block's in `vc.design.kit`, the rest in `vc.design.app`. */
+    function wiring(design: string, files: string[], kitBlocks: Set<string> = new Set()): string {
+      const isKit = (file: string) => kitBlocks.has(path.basename(file, ".scss"));
+      const loads = (dir: string, kit: boolean) =>
         files
-          .filter((file) => path.dirname(file) === dir)
+          .filter((file) => path.dirname(file) === dir && isKit(file) === kit)
           .map((file) => `    @include meta.load-css("${file.replace(/\.scss$/, "")}");\n`)
           .join("");
+      const layer = (owner: "app" | "kit") => `@layer vc.design.${owner} {
+  html[data-design="${design}"] {
+${loads("blocks", owner === "kit")}  }
+
+  html.dark[data-design="${design}"] {
+${loads("dark", owner === "kit")}  }
+}
+`;
       const tokens = files.includes("_tokens.scss") ? '  @include meta.load-css("tokens");\n' : "";
-      const kit = loadsKit ? `@include meta.load-css("${KIT_REF}/${design}");\n\n` : "";
+      const kitLayer = files.some((file) => file !== "_tokens.scss" && isKit(file)) ? `${layer("kit")}\n` : "";
 
       return `@use "sass:meta";
 
-${kit}@layer theme {
+@layer theme {
 ${tokens}}
 
-@layer vc.design.${owner} {
-  html[data-design="${design}"] {
-${loads("blocks")}  }
-
-  html.dark[data-design="${design}"] {
-${loads("dark")}  }
-}
-`;
+${kitLayer}${layer("app")}`;
     }
 
     /**
      * Writes the sources and the design folders (keys relative to the designs folder) under a temporary
-     * root, and the ui-kit design folders (keys relative to the kit's designs folder). A folder's
-     * `index.scss` left out is generated by `wiring`, a ui-kit folder's too; `null` writes none. `kitBlocks` are the
+     * root. A folder's `index.scss` left out is generated by `wiring`; `null` writes none. `kitBlocks` are the
      * ui-kit's blocks.
      */
-    function designs(
-      files: Record<string, string | null>,
-      kitFiles: Record<string, string | null> = {},
-      kitBlocks: string[] = [],
-    ): IDesignCheckOptions {
+    function designs(files: Record<string, string | null>, kitBlocks: string[] = []): IDesignCheckOptions {
       root = mkdtempSync(path.join(tmpdir(), "designs-"));
 
       const designsDir = path.join(root, "designs");
-      const kitDesignsDir = path.join(root, "kit-designs");
+      const kits = new Set(kitBlocks);
       const ownOf = (folder: string, keys: string[]) =>
         keys.filter((file) => file.startsWith(`${folder}/`)).map((file) => file.slice(folder.length + 1));
       const folders = new Set(
@@ -342,27 +343,13 @@ ${loads("dark")}  }
       );
       const all: Record<string, string | null> = {};
 
-      const kitAll: Record<string, string | null> = {};
-
       for (const folder of folders) {
-        const kitOwn = ownOf(folder, Object.keys(kitFiles));
-
-        all[`${folder}/index.scss`] = wiring(folder, ownOf(folder, Object.keys(files)), "app", kitOwn.length > 0);
-
-        if (kitOwn.length) {
-          kitAll[`${folder}/index.scss`] = wiring(folder, kitOwn, "kit");
-        }
+        all[`${folder}/index.scss`] = wiring(folder, ownOf(folder, Object.keys(files)), kits);
       }
 
       for (const [file, text] of Object.entries({ ...all, ...files })) {
         if (text !== null) {
           write(path.join(designsDir, file), text);
-        }
-      }
-
-      for (const [file, text] of Object.entries({ ...kitAll, ...kitFiles })) {
-        if (text !== null) {
-          write(path.join(kitDesignsDir, file), text);
         }
       }
 
@@ -372,8 +359,6 @@ ${loads("dark")}  }
 
       return {
         designsDir,
-        kitDesignsDir,
-        kitDesignsRef: KIT_REF,
         blocks: sourceBlocks(Object.keys(SOURCES).map((file) => path.join(root, file))),
         kitBlocks: new Set(kitBlocks),
         semantics: colorSemantics(),
@@ -394,34 +379,7 @@ ${loads("dark")}  }
       expect(result).toEqual({ errors: [], designCount: 1, fileCount: 4 });
     });
 
-    it("passes a ui-kit block whose design files sit in the ui-kit folder", async () => {
-      const result = await checkDesigns(
-        designs(
-          { "soft/blocks/footer-links.scss": ".footer-links { &__title { text-transform: none; } }" },
-          {
-            "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }",
-            "soft/dark/vc-card.scss": ".vc-card { &__title { text-transform: none; } }",
-          },
-          ["vc-card"],
-        ),
-      );
-
-      expect(result).toEqual({ errors: [], designCount: 1, fileCount: 5 });
-    });
-
-    it("reports a ui-kit block's design file in the folder of a design ui-kit has a folder for", async () => {
-      const options = designs(
-        { "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }" },
-        { "soft/_tokens.scss": `${SOFT} { --vc-radius: 1rem; }` },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.designsDir, "soft/blocks/vc-card.scss")}  .vc-card is a ui-kit block: its design file goes in ${path.join(options.kitDesignsDir, "soft/blocks")}/`,
-      ]);
-    });
-
-    describe("a design ui-kit has no folder for", () => {
+    describe("a ui-kit block's design files", () => {
       const MYBRAND = 'html[data-design="mybrand"]';
       const index = (kitLayer: string) => `@use "sass:meta";
 
@@ -444,13 +402,13 @@ ${loads("dark")}  }
       });
 
       it("passes a ui-kit block's design file in its own folder, in the kit's sublayer", async () => {
-        const result = await checkDesigns(designs(files("vc.design.kit"), {}, ["vc-card"]));
+        const result = await checkDesigns(designs(files("vc.design.kit"), ["vc-card"]));
 
         expect(result).toEqual({ errors: [], designCount: 1, fileCount: 3 });
       });
 
       it("reports a ui-kit block's design file loaded in the app's sublayer", async () => {
-        const options = designs(files("vc.design.app"), {}, ["vc-card"]);
+        const options = designs(files("vc.design.app"), ["vc-card"]);
 
         expect((await checkDesigns(options)).errors).toEqual([
           `${path.join(options.designsDir, "mybrand/index.scss")}:5  "html[data-design=mybrand] .vc-card" ships outside @layer vc.design.kit > html[data-design="mybrand"], where index.scss loads blocks/vc-card`,
@@ -464,7 +422,6 @@ ${loads("dark")}  }
               ".footer-links { --footer-links-bg-color: var(--color-primary-500); --gap: 1rem; }",
             "mybrand/index.scss": `@use "sass:meta";\n@layer vc.design.kit {\n  ${MYBRAND} {\n    @include meta.load-css("blocks/footer-links");\n  }\n}\n`,
           },
-          {},
           ["footer-links"],
         );
 
@@ -472,176 +429,6 @@ ${loads("dark")}  }
           expect.stringContaining("--footer-links-bg-color: a private variable"),
         ]);
       });
-    });
-
-    it("reports an app block's design file in the ui-kit folder", async () => {
-      const options = designs(
-        { "soft/_tokens.scss": `${SOFT} { --vc-radius: 1rem; }` },
-        { "soft/blocks/footer-links.scss": ".footer-links { &__title { text-transform: none; } }" },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.kitDesignsDir, "soft/blocks/footer-links.scss")}  .footer-links is not a ui-kit block: its design file goes in ${path.join(options.designsDir, "soft/blocks")}/`,
-      ]);
-    });
-
-    it("reports a design that does not load ui-kit's part, once", async () => {
-      const options = designs(
-        {
-          "soft/_tokens.scss": `${SOFT} { --vc-radius: 1rem; }`,
-          "soft/index.scss": '@use "sass:meta";\n@layer theme {\n  @include meta.load-css("tokens");\n}\n',
-        },
-        { "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }" },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.designsDir, "soft/index.scss")}  does not load ui-kit's part: add @include meta.load-css("${KIT_REF}/soft");`,
-      ]);
-    });
-
-    it("reports a design that loads a ui-kit design file itself", async () => {
-      const options = designs(
-        {
-          "soft/index.scss": `@use "sass:meta";\n@include meta.load-css("${KIT_REF}/soft");\n@layer vc.design.kit {\n  ${SOFT} {\n    @include meta.load-css("${KIT_REF}/soft/blocks/vc-card");\n  }\n}\n`,
-        },
-        { "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }" },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.designsDir, "soft/index.scss")}:5  loads ${KIT_REF}/soft/blocks/vc-card itself: load ui-kit's part as a whole, @include meta.load-css("${KIT_REF}/soft");`,
-      ]);
-    });
-
-    it.each([
-      ["a commented-out load of a ui-kit file", `@include meta.load-css("${KIT_REF}/soft");\n`, []],
-      ["only a commented-out load of ui-kit's part", "", ["does not load ui-kit's part"]],
-    ])("ignores %s", async (_name, load, messages) => {
-      const options = designs(
-        {
-          "soft/index.scss": `@use "sass:meta";\n// @include meta.load-css("${KIT_REF}/soft/blocks/vc-card");\n/* @include meta.load-css("${KIT_REF}/soft"); */\n${load}`,
-        },
-        { "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }" },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors.filter((error) => error.includes("ui-kit's part"))).toEqual(
-        messages.map((message) => expect.stringContaining(message)),
-      );
-    });
-
-    it.each([
-      [
-        "its index.scss",
-        "soft/index.scss",
-        `@use "sass:meta";\n@layer vc.design.app {\n  ${SOFT} {\n    @include meta.load-css("../../designs/soft/blocks/footer-links");\n  }\n}\n`,
-      ],
-      ["a block file", "soft/blocks/vc-card.scss", '@use "../../../designs/soft/blocks/footer-links";\n'],
-    ])("reports a ui-kit design file that loads the app's from %s", async (_name, file, text) => {
-      const options = designs(
-        {
-          "soft/index.scss": `@use "sass:meta";\n@include meta.load-css("${KIT_REF}/soft");\n`,
-          "soft/blocks/footer-links.scss": `${SOFT} .footer-links { --vc-widget-radius: 0; }`,
-        },
-        { "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }", [file]: text },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toContainEqual(
-        expect.stringMatching(/kit-designs\/soft\/(index|blocks\/vc-card)\.scss:\d+ {2}.*is not a \.scss file in/),
-      );
-    });
-
-    it("reports a ui-kit design folder with files and no index.scss", async () => {
-      const options = designs(
-        { "soft/design.ts": "export {};" },
-        { "soft/index.scss": null, "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }" },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toContainEqual(
-        `${path.join(options.kitDesignsDir, "soft/index.scss")} is missing; ui-kit loads its own design files, and the design's index.scss loads it as @include meta.load-css("${KIT_REF}/soft");`,
-      );
-    });
-
-    it("reports a ui-kit design file its index.scss does not load", async () => {
-      const options = designs(
-        { "soft/design.ts": "export {};" },
-        {
-          "soft/index.scss": '@use "sass:meta";\n',
-          "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }",
-        },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.kitDesignsDir, "soft/blocks/vc-card.scss")}  ui-kit's index.scss does not load it: add @include meta.load-css("blocks/vc-card"); inside @layer vc.design.kit > html[data-design="soft"]`,
-      ]);
-    });
-
-    it("passes ui-kit token values that sit in the ui-kit folder", async () => {
-      const result = await checkDesigns(
-        designs({ "soft/design.ts": "export {};" }, { "soft/_tokens.scss": `${SOFT} { --vc-radius: 1rem; }` }),
-      );
-
-      expect(result).toEqual({ errors: [], designCount: 1, fileCount: 3 });
-    });
-
-    it("reports an app colour in ui-kit's token values, while the design's own may read it", async () => {
-      const frame = `${SOFT} { --vc-frame-bg-color: var(--body-bg-color); }`;
-      const { errors } = await checkDesigns(
-        designs({ "soft/design.ts": "export {};", "soft/_tokens.scss": frame }, { "soft/_tokens.scss": frame }),
-      );
-
-      expect(errors).toEqual([expect.stringMatching(/kit-designs\/soft\/_tokens\.scss:1 .*--body-bg-color/)]);
-    });
-
-    it("checks ui-kit token values like a design's own", async () => {
-      const options = designs(
-        { "soft/design.ts": "export {};" },
-        { "soft/_tokens.scss": 'html[data-design="mybrand"] { margin: 0; }' },
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        expect.stringMatching(
-          /kit-designs\/soft\/_tokens\.scss:1 {2}data-design="mybrand" must be "soft", the folder name$/,
-        ),
-        expect.stringContaining(`kit-designs/soft/_tokens.scss:1  "html[data-design=mybrand]": ${TOKENS_ONLY}`),
-        expect.stringContaining("kit-designs/soft/_tokens.scss:1  margin: _tokens.scss sets custom properties only"),
-      ]);
-    });
-
-    it("reports a ui-kit block file its index.scss loads in the app's sublayer, at that line", async () => {
-      const options = designs(
-        { "soft/design.ts": "export {};" },
-        {
-          "soft/index.scss": `@use "sass:meta";\n@layer vc.design.app {\n  ${SOFT} {\n    @include meta.load-css("blocks/vc-card");\n  }\n}\n`,
-          "soft/blocks/vc-card.scss": ".vc-card { --vc-card-radius: 1rem; }",
-        },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.kitDesignsDir, "soft/index.scss")}:4  "html[data-design=soft] .vc-card" ships outside @layer vc.design.kit > html[data-design="soft"], where index.scss loads blocks/vc-card`,
-      ]);
-    });
-
-    it("reports a ui-kit design folder no design folder loads, and a stray entry in one", async () => {
-      const options = designs(
-        { "soft/_tokens.scss": `${SOFT} { --vc-radius: 1rem; }` },
-        {
-          "soft/notes.md": "",
-          "mybrand/blocks/vc-card.scss": ".vc-card { margin: 0; }",
-        },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        `${path.join(options.kitDesignsDir, "soft/notes.md")}  is not part of a ui-kit design folder (index.scss, _tokens.scss, blocks/, dark/)`,
-        `${path.join(options.kitDesignsDir, "mybrand")}  no design folder ${path.join(options.designsDir, "mybrand")} loads it`,
-      ]);
     });
 
     it("passes $x: & captures, @apply, a variant and a nested @media", async () => {
@@ -775,8 +562,8 @@ ${loads("dark")}  }
     });
 
     it.each([
-      [":root { --x: 1; }", TOKENS_ONLY],
-      [`${SOFT} .x { --x: 1; }`, TOKENS_ONLY],
+      [":root { --vc-x: 1; }", TOKENS_ONLY],
+      [`${SOFT} .x { --vc-x: 1; }`, TOKENS_ONLY],
       [`${SOFT} { margin: 0; }`, "margin: _tokens.scss sets custom properties only"],
     ])("rejects %s in _tokens.scss", async (tokens, message) => {
       expect(await check({ "soft/_tokens.scss": tokens })).toEqual([expect.stringContaining(message)]);
@@ -838,6 +625,21 @@ ${loads("dark")}  }
       ]);
     });
 
+    it("reports a private variable in _tokens.scss, colour or not, but passes a block's own token without one", async () => {
+      expect(
+        await check({
+          "soft/_tokens.scss": `${SOFT} {
+            --size: 1rem;
+            --footer-links-gap: 1rem;
+            --color-primary-500: var(--color-primary-600);
+          }`,
+        }),
+      ).toEqual([
+        expect.stringContaining(`_tokens.scss:2  --size: a private variable; set the component's public --vc-* token`),
+        expect.stringContaining(`_tokens.scss:4  --color-primary-500: a private variable; set the component's public`),
+      ]);
+    });
+
     it("passes a block's own colour token in its block and dark files, read by the design's app files", async () => {
       expect(
         await check({
@@ -894,31 +696,26 @@ ${loads("dark")}  }
       ]);
     });
 
-    it("reports a colour read from a block's token that no file of that block sets, or from a ui-kit file", async () => {
-      const options = designs(
-        {
-          "soft/blocks/footer-links.scss": ".footer-links { --footer-links-bg-color: var(--color-primary-500); }",
-          "soft/blocks/cart-page.scss": `.cart-page {
+    it("reports a colour read from a block's token that no file of that block sets", async () => {
+      const options = designs({
+        "soft/blocks/footer-links.scss": ".footer-links { --footer-links-bg-color: var(--color-primary-500); }",
+        "soft/blocks/cart-page.scss": `.cart-page {
             --footer-links-tint: 1px;
             fill: var(--footer-links-tint);
             color: var(--cart-page-bg-color);
           }`,
-        },
-        { "soft/blocks/vc-card.scss": ".vc-card { color: var(--footer-links-bg-color); }" },
-        ["vc-card"],
-      );
+      });
 
       expect((await checkDesigns(options)).errors).toEqual([
         expect.stringContaining(`fill: var(--footer-links-tint) is no preset variable; ${COLOR}`),
         expect.stringContaining(`color: var(--cart-page-bg-color) is no preset variable; ${COLOR}`),
-        expect.stringContaining(`color: var(--footer-links-bg-color) is no preset variable; ${COLOR}`),
       ]);
     });
 
     it("reports a block's own colour token in a ui-kit block's files, and an app file's read of it", async () => {
       const options = designs(
-        { "soft/blocks/cart-page.scss": ".cart-page { fill: var(--footer-links-bg-color); }" },
         {
+          "soft/blocks/cart-page.scss": ".cart-page { fill: var(--footer-links-bg-color); }",
           "soft/blocks/footer-links.scss": ".footer-links { --footer-links-bg-color: var(--color-primary-500); }",
           "soft/dark/footer-links.scss":
             ".footer-links { --footer-links-tint: color-mix(in srgb, var(--color-primary-900) 80%, transparent); }",
@@ -930,24 +727,6 @@ ${loads("dark")}  }
         expect.stringContaining(`fill: var(--footer-links-bg-color) is no preset variable; ${COLOR}`),
         expect.stringContaining("--footer-links-bg-color: a private variable"),
         expect.stringContaining("--footer-links-tint: a private variable"),
-      ]);
-    });
-
-    it("reports a size variable in ui-kit's _tokens.scss, not in its block files or the design's", async () => {
-      const options = designs(
-        {
-          "soft/_tokens.scss": `${SOFT} { --x-size: 1rem; }`,
-          "soft/blocks/footer-links.scss": ".footer-links { --gap: 1rem; }",
-        },
-        {
-          "soft/_tokens.scss": `${SOFT} { --x-size: 1rem; }`,
-          "soft/blocks/vc-card.scss": ".vc-card { --gap: 1rem; }",
-        },
-        ["vc-card"],
-      );
-
-      expect((await checkDesigns(options)).errors).toEqual([
-        expect.stringMatching(/kit-designs\/soft\/_tokens\.scss:1 {2}--x-size: a private variable/),
       ]);
     });
 
@@ -1500,15 +1279,15 @@ ${loads("dark")}  }
     });
 
     it.each([
-      ["a selector built by interpolation", '.vc-button { &--#{"x .vc-card"} { opacity: 0; } }'],
-      ["@at-root", ".vc-button { @at-root .vc-card { opacity: 0; } }"],
-      ["@extend of another block", ".vc-card { margin: 0; } .vc-button { @extend .vc-card; }"],
-      ["an @apply arbitrary variant", ".vc-button { @apply [&_.vc-card]:hidden; }"],
+      ["a selector built by interpolation", '.vc-button { &--#{"x a"} { opacity: 0; } }'],
+      ["@at-root", ".vc-button { @at-root a { opacity: 0; } }"],
+      ["@extend of a placeholder", "%x a { margin: 0; } .vc-button { @extend %x; }"],
+      ["an @apply arbitrary variant", ".vc-button { @apply [&_a]:hidden; }"],
     ])("checks the selector Sass and Tailwind emit for %s", async (_name, block) => {
       const errors = await check({ "soft/blocks/vc-button.scss": block });
 
       expect(errors.length).toBeGreaterThan(0);
-      expect(errors.every((error) => /does not style|names \.vc-card/.test(error))).toBe(true);
+      expect(errors.every((error) => error.includes("styles no block"))).toBe(true);
     });
 
     it("allows a transition class on the block's own element", async () => {
@@ -1517,25 +1296,41 @@ ${loads("dark")}  }
       ).toEqual([]);
     });
 
+    it("passes a block or dark file that styles another component's block", async () => {
+      expect(
+        await check({
+          "soft/blocks/footer-links.scss": ".footer-links { &__title .vc-button__icon, .vc-card { margin: 0; } }",
+          "soft/dark/footer-links.scss": ".footer-links .vc-link { opacity: 0.8; }",
+        }),
+      ).toEqual([]);
+    });
+
+    it("reports a block file that styles another component's block outside its design's html", async () => {
+      const errors = await check({
+        "soft/index.scss": `@use "sass:meta"; @layer vc.design.app { ${load("blocks/footer-links")} }`,
+        "soft/blocks/footer-links.scss": ".footer-links .vc-button { margin: 0; }",
+      });
+
+      expect(errors).toEqual([expect.stringContaining(LIGHT_PLACE)]);
+    });
+
     it("checks every folder, a fork's too", async () => {
       const errors = await check({
         "soft/blocks/footer-links.scss": BLOCK,
-        "mybrand/blocks/vc-card.scss": ".vc-card:has(.vc-button) { margin: 0; }",
+        "mybrand/blocks/vc-card.scss": ".vc-card a { margin: 0; }",
       });
 
-      expect(errors).toEqual([
-        expect.stringMatching(/mybrand\/blocks\/vc-card\.scss:1 .*names \.vc-button, another block/),
-      ]);
+      expect(errors).toEqual([expect.stringMatching(/mybrand\/blocks\/vc-card\.scss:1 .*styles no block/)]);
     });
 
     it("reports a problem once, at the line that wrote it, also when index.scss loads the file", async () => {
       const errors = await check({
-        "soft/blocks/vc-button.scss": ".vc-button {\n  --vc-button-bg: red;\n}\n.vc-card {\n  margin: 0;\n}",
+        "soft/blocks/vc-button.scss": ".vc-button {\n  --vc-button-bg: red;\n}\n.x {\n  margin: 0;\n}",
       });
 
       expect(errors).toEqual([
         expect.stringMatching(/soft\/blocks\/vc-button\.scss:2 .*colours come only from preset variables/),
-        expect.stringMatching(/soft\/blocks\/vc-button\.scss:4 .*does not style \.vc-button/),
+        expect.stringMatching(/soft\/blocks\/vc-button\.scss:4 .*styles no block/),
       ]);
     });
   });
