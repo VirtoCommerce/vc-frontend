@@ -21,7 +21,6 @@ import ScrollToElement from "./components/scroll-to-element.vue";
 import { watchCustomSectionCatalog } from "./custom-sections-catalog";
 import { buildPreviewCatalog, createPreviewV2 } from "./preview-v2";
 import { getRegisteredComponents } from "./register-components";
-import { answerDesignGallery } from "./scene-kit";
 import { loadSchemaTranslations, translateSchemaTexts } from "./schema-translations";
 import {
   SHARED_COMPONENT_END_ANCHOR_ID,
@@ -363,7 +362,11 @@ async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2M
     case "sceneLook":
     case "presets":
       // Off the queue too: the design gallery asks for its scenes and presets while the page renders.
-      void answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply));
+      void import("./scene-kit")
+        .then(({ answerDesignGallery }) =>
+          answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
+        )
+        .catch((error) => Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error));
       break;
   }
 }
