@@ -77,8 +77,8 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
  * bundled one. Its preset and styles replace the theme's palette and styles only once its CSS is shown; the shown
  * design's new preset or styles, with the same CSS and fonts, apply at once. A bundled design the theme picks by name
  * shows once its styles are in, with the active preset and the theme's palette and styles; an unknown name, or styles
- * that fail to load, keep `bundledDesign`. The promise settles once the first design's styles have loaded or failed, or after 1.5 s with the
- * bundled design still shown; never rejects.
+ * that fail to load, keep `bundledDesign`, and classic shows when its styles fail too. The promise settles once the
+ * first design's styles have loaded or failed, or after 1.5 s with the bundled design still shown; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
   const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();

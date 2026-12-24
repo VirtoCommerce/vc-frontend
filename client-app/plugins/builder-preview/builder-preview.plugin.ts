@@ -236,6 +236,9 @@ function modifyRequests() {
 /** Largest value a CSS `z-index` accepts (2^31 - 1) — keeps the blocker above every storefront element. */
 const MAX_Z_INDEX = 2147483647;
 
+/** Leaves the gallery's answer time for its icons and fonts within the 10 s the designer waits. */
+const GALLERY_LOCALE_WAIT_MS = 3000;
+
 function createOverlay(
   builderOrigin: string,
   isHoverReportedByPreviewV2: () => boolean,
@@ -294,6 +297,7 @@ interface IPreviewContext {
   loadedNotifier: ReturnType<typeof createPreviewLoadedNotifier>;
   schemas: ShallowRef<PageBuilderSchemaType | undefined>;
   previewV2?: PreviewV2Type;
+  galleryGate: ReturnType<typeof createGalleryGate>;
   enqueue: (task: () => Promise<void>) => void;
 }
 
@@ -316,7 +320,10 @@ function getPreviewV2(context: IPreviewContext): PreviewV2Type | undefined {
       allowNavigation: (url) => {
         allowedNavigation = url;
       },
-      applyLocale: applyPreviewLocale,
+      applyLocale: async (cultureName) => {
+        await applyPreviewLocale(cultureName);
+        context.galleryGate.open();
+      },
       hasPreviewToken: () => !!previewToken,
       sharedComponents: context.sharedComponentOverlay ?? undefined,
       enqueue: context.enqueue,
@@ -337,8 +344,27 @@ function toTransferData(message: IRenderMessage): TransferDataType {
   };
 }
 
+/** Opens once the first render's language is applied, or a time after the first wait when that does not happen. */
+function createGalleryGate(): { open: () => void; wait: () => Promise<void> } {
+  let open = () => {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+
+  return {
+    open,
+    wait: () => {
+      timer ??= setTimeout(open, GALLERY_LOCALE_WAIT_MS);
+      return opened;
+    },
+  };
+}
+
 function answerGallery(context: IPreviewContext, data: GalleryMessageType): void {
-  void import("./scene-kit")
+  void context.galleryGate
+    .wait()
+    .then(() => import("./scene-kit"))
     .then(({ answerDesignGallery }) =>
       answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
     )
@@ -579,7 +605,7 @@ function createMessageQueue(): (task: () => Promise<void>) => void {
 
 function handleMessages(context: IPreviewContext) {
   return addBuilderMessageListener(window, context.builderOrigin, window.parent, (data) => {
-    // The design gallery gives up on an answer after a time, so it does not wait for the renders before it.
+    // The design gallery gives up on an answer after a time, so it waits for the first render's language only.
     if (context.previewV2 && isGalleryMessage(data)) {
       answerGallery(context, data);
       return;
@@ -625,6 +651,7 @@ export default {
         builderOrigin,
         loadedNotifier,
         schemas: shallowRef(),
+        galleryGate: createGalleryGate(),
         enqueue: createMessageQueue(),
         // Protocol 1 never lets the page take input; protocol 2 does with the inspector off.
         ...createOverlay(
