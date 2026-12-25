@@ -1736,6 +1736,7 @@
           "units": "Brak sztuk | {n} sztuka | {n} sztuki | {n} sztuk",
           "items_and_units": "{items} · {units}",
           "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
+          "more_items_and_units": "{items} ({units})",
           "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
           "list_separator": ", ",
           "details_separator": " · "

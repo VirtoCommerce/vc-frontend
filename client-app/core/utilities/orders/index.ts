@@ -52,4 +52,24 @@ export function splitTextByKeyword(text: string, keyword: string): TextSegmentTy
     .filter(Boolean)
     .map((part) => ({ text: part, matched: words.includes(part.toLowerCase()) }));
 }
+const MAX_TEXT_BEFORE_MATCH = 16;
+
+/** Cuts a long beginning before the first match, so that the match stays in sight where the text is one clipped line. */
+export function shortenTextBeforeMatch(segments: TextSegmentType[]): TextSegmentType[] {
+  const [first, ...rest] = segments;
+
+  if (!rest.length || first.matched || first.text.length <= MAX_TEXT_BEFORE_MATCH) {
+    return segments;
+  }
+
+  const ending = first.text.slice(-MAX_TEXT_BEFORE_MATCH);
+  const wholeWords = ending.replace(/^\S*\s+/, "");
+
+  return [{ text: `…${wholeWords || ending}`, matched: false }, ...rest];
+}
+
+export function hasEveryKeywordWord(text: string, keyword: string): boolean {
+  return getKeywordWords(keyword).every((word) => text.toLowerCase().includes(word));
+}
+
 export * from "./reorder";

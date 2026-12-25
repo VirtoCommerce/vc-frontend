@@ -1736,6 +1736,7 @@
           "units": "Aucune unité | {n} unité | {n} unités",
           "items_and_units": "{items} · {units}",
           "more_items": "+{n} autre article | +{n} autres articles",
+          "more_items_and_units": "{items} ({units})",
           "search_summary": "Aucune commande pour « {keyword} » | {n} commande pour « {keyword} » · les articles correspondants sont affichés en premier | {n} commandes pour « {keyword} » · les articles correspondants sont affichés en premier",
           "list_separator": ", ",
           "details_separator": " · "

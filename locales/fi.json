@@ -1736,6 +1736,7 @@
           "units": "Ei kappaleita | {n} kpl | {n} kpl",
           "items_and_units": "{items} · {units}",
           "more_items": "+{n} tuote lisää | +{n} tuotetta lisää",
+          "more_items_and_units": "{items} ({units})",
           "search_summary": "Ei tilauksia haulle ”{keyword}” | {n} tilaus haulle ”{keyword}” · vastaavat tuotteet näytetään ensin | {n} tilausta haulle ”{keyword}” · vastaavat tuotteet näytetään ensin",
           "list_separator": ", ",
           "details_separator": " · "
