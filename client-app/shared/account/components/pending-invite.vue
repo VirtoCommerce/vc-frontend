@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 interface IProps {
-  name: string;
+  name?: string;
   disabled?: boolean;
   loading?: boolean;
 }
