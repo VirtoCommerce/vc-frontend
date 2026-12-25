@@ -3162,17 +3162,15 @@ describe("mobileCards", () => {
   it("lists the records, one item each", () => {
     const wrapper = mountCards();
 
-    expect(wrapper.findAll('[role="list"]')).toHaveLength(1);
-    expect(wrapper.findAll('[role="list"] > [role="listitem"]').map((item) => item.text())).toEqual(
-      items.map((item) => String(item.name)),
-    );
-    expect(wrapper.get('[role="list"]').classes()).toContain("vc-table__mobile--cards");
+    expect(wrapper.findAll("ul")).toHaveLength(1);
+    expect(wrapper.findAll("ul > li").map((item) => item.text())).toEqual(items.map((item) => String(item.name)));
+    expect(wrapper.find(".vc-table__mobile--cards").exists()).toBe(true);
   });
 
   it("changes nothing without the prop", () => {
     const wrapper = mountCards({ mobileCards: false });
 
-    expect(wrapper.find('[role="list"], [role="listitem"], .vc-table__mobile--cards').exists()).toBe(false);
+    expect(wrapper.find("ul, li, .vc-table__mobile--cards").exists()).toBe(false);
     expect(wrapper.findAll("article")).toHaveLength(items.length);
   });
 
@@ -3180,7 +3178,7 @@ describe("mobileCards", () => {
     const wrapper = mountCards(props);
 
     expect(wrapper.find(".vc-table__mobile--cards").exists()).toBe(true);
-    expect(wrapper.find('[role="list"], [role="listitem"]').exists()).toBe(false);
+    expect(wrapper.find("ul, li").exists()).toBe(false);
   });
 
   it("hands #mobile-item the row's selection", async () => {
@@ -3191,7 +3189,7 @@ describe("mobileCards", () => {
           h("button", { "aria-pressed": selected, disabled: !selectable, onClick: () => toggle() }),
       },
     );
-    const buttons = wrapper.findAll('[role="listitem"] > button');
+    const buttons = wrapper.findAll("li > button");
 
     expect(buttons.map((button) => button.attributes("aria-pressed"))).toEqual(
       items.map((item) => String(item.id === "1")),

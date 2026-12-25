@@ -59,8 +59,14 @@
 
     // Each card draws its own border.
     &--cards {
-      @apply flex flex-col gap-[--vc-table-mobile-cards-gap,0.75rem] rounded-none border-0;
+      @apply rounded-none border-0;
     }
+  }
+
+  // The skeleton cards lie in the wrapper itself, the items in the list.
+  &__mobile--cards,
+  &__mobile-list {
+    @apply flex flex-col gap-[--vc-table-mobile-cards-gap,0.75rem];
   }
 
   &__mobile-skeleton {

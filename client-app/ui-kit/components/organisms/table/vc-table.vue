@@ -10,7 +10,6 @@
       v-if="isMobile && $slots['mobile-item']"
       class="vc-table__mobile"
       :class="{ 'vc-table__mobile--cards': mobileCards }"
-      :role="hasCardList ? 'list' : undefined"
     >
       <!-- Mobile skeleton view -->
       <slot v-if="loading" name="mobile-skeleton">
@@ -50,11 +49,11 @@
         <DefaultEmptyState v-else />
       </template>
 
-      <template v-else-if="mobileCards">
-        <div v-for="(item, index) in items" :key="getItemKey(item, index)" role="listitem">
+      <ul v-else-if="mobileCards" class="vc-table__mobile-list">
+        <li v-for="(item, index) in items" :key="getItemKey(item, index)">
           <slot name="mobile-item" :item="item" :index="index" v-bind="selectionSlotScope(item, index)" />
-        </div>
-      </template>
+        </li>
+      </ul>
 
       <!-- Mobile item view -->
       <slot
@@ -914,7 +913,6 @@ const scrollbarStyle = computed(() => {
 });
 
 const desktopBorderWidth = computed(() => (props.bordered ? "var(--vc-table-border-width, 1px)" : "0"));
-const hasCardList = computed(() => props.mobileCards && !props.loading && !props.error && props.items.length > 0);
 
 const mobileBorderWidth = computed(() => (props.mobileBordered ? "var(--vc-table-border-width, 1px)" : "0"));
 

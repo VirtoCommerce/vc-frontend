@@ -55,7 +55,7 @@ html[data-design="soft"] {
   // VcActionMenu
   --vc-action-menu-bg-color: var(--vc-plate-bg-color);
 
-  // VcItemCard: the plate's colour; a linked card takes the product card's warm lift on hover.
+  // VcItemCard has the plate's colour, and a linked card takes the product card's warm lift on hover.
   --vc-item-card-bg-color: var(--vc-plate-bg-color);
   // prettier-ignore
   --vc-item-card-hover-shadow: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16), 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
