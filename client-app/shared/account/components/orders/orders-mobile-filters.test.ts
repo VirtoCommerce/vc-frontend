@@ -1,5 +1,5 @@
-import { shallowMount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
 import OrdersMobileFilters from "./orders-mobile-filters.vue";
 
@@ -22,6 +22,8 @@ const ButtonStub = defineComponent({
   props: { ariaLabel: { type: String, default: undefined } },
   template: "<button><slot /></button>",
 });
+
+enableAutoUnmount(afterEach);
 
 function mountFilters(attrs: Record<string, string> = {}) {
   return shallowMount(OrdersMobileFilters, {
