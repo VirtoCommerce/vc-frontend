@@ -1,6 +1,5 @@
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
 import { MAX_DISPLAY_IN_STOCK_QUANTITY } from "@/core/constants";
 import { createI18n } from "@/i18n";
 import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
@@ -8,28 +7,21 @@ import { uiKit } from "@/ui-kit";
 import enMessages from "../../../../locales/en.json";
 import InStock from "./in-stock.vue";
 
-const themeContext = ref();
+const settings = vi.hoisted((): Record<string, unknown> => ({}));
 
-vi.mock("@/core/composables/useThemeContext", () => ({ useThemeContext: () => ({ themeContext }) }));
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: (moduleId: string) => ({ getSettingValue: (name: string) => settings[`${moduleId}/${name}`] }),
+}));
 
 function setLowStockThreshold(value: unknown) {
-  themeContext.value = {
-    storeSettings: {
-      modules: [
-        {
-          moduleId: "VirtoCommerce.XOrder",
-          settings: [{ name: "XOrder.PurchasedProductsLowStockThreshold", value }],
-        },
-      ],
-    },
-  };
+  settings["VirtoCommerce.XOrder/XOrder.PurchasedProductsLowStockThreshold"] = value;
 }
 
 enableAutoUnmount(afterEach);
 
 describe("in-stock chip", () => {
   beforeEach(() => {
-    themeContext.value = { storeSettings: { modules: [] } };
+    setLowStockThreshold(undefined);
   });
 
   function mountChip(props: InstanceType<typeof InStock>["$props"]) {
