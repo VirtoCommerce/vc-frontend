@@ -6,33 +6,15 @@
   >
     <template #default-container>
       <ul class="pending-invites-widget__list">
-        <li v-for="invite in pendingInvites" :key="invite.id" class="pending-invites-widget__invite">
-          <span class="pending-invites-widget__name">{{ invite.name }}</span>
-
-          <div class="pending-invites-widget__actions">
-            <VcButton
-              size="sm"
-              variant="outline"
-              color="secondary"
-              :aria-label="`${$t('shared.account.pending_invites_widget.reject_button')} ${invite.name}`"
-              :disabled="!!processingOrgId || loading"
-              :loading="processingOrgId === invite.id"
-              @click="reject(invite.id)"
-            >
-              {{ $t("shared.account.pending_invites_widget.reject_button") }}
-            </VcButton>
-
-            <VcButton
-              size="sm"
-              :aria-label="`${$t('shared.account.pending_invites_widget.accept_button')} ${invite.name}`"
-              :disabled="!!processingOrgId || loading"
-              :loading="processingOrgId === invite.id"
-              @click="accept(invite.id)"
-            >
-              {{ $t("shared.account.pending_invites_widget.accept_button") }}
-            </VcButton>
-          </div>
-        </li>
+        <PendingInvite
+          v-for="invite in pendingInvites"
+          :key="invite.id"
+          :name="invite.name"
+          :disabled="!!processingOrgId || loading"
+          :loading="processingOrgId === invite.id"
+          @accept="accept(invite.id)"
+          @reject="reject(invite.id)"
+        />
       </ul>
     </template>
   </VcWidget>
@@ -43,6 +25,7 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useUserPendingInvites } from "@/shared/account/composables/useUserPendingInvites";
 import { useNotifications } from "@/shared/notification";
+import PendingInvite from "./pending-invite.vue";
 
 const { t } = useI18n();
 const notifications = useNotifications();
@@ -101,30 +84,6 @@ async function reject(organizationId: string): Promise<void> {
 .pending-invites-widget {
   &__list {
     @apply divide-y px-[--p-x] pb-5 pt-4;
-  }
-
-  &__invite {
-    @apply flex flex-col items-start gap-3 py-3;
-
-    &:first-child {
-      @apply pt-0;
-    }
-
-    &:last-child {
-      @apply pb-0;
-    }
-
-    @media (width >= theme("screens.sm")) {
-      @apply flex-row items-center justify-between;
-    }
-  }
-
-  &__name {
-    @apply font-bold;
-  }
-
-  &__actions {
-    @apply flex gap-2;
   }
 }
 </style>

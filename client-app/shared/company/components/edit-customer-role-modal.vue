@@ -11,19 +11,7 @@
     </VcAlert>
 
     <div class="edit-customer-role-modal__roles">
-      <div v-for="role in roles" :key="role.id" class="edit-customer-role-modal__role">
-        <div class="edit-customer-role-modal__radio">
-          <VcRadioButton v-model="selectedRoleId" :value="role.id" />
-        </div>
-
-        <div class="edit-customer-role-modal__info">
-          <b>{{ role.name }}</b>
-
-          <div v-if="role.description">
-            {{ role.description }}
-          </div>
-        </div>
-      </div>
+      <CustomerRoleOption v-for="role in roles" :key="role.id" v-model="selectedRoleId" :role="role" />
     </div>
 
     <template #actions="{ close }">
@@ -45,6 +33,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import CustomerRoleOption from "./customer-role-option.vue";
 import type { ExtendedRoleType } from "@/core/types";
 
 interface IEmits {
@@ -76,18 +65,6 @@ const selectedRoleId = computed({
 
   &__roles {
     @apply space-y-4;
-  }
-
-  &__role {
-    @apply flex items-start gap-2;
-  }
-
-  &__radio {
-    @apply pt-0.5;
-  }
-
-  &__info {
-    @apply grow;
   }
 
   &__save {
