@@ -32,6 +32,7 @@ import { getDesign, loadDesignStyles, loadPresetStyles, setDesignAttribute } fro
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { createI18n } from "@/i18n";
 import { init as initModuleBackInStock } from "@/modules/back-in-stock";
+import { init as initCustomerActivity } from "@/modules/customer-activity";
 import { init as initCustomerReviews } from "@/modules/customer-reviews";
 import { init as initializeGoogleAnalytics } from "@/modules/google-analytics";
 import { init as initLoyalty } from "@/modules/loyalty";
@@ -297,6 +298,7 @@ export default async () => {
   void initCustomerReviews(i18n);
   void initializePurchaseRequests(router, i18n);
   void initializeGoogleAnalytics();
+  initCustomerActivity(router);
   void initializeHotjar();
   void initNews(router, i18n);
   void initLoyalty(router, i18n);

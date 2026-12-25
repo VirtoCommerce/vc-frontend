@@ -23,9 +23,9 @@ const mocks = vi.hoisted(() => ({
   category: undefined as { name: string; images?: { url?: string }[] } | undefined,
   paginationMode: "infinite_scroll",
   // What the next products request resolves with.
-  response: { items: [] as Product[], totalCount: 0 },
+  response: { items: [] as Product[], totalCount: 0, isSuperseded: false },
   // What the next "load more" request resolves with.
-  moreResponse: { items: [] as Product[], totalCount: 0 },
+  moreResponse: { items: [] as Product[], totalCount: 0, isSuperseded: false },
   // The next request never settles (a rejection cannot stand in: the page's watcher lets it escape unhandled).
   stallNextRequest: false,
   // The requests of the page mounted last (a page left by an earlier test may still have a debounced one due).
@@ -172,7 +172,12 @@ vi.mock("@/shared/catalog/composables", async () => {
             return new Promise<never>(() => undefined);
           }
 
-          const { items, totalCount } = mocks.response;
+          const { items, totalCount, isSuperseded } = mocks.response;
+
+          // An older request answers its caller and leaves the page to the newer one.
+          if (isSuperseded) {
+            return Promise.resolve({ items, totalCount, isSuperseded });
+          }
 
           products.value = items;
           totalProductsCount.value = totalCount;
@@ -182,15 +187,19 @@ vi.mock("@/shared/catalog/composables", async () => {
             pageHistory.value.push(page ?? 1);
           }
 
-          return Promise.resolve({ items, totalCount });
+          return Promise.resolve({ items, totalCount, isSuperseded });
         }),
         fetchMoreProducts: vi.fn(() => {
-          const { items, totalCount } = mocks.moreResponse;
+          const { items, totalCount, isSuperseded } = mocks.moreResponse;
+
+          if (isSuperseded) {
+            return Promise.resolve({ items, totalCount, isSuperseded });
+          }
 
           products.value = products.value.concat(items);
           totalProductsCount.value = totalCount;
 
-          return Promise.resolve({ items, totalCount });
+          return Promise.resolve({ items, totalCount, isSuperseded });
         }),
         applyFilters: vi.fn(),
         applyFiltersOnly: vi.fn(),
@@ -415,8 +424,8 @@ beforeEach(() => {
   mocks.category = undefined;
   mocks.updateLocalizedUrl.mockReset();
   mocks.paginationMode = "infinite_scroll";
-  mocks.response = { items: [PRODUCT, OTHER_PRODUCT], totalCount: 2 };
-  mocks.moreResponse = { items: [], totalCount: 0 };
+  mocks.response = { items: [PRODUCT, OTHER_PRODUCT], totalCount: 2, isSuperseded: false };
+  mocks.moreResponse = { items: [], totalCount: 0, isSuperseded: false };
   mocks.stallNextRequest = false;
   mocks.requests = [];
   mocks.productsOptions = {};
@@ -430,7 +439,7 @@ afterEach(() => {
 describe("category page in a barcode lookup", () => {
   describe("single hit", () => {
     it("opens the product page when the code matched exactly one product", async () => {
-      mocks.response = { items: [PRODUCT], totalCount: 1 };
+      mocks.response = { items: [PRODUCT], totalCount: 1, isSuperseded: false };
       const replace = stubLeavingThePage();
 
       await mountAt("/search?barcode=150701");
@@ -627,9 +636,27 @@ describe("category page in a barcode lookup", () => {
       });
     });
 
+    // The term and the count on the page are the newer request's, which reports them itself.
+    it("reports no results for a request a newer one took over from", async () => {
+      mocks.response = { items: [PRODUCT], totalCount: 7, isSuperseded: true };
+      await mountAt("/search?q=hat");
+
+      expect(reportedEvents()).toEqual([]);
+
+      mocks.response = { items: [PRODUCT], totalCount: 7, isSuperseded: false };
+      await router.push("/search?q=hats");
+      await waitForRequests(2);
+
+      expect(mocks.analytics).toHaveBeenCalledWith(
+        "viewSearchResults",
+        "hats",
+        expect.objectContaining({ results_count: 7 }),
+      );
+    });
+
     // The list is never seen, but the search happened and found one product.
     it("reports the search but not the list when a single hit opens the product", async () => {
-      mocks.response = { items: [PRODUCT], totalCount: 1 };
+      mocks.response = { items: [PRODUCT], totalCount: 1, isSuperseded: false };
       await scan("4006");
       const replace = stubLeavingThePage();
 
@@ -651,7 +678,7 @@ describe("category page with infinite scroll", () => {
   }
 
   it("reports only the products a loaded page added in its view_item_list", async () => {
-    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3, isSuperseded: false };
 
     await mountAt("/catalog");
 
@@ -666,9 +693,20 @@ describe("category page with infinite scroll", () => {
     expect(calls[1][2]).toEqual(expect.objectContaining({ item_list_id: "category_undefined_page_2" }));
   });
 
+  it("reports nothing of a loaded page that a newer list took over from", async () => {
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3, isSuperseded: true };
+
+    await mountAt("/search?q=hat");
+    mocks.analytics.mockClear();
+    wrapper!.findComponent({ name: "CategoryProducts" }).vm.$emit("changePage", 2);
+    await flushPromises();
+
+    expect(mocks.analytics).not.toHaveBeenCalled();
+  });
+
   // The kept cards and page count answer the old query: a page of the new one would be added to them.
   it("loads no other page while a new query is still on its way", async () => {
-    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3, isSuperseded: false };
 
     await mountAt("/catalog");
     mocks.stallNextRequest = true;
@@ -684,7 +722,7 @@ describe("category page with infinite scroll", () => {
   });
 
   it("reports a selected product with the page list and the position it was reported at", async () => {
-    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3 };
+    mocks.moreResponse = { items: [THIRD_PRODUCT], totalCount: 3, isSuperseded: false };
 
     await mountAt("/catalog");
 

@@ -1,7 +1,14 @@
+import { sumBy } from "lodash-es";
 import { ValidationErrorObjectType } from "@/core/enums";
 import { LOYALTY_VALIDATION_ERROR_MESSAGE_KEYS } from "../enums";
 import type { ItemForAddBulkItemsToCartResultsModalType } from "../types";
-import type { ShortCartFragment, LineItemType, OrderLineItemType, ValidationErrorType } from "@/core/api/graphql/types";
+import type {
+  ShortCartFragment,
+  ShortLineItemFragment,
+  LineItemType,
+  OrderLineItemType,
+  ValidationErrorType,
+} from "@/core/api/graphql/types";
 import type { NamedValue } from "vue-i18n";
 
 export type LoyaltyValidationMessageType = { code: string; text: string };
@@ -62,9 +69,46 @@ export function isSameCouponCode(code: string | undefined, otherCode: string | u
   return !!normalized && normalized === otherCode?.trim().toLowerCase();
 }
 
+type CartItemsType = { items: Pick<ShortLineItemFragment, "productId" | "quantity">[] };
+
+/** How many of a product the cart has more than before, over all its lines: a configuration has a line of its own. */
+export function getAddedQuantity(
+  cart: CartItemsType | undefined,
+  productId: string,
+  previousCart?: CartItemsType,
+): number {
+  return Math.max(getQuantityInCart(cart, productId) - getQuantityInCart(previousCart, productId), 0);
+}
+
+function getQuantityInCart(cart: CartItemsType | undefined, productId: string): number {
+  const lines = cart?.items.filter((item) => item.productId === productId);
+
+  return sumBy(lines, (item) => item.quantity);
+}
+
+/**
+ * By the cart an addition answered with: no cart is a request that failed. The quantity has to have grown as well, since
+ * the error for a configurable product without its options does not name the product.
+ * @param previousCart - the cart before the addition, needed when it may have had the product already
+ */
+export function isAddedToCart(
+  cart: (CartItemsType & Pick<ShortCartFragment, "validationErrors">) | undefined,
+  productId: string,
+  previousCart?: CartItemsType,
+): boolean {
+  return (
+    !!cart &&
+    getAddedQuantity(cart, productId, previousCart) > 0 &&
+    !cart.validationErrors.some(
+      (error) => error.objectType === ValidationErrorObjectType.CatalogProduct && error.objectId === productId,
+    )
+  );
+}
+
 export function getItemsForAddBulkItemsToCartResultsModal(
   inputItems: OrderLineItemType[] | LineItemType[],
   cart: ShortCartFragment,
+  previousCart?: ShortCartFragment,
 ): ItemForAddBulkItemsToCartResultsModalType[] {
   return inputItems.map<ItemForAddBulkItemsToCartResultsModalType>((item) => ({
     productExists: !!item.product,
@@ -73,8 +117,6 @@ export function getItemsForAddBulkItemsToCartResultsModal(
     sku: item.sku,
     quantity: item.quantity,
     slug: item.product?.slug,
-    isAddedToCart: !cart.validationErrors.some(
-      (error) => error.objectType == ValidationErrorObjectType.CatalogProduct && error.objectId === item.productId,
-    ),
+    isAddedToCart: isAddedToCart(cart, item.productId, previousCart),
   }));
 }
