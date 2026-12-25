@@ -9,7 +9,7 @@
     bg-color="transparent"
     no-padding
   >
-    <VcTypography tag="h1" class="order-payment-result__title">
+    <VcTypography ref="title" tag="h1" tabindex="-1" class="order-payment-result__title">
       {{ $t(success ? "pages.account.order_payment.success.title" : "pages.account.order_payment.failure.title") }}
     </VcTypography>
 
@@ -79,7 +79,9 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, useTemplateRef } from "vue";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
+import type { VcTypography } from "@/ui-kit/components";
 
 interface IProps {
   order: CustomerOrderType;
@@ -93,6 +95,13 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");
+
+// The result replaces the form and its focused Pay button, so the heading takes the focus and voices the outcome.
+onMounted(() => {
+  title.value?.$el.focus();
+});
 </script>
 
 <style lang="scss">
