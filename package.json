@@ -6,7 +6,7 @@
     "url": "https://virtocommerce.com"
   },
   "license": "SEE LICENSE IN LICENSE.txt",
-  "version": "2.66.0",
+  "version": "2.67.0",
   "private": true,
   "type": "module",
   "scripts": {
