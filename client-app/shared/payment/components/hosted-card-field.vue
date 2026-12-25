@@ -1,19 +1,24 @@
 <template>
   <div class="hosted-card-field" :class="`hosted-card-field--${provider}`">
-    <VcLabel required>{{ label }}</VcLabel>
+    <VcLabel :id="`${id}-label`" required>{{ label }}</VcLabel>
 
     <!-- The provider SDK mounts its iframe into this element by id. -->
     <div
       :id="id"
+      role="group"
+      :aria-labelledby="`${id}-label`"
+      :aria-describedby="hasError ? `${id}-error` : undefined"
       class="hosted-card-field__host form-control"
       :class="{ 'hosted-card-field__host--invalid': invalid }"
     ></div>
 
-    <VcInputDetails v-if="invalid && errorMessage" :message="errorMessage" error />
+    <VcInputDetails v-if="hasError" :id="`${id}-error`" :message="errorMessage" error />
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+
 interface IProps {
   id: string;
   label: string;
@@ -22,7 +27,9 @@ interface IProps {
   errorMessage?: string;
 }
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
+
+const hasError = computed(() => props.invalid && !!props.errorMessage);
 </script>
 
 <style lang="scss">
