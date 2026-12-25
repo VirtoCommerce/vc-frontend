@@ -35,16 +35,7 @@
           <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
             <div v-if="group.items.length" class="space-y-3">
               <!-- Vendor -->
-              <div class="flex max-w-full gap-2 max-xs:flex-col">
-                <VendorName :name="group.vendor?.name" class="min-w-0" />
-
-                <VcRating
-                  v-if="$cfg.vendor_rating_enabled && group.vendor?.rating"
-                  :review-count="group.vendor.rating.reviewCount"
-                  :value="group.vendor.rating.value"
-                  size="xs"
-                />
-              </div>
+              <VendorHeading :vendor="group.vendor" />
 
               <OrderLineItems :items="group.items" />
             </div>
@@ -73,32 +64,7 @@
       <template #sidebar>
         <!-- Order Data Widget -->
         <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-first mb-5">
-          <div class="flex flex-col gap-1.5 text-sm">
-            <div v-if="order.createdDate">
-              <span class="font-black"> {{ $t("common.labels.created") }}: </span>
-              {{ $d(order.createdDate) }}
-            </div>
-
-            <div v-if="order.status" class="flex items-center gap-2">
-              <span class="font-black"> {{ $t("common.labels.status") }}: </span>
-
-              <OrderStatus size="sm" :status="order.status" :display-value="order.statusDisplayValue" />
-            </div>
-
-            <VcAlert
-              v-if="order.cancelReason"
-              class="mt-2.5"
-              :color="
-                String(order.status).toLowerCase() === String(OrderStatusCode.CANCELLED).toLowerCase()
-                  ? 'danger'
-                  : 'warning'
-              "
-              icon="exclamation-circle"
-              variant="outline-dark"
-            >
-              {{ order.cancelReason }}
-            </VcAlert>
-          </div>
+          <OrderData :order="order" />
         </VcWidget>
 
         <div class="space-y-5">
@@ -127,19 +93,9 @@
 
           <!-- Shipping Method Card -->
           <VcWidget v-if="!allItemsAreDigital && shipment" :title="$t('common.titles.shipping_method')">
-            <div class="flex items-center gap-4 text-base">
-              <VcImage
-                :alt="shipmentMethodName"
-                :src="shipment.shippingMethod?.logoUrl"
-                class="size-12 print:hidden"
-                lazy
-              />
-
-              <span class="min-w-0 break-words">
-                {{ shipmentMethodName }}
-                ({{ shipment.price?.formattedAmount }})
-              </span>
-            </div>
+            <OrderMethodInfo :name="shipmentMethodName" :logo-url="shipment.shippingMethod?.logoUrl">
+              ({{ shipment.price?.formattedAmount }})
+            </OrderMethodInfo>
           </VcWidget>
 
           <!-- Shipping Address Card -->
@@ -157,18 +113,7 @@
 
           <!-- Payment Method section -->
           <VcWidget v-if="payment?.paymentMethod" :title="$t('common.titles.payment_method')">
-            <div class="flex items-center gap-4 text-base">
-              <VcImage
-                :alt="paymentMethodName"
-                :src="payment.paymentMethod.logoUrl"
-                class="size-12 print:hidden"
-                lazy
-              />
-
-              <span class="min-w-0 break-words">
-                {{ paymentMethodName }}
-              </span>
-            </div>
+            <OrderMethodInfo :name="paymentMethodName" :logo-url="payment.paymentMethod.logoUrl" />
           </VcWidget>
         </div>
       </template>
@@ -183,17 +128,19 @@ import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
-import { OrderStatusCode } from "@/core/constants/order-status.ts";
-import { useUserOrder, OrderLineItems, OrderStatus } from "@/shared/account";
+import { useUserOrder, OrderLineItems } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
 import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis.ts";
-import { AddressInfo, VendorName } from "@/shared/common";
+import { AddressInfo } from "@/shared/common";
 import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
+import OrderData from "@/shared/account/components/order-data.vue";
+import OrderMethodInfo from "@/shared/account/components/order-method-info.vue";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
 import AddressInfoModal from "@/shared/common/components/address-info-modal.vue";
+import VendorHeading from "@/shared/common/components/vendor-heading.vue";
 
 type ShipmentType = "delivery" | "pick_up";
 

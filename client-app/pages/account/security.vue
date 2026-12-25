@@ -35,39 +35,17 @@
             class="security__keys"
             tabindex="-1"
           >
-            <li v-for="key in signInMethod.keys" :key="key.id" class="security__key">
-              <VcIcon class="security__key-icon" :name="extensionProps?.getKeyIcon?.(key) ?? 'key'" />
-
-              <div class="security__key-info">
-                <div class="security__key-name">
-                  {{ getKeyName(key) }}
-                </div>
-
-                <div class="security__key-details">
-                  {{ getKeyDetails(key, extensionProps) }}
-                </div>
-              </div>
-
-              <VcButton
-                v-if="signInMethod.canRenameKey"
-                icon="edit"
-                variant="ghost"
-                color="neutral"
-                size="sm"
-                :aria-label="$t('pages.account.security.rename_key_label', { name: getKeyName(key) })"
-                @click="openRenameModal(signInMethod, key)"
-              />
-
-              <VcButton
-                v-if="signInMethod.canDeleteKey"
-                icon="trash"
-                variant="ghost"
-                color="neutral"
-                size="sm"
-                :aria-label="$t('pages.account.security.delete_key_label', { name: getKeyName(key) })"
-                @click="openDeleteModal(signInMethod, key)"
-              />
-            </li>
+            <SignInKeyRow
+              v-for="key in signInMethod.keys"
+              :key="key.id"
+              :name="getKeyName(key)"
+              :details="getKeyDetails(key, extensionProps)"
+              :icon="extensionProps?.getKeyIcon?.(key)"
+              :renamable="signInMethod.canRenameKey"
+              :deletable="signInMethod.canDeleteKey"
+              @rename="openRenameModal(signInMethod, key)"
+              @delete="openDeleteModal(signInMethod, key)"
+            />
           </ul>
 
           <p
@@ -102,6 +80,7 @@ import type { SignInMethodContributionType } from "@/shared/account/types";
 import type { VcButton } from "@/ui-kit/components";
 import type { ComponentPublicInstance } from "vue";
 import RenameSignInKeyModal from "@/shared/account/components/rename-sign-in-key-modal.vue";
+import SignInKeyRow from "@/shared/account/components/sign-in-key-row.vue";
 
 type SignInMethodType = NonNullable<GetSignInMethodsQuery["signInMethods"]>[number];
 
@@ -237,26 +216,6 @@ function openDeleteModal(signInMethod: SignInMethodType, key: SignInKeyType): vo
 
   &__keys {
     @apply divide-y rounded border;
-  }
-
-  &__key {
-    @apply flex items-center gap-3 px-4 py-3;
-  }
-
-  &__key-icon {
-    @apply shrink-0 text-neutral-500;
-  }
-
-  &__key-info {
-    @apply min-w-0 grow;
-  }
-
-  &__key-name {
-    @apply truncate font-bold;
-  }
-
-  &__key-details {
-    @apply text-sm text-neutral-600;
   }
 
   &__empty {

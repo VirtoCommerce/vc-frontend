@@ -17,31 +17,20 @@
     </template>
 
     <div class="divide-y rounded border">
-      <div
+      <PaymentMethodOption
         v-for="method in availableMethods"
         :key="method.code"
-        class="flex items-center justify-between space-x-4 px-5 py-6 lg:py-4"
-      >
-        <VcImage :src="method.logoUrl" class="size-10" lazy />
-
-        <div class="grow overflow-hidden text-ellipsis">
-          {{ method.name }}
-        </div>
-
-        <div class="flex w-20 items-center justify-end lg:justify-center">
-          <VcIcon v-if="method.code === selectedMethod?.code" :size="24" class="text-success-600" name="circle-check" />
-
-          <VcButton v-else variant="outline" size="sm" class="flex-none" @click="setMethod(method)">
-            {{ $t("shared.checkout.payment_method_modal.select_button") }}
-          </VcButton>
-        </div>
-      </div>
+        :method="method"
+        :selected="method.code === selectedMethod?.code"
+        @select="setMethod(method)"
+      />
     </div>
   </VcModal>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import PaymentMethodOption from "./payment-method-option.vue";
 import type { PaymentMethodType } from "@/core/api/graphql/types";
 
 interface IEmits {

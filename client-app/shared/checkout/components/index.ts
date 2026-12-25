@@ -2,6 +2,7 @@ export { default as AcceptedGifts } from "./accepted-gifts.vue";
 export { default as BillingDetailsSection } from "./billing-details-section.vue";
 export { default as OrderCommentSection } from "./order-comment-section.vue";
 export { default as OrderSummary } from "./order-summary.vue";
+export { default as PaymentMethodOption } from "./payment-method-option.vue";
 export { default as PickupLocationCard } from "./pickup-location-card.vue";
 export { default as PlaceOrder } from "./place-order.vue";
 export { default as ProceedTo } from "./proceed-to.vue";

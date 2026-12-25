@@ -1,91 +1,56 @@
 <template>
   <div class="form-group" v-if="!hideForm">
-    <div class="flex flex-col xl:flex-row">
-      <div class="xl:w-2/3">
-        <div>
-          <VcLabel required>{{ labels.number }}</VcLabel>
+    <BankCardSection>
+      <HostedCardField
+        id="cardNumberPlaceholder"
+        :label="labels.number"
+        provider="datatrans"
+        :invalid="!validationResult?.fields?.cardNumber?.valid"
+        :error-message="$t('shared.payment.bank_card_form.errors.card_number')"
+      />
 
-          <div
-            id="cardNumberPlaceholder"
-            class="datatrans-input-wrap form-control"
-            :class="{ invalid: !validationResult?.fields?.cardNumber?.valid }"
-          ></div>
+      <VcInput
+        v-model.trim="cardholderName"
+        :label="labels.cardholderName"
+        :message="formErrors.cardholderName"
+        :error="!!formErrors.cardholderName"
+        :disabled="disabled"
+        required
+        class="mt-3"
+        test-id-input="card-holder-input"
+      />
 
-          <div
-            v-if="!validationResult?.fields?.cardNumber?.valid"
-            class="vc-input-details vc-input-details--hide-empty vc-input-details--error"
-          >
-            <div class="vc-input-details__message">{{ $t("shared.payment.bank_card_form.errors.card_number") }}</div>
-          </div>
-        </div>
-
+      <div class="mt-3 flex flex-col gap-x-6 gap-y-3 sm:flex-row">
         <VcInput
-          v-model.trim="cardholderName"
-          :label="labels.cardholderName"
-          :message="formErrors.cardholderName"
-          :error="!!formErrors.cardholderName"
+          v-model="expirationDate"
+          :mask="dateMaskOptions"
+          :label="labels.expirationDate"
+          :placeholder="labels.datePlaceholder"
+          :message="expirationDateErrors"
+          :error="!!expirationDateErrors"
           :disabled="disabled"
+          name="expirationDate"
+          autocomplete="off"
+          minlength="7"
+          maxlength="7"
+          class="min-w-32 basis-1/4"
           required
-          class="mt-3"
-          test-id-input="card-holder-input"
+          test-id-input="expiration-date-input"
         />
 
-        <div class="mt-3 flex flex-col gap-x-6 gap-y-3 sm:flex-row">
-          <VcInput
-            v-model="expirationDate"
-            :mask="dateMaskOptions"
-            :label="labels.expirationDate"
-            :placeholder="labels.datePlaceholder"
-            :message="expirationDateErrors"
-            :error="!!expirationDateErrors"
-            :disabled="disabled"
-            name="expirationDate"
-            autocomplete="off"
-            minlength="7"
-            maxlength="7"
-            class="min-w-32 basis-1/4"
-            required
-            test-id-input="expiration-date-input"
-          />
-
-          <div class="min-w-32 basis-1/4">
-            <VcLabel required>{{ labels.securityCode }}</VcLabel>
-
-            <div
-              id="cvvPlaceholder"
-              class="form-control datatrans-input-wrap"
-              :class="{ invalid: !validationResult?.fields?.cvv?.valid }"
-            ></div>
-
-            <div
-              v-if="!validationResult?.fields?.cvv?.valid"
-              class="vc-input-details vc-input-details--hide-empty vc-input-details--error"
-            >
-              <div class="vc-input-details__message">
-                {{ $t("shared.payment.bank_card_form.errors.security_code") }}
-              </div>
-            </div>
-          </div>
-        </div>
+        <HostedCardField
+          id="cvvPlaceholder"
+          :label="labels.securityCode"
+          provider="datatrans"
+          :invalid="!validationResult?.fields?.cvv?.valid"
+          :error-message="$t('shared.payment.bank_card_form.errors.security_code')"
+          class="min-w-32 basis-1/4"
+        />
       </div>
-
-      <CardLabels class="mt-5" />
-    </div>
+    </BankCardSection>
   </div>
 
-  <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-    <PaymentPolicies />
-
-    <VcButton
-      :disabled="!isValidBankCard"
-      :loading="loading"
-      class="flex-1 md:order-first md:flex-none"
-      data-test-id="pay-now-button"
-      @click="sendPaymentData"
-    >
-      {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-    </VcButton>
-  </div>
+  <PaymentActions :disabled="!isValidBankCard" :loading="loading" class="mt-6 xl:mt-8" @pay="sendPaymentData" />
 </template>
 
 <script setup lang="ts">
@@ -102,10 +67,11 @@ import { Logger } from "@/core/utilities";
 import { isExpirationDateValid } from "@/core/utilities/date";
 import { useNotifications } from "@/shared/notification";
 import { readCssVar } from "@/ui-kit/utilities";
-import PaymentPolicies from "./payment-policies.vue";
+import BankCardSection from "./bank-card-section.vue";
+import HostedCardField from "./hosted-card-field.vue";
+import PaymentActions from "./payment-actions.vue";
 import type { CustomerOrderType, KeyValueType } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
-import CardLabels from "@/shared/payment/components/card-labels.vue";
 
 const emit = defineEmits<IEmits>();
 
@@ -462,26 +428,3 @@ function removeScript() {
 
 onUnmounted(removeScript);
 </script>
-
-<style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
-
-.datatrans-input-wrap {
-  --color: var(--vc-input-base-color, var(--color-primary-500));
-  border-radius: var(--radius);
-
-  @apply h-11 text-base relative m-px px-3 appearance-none bg-transparent border bg-additional-50 leading-none w-full min-w-0;
-
-  // Focus lives inside the iframe, so the host page cannot match it — the SDK's
-  // focused class is the only signal, and the wrapper carries the ring.
-  &.focused {
-    @include focus-ring;
-  }
-
-  &.invalid {
-    --color: var(--vc-input-error-color, var(--color-danger-500));
-
-    @apply border-[--color];
-  }
-}
-</style>

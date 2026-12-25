@@ -14,64 +14,20 @@
         <!-- Title skeleton -->
         <div v-else class="w-2/3 bg-neutral-200 text-3xl md:w-1/3">{{ props.listName ?? "&nbsp;" }}</div>
 
-        <div class="order-last mt-8 flex flex-wrap gap-3 md:ms-0 md:mt-0 md:shrink-0 lg:my-0">
-          <VcButton
-            data-test-id="add-all-to-cart-button"
-            :disabled="loading || !pagedListItems.length"
-            size="sm"
-            variant="outline"
-            prepend-icon="cart"
-            class="w-full md:order-last md:w-auto"
-            @click="addAllListItemsToCart"
-          >
-            {{ $t("shared.wishlists.list_details.add_all_to_cart_button") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !pagedListItems.length"
-            :loading="createCartFromWishlistLoading"
-            size="sm"
-            prepend-icon="cart-check"
-            class="w-full md:order-last md:w-auto"
-            @click="buyNow"
-          >
-            {{ $t("common.buttons.buy_now") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !isDirty || !list"
-            size="sm"
-            variant="outline"
-            prepend-icon="save-v2"
-            class="grow"
-            @click="openSaveChangesModal"
-          >
-            {{ $t("common.buttons.save_changes") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !list"
-            size="sm"
-            variant="outline"
-            prepend-icon="settings"
-            class="grow"
-            @click="openListSettingsModal"
-          >
-            {{ $t("shared.wishlists.list_details.list_settings_button") }}
-          </VcButton>
-
-          <VcButton
-            v-if="canShare"
-            :disabled="loading"
-            size="sm"
-            variant="outline"
-            prepend-icon="users"
-            class="grow"
-            @click="openShareListModal"
-          >
-            {{ $t("shared.wishlists.list_card.share_button") }}
-          </VcButton>
-        </div>
+        <WishlistDetailsActions
+          :busy="loading"
+          :has-items="!!pagedListItems.length"
+          :dirty="isDirty"
+          :list-ready="!!list"
+          :buy-now-loading="createCartFromWishlistLoading"
+          :shareable="canShare"
+          class="order-last mt-8 md:ms-0 md:mt-0 md:shrink-0 lg:my-0"
+          @add-all-to-cart="addAllListItemsToCart"
+          @buy-now="buyNow"
+          @save-changes="openSaveChangesModal"
+          @open-settings="openListSettingsModal"
+          @share="openShareListModal"
+        />
       </div>
 
       <div ref="listElement" class="mt-5 w-full">
@@ -166,6 +122,7 @@ import type {
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
+import WishlistDetailsActions from "@/shared/wishlists/components/wishlist-details-actions.vue";
 
 interface IProps {
   listId: string;
