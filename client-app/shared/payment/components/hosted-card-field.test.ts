@@ -37,7 +37,8 @@ describe("HostedCardField", () => {
     const host = mountField();
 
     expect(host.id).toBe("cardNumber-container");
-    expect(host.getAttribute("role")).toBe("group");
+    expect(host.tagName).toBe("FIELDSET");
+    expect(host.hasAttribute("role")).toBe(false);
     expect(referenced(host, "aria-labelledby")).toContain("Card number");
     expect(host.hasAttribute("aria-describedby")).toBe(false);
   });

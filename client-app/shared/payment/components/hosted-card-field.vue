@@ -3,14 +3,13 @@
     <VcLabel :id="labelId" required>{{ label }}</VcLabel>
 
     <!-- The provider SDK mounts its iframe into this element by id. -->
-    <div
+    <fieldset
       :id="id"
-      role="group"
       :aria-labelledby="labelId"
       :aria-describedby="hasError ? errorId : undefined"
       class="hosted-card-field__host form-control"
       :class="{ 'hosted-card-field__host--invalid': invalid }"
-    ></div>
+    ></fieldset>
 
     <VcInputDetails v-if="hasError" :id="errorId" :message="errorMessage" error />
   </div>
