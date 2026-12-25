@@ -80,7 +80,7 @@ void initPayment();
     @apply text-center font-bold text-danger;
 
     @media (width >= theme("screens.md")) {
-      @apply text-left;
+      @apply text-start;
     }
   }
 
