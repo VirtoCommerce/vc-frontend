@@ -360,12 +360,12 @@ import type { FacetItemType, FacetValueItemType, ISortInfo } from "@/core/types"
 import type { ExtendedContactType } from "@/shared/company";
 import type { INotification } from "@/shared/notification";
 
-const BLOCKING_STATUSES: string[] = [
+const BLOCKING_STATUSES = new Set<string>([
   ContactStatus.Invited,
   ContactStatus.Rejected,
   ContactStatus.Deleted,
   ContactStatus.Locked,
-];
+]);
 
 const { t, te } = useI18n();
 const { translate: translateIdentityError } = useErrorsTranslator<IdentityErrorInfoType>("identity_error");
@@ -440,7 +440,7 @@ function canLoginOnBehalfOf(contact: ExtendedContactType): boolean {
   }
 
   const status = getDisplayStatus(contact);
-  const isBlocked = !!account.lockedState || (!!status && BLOCKING_STATUSES.includes(status));
+  const isBlocked = !!account.lockedState || (!!status && BLOCKING_STATUSES.has(status));
 
   return !isBlocked && isCustomer(account);
 }
