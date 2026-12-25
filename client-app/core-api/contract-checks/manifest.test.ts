@@ -324,7 +324,7 @@ describe("pluginContributions", () => {
   it("fails the build when public/plugin.json did not reach the output", () => {
     const { plugin, context } = withPluginJson({ id: "p" });
 
-    expect(() => plugin.closeBundle.call(context)).toThrow(/dist\/plugin.json is missing/);
+    expect(() => plugin.closeBundle.call(context)).toThrow(/dist[\\/]plugin.json is missing/);
   });
 
   it("fails the build when there is no plugin.json at all", () => {

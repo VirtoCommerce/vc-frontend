@@ -170,18 +170,34 @@ function _useAuth() {
       params.set("organization_id", organizationId);
     }
 
-    getTokenParams.value = params;
-
     try {
       if (!isAuthorizing.value) {
+        getTokenParams.value = params;
         await (getTokenRequest = getToken(true));
       } else {
         await getTokenRequest;
       }
     } catch {
+      if (isOrganizationSwitchRefused()) {
+        return;
+      }
+
       state.value = { ...INITIAL_STATE };
       void broadcast.emit(unauthorizedErrorEvent, undefined, TabsType.CURRENT);
     }
+  }
+
+  // The current tokens stay valid when only the requested organization is refused.
+  function isOrganizationSwitchRefused(): boolean {
+    const isSwitch = !!getTokenParams.value?.has("organization_id");
+
+    return (
+      isSwitch &&
+      !!errors.value?.some(
+        ({ code }) =>
+          code === IdentityErrors.INVALID_ORGANIZATION_ID || code === IdentityErrors.USER_IS_LOCKED_IN_ORGANIZATION,
+      )
+    );
   }
 
   async function unauthorize() {
