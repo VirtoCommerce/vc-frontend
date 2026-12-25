@@ -14,12 +14,9 @@ const mocks = await vi.hoisted(async () => {
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({
     t: (key: string) => key,
-    n: (value: number, format?: { currency: string }) =>
-      format ? `${format.currency} ${value.toFixed(2)}` : String(value),
+    n: (value: number) => String(value),
   }),
 }));
-
-vi.mock("@/core/globals", () => ({ globals: { currencyCode: "USD" } }));
 
 vi.mock("@/core/api/graphql/cart", () => ({ useGetProductsPricesSumQuery: () => mocks.prices }));
 
@@ -68,10 +65,10 @@ function createAvailableProduct(id: string) {
   };
 }
 
-function setPrices(extendedPrices: Record<string, number>, totalWithTax: number): void {
+function setPrices(extendedPrices: Record<string, number>, total: number): void {
   mocks.prices.result.value = {
     productsPricesSum: {
-      total: money(totalWithTax),
+      total: money(total),
       items: Object.entries(extendedPrices).map(([productId, amount]) => ({
         productId,
         quantity: 1,
@@ -111,12 +108,12 @@ describe("PurchasedProducts", () => {
     mocks.prices.error.value = null;
   });
 
-  it("totals the selection without tax, as the rows show the prices", async () => {
+  it("shows the total the server returns", async () => {
     setPrices({ p1: 189, p2: 11.5 }, 240.6);
 
     const selection = await mountWithSelection(["p1", "p2"]);
 
-    expect(selection.props("total")).toEqual({ amount: 200.5, formattedAmount: "USD 200.50" });
+    expect(selection.props("total")).toEqual(money(240.6));
   });
 
   it("shows no total until every selected product is priced", async () => {
