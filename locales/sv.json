@@ -126,6 +126,7 @@
       "status": "Status",
       "date": "Datum",
       "created_date": "Skapat datum",
+      "print_page_number": "Sida {page} av {pages}",
       "sort_by": "Sortera efter:",
       "sku": "SKU",
       "true_property": "Ja",

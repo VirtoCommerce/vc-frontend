@@ -28,9 +28,10 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { toRef } from "vue";
 import { providePickupFilterContext } from "@/shared/checkout/composables/usePickupFilterContext";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { SelectAddressMapDesktop, SelectAddressMapMobile } from "./select-address-map";
 import type { PickupLocationType } from "./select-address-map";
 import type { IPickupFilterContext } from "@/shared/checkout/composables/usePickupFilterContext";

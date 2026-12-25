@@ -154,7 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -164,6 +164,7 @@ import { useReturnDraft } from "@/modules/returns/composables/useReturnDraft";
 import { useReturnReasons } from "@/modules/returns/composables/useReturnReasons";
 import { useReturnStatusLabel } from "@/modules/returns/composables/useReturnStatusLabel";
 import { BackButtonInHeader } from "@/shared/layout";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type { ReturnDraftLineType } from "@/modules/returns/types";
 import ReturnLineAttachments from "@/modules/returns/components/return-line-attachments.vue";
 import ReturnQuantityInput from "@/modules/returns/components/return-quantity-input.vue";

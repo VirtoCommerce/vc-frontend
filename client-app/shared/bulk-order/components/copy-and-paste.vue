@@ -26,8 +26,9 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { ref } from "vue";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { validateQuantity } from "../utils";
 import type { InputNewBulkItemType } from "@/core/api/graphql/types";
 

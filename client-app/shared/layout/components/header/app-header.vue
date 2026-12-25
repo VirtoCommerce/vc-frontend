@@ -26,22 +26,24 @@
 
         <MegaMenu v-if="isMegamenuShown" :stuck="isStuck" />
       </div>
-
-      <div class="app-header__print">
-        <VcImage :src="logoUrl" :alt="$context.storeName" class="app-header__print-logo" />
-
-        <Created />
-      </div>
     </template>
+
+    <!-- Outside the switch above: the logo prints whichever header the page shows -->
+    <div class="app-header__print">
+      <VcImage :src="logoUrl" :alt="$context.storeName" class="app-header__print-logo" />
+
+      <Created />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useElementBounding, useCssVar } from "@vueuse/core";
+import { useElementBounding, useCssVar } from "@vueuse/core";
 import { computed, onActivated, onDeactivated, ref, watch } from "vue";
 import { useNavigations, useWhiteLabeling, useThemeContext } from "@/core/composables";
 import { DESKTOP_MENU_MODES } from "@/core/constants";
 import { useUser } from "@/shared/account";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import AnnouncementBar from "../announcement-bar/announcement-bar.vue";
 import Created from "../print/created.vue";
@@ -139,7 +141,7 @@ onDeactivated(() => {
   }
 
   &__print {
-    @apply hidden items-start justify-between;
+    @apply hidden items-end justify-between border-b-2 border-primary pb-2.5 mb-5;
 
     @media print {
       @apply flex;
@@ -147,7 +149,7 @@ onDeactivated(() => {
   }
 
   &__print-logo {
-    @apply h-12;
+    @apply h-9;
   }
 }
 </style>

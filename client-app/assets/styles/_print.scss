@@ -1,4 +1,25 @@
+@mixin page-footer-box {
+  font-family: theme("fontFamily.base");
+  font-size: theme("fontSize.xxs.0");
+  color: theme("colors.neutral.600");
+}
+
 @media print {
+  // No `size`: the paper is the one chosen in the print dialog (Letter, A4).
+  @page {
+    margin: 0.5in 0.5in 0.65in;
+
+    // Their text (the store name, the page number) comes from `usePrintPageFooter`.
+    // `@apply` does not compile inside a page-margin box.
+    @bottom-left {
+      @include page-footer-box;
+    }
+
+    @bottom-right {
+      @include page-footer-box;
+    }
+  }
+
   html {
     @apply h-full min-h-screen;
   }

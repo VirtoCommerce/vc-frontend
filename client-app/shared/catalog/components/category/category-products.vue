@@ -107,13 +107,14 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useResizeObserver, useWindowScroll } from "@vueuse/core";
+import { useResizeObserver, useWindowScroll } from "@vueuse/core";
 import { computed, onMounted, ref, toRef, useTemplateRef, watch } from "vue";
 import { useBrowserTarget } from "@/core/composables";
 import { DEFAULT_PAGE_SIZE, PAGE_LIMIT } from "@/core/constants";
 import { ProductCard, ProductSkeletonGrid, ProductSkeletonList } from "@/shared/catalog/components";
 import { useCardsMotion } from "@/shared/catalog/composables/useCardsMotion";
 import { CATALOG_PAGINATION_MODES } from "@/shared/catalog/constants/catalog";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import CategoryProductsHead from "./category-products-head.vue";
 import type { Product } from "@/core/api/graphql/types";

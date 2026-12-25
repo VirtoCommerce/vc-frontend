@@ -331,7 +331,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, onClickOutside, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind, onClickOutside } from "@vueuse/core";
 import { computed, onMounted, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -355,6 +355,7 @@ import { useOrganizationContactsFilterFacets } from "@/shared/company/composable
 import { ContactStatus } from "@/shared/company/types";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
 import type { FacetItemType, FacetValueItemType, ISortInfo } from "@/core/types";
 import type { ExtendedContactType } from "@/shared/company";

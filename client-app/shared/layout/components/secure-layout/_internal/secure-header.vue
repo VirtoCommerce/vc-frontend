@@ -63,7 +63,7 @@ watch(
   }
 
   &__status {
-    @apply flex;
+    @apply flex items-center gap-3;
   }
 }
 </style>

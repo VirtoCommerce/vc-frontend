@@ -259,13 +259,14 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { sortBy } from "lodash-es";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { PAGE_LIMIT } from "@/core/constants";
 import { isEqualAddresses, isMemberAddressType } from "@/core/utilities";
 import { providePickupFilterContext } from "@/shared/checkout/composables/usePickupFilterContext";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type { MemberAddressType } from "@/core/api/graphql/types";
 import type { AnyAddressType, ISortInfo } from "@/core/types";
 import type { IPickupFilterContext } from "@/shared/checkout/composables/usePickupFilterContext";

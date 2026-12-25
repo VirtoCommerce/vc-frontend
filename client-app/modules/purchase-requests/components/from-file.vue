@@ -47,10 +47,11 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useNewPurchaseRequest } from "@/modules/purchase-requests/composables/useNewPurchaseRequest";
+import { useBreakpoints } from "@/ui-kit/composables";
 
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const isMobile = breakpoints.smaller("lg");

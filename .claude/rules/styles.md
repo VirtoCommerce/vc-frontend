@@ -156,7 +156,7 @@ listed before the kit's, so the kit's scales win.
 20. Mobile-first. An upper bound is `(width < theme("screens.lg"))`. **`max-width: theme("screens.lg")` is a
     bug**: it also matches exactly 1024px and overlaps the `min-width: lg` rule.
 21. Breakpoints (`ui-kit/constants/tailwind.ts`): xs 480, sm 640, md 768, lg 1024, xl 1280, **2xl 1500**.
-    No px literals in media queries; JS uses `BREAKPOINTS` with VueUse `useBreakpoints`, not hardcoded numbers.
+    No px literals in media queries; JS uses `BREAKPOINTS` with `useBreakpoints` from `@/ui-kit/composables` (VueUse's, kept on the screen layout while printing), not hardcoded numbers.
     A width the design names that isn't on this scale snaps to the nearest step (900 → `lg`). Changing or adding a
     step is a design-system decision: `BREAKPOINTS`, `core/constants/tailwind.ts` and
     `core-api/contract/tailwind-preset.cjs` move together — never to make one design fit.

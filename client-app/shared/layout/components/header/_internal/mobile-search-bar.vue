@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { useElementBounding, useBreakpoints, useLocalStorage } from "@vueuse/core";
+import { useElementBounding, useLocalStorage } from "@vueuse/core";
 import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useThemeContext } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -76,6 +76,7 @@ import {
 } from "@/core/utilities";
 import { useBarcodeSearch, useSearchPhraseInUrl } from "@/shared/layout/composables/useBarcodeSearch";
 import { useSearchBar } from "@/shared/layout/composables/useSearchBar";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import BarcodeScanner from "./search-bar/barcode-scanner.vue";
 import SearchDropdown from "./search-dropdown.vue";

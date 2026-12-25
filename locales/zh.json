@@ -126,6 +126,7 @@
       "status": "状态",
       "date": "日期",
       "created_date": "创建日期",
+      "print_page_number": "第 {page} 页，共 {pages} 页",
       "sort_by": "排序方式：",
       "sku": "SKU",
       "true_property": "是",

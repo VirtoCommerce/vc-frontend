@@ -143,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core";
+import { breakpointsTailwind, useMediaQuery } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -155,6 +155,7 @@ import { getKeywordText, toSearchPhrase } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { facets, useUserOrders } from "@/shared/account/composables/useUserOrders";
 import { getFilterExpression, useUserOrdersFilter } from "@/shared/account/composables/useUserOrdersFilter";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { useOrderScope } from "../composables";
 import OrdersDesktopFilters from "./orders/orders-desktop-filters.vue";
 import OrdersFilterChips from "./orders/orders-filter-chips.vue";
