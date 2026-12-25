@@ -73,6 +73,6 @@ describe("PaymentMethodOption", () => {
     await flushPromises();
 
     expect(option.find("button").exists()).toBe(false);
-    expect(document.activeElement).toBe(option.get(".payment-method-option").element);
+    expect(document.activeElement).toBe(option.getComponent(PaymentMethodOption).element);
   });
 });

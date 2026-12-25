@@ -25,7 +25,7 @@ function mountField(props: { invalid?: boolean; errorMessage?: string } = {}) {
     global: { components: { VcLabel }, stubs: { VcInputDetails } },
   });
 
-  return wrapper.get(".hosted-card-field__host").element;
+  return wrapper.get("fieldset").element;
 }
 
 function referenced(host: Element, attribute: string): string | undefined {
@@ -37,7 +37,6 @@ describe("HostedCardField", () => {
     const host = mountField();
 
     expect(host.id).toBe("cardNumber-container");
-    expect(host.tagName).toBe("FIELDSET");
     expect(host.hasAttribute("role")).toBe(false);
     expect(referenced(host, "aria-labelledby")).toContain("Card number");
     expect(host.hasAttribute("aria-describedby")).toBe(false);
