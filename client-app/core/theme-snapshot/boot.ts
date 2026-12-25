@@ -1,5 +1,5 @@
 import { START_LOCATION } from "vue-router";
-import { Logger } from "@/core/utilities";
+import { Logger, withTimeout } from "@/core/utilities";
 import { isSiteBuilderEnabled } from "./enabled";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import {
@@ -9,6 +9,7 @@ import {
   requestThemeSnapshot,
   takeBootThemeSnapshotRequest,
 } from "./request";
+import { setupThemePreview } from "./theme-preview";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeSnapshotRequest } from "./request";
 import type { IPublishedTheme } from "./types";
@@ -40,6 +41,7 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
   const request = takeBootThemeSnapshotRequest() ?? requestThemeSnapshot(fallback);
   let outcome: OutcomeType | undefined;
   let refetch: Promise<OutcomeType> | undefined;
+  let preview: Promise<void> | undefined;
   const settled = readOutcome(request).then((value) => {
     outcome = value;
     return value;
@@ -52,6 +54,7 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
 
   return {
     prepare(context) {
+      preview = setupThemePreview(context.storeId);
       void settled.then((value) => {
         if (isForOtherContext(value, context)) {
           void getRefetch(context)();
@@ -59,6 +62,8 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
       });
     },
     async settle(context) {
+      await preview;
+
       if (!outcome) {
         void settled.then((value) => acceptLate(value, context, getRefetch(context)));
         return;
@@ -176,18 +181,5 @@ async function readOutcome(request: IThemeSnapshotRequest): Promise<OutcomeType>
     return { result: readThemeSnapshotResponse(await request.response, cultureName, permalink) };
   } catch (error) {
     return { error };
-  }
-}
-
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), timeoutMs);
-  });
-
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    clearTimeout(timer);
   }
 }

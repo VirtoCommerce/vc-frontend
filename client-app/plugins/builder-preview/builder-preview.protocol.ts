@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
-import { isRecord, Logger } from "@/core/utilities";
+import { isRecord, isStringRecord, Logger } from "@/core/utilities";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
-import type { IThemeDraft, IThemePageDocument, ThemePageType } from "@/core/theme-snapshot";
+import type { IThemeDraft, IThemePageDocument, IThemeStyles, ThemePageType } from "@/core/theme-snapshot";
 import type { IThemeConfig } from "@/core/types";
 import type { CONTENT_FILE_OBJECT_TYPE, PAGES_OBJECT_TYPE } from "@/shared/common/constants/slug-object-types";
 import type { IPageContent, IPageTemplate } from "@/shared/static-content/types";
@@ -49,7 +49,84 @@ export type PreviewV2MessageType =
   | IRenderMessage
   | { type: "draft"; theme: IThemeDraft }
   | { type: "inspector"; enabled: boolean }
-  | { type: "colorScheme"; scheme: "light" | "dark" };
+  | { type: "colorScheme"; scheme: "light" | "dark" }
+  | { type: "themeSources"; theme: string; files: Record<string, string> }
+  | GalleryMessageType;
+
+/** A design's look for the design gallery's scene: its palette, the dark one, its `styles.json` and `design.json` fonts. */
+export interface ISceneLookMessage {
+  type: "sceneLook";
+  id: string;
+  preset: Record<string, string>;
+  darkPreset?: Record<string, string>;
+  styles?: IThemeStyles;
+  /** An own design's font stylesheets, Google's only: the answer's CSS then holds these fonts too. */
+  fonts?: string[];
+}
+
+/** What the design gallery asks for. */
+export type GalleryMessageType = { type: "sceneKit" } | ISceneLookMessage | { type: "presets" };
+
+/** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
+export interface IThemeViolation {
+  file: string;
+  line: number;
+  rule: string;
+  message: string;
+}
+
+/**
+ * Sent after the newest `themeSources` (a build that a newer one overtakes sends nothing): the theme's CSS, empty
+ * when Sass or Tailwind failed, with `error` set.
+ */
+export interface IThemeBuiltData {
+  theme: string;
+  css: string;
+  sourcesHash: string;
+  builtWith: string;
+  /** What Site Builder refuses the theme for. */
+  violations: IThemeViolation[];
+  /** The bundled designs' style rules the CSS breaks (`style/…`): Site Builder takes the theme anyway. */
+  hints: IThemeViolation[];
+  error?: string;
+}
+
+/**
+ * The answer to `sceneKit`: a small scene of the storefront's own components and the stylesheets it needs, for the
+ * design gallery to show in a sandboxed frame. Every `url()` is absolute.
+ */
+export interface ISceneKitData {
+  builtWith: string;
+  /** The scene's markup: one root element, without scripts or event attributes. */
+  html: string;
+  /** The storefront's stylesheets, without the theme's and the designs' own; the font files the scene needs are in it. */
+  css: string;
+  /** Stylesheets of another origin, which cannot be read here, but Google's fonts: `css` holds those. */
+  cssHrefs?: string[];
+  /** A bundled design's CSS, under `html[data-design="<name>"]`; `""` for the classic design. */
+  designs: Record<string, string>;
+  /** A bundled design's font stylesheets that could not be put in its CSS, for the frame to link. */
+  designFonts: Record<string, string[]>;
+}
+
+/** The answer to `sceneLook`: what the storefront writes for the look, as stylesheet text, its fonts included. */
+export interface ISceneLookData {
+  id: string;
+  css: string;
+}
+
+/** A preset the storefront bundles: its palette and its dark one. */
+export interface IPresetData {
+  name: string;
+  light: Record<string, string>;
+  dark?: Record<string, string>;
+}
+
+/** The answer to `presets`: every preset the storefront bundles, in its order, and the one the store's palette is on. */
+export interface IPresetsData {
+  presets: IPresetData[];
+  active?: string;
+}
 
 /** Sent after every render and whenever the page's data changes the template choice. */
 export interface IResolvedData {
@@ -64,10 +141,23 @@ export interface IResolvedData {
   overriddenByWhiteLabeling: string[];
 }
 
-const PREVIEW_V2_TYPES = new Set(["render", "draft", "inspector", "colorScheme"]);
+const PREVIEW_V2_TYPES = new Set([
+  "render",
+  "draft",
+  "inspector",
+  "colorScheme",
+  "themeSources",
+  "sceneKit",
+  "sceneLook",
+  "presets",
+]);
 
 export function isPreviewV2Type(type: string): boolean {
   return PREVIEW_V2_TYPES.has(type);
+}
+
+export function isGalleryMessage(message: { type: string }): message is GalleryMessageType {
+  return message.type === "sceneKit" || message.type === "sceneLook" || message.type === "presets";
 }
 
 export function isPreviewV2Message(value: unknown): value is PreviewV2MessageType & { source: "builder" } {
@@ -91,6 +181,20 @@ export function isPreviewV2Message(value: unknown): value is PreviewV2MessageTyp
       return isRecord(value.theme);
     case "inspector":
       return typeof value.enabled === "boolean";
+    case "themeSources":
+      return typeof value.theme === "string" && isStringRecord(value.files);
+    case "sceneKit":
+    case "presets":
+      return true;
+    case "sceneLook":
+      return (
+        isNonEmptyString(value.id) &&
+        isStringRecord(value.preset) &&
+        (value.darkPreset === undefined || isStringRecord(value.darkPreset)) &&
+        (value.styles === undefined || isRecord(value.styles)) &&
+        (value.fonts === undefined ||
+          (Array.isArray(value.fonts) && value.fonts.every((href) => typeof href === "string")))
+      );
     default:
       return value.scheme === "light" || value.scheme === "dark";
   }

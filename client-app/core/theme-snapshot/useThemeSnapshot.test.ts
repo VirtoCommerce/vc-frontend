@@ -106,6 +106,38 @@ describe("useThemeSnapshot", () => {
       setDraft({ styles: null });
       expect(theme.value?.styles).toBeUndefined();
     });
+
+    it("takes the shown own design's styles, none when it has none, and the theme's again once it is gone", async () => {
+      const { theme, setPublished, setShownDesign } = await loadThemeSnapshot();
+      const design = { name: "sb-ocean", css: "", fonts: [], preset: { light: {} } };
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, styles: PUBLISHED_STYLES } });
+
+      setShownDesign({ ...design, styles: { shadow: "none" } });
+      expect(theme.value?.styles).toEqual({ shadow: "none" });
+
+      setShownDesign(design);
+      expect(theme.value?.styles).toBeUndefined();
+
+      setShownDesign(undefined);
+      expect(theme.value?.styles).toEqual(PUBLISHED_STYLES);
+    });
+  });
+
+  describe("theme design", () => {
+    const PUBLISHED = { name: "sb-published", cssUrl: "/published.css", fonts: [], preset: { light: {} } };
+    const BUILT = { name: "sb-draft", css: "", fonts: [], preset: { light: {} } };
+
+    it("shows a version with the published design, and a draft with the built one again", async () => {
+      const { theme, setPublished, setBuiltDesign, setDraft } = await loadThemeSnapshot();
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, design: PUBLISHED } });
+      setBuiltDesign(BUILT);
+
+      setDraft({ isVersion: true, design: null });
+      expect(theme.value?.design?.name).toBe("sb-published");
+
+      setDraft({});
+      expect(theme.value?.design?.name).toBe("sb-draft");
+    });
   });
 
   describe("theme customSections", () => {

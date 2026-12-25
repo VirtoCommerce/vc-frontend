@@ -99,6 +99,21 @@ describe("startThemeSnapshot", () => {
     expect(useThemeSnapshot().theme.value?.menus[0].name).toBe("main");
   });
 
+  it("has the look the designer signed a link to in place once settled, over the published one", async () => {
+    window.history.replaceState(null, "", "/designer-preview?themePreview=link");
+    mockFetch({ design: { name: "soft" } });
+    leaveBootRequest(Promise.resolve(snapshotResponse()));
+
+    const boot = startThemeSnapshot({ domain: "localhost" });
+    boot?.prepare({ storeId: STORE_ID, cultureName: "en-US" });
+    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+
+    expect(useThemeSnapshot().theme.value?.design?.name).toBe("soft");
+    expect(useThemeSnapshot().published.value?.publication).toBe(3);
+    useThemeSnapshot().setDraft(undefined);
+    window.history.replaceState(null, "", "/");
+  });
+
   it("keeps what the response says is at the permalink the inline script asked for", async () => {
     mockFetch();
     const slug = {

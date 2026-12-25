@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createApp, ref } from "vue";
+import { createI18n } from "vue-i18n";
+import { createMemoryHistory, createRouter } from "vue-router";
+import * as uiKit from "@/ui-kit/components";
+import { answerDesignGallery } from "./scene-kit";
+import type { App, Component } from "vue";
+
+vi.mock("@/core/composables/useWhiteLabeling", () => ({
+  useWhiteLabeling: () => ({ logoUrl: ref("/logo.svg"), darkLogoUrl: ref() }),
+}));
+
+const INTER = "https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap";
+const LORA = "https://fonts.googleapis.com/css2?family=Lora";
+
+function createStorefront(): App {
+  const app = createApp({ render: () => null });
+  app.use(createI18n({ legacy: false, locale: "en", messages: { en: {} }, missingWarn: false, fallbackWarn: false }));
+  app.use(createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] }));
+  app.config.globalProperties.$context = { storeName: "Store" } as never;
+  Object.entries(uiKit).forEach(([name, component]) => app.component(name, component as Component));
+
+  return app;
+}
+
+describe("answerDesignGallery", () => {
+  const fetchMock = vi.fn<(url: string) => Promise<Response>>();
+  const post = vi.fn();
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockImplementation((url) =>
+      Promise.resolve(new Response(`@font-face { font-family: "${new URL(url).searchParams.get("family")}"; }`)),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  function askLook(fonts?: string[]): Promise<void> {
+    return answerDesignGallery(
+      createStorefront(),
+      {
+        type: "sceneLook",
+        id: "scene-1",
+        preset: { color_primary_500: "#f00" },
+        styles: { fonts: [{ family: "Inter", source: "google", weights: [400] }] },
+        fonts,
+      },
+      post,
+    );
+  }
+
+  it("puts the styles' and the own design's fonts in the look's CSS, Google's only", async () => {
+    await askLook([LORA, "https://fonts.test/other.css"]);
+
+    const { id, css } = post.mock.calls[0][1];
+    expect(id).toBe("scene-1");
+    expect(css).toContain('font-family: "Inter:wght@400"');
+    expect(css).toContain('font-family: "Lora"');
+    expect(css).not.toContain("@import");
+    expect(fetchMock.mock.calls.map(([url]) => url).filter((url) => !url.endsWith(".svg"))).toEqual([LORA, INTER]);
+  });
+
+  it("imports a font stylesheet it cannot read, before every rule", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await askLook();
+
+    expect(post.mock.calls[0][1].css).toMatch(/^@import url\("https:\/\/fonts\.googleapis\.com\/css2\?family=Inter/);
+  });
+
+  it("draws the card of the kit's own parts, so its button is placed under the image, title and price", async () => {
+    await answerDesignGallery(createStorefront(), { type: "sceneKit" }, post);
+
+    const scene = document.createElement("div");
+    scene.innerHTML = post.mock.calls[0][1].html;
+    const parts = scene.querySelector(".vc-product-card__content")?.children ?? [];
+
+    expect(scene.querySelector(".vc-product-card__media .vc-product-image img")).not.toBeNull();
+    expect([...parts].map(({ classList }) => classList[0])).toEqual([
+      "vc-product-card__expander",
+      "vc-product-title",
+      "vc-product-price",
+      "vc-product-button",
+    ]);
+    expect(scene.querySelector(".design-scene__header img")?.getAttribute("src")).toMatch(/^http.*\/logo\.svg$/);
+    expect(scene.querySelector(".design-scene__aside .vc-widget")).not.toBeNull();
+  });
+
+  it("embeds the font files Cloudflare serves from the storefront's own address, without CORS headers", async () => {
+    const style = document.createElement("style");
+    style.textContent =
+      "@font-face {font-family:'Lato';font-style:normal;font-weight:400;src:url(/cf-fonts/s/lato/5.2.7/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131;font-display:swap;}";
+    document.head.append(style);
+    fetchMock.mockImplementation(() =>
+      Promise.resolve({
+        ok: true,
+        text: () => Promise.resolve(""),
+        blob: () => Promise.resolve(new Blob(["font"], { type: "font/woff2" })),
+      } as Response),
+    );
+
+    await answerDesignGallery(createStorefront(), { type: "sceneKit" }, post);
+    style.remove();
+
+    const { css } = post.mock.calls[0][1];
+    expect(css).toMatch(/font-family: ?"?'?Lato/);
+    expect(css).toContain("data:font/woff2;base64,Zm9udA==");
+    expect(css).not.toContain("/cf-fonts/");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain(
+      new URL("/cf-fonts/s/lato/5.2.7/latin/400/normal.woff2", document.baseURI).href,
+    );
+  });
+});

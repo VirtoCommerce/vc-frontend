@@ -83,6 +83,43 @@ export interface IThemeStyles {
   shadow?: "none" | "strong";
 }
 
+/** A theme Site Builder compiled from its sources: it replaces the bundled design and its palette. */
+export interface IThemeDesign {
+  /** `sb-…`, the value of `html[data-design]` and of `html[data-preset]`. */
+  name: string;
+  /** The compiled CSS: Site Builder's `/api/site-builder/theme/css/…` path, on the storefront's own origin. */
+  cssUrl: string;
+  /** Google Fonts stylesheets. */
+  fonts: string[];
+  preset: IThemePalette;
+  /** Its `styles.json`: in place of the theme's styles once its CSS shows. */
+  styles?: IThemeStyles;
+}
+
+/**
+ * A design bundled with the storefront that the theme picks by name, in place of the storefront's own choice: it has no
+ * CSS and no preset of its own, so the theme's palette and styles still apply.
+ */
+export interface IThemeBuiltInDesign {
+  /** `classic` or a folder of `client-app/designs/`: the catalog's `theme.designs`. */
+  name: string;
+  /** Always empty: the bundled design loads its own fonts. */
+  fonts: string[];
+  /** Never set: what tells it from an own design. */
+  css?: undefined;
+  cssUrl?: undefined;
+}
+
+/** The published theme's design, or in the preview the one built from the designer's sources, with its CSS inline. */
+export interface IThemeViewDesign {
+  name: string;
+  cssUrl?: string;
+  css?: string;
+  fonts: string[];
+  preset: IThemePalette;
+  styles?: IThemeStyles;
+}
+
 /** A setting of a section schema, as the designer builds its form from it. */
 export interface IThemeSchemaField {
   id?: string;
@@ -124,8 +161,12 @@ export interface IThemeSnapshot {
   header?: IThemeSectionGroup;
   footer?: IThemeSectionGroup;
   brand?: IThemeBrand;
+  /** Ignored with an own `design` once its CSS shows. */
   palette?: IThemePalette;
+  /** Ignored with an own `design` once its CSS shows. */
   styles?: IThemeStyles;
+  /** Kept only when valid; outranks the bundled design. */
+  design?: IThemeDesign | IThemeBuiltInDesign;
   /** Keyed by section type. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's public base URL: a custom section's images come only from under it. */
@@ -160,6 +201,13 @@ export interface IThemeDraft {
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
   assetsBaseUrl?: string;
+  /**
+   * A bundled design the theme picks, over the design built from the designer's sources and the published one; `null`:
+   * the storefront's own design. Left out, or anything else: the built design, else the published one.
+   */
+  design?: IThemeBuiltInDesign | null;
+  /** A version from the history: it shows with the published design, whatever `design` says. */
+  isVersion?: boolean;
 }
 
 export interface IThemeSlugPage {
@@ -199,6 +247,8 @@ export interface IThemeView {
   brand: IThemeBrand;
   palette?: IThemePalette;
   styles?: IThemeStyles;
+  /** Once an own design's CSS shows, `palette` is left out and `styles` are the design's; a bundled one keeps them. */
+  design?: IThemeViewDesign | IThemeBuiltInDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;

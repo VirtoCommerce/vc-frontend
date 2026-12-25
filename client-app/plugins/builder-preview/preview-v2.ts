@@ -18,6 +18,7 @@ import {
 } from "@/core/theme-snapshot";
 import { DESIGNER_PREVIEW_PATH } from "@/core/theme-snapshot/query";
 import { Logger } from "@/core/utilities";
+import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import {
   BUILT_IN_TEMPLATES,
   getTemplateConditionDescriptors,
@@ -25,11 +26,12 @@ import {
   useStaticPage,
   useThemeTemplates,
 } from "@/shared/static-content";
+import { getThemeCatalog } from "@/shared/static-content/custom-sections/kit/theme-catalog";
 import { withPreviewId } from "./builder-preview.protocol";
 import { findEditableTexts, InlineTextEditor } from "./inline-text-editor";
 import { SectionOverlay } from "./section-overlay";
 import { installLeavingLinkGuard } from "./utils";
-import type { IRenderMessage, IResolvedData } from "./builder-preview.protocol";
+import type { IRenderMessage, IResolvedData, IThemeBuiltData } from "./builder-preview.protocol";
 import type { IEditableText, IEndedEdit } from "./inline-text-editor";
 import type { PageBuilderSchemaItemType, PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { SharedComponentOverlay } from "./shared-component-overlay";
@@ -38,7 +40,15 @@ import type { IThemeConfigPreset } from "@/core/types";
 import type { ICustomSectionKitCatalog } from "@/shared/static-content/custom-sections/kit/catalog";
 import type { Router } from "vue-router";
 
-export const PREVIEW_CAPABILITIES = ["templates", "layouts", "groups", "inline-edit", "color-scheme", "inspector"];
+export const PREVIEW_CAPABILITIES = [
+  "templates",
+  "layouts",
+  "groups",
+  "inline-edit",
+  "color-scheme",
+  "inspector",
+  "design-scene",
+];
 
 const LOG_SCOPE = "[builder-preview]";
 
@@ -53,7 +63,10 @@ interface ITemplateSchema {
   previewMessage?: { templateKey?: string };
 }
 
-/** `kit`: the tags and behaviors custom section templates may use, so the agent and the server learn them. */
+/**
+ * `kit`: the tags and behaviors custom section templates may use, so the agent and the server learn them. `theme`:
+ * what a Site Builder theme folder is built against; a storefront without it gets no `themeSources`.
+ */
 export function buildPreviewCatalog(
   schemas: PageBuilderSchemaType,
   kit: ICustomSectionKitCatalog,
@@ -64,6 +77,7 @@ export function buildPreviewCatalog(
     paletteTokens: { light: tokensOf(presets), dark: tokensOf(darkPresets) },
     styleTokens: STYLE_TOKENS,
     kit,
+    theme: getThemeCatalog(),
   };
 
   return {
@@ -133,7 +147,7 @@ interface IPreviewV2Options {
 
 export function createPreviewV2(options: IPreviewV2Options) {
   const { router, body, blocker, post } = options;
-  const { setDraft, published, setPublished, theme: renderedTheme } = useThemeSnapshot();
+  const { setDraft, published, setPublished, setBuiltDesign, theme: renderedTheme } = useThemeSnapshot();
   const { setOpenTemplate, lastResolution, setLastResolution } = useThemeTemplates();
   const { staticPagePreview, staticPagePreviewSubject } = useStaticPage();
   const { setColorModeOverride } = useDarkMode();
@@ -147,6 +161,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
   let heldDraft: IThemeDraft | undefined;
   /** The message that answers an edit of the item: the render for the page, the draft for the header and footer. */
   let awaitedAnswer: AnswerKindType | undefined;
+  /** Only the newest `themeSources` is answered and shown. */
+  let lastThemeBuild = 0;
   /** An ended edit keeps its text until the designer answers it. */
   let endedEdit: (IEndedEdit & { answer: AnswerKindType }) | undefined;
 
@@ -408,6 +424,52 @@ export function createPreviewV2(options: IPreviewV2Options) {
     await showRender(render.selection ? { ...render, selection: { ...render.selection, scroll: true } } : render);
   }
 
+  /**
+   * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless it
+   * breaks a rule Site Builder refuses CSS for, or does not compile; then the last safe build stays. A folder's
+   * violations alone do not hold it back.
+   */
+  async function buildTheme(theme: string, files: Record<string, string>): Promise<void> {
+    lastThemeBuild += 1;
+
+    const build = lastThemeBuild;
+    const builtWith = import.meta.env.APP_VERSION;
+    let data: IThemeBuiltData;
+
+    try {
+      const { compileTheme } = await import("./theme-compiler");
+      const { css, sourcesHash, violations, hints, error, folder, isSafe } = await compileTheme(
+        theme,
+        files,
+        renderedTheme.value?.assetsBaseUrl,
+      );
+
+      if (build !== lastThemeBuild) {
+        return;
+      }
+
+      if (isSafe) {
+        setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset, styles: folder.styles });
+      }
+
+      data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };
+    } catch (error) {
+      // A theme compiler chunk that fails to load answers with an error; the preview does not reload for it.
+      ignoreChunkLoadFailure(error);
+      Logger.error(`${LOG_SCOPE} The theme "${theme}" was not built`, error);
+
+      if (build !== lastThemeBuild) {
+        return;
+      }
+
+      const message = error instanceof Error ? error.message : String(error);
+
+      data = { theme, css: "", sourcesHash: "", builtWith, violations: [], hints: [], error: message };
+    }
+
+    post("themeBuilt", data);
+  }
+
   installLeavingLinkGuard(blocker);
 
   applyInteraction();
@@ -421,6 +483,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
     hover: (sectionId: string | null) => overlay.hover(sectionId),
     refreshInteraction: applyInteraction,
     isPageInputAllowed,
+    buildTheme,
   };
 }
 

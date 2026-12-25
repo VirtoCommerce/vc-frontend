@@ -6,13 +6,14 @@ import { useWhiteLabeling } from "@/core/composables/useWhiteLabeling";
 import { globals, setGlobals } from "@/core/globals";
 import { getThemeVariableName } from "@/core/plugins/config.plugin";
 import { getBuilderOrigin, isSiteBuilderEnabled, isPreviewV2Frame, PREVIEW_PROTOCOL } from "@/core/theme-snapshot";
-import { DESIGNER_PREVIEW_PATH } from "@/core/theme-snapshot/query";
+import { DESIGNER_PREVIEW_PATH, THEME_PREVIEW_PARAMS } from "@/core/theme-snapshot/query";
 import { Logger } from "@/core/utilities";
 import { useStaticPage } from "@/shared/static-content";
 import { templateBlocks } from "@/shared/static-content/components";
 import {
   addBuilderMessageListener,
   createPreviewLoadedNotifier,
+  isGalleryMessage,
   isPreviewV2Type,
   withPreviewId,
 } from "./builder-preview.protocol";
@@ -28,7 +29,12 @@ import {
   normalizeSharedComponentBoundaries,
 } from "./shared-component-overlay";
 import { getPreviewCultureName, getPreviewPageId, guardPreviewNavigation, installPageInputGuard } from "./utils";
-import type { IRenderMessage, PreviewV2MessageType, TransferDataType } from "./builder-preview.protocol";
+import type {
+  GalleryMessageType,
+  IRenderMessage,
+  PreviewV2MessageType,
+  TransferDataType,
+} from "./builder-preview.protocol";
 import type { PageBuilderPluginOptionsType } from "./models/PageBuilderPluginOptionsType";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { PreviewV2Type } from "./preview-v2";
@@ -230,6 +236,9 @@ function modifyRequests() {
 /** Largest value a CSS `z-index` accepts (2^31 - 1) — keeps the blocker above every storefront element. */
 const MAX_Z_INDEX = 2147483647;
 
+/** Leaves the gallery's answer time for its icons and fonts within the 10 s the designer waits. */
+const GALLERY_LOCALE_WAIT_MS = 3000;
+
 function createOverlay(
   builderOrigin: string,
   isHoverReportedByPreviewV2: () => boolean,
@@ -288,6 +297,7 @@ interface IPreviewContext {
   loadedNotifier: ReturnType<typeof createPreviewLoadedNotifier>;
   schemas: ShallowRef<PageBuilderSchemaType | undefined>;
   previewV2?: PreviewV2Type;
+  galleryGate: ReturnType<typeof createGalleryGate>;
   enqueue: (task: () => Promise<void>) => void;
 }
 
@@ -310,7 +320,10 @@ function getPreviewV2(context: IPreviewContext): PreviewV2Type | undefined {
       allowNavigation: (url) => {
         allowedNavigation = url;
       },
-      applyLocale: applyPreviewLocale,
+      applyLocale: async (cultureName) => {
+        await applyPreviewLocale(cultureName);
+        context.galleryGate.open();
+      },
       hasPreviewToken: () => !!previewToken,
       sharedComponents: context.sharedComponentOverlay ?? undefined,
       enqueue: context.enqueue,
@@ -329,6 +342,33 @@ function toTransferData(message: IRenderMessage): TransferDataType {
     cultureName: message.cultureName,
     sharedComponentBoundaries: message.sharedComponentBoundaries,
   };
+}
+
+/** Opens once the first render's language is applied, or a time after the first wait when that does not happen. */
+function createGalleryGate(): { open: () => void; wait: () => Promise<void> } {
+  let open = () => {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+
+  return {
+    open,
+    wait: () => {
+      timer ??= setTimeout(open, GALLERY_LOCALE_WAIT_MS);
+      return opened;
+    },
+  };
+}
+
+function answerGallery(context: IPreviewContext, data: GalleryMessageType): void {
+  void context.galleryGate
+    .wait()
+    .then(() => import("./scene-kit"))
+    .then(({ answerDesignGallery }) =>
+      answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
+    )
+    .catch((error) => Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error));
 }
 
 async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2MessageType): Promise<void> {
@@ -353,6 +393,15 @@ async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2M
       break;
     case "colorScheme":
       previewV2.setColorScheme(data.scheme);
+      break;
+    case "themeSources":
+      // Off the queue: renders do not wait for a build.
+      void previewV2.buildTheme(data.theme, data.files);
+      break;
+    case "sceneKit":
+    case "sceneLook":
+    case "presets":
+      answerGallery(context, data);
       break;
   }
 }
@@ -556,6 +605,12 @@ function createMessageQueue(): (task: () => Promise<void>) => void {
 
 function handleMessages(context: IPreviewContext) {
   return addBuilderMessageListener(window, context.builderOrigin, window.parent, (data) => {
+    // The design gallery gives up on an answer after a time, so it waits for the first render's language only.
+    if (context.previewV2 && isGalleryMessage(data)) {
+      answerGallery(context, data);
+      return;
+    }
+
     context.enqueue(() => handleMessage(context, data));
   });
 }
@@ -596,6 +651,7 @@ export default {
         builderOrigin,
         loadedNotifier,
         schemas: shallowRef(),
+        galleryGate: createGalleryGate(),
         enqueue: createMessageQueue(),
         // Protocol 1 never lets the page take input; protocol 2 does with the inspector off.
         ...createOverlay(
@@ -633,6 +689,13 @@ export default {
       if (cultureName) {
         query.set("cultureName", cultureName);
       }
+      const current = new URLSearchParams(globalThis.location.search);
+      Object.values(THEME_PREVIEW_PARAMS).forEach((name) => {
+        const value = current.get(name);
+        if (value) {
+          query.set(name, value);
+        }
+      });
       await options.router.push(`${DESIGNER_PREVIEW_PATH}?${query.toString()}`);
     }
   },

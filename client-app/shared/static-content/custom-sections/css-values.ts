@@ -14,7 +14,7 @@ type CssTokenType =
   | { type: "open" | "close" };
 
 /** Functions whose argument names what the browser loads. */
-const IMAGE_FUNCTIONS = new Set([
+export const IMAGE_FUNCTIONS: ReadonlySet<string> = new Set([
   "url",
   "image-set",
   "-webkit-image-set",
@@ -119,7 +119,8 @@ function isAllowedToken(token: CssTokenType, state: IValueState, assetsBaseUrl: 
   }
 }
 
-function isDynamicFunction(name: string): boolean {
+/** Whether the function decides a value only when the page renders; a custom function, `--x()`, does too. */
+export function isDynamicFunction(name: string): boolean {
   return DYNAMIC_FUNCTIONS.has(name) || name.startsWith("--");
 }
 

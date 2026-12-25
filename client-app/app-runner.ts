@@ -23,6 +23,7 @@ import {
 } from "@/core/plugins";
 import {
   installThemeSnapshotNavigation,
+  setupThemeDesign,
   setupThemePalette,
   setupThemeStyles,
   startThemeSnapshot,
@@ -277,6 +278,9 @@ export default async () => {
   await addPresetToThemeContext(themePresetName.value ?? themeContext.value.defaultPresetName);
   setupThemePalette(() => !!themePresetName.value);
   setupThemeStyles(toAssetUrl);
+  // A published theme's design outranks `design`; awaited with its styles for 1.5 s at most, and falls back to it on a
+  // load failure.
+  const themeDesignReady = setupThemeDesign(design, () => !!themePresetName.value);
   // Awaited before mount with the design styles, so a preset's stylesheet never paints late.
   const presetStylesReady = loadPresetStyles(themeContext.value.activePresetName ?? "");
 
@@ -386,7 +390,7 @@ export default async () => {
     Logger.warn(message, traceDetails);
   };
 
-  await Promise.all([designStylesReady, presetStylesReady]);
+  await Promise.all([designStylesReady, presetStylesReady, themeDesignReady]);
 
   app.mount(appElement);
 
