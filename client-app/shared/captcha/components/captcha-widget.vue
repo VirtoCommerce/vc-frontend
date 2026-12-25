@@ -1,16 +1,23 @@
 <template>
   <div class="captcha-widget">
-    <VcLoaderWithText v-if="isLoading" class="captcha-widget__loader" :text="$t('shared.captcha.widget.loading')" />
+    <!-- The live regions stay in the page while empty: screen readers announce only what changes inside an existing one -->
+    <div ref="messages" class="captcha-widget__messages" tabindex="-1">
+      <div role="status">
+        <VcLoaderWithText v-if="isLoading" class="captcha-widget__loader" :text="$t('shared.captcha.widget.loading')" />
+      </div>
 
-    <VcAlert v-if="hasError" class="captcha-widget__error" color="danger" size="sm" variant="soft" icon>
-      {{ $t("shared.captcha.widget.load_error") }}
+      <div role="alert">
+        <VcAlert v-if="hasError" class="captcha-widget__error" color="danger" size="sm" variant="soft" icon>
+          {{ $t("shared.captcha.widget.load_error") }}
 
-      <template #actions>
-        <VcButton size="xs" variant="outline" @click="render">
-          {{ $t("shared.captcha.widget.retry") }}
-        </VcButton>
-      </template>
-    </VcAlert>
+          <template #actions>
+            <VcButton size="xs" variant="outline" @click="retry">
+              {{ $t("shared.captcha.widget.retry") }}
+            </VcButton>
+          </template>
+        </VcAlert>
+      </div>
+    </div>
 
     <!-- Test provider: the backend accepts these tokens only when the Simulator is enabled in its settings -->
     <div v-if="isSimulator" class="captcha-widget__simulator">
@@ -55,6 +62,7 @@ const { locale } = useI18n();
 const { isDark } = useDarkMode();
 
 const container = useTemplateRef<HTMLElement>("container");
+const messages = useTemplateRef<HTMLElement>("messages");
 const isLoading = ref(false);
 const hasError = ref(false);
 let widget: CaptchaWidgetHandleType | undefined;
@@ -108,6 +116,12 @@ async function render(): Promise<void> {
   }
 }
 
+function retry(): void {
+  // The button disappears with the error: keep the focus in the dialog, next to the loading message
+  messages.value?.focus();
+  void render();
+}
+
 onMounted(() => void render());
 
 onBeforeUnmount(() => {
@@ -118,7 +132,14 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .captcha-widget {
-  @apply flex flex-col gap-3;
+  &__messages {
+    @apply outline-none;
+  }
+
+  &__loader,
+  &__error {
+    @apply mb-3;
+  }
 
   &__container {
     @apply flex min-h-16 justify-center;
