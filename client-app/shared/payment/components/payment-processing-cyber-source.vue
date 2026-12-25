@@ -1,51 +1,53 @@
 <template>
-  <div ref="root" class="payment-processing-cyber-source form-group">
-    <HostedCardForm>
-      <template #card-number>
-        <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
-      </template>
+  <div ref="root" class="payment-processing-cyber-source">
+    <div class="form-group">
+      <HostedCardForm>
+        <template #card-number>
+          <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
+        </template>
 
-      <template #cardholder="{ fieldClass }">
-        <VcInput
-          v-model.trim="cardholderName"
-          :label="labels.cardholderName"
-          :message="formErrors.cardholderName"
-          :error="!!formErrors.cardholderName"
-          :disabled="disabled"
-          required
-          :class="fieldClass"
-          test-id-input="card-holder-input"
-        />
-      </template>
+        <template #cardholder="{ fieldClass }">
+          <VcInput
+            v-model.trim="cardholderName"
+            :label="labels.cardholderName"
+            :message="formErrors.cardholderName"
+            :error="!!formErrors.cardholderName"
+            :disabled="disabled"
+            required
+            :class="fieldClass"
+            test-id-input="card-holder-input"
+          />
+        </template>
 
-      <template #expiration-date="{ fieldClass }">
-        <VcInput
-          v-model="expirationDate"
-          :mask="dateMaskOptions"
-          :label="labels.expirationDate"
-          :placeholder="labels.datePlaceholder"
-          :message="expirationDateErrors"
-          :error="!!expirationDateErrors"
-          :disabled="disabled"
-          name="expirationDate"
-          autocomplete="off"
-          minlength="9"
-          maxlength="9"
-          :class="fieldClass"
-          required
-          test-id-input="expiration-date-input"
-        />
-      </template>
+        <template #expiration-date="{ fieldClass }">
+          <VcInput
+            v-model="expirationDate"
+            :mask="dateMaskOptions"
+            :label="labels.expirationDate"
+            :placeholder="labels.datePlaceholder"
+            :message="expirationDateErrors"
+            :error="!!expirationDateErrors"
+            :disabled="disabled"
+            name="expirationDate"
+            autocomplete="off"
+            minlength="9"
+            maxlength="9"
+            :class="fieldClass"
+            required
+            test-id-input="expiration-date-input"
+          />
+        </template>
 
-      <template #security-code="{ fieldClass }">
-        <HostedCardField
-          id="securityCode-container"
-          :label="labels.securityCode"
-          provider="cyber-source"
-          :class="fieldClass"
-        />
-      </template>
-    </HostedCardForm>
+        <template #security-code="{ fieldClass }">
+          <HostedCardField
+            id="securityCode-container"
+            :label="labels.securityCode"
+            provider="cyber-source"
+            :class="fieldClass"
+          />
+        </template>
+      </HostedCardForm>
+    </div>
 
     <input id="flexresponse" type="hidden" name="flexresponse" />
 
