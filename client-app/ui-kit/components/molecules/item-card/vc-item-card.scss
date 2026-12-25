@@ -1,0 +1,142 @@
+@use "@/ui-kit/styles/focus-ring" as *;
+
+.vc-item-card {
+  $link: "";
+  $title: "";
+
+  --radius: var(--vc-item-card-radius, var(--vc-radius, 0.5rem));
+  --padding: var(--vc-item-card-padding, 0.875rem);
+  --bg-color: var(--vc-item-card-bg-color, var(--color-additional-50));
+  --border-color: var(--vc-item-card-border-color, var(--color-neutral-200));
+  --divider-color: var(--vc-item-card-divider-color, var(--color-neutral-200));
+  // Dark defaults of the hover tokens are on `html.dark` in _ui-kit-tokens.scss.
+  --hover-shadow: var(--vc-item-card-hover-shadow, theme("boxShadow.md"));
+  --hover-border-color: var(--vc-item-card-hover-border-color, var(--border-color));
+
+  @apply relative flex w-full min-w-0 flex-col gap-1.5 rounded-[--radius] border border-[--border-color] bg-[--bg-color] p-[--padding] text-start text-sm;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @apply transition-[box-shadow,border-color];
+  }
+
+  &--link {
+    $link: &;
+  }
+
+  &--disabled {
+    @apply opacity-60;
+  }
+
+  &__head {
+    @apply flex min-w-0 items-center gap-2.5;
+  }
+
+  &__prepend {
+    @apply flex flex-none items-center;
+  }
+
+  &__initials {
+    @apply flex size-8 flex-none items-center justify-center rounded-full bg-neutral-200 text-xs font-bold text-neutral-950;
+  }
+
+  &__title {
+    $title: &;
+
+    @apply min-w-0 grow truncate font-bold text-neutral-950;
+
+    #{$link} & {
+      @apply text-[--link-color] no-underline;
+
+      &:hover {
+        @apply text-[--link-hover-color];
+      }
+
+      // The link covers the card, its border included.
+      &::after {
+        @apply absolute -inset-px z-[1] rounded-[--radius];
+
+        content: "";
+      }
+
+      // The ring goes around the card, not around the title.
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          @include focus-ring;
+        }
+      }
+    }
+  }
+
+  // `:where` keeps the focus selector to one class.
+  &--link:hover,
+  &--link:has(:where(#{$title}:focus-visible)) {
+    border-color: var(--hover-border-color);
+    box-shadow: var(--hover-shadow);
+  }
+
+  &__custom-title {
+    @apply min-w-0 grow text-neutral-950 [word-break:break-word];
+  }
+
+  &__actions {
+    @apply relative -my-1 -me-1.5 flex flex-none items-center;
+
+    #{$link} & {
+      @apply z-[2];
+    }
+  }
+
+  &__context {
+    @apply flex min-w-0 items-baseline gap-3;
+  }
+
+  &__description {
+    @apply min-w-0 grow text-xs text-neutral-600 [word-break:break-word];
+  }
+
+  &__value {
+    @apply ms-auto flex-none text-end text-base font-bold text-neutral-950;
+  }
+
+  &__content {
+    @apply relative min-w-0 text-xs text-neutral-700 [word-break:break-word];
+
+    #{$link} & {
+      @apply z-[2];
+    }
+  }
+
+  &__footer {
+    @apply mt-1 flex min-w-0 items-center gap-3 border-t border-[--divider-color] pt-2.5;
+  }
+
+  // Zero basis: the status takes its width first, the meta gets the rest.
+  &__meta {
+    @apply flex min-w-0 grow basis-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600;
+  }
+
+  &__meta-item {
+    @apply flex min-w-0 max-w-full items-center gap-1;
+  }
+
+  &__meta-icon {
+    --vc-icon-size: 0.875rem;
+    --vc-icon-color: var(--color-neutral-500);
+
+    @apply flex-none;
+  }
+
+  &__meta-text {
+    @apply truncate;
+  }
+
+  &__meta-label {
+    @apply sr-only;
+  }
+
+  &__status {
+    @apply ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5;
+  }
+}

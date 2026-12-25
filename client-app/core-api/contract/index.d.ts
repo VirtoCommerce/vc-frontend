@@ -1751,6 +1751,12 @@ declare const __VLS_export$i: <T extends VcTableItemType>(__VLS_props: NonNullab
         skeletonRows?: number;
         bordered?: boolean;
         mobileBordered?: boolean;
+        /**
+         * Spaces the `#mobile-item`s as separate cards, such as `VcItemCard`, and gives the skeleton the card's shape; the
+         * mobile border does not apply. Inside a VcWidget three settings go together: `mobile-breakpoint="lg"` and
+         * `mobile-cards` here, `seamless-below="lg"` on the widget.
+         */
+        mobileCards?: boolean;
         scrollable?: boolean;
         /**
          * Makes the table header sticky. When used without `maxHeight`, the header
@@ -1814,6 +1820,14 @@ declare const __VLS_export$i: <T extends VcTableItemType>(__VLS_props: NonNullab
         error?: (props: {}) => any;
     } & {
         'mobile-empty'?: (props: {}) => any;
+    } & {
+        'mobile-item'?: (props: {
+            selected: boolean;
+            toggle: () => void;
+            selectable: boolean;
+            item: T;
+            index: number;
+        }) => any;
     } & {
         'mobile-item'?: (props: {
             selected: boolean;
@@ -1946,6 +1960,12 @@ interface IProps$g {
      * VcContainer's padding.
      */
     seamless?: boolean;
+    /**
+     * `seamless` below this breakpoint, a normal widget from it up; `seamless` wins when both are set. For a table that
+     * turns into cards three settings go together: `seamless-below="lg"` here, `mobile-breakpoint="lg"` and `mobile-cards`
+     * on the VcTable.
+     */
+    seamlessBelow?: BreakpointsType;
 }
 declare const __VLS_template$7: () => {
     __VLS_Slots: {

@@ -1,6 +1,7 @@
 import { isObjectLike } from "lodash-es";
 import { getCurrentInstance, watch } from "vue";
 import { isSelectedCountKnown } from "@/ui-kit/composables";
+import { createWarnOnce } from "@/ui-kit/utilities";
 import type { ComponentInternalInstance } from "vue";
 
 interface IDevWarningProps<T> {
@@ -32,18 +33,6 @@ export function useSelectDevWarnings<T>(props: IDevWarningProps<T>, slots: IDevW
   warnFiltering(props, slots, instance);
   warnPaging(props, slots, vnodeProps);
   watchPrimitiveModel(props);
-}
-
-function createWarnOnce(): (message: string) => void {
-  const warned = new Set<string>();
-
-  return (message) => {
-    if (!warned.has(message)) {
-      warned.add(message);
-      // eslint-disable-next-line no-console
-      console.warn(message);
-    }
-  };
 }
 
 // The props can be switched after mount; the instance's current vnode holds the ones bound now.

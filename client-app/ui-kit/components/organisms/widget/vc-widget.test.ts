@@ -1,6 +1,14 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { BREAKPOINTS } from "@/ui-kit/constants";
 import VcWidget from "./vc-widget.vue";
+
+const KIT_STYLES = path.join(path.dirname(fileURLToPath(import.meta.url)), "vc-widget.scss");
+const SOFT_STYLES = path.join(process.cwd(), "client-app/designs/soft/blocks/vc-widget.scss");
+const BREAKPOINT_NAMES = Object.keys(BREAKPOINTS) as BreakpointsType[];
 
 function mountWidget(props: InstanceType<typeof VcWidget>["$props"] = {}) {
   return mount(VcWidget, {
@@ -24,5 +32,24 @@ describe("VcWidget seamless", () => {
 
     expect(wrapper.find(".vc-widget__title").text()).toBe("Orders");
     expect(wrapper.find(".vc-widget__slot").text()).toBe("Body");
+  });
+});
+
+describe("VcWidget seamlessBelow", () => {
+  it.each(BREAKPOINT_NAMES)("marks the widget with its step: %s", (seamlessBelow) => {
+    expect(mountWidget({ seamlessBelow }).classes()).toContain(`vc-widget--seamless-below--${seamlessBelow}`);
+  });
+
+  it.each([{}, { seamless: true, seamlessBelow: "lg" as const }])("adds no step modifier with %o", (props) => {
+    expect(mountWidget(props).classes().join(" ")).not.toContain("seamless-below");
+  });
+
+  it.each([
+    ["the kit", KIT_STYLES],
+    ["soft", SOFT_STYLES],
+  ])("has a rule for every breakpoint in %s", (_, file) => {
+    const list = /@each \$breakpoint in ([^{]+)\{\s*&--seamless-below--/.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+
+    expect(list.split(",").map((name) => name.trim().replace(/"/g, ""))).toEqual(BREAKPOINT_NAMES);
   });
 });

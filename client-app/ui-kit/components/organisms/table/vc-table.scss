@@ -56,6 +56,11 @@
     border-style: solid;
     border-width: var(--mobile-border-width);
     border-radius: var(--mobile-radius);
+
+    // Each card draws its own border.
+    &--cards {
+      @apply flex flex-col gap-[--vc-table-mobile-cards-gap,0.75rem] rounded-none border-0;
+    }
   }
 
   &__mobile-skeleton {

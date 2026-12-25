@@ -33,6 +33,7 @@ declare module "vue" {
     VcFile: typeof Components.VcFile;
     VcFilePicker: typeof Components.VcFilePicker;
     VcInput: typeof Components.VcInput;
+    VcItemCard: typeof Components.VcItemCard;
     /** @deprecated Use VcProductPrice instead */
     VcItemPriceCatalog: typeof Components.VcItemPriceCatalog;
     VcLineItem: typeof Components.VcLineItem;
