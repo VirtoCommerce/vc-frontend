@@ -1,20 +1,24 @@
 <template>
   <div ref="root" class="payment-processing-cyber-source form-group">
-    <BankCardSection>
-      <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
+    <HostedCardForm>
+      <template #card-number>
+        <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
+      </template>
 
-      <VcInput
-        v-model.trim="cardholderName"
-        :label="labels.cardholderName"
-        :message="formErrors.cardholderName"
-        :error="!!formErrors.cardholderName"
-        :disabled="disabled"
-        required
-        class="payment-processing-cyber-source__cardholder"
-        test-id-input="card-holder-input"
-      />
+      <template #cardholder="{ fieldClass }">
+        <VcInput
+          v-model.trim="cardholderName"
+          :label="labels.cardholderName"
+          :message="formErrors.cardholderName"
+          :error="!!formErrors.cardholderName"
+          :disabled="disabled"
+          required
+          :class="fieldClass"
+          test-id-input="card-holder-input"
+        />
+      </template>
 
-      <div class="payment-processing-cyber-source__row">
+      <template #expiration-date="{ fieldClass }">
         <VcInput
           v-model="expirationDate"
           :mask="dateMaskOptions"
@@ -27,19 +31,21 @@
           autocomplete="off"
           minlength="9"
           maxlength="9"
-          class="payment-processing-cyber-source__short-field"
+          :class="fieldClass"
           required
           test-id-input="expiration-date-input"
         />
+      </template>
 
+      <template #security-code="{ fieldClass }">
         <HostedCardField
           id="securityCode-container"
           :label="labels.securityCode"
           provider="cyber-source"
-          class="payment-processing-cyber-source__short-field"
+          :class="fieldClass"
         />
-      </div>
-    </BankCardSection>
+      </template>
+    </HostedCardForm>
 
     <input id="flexresponse" type="hidden" name="flexresponse" />
 
@@ -67,8 +73,8 @@ import { Logger } from "@/core/utilities";
 import { isExpirationDateValid } from "@/core/utilities/date";
 import { useNotifications } from "@/shared/notification";
 import { usePayment } from "../composables";
-import BankCardSection from "./bank-card-section.vue";
 import HostedCardField from "./hosted-card-field.vue";
+import HostedCardForm from "./hosted-card-form.vue";
 import PaymentActions from "./payment-actions.vue";
 import type { IPaymentMethodParameters, IPaymentMethodEmits } from "./types";
 import type { AuthorizePaymentResultType, CustomerOrderType, KeyValueType } from "@/core/api/graphql/types";
@@ -412,22 +418,6 @@ onUnmounted(() => {
 
 <style lang="scss">
 .payment-processing-cyber-source {
-  &__cardholder {
-    @apply mt-3;
-  }
-
-  &__row {
-    @apply mt-3 flex flex-col gap-x-6 gap-y-3;
-
-    @media (width >= theme("screens.sm")) {
-      @apply flex-row;
-    }
-  }
-
-  &__short-field {
-    @apply min-w-32 basis-1/4;
-  }
-
   &__actions {
     @apply mt-6;
 

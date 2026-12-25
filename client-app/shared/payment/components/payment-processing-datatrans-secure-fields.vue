@@ -1,27 +1,31 @@
 <template>
   <div class="payment-processing-datatrans-secure-fields">
     <div v-if="!hideForm" class="form-group">
-      <BankCardSection>
-        <HostedCardField
-          id="cardNumberPlaceholder"
-          :label="labels.number"
-          provider="datatrans"
-          :invalid="!validationResult?.fields?.cardNumber?.valid"
-          :error-message="$t('shared.payment.bank_card_form.errors.card_number')"
-        />
+      <HostedCardForm>
+        <template #card-number>
+          <HostedCardField
+            id="cardNumberPlaceholder"
+            :label="labels.number"
+            provider="datatrans"
+            :invalid="!validationResult?.fields?.cardNumber?.valid"
+            :error-message="$t('shared.payment.bank_card_form.errors.card_number')"
+          />
+        </template>
 
-        <VcInput
-          v-model.trim="cardholderName"
-          :label="labels.cardholderName"
-          :message="formErrors.cardholderName"
-          :error="!!formErrors.cardholderName"
-          :disabled="disabled"
-          required
-          class="payment-processing-datatrans-secure-fields__cardholder"
-          test-id-input="card-holder-input"
-        />
+        <template #cardholder="{ fieldClass }">
+          <VcInput
+            v-model.trim="cardholderName"
+            :label="labels.cardholderName"
+            :message="formErrors.cardholderName"
+            :error="!!formErrors.cardholderName"
+            :disabled="disabled"
+            required
+            :class="fieldClass"
+            test-id-input="card-holder-input"
+          />
+        </template>
 
-        <div class="payment-processing-datatrans-secure-fields__row">
+        <template #expiration-date="{ fieldClass }">
           <VcInput
             v-model="expirationDate"
             :mask="dateMaskOptions"
@@ -34,21 +38,23 @@
             autocomplete="off"
             minlength="7"
             maxlength="7"
-            class="payment-processing-datatrans-secure-fields__short-field"
+            :class="fieldClass"
             required
             test-id-input="expiration-date-input"
           />
+        </template>
 
+        <template #security-code="{ fieldClass }">
           <HostedCardField
             id="cvvPlaceholder"
             :label="labels.securityCode"
             provider="datatrans"
             :invalid="!validationResult?.fields?.cvv?.valid"
             :error-message="$t('shared.payment.bank_card_form.errors.security_code')"
-            class="payment-processing-datatrans-secure-fields__short-field"
+            :class="fieldClass"
           />
-        </div>
-      </BankCardSection>
+        </template>
+      </HostedCardForm>
     </div>
 
     <PaymentActions
@@ -74,8 +80,8 @@ import { Logger } from "@/core/utilities";
 import { isExpirationDateValid } from "@/core/utilities/date";
 import { useNotifications } from "@/shared/notification";
 import { readCssVar } from "@/ui-kit/utilities";
-import BankCardSection from "./bank-card-section.vue";
 import HostedCardField from "./hosted-card-field.vue";
+import HostedCardForm from "./hosted-card-form.vue";
 import PaymentActions from "./payment-actions.vue";
 import type { CustomerOrderType, KeyValueType } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
@@ -438,22 +444,6 @@ onUnmounted(removeScript);
 
 <style lang="scss">
 .payment-processing-datatrans-secure-fields {
-  &__cardholder {
-    @apply mt-3;
-  }
-
-  &__row {
-    @apply mt-3 flex flex-col gap-x-6 gap-y-3;
-
-    @media (width >= theme("screens.sm")) {
-      @apply flex-row;
-    }
-  }
-
-  &__short-field {
-    @apply min-w-32 basis-1/4;
-  }
-
   &__actions {
     @apply mt-6;
 
