@@ -112,6 +112,7 @@ import {
   AddOrUpdateWishlistModal,
   DeleteWishlistProductModal,
   ShareWishlistModal,
+  WishlistDetailsActions,
   WishlistLineItems,
   WishlistProductsSkeleton,
 } from "@/shared/wishlists";
@@ -124,7 +125,6 @@ import type {
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
-import WishlistDetailsActions from "@/shared/wishlists/components/wishlist-details-actions.vue";
 
 interface IProps {
   listId: string;

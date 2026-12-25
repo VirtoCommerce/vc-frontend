@@ -70,7 +70,7 @@ import { computed, nextTick, toValue } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@/core/composables";
 import { useThemeContext } from "@/core/composables/useThemeContext";
-import { useSignInMethods } from "@/shared/account";
+import { SignInKeyRow, useSignInMethods } from "@/shared/account";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { EXTENSION_CATEGORIES } from "@/shared/common/constants/extensionPointsNames";
 import { useModal } from "@/shared/modal";
@@ -80,7 +80,6 @@ import type { SignInMethodContributionType } from "@/shared/account/types";
 import type { VcButton } from "@/ui-kit/components";
 import type { ComponentPublicInstance } from "vue";
 import RenameSignInKeyModal from "@/shared/account/components/rename-sign-in-key-modal.vue";
-import SignInKeyRow from "@/shared/account/components/sign-in-key-row.vue";
 
 type SignInMethodType = NonNullable<GetSignInMethodsQuery["signInMethods"]>[number];
 
