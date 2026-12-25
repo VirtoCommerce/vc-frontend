@@ -177,7 +177,8 @@
       "other": "Outro",
       "vendor_name": "Fornecedor: {name}",
       "not_available": "N/D",
-      "product_reviews": "Avaliações de produtos"
+      "product_reviews": "Avaliações de produtos",
+      "error_code": "Código de erro: {code}"
     },
     "prefixes": {
       "please": "Por favor",
@@ -222,7 +223,6 @@
       "something_went_wrong": "Algo deu errado. Por favor, tente novamente mais tarde.",
       "checkout_pricing_warning": "Disponibilidade, envio, impostos e promoções não são finais até que você conclua seu pedido.",
       "wishlists_available_for_authorized": "As listas de desejos estão disponíveis apenas para usuários autenticados",
-      "no_addresses": "Você ainda não tem nenhum endereço",
       "confirm_delete_address": "Tem certeza de que deseja excluir este endereço?",
       "save_changes": "Você gostaria de salvar as alterações?",
       "address_deletion_successful": "O endereço foi excluído com sucesso",
@@ -249,7 +249,13 @@
       "pending_operations_leaving_page_confirmation": "Algumas operações ainda estão em andamento. Tem certeza de que deseja sair desta página? As alterações não salvas podem ser perdidas.",
       "content_failed_to_load": "Não foi possível carregar parte do site. Recarregue a página para continuar.",
       "page_loading": "Carregando a página…",
-      "page_loading_slow": "Esta página está demorando mais do que o normal para carregar. Você pode continuar aguardando ou recarregar a página."
+      "page_loading_slow": "Esta página está demorando mais do que o normal para carregar. Você pode continuar aguardando ou recarregar a página.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Ainda não há endereços salvos",
+          "description": "Os endereços que você adicionar aqui ou no checkout aparecerão aqui."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Por favor, insira um valor",
@@ -681,11 +687,26 @@
           "title": "Meus pedidos recentes",
           "view_all": "Todos os pedidos",
           "filter_all": "Todos",
-          "empty": "Ainda não há pedidos",
           "no_results": "Nenhum pedido com este status",
           "load_failed": "Falha ao carregar os pedidos",
-          "statuses_label": "Status a exibir"
+          "retry_button": "Tentar novamente",
+          "statuses_label": "Status a exibir",
+          "empty_states": {
+            "load_failed": {
+              "description": "Verifique sua conexão e tente novamente."
+            },
+            "no_results": {
+              "description": "Escolha outro status para ver mais pedidos."
+            },
+            "no_data": {
+              "title": "Ainda não há pedidos",
+              "description": "Os pedidos que você fizer aparecerão aqui."
+            }
+          }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "aplicado"
       }
     },
     "sign_in": {
@@ -830,9 +851,14 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Disponibilidade",
+        "unit_price": "Preço unitário"
+      },
       "view_mode": {
         "grid_label": "Grade",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Disposição"
       },
       "page_size": {
         "label": "Resultados por página:"
@@ -867,7 +893,12 @@
           },
           "list": "Lista",
           "table": "Tabela",
-          "no_results": "Nenhum resultado encontrado"
+          "empty_states": {
+            "no_results": {
+              "title": "Nenhuma variação corresponde a estes filtros",
+              "description": "Remova um filtro para ver todas as opções deste produto."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -881,8 +912,6 @@
           "changed_confirmation": "A configuração do produto foi alterada. Você quer salvar?",
           "check_your_configuration": "Verifique a configuração do produto",
           "required_section": "Seção obrigatória",
-          "optional_no_selected": "Personalize ainda mais sua seleção (opcional)",
-          "required_no_selected": "Complete todas as opções obrigatórias para finalizar sua seleção",
           "checklist": {
             "title": "Lista de verificação da configuração",
             "done": "(concluído)",
@@ -892,7 +921,31 @@
             "fill_it_in": "Preencher",
             "upload_file": "Enviar um arquivo",
             "check_it_out": "Ver opções",
-            "review": "Revisar"
+            "review": "Revisar",
+            "before_you_add": "Antes de adicionar ao carrinho:"
+          },
+          "section": {
+            "required": "Obrigatório",
+            "options_count": "Sem opções | {count} opção | {count} opções"
+          },
+          "option_price": {
+            "included": "Incluído",
+            "extra_price": "+{price}",
+            "quantity": "· {count} un."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} un."
+          },
+          "options_list": {
+            "search_placeholder": "Pesquisar por nome, marca ou tamanho",
+            "search_aria_label": "Pesquisar opções",
+            "no_results": "Nenhuma opção corresponde à sua pesquisa ou aos filtros.",
+            "remove_filter": "Remover filtro: {value}",
+            "select_column": "Selecionar",
+            "image_column": "Imagem",
+            "name_column": "Nome",
+            "price": "Preço",
+            "extra_cost": "Custo adicional"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opção personalizada: {0}",
@@ -903,6 +956,18 @@
             "custom_input": "Entrada personalizada",
             "predefined_prefix": "Predefinido",
             "option_label": "Opção {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Preço base",
+            "options": "Opções"
+          },
+          "details": {
+            "title": "Detalhes",
+            "button": "Detalhes"
+          },
+          "status": {
+            "ready": "Pronto · todas as opções obrigatórias definidas",
+            "required_left": "Nenhuma opção obrigatória pendente | {count} opção obrigatória pendente | {count} opções obrigatórias pendentes"
           }
         },
         "options": {
@@ -917,6 +982,17 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Variações",
+        "configurable": "Configurável"
+      },
+      "in_stock": {
+        "in_stock": "Em estoque: {quantity}",
+        "low_stock": "Estoque baixo: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Selecionar filial",
         "all_branches": "Todas as filiais",
@@ -925,9 +1001,17 @@
         "clear_selection": "Limpar seleção",
         "cancel_button": "Cancelar",
         "ok_button": "OK",
-        "no_results": "Nenhum resultado encontrado",
-        "no_branches": "Nenhuma filial encontrada",
-        "reset_search_button": "Limpar pesquisa"
+        "reset_search_button": "Limpar pesquisa",
+        "empty_states": {
+          "no_data": {
+            "title": "Nenhuma filial disponível",
+            "description": "As filiais de retirada onde você pode verificar o estoque aparecerão aqui."
+          },
+          "no_results": {
+            "title": "Nenhuma filial corresponde à sua pesquisa",
+            "description": "Verifique a ortografia ou pesquise por outro nome ou endereço."
+          }
+        }
       },
       "shipment_options": {
         "title": "Opções de envio",
@@ -1142,9 +1226,14 @@
       "list_details": {
         "add_all_to_cart_button": "Adicionar tudo ao carrinho",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Sua lista está vazia",
         "empty_list_button": "Continuar navegando",
-        "list_icon": "Ícone da lista"
+        "list_icon": "Ícone da lista",
+        "empty_states": {
+          "no_data": {
+            "title": "Esta lista está vazia",
+            "description": "Os produtos que você adicionar a esta lista aparecerão aqui."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Por favor, selecione a lista",
@@ -1221,7 +1310,12 @@
       "price_low_to_high": "Preço, do menor para o maior",
       "price_high_to_low": "Preço, do maior para o menor",
       "date_new_to_old": "Data, do mais recente para o mais antigo",
-      "date_old_to_new": "Data, do mais antigo para o mais recente"
+      "date_old_to_new": "Data, do mais antigo para o mais recente",
+      "short": {
+        "price_low_to_high": "Preço ↑",
+        "price_high_to_low": "Preço ↓",
+        "date_new_to_old": "Novidades"
+      }
     },
     "dashboard": {
       "edit": "Editar layout",
@@ -1303,7 +1397,6 @@
         "up": "alta",
         "vs_last_year": "vs mesmo mês do ano passado"
       },
-      "load_failed": "Não foi possível carregar o relatório. Tente novamente mais tarde.",
       "period_label": "Período",
       "periods": {
         "q1": "T1",
@@ -1337,37 +1430,54 @@
         "revenue_to_date": "Receita até hoje",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Por vir"
+      "upcoming": "Por vir",
+      "empty_states": {
+        "load_failed": {
+          "title": "Não foi possível carregar o relatório",
+          "description": "Verifique sua conexão e tente novamente."
+        }
+      }
     }
   },
   "pages": {
     "400": {
       "error_code": "400",
       "error_text": "Solicitação Incorreta",
-      "message": "O usuário não tem mais permissão para entrar. Por favor, entre em contato com o administrador.",
       "img_alt": "Solicitação Incorreta",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Você não pode entrar agora",
+        "description": "Seu acesso foi desativado. Peça ao administrador da sua empresa ou entre em contato com o suporte para restaurá-lo."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Acesso negado",
-      "message": "Você não tem permissão para acessar a página solicitada.",
       "img_alt": "Acesso negado",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Você não tem acesso a esta página",
+        "description": "Peça acesso ao administrador da sua empresa ou entre com outra conta."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Página Não Encontrada",
-      "message": "Ocorreu um erro. Quer voltar para a página inicial?",
       "img_alt": "Página Não Encontrada",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "A página pode ter sido movida ou o link está desatualizado. Pesquise no catálogo ou volte para a página inicial."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Erro Interno do Servidor",
-      "message": "Ocorreu um erro. Quer voltar para a página inicial?",
       "img_alt": "Erro Interno do Servidor",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Não foi possível carregar esta página",
+        "description": "Algo deu errado do nosso lado. Tente novamente em instantes."
+      }
     },
     "home": {
       "meta": {
@@ -1394,6 +1504,124 @@
         "info_message": "Mantenha-se&nbsp;conectado&nbsp;às&nbsp;notícias&nbsp;da&nbsp;loja B2B!",
         "email_placeholder": "Seu e-mail",
         "subscribe_button": "Inscreva-se"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Um catálogo · muitos fornecedores verificados",
+        "title": "Adquira eletrônicos da forma como sua empresa compra.",
+        "subtitle": "Estoque em tempo real em distribuidores autorizados, seus preços de contrato da pesquisa à fatura e entrega no dia seguinte em tudo o que está em estoque localmente.",
+        "browse_catalog": "Navegar catálogo",
+        "request_quote": "Solicitar cotação",
+        "notches": {
+          "search": {
+            "title": "Pesquise ou navegue pelo catálogo completo",
+            "text": "Por produto, marca ou seu próprio SKU"
+          },
+          "guest_cart": {
+            "title": "Crie um carrinho como convidado",
+            "text": "Ele é transferido quando você faz login"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Rede de distribuidores autorizados",
+        "title": "Compre por fornecedor",
+        "authorized": "Distribuidor autorizado",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84.000+",
+            "label": "SKUs no catálogo"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Fornecedores autorizados"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Entrega em itens em estoque"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Navegue pelo sortimento",
+        "title": "Compre por categoria",
+        "all_categories": "Todas as categorias",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Favoritos da multidão",
+            "meta": "Gadgets de casa inteligente a home theater — conectados, pareados e prontos para enviar"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Mais vendidos",
+            "meta": "Smartphones 5G a suportes de carro — embalados, carregados e prontos para enviar em lote."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Compre sem conta",
+        "title": "Popular entre compradores",
+        "see_all": "Ver tudo"
+      },
+      "why_buy": {
+        "eyebrow": "Por que comprar conosco",
+        "title": "Termos diretos, inventário real",
+        "cards": {
+          "stock": {
+            "title": "Estoque em tempo real",
+            "text": "Quantidade em estoque por armazém, com o prazo de entrega quando precisa ser fornecido."
+          },
+          "pricing": {
+            "title": "Preços de contrato em todos os lugares",
+            "text": "Seu preço negociado aparece da pesquisa à fatura, impostos e frete incluídos."
+          },
+          "fulfillment": {
+            "title": "Entrega no dia seguinte",
+            "text": "Pedidos em estoque são enviados no mesmo dia, com garantia do fabricante e devoluções gratuitas em 30 dias."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "O que muda",
+        "title": "Segunda-feira de manhã, em números",
+        "stats": {
+          "reorder": {
+            "value": "2 cliques",
+            "label": "Para refazer o pedido da entrega do mês passado, com as quantidades de linha incluídas"
+          },
+          "trail": {
+            "value": "1 trilha",
+            "label": "De uma lista salva a um pedido feito com histórico de aprovação"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Dos preços exibidos são seus preços de contrato, impostos e frete incluídos"
+          },
+          "calls": {
+            "value": "0 chamadas",
+            "label": "Pedidos, rastreamento e consulta de documentos — sem árvore telefônica"
+          }
+        },
+        "quote": {
+          "text": "“Paramos de manter uma planilha de preços — o site mostra os nossos.”",
+          "name": "Líder de compras",
+          "role": "Grupo de instalações · 6 unidades"
+        }
+      },
+      "brands": {
+        "eyebrow": "Distribuidor autorizado de"
+      },
+      "cta": {
+        "title": "Torne-se um cliente",
+        "text": "Preços de contrato, termos de pagamento acordados e checkout com PO — geralmente aprovado em um dia útil.",
+        "become_customer": "Torne-se um cliente",
+        "talk_to_sales": "Falar com vendas"
       }
     },
     "forgot_password": {
@@ -1504,7 +1732,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Pesquisar por número, nome ou outros dados",
+        "search_placeholder": "Pesquisar produto, SKU ou n.º do pedido",
         "title": "Pedidos",
         "order_number_label": "Número do pedido",
         "purchase_number_label": "Número do pedido de compra",
@@ -1515,11 +1743,95 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Sem pedidos",
-        "no_orders_message": "Ainda não há pedidos",
-        "no_results_message": "Nenhum resultado encontrado",
         "buttons": {
           "no_orders": "Continuar navegando",
-          "reset_search": "Limpar pesquisa"
+          "reset_search": "Limpar pesquisa",
+          "find_in_catalog": "Encontrar no catálogo"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ainda não há pedidos",
+            "description": "Os pedidos feitos por você, ou pelo seu representante de vendas em seu nome, aparecerão aqui."
+          },
+          "no_results": {
+            "title": "Nenhum pedido corresponde à sua pesquisa",
+            "description": "Verifique o número do pedido ou pesquise pelo nome do produto ou pelo número do pedido de compra."
+          },
+          "not_ordered": {
+            "title": "Ainda não foi pedido \"{keyword}\"",
+            "description": "Verifique a ortografia ou encontre o produto no catálogo."
+          }
+        },
+        "quick_list": {
+          "order_label": "Pedido",
+          "purchase_order": "OC {number}",
+          "invoice": "Fatura {number}",
+          "contains": "Contém",
+          "quantity": "×{quantity}",
+          "items": "Nenhum item | {n} item | {n} itens",
+          "items_summary": "Nenhum item | {n} item: {names} | {n} itens: {names}",
+          "units": "Nenhuma unidade | {n} unidade | {n} unidades",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} item a mais | +{n} itens a mais",
+          "search_summary": "Nenhum pedido para \"{keyword}\" | {n} pedido para \"{keyword}\" · os itens correspondentes aparecem primeiro | {n} pedidos para \"{keyword}\" · os itens correspondentes aparecem primeiro",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Pedir novamente",
+          "title": "Pedir novamente o pedido n.º {number}",
+          "note": "Os preços e o estoque são os atuais, não os de {date}. As quantidades vêm do pedido — altere-as antes de adicionar.",
+          "load_error": "Não foi possível carregar os preços e o estoque atuais. Tente novamente mais tarde.",
+          "prices_error": "Não foi possível carregar os preços atuais. Altere uma quantidade para tentar novamente ou adicione os itens: o carrinho mostra os preços.",
+          "select_all": "Selecionar tudo",
+          "quantity_label": "Quantidade de {name}",
+          "ordered_label": "Pedido",
+          "price_up": "Preço subiu",
+          "price_down": "Preço caiu",
+          "was_price": "antes {price}",
+          "unavailable_title": "Nenhum item | {n} item não pode ser adicionado daqui | {n} itens não podem ser adicionados daqui",
+          "configurable": "Escolha as opções na página do produto.",
+          "add_items": "Adicionar ao carrinho | Adicionar {n} item ao carrinho | Adicionar {n} itens ao carrinho",
+          "added": "Nenhum item adicionado | {n} item do pedido n.º {number} adicionado ao carrinho | {n} itens do pedido n.º {number} adicionados ao carrinho",
+          "limited": "Adicionado menos do que o pedido por causa do estoque ou do limite de quantidade: {names}",
+          "skipped": "Não adicionados ao carrinho: {names}"
+        },
+        "by_item": {
+          "view_label": "Visualização de pedidos",
+          "view_orders": "Pedidos",
+          "view_items": "Itens",
+          "search_placeholder": "Pesquisar por nome, SKU ou marca",
+          "search_button": "Pesquisar itens",
+          "filters_label": "Filtros rápidos",
+          "quick_filters": {
+            "all": "Todos os itens",
+            "reorder_due": "Hora de pedir de novo",
+            "price_changed": "Preço alterado",
+            "low_stock": "Estoque baixo"
+          },
+          "item_label": "Item",
+          "ordered_label": "Pedido",
+          "last_ordered": "Último pedido",
+          "last_ordered_on": "Último pedido em {date}",
+          "price_label": "Preço",
+          "quantity_label": "Qtd.",
+          "orders_count": "Nenhum pedido | {n} pedido | {n} pedidos",
+          "same_price": "Igual à última vez",
+          "select_item": "Selecionar {name}",
+          "selected": "Nenhum item selecionado | {n} item selecionado | {n} itens selecionados",
+          "clear_selection": "Limpar",
+          "added": "Nenhum item adicionado | {n} item adicionado ao carrinho | {n} itens adicionados ao carrinho",
+          "choose_options": "Escolher opções",
+          "history_toggle": "Histórico de pedidos de {name}",
+          "history_title": "Pedidos com este item",
+          "history_load_error": "Não foi possível carregar os pedidos com este item. Tente novamente mais tarde.",
+          "show_orders": "Mostrar estes pedidos | Mostrar este pedido | Mostrar estes {n} pedidos",
+          "empty": {
+            "no_data": "Você ainda não pediu nenhum item",
+            "no_results": "Nenhum item encontrado",
+            "no_results_description": "Tente outra pesquisa ou outro filtro."
+          },
+          "table_description": "Itens pedidos"
         }
       },
       "order_details": {
@@ -1591,10 +1903,15 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Você ainda não criou nenhuma lista",
         "create_list_button": "Criar lista",
         "create_list_button_mobile": "Criar",
-        "lists_icon": "Ícone da lista"
+        "lists_icon": "Ícone da lista",
+        "empty_states": {
+          "no_data": {
+            "title": "Ainda não há listas",
+            "description": "Crie uma lista para salvar os produtos que você compra com frequência e pedi-los novamente com um clique."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1622,7 +1939,12 @@
       },
       "promotion_coupons": {
         "title": "Todos os cupons e promoções",
-        "no_lists": "Você não tem cupons ou promoções"
+        "empty_states": {
+          "no_data": {
+            "title": "Ainda não há cupons ou promoções",
+            "description": "Os cupons e promoções disponíveis para sua conta aparecerão aqui."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1650,7 +1972,6 @@
         },
         "title": "Informações da Empresa",
         "content_header": "Endereços",
-        "no_addresses_message": "Ainda não há endereços",
         "address_not_delete_message": "O endereço padrão não pode ser excluído",
         "address_saved_successful_message": "O endereço foi salvo com sucesso",
         "add_to_favorites": "Marcar como favorito",
@@ -1669,6 +1990,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Adicionar novo"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Ainda não há endereços da empresa",
+            "description": "Adicione endereços de envio e de cobrança que seus membros possam usar no checkout."
+          }
         }
       },
       "members": {
@@ -1679,8 +2006,6 @@
         "title": "Membros da Empresa",
         "search_placeholder": "Pesquisar por nome, função ou e-mail",
         "no_members_img_alt": "Sem membros",
-        "no_members_message": "Ainda não há membros",
-        "no_results_message": "Nenhum resultado encontrado",
         "invite_sent": "Convite enviado",
         "filters": "Filtros de membros",
         "labels": {
@@ -1715,6 +2040,16 @@
         "notifications": {
           "invite_revoked": "Convite revogado",
           "invite_resent": "Convite reenviado"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Ainda não há membros",
+            "description": "Convide colegas para fazer pedidos, aprovar e gerenciar a conta da sua empresa."
+          },
+          "no_results": {
+            "title": "Nenhum membro corresponde à sua pesquisa",
+            "description": "Verifique o nome ou o e-mail, ou remova um filtro de papel ou de status."
+          }
         }
       }
     },
@@ -1724,12 +2059,19 @@
       },
       "title": "Carrinho",
       "empty_cart_description": "Seu carrinho está vazio",
-      "empty_cart_search_text": "Use a pesquisa para encontrar tudo o que você precisa",
       "recently_browsed_products": "Recentemente visualizados",
       "save_for_later": "Salvar para mais tarde",
       "saved_for_later": "Salvo para mais tarde",
-      "saved_for_later_not_found": "Você não salvou nenhum produto para mais tarde",
-      "move_to_cart": "Mover para o carrinho"
+      "move_to_cart": "Mover para o carrinho",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Nada salvo para mais tarde",
+          "description": "Use “Salvar para mais tarde” no carrinho para manter produtos aqui sem comprá-los agora."
+        },
+        "empty_cart": {
+          "description": "Navegue pelo catálogo ou peça novamente a partir de uma lista salva — os itens adicionados aparecerão aqui."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1771,22 +2113,29 @@
       "products_found_message_search": "resultado encontrado | resultados encontrados",
       "search_in_category": "Pesquisar por \"{keyword}\" em {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Adicionar à lista",
       "in_the_list_tooltip": "Na lista",
       "variations_button": "Sem variações | {count} variação | {count} variações",
       "customize_button": "Personalizar",
       "show_on_a_separate_page": "Mostrar em uma página separada",
-      "no_products_message": "Não há produtos nesta categoria",
-      "no_products_filtered_message": "Nenhum resultado encontrado",
       "no_facet_found_message": "Nenhum resultado",
       "no_products_button": "Limpar pesquisa",
       "products_icon": "Ícone de produto",
       "show_all_results": "Mostrar todos os resultados",
       "load_previous_page": "Carregar página anterior",
       "load_next_page": "Carregar próxima página",
-      "available_variations": "Nenhuma variação disponível | 1 variação disponível | {count} variações disponíveis"
+      "available_variations": "Nenhuma variação disponível | 1 variação disponível | {count} variações disponíveis",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há produtos nesta categoria",
+          "description": "Novos itens são adicionados regularmente. Experimente uma categoria relacionada ou pesquise em todo o catálogo."
+        },
+        "no_results": {
+          "title": "Nenhum produto corresponde à sua pesquisa ou aos filtros",
+          "description": "Verifique a ortografia, use menos filtros ou desative “Mostrar em estoque”."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1921,14 +2270,27 @@
         "title": "Bloqueado"
       },
       "title": "Sua conta está bloqueada",
-      "message": "@:common.messages.blocked"
+      "empty_states": {
+        "description": "Entre em contato com o administrador da sua empresa ou com nossa equipe de suporte para restaurar o acesso.",
+        "contact_button": "Falar com o suporte"
+      }
     },
     "brands": {
       "top_brands_title": "Melhores marcas",
       "title": "Marcas",
       "search": "Pesquisar",
       "button_all": "Tudo",
-      "no_results": "Nenhum resultado encontrado"
+      "no_results": "Nenhum resultado encontrado",
+      "empty_states": {
+        "no_results": {
+          "title": "Nenhuma marca corresponde à sua pesquisa",
+          "description": "Verifique a ortografia ou tente outra palavra-chave."
+        },
+        "not_found": {
+          "title": "Marca não encontrada",
+          "description": "A marca pode ter sido removida ou o link está desatualizado."
+        }
+      }
     },
     "brand": {
       "products_title": "Produtos"

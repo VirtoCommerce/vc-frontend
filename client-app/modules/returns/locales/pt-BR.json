@@ -8,8 +8,6 @@
     "scope": {
       "own": "Minhas devoluções"
     },
-    "no_returns_message": "Ainda não há devoluções",
-    "no_results_message": "Nenhuma devolução corresponde à sua pesquisa",
     "search_placeholder": "Pesquisar por RMA, pedido, referência ou produto",
     "search_placeholder_organization": "Pesquisar por RMA, pedido, referência, produto ou comprador",
     "search_aria": "Pesquisar devoluções",
@@ -60,7 +58,12 @@
         "quantity": "Quantidade"
       },
       "quantity_for": "Quantidade a devolver de {name}",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Os itens podem estar fora do prazo de devolução ou não ser elegíveis para devolução."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "As devoluções estão desativadas nesta loja",
@@ -97,11 +100,20 @@
         "status": "Status",
         "quantity": "Qtd."
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ainda não há devoluções",
+        "description": "As devoluções que você iniciar a partir de um pedido aparecerão aqui com o respectivo status."
+      },
+      "no_results": {
+        "title": "Nenhuma devolução corresponde à sua pesquisa",
+        "description": "Tente outra palavra-chave ou remova o filtro de status ou de data."
+      }
     }
   },
   "return_details": {
     "title": "Devolução {0}",
-    "not_found_message": "Esta devolução não foi encontrada",
     "summary_section": "Resumo",
     "items_section": "Itens",
     "order_number": "Número do pedido",
@@ -115,7 +127,13 @@
       "requested": "Solicitado",
       "approved": "Aprovado"
     },
-    "table_description": "itens devolvidos"
+    "table_description": "itens devolvidos",
+    "empty_states": {
+      "not_found": {
+        "title": "Devolução não encontrada",
+        "description": "Ela pode ter sido cancelada ou pertencer a outra conta."
+      }
+    }
   },
   "return_cancel": {
     "title": "Cancelar devolução",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Adicionar detalhes da devolução",
     "title_with_number": "Adicionar detalhes da devolução {number}",
-    "not_editable_message": "Esta devolução não pode mais ser alterada",
-    "not_editable_message_with_status": "Esta devolução não pode mais ser alterada — o status atual é {status}",
     "details_section": "Detalhes",
     "bulk_section": "Aplicar a todas as linhas",
     "apply_to_all": "Aplicar um motivo às {count} linhas",
@@ -150,6 +166,13 @@
     "uploads_pending": "Aguardando a conclusão do upload dos arquivos",
     "uploads_failed": "Não foi possível carregar alguns arquivos. Remova-os ou tente novamente antes de enviar.",
     "quantity_for": "Quantidade a devolver de {name}",
-    "available": "de {quantity} disponíveis"
+    "available": "de {quantity} disponíveis",
+    "empty_states": {
+      "not_editable": {
+        "title": "Esta devolução já não pode ser alterada",
+        "description": "Ainda pode consultá-la na sua lista de devoluções.",
+        "description_with_status": "O seu estado é {status}. Ainda pode consultá-la na sua lista de devoluções."
+      }
+    }
   }
 }

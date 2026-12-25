@@ -141,13 +141,18 @@
       "page_limit": "Não é possível mostrar mais resultados."
     },
     "table": {
-      "empty": "Nenhum registro encontrado",
       "error": "Falha ao carregar os dados",
       "retry": "Tentar novamente",
       "select_row_number": "Selecionar linha {number}",
       "select_all": "Selecionar tudo",
       "deselect_all": "Desmarcar tudo",
-      "selection_column": "Seleção de linha"
+      "selection_column": "Seleção de linha",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há registros",
+          "description": "Novos registros aparecerão aqui."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} itens",
