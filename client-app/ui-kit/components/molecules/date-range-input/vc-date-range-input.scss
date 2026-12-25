@@ -1,4 +1,5 @@
 @use "@/ui-kit/styles/field-size" as *;
+@use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-date-range-input {
   $error: "";
@@ -6,10 +7,6 @@
 
   // No $readonly capture: each segment renders its own readonly input, so --readonly is a fork hook.
 
-  --color: var(--vc-input-base-color, theme("colors.primary.500"));
-  // 0.8, not the house 0.3: seamless segments make this the field's only focus cue, and at 0.3 it
-  // composites to 1.46-1.63 : 1, under WCAG 1.4.11's 3:1. Dark needs the same, so no dark override.
-  --focus-color: rgb(from var(--color) r g b / 0.8);
   --radius: var(--vc-input-radius, var(--vc-radius, 0.5rem));
   --vc-button-radius: calc(var(--radius) - 2px);
 
@@ -51,8 +48,8 @@
     }
 
     // Not :focus-within — the buttons paint their own outline, so the shell must not double-ring.
-    &:has(input:focus) {
-      @apply ring ring-[--focus-color];
+    &:has(input:focus-visible) {
+      @include focus-ring;
     }
 
     #{$error} & {
