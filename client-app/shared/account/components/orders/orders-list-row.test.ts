@@ -82,7 +82,7 @@ function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> =
         VcButton: ButtonStub,
         VcLink: { template: "<a><slot /></a>" },
         VcImage: true,
-        VcBadge: true,
+        VcBadge: { template: "<span><slot /></span>" },
         VcTable: true,
         VcTableColumn: true,
         VcPriceDisplay: true,
@@ -172,6 +172,43 @@ describe("OrdersListRow", () => {
     expect(text).toContain("pages.account.orders.quick_list.items_summary");
   });
 
+  it("names the SKU of a line the keyword found by it", () => {
+    const text = mountRow({ keyword: "eb-1", order: createOrder({ matchedLineItemIds: ["2"] }) }).text();
+
+    expect(text).toContain("EB-10");
+    expect(text).toContain("Eyebolt M10");
+  });
+
+  it("leaves the SKU out when the name shows the whole keyword", () => {
+    const items = [lineItem("1", "Eyebolt EB-10", "EB-10")];
+    const text = mountRow({ keyword: "eb-10", order: createOrder({ items, matchedLineItemIds: ["1"] }) }).text();
+
+    expect(text.match(/EB-10/g)).toHaveLength(1);
+  });
+
+  it("keeps the matched word in sight in a long name", () => {
+    const items = [lineItem("1", "Heavy duty stainless steel marine eyebolt M10", "SB-1")];
+    const text = mountRow({ keyword: "eyebolt", order: createOrder({ items, matchedLineItemIds: ["1"] }) }).text();
+
+    expect(text).toContain("…steel marine eyebolt M10");
+  });
+
+  it("names a gift the keyword found, marked as a gift, and still leaves it out of the counts and the lines", async () => {
+    const wrapper = mountRow({
+      keyword: "sample",
+      order: createOrder({
+        items: [lineItem("1", "Steel bolt", "SB-1", 2), lineItem("gift", "Free sample", "GIFT-1", 1, true)],
+        matchedLineItemIds: ["gift"],
+      }),
+    });
+
+    expect(wrapper.text()).toContain("pages.account.orders.quick_list.contains");
+    expect(wrapper.text()).toContain("shared.checkout.accepted_gifts.gift_label");
+    expect(wrapper.text()).toContain("Free sample");
+    expect(wrapper.text()).toContain('pages.account.orders.quick_list.units{"n":"2"}');
+    expect((await expand(wrapper)).props("items").map((item: OrderLineItemType) => item.id)).toEqual(["1"]);
+  });
+
   it("puts the matched line first in the opened lines", async () => {
     const preview = await expand(mountRow({ keyword: "eyebolt", order: createOrder({ matchedLineItemIds: ["2"] }) }));
 
@@ -237,12 +274,17 @@ describe("OrdersListRow", () => {
     ).toBe(false);
   });
 
-  it("caps the quick view at four lines and counts the rest", () => {
-    const items = Array.from({ length: 10 }, (_, i) => lineItem(String(i), `Item ${i}`, `SKU-${i}`));
+  it("caps the quick view at four lines and counts the rest and their units", () => {
+    const items = Array.from({ length: 10 }, (_, i) => lineItem(String(i), `Item ${i}`, `SKU-${i}`, i));
     const wrapper = mountRow({ order: createOrder({ items }) }, OpenTooltipStub);
 
     expect(wrapper.findComponent(OrderLinesPreview).props("items")).toHaveLength(4);
-    expect(wrapper.text()).toContain('pages.account.orders.quick_list.more_items{"n":"6"}');
+    expect(wrapper.text()).toContain(
+      translate("pages.account.orders.quick_list.more_items_and_units", {
+        items: translate("pages.account.orders.quick_list.more_items", { n: "6" }),
+        units: translate("pages.account.orders.quick_list.units", { n: "39" }),
+      }),
+    );
   });
 
   it("shows every line in the quick view of a small order", () => {

@@ -1736,6 +1736,7 @@
           "units": "无数量 | {n} 件 | {n} 件",
           "items_and_units": "{items} · {units}",
           "more_items": "还有 {n} 件商品",
+          "more_items_and_units": "{items}（{units}）",
           "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示",
           "list_separator": "、",
           "details_separator": " · "

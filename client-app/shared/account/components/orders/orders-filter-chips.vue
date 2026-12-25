@@ -1,5 +1,5 @@
 <template>
-  <fieldset class="orders-filter-chips">
+  <VcScrollbar class="orders-filter-chips" tag="fieldset" horizontal no-bar>
     <legend class="orders-filter-chips__legend">{{ legend }}</legend>
 
     <VcChip
@@ -31,7 +31,7 @@
     </VcChip>
 
     <slot name="append" />
-  </fieldset>
+  </VcScrollbar>
 </template>
 
 <script setup lang="ts">
@@ -66,10 +66,11 @@ function isSelected(value: string): boolean {
 <style lang="scss">
 .orders-filter-chips {
   // Chips scroll sideways on phones instead of widening the page; a fieldset is as wide as its content unless min-w-0 lets it shrink.
-  @apply -mx-4 mb-4 flex min-w-0 gap-2 overflow-x-auto px-4 py-1;
+  @apply -mx-4 mb-4 flex min-w-0 gap-2 px-4 py-1;
 
   @media (width >= theme("screens.sm")) {
-    @apply mx-0 flex-wrap overflow-visible px-0;
+    // The padding keeps the first chip's focus ring inside the scroll area.
+    @apply -mx-1 flex-wrap px-1;
   }
 
   &__legend {

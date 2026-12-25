@@ -37,6 +37,23 @@
                 <template v-for="(item, index) in matchedItems" :key="item.id">
                   <template v-if="index">{{ listSeparator }}</template>
 
+                  <VcBadge
+                    v-if="item.isGift"
+                    class="orders-list-row__gift"
+                    color="secondary"
+                    variant="soft"
+                    size="sm"
+                    rounded
+                  >
+                    {{ $t("shared.checkout.accepted_gifts.gift_label") }}
+                  </VcBadge>
+
+                  <template v-if="isFoundBySku(item)">
+                    <OrderHighlightedText :text="item.sku" :keyword="keyword" />{{
+                      $t("pages.account.orders.quick_list.details_separator")
+                    }}
+                  </template>
+
                   <OrderHighlightedText :text="item.name" :keyword="keyword" />
                   {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
                 </template>
@@ -54,14 +71,8 @@
 
               <OrderLinesPreview :items="quickViewItems" compact />
 
-              <span v-if="hiddenQuickViewCount" class="orders-list-row__quick-view-more">
-                {{
-                  $t(
-                    "pages.account.orders.quick_list.more_items",
-                    { n: $n(hiddenQuickViewCount) },
-                    hiddenQuickViewCount,
-                  )
-                }}
+              <span v-if="hiddenQuickViewItems.length" class="orders-list-row__quick-view-more">
+                {{ hiddenItemsAndUnits }}
               </span>
             </div>
           </template>
@@ -154,7 +165,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
-import { getDisplayTotals } from "@/core/utilities";
+import { getDisplayTotals, hasEveryKeywordWord, splitTextByKeyword } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useModal } from "@/shared/modal";
 import { useComponentId } from "@/ui-kit/composables";
@@ -165,7 +176,7 @@ import OrderLinesPreview from "./order-lines-preview.vue";
 import OrderReorderModal from "./order-reorder-modal.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
 import type { OrderScopeType } from "../../types";
-import type { CustomerOrderType } from "@/core/api/graphql/types";
+import type { CustomerOrderType, OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
   order: CustomerOrderType;
@@ -200,13 +211,18 @@ const cellTag = computed(() => (props.card ? "div" : "td"));
 // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
 const items = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
 const matchedIds = computed(() => props.order.matchedLineItemIds ?? []);
-const matchedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
+const matchedOrderedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
+// A gift is named here all the same: without it the row would not show why the search found the order.
+const matchedItems = computed(() => [
+  ...matchedOrderedItems.value,
+  ...(props.order.items ?? []).filter((item) => item.isGift && matchedIds.value.includes(item.id)),
+]);
 const sortedItems = computed(() => [
-  ...matchedItems.value,
+  ...matchedOrderedItems.value,
   ...items.value.filter((item) => !matchedIds.value.includes(item.id)),
 ]);
 const quickViewItems = computed(() => sortedItems.value.slice(0, MAX_QUICK_VIEW_ITEMS));
-const hiddenQuickViewCount = computed(() => sortedItems.value.length - quickViewItems.value.length);
+const hiddenQuickViewItems = computed(() => sortedItems.value.slice(MAX_QUICK_VIEW_ITEMS));
 
 const listSeparator = computed(() => t("pages.account.orders.quick_list.list_separator"));
 const itemNames = computed(() => sortedItems.value.map((item) => item.name).join(listSeparator.value));
@@ -214,7 +230,7 @@ const itemsLabel = computed(() =>
   t("pages.account.orders.quick_list.items", { n: n(items.value.length) }, items.value.length),
 );
 const toggleIcon = computed(() => (expanded.value ? "chevron-up" : "chevron-down"));
-const units = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
+const units = computed(() => sumUnits(items.value));
 const totals = computed(() => getDisplayTotals(props.order));
 
 const itemsAndUnits = computed(() =>
@@ -223,6 +239,16 @@ const itemsAndUnits = computed(() =>
     units: t("pages.account.orders.quick_list.units", { n: n(units.value) }, units.value),
   }),
 );
+
+const hiddenItemsAndUnits = computed(() => {
+  const count = hiddenQuickViewItems.value.length;
+  const hiddenUnits = sumUnits(hiddenQuickViewItems.value);
+
+  return t("pages.account.orders.quick_list.more_items_and_units", {
+    items: t("pages.account.orders.quick_list.more_items", { n: n(count) }, count),
+    units: t("pages.account.orders.quick_list.units", { n: n(hiddenUnits) }, hiddenUnits),
+  });
+});
 
 // All orders names the buyer where My orders names the PO, as the orders table does.
 const details = computed(() => {
@@ -241,6 +267,18 @@ const details = computed(() => {
 const orderRoute = computed(() => ({ name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: props.order.id } }));
 const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
 const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+
+function sumUnits(lines: OrderLineItemType[]): number {
+  return lines.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function isFoundBySku(item: OrderLineItemType): boolean {
+  const keyword = props.keyword ?? "";
+
+  return (
+    !hasEveryKeywordWord(item.name, keyword) && splitTextByKeyword(item.sku, keyword).some((segment) => segment.matched)
+  );
+}
 
 function openReorder(event: MouseEvent): void {
   openModal({
@@ -359,6 +397,10 @@ function openOrder(event: MouseEvent): void {
 
   &__items {
     @apply line-clamp-1 text-sm text-neutral-700;
+  }
+
+  &__gift {
+    @apply me-1;
   }
 
   &__quick-view {

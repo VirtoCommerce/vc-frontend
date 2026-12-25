@@ -1736,6 +1736,7 @@
           "units": "Sin unidades | {n} unidad | {n} unidades",
           "items_and_units": "{items} · {units}",
           "more_items": "+{n} artículo más | +{n} artículos más",
+          "more_items_and_units": "{items} ({units})",
           "search_summary": "No hay pedidos para «{keyword}» | {n} pedido para «{keyword}» · los artículos coincidentes se muestran primero | {n} pedidos para «{keyword}» · los artículos coincidentes se muestran primero",
           "list_separator": ", ",
           "details_separator": " · "
