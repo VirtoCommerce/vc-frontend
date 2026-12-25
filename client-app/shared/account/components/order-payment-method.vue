@@ -8,7 +8,7 @@
       <template #default-container>
         <div class="order-payment-method__row">
           <div class="order-payment-method__method">
-            <template v-if="available && paymentMethod">
+            <template v-if="paymentMethod">
               <VcImage :src="paymentMethod.logoUrl" class="order-payment-method__logo" lazy />
 
               <span>{{ paymentMethod.name }}</span>
@@ -42,7 +42,6 @@ import type { OrderPaymentMethodType } from "@/core/api/graphql/types";
 
 interface IProps {
   paymentMethod?: OrderPaymentMethodType;
-  available: boolean;
   disabled?: boolean;
   loading?: boolean;
 }

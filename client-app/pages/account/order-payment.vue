@@ -28,8 +28,7 @@
 
           <!-- region Payment method -->
           <OrderPaymentMethod
-            :payment-method="payment?.paymentMethod"
-            :available="!!isPaymentAvailable"
+            :payment-method="isPaymentAvailable ? payment?.paymentMethod : undefined"
             :disabled="loading"
             :loading="changeMethodLoading"
             class="order-payment__method"

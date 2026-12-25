@@ -21,7 +21,7 @@ import type { PaymentMethodType } from "@/core/api/graphql/types";
 
 interface IProps {
   method: PaymentMethodType;
-  selected: boolean;
+  selected?: boolean;
 }
 
 interface IEmits {

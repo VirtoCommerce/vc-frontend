@@ -82,7 +82,7 @@ import type { CustomerOrderType } from "@/core/api/graphql/types";
 
 interface IProps {
   order: CustomerOrderType;
-  success: boolean;
+  success?: boolean;
   continueShoppingLink?: string;
 }
 
