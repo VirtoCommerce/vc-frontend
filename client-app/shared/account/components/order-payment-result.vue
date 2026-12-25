@@ -98,7 +98,7 @@ defineProps<IProps>();
 
 const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");
 
-// The result replaces the form and its focused Pay button, so the heading takes the focus and voices the outcome.
+// Focus the heading so a screen reader voices the outcome.
 onMounted(() => {
   title.value?.$el.focus();
 });
