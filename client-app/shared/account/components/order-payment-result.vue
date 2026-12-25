@@ -1,6 +1,7 @@
 <template>
   <VcEmptyPage
-    :class="['order-payment-result', { 'order-payment-result--failure': !success }]"
+    class="order-payment-result"
+    :class="{ 'order-payment-result--failure': !success }"
     :icon="success ? 'outline-payment-successful' : 'outline-payment-failed'"
     image="basket.jpg"
     :status-color="success ? 'success' : 'danger'"
