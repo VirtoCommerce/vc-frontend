@@ -34,9 +34,9 @@
       </div>
     </div>
 
-    <component :is="success ? 'p' : 'div'" class="order-payment-result__text">
+    <p class="order-payment-result__text">
       {{ $t(success ? "pages.account.order_payment.success.text" : "pages.account.order_payment.failure.text") }}
-    </component>
+    </p>
 
     <div class="order-payment-result__actions">
       <template v-if="success">
