@@ -46,7 +46,7 @@ defineProps<IProps>();
     @apply h-11 text-base relative m-px px-3 appearance-none bg-transparent border bg-additional-50 leading-none w-full min-w-0;
 
     // Focus lives inside the iframe, so the host page cannot match it — the SDK's
-    // focused class is the only signal, and the wrapper carries the ring.
+    // focused class is the only signal, and the host carries the ring.
     #{$cyber-source} & {
       @apply rounded-[3px];
 

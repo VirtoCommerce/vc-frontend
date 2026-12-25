@@ -6,7 +6,6 @@
 
     <VcWidget :shadow="false">
       <div class="order-payment-billing-address__content">
-        <!-- TODO: create an atom component to display address -->
         <div class="order-payment-billing-address__address">
           <span class="order-payment-billing-address__name">
             {{ address?.firstName }}

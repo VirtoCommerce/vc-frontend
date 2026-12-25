@@ -441,7 +441,7 @@ watchEffect(() => {
     @apply flex flex-col;
   }
 
-  // Phones lay the title, its skeleton and the actions straight into the body's column.
+  // On phones `contents` makes the actions a body item, so their `order-last` drops them under the list.
   &__header {
     @apply contents;
 
