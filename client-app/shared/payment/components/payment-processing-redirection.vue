@@ -1,27 +1,29 @@
 <template>
-  <!-- Initialization Error -->
-  <p v-if="initializationError" class="text-center font-bold text-danger md:text-left">
-    {{ initializationError }}
-  </p>
+  <div class="payment-processing-redirection">
+    <!-- Initialization Error -->
+    <p v-if="initializationError" class="payment-processing-redirection__error">
+      {{ initializationError }}
+    </p>
 
-  <!-- Main -->
-  <div v-else-if="initialized" class="text-center md:pb-4 md:pt-10">
-    <VcImage src="paysafecard.webp" alt="paysafecard" class="mb-2 inline-block md:mb-3" lazy />
+    <!-- Main -->
+    <div v-else-if="initialized" class="payment-processing-redirection__content">
+      <VcImage src="paysafecard.webp" alt="paysafecard" class="payment-processing-redirection__image" lazy />
 
-    <p v-html-safe="$t('shared.payment.redirection.text', [$t('shared.payment.bank_card_form.pay_now_button')])" />
+      <p v-html-safe="$t('shared.payment.redirection.text', [$t('shared.payment.bank_card_form.pay_now_button')])" />
 
-    <VcButton
-      :title="redirectUrl ? undefined : $t('shared.payment.redirection.errors.missing_link')"
-      :disabled="!redirectUrl"
-      class="mt-3 w-full md:mt-12 md:w-auto"
-      @click="redirect"
-    >
-      {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-    </VcButton>
+      <VcButton
+        :title="redirectUrl ? undefined : $t('shared.payment.redirection.errors.missing_link')"
+        :disabled="!redirectUrl"
+        class="payment-processing-redirection__button"
+        @click="redirect"
+      >
+        {{ $t("shared.payment.bank_card_form.pay_now_button") }}
+      </VcButton>
+    </div>
+
+    <!-- Loader -->
+    <VcLoaderWithText v-else />
   </div>
-
-  <!-- Loader -->
-  <VcLoaderWithText v-else />
 </template>
 
 <script setup lang="ts">
@@ -71,3 +73,39 @@ function redirect() {
 
 void initPayment();
 </script>
+
+<style lang="scss">
+.payment-processing-redirection {
+  &__error {
+    @apply text-center font-bold text-danger;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-left;
+    }
+  }
+
+  &__content {
+    @apply text-center;
+
+    @media (width >= theme("screens.md")) {
+      @apply pb-4 pt-10;
+    }
+  }
+
+  &__image {
+    @apply mb-2 inline-block;
+
+    @media (width >= theme("screens.md")) {
+      @apply mb-3;
+    }
+  }
+
+  &__button {
+    @apply mt-3 w-full;
+
+    @media (width >= theme("screens.md")) {
+      @apply mt-12 w-auto;
+    }
+  }
+}
+</style>

@@ -1,15 +1,15 @@
 <template>
-  <VcWidget v-if="pendingInvites.length" :title="$t('shared.account.pending_invites_widget.title')">
+  <VcWidget
+    v-if="pendingInvites.length"
+    :title="$t('shared.account.pending_invites_widget.title')"
+    class="pending-invites-widget"
+  >
     <template #default-container>
-      <ul class="divide-y px-[--p-x] pb-5 pt-4">
-        <li
-          v-for="invite in pendingInvites"
-          :key="invite.id"
-          class="flex flex-col items-start gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <span class="font-bold">{{ invite.name }}</span>
+      <ul class="pending-invites-widget__list">
+        <li v-for="invite in pendingInvites" :key="invite.id" class="pending-invites-widget__invite">
+          <span class="pending-invites-widget__name">{{ invite.name }}</span>
 
-          <div class="flex gap-2">
+          <div class="pending-invites-widget__actions">
             <VcButton
               size="sm"
               variant="outline"
@@ -96,3 +96,35 @@ async function reject(organizationId: string): Promise<void> {
   }
 }
 </script>
+
+<style lang="scss">
+.pending-invites-widget {
+  &__list {
+    @apply divide-y px-[--p-x] pb-5 pt-4;
+  }
+
+  &__invite {
+    @apply flex flex-col items-start gap-3 py-3;
+
+    &:first-child {
+      @apply pt-0;
+    }
+
+    &:last-child {
+      @apply pb-0;
+    }
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row items-center justify-between;
+    }
+  }
+
+  &__name {
+    @apply font-bold;
+  }
+
+  &__actions {
+    @apply flex gap-2;
+  }
+}
+</style>

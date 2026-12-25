@@ -1,56 +1,63 @@
 <template>
-  <div class="form-group" v-if="!hideForm">
-    <BankCardSection>
-      <HostedCardField
-        id="cardNumberPlaceholder"
-        :label="labels.number"
-        provider="datatrans"
-        :invalid="!validationResult?.fields?.cardNumber?.valid"
-        :error-message="$t('shared.payment.bank_card_form.errors.card_number')"
-      />
-
-      <VcInput
-        v-model.trim="cardholderName"
-        :label="labels.cardholderName"
-        :message="formErrors.cardholderName"
-        :error="!!formErrors.cardholderName"
-        :disabled="disabled"
-        required
-        class="mt-3"
-        test-id-input="card-holder-input"
-      />
-
-      <div class="mt-3 flex flex-col gap-x-6 gap-y-3 sm:flex-row">
-        <VcInput
-          v-model="expirationDate"
-          :mask="dateMaskOptions"
-          :label="labels.expirationDate"
-          :placeholder="labels.datePlaceholder"
-          :message="expirationDateErrors"
-          :error="!!expirationDateErrors"
-          :disabled="disabled"
-          name="expirationDate"
-          autocomplete="off"
-          minlength="7"
-          maxlength="7"
-          class="min-w-32 basis-1/4"
-          required
-          test-id-input="expiration-date-input"
-        />
-
+  <div class="payment-processing-datatrans-secure-fields">
+    <div v-if="!hideForm" class="form-group">
+      <BankCardSection>
         <HostedCardField
-          id="cvvPlaceholder"
-          :label="labels.securityCode"
+          id="cardNumberPlaceholder"
+          :label="labels.number"
           provider="datatrans"
-          :invalid="!validationResult?.fields?.cvv?.valid"
-          :error-message="$t('shared.payment.bank_card_form.errors.security_code')"
-          class="min-w-32 basis-1/4"
+          :invalid="!validationResult?.fields?.cardNumber?.valid"
+          :error-message="$t('shared.payment.bank_card_form.errors.card_number')"
         />
-      </div>
-    </BankCardSection>
-  </div>
 
-  <PaymentActions :disabled="!isValidBankCard" :loading="loading" class="mt-6 xl:mt-8" @pay="sendPaymentData" />
+        <VcInput
+          v-model.trim="cardholderName"
+          :label="labels.cardholderName"
+          :message="formErrors.cardholderName"
+          :error="!!formErrors.cardholderName"
+          :disabled="disabled"
+          required
+          class="payment-processing-datatrans-secure-fields__cardholder"
+          test-id-input="card-holder-input"
+        />
+
+        <div class="payment-processing-datatrans-secure-fields__row">
+          <VcInput
+            v-model="expirationDate"
+            :mask="dateMaskOptions"
+            :label="labels.expirationDate"
+            :placeholder="labels.datePlaceholder"
+            :message="expirationDateErrors"
+            :error="!!expirationDateErrors"
+            :disabled="disabled"
+            name="expirationDate"
+            autocomplete="off"
+            minlength="7"
+            maxlength="7"
+            class="payment-processing-datatrans-secure-fields__short-field"
+            required
+            test-id-input="expiration-date-input"
+          />
+
+          <HostedCardField
+            id="cvvPlaceholder"
+            :label="labels.securityCode"
+            provider="datatrans"
+            :invalid="!validationResult?.fields?.cvv?.valid"
+            :error-message="$t('shared.payment.bank_card_form.errors.security_code')"
+            class="payment-processing-datatrans-secure-fields__short-field"
+          />
+        </div>
+      </BankCardSection>
+    </div>
+
+    <PaymentActions
+      :disabled="!isValidBankCard"
+      :loading="loading"
+      class="payment-processing-datatrans-secure-fields__actions"
+      @pay="sendPaymentData"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -428,3 +435,31 @@ function removeScript() {
 
 onUnmounted(removeScript);
 </script>
+
+<style lang="scss">
+.payment-processing-datatrans-secure-fields {
+  &__cardholder {
+    @apply mt-3;
+  }
+
+  &__row {
+    @apply mt-3 flex flex-col gap-x-6 gap-y-3;
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row;
+    }
+  }
+
+  &__short-field {
+    @apply min-w-32 basis-1/4;
+  }
+
+  &__actions {
+    @apply mt-6;
+
+    @media (width >= theme("screens.xl")) {
+      @apply mt-8;
+    }
+  }
+}
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="order">
+  <div v-if="order" class="order-payment">
     <OrderPaymentResult
       v-if="executed"
       :order="order"
@@ -32,7 +32,7 @@
             :available="!!isPaymentAvailable"
             :disabled="loading"
             :loading="changeMethodLoading"
-            class="mt-5"
+            class="order-payment__method"
             @edit="showChangePaymentMethodModal"
           >
             <PaymentProcessingRedirection
@@ -244,3 +244,11 @@ watchEffect(async () => {
   }
 });
 </script>
+
+<style lang="scss">
+.order-payment {
+  &__method {
+    @apply mt-5;
+  }
+}
+</style>

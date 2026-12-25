@@ -1,32 +1,34 @@
 <template>
-  <!-- Initialization Error -->
-  <p v-if="initializationError" class="text-center font-bold text-danger md:text-left">
-    {{ initializationError }}
-  </p>
+  <div class="payment-processing-authorize-net">
+    <!-- Initialization Error -->
+    <p v-if="initializationError" class="payment-processing-authorize-net__error">
+      {{ initializationError }}
+    </p>
 
-  <!-- Bank card form -->
-  <div v-else-if="initialized">
-    <BankCardSection>
-      <BankCardForm
-        v-model="bankCardData"
-        v-model:valid="isValidBankCard"
-        :errors="bankCardErrors"
-        :disabled="loading"
-        @submit="() => !hidePaymentButton && sendPaymentData()"
+    <!-- Bank card form -->
+    <div v-else-if="initialized">
+      <BankCardSection>
+        <BankCardForm
+          v-model="bankCardData"
+          v-model:valid="isValidBankCard"
+          :errors="bankCardErrors"
+          :disabled="loading"
+          @submit="() => !hidePaymentButton && sendPaymentData()"
+        />
+      </BankCardSection>
+
+      <PaymentActions
+        :disabled="!isValidBankCard || disabled"
+        :loading="loading"
+        :hide-button="hidePaymentButton"
+        class="payment-processing-authorize-net__actions"
+        @pay="() => sendPaymentData()"
       />
-    </BankCardSection>
+    </div>
 
-    <PaymentActions
-      :disabled="!isValidBankCard || disabled"
-      :loading="loading"
-      :hide-button="hidePaymentButton"
-      class="mt-6 xl:mt-8"
-      @pay="() => sendPaymentData()"
-    />
+    <!-- Loader -->
+    <VcLoaderWithText v-else />
   </div>
-
-  <!-- Loader -->
-  <VcLoaderWithText v-else />
 </template>
 
 <script setup lang="ts">
@@ -299,3 +301,23 @@ watch(
 
 watch(bankCardData, () => (bankCardErrors.value = {}));
 </script>
+
+<style lang="scss">
+.payment-processing-authorize-net {
+  &__error {
+    @apply text-center font-bold text-danger;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-left;
+    }
+  }
+
+  &__actions {
+    @apply mt-6;
+
+    @media (width >= theme("screens.xl")) {
+      @apply mt-8;
+    }
+  }
+}
+</style>

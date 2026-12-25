@@ -1,16 +1,16 @@
 <template>
-  <div v-if="order">
+  <div v-if="order" class="order-details">
     <BackButtonInHeader v-if="isMobile" @click="$router.push({ name: 'Orders' })" />
 
-    <VcBreadcrumbs :items="breadcrumbs" class="hidden lg:block" />
+    <VcBreadcrumbs :items="breadcrumbs" class="order-details__breadcrumbs" />
 
     <!-- Title block -->
-    <div class="flex flex-col gap-2.5 lg:flex-row lg:justify-between">
+    <div class="order-details__header">
       <VcTypography tag="h1">
         {{ $t("pages.account.order_details.title", [order?.number]) }}
       </VcTypography>
 
-      <div class="flex flex-wrap gap-3 print:hidden">
+      <div class="order-details__actions">
         <VcButton variant="outline" prepend-icon="printer" @click="print()">
           {{ $t("common.buttons.print_order") }}
         </VcButton>
@@ -29,11 +29,11 @@
     </div>
 
     <VcLayout sidebar-position="right" sticky>
-      <VcWidget id="line-items-widget" size="lg" class="print:break-inside-auto">
+      <VcWidget id="line-items-widget" size="lg" class="order-details__line-items">
         <!-- Items grouped by Vendor -->
-        <div v-if="$cfg.line_items_group_by_vendor_enabled" class="space-y-5 md:space-y-7">
+        <div v-if="$cfg.line_items_group_by_vendor_enabled" class="order-details__groups">
           <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
-            <div v-if="group.items.length" class="space-y-3">
+            <div v-if="group.items.length" class="order-details__group">
               <!-- Vendor -->
               <VendorHeading :vendor="group.vendor" />
 
@@ -47,8 +47,8 @@
 
         <!-- Items in other currencies (always flat, never grouped by vendor) -->
         <template v-for="group in otherCurrencyOrderItemGroups" :key="group.currencyCode">
-          <div v-if="group.items.length" class="mt-5 space-y-3">
-            <h4 class="text-lg font-black">
+          <div v-if="group.items.length" class="order-details__currency-group">
+            <h4 class="order-details__currency-title">
               {{ $t("common.labels.products_in_currency", { currency: group.currencyCode }) }}
             </h4>
 
@@ -57,27 +57,23 @@
         </template>
       </VcWidget>
 
-      <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="mt-5" />
+      <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="order-details__gifts" />
 
-      <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="mt-5" />
+      <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="order-details__comment" />
 
       <template #sidebar>
         <!-- Order Data Widget -->
-        <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-first mb-5">
+        <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-details__data">
           <OrderData :order="order" />
         </VcWidget>
 
-        <div class="space-y-5">
+        <div class="order-details__widgets">
           <!-- Order summary -->
-          <OrderSummary
-            :cart="order"
-            :no-shipping="allItemsAreDigital"
-            class="order-last print:order-none print:break-after-page"
-          >
+          <OrderSummary :cart="order" :no-shipping="allItemsAreDigital" class="order-details__summary">
             <template #footer>
               <VcButton
                 v-if="showPaymentButton"
-                class="mt-4"
+                class="order-details__pay-button"
                 full-width
                 @click="$router.push({ name: 'OrderPayment', params: { orderId } })"
               >
@@ -88,7 +84,7 @@
 
           <!-- Billing Address Widget -->
           <VcWidget v-if="billingAddress" :title="$t('common.titles.billing_address')">
-            <AddressInfo :address="billingAddress" class="text-base" />
+            <AddressInfo :address="billingAddress" class="order-details__address" />
           </VcWidget>
 
           <!-- Shipping Method Card -->
@@ -100,9 +96,9 @@
 
           <!-- Shipping Address Card -->
           <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
-            <AddressInfo :address="deliveryAddress" class="text-base">
+            <AddressInfo :address="deliveryAddress" class="order-details__address">
               <template v-if="shipmentType === 'pick_up' && pickupLocation" #actions>
-                <div class="flex items-center justify-between gap-2.5 pt-1">
+                <div class="order-details__pickup-actions">
                   <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
                     {{ $t("pages.account.order_details.bopis.point_info") }}
                   </VcButton>
@@ -250,6 +246,93 @@ watchEffect(() => {
   void fetchFullOrder({ id: props.orderId });
 });
 </script>
+
+<style lang="scss">
+.order-details {
+  &__breadcrumbs {
+    @apply hidden;
+
+    @media (width >= theme("screens.lg")) {
+      @apply block;
+    }
+  }
+
+  &__header {
+    @apply flex flex-col gap-2.5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row justify-between;
+    }
+  }
+
+  &__actions {
+    @apply flex flex-wrap gap-3;
+
+    @media print {
+      @apply hidden;
+    }
+  }
+
+  &__line-items {
+    @media print {
+      @apply break-inside-auto;
+    }
+  }
+
+  &__groups {
+    @apply space-y-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply space-y-7;
+    }
+  }
+
+  &__group {
+    @apply space-y-3;
+  }
+
+  &__currency-group {
+    @apply mt-5 space-y-3;
+  }
+
+  &__currency-title {
+    @apply text-lg font-black;
+  }
+
+  &__gifts,
+  &__comment {
+    @apply mt-5;
+  }
+
+  &__data {
+    @apply order-first mb-5;
+  }
+
+  &__widgets {
+    @apply space-y-5;
+  }
+
+  &__summary {
+    @apply order-last;
+
+    @media print {
+      @apply order-none break-after-page;
+    }
+  }
+
+  &__pay-button {
+    @apply mt-4;
+  }
+
+  &__address {
+    @apply text-base;
+  }
+
+  &__pickup-actions {
+    @apply flex items-center justify-between gap-2.5 pt-1;
+  }
+}
+</style>
 
 <style scoped lang="scss">
 @media print {

@@ -3,7 +3,11 @@
     <VcLabel required>{{ label }}</VcLabel>
 
     <!-- The provider SDK mounts its iframe into this element by id. -->
-    <div :id="id" class="hosted-card-field__host" :class="{ 'hosted-card-field__host--invalid': invalid }"></div>
+    <div
+      :id="id"
+      class="hosted-card-field__host form-control"
+      :class="{ 'hosted-card-field__host--invalid': invalid }"
+    ></div>
 
     <VcInputDetails v-if="invalid && errorMessage" :message="errorMessage" error />
   </div>

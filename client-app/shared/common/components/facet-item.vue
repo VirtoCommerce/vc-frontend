@@ -1,10 +1,10 @@
 <template>
-  <div>
+  <div class="facet-item">
     <VcLabel>
       {{ facet.label }}
     </VcLabel>
 
-    <div class="mt-2 space-y-3.5">
+    <div class="facet-item__values">
       <template v-for="(facetValue, index) in facet.values" :key="index">
         <VcCheckbox v-model="facetValue.selected" @change="change">
           {{ facetValue.label }}
@@ -38,3 +38,11 @@ function change() {
 
 watch(modelValue, (value) => (facet.value = cloneDeep(value)));
 </script>
+
+<style lang="scss">
+.facet-item {
+  &__values {
+    @apply mt-2 space-y-3.5;
+  }
+}
+</style>

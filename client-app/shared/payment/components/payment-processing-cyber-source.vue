@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="form-group">
+  <div ref="root" class="payment-processing-cyber-source form-group">
     <BankCardSection>
       <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
 
@@ -10,11 +10,11 @@
         :error="!!formErrors.cardholderName"
         :disabled="disabled"
         required
-        class="mt-3"
+        class="payment-processing-cyber-source__cardholder"
         test-id-input="card-holder-input"
       />
 
-      <div class="mt-3 flex flex-col gap-x-6 gap-y-3 sm:flex-row">
+      <div class="payment-processing-cyber-source__row">
         <VcInput
           v-model="expirationDate"
           :mask="dateMaskOptions"
@@ -27,7 +27,7 @@
           autocomplete="off"
           minlength="9"
           maxlength="9"
-          class="min-w-32 basis-1/4"
+          class="payment-processing-cyber-source__short-field"
           required
           test-id-input="expiration-date-input"
         />
@@ -36,21 +36,21 @@
           id="securityCode-container"
           :label="labels.securityCode"
           provider="cyber-source"
-          class="min-w-32 basis-1/4"
+          class="payment-processing-cyber-source__short-field"
         />
       </div>
     </BankCardSection>
+
+    <input id="flexresponse" type="hidden" name="flexresponse" />
+
+    <PaymentActions
+      :disabled="!isValidBankCard"
+      :loading="loading"
+      :hide-button="hidePaymentButton"
+      class="payment-processing-cyber-source__actions"
+      @pay="() => sendPaymentData()"
+    />
   </div>
-
-  <input id="flexresponse" type="hidden" name="flexresponse" />
-
-  <PaymentActions
-    :disabled="!isValidBankCard"
-    :loading="loading"
-    :hide-button="hidePaymentButton"
-    class="mt-6 xl:mt-8"
-    @pay="() => sendPaymentData()"
-  />
 </template>
 
 <script setup lang="ts">
@@ -409,3 +409,31 @@ onUnmounted(() => {
   setCardDataInvalid();
 });
 </script>
+
+<style lang="scss">
+.payment-processing-cyber-source {
+  &__cardholder {
+    @apply mt-3;
+  }
+
+  &__row {
+    @apply mt-3 flex flex-col gap-x-6 gap-y-3;
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row;
+    }
+  }
+
+  &__short-field {
+    @apply min-w-32 basis-1/4;
+  }
+
+  &__actions {
+    @apply mt-6;
+
+    @media (width >= theme("screens.xl")) {
+      @apply mt-8;
+    }
+  }
+}
+</style>

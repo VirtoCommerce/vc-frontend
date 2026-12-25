@@ -1,12 +1,12 @@
 <template>
-  <VcModal :title="$t('shared.checkout.payment_method_modal.title')">
+  <VcModal :title="$t('shared.checkout.payment_method_modal.title')" class="select-payment-method-modal">
     <template #actions="{ close }">
       <VcButton variant="outline" color="secondary" @click="close">
         {{ $t("shared.checkout.payment_method_modal.cancel_button") }}
       </VcButton>
 
       <VcButton
-        class="ms-auto"
+        class="select-payment-method-modal__submit"
         @click="
           $emit('result', selectedMethod);
           close();
@@ -16,7 +16,7 @@
       </VcButton>
     </template>
 
-    <div class="divide-y rounded border">
+    <div class="select-payment-method-modal__methods">
       <PaymentMethodOption
         v-for="method in availableMethods"
         :key="method.code"
@@ -59,3 +59,15 @@ function setMethod(method: PaymentMethodType): void {
   selectedMethod.value = method;
 }
 </script>
+
+<style lang="scss">
+.select-payment-method-modal {
+  &__submit {
+    @apply ms-auto;
+  }
+
+  &__methods {
+    @apply divide-y rounded border;
+  }
+}
+</style>

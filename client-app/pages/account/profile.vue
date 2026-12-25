@@ -1,11 +1,11 @@
 <template>
-  <div>
+  <div class="profile">
     <VcTypography tag="h1">
       {{ $t("pages.account.profile.title") }}
     </VcTypography>
 
     <VcWidget size="lg">
-      <form class="flex flex-col lg:w-1/2" @submit.prevent="onSubmit">
+      <form class="profile__form" @submit.prevent="onSubmit">
         <VcInput
           v-model="firstName"
           :label="$t('common.labels.first_name')"
@@ -15,7 +15,7 @@
           :message="errors.firstName"
           :error="!!errors.firstName"
           name="firstName"
-          class="mb-5"
+          class="profile__field"
           required
         />
 
@@ -28,7 +28,7 @@
           :message="errors.lastName"
           :error="!!errors.lastName"
           name="lastName"
-          class="mb-5"
+          class="profile__field"
           required
         />
 
@@ -38,12 +38,12 @@
           :placeholder="$t('common.placeholders.first_name')"
           name="email"
           autocomplete="off"
-          class="mb-5"
+          class="profile__field"
           disabled
         />
 
-        <div class="flex gap-4">
-          <div class="grow">
+        <div class="profile__preferences">
+          <div class="profile__preference">
             <VcSelect
               v-model="defaultLanguage"
               :items="themeContext.availableLanguages"
@@ -53,7 +53,7 @@
             />
           </div>
 
-          <div class="grow">
+          <div class="profile__preference">
             <VcSelect
               v-model="currencyCode"
               :items="themeContext.availableCurrencies"
@@ -65,12 +65,12 @@
         </div>
 
         <!-- Form actions -->
-        <div class="mt-5 w-1/2 self-center lg:self-auto">
+        <div class="profile__actions">
           <VcButton
             :disabled="!meta.dirty || !meta.valid || meta.pending"
             :loading="isSubmitting"
             type="submit"
-            class="w-full lg:w-48"
+            class="profile__submit"
           >
             {{ $t("common.buttons.update") }}
           </VcButton>
@@ -189,3 +189,43 @@ const onSubmit = handleSubmit(async (data) => {
   });
 });
 </script>
+
+<style lang="scss">
+.profile {
+  &__form {
+    @apply flex flex-col;
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-1/2;
+    }
+  }
+
+  &__field {
+    @apply mb-5;
+  }
+
+  &__preferences {
+    @apply flex gap-4;
+  }
+
+  &__preference {
+    @apply grow;
+  }
+
+  &__actions {
+    @apply mt-5 w-1/2 self-center;
+
+    @media (width >= theme("screens.lg")) {
+      @apply self-auto;
+    }
+  }
+
+  &__submit {
+    @apply w-full;
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-48;
+    }
+  }
+}
+</style>

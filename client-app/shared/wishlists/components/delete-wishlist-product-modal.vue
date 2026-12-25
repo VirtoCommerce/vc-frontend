@@ -4,10 +4,11 @@
     variant="danger"
     icon="warning"
     test-id="delete-wishlist-product-modal"
+    class="delete-wishlist-product-modal"
   >
     <i18n-t keypath="shared.wishlists.delete_wishlist_product_modal.message" scope="global" tag="p">
       <template #productName>
-        <b class="font-black">{{ listItem.name }}</b>
+        <b class="delete-wishlist-product-modal__product-name">{{ listItem.name }}</b>
       </template>
     </i18n-t>
 
@@ -22,7 +23,7 @@
         variant="outline"
         data-test-id="cancel-button"
         data-autofocus
-        class="ms-auto"
+        class="delete-wishlist-product-modal__cancel-button"
         @click="close"
       >
         {{ $t("shared.wishlists.delete_wishlist_product_modal.cancel_button") }}
@@ -63,3 +64,15 @@ async function remove(closingHandle: () => void) {
   closingHandle();
 }
 </script>
+
+<style lang="scss">
+.delete-wishlist-product-modal {
+  &__product-name {
+    @apply font-black;
+  }
+
+  &__cancel-button {
+    @apply ms-auto;
+  }
+}
+</style>

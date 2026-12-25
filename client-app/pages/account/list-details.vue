@@ -1,18 +1,18 @@
 <template>
-  <div>
+  <div class="list-details">
     <VcLoaderOverlay :visible="!listLoading && cartLoading" fixed-spinner />
 
     <BackButtonInHeader v-if="isMobile" @click="$router.back()" />
 
-    <div class="flex flex-col">
+    <div class="list-details__body">
       <!-- Title block -->
-      <div class="contents md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
+      <div class="list-details__header">
         <VcTypography v-if="actualListName" tag="h1" truncate>
           {{ actualListName }}
         </VcTypography>
 
         <!-- Title skeleton -->
-        <div v-else class="w-2/3 bg-neutral-200 text-3xl md:w-1/3">{{ props.listName ?? "&nbsp;" }}</div>
+        <div v-else class="list-details__title-skeleton">{{ props.listName ?? "&nbsp;" }}</div>
 
         <WishlistDetailsActions
           :busy="loading"
@@ -21,7 +21,7 @@
           :list-ready="!!list"
           :buy-now-loading="createCartFromWishlistLoading"
           :shareable="canShare"
-          class="order-last mt-8 md:ms-0 md:mt-0 md:shrink-0 lg:my-0"
+          class="list-details__actions"
           @add-all-to-cart="addAllListItemsToCart"
           @buy-now="buyNow"
           @save-changes="openSaveChangesModal"
@@ -30,7 +30,7 @@
         />
       </div>
 
-      <div ref="listElement" class="mt-5 w-full">
+      <div ref="listElement" class="list-details__content">
         <!-- Skeletons: keyed off this page's own fetch, not the shared `listLoading`, which every `useWishlists`
              caller raises — a save from the Rename or Share dialog would otherwise swap the whole table for one. -->
         <WishlistProductsSkeleton v-if="listFetching" :itemsCount="actualPageRowsCount" />
@@ -38,7 +38,7 @@
         <!-- List details -->
         <template v-else-if="!!list?.items?.length">
           <VcWidget size="lg">
-            <div class="flex flex-col gap-6">
+            <div class="list-details__items">
               <WishlistLineItems
                 :items="pagedListItems"
                 :pending-items="pendingItems"
@@ -48,7 +48,9 @@
                 @link-click="selectItemEvent"
               />
 
-              <p v-if="page >= PAGE_LIMIT" class="my-3 text-center">{{ $t("ui_kit.reach_limit.page_limit") }}</p>
+              <p v-if="page >= PAGE_LIMIT" class="list-details__page-limit">
+                {{ $t("ui_kit.reach_limit.page_limit") }}
+              </p>
 
               <VcPagination
                 v-if="pagesCount > 1"
@@ -432,3 +434,48 @@ watchEffect(() => {
   }
 });
 </script>
+
+<style lang="scss">
+.list-details {
+  &__body {
+    @apply flex flex-col;
+  }
+
+  // Phones lay the title, its skeleton and the actions straight into the body's column.
+  &__header {
+    @apply contents;
+
+    @media (width >= theme("screens.md")) {
+      @apply flex flex-wrap items-center justify-between gap-3;
+    }
+  }
+
+  &__title-skeleton {
+    @apply w-2/3 bg-neutral-200 text-3xl;
+
+    @media (width >= theme("screens.md")) {
+      @apply w-1/3;
+    }
+  }
+
+  &__actions {
+    @apply order-last mt-8;
+
+    @media (width >= theme("screens.md")) {
+      @apply mt-0 shrink-0;
+    }
+  }
+
+  &__content {
+    @apply mt-5 w-full;
+  }
+
+  &__items {
+    @apply flex flex-col gap-6;
+  }
+
+  &__page-limit {
+    @apply my-3 text-center;
+  }
+}
+</style>
