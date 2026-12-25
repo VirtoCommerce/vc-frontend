@@ -37,7 +37,14 @@
                 <template v-for="(item, index) in matchedItems" :key="item.id">
                   <template v-if="index">{{ listSeparator }}</template>
 
-                  <VcBadge v-if="item.isGift" color="secondary" variant="soft" size="sm" rounded>
+                  <VcBadge
+                    v-if="item.isGift"
+                    class="orders-list-row__gift"
+                    color="secondary"
+                    variant="soft"
+                    size="sm"
+                    rounded
+                  >
                     {{ $t("shared.checkout.accepted_gifts.gift_label") }}
                   </VcBadge>
 
@@ -390,6 +397,10 @@ function openOrder(event: MouseEvent): void {
 
   &__items {
     @apply line-clamp-1 text-sm text-neutral-700;
+  }
+
+  &__gift {
+    @apply me-1;
   }
 
   &__quick-view {
