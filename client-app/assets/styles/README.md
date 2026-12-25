@@ -494,8 +494,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   preset's default, so a block that sets the same token on its own element (an app block, a design's
   block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
-- Soft's organizations, preferences and account panels and its action menus (`VcActionMenu`, through
-  `--vc-action-menu-bg-color`) paint with `--vc-plate-bg-color` (`additional-50` when unset), not
+- Soft's organizations, preferences and account panels, its action menus (`VcActionMenu`, through
+  `--vc-action-menu-bg-color`) and its item cards (`VcItemCard`, through `--vc-item-card-bg-color`)
+  paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
@@ -554,6 +555,19 @@ too and replaces the dark value: restate the dark value in the same file on that
 The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
 the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
 `__text`, `__description`, `__buttons`, `__hint`.
+
+### VcItemCard colour tokens
+
+Each falls back in the component (`theme` holds only the dark values, on `html.dark` in `_ui-kit-tokens.scss`), so a
+preset sets them on its `html` and a design on its `html[data-design]`. As above, a hover token set without `.dark`
+replaces the dark value too: restate it with `.dark` added, as soft does.
+
+| Token | What it changes | Light | Dark |
+| --- | --- | --- | --- |
+| `--vc-item-card-bg-color` | The card | `--color-additional-50` | The same |
+| `--vc-item-card-border-color` | Its outline | `--color-neutral-200` | The same |
+| `--vc-item-card-divider-color` | The line above its footer | `--color-neutral-200` | The same |
+| `--vc-item-card-hover-border-color` | The outline of a linked card under the pointer or keyboard focus | The border colour | `--color-neutral-300` |
 
 ### Drawing colour tokens
 
@@ -702,6 +716,8 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-input-label-font-size` | Field caption font size: VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set it as `--vc-label-font-size` on their VcLabel | Not set: the label's own size |
 | `--vc-input-label-line-height` | Field caption line height, as `--vc-label-line-height`, beside `--vc-input-label-font-size` | Not set: the label's own line height |
 | `--vc-input-radius` | VcInput and VcDateRangeInput corners | `var(--vc-radius)` |
+| `--vc-item-card-hover-shadow` | VcItemCard shadow while a linked card is hovered or its link has keyboard focus | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)`; none in dark mode |
+| `--vc-item-card-radius` | VcItemCard corners | `var(--vc-radius)` |
 | `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
 | `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
@@ -750,6 +766,9 @@ thickness of VcScrollbar's bars where the browser draws `::-webkit-scrollbar` (C
 its thin bar, and iOS/iPadOS Safari draws overlay bars although it passes `@supports selector(::-webkit-scrollbar)`.
 Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads it to centre its bar in the card's
 end padding.
+
+Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`.
 
 ### Where a design's value goes
 

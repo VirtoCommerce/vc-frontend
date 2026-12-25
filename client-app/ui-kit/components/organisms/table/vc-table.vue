@@ -6,17 +6,34 @@
     </div>
 
     <!-- Mobile table view -->
-    <div v-if="isMobile && $slots['mobile-item']" class="vc-table__mobile">
+    <div
+      v-if="isMobile && $slots['mobile-item']"
+      class="vc-table__mobile"
+      :class="{ 'vc-table__mobile--cards': mobileCards }"
+      :role="hasCardList ? 'list' : undefined"
+    >
       <!-- Mobile skeleton view -->
       <slot v-if="loading" name="mobile-skeleton">
-        <!-- Default mobile skeleton template -->
-        <div v-for="row in skeletonRows" :key="row" class="vc-table__mobile-skeleton">
-          <div v-for="block in 4" :key="block" class="vc-table__mobile-skeleton-block">
-            <div class="vc-table__mobile-skeleton-label" />
+        <template v-if="mobileCards">
+          <VcItemCard v-for="row in skeletonRows" :key="row">
+            <template #title>
+              <div class="vc-table__mobile-skeleton-label" />
+            </template>
 
             <div class="vc-table__mobile-skeleton-item" />
+          </VcItemCard>
+        </template>
+
+        <!-- Default mobile skeleton template -->
+        <template v-else>
+          <div v-for="row in skeletonRows" :key="row" class="vc-table__mobile-skeleton">
+            <div v-for="block in 4" :key="block" class="vc-table__mobile-skeleton-block">
+              <div class="vc-table__mobile-skeleton-label" />
+
+              <div class="vc-table__mobile-skeleton-item" />
+            </div>
           </div>
-        </div>
+        </template>
       </slot>
 
       <!-- Error before empty: a failed request with empty items still shows the error -->
@@ -31,6 +48,12 @@
         <slot v-if="$slots['mobile-empty']" name="mobile-empty" />
 
         <DefaultEmptyState v-else />
+      </template>
+
+      <template v-else-if="mobileCards">
+        <div v-for="(item, index) in items" :key="getItemKey(item, index)" role="listitem">
+          <slot name="mobile-item" :item="item" :index="index" v-bind="selectionSlotScope(item, index)" />
+        </div>
       </template>
 
       <!-- Mobile item view -->
@@ -324,6 +347,7 @@ import {
 import { useI18n } from "vue-i18n";
 import { useComponentId } from "@/ui-kit/composables";
 import { BREAKPOINTS, TABLE_SKELETON_ROWS_SIZE, TABLE_PAGE_LIMIT } from "@/ui-kit/constants";
+import { createWarnOnce } from "@/ui-kit/utilities";
 import VcTableColumn from "./vc-table-column.vue";
 import { vcTableKey } from "./vc-table-context";
 import type { PropType, VNode } from "vue";
@@ -331,6 +355,7 @@ import VcCheckbox from "@/ui-kit/components/atoms/checkbox/vc-checkbox.vue";
 import VcRadioButton from "@/ui-kit/components/atoms/radio-button/vc-radio-button.vue";
 import VcButton from "@/ui-kit/components/molecules/button/vc-button.vue";
 import VcEmptyView from "@/ui-kit/components/molecules/empty-view/vc-empty-view.vue";
+import VcItemCard from "@/ui-kit/components/molecules/item-card/vc-item-card.vue";
 
 const emit = defineEmits<{
   (event: "headerClick", item: VcTableSortInfoType): void;
@@ -361,6 +386,12 @@ const props = withDefaults(
     skeletonRows?: number;
     bordered?: boolean;
     mobileBordered?: boolean;
+    /**
+     * Spaces the `#mobile-item`s as separate cards, such as `VcItemCard`, and gives the skeleton the card's shape; the
+     * mobile border does not apply. Inside a VcWidget three settings go together: `mobile-breakpoint="lg"` and
+     * `mobile-cards` here, `seamless-below="lg"` on the widget.
+     */
+    mobileCards?: boolean;
     scrollable?: boolean;
     /**
      * Makes the table header sticky. When used without `maxHeight`, the header
@@ -736,6 +767,20 @@ function warnOnUnrenderedRowHeader(): void {
   );
 }
 
+const warnOnce = createWarnOnce();
+
+function warnOnMobileCards(): void {
+  if (props.mobileCards && !slots["mobile-item"]) {
+    warnOnce(
+      "VcTable: `mobileCards` needs the `#mobile-item` slot — without it the desktop table stays at every width.",
+    );
+  }
+
+  if (props.mobileCards && props.mobileBordered) {
+    warnOnce("VcTable: `mobileBordered` does nothing with `mobileCards` — each card draws its own border.");
+  }
+}
+
 onMounted(() => {
   syncRowClickListener();
   syncRetryListener();
@@ -743,6 +788,7 @@ onMounted(() => {
   if (import.meta.env.DEV) {
     // columns register on child mount, so they are known a tick later
     void nextTick(warnOnUnrenderedRowHeader);
+    warnOnMobileCards();
   }
 
   if (import.meta.env.DEV && selectionEnabled.value && slots["desktop-body"]) {
@@ -769,6 +815,7 @@ onUpdated(() => {
 
   if (import.meta.env.DEV) {
     warnOnUnrenderedRowHeader();
+    warnOnMobileCards();
   }
 });
 
@@ -867,6 +914,8 @@ const scrollbarStyle = computed(() => {
 });
 
 const desktopBorderWidth = computed(() => (props.bordered ? "var(--vc-table-border-width, 1px)" : "0"));
+const hasCardList = computed(() => props.mobileCards && !props.loading && !props.error && props.items.length > 0);
+
 const mobileBorderWidth = computed(() => (props.mobileBordered ? "var(--vc-table-border-width, 1px)" : "0"));
 
 const desktopRadius = computed(() => (props.bordered ? "var(--radius)" : "0"));

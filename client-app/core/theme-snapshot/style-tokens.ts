@@ -26,6 +26,7 @@ const COMPONENT_RADII = [
   "file_picker",
   "file_uploader",
   "image_gallery",
+  "item_card",
   "markdown_render",
   "menu_item",
   "pagination_page",
