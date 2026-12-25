@@ -111,7 +111,7 @@ function mountRow(props: Partial<InstanceType<typeof PurchasedProductRow>["$prop
         VcBadge: { template: "<span><slot /></span>" },
         VcIcon: true,
         VcPriceDisplay: true,
-        InStock: true,
+        InStock: { name: "InStock", props: ["isAvailable"], template: "<span />" },
         QuantityControl: QuantityControlStub,
         PurchasedProductHistory: { name: "PurchasedProductHistory", template: "<section />" },
       },
@@ -212,6 +212,19 @@ describe("PurchasedProductRow", () => {
     expect(attributes).toHaveProperty("disabled");
     expect(attributes.title).toBe(translate(title));
   });
+
+  it.each([
+    { unavailableReason: "outOfStock" as const, isAvailable: true },
+    { unavailableReason: "unavailable" as const, isAvailable: false },
+  ])(
+    "gives the stock chip the same reason as the button for $unavailableReason",
+    ({ unavailableReason, isAvailable }) => {
+      const line = createLine({ unavailableReason });
+      line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: false, isAvailable: false };
+
+      expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isAvailable")).toBe(isAvailable);
+    },
+  );
 
   it("lets the row be selected only when the table allows it", () => {
     const checkbox = (props: Parameters<typeof mountRow>[0]) =>
