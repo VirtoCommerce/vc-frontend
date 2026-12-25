@@ -4,7 +4,7 @@
       v-if="executed"
       :order="order"
       :success="success"
-      :continue-shopping-link="continue_shopping_link"
+      :continue-shopping-link="typeof continue_shopping_link === 'string' ? continue_shopping_link : undefined"
       @try-again="tryAgain"
     />
 
