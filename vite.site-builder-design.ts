@@ -185,13 +185,23 @@ export function findFunctionKeys(value: unknown, key: string): string[] {
     : [];
 }
 
+/** A fork may write styles the parser cannot read, such as indented Sass: a warning names the file, and the build goes on. */
+export function collectThemeBlocks(root = ROOT): ReturnType<typeof collectBlocks> {
+  return collectBlocks(root, (file, error) => {
+    console.warn(
+      `The Site Builder theme compiler cannot read the styles of ${path.relative(root, file)}, so its preview can ` +
+        `warn about a theme that styles the blocks defined there. ${error instanceof Error ? error.message : String(error)}`,
+    );
+  });
+}
+
 /**
  * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
  * (ui-kit's apart too) and the browsers autoprefixer writes for.
  */
 export function themeFactsDefine(): Record<string, string> {
   const extend = readTailwindExtend();
-  const { blocks, kitBlocks } = collectBlocks(ROOT);
+  const { blocks, kitBlocks } = collectThemeBlocks();
   const sorted = (names: Set<string>) => [...names].sort((a, b) => a.localeCompare(b));
   const browsers = collectBrowsers();
   const facts = { tailwindExtend: extend, blocks: sorted(blocks), kitBlocks: sorted(kitBlocks), browsers };

@@ -1,6 +1,8 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_DESIGN_ENTRIES,
   MAX_DESIGN_TEXT_LENGTH,
@@ -9,11 +11,13 @@ import {
 } from "./client-app/shared/static-content/custom-sections/kit/limits.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
+import { collectBlocks } from "./scripts/design-blocks.js";
 import {
   collectDesignFacts,
   collectIconElements,
   collectIconNames,
   collectMaskNames,
+  collectThemeBlocks,
   designFactsDefine,
   findFunctionKeys,
   readTokenFallbacks,
@@ -32,6 +36,45 @@ describe("findFunctionKeys", () => {
       "theme.extend.spacing",
       "theme.extend.fontFamily.sans.1",
     ]);
+  });
+});
+
+describe("collectThemeBlocks", () => {
+  let root = "";
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "theme-blocks-"));
+    mkdirSync(path.join(root, "client-app"));
+
+    const sources = {
+      "good.vue": '<style lang="scss">.good { margin: 0; }</style>',
+      "indented.vue": '<style lang="sass">\n.indented\n  color: red\n</style>',
+      "unfinished.scss": ".unfinished {",
+    };
+
+    for (const [file, text] of Object.entries(sources)) {
+      writeFileSync(path.join(root, "client-app", file), text);
+    }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("skips a file it cannot parse with one warning that names it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    // A component is still a block by its file name.
+    expect([...collectThemeBlocks(root).blocks].sort((a, b) => a.localeCompare(b))).toEqual(["good", "indented"]);
+    expect(warn.mock.calls.map(([message]) => String(message)).sort((a, b) => a.localeCompare(b))).toEqual([
+      expect.stringContaining(`${path.join("client-app", "indented.vue")},`),
+      expect.stringContaining(`${path.join("client-app", "unfinished.scss")},`),
+    ]);
+  });
+
+  it("leaves the strict call of check-designs throwing", () => {
+    expect(() => collectBlocks(root)).toThrow(/indented\.vue|unfinished\.scss/);
   });
 });
 
