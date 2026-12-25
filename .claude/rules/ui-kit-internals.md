@@ -39,6 +39,9 @@ How the rest of the app uses the kit is in `ui-kit.md`.
 6. **Public tokens are API.** A new `--vc-*` variable must be consumed (a token nothing reads is dead) and must not
    pin a related value (a font-size token next to a literal line-height desyncs). Renaming or removing one follows
    `client-app/ui-kit/DEPRECATION.md`: alias the old name in the new one's fallback, add a row to its table.
+   **So are BEM classes and `--props-*` variables**: designs, forks and Site Builder select them.
+   `client-app/ui-kit/public-classes.txt` lists them and `scripts/ui-kit-classes.test.ts` guards the list. Added one →
+   `yarn generate:ui-kit-classes`; renamed or removed one → `DEPRECATION.md`, "Renaming a BEM Class".
 7. **Deprecations follow `DEPRECATION.md`** exactly: component → story `tags: ["deprecated"]` + `@deprecated`
    JSDoc in `index.ts` and `types.d.ts` + dev `console.warn` after `defineProps` + eslint
    `vue/no-restricted-html-elements`; prop value → keep it in the union with `/** @deprecated */`, normalise via
