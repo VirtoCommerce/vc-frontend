@@ -52,13 +52,7 @@ const iconId = `${componentId}-icon`;
 <style lang="scss">
 .order-payment-edit-button {
   &__text {
-    @apply hidden self-start;
-
-    @media (width >= theme("screens.md")) {
-      @apply inline-flex;
-    }
-
-    @media print {
+    @media (width < theme("screens.md")) {
       @apply hidden;
     }
   }
