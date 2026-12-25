@@ -270,12 +270,6 @@ watchEffect(() => {
     }
   }
 
-  &__line-items {
-    @media print {
-      @apply break-inside-auto;
-    }
-  }
-
   &__groups {
     @apply space-y-5;
 
@@ -310,10 +304,8 @@ watchEffect(() => {
   }
 
   &__summary {
-    @apply order-last;
-
     @media print {
-      @apply order-none break-after-page;
+      @apply break-after-page;
     }
   }
 
