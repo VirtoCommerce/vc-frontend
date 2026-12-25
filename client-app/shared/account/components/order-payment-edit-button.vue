@@ -18,7 +18,7 @@
       size="sm"
       icon="edit"
       variant="outline"
-      @click="disabled ? null : $emit('click')"
+      @click="$emit('click')"
     />
   </div>
 </template>
