@@ -1,42 +1,34 @@
 <template>
-  <!-- Initialization Error -->
-  <p v-if="initializationError" class="text-center font-bold text-danger md:text-left">
-    {{ initializationError }}
-  </p>
+  <div class="payment-processing-authorize-net">
+    <!-- Initialization Error -->
+    <p v-if="initializationError" class="payment-processing-authorize-net__error">
+      {{ initializationError }}
+    </p>
 
-  <!-- Bank card form -->
-  <div v-else-if="initialized">
-    <div class="flex flex-col xl:flex-row">
-      <BankCardForm
-        v-model="bankCardData"
-        v-model:valid="isValidBankCard"
-        :errors="bankCardErrors"
-        :disabled="loading"
-        class="xl:w-2/3"
-        @submit="() => !hidePaymentButton && sendPaymentData()"
-      />
+    <!-- Bank card form -->
+    <div v-else-if="initialized">
+      <BankCardSection>
+        <BankCardForm
+          v-model="bankCardData"
+          v-model:valid="isValidBankCard"
+          :errors="bankCardErrors"
+          :disabled="loading"
+          @submit="() => !hidePaymentButton && sendPaymentData()"
+        />
+      </BankCardSection>
 
-      <CardLabels class="mt-5" />
-    </div>
-
-    <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-      <PaymentPolicies />
-
-      <VcButton
-        v-if="!hidePaymentButton"
+      <PaymentActions
         :disabled="!isValidBankCard || disabled"
         :loading="loading"
-        class="flex-1 md:order-first md:flex-none"
-        data-test-id="pay-now-button"
-        @click="() => sendPaymentData()"
-      >
-        {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-      </VcButton>
+        :hide-button="hidePaymentButton"
+        class="payment-processing-authorize-net__actions"
+        @pay="() => sendPaymentData()"
+      />
     </div>
-  </div>
 
-  <!-- Loader -->
-  <VcLoaderWithText v-else />
+    <!-- Loader -->
+    <VcLoaderWithText v-else />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -49,7 +41,8 @@ import { Logger } from "@/core/utilities";
 import { useAuthorizeNet } from "@/shared/payment/composables/useAuthorizeNet";
 import { PaymentActionType } from "@/shared/payment/types";
 import { usePayment } from "../composables";
-import PaymentPolicies from "./payment-policies.vue";
+import BankCardSection from "./bank-card-section.vue";
+import PaymentActions from "./payment-actions.vue";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "./types";
 import type {
   AuthorizePaymentResultType,
@@ -60,7 +53,6 @@ import type {
 } from "@/core/api/graphql/types";
 import type { BankCardErrorsType, BankCardType } from "@/shared/payment";
 import BankCardForm from "@/shared/payment/components/bank-card-form.vue";
-import CardLabels from "@/shared/payment/components/card-labels.vue";
 
 const emit = defineEmits<IPaymentMethodEmits>();
 const props = defineProps<IPaymentMethodParameters>();
@@ -309,3 +301,23 @@ watch(
 
 watch(bankCardData, () => (bankCardErrors.value = {}));
 </script>
+
+<style lang="scss">
+.payment-processing-authorize-net {
+  &__error {
+    @apply text-center font-bold text-danger;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-start;
+    }
+  }
+
+  &__actions {
+    @apply mt-6;
+
+    @media (width >= theme("screens.xl")) {
+      @apply mt-8;
+    }
+  }
+}
+</style>

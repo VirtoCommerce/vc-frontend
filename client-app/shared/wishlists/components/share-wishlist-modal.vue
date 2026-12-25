@@ -95,7 +95,7 @@
         data-test-id="wishlist-sharing-save-button"
         :loading="saving"
         :disabled="!canSave || saving"
-        class="ms-auto"
+        class="share-wishlist-modal__save"
         @click="requestSave(close)"
       >
         {{ activeScopeElement ? $t("shared.wishlists.list_card.share_button") : $t("common.buttons.save") }}
@@ -343,6 +343,10 @@ async function copySharingLink() {
 
   &__scope {
     @apply min-w-0;
+  }
+
+  &__save {
+    @apply ms-auto;
   }
 }
 </style>

@@ -1,14 +1,32 @@
 <template>
-  <VcModal ref="modalComponent" :title="$t('shared.account.invite_member_modal.title')" is-mobile-fullscreen dividers>
-    <VcAlert v-if="commonErrors.length" color="danger" size="sm" variant="solid-light" class="mb-4">
+  <VcModal
+    ref="modalComponent"
+    :title="$t('shared.account.invite_member_modal.title')"
+    is-mobile-fullscreen
+    dividers
+    class="invite-member-modal"
+  >
+    <VcAlert
+      v-if="commonErrors.length"
+      color="danger"
+      size="sm"
+      variant="solid-light"
+      class="invite-member-modal__alert"
+    >
       <p v-for="error in commonErrors" :key="error">{{ error }}</p>
     </VcAlert>
 
-    <VcAlert v-if="!roles.length && !rolesLoading" color="warning" size="sm" variant="solid-light" class="mb-4">
+    <VcAlert
+      v-if="!roles.length && !rolesLoading"
+      color="warning"
+      size="sm"
+      variant="solid-light"
+      class="invite-member-modal__alert"
+    >
       {{ $t("common.messages.no_company_roles_available") }}
     </VcAlert>
 
-    <form class="space-y-4">
+    <form class="invite-member-modal__form">
       <VcSelect
         v-model="roleId"
         :items="roles"
@@ -198,3 +216,15 @@ function clearApiErrors(): void {
   commonErrors.value = [];
 }
 </script>
+
+<style lang="scss">
+.invite-member-modal {
+  &__alert {
+    @apply mb-4;
+  }
+
+  &__form {
+    @apply space-y-4;
+  }
+}
+</style>

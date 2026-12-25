@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-col items-center py-2">
+  <div class="payment-processing-datatrans-lightbox">
     <!-- Lock icon -->
-    <div class="mb-3 flex size-12 items-center justify-center rounded-full bg-primary-50">
+    <div class="payment-processing-datatrans-lightbox__badge">
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        class="size-6 text-primary-600"
+        class="payment-processing-datatrans-lightbox__lock"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -18,12 +18,12 @@
     </div>
 
     <!-- Title -->
-    <h3 class="mb-2 text-lg font-semibold">
+    <h3 class="payment-processing-datatrans-lightbox__title">
       {{ $t("shared.payment.datatrans_lightbox.title") }}
     </h3>
 
     <!-- Description -->
-    <p class="mb-6 max-w-sm text-center text-sm text-neutral-500">
+    <p class="payment-processing-datatrans-lightbox__description">
       {{ $t("shared.payment.datatrans_lightbox.description") }}
     </p>
 
@@ -34,7 +34,7 @@
     </VcButton>
 
     <!-- Policies -->
-    <div class="mt-4">
+    <div class="payment-processing-datatrans-lightbox__policies">
       <PaymentPolicies />
     </div>
   </div>
@@ -179,3 +179,29 @@ onUnmounted(() => {
   // Don't remove the script — it can be reused across retries
 });
 </script>
+
+<style lang="scss">
+.payment-processing-datatrans-lightbox {
+  @apply flex flex-col items-center py-2;
+
+  &__badge {
+    @apply mb-3 flex size-12 items-center justify-center rounded-full bg-primary-50;
+  }
+
+  &__lock {
+    @apply size-6 text-primary-600;
+  }
+
+  &__title {
+    @apply mb-2 text-lg font-semibold;
+  }
+
+  &__description {
+    @apply mb-6 max-w-sm text-center text-sm text-neutral-500;
+  }
+
+  &__policies {
+    @apply mt-4;
+  }
+}
+</style>

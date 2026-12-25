@@ -1,38 +1,20 @@
 <template>
-  <VcWidget v-if="pendingInvites.length" :title="$t('shared.account.pending_invites_widget.title')">
+  <VcWidget
+    v-if="pendingInvites.length"
+    :title="$t('shared.account.pending_invites_widget.title')"
+    class="pending-invites-widget"
+  >
     <template #default-container>
-      <ul class="divide-y px-[--p-x] pb-5 pt-4">
-        <li
+      <ul class="pending-invites-widget__list">
+        <PendingInvite
           v-for="invite in pendingInvites"
           :key="invite.id"
-          class="flex flex-col items-start gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <span class="font-bold">{{ invite.name }}</span>
-
-          <div class="flex gap-2">
-            <VcButton
-              size="sm"
-              variant="outline"
-              color="secondary"
-              :aria-label="`${$t('shared.account.pending_invites_widget.reject_button')} ${invite.name}`"
-              :disabled="!!processingOrgId || loading"
-              :loading="processingOrgId === invite.id"
-              @click="reject(invite.id)"
-            >
-              {{ $t("shared.account.pending_invites_widget.reject_button") }}
-            </VcButton>
-
-            <VcButton
-              size="sm"
-              :aria-label="`${$t('shared.account.pending_invites_widget.accept_button')} ${invite.name}`"
-              :disabled="!!processingOrgId || loading"
-              :loading="processingOrgId === invite.id"
-              @click="accept(invite.id)"
-            >
-              {{ $t("shared.account.pending_invites_widget.accept_button") }}
-            </VcButton>
-          </div>
-        </li>
+          :name="invite.name"
+          :disabled="!!processingOrgId || loading"
+          :loading="processingOrgId === invite.id"
+          @accept="accept(invite.id)"
+          @reject="reject(invite.id)"
+        />
       </ul>
     </template>
   </VcWidget>
@@ -43,6 +25,7 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useUserPendingInvites } from "@/shared/account/composables/useUserPendingInvites";
 import { useNotifications } from "@/shared/notification";
+import PendingInvite from "./pending-invite.vue";
 
 const { t } = useI18n();
 const notifications = useNotifications();
@@ -96,3 +79,11 @@ async function reject(organizationId: string): Promise<void> {
   }
 }
 </script>
+
+<style lang="scss">
+.pending-invites-widget {
+  &__list {
+    @apply divide-y px-[--p-x] pb-5 pt-4;
+  }
+}
+</style>

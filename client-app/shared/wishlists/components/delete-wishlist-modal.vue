@@ -4,10 +4,11 @@
     variant="danger"
     icon="warning"
     test-id="delete-wishlist-modal"
+    class="delete-wishlist-modal"
   >
     <i18n-t keypath="shared.wishlists.delete_wishlist_modal.message" tag="p" scope="global">
       <template #listName>
-        <span class="font-black">{{ list.name }}</span>
+        <span class="delete-wishlist-modal__list-name">{{ list.name }}</span>
       </template>
     </i18n-t>
 
@@ -20,7 +21,7 @@
       <VcButton
         data-test-id="cancel-button"
         data-autofocus
-        class="ms-auto"
+        class="delete-wishlist-modal__cancel"
         color="secondary"
         variant="outline"
         @click="close"
@@ -51,3 +52,15 @@ async function remove(closingHandle: () => void) {
   }
 }
 </script>
+
+<style lang="scss">
+.delete-wishlist-modal {
+  &__list-name {
+    @apply font-black;
+  }
+
+  &__cancel {
+    @apply ms-auto;
+  }
+}
+</style>

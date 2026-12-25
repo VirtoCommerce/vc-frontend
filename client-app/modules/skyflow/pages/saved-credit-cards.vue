@@ -1,16 +1,16 @@
 <template>
-  <div>
+  <div class="saved-credit-cards">
     <VcTypography tag="h1">
       {{ $t("skyflow.saved_credit_cards.menu_title") }}
     </VcTypography>
 
     <!-- Skeletons -->
-    <div v-if="loading" class="flex flex-col divide-y lg:space-y-3 lg:divide-none">
+    <div v-if="loading" class="saved-credit-cards__skeletons">
       <CreditCardSkeleton v-for="item in 3" :key="item" />
     </div>
 
     <!-- Credit Cards -->
-    <div v-else-if="skyflowCards?.length" class="space-y-3 md:space-y-2.5">
+    <div v-else-if="skyflowCards?.length" class="saved-credit-cards__cards">
       <CreditCard
         v-for="(creditCard, index) in skyflowCards"
         :key="index"
@@ -67,3 +67,23 @@ function removeCreditCard(skyflowId: string): void {
 
 void fetchSkyflowCards();
 </script>
+
+<style lang="scss">
+.saved-credit-cards {
+  &__skeletons {
+    @apply flex flex-col divide-y;
+
+    @media (width >= theme("screens.lg")) {
+      @apply space-y-3 divide-none;
+    }
+  }
+
+  &__cards {
+    @apply space-y-3;
+
+    @media (width >= theme("screens.md")) {
+      @apply space-y-2.5;
+    }
+  }
+}
+</style>

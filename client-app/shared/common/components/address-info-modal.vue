@@ -42,7 +42,7 @@
         </tr>
 
         <tr v-if="pickupLocation.name" class="address-info-modal__table-row">
-          <td class="min-w-20">
+          <td class="address-info-modal__label-cell">
             <span class="address-info-modal__label">{{ $t(`${TRANSLATION_KEYS_ORIGIN}.name`) }}:</span>
           </td>
 
@@ -50,7 +50,7 @@
         </tr>
 
         <tr v-if="address" class="address-info-modal__table-row">
-          <td class="min-w-20">
+          <td class="address-info-modal__label-cell">
             <span class="address-info-modal__label">{{ $t(`${TRANSLATION_KEYS_ORIGIN}.address`) }}:</span>
           </td>
 
@@ -60,7 +60,7 @@
         </tr>
 
         <tr v-if="pickupLocation.workingHours" class="address-info-modal__table-row">
-          <td class="min-w-20">
+          <td class="address-info-modal__label-cell">
             <span class="address-info-modal__label">{{ $t(`${TRANSLATION_KEYS_ORIGIN}.workingHours`) }}:</span>
           </td>
 
@@ -68,7 +68,7 @@
         </tr>
 
         <tr v-if="pickupLocation.description" class="address-info-modal__table-row">
-          <td class="min-w-20">
+          <td class="address-info-modal__label-cell">
             <span class="address-info-modal__label">{{ $t(`${TRANSLATION_KEYS_ORIGIN}.instructions`) }}:</span>
           </td>
 
@@ -147,7 +147,7 @@ const contactKey = computed(() => {
   }
 
   &__link {
-    @apply py-1 text-[--header-top-link-color] hover:text-[--header-top-link-hover-color];
+    @apply py-1 text-[--header-top-link-color];
 
     &:hover {
       @apply text-[--link-hover-color];
@@ -156,6 +156,10 @@ const contactKey = computed(() => {
 
   &__label {
     @apply font-bold;
+  }
+
+  &__label-cell {
+    @apply min-w-20;
   }
 
   &__action {

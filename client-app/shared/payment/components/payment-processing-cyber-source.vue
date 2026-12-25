@@ -1,25 +1,25 @@
 <template>
-  <div ref="root" class="form-group">
-    <div class="flex flex-col xl:flex-row">
-      <div class="xl:w-2/3">
-        <div>
-          <VcLabel required>{{ labels.number }}</VcLabel>
+  <div ref="root" class="payment-processing-cyber-source">
+    <div class="form-group">
+      <HostedCardForm>
+        <template #card-number>
+          <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
+        </template>
 
-          <div id="cardNumber-container" class="cyber-source-input-wrap form-control"></div>
-        </div>
+        <template #cardholder="{ fieldClass }">
+          <VcInput
+            v-model.trim="cardholderName"
+            :label="labels.cardholderName"
+            :message="formErrors.cardholderName"
+            :error="!!formErrors.cardholderName"
+            :disabled="disabled"
+            required
+            :class="fieldClass"
+            test-id-input="card-holder-input"
+          />
+        </template>
 
-        <VcInput
-          v-model.trim="cardholderName"
-          :label="labels.cardholderName"
-          :message="formErrors.cardholderName"
-          :error="!!formErrors.cardholderName"
-          :disabled="disabled"
-          required
-          class="mt-3"
-          test-id-input="card-holder-input"
-        />
-
-        <div class="mt-3 flex flex-col gap-x-6 gap-y-3 sm:flex-row">
+        <template #expiration-date="{ fieldClass }">
           <VcInput
             v-model="expirationDate"
             :mask="dateMaskOptions"
@@ -32,38 +32,32 @@
             autocomplete="off"
             minlength="9"
             maxlength="9"
-            class="min-w-32 basis-1/4"
+            :class="fieldClass"
             required
             test-id-input="expiration-date-input"
           />
+        </template>
 
-          <div class="min-w-32 basis-1/4">
-            <VcLabel required>{{ labels.securityCode }}</VcLabel>
-
-            <div id="securityCode-container" class="form-control cyber-source-input-wrap"></div>
-          </div>
-        </div>
-      </div>
-
-      <CardLabels class="mt-5" />
+        <template #security-code="{ fieldClass }">
+          <HostedCardField
+            id="securityCode-container"
+            :label="labels.securityCode"
+            provider="cyber-source"
+            :class="fieldClass"
+          />
+        </template>
+      </HostedCardForm>
     </div>
-  </div>
 
-  <input id="flexresponse" type="hidden" name="flexresponse" />
+    <input id="flexresponse" type="hidden" name="flexresponse" />
 
-  <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-    <PaymentPolicies />
-
-    <VcButton
-      v-if="!hidePaymentButton"
+    <PaymentActions
       :disabled="!isValidBankCard"
       :loading="loading"
-      class="flex-1 md:order-first md:flex-none"
-      data-test-id="pay-now-button"
-      @click="() => sendPaymentData()"
-    >
-      {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-    </VcButton>
+      :hide-button="hidePaymentButton"
+      class="payment-processing-cyber-source__actions"
+      @pay="() => sendPaymentData()"
+    />
   </div>
 </template>
 
@@ -81,11 +75,12 @@ import { Logger } from "@/core/utilities";
 import { isExpirationDateValid } from "@/core/utilities/date";
 import { useNotifications } from "@/shared/notification";
 import { usePayment } from "../composables";
-import PaymentPolicies from "./payment-policies.vue";
+import HostedCardField from "./hosted-card-field.vue";
+import HostedCardForm from "./hosted-card-form.vue";
+import PaymentActions from "./payment-actions.vue";
 import type { IPaymentMethodParameters, IPaymentMethodEmits } from "./types";
 import type { AuthorizePaymentResultType, CustomerOrderType, KeyValueType } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
-import CardLabels from "@/shared/payment/components/card-labels.vue";
 
 interface IField {
   load(containerId: string): void;
@@ -424,23 +419,13 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
+.payment-processing-cyber-source {
+  &__actions {
+    @apply mt-6;
 
-.cyber-source-input-wrap {
-  --color: var(--vc-input-base-color, var(--color-primary-500));
-
-  @apply h-11 text-base relative m-px px-3 appearance-none bg-transparent border bg-additional-50 rounded-[3px] leading-none w-full min-w-0;
-
-  // Focus lives inside the iframe, so the host page cannot match it — the SDK's
-  // focused class is the only signal, and the wrapper carries the ring.
-  &.flex-microform-focused {
-    @include focus-ring;
-  }
-
-  &.flex-microform-invalid {
-    --color: var(--vc-input-error-color, var(--color-danger-500));
-
-    @apply border-[--color];
+    @media (width >= theme("screens.xl")) {
+      @apply mt-8;
+    }
   }
 }
 </style>

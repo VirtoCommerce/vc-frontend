@@ -1,16 +1,16 @@
 <template>
-  <form @submit.prevent="save">
+  <form class="address-form" :class="{ 'address-form--with-personal-info': withPersonalInfo }" @submit.prevent="save">
     <slot name="prepend" v-bind="slotsData" />
 
-    <div :class="{ 'md:flex md:flex-row': withPersonalInfo }">
-      <div v-if="withPersonalInfo" class="md:w-1/2">
+    <div class="address-form__body">
+      <div v-if="withPersonalInfo" class="address-form__personal">
         <VcInput
           v-model="firstName"
           :message="errors.firstName"
           :error="!!errors.firstName"
           :disabled="disabled"
           :label="$t('common.labels.first_name')"
-          class="mb-4"
+          class="address-form__field"
           required
           test-id-input="first-name-input"
           :maxlength="64"
@@ -22,7 +22,7 @@
           :error="!!errors.lastName"
           :disabled="disabled"
           :label="$t('common.labels.last_name')"
-          class="mb-4"
+          class="address-form__field"
           required
           test-id-input="last-name-input"
           :maxlength="64"
@@ -35,7 +35,7 @@
           :disabled="disabled"
           :required="requiredEmail"
           :label="$t('common.labels.email')"
-          class="mb-4"
+          class="address-form__field"
           test-id-input="email-input"
           :maxlength="64"
         />
@@ -47,16 +47,16 @@
           :disabled="disabled"
           :required="requiredPhone"
           :label="$t('common.labels.phone')"
-          class="mb-4"
+          class="address-form__field"
           test-id-input="phone-input"
           :maxlength="64"
         />
       </div>
 
       <!-- Divider -->
-      <div v-if="withPersonalInfo" class="-mx-6 mb-6 mt-8 border-t border-primary md:-my-0 md:mx-9 md:border-l" />
+      <div v-if="withPersonalInfo" class="address-form__divider" />
 
-      <div :class="{ 'md:w-1/2': withPersonalInfo }">
+      <div class="address-form__address">
         <VcInput
           v-if="withDescriptionField"
           v-model="description"
@@ -64,12 +64,12 @@
           :error="!!(errors as Record<string, string>).description"
           :disabled="disabled"
           :label="$t('common.labels.description')"
-          class="mb-4"
+          class="address-form__field"
           test-id-input="description-input"
           :maxlength="128"
         />
 
-        <div class="flex flex-col xl:flex-row xl:flex-wrap">
+        <div class="address-form__location">
           <VcSelect
             v-model="country"
             text-field="name"
@@ -79,7 +79,7 @@
             :items="countries"
             :label="$t('common.labels.country')"
             :placeholder="$t('common.placeholders.select_country')"
-            class="mb-4 w-full xl:w-7/12"
+            class="address-form__field address-form__country"
             autocomplete
             required
             test-id-dropdown="country-select"
@@ -91,7 +91,7 @@
             :error="!!errors.postalCode"
             :disabled="disabled"
             :label="$t('common.labels.zip_or_postal_code')"
-            class="order-3 mb-4 xl:order-none xl:ml-4 xl:w-4/12 xl:grow"
+            class="address-form__field address-form__postal-code"
             required
             test-id-input="postal-code-input"
             :maxlength="32"
@@ -107,7 +107,7 @@
             :disabled="disabled || !regions.length"
             :label="$t('common.labels.region')"
             :placeholder="$t('common.placeholders.select_region')"
-            class="order-2 mb-4 xl:order-none xl:w-5/12"
+            class="address-form__field address-form__region"
             autocomplete
             test-id-dropdown="region-select"
           />
@@ -118,7 +118,7 @@
             :error="!!errors.city"
             :disabled="disabled"
             :label="$t('common.labels.city')"
-            class="order-4 mb-4 xl:order-none xl:ml-4 xl:grow"
+            class="address-form__field address-form__city"
             test-id-input="city-input"
             :required="requiredCity"
             :maxlength="128"
@@ -131,7 +131,7 @@
           :error="!!errors.line1"
           :disabled="disabled"
           :label="$t('common.labels.address_line1')"
-          class="mb-4"
+          class="address-form__field"
           required
           test-id-input="line-1-input"
           :maxlength="2048"
@@ -143,7 +143,7 @@
           :error="!!errors.line2"
           :disabled="disabled"
           :label="$t('common.labels.address_line2')"
-          class="mb-4"
+          class="address-form__field"
           test-id-input="line-2-input"
           :maxlength="2048"
         />
@@ -328,3 +328,87 @@ watch(
   },
 );
 </script>
+
+<style lang="scss">
+.address-form {
+  $with-personal-info: "";
+
+  &--with-personal-info {
+    $with-personal-info: &;
+  }
+
+  &__body {
+    #{$with-personal-info} & {
+      @media (width >= theme("screens.md")) {
+        @apply flex flex-row;
+      }
+    }
+  }
+
+  &__personal {
+    @media (width >= theme("screens.md")) {
+      @apply w-1/2;
+    }
+  }
+
+  &__divider {
+    @apply -mx-6 mb-6 mt-8 border-t border-primary;
+
+    @media (width >= theme("screens.md")) {
+      @apply mx-9 my-0 border-s;
+    }
+  }
+
+  &__address {
+    #{$with-personal-info} & {
+      @media (width >= theme("screens.md")) {
+        @apply w-1/2;
+      }
+    }
+  }
+
+  &__field {
+    @apply mb-4;
+  }
+
+  &__location {
+    @apply flex flex-col;
+
+    @media (width >= theme("screens.xl")) {
+      @apply flex-row flex-wrap;
+    }
+  }
+
+  &__country {
+    @apply w-full;
+
+    @media (width >= theme("screens.xl")) {
+      @apply w-7/12;
+    }
+  }
+
+  &__postal-code {
+    @apply order-3;
+
+    @media (width >= theme("screens.xl")) {
+      @apply order-none ms-4 w-4/12 grow;
+    }
+  }
+
+  &__region {
+    @apply order-2;
+
+    @media (width >= theme("screens.xl")) {
+      @apply order-none w-5/12;
+    }
+  }
+
+  &__city {
+    @apply order-4;
+
+    @media (width >= theme("screens.xl")) {
+      @apply order-none ms-4 grow;
+    }
+  }
+}
+</style>
