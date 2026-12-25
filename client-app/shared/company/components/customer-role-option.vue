@@ -1,7 +1,7 @@
 <template>
   <div class="customer-role-option">
     <div class="customer-role-option__radio">
-      <VcRadioButton v-model="model" :value="role.id" />
+      <VcRadioButton v-model="model" :value="role.id" :aria-label="role.name" />
     </div>
 
     <div class="customer-role-option__info">
