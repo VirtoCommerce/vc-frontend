@@ -1,0 +1,9 @@
+.vc-action-menu {
+  &__list {
+    // The header menus' row hover: neutral-100 is the panel's own colour in paprika.
+    --vc-menu-item-hover-bg-color: color-mix(in srgb, var(--color-neutral-900) 8%, transparent);
+
+    // The popover draws its own edge in dark.
+    @apply border-0;
+  }
+}

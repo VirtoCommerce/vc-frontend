@@ -52,6 +52,9 @@ html[data-design="soft"] {
   --vc-plate-padding-x: 1.5rem;
   --vc-plate-padding-y: 1.5rem;
 
+  // VcActionMenu
+  --vc-action-menu-bg-color: var(--vc-plate-bg-color);
+
   // VcWidget. Its radius and padding alias the plate's here, outside the media queries, so a fork that sets
   // --vc-widget-* once changes widgets only, at every width.
   --vc-widget-radius: var(--vc-plate-radius);

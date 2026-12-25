@@ -70,6 +70,7 @@
       "unavailable_date": "此日期不可用"
     },
     "labels": {
+      "actions": "操作",
       "not_available": "不可用",
       "price_per_item": "单价",
       "product": "产品",
