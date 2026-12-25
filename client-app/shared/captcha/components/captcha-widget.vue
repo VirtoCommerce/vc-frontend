@@ -2,9 +2,9 @@
   <div class="captcha-widget">
     <!-- The live regions stay in the page while empty: screen readers announce only what changes inside an existing one -->
     <div ref="messages" class="captcha-widget__messages" tabindex="-1">
-      <div role="status">
+      <output class="captcha-widget__status">
         <VcLoaderWithText v-if="isLoading" class="captcha-widget__loader" :text="$t('shared.captcha.widget.loading')" />
-      </div>
+      </output>
 
       <div role="alert">
         <VcAlert v-if="hasError" class="captcha-widget__error" color="danger" size="sm" variant="soft" icon>
@@ -134,6 +134,10 @@ onBeforeUnmount(() => {
 .captcha-widget {
   &__messages {
     @apply outline-none;
+  }
+
+  &__status {
+    @apply block;
   }
 
   &__loader,

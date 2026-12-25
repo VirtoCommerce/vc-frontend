@@ -40,7 +40,7 @@ describe("captcha-widget", () => {
     renderCaptchaWidget.mockReturnValue(new Promise((_resolve, reject) => (fail = reject)));
     wrapper = mountWidget();
     await wrapper.vm.$nextTick();
-    const status = wrapper.get("[role=status]");
+    const status = wrapper.get("output");
     const alert = wrapper.get("[role=alert]");
 
     expect(status.text()).toBe("shared.captcha.widget.loading");

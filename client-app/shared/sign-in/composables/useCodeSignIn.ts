@@ -26,6 +26,36 @@ interface IExchangeCodeOptions {
   trackAnalytics?: boolean;
 }
 
+async function postCode<TResponse>(
+  url: string,
+  body: Record<string, unknown>,
+  captchaToken?: string,
+): Promise<ISendCodeResult<TResponse>> {
+  let challenge: CaptchaChallengeType | undefined;
+
+  const { data } = await useFetch(
+    url,
+    { headers: captchaToken ? { [CAPTCHA_TOKEN_HEADER]: captchaToken } : {} },
+    {
+      onFetchError: (context) => {
+        const captcha = (context.data as { captcha?: CaptchaChallengeType } | null)?.captcha;
+
+        if (isCaptchaCode(captcha?.code)) {
+          // The form shows a captcha refusal itself
+          challenge = captcha;
+        } else if (context.response?.status !== HttpError.BAD_REQUEST) {
+          errorHandler(toServerError(context.error, context.response?.status), JSON.stringify(context.error));
+        }
+        return context;
+      },
+    },
+  )
+    .post(body)
+    .json<TResponse>();
+
+  return { response: data.value ?? undefined, challenge };
+}
+
 export function useCodeSignIn(loginMethod: string) {
   const loading = ref(false);
   const { t } = useI18n();
@@ -59,36 +89,6 @@ export function useCodeSignIn(loginMethod: string) {
     } finally {
       loading.value = false;
     }
-  }
-
-  async function postCode<TResponse>(
-    url: string,
-    body: Record<string, unknown>,
-    captchaToken?: string,
-  ): Promise<ISendCodeResult<TResponse>> {
-    let challenge: CaptchaChallengeType | undefined;
-
-    const { data } = await useFetch(
-      url,
-      { headers: captchaToken ? { [CAPTCHA_TOKEN_HEADER]: captchaToken } : {} },
-      {
-        onFetchError: (context) => {
-          const captcha = (context.data as { captcha?: CaptchaChallengeType } | null)?.captcha;
-
-          if (isCaptchaCode(captcha?.code)) {
-            // The form shows a captcha refusal itself
-            challenge = captcha;
-          } else if (context.response?.status !== HttpError.BAD_REQUEST) {
-            errorHandler(toServerError(context.error, context.response?.status), JSON.stringify(context.error));
-          }
-          return context;
-        },
-      },
-    )
-      .post(body)
-      .json<TResponse>();
-
-    return { response: data.value ?? undefined, challenge };
   }
 
   /** The sign-in form's messages are named by the lower-case code, as /connect/token returns it. */
