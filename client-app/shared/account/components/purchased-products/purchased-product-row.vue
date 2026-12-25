@@ -49,7 +49,7 @@
             v-if="line?.product"
             class="purchased-product-row__stock"
             :is-in-stock="line.product.availabilityData.isInStock"
-            :is-available="isSold"
+            :is-available="line.product.availabilityData.isBuyable"
             :quantity="line.product.availabilityData.availableQuantity"
             :is-digital="line.product.productType === ProductType.Digital"
           />
@@ -248,11 +248,6 @@ const cartItem = computed(() =>
   isConfigurable.value ? undefined : cart.value?.items.find((item) => item.productId === props.product.productId),
 );
 const canReorder = computed(() => !!props.line && !props.line.unavailableReason);
-
-// The server also calls a product with no stock not available, which the stock chip reads as no longer sold.
-const isSold = computed(
-  () => props.line?.unavailableReason === "outOfStock" || !!props.line?.product?.availabilityData.isAvailable,
-);
 
 const unavailableTitle = computed(() => {
   switch (props.line?.unavailableReason) {
