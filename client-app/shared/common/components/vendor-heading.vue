@@ -1,6 +1,6 @@
 <template>
   <div class="vendor-heading">
-    <VendorName :id="headingId" :name="vendor?.name" class="vendor-heading__name" />
+    <VendorName :name="vendor?.name" class="vendor-heading__name" />
 
     <VcRating
       v-if="$cfg.vendor_rating_enabled && vendor?.rating"
@@ -17,7 +17,6 @@ import type { CommonVendor } from "@/core/api/graphql/types";
 
 interface IProps {
   vendor?: CommonVendor;
-  headingId?: string;
 }
 
 defineProps<IProps>();
