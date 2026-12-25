@@ -1,20 +1,37 @@
+import { getFlagIconUrl, outlineUrls, solidUrls } from "@/ui-kit/utilities";
 import type { Root } from "postcss";
 
 /** The kit's icons and masks as `url()` writes them in a design: `url("@/ui-kit/icons/solid/circle-mask.svg")`. */
 const ICON_URL = /url\(\s*(["']?)@\/ui-kit\/icons\/([\w-]+\/[\w-]+\.svg)\1\s*\)/g;
-const ICONS_FOLDER = "ui-kit/icons/";
+const ICONS_FOLDER = "icons/";
+const FLAG_NAME = /^flags\/(.+)\.svg$/;
 
-const iconUrls = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<string>("@/ui-kit/icons/*/*.svg", { query: "?url", import: "default", eager: true }),
-  ).map(([file, url]) => [file.slice(file.indexOf(ICONS_FOLDER) + ICONS_FOLDER.length), url]),
+// The kit's own maps: a glob here makes the shoppers' chunk export every icon's URL to this one.
+export const iconUrls: Record<string, string> = Object.fromEntries(
+  Object.entries({ ...solidUrls, ...outlineUrls }).map(([file, url]) => [
+    file.slice(file.indexOf(ICONS_FOLDER) + ICONS_FOLDER.length),
+    url,
+  ]),
 );
+
+function findIconUrl(name: string): string | undefined {
+  const flag = FLAG_NAME.exec(name)?.[1];
+
+  if (!flag) {
+    return iconUrls[name];
+  }
+
+  const url = getFlagIconUrl(flag);
+
+  // Every unknown flag gets the same URL, the one of no name.
+  return url === getFlagIconUrl() ? undefined : url;
+}
 
 const svgTexts = new Map<string, Promise<string | undefined>>();
 
 /** An icon's SVG; a failed fetch is not kept, so the next build asks again. */
 function loadSvg(name: string): Promise<string | undefined> {
-  const url = iconUrls[name];
+  const url = findIconUrl(name);
 
   if (!url) {
     return Promise.resolve(undefined);

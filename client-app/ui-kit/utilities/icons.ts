@@ -7,13 +7,13 @@ export type IconVariantType = "solid" | "outline";
 // The eager registry below holds only tiny name -> URL strings; it grows linearly with the
 // icon count, so if the outline set ever reaches ~5k+, split this registry into its own
 // async chunk instead of keeping it in the app-wide eager entry.
-const solidUrls = import.meta.glob<string>("../icons/solid/*.svg", {
+export const solidUrls = import.meta.glob<string>("../icons/solid/*.svg", {
   query: "?url",
   import: "default",
   eager: true,
 });
 
-const outlineUrls = import.meta.glob<string>("../icons/outline/*.svg", {
+export const outlineUrls = import.meta.glob<string>("../icons/outline/*.svg", {
   query: "?url",
   import: "default",
   eager: true,
