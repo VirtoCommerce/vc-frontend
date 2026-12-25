@@ -1097,6 +1097,25 @@
         "pick_up_here": "Recolher aqui",
         "load_more": "Carregar mais",
         "showing_count": "Mostrando {loaded} de {total}"
+      },
+      "checklist": {
+        "heading": "Para fazer seu pedido:",
+        "label_and_more": "{label} e mais {count}",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
+        "labels": {
+          "no_items": "Nenhum item selecionado",
+          "item_issues": "Alguns itens não podem ser pedidos",
+          "loyalty_issues": "Problema com os pontos de fidelidade"
+        },
+        "links": {
+          "select_items": "Selecionar itens",
+          "review_items": "Revisar itens",
+          "select_address": "Selecionar endereço",
+          "choose_pickup_point": "Escolher ponto de retirada",
+          "choose_method": "Escolher método",
+          "enter_card_details": "Inserir dados do cartão",
+          "see_details": "Ver detalhes"
+        }
       }
     },
     "bulk_order": {

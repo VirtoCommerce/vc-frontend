@@ -1097,6 +1097,25 @@
         "pick_up_here": "Pick up here",
         "load_more": "Load more",
         "showing_count": "Showing {loaded} of {total}"
+      },
+      "checklist": {
+        "heading": "To place your order:",
+        "label_and_more": "{label} and {count} more",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
+        "labels": {
+          "no_items": "No items selected",
+          "item_issues": "Some items can't be ordered",
+          "loyalty_issues": "Issue with loyalty points"
+        },
+        "links": {
+          "select_items": "Select items",
+          "review_items": "Review items",
+          "select_address": "Select address",
+          "choose_pickup_point": "Choose pickup point",
+          "choose_method": "Choose method",
+          "enter_card_details": "Enter card details",
+          "see_details": "See details"
+        }
       }
     },
     "bulk_order": {

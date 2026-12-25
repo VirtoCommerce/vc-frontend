@@ -1097,6 +1097,25 @@
         "pick_up_here": "Hent her",
         "load_more": "Last inn mer",
         "showing_count": "Viser {loaded} av {total}"
+      },
+      "checklist": {
+        "heading": "For å plassere bestillingen:",
+        "label_and_more": "{label} og {count} til",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
+        "labels": {
+          "no_items": "Ingen varer er valgt",
+          "item_issues": "Noen varer kan ikke bestilles",
+          "loyalty_issues": "Problem med lojalitetspoeng"
+        },
+        "links": {
+          "select_items": "Velg varer",
+          "review_items": "Gå gjennom varene",
+          "select_address": "Velg adresse",
+          "choose_pickup_point": "Velg hentepunkt",
+          "choose_method": "Velg metode",
+          "enter_card_details": "Skriv inn kortopplysninger",
+          "see_details": "Se detaljer"
+        }
       }
     },
     "bulk_order": {

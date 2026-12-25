@@ -1097,6 +1097,25 @@
         "pick_up_here": "ここで受け取る",
         "load_more": "さらに読み込む",
         "showing_count": "{total}件中{loaded}件を表示"
+      },
+      "checklist": {
+        "heading": "注文を確定するには:",
+        "label_and_more": "{label}、他{count}件",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
+        "labels": {
+          "no_items": "商品が選択されていません",
+          "item_issues": "注文できない商品があります",
+          "loyalty_issues": "ロイヤルティポイントに問題があります"
+        },
+        "links": {
+          "select_items": "商品を選択",
+          "review_items": "商品を確認",
+          "select_address": "住所を選択",
+          "choose_pickup_point": "受け取り場所を選択",
+          "choose_method": "方法を選択",
+          "enter_card_details": "カード情報を入力",
+          "see_details": "詳細を見る"
+        }
       }
     },
     "bulk_order": {

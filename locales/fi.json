@@ -1097,6 +1097,25 @@
         "pick_up_here": "Nouda täältä",
         "load_more": "Lataa lisää",
         "showing_count": "Näytetään {loaded} / {total}"
+      },
+      "checklist": {
+        "heading": "Tee tilaus täydentämällä:",
+        "label_and_more": "{label} ja {count} muu | {label} ja {count} muuta",
+        "announcement": "@:shared.checkout.checklist.heading {items}",
+        "labels": {
+          "no_items": "Tuotteita ei ole valittu",
+          "item_issues": "Joitakin tuotteita ei voi tilata",
+          "loyalty_issues": "Ongelma kanta-asiakaspisteissä"
+        },
+        "links": {
+          "select_items": "Valitse tuotteet",
+          "review_items": "Tarkista tuotteet",
+          "select_address": "Valitse osoite",
+          "choose_pickup_point": "Valitse noutopiste",
+          "choose_method": "Valitse tapa",
+          "enter_card_details": "Syötä kortin tiedot",
+          "see_details": "Näytä tiedot"
+        }
       }
     },
     "bulk_order": {

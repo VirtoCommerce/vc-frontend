@@ -78,3 +78,8 @@ export function getItemsForAddBulkItemsToCartResultsModal(
     ),
   }));
 }
+
+/** Id of the block with a cart line's validation errors, so other parts of the page can lead to it. */
+export function getLineItemErrorsElementId(lineItemId: string): string {
+  return `cart-line-item-${lineItemId}-errors`;
+}
