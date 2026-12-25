@@ -91,7 +91,7 @@ function createLine(overrides: Partial<ReorderLineType> = {}): ReorderLineType {
       id: "p1",
       slug: "steel-bolt",
       productType: "Physical",
-      availabilityData: { isInStock: true, isAvailable: true, availableQuantity: 100 },
+      availabilityData: { isBuyable: true, isInStock: true, isAvailable: true, availableQuantity: 100 },
       price: { actual: money(10) },
     },
     ...overrides,
@@ -111,7 +111,11 @@ function mountRow(props: Partial<InstanceType<typeof PurchasedProductRow>["$prop
         VcBadge: { template: "<span><slot /></span>" },
         VcIcon: true,
         VcPriceDisplay: true,
-        InStock: { name: "InStock", props: ["isAvailable"], template: "<span />" },
+        InStock: {
+          name: "InStock",
+          props: { isAvailable: Boolean, isInStock: Boolean, showLowStock: Boolean },
+          template: "<span />",
+        },
         QuantityControl: QuantityControlStub,
         PurchasedProductHistory: { name: "PurchasedProductHistory", template: "<section />" },
       },
@@ -231,6 +235,18 @@ describe("PurchasedProductRow", () => {
       expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isAvailable")).toBe(isBuyable);
     },
   );
+
+  it("does not call a product that is no longer sold in stock, whatever is left of it", () => {
+    const line = createLine({ unavailableReason: "unavailable" });
+    line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: true, isBuyable: false };
+
+    expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isInStock")).toBe(false);
+    expect(mountRow().findComponent({ name: "InStock" }).props("isInStock")).toBe(true);
+  });
+
+  it("marks low stock on the stock chip", () => {
+    expect(mountRow().findComponent({ name: "InStock" }).props("showLowStock")).toBe(true);
+  });
 
   it("lets the row be selected only when the table allows it", () => {
     const checkbox = (props: Parameters<typeof mountRow>[0]) =>

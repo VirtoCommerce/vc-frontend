@@ -48,7 +48,8 @@
           <InStock
             v-if="line?.product"
             class="purchased-product-row__stock"
-            :is-in-stock="line.product.availabilityData.isInStock"
+            show-low-stock
+            :is-in-stock="line.product.availabilityData.isBuyable && line.product.availabilityData.isInStock"
             :is-available="line.product.availabilityData.isBuyable"
             :quantity="line.product.availabilityData.availableQuantity"
             :is-digital="line.product.productType === ProductType.Digital"

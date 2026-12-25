@@ -4,7 +4,7 @@ import { computed, defineComponent, h, ref } from "vue";
 import { setGlobals } from "@/core/globals";
 import { getItem, vTrackItem } from "@/core/plugins/dom-analytics/registry";
 import { createI18n } from "@/i18n";
-import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { uiKit } from "@/ui-kit";
 import { VcProductVendor, VcProperty } from "@/ui-kit/components";
@@ -31,7 +31,7 @@ vi.mock("@/core/composables/useThemeContext", async (importOriginal) => ({
 }));
 
 vi.mock("@/core/composables/useModuleSettings", () => ({
-  useModuleSettings: () => ({ isEnabled: () => computed(() => false) }),
+  useModuleSettings: () => ({ isEnabled: () => computed(() => false), getSettingValue: () => undefined }),
 }));
 
 vi.mock("@/shared/catalog/composables/useCatalogBasePath", () => ({
@@ -474,7 +474,7 @@ describe("product card structure", () => {
 
     it("reads Low stock: N as a warning at the threshold and below", () => {
       for (const viewMode of ["grid", "list"] as const) {
-        for (const quantity of [6, LOW_STOCK_THRESHOLD]) {
+        for (const quantity of [6, DEFAULT_LOW_STOCK_THRESHOLD]) {
           const chip = stockChip(mountStructure(productWithStock(quantity), viewMode));
 
           expect(chip.text()).toBe(`Low stock: ${quantity}`);
@@ -485,7 +485,7 @@ describe("product card structure", () => {
     });
 
     it("reads In stock: N above the threshold in the list", () => {
-      for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
+      for (const quantity of [DEFAULT_LOW_STOCK_THRESHOLD + 1, 500]) {
         const chip = stockChip(mountStructure(productWithStock(quantity), "list"));
 
         expect(chip.text()).toBe(`In stock: ${quantity}`);
@@ -495,7 +495,7 @@ describe("product card structure", () => {
     });
 
     it("reads the bare count above the threshold in the grid, titled In stock: N", () => {
-      for (const quantity of [LOW_STOCK_THRESHOLD + 1, 500]) {
+      for (const quantity of [DEFAULT_LOW_STOCK_THRESHOLD + 1, 500]) {
         const chip = stockChip(mountStructure(productWithStock(quantity), "grid"));
 
         expect(chip.get(".in-stock__count [aria-hidden='true']").text()).toBe(String(quantity));
