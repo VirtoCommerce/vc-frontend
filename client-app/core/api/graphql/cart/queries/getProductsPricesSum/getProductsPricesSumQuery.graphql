@@ -7,7 +7,7 @@ query GetProductsPricesSum(
   $items: [InputPricesSumItemType!]!
 ) {
   productsPricesSum(storeId: $storeId, currencyCode: $currencyCode, cultureName: $cultureName, items: $items) {
-    total {
+    extendedPriceTotal {
       ...money
     }
     items {

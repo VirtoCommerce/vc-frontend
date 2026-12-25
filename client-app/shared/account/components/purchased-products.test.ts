@@ -65,10 +65,10 @@ function createAvailableProduct(id: string) {
   };
 }
 
-function setPrices(extendedPrices: Record<string, number>, total: number): void {
+function setPrices(extendedPrices: Record<string, number>, extendedPriceTotal: number): void {
   mocks.prices.result.value = {
     productsPricesSum: {
-      total: money(total),
+      extendedPriceTotal: money(extendedPriceTotal),
       items: Object.entries(extendedPrices).map(([productId, amount]) => ({
         productId,
         quantity: 1,
@@ -108,16 +108,16 @@ describe("PurchasedProducts", () => {
     mocks.prices.error.value = null;
   });
 
-  it("shows the total the server returns", async () => {
-    setPrices({ p1: 189, p2: 11.5 }, 240.6);
+  it("shows the total without tax the server returns", async () => {
+    setPrices({ p1: 189, p2: 11.5 }, 200.5);
 
     const selection = await mountWithSelection(["p1", "p2"]);
 
-    expect(selection.props("total")).toEqual(money(240.6));
+    expect(selection.props("total")).toEqual(money(200.5));
   });
 
   it("shows no total until every selected product is priced", async () => {
-    setPrices({ p1: 189 }, 226.8);
+    setPrices({ p1: 189 }, 189);
 
     const selection = await mountWithSelection(["p1", "p2"]);
 
@@ -126,7 +126,7 @@ describe("PurchasedProducts", () => {
   });
 
   it("shows no total when the prices fail to load", async () => {
-    setPrices({ p1: 189 }, 226.8);
+    setPrices({ p1: 189 }, 189);
     mocks.prices.error.value = new Error("prices");
 
     const selection = await mountWithSelection(["p1"]);
