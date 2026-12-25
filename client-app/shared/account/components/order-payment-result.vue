@@ -8,38 +8,37 @@
     bg-color="transparent"
     no-padding
   >
-    <!-- Successful payment -->
-    <template v-if="success">
-      <VcTypography tag="h1" class="order-payment-result__title">
-        {{ $t("pages.account.order_payment.success.title") }}
-      </VcTypography>
+    <VcTypography tag="h1" class="order-payment-result__title">
+      {{ $t(success ? "pages.account.order_payment.success.title" : "pages.account.order_payment.failure.title") }}
+    </VcTypography>
 
-      <VcTypography tag="h4">
-        {{ $t("pages.account.order_payment.processed_title", [order.number]) }}
-      </VcTypography>
+    <VcTypography tag="h4">
+      {{ $t("pages.account.order_payment.processed_title", [order.number]) }}
+    </VcTypography>
 
-      <div class="order-payment-result__details">
-        <div class="order-payment-result__detail">
-          <span class="order-payment-result__label">
-            {{ $t("pages.account.order_payment.order_date") }}
-          </span>
-          {{ $d(order.createdDate) }}
-        </div>
-
-        <div class="order-payment-result__detail">
-          <span class="order-payment-result__label">
-            {{ $t("pages.account.order_payment.status_label") }}
-          </span>
-
-          {{ order.statusDisplayValue }}
-        </div>
+    <div class="order-payment-result__details">
+      <div class="order-payment-result__detail">
+        <span class="order-payment-result__label">
+          {{ $t("pages.account.order_payment.order_date") }}
+        </span>
+        {{ $d(order.createdDate) }}
       </div>
 
-      <p class="order-payment-result__text">
-        {{ $t("pages.account.order_payment.success.text") }}
-      </p>
+      <div class="order-payment-result__detail">
+        <span class="order-payment-result__label">
+          {{ $t("pages.account.order_payment.status_label") }}
+        </span>
 
-      <div class="order-payment-result__actions">
+        {{ order.statusDisplayValue }}
+      </div>
+    </div>
+
+    <component :is="success ? 'p' : 'div'" class="order-payment-result__text">
+      {{ $t(success ? "pages.account.order_payment.success.text" : "pages.account.order_payment.failure.text") }}
+    </component>
+
+    <div class="order-payment-result__actions">
+      <template v-if="success">
         <VcButton
           :to="{ name: 'OrderDetails', params: { orderId: order.id }, replace: true }"
           variant="outline"
@@ -59,42 +58,9 @@
         <VcButton v-else to="/">
           {{ $t("pages.account.order_payment.continue_shopping_button") }}
         </VcButton>
-      </div>
-    </template>
+      </template>
 
-    <!-- Payment failure -->
-    <template v-else>
-      <VcTypography tag="h1" class="order-payment-result__title">
-        {{ $t("pages.account.order_payment.failure.title") }}
-      </VcTypography>
-
-      <VcTypography tag="h4">
-        {{ $t("pages.account.order_payment.processed_title", [order.number]) }}
-      </VcTypography>
-
-      <!-- Subtitle block -->
-      <div class="order-payment-result__details">
-        <div class="order-payment-result__detail">
-          <span class="order-payment-result__label">
-            {{ $t("pages.account.order_payment.order_date") }}
-          </span>
-          {{ $d(order.createdDate) }}
-        </div>
-
-        <div class="order-payment-result__detail">
-          <span class="order-payment-result__label">
-            {{ $t("pages.account.order_payment.status_label") }}
-          </span>
-
-          {{ order.statusDisplayValue }}
-        </div>
-      </div>
-
-      <div class="order-payment-result__text">
-        {{ $t("pages.account.order_payment.failure.text") }}
-      </div>
-
-      <div class="order-payment-result__actions">
+      <template v-else>
         <VcButton min-width="12rem" prepend-icon="reset" @click="$emit('tryAgain')">
           {{ $t("pages.account.order_payment.try_again_button") }}
         </VcButton>
@@ -106,8 +72,8 @@
         >
           {{ $t("pages.account.order_payment.back_to_order_button") }}
         </VcButton>
-      </div>
-    </template>
+      </template>
+    </div>
   </VcEmptyPage>
 </template>
 
