@@ -91,7 +91,7 @@ function createLine(overrides: Partial<ReorderLineType> = {}): ReorderLineType {
       id: "p1",
       slug: "steel-bolt",
       productType: "Physical",
-      availabilityData: { isInStock: true, isAvailable: true, availableQuantity: 100 },
+      availabilityData: { isBuyable: true, isInStock: true, isAvailable: true, availableQuantity: 100 },
       price: { actual: money(10) },
     },
     ...overrides,
@@ -218,21 +218,27 @@ describe("PurchasedProductRow", () => {
   });
 
   it.each([
-    { unavailableReason: "outOfStock" as const, isAvailable: true },
-    { unavailableReason: "unavailable" as const, isAvailable: false },
+    { unavailableReason: "outOfStock" as const, isBuyable: true },
+    { unavailableReason: "configurable" as const, isBuyable: true },
+    { unavailableReason: "unavailable" as const, isBuyable: false },
   ])(
-    "gives the stock chip the same reason as the button for $unavailableReason",
-    ({ unavailableReason, isAvailable }) => {
+    "tells the stock chip whether a product with no stock is still sold: $unavailableReason",
+    ({ unavailableReason, isBuyable }) => {
       const line = createLine({ unavailableReason });
-      line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: false, isAvailable: false };
+      line.product!.availabilityData = {
+        ...line.product!.availabilityData,
+        isBuyable,
+        isInStock: false,
+        isAvailable: false,
+      };
 
-      expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isAvailable")).toBe(isAvailable);
+      expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isAvailable")).toBe(isBuyable);
     },
   );
 
   it("does not call a product that is no longer sold in stock, whatever is left of it", () => {
     const line = createLine({ unavailableReason: "unavailable" });
-    line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: true, isAvailable: false };
+    line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: true, isBuyable: false };
 
     expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isInStock")).toBe(false);
     expect(mountRow().findComponent({ name: "InStock" }).props("isInStock")).toBe(true);

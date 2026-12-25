@@ -154,12 +154,10 @@
 
 <script setup lang="ts">
 import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
-import { sumBy } from "lodash-es";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
-import { globals } from "@/core/globals";
 import { getReorderLines } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
 import { useOrderScope } from "../composables/useOrderScope";
@@ -305,22 +303,15 @@ const selectionText = computed(() => {
 const { result: pricesSumResult, error: pricesSumError } = useGetProductsPricesSumQuery(() =>
   selectedLines.value.map((line) => ({ productId: line.productId, quantity: line.quantity })),
 );
-// The response's own total includes tax, while the rows and the reorder dialog show prices without it.
-const selectionTotal = computed<VcMoneyType | undefined>(() => {
-  const pricedItems = pricesSumResult.value?.productsPricesSum?.items ?? [];
-  const pricedIds = new Set(pricedItems.map((item) => item.productId));
+const selectionTotal = computed(() => {
+  const pricesSum = pricesSumResult.value?.productsPricesSum;
+  const pricedIds = new Set(pricesSum?.items.map((item) => item.productId));
   const isSelectionPriced =
     !pricesSumError.value &&
     pricedIds.size === selectedLines.value.length &&
     selectedLines.value.every((line) => pricedIds.has(line.productId));
 
-  if (!isSelectionPriced) {
-    return undefined;
-  }
-
-  const amount = sumBy(pricedItems, (item) => item.extendedPrice.amount);
-
-  return { amount, formattedAmount: n(amount, { key: "currency", currency: globals.currencyCode }) };
+  return isSelectionPriced ? pricesSum?.total : undefined;
 });
 
 function isRowSelectable(product: PurchasedProductFragment): boolean {
