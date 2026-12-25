@@ -57,7 +57,7 @@ defineProps<IProps>();
 <style lang="scss">
 .order-payment-method {
   &__row {
-    @apply flex flex-row items-center justify-between space-x-3 p-4 shadow-md;
+    @apply flex flex-row items-center justify-between gap-x-3 p-4 shadow-md;
 
     @media (width >= theme("screens.md")) {
       @apply p-6;

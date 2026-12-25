@@ -34,7 +34,7 @@ defineProps<IProps>();
 
 <style lang="scss">
 .payment-method-option {
-  @apply flex items-center justify-between space-x-4 px-5 py-6;
+  @apply flex items-center justify-between gap-x-4 px-5 py-6;
 
   @media (width >= theme("screens.lg")) {
     @apply py-4;

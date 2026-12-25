@@ -62,7 +62,7 @@ defineProps<IProps>();
 <style lang="scss">
 .order-payment-billing-address {
   &__content {
-    @apply flex flex-row justify-between space-x-3;
+    @apply flex flex-row justify-between gap-x-3;
   }
 
   &__address {
