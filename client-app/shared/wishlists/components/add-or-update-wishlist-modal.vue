@@ -53,7 +53,7 @@
         data-test-id="wishlist-settings-save-button"
         :loading="saving"
         :disabled="!canSave || saving"
-        class="add-or-update-wishlist-modal__save-button"
+        class="add-or-update-wishlist-modal__save"
         @click="save(close)"
       >
         {{
@@ -170,7 +170,7 @@ async function save(closeHandle: () => void): Promise<void> {
     @apply space-y-4;
   }
 
-  &__save-button {
+  &__save {
     @apply ms-auto;
   }
 }

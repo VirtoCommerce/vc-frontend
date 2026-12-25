@@ -23,7 +23,7 @@
         variant="outline"
         data-test-id="cancel-button"
         data-autofocus
-        class="delete-wishlist-product-modal__cancel-button"
+        class="delete-wishlist-product-modal__cancel"
         @click="close"
       >
         {{ $t("shared.wishlists.delete_wishlist_product_modal.cancel_button") }}
@@ -71,7 +71,7 @@ async function remove(closingHandle: () => void) {
     @apply font-black;
   }
 
-  &__cancel-button {
+  &__cancel {
     @apply ms-auto;
   }
 }

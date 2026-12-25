@@ -21,7 +21,7 @@
       <VcButton
         data-test-id="cancel-button"
         data-autofocus
-        class="delete-wishlist-modal__cancel-button"
+        class="delete-wishlist-modal__cancel"
         color="secondary"
         variant="outline"
         @click="close"
@@ -59,7 +59,7 @@ async function remove(closingHandle: () => void) {
     @apply font-black;
   }
 
-  &__cancel-button {
+  &__cancel {
     @apply ms-auto;
   }
 }
