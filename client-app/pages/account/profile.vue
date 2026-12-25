@@ -35,7 +35,7 @@
         <VcInput
           :model-value="user.email"
           :label="$t('common.labels.email')"
-          :placeholder="$t('common.placeholders.first_name')"
+          :placeholder="$t('common.placeholders.email')"
           name="email"
           autocomplete="off"
           class="mb-5"
