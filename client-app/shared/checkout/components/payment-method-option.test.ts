@@ -7,7 +7,6 @@ import type { VueWrapper } from "@vue/test-utils";
 
 const method = { code: "card", name: "Bank card", logoUrl: "" } as PaymentMethodType;
 
-// The click listener falls through to the native button.
 const VcButton = defineComponent({
   name: "VcButton",
   template: "<button type='button'><slot /></button>",
@@ -19,7 +18,6 @@ const VcIcon = defineComponent({
   template: "<span />",
 });
 
-// Holds the selection the way the payment method dialog does.
 function makeHost(initiallySelected: boolean) {
   return defineComponent({
     components: { PaymentMethodOption },
