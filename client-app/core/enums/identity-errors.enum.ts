@@ -4,6 +4,7 @@ export enum IdentityErrors {
   USER_IS_TEMPORARY_LOCKED_OUT = "user_is_temporary_locked_out",
   USER_IS_LOCKED_OUT = "user_is_locked_out",
   USER_IS_LOCKED_IN_ORGANIZATION = "user_is_locked_in_organization",
+  INVALID_ORGANIZATION_ID = "invalid_organization_id",
   USER_CANNOT_LOGIN_IN_STORE = "user_cannot_login_in_store",
   USER_NOT_FOUND = "user_not_found",
   PASSWORD_EXPIRED = "password_expired",

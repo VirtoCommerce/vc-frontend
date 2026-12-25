@@ -4,9 +4,12 @@ import type { Ref } from "vue";
 
 const tokenParams: { value?: Ref<URLSearchParams | undefined> } = {};
 const tokenResponse = ref<unknown>(null);
+const executeTokenRequest = vi.fn().mockResolvedValue(undefined);
+const isFetching = ref(false);
+const emit = vi.fn();
 
 function tokenRequest() {
-  return { data: tokenResponse, execute: vi.fn().mockResolvedValue(undefined), isFetching: ref(false) };
+  return { data: tokenResponse, execute: executeTokenRequest, isFetching };
 }
 
 vi.mock("@/core/api/common", () => ({
@@ -28,7 +31,7 @@ vi.mock("@/core/globals", () => ({
 }));
 
 vi.mock("@/shared/broadcast", () => ({
-  useBroadcast: () => ({ emit: vi.fn() }),
+  useBroadcast: () => ({ emit }),
   TabsType: { CURRENT: "current" },
   unauthorizedErrorEvent: "unauthorized-error",
   userBeforeUnauthorizeEvent: "user-before-unauthorize",
@@ -43,6 +46,8 @@ describe("useAuth", () => {
   afterEach(() => {
     localStorage.clear();
     tokenResponse.value = null;
+    isFetching.value = false;
+    emit.mockClear();
   });
 
   describe("authorize", () => {
@@ -117,6 +122,75 @@ describe("useAuth", () => {
       await mfaSignIn({ email: "buyer@acme.com", twoFactorToken: "token-1", code: "123456", storeId: "store-1" });
 
       expect(tokenParams.value!.value!.get("organization_id")).toBe("org-b");
+    });
+  });
+
+  describe("refresh", () => {
+    it.each(["invalid_organization_id", "user_is_locked_in_organization"])(
+      "keeps the session when the switch to an organization is refused with %s",
+      async (errorCode) => {
+        // Arrange
+        tokenResponse.value = { errors: [{ code: errorCode }] };
+        executeTokenRequest.mockRejectedValueOnce(new Error("Bad Request"));
+        const { refresh, setAccessToken, setRefreshToken, headers, errors } = await getUseAuth();
+        setAccessToken("access-1");
+        setRefreshToken("refresh-1");
+
+        // Act
+        await refresh("org-b");
+
+        // Assert
+        expect(headers.value).toEqual({ Authorization: "Bearer access-1" });
+        expect(errors.value).toEqual([{ code: errorCode }]);
+        expect(emit).not.toHaveBeenCalled();
+      },
+    );
+
+    it("keeps the session when the token is refreshed during a refused switch", async () => {
+      // Arrange
+      let refuseSwitch!: (reason: Error) => void;
+
+      const switchRequest = new Promise((_resolve, reject) => {
+        refuseSwitch = reject;
+      });
+
+      tokenResponse.value = { errors: [{ code: "invalid_organization_id" }] };
+      executeTokenRequest.mockReturnValueOnce(switchRequest);
+      const { refresh, setAccessToken, setRefreshToken, headers } = await getUseAuth();
+      setAccessToken("access-1");
+      setRefreshToken("refresh-1");
+
+      // Act
+      const switching = refresh("org-b");
+      isFetching.value = true;
+      const refreshing = refresh();
+      refuseSwitch(new Error("Bad Request"));
+      await Promise.all([switching, refreshing]);
+
+      // Assert
+      expect(headers.value).toEqual({ Authorization: "Bearer access-1" });
+      expect(emit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["the token is refreshed without a switch", undefined, { errors: [{ code: "invalid_organization_id" }] }],
+      ["the token is invalid", "org-b", { errors: [{ code: "token_invalid" }] }],
+      ["the response has no error codes", "org-b", { error: "invalid_grant" }],
+      ["there is no response", "org-b", null],
+    ])("ends the session when %s", async (_case, organizationId, response) => {
+      // Arrange
+      tokenResponse.value = response;
+      executeTokenRequest.mockRejectedValueOnce(new Error("Bad Request"));
+      const { refresh, setAccessToken, setRefreshToken, headers } = await getUseAuth();
+      setAccessToken("access-1");
+      setRefreshToken("refresh-1");
+
+      // Act
+      await refresh(organizationId);
+
+      // Assert
+      expect(headers.value).toEqual({});
+      expect(emit).toHaveBeenCalledWith("unauthorized-error", undefined, "current");
     });
   });
 
