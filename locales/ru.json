@@ -1059,6 +1059,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Выбрано",
         "title": "Выбрать способ оплаты"
       },
       "select_address_modal": {
