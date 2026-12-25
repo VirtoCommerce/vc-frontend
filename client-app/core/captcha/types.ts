@@ -1,4 +1,4 @@
-export type CaptchaProviderType = "Turnstile" | "ReCaptchaV3" | "HCaptcha" | "Simulator";
+export type CaptchaProviderType = "Turnstile" | "ReCaptchaV3" | "HCaptcha" | "Altcha" | "Simulator";
 
 /** What the backend sends with a captcha refusal: the widget to show and the action to pass to it. */
 export type CaptchaChallengeType = {

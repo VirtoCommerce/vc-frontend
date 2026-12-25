@@ -79,6 +79,12 @@ export async function renderCaptchaWidget(
       return { dispose: () => undefined };
     }
 
+    case "Altcha": {
+      // Part of our own build, loaded only when this provider is used
+      const { renderAltchaWidget } = await import("./altcha");
+      return renderAltchaWidget(container, challenge, options);
+    }
+
     default:
       throw new Error(`Unknown captcha provider: ${challenge.provider}`);
   }
