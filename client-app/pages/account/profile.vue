@@ -22,7 +22,7 @@
         <VcInput
           v-model="lastName"
           :label="$t('common.labels.last_name')"
-          :placeholder="$t('common.placeholders.first_name')"
+          :placeholder="$t('common.placeholders.last_name')"
           :disabled="isSubmitting"
           :maxlength="MAX_NAME_LENGTH"
           :message="errors.lastName"
