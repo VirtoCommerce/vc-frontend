@@ -24,4 +24,15 @@ describe("CustomerRoleOption", () => {
     expect(wrapper.get("input[type='radio']").attributes("aria-label")).toBe("Buyer");
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("VcRadioButton"));
   });
+
+  it("picks its role when the radio button is chosen", async () => {
+    const wrapper = mount(CustomerRoleOption, {
+      props: { role },
+      global: { components: { VcRadioButton }, stubs: { VcInputDetails: true } },
+    });
+
+    await wrapper.get("input[type='radio']").setValue();
+
+    expect(wrapper.emitted("update:modelValue")).toEqual([["role-buyer"]]);
+  });
 });

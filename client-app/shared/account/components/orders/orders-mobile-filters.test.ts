@@ -23,6 +23,11 @@ const ButtonStub = defineComponent({
   template: "<button><slot /></button>",
 });
 
+const SidebarStub = defineComponent({
+  name: "VcPopupSidebar",
+  template: "<div />",
+});
+
 enableAutoUnmount(afterEach);
 
 function mountFilters(attrs: Record<string, string> = {}) {
@@ -30,7 +35,7 @@ function mountFilters(attrs: Record<string, string> = {}) {
     props: { orderScope: "private" as const, loading: false },
     attrs,
     global: {
-      stubs: { VcButton: ButtonStub, VcIcon: true, VcPopupSidebar: true },
+      stubs: { VcButton: ButtonStub, VcIcon: true, VcPopupSidebar: SidebarStub },
       mocks: { $t: (key: string) => key },
     },
   });
@@ -46,5 +51,9 @@ describe("OrdersMobileFilters", () => {
     expect(mountFilters({ "aria-label": "Order filters" }).findComponent(ButtonStub).props("ariaLabel")).toBe(
       "Order filters",
     );
+  });
+
+  it("passes the block class to the sidebar dialog", () => {
+    expect(mountFilters().findComponent(SidebarStub).classes()).toContain("orders-mobile-filters");
   });
 });

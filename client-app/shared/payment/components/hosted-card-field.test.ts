@@ -47,4 +47,10 @@ describe("HostedCardField", () => {
 
     expect(referenced(host, "aria-describedby")).toBe("Enter a valid card number");
   });
+
+  it("does not describe the card host by an error while the field is valid", () => {
+    const host = mountField({ errorMessage: "Enter a valid card number" });
+
+    expect(host.hasAttribute("aria-describedby")).toBe(false);
+  });
 });

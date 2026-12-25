@@ -18,22 +18,30 @@ const VcIcon = defineComponent({
   template: "<span />",
 });
 
-function makeHost(initiallySelected: boolean) {
+function makeHost(initiallySelected: boolean, selectsOnClick: boolean) {
   return defineComponent({
     components: { PaymentMethodOption },
 
     setup() {
-      return { method, selected: ref(initiallySelected) };
+      const selected = ref(initiallySelected);
+
+      function onSelect(): void {
+        if (selectsOnClick) {
+          selected.value = true;
+        }
+      }
+
+      return { method, selected, onSelect };
     },
 
-    template: `<PaymentMethodOption :method="method" :selected="selected" @select="selected = true" />`,
+    template: `<PaymentMethodOption :method="method" :selected="selected" @select="onSelect" />`,
   });
 }
 
 let wrapper: VueWrapper | undefined;
 
-function mountOption(initiallySelected = false) {
-  wrapper = mount(makeHost(initiallySelected), {
+function mountOption(initiallySelected = false, selectsOnClick = true) {
+  wrapper = mount(makeHost(initiallySelected, selectsOnClick), {
     attachTo: document.body,
     global: {
       stubs: { VcButton, VcIcon, VcImage: true },
@@ -74,5 +82,16 @@ describe("PaymentMethodOption", () => {
 
     expect(option.find("button").exists()).toBe(false);
     expect(document.activeElement).toBe(option.getComponent(PaymentMethodOption).element);
+  });
+
+  it("leaves focus on the Select button when the parent keeps the option unselected", async () => {
+    const option = mountOption(false, false);
+    const button = option.get("button");
+
+    (button.element as HTMLButtonElement).focus();
+    await button.trigger("click");
+    await flushPromises();
+
+    expect(document.activeElement).toBe(button.element);
   });
 });

@@ -45,6 +45,17 @@ describe("OrderPaymentEditButton", () => {
     expect(icon.attributes("aria-labelledby")).toBeUndefined();
   });
 
+  it("emits click from the icon-only button", async () => {
+    wrapper = mount(OrderPaymentEditButton, { global });
+
+    await wrapper
+      .findAllComponents(VcButton)
+      .find((button) => button.props("icon") === "edit")
+      ?.trigger("click");
+
+    expect(wrapper.emitted("click")).toHaveLength(1);
+  });
+
   it("adds the section label to both buttons' names, after their own text", () => {
     wrapper = mount(OrderPaymentEditButton, { props: { labelId: "section-label" }, global });
 
