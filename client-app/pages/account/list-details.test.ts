@@ -93,10 +93,11 @@ vi.mock("@/shared/wishlists", () => ({
   AddOrUpdateWishlistModal: mocks.Empty,
   DeleteWishlistProductModal: mocks.Empty,
   ShareWishlistModal: mocks.Empty,
-  WishlistDetailsActions: mocks.Empty,
   WishlistLineItems: mocks.LineItems,
   WishlistProductsSkeleton: mocks.Skeleton,
 }));
+
+vi.mock("@/shared/wishlists/components/wishlist-details-actions.vue", () => ({ default: mocks.Empty }));
 
 function wishlist(id: string): WishlistType {
   return {

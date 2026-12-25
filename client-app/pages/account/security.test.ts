@@ -21,8 +21,7 @@ const mocks = vi.hoisted(() => ({
 
 const signInMethods = ref<SignInMethodFixtureType[]>([]);
 
-vi.mock("@/shared/account", async () => ({
-  SignInKeyRow: (await import("@/shared/account/components/sign-in-key-row.vue")).default,
+vi.mock("@/shared/account", () => ({
   useSignInMethods: () => ({
     signInMethods,
     loading: ref(false),

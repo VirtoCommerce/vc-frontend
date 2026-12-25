@@ -7,7 +7,6 @@ export { default as ShareWishlistModal } from "./share-wishlist-modal.vue";
 export { default as UnsuccessfulCreateWishlistModal } from "./unsuccessful-create-list-modal.vue";
 export { default as WishlistCard } from "./wishlist-card.vue";
 export { default as WishlistCardSkeleton } from "./wishlist-card-skeleton.vue";
-export { default as WishlistDetailsActions } from "./wishlist-details-actions.vue";
 export { default as WishlistLineItems } from "./wishlist-line-items.vue";
 export { default as WishlistProductItemSkeleton } from "./wishlist-product-item-skeleton.vue";
 export { default as WishlistProductsSkeleton } from "./wishlist-products-skeleton.vue";

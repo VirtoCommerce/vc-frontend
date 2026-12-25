@@ -101,7 +101,7 @@ import { useRouter } from "vue-router";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
-import { OrderPaymentBillingAddress, OrderPaymentMethod, OrderPaymentResult, useUserOrder } from "@/shared/account";
+import { useUserOrder } from "@/shared/account";
 import { OrderSummary, SelectPaymentMethodModal } from "@/shared/checkout";
 import { ContactAdministratorLink } from "@/shared/common";
 import { useModal } from "@/shared/modal";
@@ -109,6 +109,9 @@ import { PaymentActionType, PaymentProcessingManual, PaymentProcessingRedirectio
 import type { MemberAddressType, OrderPaymentMethodType, PaymentInType } from "@/core/api/graphql/types";
 import type { Optional } from "utility-types";
 import AddOrUpdateAddressModal from "@/shared/account/components/add-or-update-address-modal.vue";
+import OrderPaymentBillingAddress from "@/shared/account/components/order-payment-billing-address.vue";
+import OrderPaymentMethod from "@/shared/account/components/order-payment-method.vue";
+import OrderPaymentResult from "@/shared/account/components/order-payment-result.vue";
 import PaymentProcessingAuthorizeNet from "@/shared/payment/components/payment-processing-authorize-net.vue";
 import PaymentProcessingCyberSource from "@/shared/payment/components/payment-processing-cyber-source.vue";
 import PaymentProcessingDatatrans from "@/shared/payment/components/payment-processing-datatrans.vue";

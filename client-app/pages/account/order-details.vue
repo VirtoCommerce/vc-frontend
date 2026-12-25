@@ -124,7 +124,7 @@ import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
-import { useUserOrder, OrderData, OrderLineItems, OrderMethodInfo } from "@/shared/account";
+import { useUserOrder, OrderLineItems } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
 import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis.ts";
@@ -132,6 +132,8 @@ import { AddressInfo, VendorHeading } from "@/shared/common";
 import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
+import OrderData from "@/shared/account/components/order-data.vue";
+import OrderMethodInfo from "@/shared/account/components/order-method-info.vue";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
 import AddressInfoModal from "@/shared/common/components/address-info-modal.vue";
 
