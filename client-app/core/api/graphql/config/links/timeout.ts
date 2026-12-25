@@ -10,6 +10,8 @@ export const timeoutLink = new ApolloLink((operation, forward) => {
       fetchOptions: {
         signal: currentSignal ? AbortSignal.any([timeoutSignal, currentSignal]) : timeoutSignal,
       },
+      // The caller's own signal, kept apart from the timeout so a repeated request (captcha) can get a fresh timeout and still be cancelled
+      callerSignal: currentSignal,
     };
   });
   return forward(operation);

@@ -255,7 +255,9 @@
           "title": "暂无已保存的地址",
           "description": "您在此处或结账时添加的地址将显示在这里。"
         }
-      }
+      },
+      "captcha_failed": "未通过安全验证。请重试。",
+      "captcha_unavailable": "安全验证暂时不可用。请几分钟后重试。"
     },
     "placeholders": {
       "enter_value": "请输入值",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "错误的验证码过多，请等待几分钟后重新登录。",
           "mfa_provider_not_available": "无法向此账户发送登录验证码，请联系您的管理员。",
           "two_factor_unavailable": "此账户需要第二步登录验证，但该功能不可用。请联系管理员。",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "请完成安全验证以继续。",
+          "captcha_invalid": "未通过安全验证。请重试。",
+          "captcha_unavailable": "安全验证暂时不可用。请几分钟后重试。"
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "验证成功。正在切换到客户视图…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "无法加载报表",
           "description": "请检查网络连接后重试。"
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "快速安全验证",
+        "text": "为保护您的账户，请确认您不是机器人。只需片刻。"
+      },
+      "widget": {
+        "loading": "正在加载验证…",
+        "load_error": "无法加载验证。请检查网络连接后重试。",
+        "retry": "重试",
+        "simulator_button": "我不是机器人",
+        "simulator_note": "测试验证：此商店使用 captcha 模拟器。"
       }
     }
   },

@@ -14,10 +14,16 @@
     />
 
     <div class="forgot-password-form__actions">
-      <VcAlert v-if="isError" color="danger" size="sm" variant="solid-light" class="forgot-password-form__error" icon>
-        {{ $t("shared.account.forgot_password_form.error_alert") }}
-        <ContactAdministratorLink />
-      </VcAlert>
+      <div role="alert">
+        <VcAlert v-if="captchaError" color="danger" size="sm" variant="soft" class="forgot-password-form__error" icon>
+          {{ captchaError }}
+        </VcAlert>
+
+        <VcAlert v-else-if="isError" color="danger" size="sm" variant="soft" class="forgot-password-form__error" icon>
+          {{ $t("shared.account.forgot_password_form.error_alert") }}
+          <ContactAdministratorLink />
+        </VcAlert>
+      </div>
 
       <VcButton
         type="submit"
@@ -35,8 +41,10 @@
 import { toTypedSchema } from "@vee-validate/yup";
 import { useField, useForm } from "vee-validate";
 import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { object, string } from "yup";
+import { getCaptchaErrorMessageKey } from "@/shared/captcha";
 import { ContactAdministratorLink } from "@/shared/common";
 import { useUser } from "../composables";
 
@@ -47,6 +55,7 @@ interface IEmits {
 const emit = defineEmits<IEmits>();
 
 const router = useRouter();
+const { t } = useI18n();
 const { forgotPassword, loading } = useUser();
 
 const schema = toTypedSchema(
@@ -66,14 +75,32 @@ const { errors, meta, handleSubmit } = useForm({
 const { value: email } = useField<string>("email");
 
 const isError = ref(false);
+const captchaError = ref<string>();
 
 const onSubmit = handleSubmit(async (data) => {
   const resetPasswordUrlPath = router.resolve({ name: "ResetPassword" }).path;
 
-  const result = await forgotPassword({
-    email: `${data.email}`,
-    resetPasswordUrlPath,
-  });
+  captchaError.value = undefined;
+
+  let result: boolean;
+  try {
+    result = await forgotPassword(
+      {
+        email: `${data.email}`,
+        resetPasswordUrlPath,
+      },
+      { handlesCaptchaErrors: true },
+    );
+  } catch (error) {
+    // The security check was closed, failed or is down: say so here, the user can send the form again
+    const messageKey = getCaptchaErrorMessageKey(error);
+    if (!messageKey) {
+      throw error;
+    }
+
+    captchaError.value = t(messageKey);
+    return;
+  }
 
   if (result) {
     emit("succeeded");
@@ -84,6 +111,7 @@ const onSubmit = handleSubmit(async (data) => {
 
 watch(email, () => {
   isError.value = false;
+  captchaError.value = undefined;
 });
 </script>
 

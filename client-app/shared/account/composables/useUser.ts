@@ -39,6 +39,7 @@ import type {
   InputInviteUserType,
   InputRegisterByInvitationType,
 } from "@/core/api/graphql/types";
+import type { HandlesCaptchaErrorsContextType } from "@/core/captcha";
 import type {
   ForgotPasswordType,
   RegisterOrganizationType,
@@ -219,24 +220,30 @@ export function _useUser() {
     }
   }
 
-  async function registerUser(payload: SignMeUpType): Promise<AccountCreationResultType> {
+  async function registerUser(
+    payload: SignMeUpType,
+    context?: HandlesCaptchaErrorsContextType,
+  ): Promise<AccountCreationResultType> {
     const { storeId } = globals;
 
     try {
       loading.value = true;
 
-      const resultData = await registerAccount({
-        storeId,
-        account: {
-          username: payload.userName,
-          password: payload.password,
-          email: payload.email,
+      const resultData = await registerAccount(
+        {
+          storeId,
+          account: {
+            username: payload.userName,
+            password: payload.password,
+            email: payload.email,
+          },
+          contact: {
+            firstName: payload.firstName,
+            lastName: payload.lastName,
+          },
         },
-        contact: {
-          firstName: payload.firstName,
-          lastName: payload.lastName,
-        },
-      });
+        context,
+      );
 
       return resultData.result!;
     } catch (e) {
@@ -247,27 +254,33 @@ export function _useUser() {
     }
   }
 
-  async function registerOrganization(payload: RegisterOrganizationType): Promise<AccountCreationResultType> {
+  async function registerOrganization(
+    payload: RegisterOrganizationType,
+    context?: HandlesCaptchaErrorsContextType,
+  ): Promise<AccountCreationResultType> {
     const { storeId } = globals;
 
     try {
       loading.value = true;
 
-      const resultData = await registerAccount({
-        storeId,
-        account: {
-          username: payload.userName,
-          password: payload.password,
-          email: payload.email,
+      const resultData = await registerAccount(
+        {
+          storeId,
+          account: {
+            username: payload.userName,
+            password: payload.password,
+            email: payload.email,
+          },
+          contact: {
+            firstName: payload.firstName as string,
+            lastName: payload.lastName as string,
+          },
+          organization: {
+            name: payload.organizationName as string,
+          },
         },
-        contact: {
-          firstName: payload.firstName as string,
-          lastName: payload.lastName as string,
-        },
-        organization: {
-          name: payload.organizationName as string,
-        },
-      });
+        context,
+      );
 
       return resultData.result!;
     } catch (e) {
@@ -278,14 +291,20 @@ export function _useUser() {
     }
   }
 
-  async function forgotPassword(payload: ForgotPasswordType): Promise<boolean> {
+  async function forgotPassword(
+    payload: ForgotPasswordType,
+    context?: HandlesCaptchaErrorsContextType,
+  ): Promise<boolean> {
     try {
       loading.value = true;
 
-      const data = await sendPasswordResetEmail({
-        loginOrEmail: payload.email,
-        urlSuffix: payload.resetPasswordUrlPath,
-      });
+      const data = await sendPasswordResetEmail(
+        {
+          loginOrEmail: payload.email,
+          urlSuffix: payload.resetPasswordUrlPath,
+        },
+        context,
+      );
 
       return data ?? false;
     } catch (e) {
@@ -351,11 +370,14 @@ export function _useUser() {
     }
   }
 
-  async function sendVerifyEmail(userId: string): Promise<boolean | undefined> {
+  async function sendVerifyEmail(
+    userId: string,
+    context?: HandlesCaptchaErrorsContextType,
+  ): Promise<boolean | undefined> {
     loading.value = true;
 
     try {
-      return await _sendVerifyEmail(userId);
+      return await _sendVerifyEmail(userId, context);
     } catch (e) {
       Logger.error(`${useUser.name}.${sendVerifyEmail.name}`, e);
       throw e;

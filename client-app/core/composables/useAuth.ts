@@ -2,6 +2,7 @@ import { createGlobalState, useLocalStorage } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useFetch } from "@/core/api/common";
 import { errorHandler, toServerError } from "@/core/api/common/utils";
+import { CAPTCHA_TOKEN_PARAMETER, isCaptchaRetryableCode, requestCaptchaToken } from "@/core/captcha";
 import { IdentityErrors } from "@/core/enums";
 import { globals } from "@/core/globals";
 import { TabsType, unauthorizedErrorEvent, useBroadcast, userBeforeUnauthorizeEvent } from "@/shared/broadcast";
@@ -90,6 +91,45 @@ function _useAuth() {
     return context;
   }
 
+  /**
+   * Requests the token; when the platform refuses the sign-in for a captcha, shows the check and repeats the request once
+   * with the token. A closed or failed check leaves the captcha error in `errors` for the form to show.
+   */
+  async function fetchToken(): Promise<void> {
+    // The check can stay open for a while and other token calls (refresh) share the params ref: keep this request's own
+    const params = new URLSearchParams(getTokenParams.value);
+
+    try {
+      await (getTokenRequest = getToken(true));
+      return;
+    } catch (error) {
+      // getToken(true) rejects on the 400 a captcha refusal is; any other failure goes on as before
+      const challenge = data.value?.captcha;
+      if (!challenge || !isCaptchaRetryableCode(challenge.code)) {
+        throw error;
+      }
+
+      // The refusal is not an error yet: the form shows it only if the check is closed or fails
+      const refusal = data.value;
+      data.value = null;
+
+      const captchaToken = await requestCaptchaToken(challenge);
+      if (!captchaToken) {
+        data.value = refusal;
+        throw error;
+      }
+
+      await retryWithCaptchaToken(params, captchaToken);
+    }
+  }
+
+  async function retryWithCaptchaToken(params: URLSearchParams, captchaToken: string): Promise<void> {
+    params.set(CAPTCHA_TOKEN_PARAMETER, captchaToken);
+    getTokenParams.value = params;
+
+    await (getTokenRequest = getToken(true));
+  }
+
   function setLastSelectedOrganization(params: URLSearchParams, userName: string): void {
     const organizationId = localStorage.getItem(`organization-id-${userName}`);
 
@@ -105,7 +145,7 @@ function _useAuth() {
 
     getTokenParams.value = params;
 
-    await (getTokenRequest = getToken(true));
+    await fetchToken();
   }
 
   async function authorize(username: string, password: string): Promise<void> {
@@ -116,7 +156,7 @@ function _useAuth() {
   async function authorizeWithGrant(params: URLSearchParams): Promise<ConnectTokenResponseType | null> {
     getTokenParams.value = params;
 
-    await (getTokenRequest = getToken(true));
+    await fetchToken();
 
     const response = data.value;
 

@@ -255,7 +255,9 @@
           "title": "Ingen lagrede adresser ennå",
           "description": "Adresser du legger til her eller i kassen, vises her."
         }
-      }
+      },
+      "captcha_failed": "Sikkerhetssjekken ble ikke bestått. Prøv igjen.",
+      "captcha_unavailable": "Sikkerhetssjekken er midlertidig utilgjengelig. Prøv igjen om noen minutter."
     },
     "placeholders": {
       "enter_value": "Skriv inn verdi",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "For mange feil koder. Vent noen minutter og logg på igjen.",
           "mfa_provider_not_available": "Vi kan ikke sende en påloggingskode til denne kontoen. Kontakt administratoren din.",
           "two_factor_unavailable": "Denne kontoen krever et ekstra påloggingstrinn, men det er ikke tilgjengelig. Kontakt administratoren.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Fullfør sikkerhetssjekken for å fortsette.",
+          "captcha_invalid": "Sikkerhetssjekken ble ikke bestått. Prøv igjen.",
+          "captcha_unavailable": "Sikkerhetssjekken er midlertidig utilgjengelig. Prøv igjen om noen minutter."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Verifisering vellykket. Bytter til kundevisning…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Kunne ikke laste rapporten",
           "description": "Sjekk tilkoblingen og prøv igjen."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Rask sikkerhetssjekk",
+        "text": "For å beskytte kontoen din, bekreft at du ikke er en robot. Det tar bare et øyeblikk."
+      },
+      "widget": {
+        "loading": "Laster sjekken…",
+        "load_error": "Sjekken kunne ikke lastes. Kontroller tilkoblingen og prøv igjen.",
+        "retry": "Prøv igjen",
+        "simulator_button": "Jeg er ikke en robot",
+        "simulator_note": "Testsjekk: denne butikken bruker captcha-simulatoren."
       }
     }
   },

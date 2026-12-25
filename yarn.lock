@@ -5587,6 +5587,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"altcha@npm:3.9.0":
+  version: 3.9.0
+  resolution: "altcha@npm:3.9.0"
+  dependencies:
+    hash-wasm: "npm:^4.13.0"
+  checksum: 10c0/e4144e4c64fe5370c116cdbd90697915c02654e3fb829910396db31edcd6b430bfa9ad506c0dc3664185a35c95629655f2c114c20630d6988ed0eedc3922f59f
+  languageName: node
+  linkType: hard
+
 "ansi-escapes@npm:^4.2.1, ansi-escapes@npm:^4.3.0":
   version: 4.3.2
   resolution: "ansi-escapes@npm:4.3.2"
@@ -8724,6 +8733,13 @@ __metadata:
   version: 2.0.0
   resolution: "hash-sum@npm:2.0.0"
   checksum: 10c0/45dee9cf318d7a9b0ba5f766d35bfa14eb9483f9b878b1f980f097a87c2a490219774d42962c0c5c9bf53b1cca51724307bc35a0781218236da3d33715b4962d
+  languageName: node
+  linkType: hard
+
+"hash-wasm@npm:^4.13.0":
+  version: 4.13.0
+  resolution: "hash-wasm@npm:4.13.0"
+  checksum: 10c0/9dd3e8a360b4c333b5d59bf54d592c496a79b6d7ce25092d5509917e739dd1391fe3a92a22834828c69e87e5e97b4b7dad84e81378a80e92d1ae438d620ad305
   languageName: node
   linkType: hard
 
@@ -14071,6 +14087,7 @@ __metadata:
     "@vueuse/components": "npm:^14.4.0"
     "@vueuse/core": "npm:^14.4.0"
     "@vueuse/integrations": "npm:^14.4.0"
+    altcha: "npm:3.9.0"
     autoprefixer: "npm:^10.7.0"
     axios: "npm:^1.21.1"
     barcode-detector: "npm:3.2.5"
