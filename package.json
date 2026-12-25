@@ -56,7 +56,7 @@
     "check:ui-kit-deps": "yarn precheck && node scripts/check-ui-kit-deps.ts"
   },
   "dependencies": {
-    "@apollo/client": "^3.14.1",
+    "@apollo/client": "^4.3.8",
     "@builder.io/sdk-vue": "^4.2.4",
     "@floating-ui/vue": "^2.0.1",
     "@googlemaps/js-api-loader": "^1.16.10",
