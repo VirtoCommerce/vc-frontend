@@ -70,6 +70,7 @@
       "unavailable_date": "Denne datoen er ikke tilgjengelig"
     },
     "labels": {
+      "actions": "Handlinger",
       "not_available": "Ikke tilgjengelig",
       "price_per_item": "Pris per enhet",
       "product": "Produkt",

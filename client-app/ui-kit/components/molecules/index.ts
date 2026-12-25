@@ -1,4 +1,5 @@
 export { default as VcActionInput } from "./action-input/vc-action-input.vue";
+export { default as VcActionMenu } from "./action-menu/vc-action-menu.vue";
 export { default as VcAlert } from "./alert/vc-alert.vue";
 export { default as VcButton } from "./button/vc-button.vue";
 export { default as VcButtonSeeMoreLess } from "./button-see-more-less/vc-button-see-more-less.vue";

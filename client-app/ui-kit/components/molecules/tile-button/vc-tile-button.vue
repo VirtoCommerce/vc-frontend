@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { getLinkRel } from "@/ui-kit/utilities";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
@@ -82,7 +83,7 @@ const linkAttrs = computed(() => {
   return {
     ...(componentTag.value === "router-link" ? { to: props.to } : { href: props.externalLink }),
     target: props.target,
-    rel: props.target === "_blank" ? "noopener noreferrer" : undefined,
+    rel: getLinkRel(props.target),
   };
 });
 
