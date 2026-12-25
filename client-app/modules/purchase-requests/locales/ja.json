@@ -5,7 +5,6 @@
       "table_description": "購入リクエストのリスト"
     },
     "title": "購入リクエスト",
-    "no_purchase_requests_message": "まだ購入リクエストはありません",
     "no_purchase_requests_img_alt": "注文なし",
     "purchase_request_number_label": "購入リクエスト番号",
     "date_label": "@:common.labels.date",
@@ -13,11 +12,16 @@
       "link": {
         "title": "購入リクエスト"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "購入リクエストはまだありません",
+        "description": "ファイルまたは一括注文フォームから作成した購入リクエストがここに表示されます。"
+      }
     }
   },
   "purchase_request": {
     "title": "購入リクエスト #{0}",
-    "failed_or_used_description": "申し訳ありませんが、購入リクエストを作成できなかったか、すでに注文を作成するために使用しました",
     "try_again": "もう一度お試しください",
     "files_section": {
       "title": "ファイル"
@@ -37,7 +41,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "見積もりに進む"
+    "go_to_quote": "見積もりに進む",
+    "empty_states": {
+      "failed": {
+        "title": "購入リクエストを作成できませんでした",
+        "description": "すでに注文に使用されている可能性があります。一括注文フォームからもう一度お試しください。"
+      }
+    }
   },
   "pages": {
     "bulk_order": {

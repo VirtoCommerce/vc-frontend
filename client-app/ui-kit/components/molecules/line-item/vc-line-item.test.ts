@@ -70,3 +70,32 @@ describe("VcLineItem price per item", () => {
     },
   );
 });
+
+describe("VcLineItem eyebrow", () => {
+  it("renders the eyebrow before the name", () => {
+    const wrapper = createWrapper({
+      props: { name: "Product" },
+      slots: { eyebrow: "<span>Acme</span>" },
+    });
+
+    const eyebrow = wrapper.get("[data-test-id='line-item-eyebrow']");
+
+    expect(eyebrow.text()).toBe("Acme");
+    expect(eyebrow.element.nextElementSibling).toBe(wrapper.getComponent({ name: "VcProductTitle" }).element);
+  });
+
+  it("renders no eyebrow without the slot", () => {
+    const wrapper = createWrapper({ props: { name: "Product" } });
+
+    expect(wrapper.find("[data-test-id='line-item-eyebrow']").exists()).toBe(false);
+  });
+
+  it("renders no eyebrow when the slot's content is off", () => {
+    const wrapper = createWrapper({
+      props: { name: "Product" },
+      slots: { eyebrow: '<span v-if="false">Acme</span>' },
+    });
+
+    expect(wrapper.find("[data-test-id='line-item-eyebrow']").exists()).toBe(false);
+  });
+});

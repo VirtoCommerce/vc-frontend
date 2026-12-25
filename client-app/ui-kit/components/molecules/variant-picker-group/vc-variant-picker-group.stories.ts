@@ -1087,7 +1087,9 @@ export const CardColumns: StoryType = {
         story:
           "`columns` lays the pickers out in equal columns; cards and text tiles fill their cell, so the cards of a " +
           "row share its height. While a picker has " +
-          "`corner` content, the group keeps room for it above the first row and between the pickers.",
+          "`corner` content, the group keeps room for it above the first row and between the pickers. " +
+          "To change the count per breakpoint or container size, set `--vc-variant-picker-group-columns` on the " +
+          "group in your own rule: while `columns` is set, the token replaces its value.",
       },
       source: {
         code: CARD_COLUMNS_TEMPLATE,

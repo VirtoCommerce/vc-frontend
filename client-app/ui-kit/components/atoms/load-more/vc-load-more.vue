@@ -150,10 +150,4 @@ watch(() => scrollbar?.measuredAt.value, reconsider);
 onMounted(reconsider);
 </script>
 
-<style lang="scss">
-.vc-load-more {
-  &--loading {
-    @apply flex items-center justify-center gap-2 p-2 text-base;
-  }
-}
-</style>
+<style lang="scss" src="./vc-load-more.scss"></style>

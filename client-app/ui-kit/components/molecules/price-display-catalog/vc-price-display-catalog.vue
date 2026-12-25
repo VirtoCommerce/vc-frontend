@@ -28,22 +28,4 @@ const isSignFirst = computed<boolean>(
 );
 </script>
 
-<style lang="scss">
-.vc-price-display-catalog {
-  @apply flex [word-break:break-word];
-
-  &--sign-last {
-    @apply flex-row-reverse;
-  }
-
-  &__symbol {
-    @apply -mt-0.5 text-[60%];
-  }
-
-  &__amount {
-    &--old {
-      @apply line-through;
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-price-display-catalog.scss"></style>

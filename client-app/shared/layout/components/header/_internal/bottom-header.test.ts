@@ -71,7 +71,12 @@ vi.mock("@/core/composables", () => {
 vi.mock("@/shared/account/composables/useUser", () => ({
   useUser: () => ({ isAuthenticated: h.isAuthenticated, organization: ref(), isMultiOrganization: ref(true) }),
 }));
-vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({ useHeaderLogo: () => ({ headerLogoUrl: ref("") }) }));
+vi.mock("@/shared/layout/components/app-logo/app-logo.vue", async () => {
+  const vue = await import("vue");
+  return {
+    default: vue.defineComponent({ name: "AppLogo", setup: () => () => vue.h("span", { class: "app-logo" }) }),
+  };
+});
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({ logoWidth: ref(), logoStyle: ref(), iconsMenuLinks: h.iconsMenuLinks, siteHeader: ref() }),
 }));
@@ -204,6 +209,15 @@ describe("BottomHeader", () => {
     h.entries = {};
 
     expect(mountHeader({ stuck }).classes().includes("bottom-header--stuck")).toBe(stuck);
+  });
+
+  it("sizes the store logo in the home link with its logo class", () => {
+    h.entries = {};
+
+    const logo = mountHeader().get(".bottom-header__logo-link .app-logo");
+
+    expect(logo.classes()).toContain("bottom-header__logo");
+    expect(logo.classes()).not.toContain("bottom-header__logo--sized");
   });
 });
 

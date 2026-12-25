@@ -3,7 +3,6 @@
     "title": "Varsler",
     "menu_item_name": "Varsler",
     "alerts": "Varsler",
-    "empty_list": "Du har ingen nye varsler for øyeblikket",
     "options": {
       "make_all_as_read": "Merk alle som lest",
       "make_all_as_unread": "Merk alle som ulest"
@@ -16,6 +15,12 @@
     "view_all": "Vis alle varsler",
     "show_unread_only": "Vis kun uleste",
     "mark_as_read": "Merk som lest",
-    "mark_as_unread": "Merk som ulest"
+    "mark_as_unread": "Merk som ulest",
+    "empty_states": {
+      "caught_up": {
+        "title": "Du er oppdatert",
+        "description": "Nye oppdateringer om bestillinger, tilbud og kontoen din vises her."
+      }
+    }
   }
 }

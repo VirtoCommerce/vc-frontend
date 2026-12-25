@@ -7,9 +7,17 @@
       "title": "Confirmar eliminação"
     },
     "list_details": {
-      "empty_list": "A sua lista está vazia",
-      "no_results_message": "Nenhum resultado encontrado",
-      "empty_list_button": "Continuar a navegar"
+      "empty_list_button": "Continuar a navegar",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há alertas de reabastecimento",
+          "description": "Use “Alerta stock” em um produto fora de estoque e ele aparecerá aqui."
+        },
+        "no_results": {
+          "title": "Nenhum produto corresponde à sua pesquisa",
+          "description": "Verifique a ortografia ou tente outra palavra-chave."
+        }
+      }
     },
     "messages": {
       "click_to_receive_alert": "Clique para receber um alerta",

@@ -10,9 +10,9 @@ export interface IProductSortingOption {
 }
 
 /**
- * Builds the storefront "Sort by" dropdown from the sortings the products search returned for the current store.
- * The sortings are owned per-`useProducts` instance and passed in (no module-level state), so different product
- * grids on the same page never clobber each other's options.
+ * Builds the storefront "Sort by" dropdown and tabs from the sortings the products search returned for the current
+ * store. The sortings are owned per-`useProducts` instance and passed in (no module-level state), so different
+ * product grids on the same page never clobber each other's options.
  *
  * @param sortings  The `sortings` field from the products search response (the owning `useProducts` instance).
  * @param sortQueryParam  The `?sort` route param to write the user's choice into.
@@ -24,7 +24,7 @@ export function useProductSortings(
   const { t } = useI18n();
 
   /**
-   * Dropdown options. Uses the backend-driven sortings when available; otherwise falls back to the translated
+   * Sort options. Uses the backend-driven sortings when available; otherwise falls back to the translated
    * hardcoded list (before the first fetch; an old backend that lacks the field errors the query outright).
    */
   const sortList = computed<IProductSortingOption[]>(() => {
@@ -44,11 +44,11 @@ export function useProductSortings(
 
   /**
    * Two-way binding for the sort control. The displayed value follows the backend's `selected` flag (the option the
-   * server actually applied to the current result), so the control shows a selection only once the backend has
-   * confirmed it. Until the first response arrives — or when the applied sort is a hidden/unknown code or a raw
-   * expression that maps to no visible option — nothing is `selected`, so the control renders empty (VcSelect shows
-   * its placeholder for a value that matches no item) instead of guessing the store default. Writes flow straight
-   * through to the route param (which drops `?sort` for the default).
+   * server actually applied to the current result), so it reports a selection only once the backend has confirmed it
+   * (the sort tabs draw a pending click on top). Until the first response arrives — or when the applied sort is a
+   * hidden/unknown code or a raw expression that maps to no visible option — nothing is `selected`, so the control
+   * renders empty (VcSelect shows its placeholder for a value that matches no item) instead of guessing the store
+   * default. Writes flow straight through to the route param (which drops `?sort` for the default).
    */
   const selectedSort = computed<string | undefined>({
     get: () => {

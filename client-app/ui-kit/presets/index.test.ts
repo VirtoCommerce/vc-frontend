@@ -16,7 +16,7 @@ const kitColorReads = readdirSync(KIT_DIR, { recursive: true, encoding: "utf-8" 
 
 describe("presetStyles", () => {
   it("is keyed by preset name, like presets", () => {
-    expect(Object.keys(presetStyles)).toEqual(["paprika"]);
+    expect(Object.keys(presetStyles)).toEqual(["black-gold", "paprika", "purple-pink", "watermelon"]);
   });
 });
 

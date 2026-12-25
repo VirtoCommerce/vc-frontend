@@ -48,40 +48,4 @@ const iconName = computed(() => props.icon || `chevron-${props.direction}`);
 const accessibleLabel = computed(() => props.label || t(directionLabelKeys[props.direction]));
 </script>
 
-<style lang="scss">
-.vc-nav-button {
-  @apply flex-none flex items-center justify-center rounded-full shadow-xl bg-additional-50 text-primary;
-
-  @media (prefers-reduced-motion: no-preference) {
-    @apply transition-colors;
-  }
-
-  &--size {
-    &--xs {
-      --vc-icon-size: 0.875rem;
-
-      @apply w-7 h-7;
-    }
-
-    &--sm {
-      --vc-icon-size: 1rem;
-
-      @apply w-9 h-9;
-    }
-
-    &--md {
-      --vc-icon-size: 1.5rem;
-
-      @apply w-14 h-14;
-    }
-  }
-
-  &:hover:not(:disabled) {
-    @apply text-primary-700;
-  }
-
-  &:disabled {
-    @apply text-neutral-400 cursor-not-allowed;
-  }
-}
-</style>
+<style lang="scss" src="./vc-nav-button.scss"></style>

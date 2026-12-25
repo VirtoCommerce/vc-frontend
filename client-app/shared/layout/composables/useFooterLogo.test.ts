@@ -73,14 +73,24 @@ describe("useFooterLogo", () => {
     expect(useFooterLogo().footerLogoUrl.value).toBe(expected);
   });
 
-  it("keeps white-labeling's logo for dark backgrounds field by field without Site Builder", () => {
+  it("shows white-labeling's light logo without Site Builder, never the storefront's logo for dark backgrounds", () => {
     siteBuilder.isEnabled = false;
-    useWhiteLabeling().setWhiteLabelingSettings({ secondaryLogoUrl: "store-white.svg" });
+    useWhiteLabeling().setWhiteLabelingSettings({ logoUrl: "store.svg" });
 
-    expect(useFooterLogo().footerLogoUrl.value).toBe("store-white.svg");
+    expect(useFooterLogo().footerLogoUrl.value).toBe("store.svg");
   });
 
-  it("keeps white-labeling's logo for dark backgrounds for a store without a theme", () => {
+  it.each([true, false])(
+    "ignores white-labeling's logo for dark backgrounds without its light logo, Site Builder on: %s",
+    (isEnabled) => {
+      siteBuilder.isEnabled = isEnabled;
+      useWhiteLabeling().setWhiteLabelingSettings({ secondaryLogoUrl: "store-white.svg" });
+
+      expect(useFooterLogo().footerLogoUrl.value).toBe("logo-white.svg");
+    },
+  );
+
+  it("shows an organization's logo for a store without a theme, never a store's logo for dark backgrounds", () => {
     useThemeSnapshot().setPublished(null);
     useWhiteLabeling().setWhiteLabelingSettings({
       logoUrl: "org.svg",
@@ -88,6 +98,6 @@ describe("useFooterLogo", () => {
       isOrganizationLogoUploaded: true,
     });
 
-    expect(useFooterLogo().footerLogoUrl.value).toBe("store-white.svg");
+    expect(useFooterLogo().footerLogoUrl.value).toBe("org.svg");
   });
 });

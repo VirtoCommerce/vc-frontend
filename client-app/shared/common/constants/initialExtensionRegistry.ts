@@ -26,6 +26,11 @@ export const initialExtensionRegistry: ExtensionRegistryStateType = {
         () => import("@/shared/layout/components/header/_internal/mobile-menu/link-components/link-cart.vue"),
       ),
     },
+    orders: {
+      component: defineAsyncComponent(
+        () => import("@/shared/layout/components/header/_internal/mobile-menu/link-components/link-orders.vue"),
+      ),
+    },
   },
   accountMenu: {
     orders: {

@@ -32,29 +32,4 @@ interface IProps {
 defineProps<IProps>();
 </script>
 
-<style lang="scss">
-.vc-breadcrumbs {
-  --link-color: var(--vc-breadcrumbs-link-color, theme("colors.accent.600"));
-  --link-hover-color: var(--vc-breadcrumbs-link-hover-color, theme("colors.accent.700"));
-
-  &__list {
-    @apply flex flex-wrap text-sm font-normal;
-  }
-
-  &__item {
-    @apply text-neutral;
-  }
-
-  &__link {
-    @apply text-[--link-color];
-
-    &:hover {
-      @apply text-[--link-hover-color];
-    }
-  }
-
-  &__slash {
-    @apply mx-2 select-none text-neutral-500;
-  }
-}
-</style>
+<style lang="scss" src="./vc-breadcrumbs.scss"></style>

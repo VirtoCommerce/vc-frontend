@@ -12,9 +12,10 @@ How the rest of the app uses the kit is in `ui-kit.md`.
    change (`size`, padding, colour, cursor) that shifts the whole app is a global change: it ships only with the
    designer's agreement and the developer's explicit instruction recorded in the PR description, and is listed
    under Breaking changes.
-2. File set per component: `<layer>/<name>/vc-<name>.vue`, `vc-<name>.types.d.ts` (global `declare global` types,
-   `Vc<Name><Prop>Type`), `vc-<name>.stories.ts` (Storybook story — required for a new component), optional
-   `vc-<name>.test.ts`. Registration: export in `<layer>/index.ts` **and** `GlobalComponents` entry in
+2. File set per component: `<layer>/<name>/vc-<name>.vue`, `vc-<name>.scss` (all of the component's styles, loaded
+   with `<style lang="scss" src="./vc-<name>.scss"></style>`, so an app can replace them by shadowing this one file),
+   `vc-<name>.types.d.ts` (global `declare global` types, `Vc<Name><Prop>Type`), `vc-<name>.stories.ts` (Storybook
+   story — required for a new component), optional `vc-<name>.test.ts`. Registration: export in `<layer>/index.ts` **and** `GlobalComponents` entry in
    `<layer>/types.d.ts`. Missing the export → not registered; missing the `GlobalComponents` entry → untyped in templates.
 3. Boundaries: the kit must not import anything else in `client-app`, `@/core` included (`no-ui-kit-to-host` in
    dependency-cruiser). Use kit-local types, string-literal unions instead of enums, constants in
@@ -22,7 +23,9 @@ How the rest of the app uses the kit is in `ui-kit.md`.
 4. Kit text (labels, aria-labels) uses keys from `client-app/ui-kit/locales/*.json` (`ui_kit.*`), all 14 locales.
 5. Styling inside the kit:
    - block `vc-<name>`; modifiers `vc-x--flag`, `vc-x--size--md`, `vc-x--color--primary`, `vc-x--{variant}--{color}`;
-   - prop values reach CSS through `--props-<name>: v-bind(props.x)` at the top of the block;
+   - prop values reach CSS through `--props-<name>: v-bind(props.x)` on the block, in a small inline
+     `<style lang="scss">` of the `.vue` placed before the `src` one and holding only those lines: `@vitejs/plugin-vue`
+     reads `v-bind()` from inline style text only, so in `vc-<name>.scss` it compiles but the prop never arrives;
    - private short variables (`--size`, `--bg-color`, `--radius`) resolve **prop → public → global → literal** — the
      prop always first, so an explicit prop on one instance beats the theme-wide token:
      `--radius: var(--vc-chip-radius, var(--vc-radius, 0.5rem));` (no prop),

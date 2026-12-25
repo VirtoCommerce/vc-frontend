@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "Search by number or status",
-    "no_quote_message": "There are no quote requests yet",
-    "no_results_message": "There are no results found",
     "buttons": {
       "reset_search": "Reset search"
     },
@@ -29,6 +27,16 @@
     },
     "errors": {
       "creating_quote_error": "Error when creating an quote"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "No quote requests yet",
+        "description": "Request a quote from the cart or a product page to get custom pricing."
+      },
+      "no_results": {
+        "title": "No quote requests match your search",
+        "description": "Check the quote number or try another keyword."
+      }
     }
   },
   "quote_details": {

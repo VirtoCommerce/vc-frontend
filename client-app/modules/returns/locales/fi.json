@@ -8,8 +8,6 @@
     "scope": {
       "own": "Omat palautukset"
     },
-    "no_returns_message": "Palautuksia ei ole vielä",
-    "no_results_message": "Hakuasi vastaavia palautuksia ei löytynyt",
     "search_placeholder": "Hae RMA:n, tilauksen, viitteen tai tuotteen mukaan",
     "search_placeholder_organization": "Hae RMA:n, tilauksen, viitteen, tuotteen tai ostajan mukaan",
     "search_aria": "Hae palautuksia",
@@ -60,7 +58,12 @@
         "quantity": "Määrä"
       },
       "quantity_for": "Palautusmäärä tuotteelle {name}",
-      "continue": "Jatka"
+      "continue": "Jatka",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Tuotteiden palautusaika on ehkä umpeutunut tai ne eivät ole palautuskelpoisia."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Palautukset on poistettu käytöstä tässä kaupassa",
@@ -97,11 +100,20 @@
         "status": "Tila",
         "quantity": "Määrä"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ei vielä palautuksia",
+        "description": "Tilauksesta aloittamasi palautukset näkyvät täällä tiloineen."
+      },
+      "no_results": {
+        "title": "Hakuasi vastaavia palautuksia ei löytynyt",
+        "description": "Kokeile toista hakusanaa tai poista tila- tai päivämääräsuodatin."
+      }
     }
   },
   "return_details": {
     "title": "Palautus {0}",
-    "not_found_message": "Tätä palautusta ei löytynyt",
     "summary_section": "Yhteenveto",
     "items_section": "Tuotteet",
     "order_number": "Tilausnumero",
@@ -115,7 +127,13 @@
       "requested": "Pyydetty",
       "approved": "Hyväksytty"
     },
-    "table_description": "palautetut tuotteet"
+    "table_description": "palautetut tuotteet",
+    "empty_states": {
+      "not_found": {
+        "title": "Palautusta ei löytynyt",
+        "description": "Se on ehkä peruutettu tai se kuuluu toiselle tilille."
+      }
+    }
   },
   "return_cancel": {
     "title": "Peruuta palautus",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Lisää palautuksen tiedot",
     "title_with_number": "Lisää palautuksen {number} tiedot",
-    "not_editable_message": "Tätä palautusta ei voi enää muuttaa",
-    "not_editable_message_with_status": "Tätä palautusta ei voi enää muuttaa — sen tila on {status}",
     "details_section": "Tiedot",
     "bulk_section": "Käytä kaikkiin riveihin",
     "apply_to_all": "Käytä yhtä syytä kaikkiin {count} riviin",
@@ -150,6 +166,13 @@
     "uploads_pending": "Odotetaan tiedostojen latauksen valmistumista",
     "uploads_failed": "Joidenkin tiedostojen lataus epäonnistui. Poista ne tai yritä uudelleen ennen lähettämistä.",
     "quantity_for": "Palautettava määrä tuotteelle {name}",
-    "available": "/ {quantity} saatavilla"
+    "available": "/ {quantity} saatavilla",
+    "empty_states": {
+      "not_editable": {
+        "title": "Tätä palautusta ei voi enää muuttaa",
+        "description": "Voit edelleen tarkastella sitä palautuslistallasi.",
+        "description_with_status": "Sen tila on {status}. Voit edelleen tarkastella sitä palautuslistallasi."
+      }
+    }
   }
 }

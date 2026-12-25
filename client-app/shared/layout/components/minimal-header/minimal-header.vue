@@ -1,19 +1,19 @@
 <template>
   <header class="minimal-header">
     <router-link class="minimal-header__home" :to="$context.settings.default_return_url ?? '/'">
-      <VcImage :src="headerLogoUrl" :alt="$context.storeName" class="minimal-header__logo" lazy />
+      <AppLogo class="minimal-header__logo" />
     </router-link>
   </header>
 </template>
 
 <script setup lang="ts">
-import { useHeaderLogo } from "../../composables/useHeaderLogo";
-
-const { headerLogoUrl } = useHeaderLogo();
+import AppLogo from "../app-logo/app-logo.vue";
 </script>
 
 <style lang="scss">
 .minimal-header {
+  --app-logo-bg-color: var(--header-bottom-bg-color);
+
   @apply mx-auto flex h-14 items-center bg-[--header-bottom-bg-color] px-6 text-[--header-bottom-text-color] shadow-md;
 
   inline-size: var(--vc-frame-header-width, 100%);

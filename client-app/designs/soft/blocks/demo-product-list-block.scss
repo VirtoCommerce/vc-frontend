@@ -1,0 +1,34 @@
+.demo-product-list-block {
+  $plate: "";
+
+  // A page's own section is a plate, drawn as a soft widget is; page-builder-sections.scss says which sections are not.
+  &:where(:not(.page-builder-sections--spaced > *, .builder-io *, .vp-builder-io *)) {
+    $plate: &;
+
+    @apply rounded-[--vc-plate-radius] border-[length:--vc-widget-border-width] px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+
+    border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
+    background-color: var(--vc-widget-bg-color, theme("colors.additional.50"));
+    box-shadow: var(--vc-widget-shadow);
+  }
+
+  // The plate is the column: the band's centred width and side padding go.
+  &__container {
+    #{$plate} & {
+      @apply max-w-none px-0;
+    }
+  }
+
+  // The design's section heading.
+  &__title {
+    @apply mb-5 font-heading text-[1.625rem] font-semibold leading-[1.12] tracking-[-0.02em];
+
+    @media (width >= theme("screens.lg")) {
+      @apply text-3xl;
+    }
+  }
+
+  &__image {
+    @apply rounded-[--vc-radius];
+  }
+}

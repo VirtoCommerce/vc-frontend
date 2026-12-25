@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Dernières actualités",
-      "not-found": "Aucune actualité trouvée",
       "search-placeholder": "Rechercher",
-      "written-by": "Écrit par"
+      "written-by": "Écrit par",
+      "empty_states": {
+        "no_data": {
+          "title": "Aucune actualité pour le moment",
+          "description": "Les nouveaux articles apparaîtront ici."
+        },
+        "no_results": {
+          "title": "Aucun article ne correspond à votre recherche",
+          "description": "Essayez un autre mot-clé ou supprimez le filtre d’étiquette ou d’auteur."
+        }
+      }
     },
     "details": {
       "written-by": "Écrit par",

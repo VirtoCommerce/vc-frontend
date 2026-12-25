@@ -1,7 +1,7 @@
 import { within } from "@testing-library/vue";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, reactive, ref, toValue } from "vue";
+import { defineComponent, h, nextTick, reactive, toValue } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
 import { focusOrder } from "../layout-test-utils";
 import SecureLayout from "./secure-layout.vue";
@@ -23,7 +23,9 @@ vi.mock("@vueuse/core", async (importOriginal) => ({
 
 vi.mock("vue-router", () => ({ useRoute: () => reactive({ path: "/cart" }) }));
 
-vi.mock("@/core/composables", () => ({ useWhiteLabeling: () => ({ logoUrl: ref("/logo.svg") }) }));
+vi.mock("../app-logo/app-logo.vue", () => ({
+  default: defineComponent({ name: "AppLogo", setup: () => () => h("span", { class: "app-logo" }) }),
+}));
 
 vi.mock("../footer/app-footer.vue", () => ({
   default: defineComponent({ name: "AppFooter", setup: () => () => h("footer", { id: "footer" }) }),
@@ -83,6 +85,10 @@ describe("SecureLayout", () => {
     const wrapper = createWrapper();
 
     expect(focusOrder(wrapper)).toEqual(["skip-to-links #main-content", "skip-to-links #footer", "a /"]);
+  });
+
+  it("sizes the store logo in the home link with its logo class", () => {
+    expect(createWrapper().get('.secure-header a[href="/"] .app-logo').classes()).toContain("secure-header__logo");
   });
 
   it("renders the secure checkout badge", () => {

@@ -191,6 +191,12 @@ jobs:
         run: |
           yarn check:css-important
 
+      # Upstream only: a fork's kit edits don't reach the ui-kit repository.
+      - name: Check ui-kit Dependencies
+        if: ${{ github.repository_id == '296335982' }}
+        run: |
+          yarn check:ui-kit-deps
+
       - name: Test Agent Hooks
         run: |
           yarn test:hooks

@@ -1,0 +1,58 @@
+.vc-file-uploader {
+  --radius: var(--vc-file-uploader-radius, var(--vc-radius, 0.5rem));
+
+  $horizontal: &;
+  $vertical: &;
+
+  @apply flex flex-col gap-x-6 gap-y-4 flex-wrap;
+
+  &--view {
+    &--horizontal {
+      $horizontal: &;
+
+      @media (min-width: theme("screens.md")) {
+        @apply flex-row items-start;
+      }
+    }
+
+    &--vertical {
+      $vertical: &;
+
+      @media (min-width: theme("screens.md")) {
+        @apply flex-col;
+      }
+    }
+  }
+
+  &__list-container {
+    @apply px-3 py-4 border border-neutral-200 rounded-[--radius] empty:hidden;
+
+    #{$horizontal} & {
+      @apply md:flex-1 md:shrink;
+    }
+  }
+
+  &__list {
+    @apply space-y-4;
+  }
+
+  &__drop-container {
+    @apply flex flex-col gap-2.5;
+
+    #{$horizontal} & {
+      @apply order-first md:order-last md:self-stretch md:flex-1 md:shrink;
+    }
+
+    #{$vertical} & {
+      @apply order-first;
+    }
+  }
+
+  &__file-picker {
+    @apply h-full;
+  }
+
+  &__alert {
+    @apply order-last w-full;
+  }
+}

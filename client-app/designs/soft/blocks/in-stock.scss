@@ -1,0 +1,6 @@
+// The stock figure reads in the page's ink; the chip's rim and glyph carry the state.
+.in-stock {
+  --vc-chip-tonal-success-text: var(--color-neutral-800);
+  --vc-chip-tonal-warning-text: var(--color-neutral-800);
+  --vc-chip-tonal-danger-text: var(--color-neutral-800);
+}

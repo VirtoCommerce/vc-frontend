@@ -1,0 +1,43 @@
+.demo-home-hero {
+  &__body {
+    @apply gap-y-10;
+  }
+
+  &__eyebrow {
+    @apply tracking-[0.125rem] text-primary-600;
+  }
+
+  // The kit's soft h1 size below `lg`.
+  &__title {
+    --vc-typography-letter-spacing: -0.0625rem;
+
+    @apply mb-4.5;
+
+    @media (width >= theme("screens.lg")) {
+      --vc-typography-font-size: 3.125rem;
+      --vc-typography-line-height: 1.02;
+    }
+  }
+
+  &__lead {
+    @apply max-w-[min(33rem,100%)] text-neutral-600;
+
+    @media (width >= theme("screens.sm")) {
+      @apply max-w-[min(39.75rem,100%)] text-lg/normal;
+    }
+  }
+
+  &__actions {
+    @media (width >= theme("screens.sm")) {
+      @apply mt-6;
+    }
+  }
+
+  &__media {
+    @apply aspect-auto h-[25rem];
+
+    @media (width >= theme("screens.lg")) {
+      @apply h-auto;
+    }
+  }
+}

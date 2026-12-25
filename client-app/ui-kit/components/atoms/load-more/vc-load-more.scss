@@ -1,0 +1,5 @@
+.vc-load-more {
+  &--loading {
+    @apply flex items-center justify-center gap-2 p-2 text-base;
+  }
+}

@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Najnowsze wiadomości",
-      "not-found": "Brak wiadomości",
       "search-placeholder": "Szukaj",
-      "written-by": "Autor:"
+      "written-by": "Autor:",
+      "empty_states": {
+        "no_data": {
+          "title": "Nie ma jeszcze wiadomości",
+          "description": "Tutaj pojawią się nowe artykuły."
+        },
+        "no_results": {
+          "title": "Żadne artykuły nie pasują do wyszukiwania",
+          "description": "Spróbuj innego słowa kluczowego lub usuń filtr tagu albo autora."
+        }
+      }
     },
     "details": {
       "written-by": "Autor:",

@@ -1,0 +1,68 @@
+// Soft's loading card in the grid is the card's flat plate, with the card's corners, on a neutral-200 hairline, holding
+// its blocks at the design's heights. It draws no maker line, "from", quick actions or stock chips.
+.product-skeleton-grid {
+  // As on the card (blocks/vc-product-card.scss): the photo keeps to 8px from the edge, the lines to 18px.
+  @apply rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-200 px-4.5 pb-4 pt-2 shadow-none outline-0;
+
+  &__media {
+    @apply -mx-2.5 aspect-square pb-0;
+  }
+
+  &__image {
+    @apply rounded-[--vc-product-image-radius];
+  }
+
+  &__actions,
+  &__maker,
+  &__property-value,
+  &__price-from,
+  &__quantity,
+  &__badges {
+    @apply hidden;
+  }
+
+  &__body {
+    @apply grow-0 pt-0;
+  }
+
+  &__title {
+    @apply mb-0 mt-3 gap-1.5;
+  }
+
+  &__line {
+    @apply h-3.5 w-[90%] rounded-full;
+
+    &--short {
+      @apply w-[70%];
+    }
+  }
+
+  // One property a line: three quarters of the card, so the bars come to half and three fifths of it.
+  &__properties {
+    @apply mt-3 flex flex-col gap-1.5;
+  }
+
+  &__property-name {
+    @apply w-3/4 py-0;
+  }
+
+  &__bar {
+    @apply rounded-full;
+  }
+
+  &__pricing {
+    @apply mb-0 mt-3.5;
+  }
+
+  &__price {
+    @apply h-5 w-2/5 rounded-full;
+  }
+
+  &__add-to-cart {
+    @apply mt-3 h-[2.375rem] rounded-full border-0;
+  }
+
+  &__button {
+    @apply w-full rounded-full;
+  }
+}

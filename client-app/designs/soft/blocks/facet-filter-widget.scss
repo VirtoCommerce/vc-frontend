@@ -1,0 +1,20 @@
+.facet-filter-widget {
+  // The design's field has no rule of its own: it stands 14px under the header's rule, on the title's vertical, which
+  // is the soft xs widget's 20px inset. The rows' checkboxes stand on it too.
+  &__search {
+    @apply border-b-0 px-5 pb-0 pt-3.5;
+  }
+
+  // The facet rows' 10px inset and 6px corners; the checkboxes land on the title's 20px line.
+  &__container {
+    --vc-menu-item-padding-x: theme("spacing[2.5]");
+    --vc-menu-item-radius: theme("borderRadius.md");
+
+    @apply px-2.5 pt-1;
+  }
+
+  // "See more" starts where the rows' fill does.
+  &__more {
+    @apply mx-2.5;
+  }
+}

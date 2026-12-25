@@ -1,0 +1,7 @@
+.vc-infinity-scroll-loader {
+  @apply flex items-center justify-center gap-2 text-base;
+
+  &__icon {
+    @apply size-7 text-primary;
+  }
+}

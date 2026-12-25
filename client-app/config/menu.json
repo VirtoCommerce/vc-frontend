@@ -238,6 +238,7 @@
             "priority": 10
           },
           {
+            "id": "orders",
             "route": {
               "name": "Orders"
             },

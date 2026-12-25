@@ -1,11 +1,10 @@
 <template>
-  <VcContainer v-if="!isWaitingForFirstCategory">
-    <PageBuilderSections :items="templateParts.before" :context="sectionContext" spaced class="mb-5 xl:mb-6" />
-
-    <VcBreadcrumbs
-      v-if="currentCategory?.breadcrumbs && !listing?.hideBreadcrumbs"
-      class="mb-2.5 md:mb-4"
-      :items="breadcrumbs"
+  <VcContainer v-if="!isWaitingForFirstCategory" class="category-page">
+    <PageBuilderSections
+      :items="templateParts.before"
+      :context="sectionContext"
+      spaced
+      class="category-page__sections-before"
     />
 
     <Category
@@ -13,14 +12,18 @@
       :category-id="categoryId"
       :currency-code-override="loyaltyCurrencyOverride"
       allow-set-meta
-    />
+    >
+      <template v-if="currentCategory?.breadcrumbs && !listing?.hideBreadcrumbs" #breadcrumbs>
+        <VcBreadcrumbs :items="breadcrumbs" />
+      </template>
+    </Category>
 
     <PageBuilderSections
       :items="templateParts.after"
       :context="sectionContext"
       :lazy="lazySections"
       spaced
-      class="mt-5 xl:mt-6"
+      class="category-page__sections-after"
     />
   </VcContainer>
 </template>
@@ -161,3 +164,23 @@ function toTemplateSubject(id: string, outline: string | undefined): ITemplateSu
   return { categoryId: id, categoryPaths: outline ? [outline.split("/")] : [] };
 }
 </script>
+
+<style lang="scss">
+.category-page {
+  &__sections-before {
+    @apply mb-5;
+
+    @media (min-width: theme("screens.xl")) {
+      @apply mb-6;
+    }
+  }
+
+  &__sections-after {
+    @apply mt-5;
+
+    @media (min-width: theme("screens.xl")) {
+      @apply mt-6;
+    }
+  }
+}
+</style>

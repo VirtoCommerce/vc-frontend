@@ -1,0 +1,155 @@
+@use "@/ui-kit/styles/focus-ring" as *;
+@use "@/ui-kit/styles/hit-area" as *;
+
+.vc-radio-button {
+  $self: &;
+  $checked: "";
+  $disabled: "";
+  $no-indicator: "";
+  $left: "";
+  $right: "";
+
+  --base-color: var(--vc-radio-button-base-color, var(--color-primary-500));
+  --max-lines: var(--props-max-lines, var(--vc-radio-button-max-lines, initial));
+  --word-break: var(--props-word-break, var(--vc-radio-button-word-break, initial));
+
+  @apply select-none;
+
+  &--size {
+    &--xs {
+      --size: 0.875rem;
+      --border-width: 0.25rem;
+
+      @apply text-xs;
+    }
+
+    &--sm {
+      --size: 1rem;
+      --border-width: 0.3rem;
+
+      @apply text-sm;
+    }
+
+    &--md {
+      --size: 1.25rem;
+      --border-width: 0.375rem;
+
+      @apply text-base;
+    }
+  }
+
+  &--label {
+    &--left {
+      $left: &;
+    }
+
+    &--right {
+      $right: &;
+    }
+  }
+
+  &--checked {
+    $checked: &;
+  }
+
+  &--no-indicator {
+    $no-indicator: &;
+  }
+
+  &--disabled {
+    $disabled: &;
+  }
+
+  &__container {
+    @apply relative flex gap-2 cursor-pointer;
+
+    #{$disabled} & {
+      @apply cursor-not-allowed;
+    }
+  }
+
+  &__input {
+    // Hidden, never stretched: an overlay over the container swallows clicks meant for label content.
+    @apply sr-only;
+  }
+
+  &__indicator {
+    @apply flex-none size-[--size] border-2 rounded-full border-neutral-500 bg-additional-50;
+
+    #{$no-indicator} & {
+      @apply hidden;
+    }
+
+    input:focus-visible + & {
+      @include focus-ring;
+    }
+
+    // Only where the control is its own target: inside an interactive parent the parent is, and an
+    // overhang there would take clicks from the neighbouring item.
+    label > & {
+      position: relative;
+
+      &::before {
+        @include hit-area(var(--vc-radio-button-hit-area-size, 1.5rem));
+      }
+    }
+
+    #{$checked} & {
+      @apply border-[--base-color] border-[length:var(--border-width)];
+    }
+
+    #{$disabled} & {
+      @apply border-neutral-300 bg-neutral-50;
+    }
+  }
+
+  &__label {
+    @apply min-w-0 empty:hidden line-clamp-[var(--max-lines)] [word-break:var(--word-break)];
+
+    #{$left} & {
+      @apply order-first;
+    }
+
+    #{$right} & {
+      @apply order-last;
+    }
+
+    #{$disabled} & {
+      @apply opacity-60;
+    }
+  }
+
+  &__details {
+    @apply min-w-full;
+  }
+
+  @at-root .vc-product-card {
+    #{$self} {
+      grid-area: select;
+
+      @apply self-start;
+    }
+
+    &--view-mode {
+      &--grid #{$self} {
+        @apply hidden;
+      }
+
+      &--list #{$self} {
+        @apply hidden;
+      }
+
+      &--item {
+        #{$self} {
+          @apply z-[1] absolute -left-[0.35rem] -top-[0.45rem] p-1.5 rounded-full bg-[--bg];
+        }
+
+        @container (min-width: theme("containers.2xl")) {
+          #{$self} {
+            @apply relative left-auto top-auto self-center me-3 p-0;
+          }
+        }
+      }
+    }
+  }
+}

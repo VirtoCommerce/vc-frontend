@@ -55,20 +55,7 @@ provideButtonContext(() => ({ size: props.size }));
 .vc-dialog {
   --props-width: v-bind(props.width);
   --props-max-height: v-bind(props.maxHeight);
-  --w: var(--props-width, var(--vc-dialog-width, 100%));
-  --max-h: var(--props-max-height, var(--vc-dialog-max-height, 100%));
-  --radius: var(--vc-dialog-radius, var(--vc-radius, 0.5rem));
-
-  @apply grid w-[--w] max-h-[--max-h] rounded-[--radius] bg-additional-50 shadow-lg transition-all text-start;
-
-  grid-template-areas:
-    "vc-dialog-header"
-    "vc-dialog-content"
-    "vc-dialog-footer";
-  grid-template-rows: min-content 1fr min-content;
-
-  &--dividers {
-    @apply divide-y;
-  }
 }
 </style>
+
+<style lang="scss" src="./vc-dialog.scss"></style>

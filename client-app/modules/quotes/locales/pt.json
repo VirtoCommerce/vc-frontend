@@ -11,8 +11,6 @@
     "status_label": "@:common.labels.status",
     "total_label": "@:common.labels.total",
     "search_placeholder": "Pesquisar por número ou estado",
-    "no_quote_message": "Ainda não há pedidos de orçamento",
-    "no_results_message": "Nenhum resultado encontrado",
     "buttons": {
       "reset_search": "Repor pesquisa"
     },
@@ -29,6 +27,16 @@
     },
     "errors": {
       "creating_quote_error": "Erro ao criar o orçamento"
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ainda não há solicitações de cotação",
+        "description": "Solicite uma cotação pelo carrinho ou por uma página de produto para obter preços personalizados."
+      },
+      "no_results": {
+        "title": "Nenhuma solicitação de cotação corresponde à sua pesquisa",
+        "description": "Verifique o número da cotação ou tente outra palavra-chave."
+      }
     }
   },
   "quote_details": {

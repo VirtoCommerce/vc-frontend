@@ -177,7 +177,8 @@
       "other": "其他",
       "vendor_name": "供应商: {name}",
       "not_available": "不可用",
-      "product_reviews": "商品评论"
+      "product_reviews": "商品评论",
+      "error_code": "错误代码：{code}"
     },
     "prefixes": {
       "please": "请",
@@ -222,7 +223,6 @@
       "something_went_wrong": "出了点问题。请稍后再试。",
       "checkout_pricing_warning": "在您完成订单之前，库存、运输、税费和促销信息尚未最终确定。",
       "wishlists_available_for_authorized": "愿望清单仅对已认证用户可用",
-      "no_addresses": "您尚未有任何地址",
       "confirm_delete_address": "您确定要删除此地址吗？",
       "save_changes": "您想保存更改吗",
       "address_deletion_successful": "地址已成功删除",
@@ -249,7 +249,13 @@
       "pending_operations_leaving_page_confirmation": "某些操作仍在进行中。确定要离开此页面吗？未保存的更改可能会丢失。",
       "content_failed_to_load": "网站的部分内容无法加载。请重新加载页面以继续。",
       "page_loading": "正在加载页面…",
-      "page_loading_slow": "此页面的加载时间比平常更长。您可以继续等待或重新加载页面。"
+      "page_loading_slow": "此页面的加载时间比平常更长。您可以继续等待或重新加载页面。",
+      "empty_states": {
+        "no_addresses": {
+          "title": "暂无已保存的地址",
+          "description": "您在此处或结账时添加的地址将显示在这里。"
+        }
+      }
     },
     "placeholders": {
       "enter_value": "请输入值",
@@ -681,11 +687,26 @@
           "title": "我的最近订单",
           "view_all": "所有订单",
           "filter_all": "全部",
-          "empty": "尚无订单",
           "no_results": "没有此状态的订单",
           "load_failed": "无法加载订单",
-          "statuses_label": "要显示的状态"
+          "retry_button": "重试",
+          "statuses_label": "要显示的状态",
+          "empty_states": {
+            "load_failed": {
+              "description": "请检查网络连接后重试。"
+            },
+            "no_results": {
+              "description": "选择其他状态以查看更多订单。"
+            },
+            "no_data": {
+              "title": "暂无订单",
+              "description": "您下的订单将显示在这里。"
+            }
+          }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "已应用"
       }
     },
     "sign_in": {
@@ -830,9 +851,14 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "库存",
+        "unit_price": "单价"
+      },
       "view_mode": {
         "grid_label": "网格",
-        "list_label": "列表"
+        "list_label": "列表",
+        "aria_label": "布局"
       },
       "page_size": {
         "label": "每页结果数："
@@ -867,7 +893,12 @@
           },
           "list": "列表",
           "table": "表格",
-          "no_results": "未找到结果"
+          "empty_states": {
+            "no_results": {
+              "title": "没有符合这些过滤条件的变体",
+              "description": "移除过滤条件即可查看此产品的所有选项。"
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -881,8 +912,6 @@
           "changed_confirmation": "产品配置已更改。您要保存吗？",
           "check_your_configuration": "检查您的产品配置",
           "required_section": "此部分为必填项",
-          "optional_no_selected": "个性化您的选择（可选）",
-          "required_no_selected": "请填写所有必填选项以完成选择",
           "checklist": {
             "title": "配置清单",
             "done": "(已完成)",
@@ -892,7 +921,31 @@
             "fill_it_in": "填写",
             "upload_file": "上传文件",
             "check_it_out": "查看",
-            "review": "检查"
+            "review": "检查",
+            "before_you_add": "加入购物车之前："
+          },
+          "section": {
+            "required": "必填",
+            "options_count": "无选项 | {count} 个选项 | {count} 个选项"
+          },
+          "option_price": {
+            "included": "已包含",
+            "extra_price": "+{price}",
+            "quantity": "· {count} 件"
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} 件"
+          },
+          "options_list": {
+            "search_placeholder": "按名称、品牌或尺寸搜索",
+            "search_aria_label": "搜索选项",
+            "no_results": "没有符合搜索或过滤条件的选项。",
+            "remove_filter": "移除过滤器：{value}",
+            "select_column": "选择",
+            "image_column": "图片",
+            "name_column": "名称",
+            "price": "价格",
+            "extra_cost": "额外费用"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "自定义选项：{0}",
@@ -903,6 +956,18 @@
             "custom_input": "自定义输入",
             "predefined_prefix": "预定义",
             "option_label": "选项 {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "基础价格",
+            "options": "选项"
+          },
+          "details": {
+            "title": "详情",
+            "button": "详情"
+          },
+          "status": {
+            "ready": "已就绪 · 所有必选项均已设置",
+            "required_left": "没有剩余必选项 | 还剩 {count} 个必选项 | 还剩 {count} 个必选项"
           }
         },
         "options": {
@@ -917,6 +982,17 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "变体",
+        "configurable": "可定制"
+      },
+      "in_stock": {
+        "in_stock": "有库存：{quantity}",
+        "low_stock": "库存紧张：{quantity}"
+      },
+      "price_filter": {
+        "heading": "{label}（{currency}）"
+      },
       "branches_modal": {
         "title": "选择分支",
         "all_branches": "所有分支",
@@ -925,9 +1001,17 @@
         "clear_selection": "清除选择",
         "cancel_button": "取消",
         "ok_button": "确定",
-        "no_results": "未找到结果",
-        "no_branches": "未找到分支",
-        "reset_search_button": "重置搜索"
+        "reset_search_button": "重置搜索",
+        "empty_states": {
+          "no_data": {
+            "title": "暂无可用分支",
+            "description": "可查看库存的自提分支将显示在这里。"
+          },
+          "no_results": {
+            "title": "没有符合搜索条件的分支",
+            "description": "请检查拼写，或按其他名称或地址搜索。"
+          }
+        }
       },
       "shipment_options": {
         "title": "配送选项",
@@ -1142,9 +1226,14 @@
       "list_details": {
         "add_all_to_cart_button": "全部加入购物车",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "您的清单是空的",
         "empty_list_button": "继续浏览",
-        "list_icon": "清单图标"
+        "list_icon": "清单图标",
+        "empty_states": {
+          "no_data": {
+            "title": "此清单为空",
+            "description": "您添加到此清单的商品将显示在这里。"
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "请选择清单",
@@ -1220,7 +1309,12 @@
       "price_low_to_high": "价格，从低到高",
       "price_high_to_low": "价格从高到低",
       "date_new_to_old": "日期，由新到旧",
-      "date_old_to_new": "日期，从旧到新"
+      "date_old_to_new": "日期，从旧到新",
+      "short": {
+        "price_low_to_high": "价格 ↑",
+        "price_high_to_low": "价格 ↓",
+        "date_new_to_old": "最新"
+      }
     },
     "dashboard": {
       "edit": "编辑布局",
@@ -1302,7 +1396,6 @@
         "up": "上升",
         "vs_last_year": "较去年同月"
       },
-      "load_failed": "无法加载报表。请稍后重试。",
       "period_label": "期间",
       "periods": {
         "q1": "Q1",
@@ -1336,37 +1429,54 @@
         "revenue_to_date": "截至今日收入",
         "vs_month": "较 {month}"
       },
-      "upcoming": "未开始"
+      "upcoming": "未开始",
+      "empty_states": {
+        "load_failed": {
+          "title": "无法加载报表",
+          "description": "请检查网络连接后重试。"
+        }
+      }
     }
   },
   "pages": {
     "400": {
       "error_code": "400",
       "error_text": "错误的请求",
-      "message": "用户已不再允许登录。请联系管理员。",
       "img_alt": "错误的请求",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "您暂时无法登录",
+        "description": "您的访问权限已被关闭。请联系公司管理员或客服以恢复访问权限。"
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "拒绝访问",
-      "message": "您没有权限访问所请求的页面。",
       "img_alt": "拒绝访问",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "您无权访问此页面",
+        "description": "请让公司管理员为您授予访问权限，或使用其他账户登录。"
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "页面未找到",
-      "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "页面未找到",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "该页面可能已被移动或链接已过期。请搜索目录或返回首页。"
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "内部服务器错误",
-      "message": "发生错误。我们是否带您回到首页？",
       "img_alt": "内部服务器错误",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "无法加载此页面",
+        "description": "我们这边出了点问题。请稍后重试。"
+      }
     },
     "home": {
       "meta": {
@@ -1393,6 +1503,124 @@
         "info_message": "保持&nbsp;与&nbsp;B2B&nbsp;商店&nbsp;新闻&nbsp;的联系！",
         "email_placeholder": "您的电子邮件",
         "subscribe_button": "订阅"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "一个目录 · 多个认证供应商",
+        "title": "以您的业务采购方式采购电子产品。",
+        "subtitle": "授权分销商的实时库存，从搜索到发票的合同定价，以及本地库存商品的次日配送。",
+        "browse_catalog": "浏览目录",
+        "request_quote": "申请报价",
+        "notches": {
+          "search": {
+            "title": "搜索或浏览完整目录",
+            "text": "按产品、品牌或您自己的 SKU"
+          },
+          "guest_cart": {
+            "title": "作为访客创建购物车",
+            "text": "登录后购物车会保留"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "授权分销商网络",
+        "title": "按供应商购物",
+        "authorized": "授权分销商",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84,000+",
+            "label": "目录中的 SKU"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "授权供应商"
+          },
+          "fulfillment": {
+            "value": "24小时",
+            "label": "现货商品的配送"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "浏览商品",
+        "title": "按类别购物",
+        "all_categories": "所有类别",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "热门商品",
+            "meta": "从智能家居小工具到家庭影院 — 即插即用，配对完成，准备发货"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "畅销商品",
+            "meta": "从 5G 智能手机到车载支架 — 有保护壳、已充电，准备批量发货。"
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "无需账户即可购物",
+        "title": "买家热门",
+        "see_all": "查看全部"
+      },
+      "why_buy": {
+        "eyebrow": "为什么选择我们",
+        "title": "条款清晰，库存真实",
+        "cards": {
+          "stock": {
+            "title": "实时库存",
+            "text": "每个仓库的在手数量，以及需要采购时的交货时间。"
+          },
+          "pricing": {
+            "title": "处处都是合同定价",
+            "text": "您的协商价格从搜索到发票，含税费和运费。"
+          },
+          "fulfillment": {
+            "title": "次日配送",
+            "text": "现货订单当天发货，提供制造商保修和 30 天内免费退货。"
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "改变了什么",
+        "title": "周一早晨，用数字衡量",
+        "stats": {
+          "reorder": {
+            "value": "2 次点击",
+            "label": "重新订购上个月的订单，包含行项目数量"
+          },
+          "trail": {
+            "value": "1 次跟踪",
+            "label": "从保存的列表到已下单，并附有审批历史记录"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "显示的价格都是您的合同价格，含税费和运费"
+          },
+          "calls": {
+            "value": "0 次电话",
+            "label": "订购、跟踪和查找文件 — 无需电话菜单"
+          }
+        },
+        "quote": {
+          "text": "“我们不再保留价格电子表格了 — 网站显示我们的价格。”",
+          "name": "采购主管",
+          "role": "设施部门 · 6 个地点"
+        }
+      },
+      "brands": {
+        "eyebrow": "授权分销商"
+      },
+      "cta": {
+        "title": "成为客户",
+        "text": "合同定价、商定的付款条款和 PO 结账 — 通常在一个工作日内获批。",
+        "become_customer": "成为客户",
+        "talk_to_sales": "联系销售"
       }
     },
     "forgot_password": {
@@ -1503,7 +1731,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "按号码、姓名或其他数据搜索",
+        "search_placeholder": "搜索商品、SKU 或订单号",
         "title": "订单",
         "order_number_label": "订单编号",
         "purchase_number_label": "采购订单",
@@ -1514,11 +1742,95 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "无订单",
-        "no_orders_message": "尚无订单",
-        "no_results_message": "未找到结果",
         "buttons": {
           "no_orders": "继续浏览",
-          "reset_search": "重置搜索"
+          "reset_search": "重置搜索",
+          "find_in_catalog": "在目录中查找"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "暂无订单",
+            "description": "您下的订单或销售代表代您下的订单将显示在这里。"
+          },
+          "no_results": {
+            "title": "没有符合搜索条件的订单",
+            "description": "请检查订单编号，或按产品名称或采购订单号搜索。"
+          },
+          "not_ordered": {
+            "title": "您尚未订购过“{keyword}”",
+            "description": "请检查拼写，或在目录中查找该商品。"
+          }
+        },
+        "quick_list": {
+          "order_label": "订单",
+          "purchase_order": "采购单 {number}",
+          "invoice": "发票 {number}",
+          "contains": "包含",
+          "quantity": "×{quantity}",
+          "items": "无商品 | {n} 件商品 | {n} 件商品",
+          "items_summary": "无商品 | {n} 件商品：{names} | {n} 件商品：{names}",
+          "units": "无数量 | {n} 件 | {n} 件",
+          "items_and_units": "{items} · {units}",
+          "more_items": "还有 {n} 件商品",
+          "search_summary": "没有与“{keyword}”相关的订单 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示 | {n} 个与“{keyword}”相关的订单 · 匹配的商品优先显示",
+          "list_separator": "、",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "再次订购",
+          "title": "再次订购订单 #{number}",
+          "note": "价格和库存为当前数据，而非 {date} 的数据。数量来自原订单，添加前可以修改。",
+          "load_error": "无法加载当前价格和库存，请稍后重试。",
+          "prices_error": "无法加载当前价格。请更改数量后重试，或直接添加商品：购物车会显示其价格。",
+          "select_all": "全选",
+          "quantity_label": "{name} 的数量",
+          "ordered_label": "已订购",
+          "price_up": "价格上涨",
+          "price_down": "价格下降",
+          "was_price": "原价 {price}",
+          "unavailable_title": "没有商品 | {n} 件商品无法从此处添加 | {n} 件商品无法从此处添加",
+          "configurable": "请在商品页面选择其选项。",
+          "add_items": "加入购物车 | 将 {n} 件商品加入购物车 | 将 {n} 件商品加入购物车",
+          "added": "未添加商品 | 已将订单 #{number} 中的 {n} 件商品加入购物车 | 已将订单 #{number} 中的 {n} 件商品加入购物车",
+          "limited": "因库存或数量限制，添加数量少于原订购数量：{names}",
+          "skipped": "未加入购物车：{names}"
+        },
+        "by_item": {
+          "view_label": "订单视图",
+          "view_orders": "订单",
+          "view_items": "商品",
+          "search_placeholder": "按商品名称、SKU 或品牌搜索",
+          "search_button": "搜索商品",
+          "filters_label": "快速筛选",
+          "quick_filters": {
+            "all": "全部商品",
+            "reorder_due": "该补货了",
+            "price_changed": "价格有变",
+            "low_stock": "库存不足"
+          },
+          "item_label": "商品",
+          "ordered_label": "已订购",
+          "last_ordered": "最近订购",
+          "last_ordered_on": "最近订购 {date}",
+          "price_label": "价格",
+          "quantity_label": "数量",
+          "orders_count": "无订单 | {n} 个订单 | {n} 个订单",
+          "same_price": "与上次相同",
+          "select_item": "选择 {name}",
+          "selected": "未选择商品 | 已选择 {n} 件商品 | 已选择 {n} 件商品",
+          "clear_selection": "清除",
+          "added": "未添加商品 | 已将 {n} 件商品加入购物车 | 已将 {n} 件商品加入购物车",
+          "choose_options": "选择选项",
+          "history_toggle": "{name} 的订单历史",
+          "history_title": "包含此商品的订单",
+          "history_load_error": "无法加载包含此商品的订单，请稍后再试。",
+          "show_orders": "显示这些订单 | 显示此订单 | 显示这 {n} 个订单",
+          "empty": {
+            "no_data": "您还没有订购任何商品",
+            "no_results": "未找到商品",
+            "no_results_description": "请尝试其他搜索或筛选条件。"
+          },
+          "table_description": "已订购商品"
         }
       },
       "order_details": {
@@ -1590,10 +1902,15 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "您尚未创建任何清单",
         "create_list_button": "创建清单",
         "create_list_button_mobile": "创建",
-        "lists_icon": "清单图标"
+        "lists_icon": "清单图标",
+        "empty_states": {
+          "no_data": {
+            "title": "暂无清单",
+            "description": "创建清单，保存常购商品，一键重新下单。"
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1621,7 +1938,12 @@
       },
       "promotion_coupons": {
         "title": "所有优惠券与促销",
-        "no_lists": "您目前没有任何优惠券或促销活动"
+        "empty_states": {
+          "no_data": {
+            "title": "暂无优惠券或促销",
+            "description": "您的账户可用的优惠券和促销将显示在这里。"
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1649,7 +1971,6 @@
         },
         "title": "公司信息",
         "content_header": "地址",
-        "no_addresses_message": "尚无地址",
         "address_not_delete_message": "默认地址无法删除",
         "address_saved_successful_message": "地址已成功保存",
         "add_to_favorites": "标记为收藏",
@@ -1668,6 +1989,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "添加新"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "暂无公司地址",
+            "description": "添加成员可在结账时使用的运输地址和账单地址。"
+          }
         }
       },
       "members": {
@@ -1678,8 +2005,6 @@
         "title": "公司成员",
         "search_placeholder": "按姓名、角色或电子邮件搜索",
         "no_members_img_alt": "无成员",
-        "no_members_message": "尚无成员",
-        "no_results_message": "未找到结果",
         "invite_sent": "邀请已发送",
         "filters": "成员筛选",
         "labels": {
@@ -1714,6 +2039,16 @@
         "notifications": {
           "invite_revoked": "邀请已撤销",
           "invite_resent": "邀请已重新发送"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "暂无成员",
+            "description": "邀请同事下单、审批并管理您的公司账户。"
+          },
+          "no_results": {
+            "title": "没有符合搜索条件的成员",
+            "description": "请检查姓名或电子邮件，或移除角色或状态过滤条件。"
+          }
         }
       }
     },
@@ -1723,12 +2058,19 @@
       },
       "title": "购物车",
       "empty_cart_description": "您的购物车为空",
-      "empty_cart_search_text": "使用搜索，找到您需要的一切",
       "recently_browsed_products": "最近浏览的产品",
       "save_for_later": "稍后保存",
       "saved_for_later": "稍后购买",
-      "saved_for_later_not_found": "您还没有保存任何商品以供稍后购买",
-      "move_to_cart": "加入购物车"
+      "move_to_cart": "加入购物车",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "暂无稍后购买的商品",
+          "description": "在购物车中使用“稍后保存”，即可将商品保留在这里，暂不购买。"
+        },
+        "empty_cart": {
+          "description": "浏览目录或从已保存的清单重新下单——您添加的商品将显示在这里。"
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1770,22 +2112,29 @@
       "products_found_message_search": "找到结果 | 找到结果",
       "search_in_category": "在 {category} 中搜索“{keyword}”",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "添加到清单",
       "in_the_list_tooltip": "在清单中",
       "variations_button": "没有变体 | {count} 个变体 | {count} 个变体",
       "customize_button": "自定义",
       "show_on_a_separate_page": "在单独页面显示",
-      "no_products_message": "此类别中没有产品",
-      "no_products_filtered_message": "未找到结果",
       "no_facet_found_message": "无结果",
       "no_products_button": "重置搜索",
       "products_icon": "产品图标",
       "show_all_results": "显示所有结果",
       "load_previous_page": "加载上一页",
       "load_next_page": "加载下一页",
-      "available_variations": "没有可用的款式 | 1 个可用的款式 | {count} 个可用的款式"
+      "available_variations": "没有可用的款式 | 1 个可用的款式 | {count} 个可用的款式",
+      "empty_states": {
+        "no_data": {
+          "title": "此类别中暂无产品",
+          "description": "我们会定期添加新商品。请尝试相关类别或搜索整个目录。"
+        },
+        "no_results": {
+          "title": "没有符合搜索条件或过滤条件的产品",
+          "description": "请检查拼写、减少过滤条件或关闭“显示有库存的产品”。"
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1920,14 +2269,27 @@
         "title": "已封锁"
       },
       "title": "您的账户已被封锁",
-      "message": "@:common.messages.blocked"
+      "empty_states": {
+        "description": "请联系公司管理员或我们的支持团队以恢复访问权限。",
+        "contact_button": "联系客服"
+      }
     },
     "brands": {
       "top_brands_title": "热门品牌",
       "title": "品牌",
       "search": "搜索",
       "button_all": "全部",
-      "no_results": "未找到结果"
+      "no_results": "未找到结果",
+      "empty_states": {
+        "no_results": {
+          "title": "没有符合搜索条件的品牌",
+          "description": "请检查拼写或尝试其他关键词。"
+        },
+        "not_found": {
+          "title": "未找到品牌",
+          "description": "该品牌可能已被移除或链接已过期。"
+        }
+      }
     },
     "brand": {
       "products_title": "商品"

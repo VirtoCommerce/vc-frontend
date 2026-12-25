@@ -1,0 +1,56 @@
+.vc-dialog-header {
+  $colors: primary, secondary, success, info, warning, danger, neutral, accent;
+
+  --vc-icon-size: calc(var(--icon-size) / 2);
+
+  grid-area: vc-dialog-header;
+
+  @apply flex;
+
+  &--color {
+    @each $color in $colors {
+      &--#{$color} {
+        --vc-icon-color: var(--color-#{$color}-500);
+        --icon-bg-color: var(--color-#{$color}-50);
+      }
+    }
+  }
+
+  &--size {
+    &--xs {
+      --min-h: 3.25rem;
+      --icon-size: 2rem;
+      --font-size: 1rem;
+    }
+
+    &--sm {
+      --min-h: 3.5rem;
+      --icon-size: 2rem;
+      --font-size: 1.125rem;
+    }
+
+    &--md {
+      --min-h: 4.25rem;
+      --icon-size: 2.5rem;
+      --font-size: 1.25rem;
+    }
+  }
+
+  &__main {
+    @apply flex-grow flex flex-col justify-center gap-3 py-3 px-6 min-h-[--min-h];
+  }
+
+  &__icon {
+    @apply flex-none flex items-center justify-center size-[--icon-size] bg-[--icon-bg-color] rounded-full;
+  }
+
+  &__title {
+    @apply text-[length:var(--font-size)] font-bold;
+  }
+
+  &__close {
+    --vc-icon-color: theme("colors.secondary.600");
+
+    @apply flex-none flex items-center justify-center size-[--min-h];
+  }
+}

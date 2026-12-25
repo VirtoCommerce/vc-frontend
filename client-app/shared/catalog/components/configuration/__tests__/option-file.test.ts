@@ -97,6 +97,12 @@ async function attach(wrapper: VueWrapper, name: string): Promise<void> {
 }
 
 describe("OptionFile", () => {
+  it("stacks the drop zone and the file list", () => {
+    const { wrapper } = mountOptionFile();
+
+    expect(wrapper.findComponent(VcFileUploader).props("view")).toBe("vertical");
+  });
+
   it("keeps a failed file and its error in the field", async () => {
     // Nothing was uploaded, so the selection is still empty. Reporting it anyway came back as a new empty `value`,
     // which the field treated as a reset and cleared.

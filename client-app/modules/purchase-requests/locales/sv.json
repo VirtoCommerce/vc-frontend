@@ -5,7 +5,6 @@
       "table_description": "lista över inköpsförfrågningar"
     },
     "title": "Inköpsförfrågningar",
-    "no_purchase_requests_message": "Det finns inga inköpsförfrågningar ännu",
     "no_purchase_requests_img_alt": "Inga beställningar",
     "purchase_request_number_label": "Inköpsförfrågans nummer",
     "date_label": "@:common.labels.date",
@@ -13,11 +12,16 @@
       "link": {
         "title": "Inköpsförfrågningar"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Inga inköpsförfrågningar ännu",
+        "description": "Inköpsförfrågningar som du skapar från en fil eller via massbeställningsformuläret visas här."
+      }
     }
   },
   "purchase_request": {
     "title": "Inköpsförfrågning #{0}",
-    "failed_or_used_description": "Vi beklagar, men vi kunde inte skapa inköpsförfrågningen eller så har du redan använt den för att skapa en beställning",
     "try_again": "Försök igen",
     "files_section": {
       "title": "Filer"
@@ -37,7 +41,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Fortsätt till offert"
+    "go_to_quote": "Fortsätt till offert",
+    "empty_states": {
+      "failed": {
+        "title": "Kunde inte skapa inköpsförfrågningen",
+        "description": "Den kan redan ha använts för en beställning. Försök igen från massbeställningsformuläret."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

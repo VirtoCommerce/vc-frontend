@@ -27,9 +27,7 @@
     </VcInput>
 
     <div ref="listElement">
-      <template v-if="allLoading">
-        <ProductSkeletonList v-for="index in actualItemsCount" :key="index" />
-      </template>
+      <WishlistProductsSkeleton v-if="allLoading" :items-count="actualItemsCount" />
 
       <template v-else-if="subscriptionsProducts.length">
         <VcLineItems
@@ -40,6 +38,10 @@
           with-price
           @remove:items="openDeleteProductModal"
         >
+          <template #eyebrow="{ item }">
+            <ProductEyebrow v-if="item.product" :product="item.product" />
+          </template>
+
           <template #default="{ item }">
             <template
               v-if="
@@ -48,6 +50,7 @@
             >
               <AddToCart :product="item.product">
                 <InStock
+                  show-low-stock
                   :is-in-stock="item.availabilityData?.isInStock"
                   :is-available="!item.deleted"
                   :quantity="item.availabilityData?.availableQuantity"
@@ -75,13 +78,20 @@
       <VcEmptyView
         v-else-if="!allLoading"
         :text="
-          keyword ? $t('back_in_stock.list_details.no_results_message') : $t('back_in_stock.list_details.empty_list')
+          keyword
+            ? $t('back_in_stock.list_details.empty_states.no_results.title')
+            : $t('back_in_stock.list_details.empty_states.no_data.title')
         "
-        icon="outline-lists"
-        :variant="!!keyword ? 'search' : 'empty'"
+        :description="
+          keyword
+            ? $t('back_in_stock.list_details.empty_states.no_results.description')
+            : $t('back_in_stock.list_details.empty_states.no_data.description')
+        "
+        :variant="keyword ? 'search' : 'empty'"
+        icon="back-in-stock"
       >
         <template #button>
-          <VcButton v-if="keyword" prepend-icon="reset" @click="resetKeyword">
+          <VcButton v-if="keyword" variant="outline" color="secondary" prepend-icon="reset" @click="resetKeyword">
             {{ $t("pages.account.orders.buttons.reset_search") }}
           </VcButton>
 
@@ -110,12 +120,15 @@ import { ProductType } from "@/core/enums";
 import { prepareLineItemForProduct } from "@/core/utilities";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
 import { useShortCart, AddToCart } from "@/shared/cart";
-import { InStock, CountInCart, useProducts, ProductSkeletonList } from "@/shared/catalog";
+import { InStock, CountInCart, useProducts } from "@/shared/catalog";
+import { useProductMaker } from "@/shared/catalog/composables/useProductMaker";
 import { useModal } from "@/shared/modal";
 import { DeactivateBackInStockSubscriptionModal, BackInStockNotifyButton } from "../components";
 import { useBackInStockSubscriptions } from "../composables";
 import type { Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
+import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
+import WishlistProductsSkeleton from "@/shared/wishlists/components/wishlist-products-skeleton.vue";
 
 const { t } = useI18n();
 const { openModal } = useModal();
@@ -134,6 +147,7 @@ usePageHead({
 const { fetchProducts, products, fetchingProducts } = useProducts();
 const { loading: cartLoading, cart } = useShortCart();
 const broadcast = useBroadcast();
+const { getLineItemPropertiesWithoutMaker } = useProductMaker();
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 
 const { continue_shopping_link } = getModuleSettings({
@@ -148,9 +162,14 @@ const keyword = ref("");
 const subscriptionsProducts = ref<Product[]>([]);
 const cartItemsBySkus = computed(() => keyBy(cart.value?.items, "code"));
 const preparedLineItems = computed<PreparedLineItemType[]>(() =>
-  subscriptionsProducts.value.map((item) =>
-    prepareLineItemForProduct(item, cartItemsBySkus.value[item.code]?.quantity),
-  ),
+  subscriptionsProducts.value.map((item) => {
+    const lineItem = prepareLineItemForProduct(item, cartItemsBySkus.value[item.code]?.quantity);
+
+    return {
+      ...lineItem,
+      properties: getLineItemPropertiesWithoutMaker(item),
+    };
+  }),
 );
 
 const allLoading = computed<boolean>(() => subscriptionsFetching.value || fetchingProducts.value || cartLoading.value);

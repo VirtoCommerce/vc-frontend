@@ -1,0 +1,51 @@
+<template>
+  <div v-if="base && optionsPrice" class="configuration-price-breakdown" data-test-id="configuration-price-breakdown">
+    <VcLoaderOverlay v-if="loading" />
+
+    <dl class="configuration-price-breakdown__list">
+      <div class="configuration-price-breakdown__row">
+        <dt>{{ $t("shared.catalog.product_details.product_configuration.price_breakdown.base") }}</dt>
+
+        <dd><VcPriceDisplay :value="base" data-test-id="configuration-base-price" /></dd>
+      </div>
+
+      <div class="configuration-price-breakdown__row">
+        <dt>{{ $t("shared.catalog.product_details.product_configuration.price_breakdown.options") }}</dt>
+
+        <dd>
+          {{ optionsPrice.amount > 0 ? "+" : "" }}
+          <VcPriceDisplay :value="optionsPrice" data-test-id="configuration-options-price" />
+        </dd>
+      </div>
+    </dl>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import type { MoneyType, PriceType } from "@/core/api/graphql/types";
+
+interface IProps {
+  basePrice?: PriceType;
+  optionsPrice?: Pick<MoneyType, "amount" | "formattedAmount"> | null;
+  loading?: boolean;
+}
+
+const props = defineProps<IProps>();
+
+const base = computed(() => props.basePrice?.actual);
+</script>
+
+<style lang="scss">
+.configuration-price-breakdown {
+  @apply relative border-b border-neutral-200 pb-2 text-base;
+
+  &__list {
+    @apply flex flex-col;
+  }
+
+  &__row {
+    @apply flex justify-between gap-2;
+  }
+}
+</style>

@@ -1,0 +1,19 @@
+.vc-input-details {
+  $error: "";
+
+  &--error {
+    $error: &;
+  }
+
+  &__message {
+    #{$error} & {
+      @apply text-danger-700;
+    }
+  }
+
+  &__counter {
+    &--limit {
+      @apply text-danger-700;
+    }
+  }
+}

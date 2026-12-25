@@ -60,7 +60,7 @@ function mountPanel(props: PanelPropsType = {}, slots = {}) {
         },
         VcIcon: true,
         VcLoaderOverlay: true,
-        VcEmptyView: { name: "VcEmptyView", props: ["text"], template: "<div />" },
+        VcEmptyView: { name: "VcEmptyView", props: ["variant", "text", "description"], template: "<div />" },
       },
     },
   });
@@ -151,7 +151,10 @@ describe("ReportingPanel", () => {
   it("replaces the report with an error once a failed request settles", () => {
     const wrapper = mountPanel({ error: true });
 
-    expect(wrapper.findComponent({ name: "VcEmptyView" }).props("text")).toBe("shared.reporting.load_failed");
+    const emptyView = wrapper.findComponent({ name: "VcEmptyView" });
+    expect(emptyView.props("variant")).toBe("error");
+    expect(emptyView.props("text")).toBe("shared.reporting.empty_states.load_failed.title");
+    expect(emptyView.props("description")).toBe("shared.reporting.empty_states.load_failed.description");
     expect(wrapper.findComponent({ name: "ReportingChart" }).exists()).toBe(false);
   });
 

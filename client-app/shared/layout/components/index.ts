@@ -1,3 +1,4 @@
+export { default as AppLogo } from "./app-logo/app-logo.vue";
 export { default as BackButtonInHeader } from "./back-button-in-header/back-button-in-header.vue";
 export { default as CurrencySelector } from "./currency-selector/currency-selector.vue";
 export { default as HeaderBadge } from "./header-badge/header-badge.vue";

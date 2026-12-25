@@ -591,10 +591,11 @@ export type PriceType = {
   actualWithTax: MoneyType;
   /** Currency */
   currency: Scalars['String']['output'];
-  /** Discount amount */
+  /** Discount amount: the displayed list price minus the displayed actual price */
   discountAmount: MoneyType;
-  /** Discount amount with tax */
+  /** Discount amount with tax: the displayed list price with tax minus the displayed actual price with tax */
   discountAmountWithTax: MoneyType;
+  /** Discount percent: the displayed discount amount divided by the displayed list price */
   discountPercent: Scalars['Decimal']['output'];
   /** Discounts */
   discounts: Array<CatalogDiscountType>;
@@ -1066,6 +1067,7 @@ export type QuoteType = {
   enableNotification: Scalars['Boolean']['output'];
   expirationDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['String']['output'];
+  /** @deprecated The internal comment is for back-office use only and is always null. */
   innerComment?: Maybe<Scalars['String']['output']>;
   isAnonymous: Scalars['Boolean']['output'];
   isCancelled: Scalars['Boolean']['output'];

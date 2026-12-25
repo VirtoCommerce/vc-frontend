@@ -1,0 +1,13 @@
+// Soft names a product in the heading face, semibold and drawn in a little; a title that holds its lines holds them
+// at the design's looser leading. Its size and colours are the title's tokens, set where it is placed.
+.vc-product-title {
+  @apply font-heading font-semibold tracking-[-0.008em];
+
+  &--fix-height {
+    @apply h-[calc(1.32em*var(--lines-number))];
+  }
+
+  &__text {
+    @apply leading-[1.32];
+  }
+}

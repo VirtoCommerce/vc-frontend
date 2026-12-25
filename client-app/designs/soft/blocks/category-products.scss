@@ -1,0 +1,22 @@
+.category-products {
+  &__list {
+    // Soft keeps the component's column steps and adds 5 cards per row from containers.6xl and 6 from
+    // containers.7xl, whatever the store's desktop column setting.
+    &--grid {
+      @container category-products (min-width: theme("containers.6xl")) {
+        --category-products-columns: 5;
+      }
+
+      @container category-products (min-width: theme("containers.7xl")) {
+        --category-products-columns: 6;
+      }
+    }
+
+    // On a phone the list rows' fill reaches into the listing card's padding by the rows' own padding.
+    &--list {
+      @media (width < theme("screens.md")) {
+        @apply -mx-3;
+      }
+    }
+  }
+}

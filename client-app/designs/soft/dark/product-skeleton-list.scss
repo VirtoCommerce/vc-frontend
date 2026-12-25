@@ -1,0 +1,6 @@
+// Dark: the loading row takes the product card's tinted plate and faint edge, so nothing jumps when the row comes.
+.product-skeleton-list {
+  &__wrapper {
+    @apply border-neutral-950/10 bg-[--vc-product-card-bg-color];
+  }
+}

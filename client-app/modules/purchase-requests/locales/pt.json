@@ -5,7 +5,6 @@
       "table_description": "lista de requisições de compra"
     },
     "title": "Requisições de compra",
-    "no_purchase_requests_message": "Ainda não há requisições de compra",
     "no_purchase_requests_img_alt": "Sem requisições",
     "purchase_request_number_label": "Número da requisição de compra",
     "date_label": "@:common.labels.date",
@@ -13,11 +12,16 @@
       "link": {
         "title": "Requisições de compra"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Ainda não há solicitações de compra",
+        "description": "As solicitações de compra que você criar a partir de um arquivo ou do formulário de pedido em massa aparecerão aqui."
+      }
     }
   },
   "purchase_request": {
     "title": "Requisição de compra #{0}",
-    "failed_or_used_description": "Lamentamos, mas não foi possível criar a requisição de compra ou já a utilizou para criar uma encomenda",
     "try_again": "Tente novamente",
     "files_section": {
       "title": "Ficheiros"
@@ -37,7 +41,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Ir para o orçamento"
+    "go_to_quote": "Ir para o orçamento",
+    "empty_states": {
+      "failed": {
+        "title": "Não foi possível criar a solicitação de compra",
+        "description": "Ela pode já ter sido usada em um pedido. Tente novamente pelo formulário de pedido em massa."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

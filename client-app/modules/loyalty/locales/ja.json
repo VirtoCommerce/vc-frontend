@@ -49,9 +49,7 @@
       "missions": {
         "title": "ミッション＆チャレンジ",
         "description": "ミッションを完了して、ボーナスVirto Rewardsポイントを獲得しましょう。",
-        "load_error": "ミッションを読み込めませんでした。もう一度お試しください。",
         "retry_button": "もう一度試す",
-        "empty_list": "まだミッションはありません。ポイントを獲得する新しい方法については、近日中にご確認ください。",
         "balance_banner": {
           "label": "Virto Rewards残高",
           "points": "ポイント",
@@ -95,6 +93,16 @@
           "count_requirement": "{target}件の個別の注文を出す",
           "close": "閉じる",
           "redeem_products": "商品と交換する"
+        },
+        "empty_states": {
+          "load_error": {
+            "title": "ミッションを読み込めませんでした",
+            "description": "接続を確認して、もう一度お試しください。"
+          },
+          "no_data": {
+            "title": "ミッションはまだありません",
+            "description": "ポイントを獲得する新しい方法がここに表示されます。後ほどもう一度ご確認ください。"
+          }
         }
       }
     }

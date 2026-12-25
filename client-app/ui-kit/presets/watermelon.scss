@@ -1,0 +1,12 @@
+// Watermelon's olive and green object parts disappear on the secondary-200 backdrop of the drawings; light mode
+// gives them the lighter secondary-100 backdrop.
+@layer vc.preset {
+  html[data-preset="watermelon"] {
+    --vc-drawing-backdrop-color: var(--color-secondary-100);
+  }
+
+  // The light rule matches in dark too, so dark puts the default backdrop back.
+  html.dark[data-preset="watermelon"] {
+    --vc-drawing-backdrop-color: var(--color-secondary-200);
+  }
+}

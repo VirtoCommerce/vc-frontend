@@ -1,0 +1,11 @@
+// Dark: the light dots sink into the dark plate, so they take neutral-500 and the current one the light ink,
+// neutral-950. Both keep 3:1 on the plate in every stock dark preset.
+.vc-product-image {
+  &__carousel-bullet {
+    @apply bg-neutral-500;
+
+    &--active {
+      @apply bg-neutral-950;
+    }
+  }
+}

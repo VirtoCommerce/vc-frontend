@@ -8,8 +8,6 @@
     "scope": {
       "own": "Mes retours"
     },
-    "no_returns_message": "Il n'y a pas encore de retours",
-    "no_results_message": "Aucun retour ne correspond à votre recherche",
     "search_placeholder": "Rechercher par RMA, commande, référence ou produit",
     "search_placeholder_organization": "Rechercher par RMA, commande, référence, produit ou acheteur",
     "search_aria": "Rechercher des retours",
@@ -60,7 +58,12 @@
         "quantity": "Quantité"
       },
       "quantity_for": "Quantité à retourner pour {name}",
-      "continue": "Continuer"
+      "continue": "Continuer",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Les articles ont peut-être dépassé le délai de retour ou ne sont pas éligibles au retour."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Les retours sont désactivés pour cette boutique",
@@ -97,11 +100,20 @@
         "status": "Statut",
         "quantity": "Qté"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Aucun retour pour le moment",
+        "description": "Les retours que vous lancez depuis une commande apparaîtront ici avec leur statut."
+      },
+      "no_results": {
+        "title": "Aucun retour ne correspond à votre recherche",
+        "description": "Essayez un autre mot-clé ou supprimez le filtre de statut ou de date."
+      }
     }
   },
   "return_details": {
     "title": "Retour {0}",
-    "not_found_message": "Ce retour n'a pas été trouvé",
     "summary_section": "Résumé",
     "items_section": "Articles",
     "order_number": "Numéro de commande",
@@ -115,7 +127,13 @@
       "requested": "Demandé",
       "approved": "Approuvé"
     },
-    "table_description": "articles retournés"
+    "table_description": "articles retournés",
+    "empty_states": {
+      "not_found": {
+        "title": "Retour introuvable",
+        "description": "Il a peut-être été annulé ou appartient à un autre compte."
+      }
+    }
   },
   "return_cancel": {
     "title": "Annuler le retour",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Ajouter les détails du retour",
     "title_with_number": "Ajouter les détails du retour {number}",
-    "not_editable_message": "Ce retour ne peut plus être modifié",
-    "not_editable_message_with_status": "Ce retour ne peut plus être modifié — son statut est {status}",
     "details_section": "Détails",
     "bulk_section": "Appliquer à toutes les lignes",
     "apply_to_all": "Appliquer un motif aux {count} lignes",
@@ -150,6 +166,13 @@
     "uploads_pending": "En attente de la fin du téléversement des fichiers",
     "uploads_failed": "Certains fichiers n’ont pas pu être téléversés. Supprimez-les ou réessayez avant d’envoyer.",
     "quantity_for": "Quantité à retourner pour {name}",
-    "available": "sur {quantity} disponibles"
+    "available": "sur {quantity} disponibles",
+    "empty_states": {
+      "not_editable": {
+        "title": "Ce retour ne peut plus être modifié",
+        "description": "Vous pouvez toujours le consulter dans votre liste de retours.",
+        "description_with_status": "Son statut est {status}. Vous pouvez toujours le consulter dans votre liste de retours."
+      }
+    }
   }
 }

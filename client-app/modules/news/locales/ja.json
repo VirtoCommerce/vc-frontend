@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "最新ニュース",
-      "not-found": "ニュースはありません",
       "search-placeholder": "検索",
-      "written-by": "作成者:"
+      "written-by": "作成者:",
+      "empty_states": {
+        "no_data": {
+          "title": "ニュースはまだありません",
+          "description": "新しい記事がここに表示されます。"
+        },
+        "no_results": {
+          "title": "検索条件に一致する記事はありません",
+          "description": "別のキーワードをお試しいただくか、タグまたは著者のフィルターを解除してください。"
+        }
+      }
     },
     "details": {
       "written-by": "作成者:",

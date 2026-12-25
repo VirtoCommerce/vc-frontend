@@ -1,10 +1,10 @@
 @use "sass:meta";
 
-// Dark mode overrides
-// Applied when html.dark class is present (set by useDarkMode composable).
-// The dark preset JSON swaps palette shades (50↔950, 100↔900, etc.),
-// but semantic variables in _colors.scss still reference the light-mode shade numbers.
-// Per-component files remap them so UI stays visually correct in dark mode.
+// Dark mode overrides, applied under html.dark (set by useDarkMode).
+// A dark preset JSON inverts the palette ramps (50↔950, 100↔900…), while semantic variables in _colors.scss keep
+// the light shade numbers; per-component files remap what that breaks.
+// Every stock dark preset but Paprika keeps additional-950 black and makes additional-50 the raised panel: light
+// text takes neutral-950, and additional-950 is only the fallback label on a light solid fill.
 
 html.dark {
   color-scheme: dark;
@@ -14,14 +14,23 @@ html.dark {
   --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-600));
 
   @include meta.load-css("dark/atoms/vc-badge");
-  @include meta.load-css("dark/atoms/vc-switch");
+  @include meta.load-css("dark/atoms/vc-container");
+  @include meta.load-css("dark/atoms/vc-input-details");
+  @include meta.load-css("dark/atoms/vc-label");
   @include meta.load-css("dark/molecules/vc-input");
   @include meta.load-css("dark/molecules/vc-button");
   @include meta.load-css("dark/molecules/vc-chip");
   @include meta.load-css("dark/molecules/vc-alert");
+  @include meta.load-css("dark/molecules/vc-file");
+  @include meta.load-css("dark/molecules/vc-loader-overlay");
   @include meta.load-css("dark/molecules/vc-menu-item");
   @include meta.load-css("dark/molecules/vc-range-calendar");
+  @include meta.load-css("dark/molecules/vc-select-button");
+  @include meta.load-css("dark/molecules/vc-steps");
+  @include meta.load-css("dark/molecules/vc-textarea");
   @include meta.load-css("dark/molecules/vc-tile-button");
   @include meta.load-css("dark/organisms/vc-pagination");
+  @include meta.load-css("dark/organisms/vc-product-card");
   @include meta.load-css("dark/organisms/vc-table");
+  @include meta.load-css("dark/organisms/vc-widget");
 }

@@ -71,10 +71,10 @@ vi.mock("@/shared/catalog/components/category.vue", async () => {
   return {
     default: define({
       inheritAttrs: false,
-      setup: (_props, { attrs }) => {
+      setup: (_props, { attrs, slots }) => {
         listingProps.value = attrs;
         useSearchScore().prepareScope();
-        return () => render("section", { "data-test-id": "category-listing-section" });
+        return () => render("section", { "data-test-id": "category-listing-section" }, slots.breadcrumbs?.());
       },
     }),
   };

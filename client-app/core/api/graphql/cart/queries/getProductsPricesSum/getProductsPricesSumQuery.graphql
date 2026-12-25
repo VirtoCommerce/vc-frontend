@@ -1,0 +1,31 @@
+#import "../../../common/fragments/money.graphql"
+
+query GetProductsPricesSum(
+  $storeId: String!
+  $currencyCode: String!
+  $cultureName: String
+  $items: [InputPricesSumItemType!]!
+) {
+  productsPricesSum(storeId: $storeId, currencyCode: $currencyCode, cultureName: $cultureName, items: $items) {
+    total {
+      ...money
+    }
+    items {
+      productId
+      quantity
+      showPlacedPrice
+      listPrice {
+        ...money
+      }
+      placedPrice {
+        ...money
+      }
+      extendedPrice {
+        ...money
+      }
+      listTotal {
+        ...money
+      }
+    }
+  }
+}

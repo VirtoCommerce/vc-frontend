@@ -3,7 +3,6 @@
     "title": "Ilmoitukset",
     "menu_item_name": "Ilmoitukset",
     "alerts": "Hälytykset",
-    "empty_list": "Sinulla ei ole tällä hetkellä uusia ilmoituksia",
     "options": {
       "make_all_as_read": "Merkitse kaikki luetuiksi",
       "make_all_as_unread": "Merkitse kaikki lukemattomiksi"
@@ -16,6 +15,12 @@
     "view_all": "Näytä kaikki ilmoitukset",
     "show_unread_only": "Näytä vain lukemattomat",
     "mark_as_read": "Merkitse luetuksi",
-    "mark_as_unread": "Merkitse lukemattomaksi"
+    "mark_as_unread": "Merkitse lukemattomaksi",
+    "empty_states": {
+      "caught_up": {
+        "title": "Olet ajan tasalla",
+        "description": "Uudet tilauksia, tarjouksia ja tiliäsi koskevat päivitykset näkyvät täällä."
+      }
+    }
   }
 }

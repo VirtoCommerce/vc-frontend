@@ -8,8 +8,6 @@
     "scope": {
       "own": "Мои возвраты"
     },
-    "no_returns_message": "Возвратов пока нет",
-    "no_results_message": "По запросу ничего не найдено",
     "search_placeholder": "Поиск по RMA, заказу, ссылке или товару",
     "search_placeholder_organization": "Поиск по RMA, заказу, ссылке, товару или покупателю",
     "search_aria": "Поиск возвратов",
@@ -60,7 +58,12 @@
         "quantity": "Количество"
       },
       "quantity_for": "Количество к возврату для «{name}»",
-      "continue": "Продолжить"
+      "continue": "Продолжить",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Возможно, срок возврата истёк или товары не подлежат возврату."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "Возвраты отключены для этого магазина",
@@ -97,11 +100,20 @@
         "status": "Статус",
         "quantity": "Кол-во"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Пока нет возвратов",
+        "description": "Здесь появятся возвраты, оформленные из заказов, вместе с их статусом."
+      },
+      "no_results": {
+        "title": "Нет возвратов, соответствующих поиску",
+        "description": "Попробуйте другой запрос или сбросьте фильтр по статусу или дате."
+      }
     }
   },
   "return_details": {
     "title": "Возврат {0}",
-    "not_found_message": "Этот возврат не найден",
     "summary_section": "Сводка",
     "items_section": "Позиции",
     "order_number": "Номер заказа",
@@ -115,7 +127,13 @@
       "requested": "Запрошено",
       "approved": "Одобрено"
     },
-    "table_description": "возвращаемые товары"
+    "table_description": "возвращаемые товары",
+    "empty_states": {
+      "not_found": {
+        "title": "Возврат не найден",
+        "description": "Возможно, он был отменён или относится к другому аккаунту."
+      }
+    }
   },
   "return_cancel": {
     "title": "Отмена возврата",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Детали возврата",
     "title_with_number": "Детали возврата {number}",
-    "not_editable_message": "Этот возврат больше нельзя изменить",
-    "not_editable_message_with_status": "Этот возврат больше нельзя изменить — его статус: {status}",
     "details_section": "Детали",
     "bulk_section": "Применить ко всем позициям",
     "apply_to_all": "Применить одну причину ко всем позициям ({count})",
@@ -150,6 +166,13 @@
     "uploads_pending": "Дожидаемся завершения загрузки файлов",
     "uploads_failed": "Некоторые файлы не загрузились. Удалите их или повторите загрузку перед отправкой.",
     "quantity_for": "Количество к возврату для {name}",
-    "available": "из {quantity} доступных"
+    "available": "из {quantity} доступных",
+    "empty_states": {
+      "not_editable": {
+        "title": "Этот возврат больше нельзя изменить",
+        "description": "Его по-прежнему можно посмотреть в списке возвратов.",
+        "description_with_status": "Его статус: {status}. Его по-прежнему можно посмотреть в списке возвратов."
+      }
+    }
   }
 }

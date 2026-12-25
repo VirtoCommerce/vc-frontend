@@ -1,0 +1,7 @@
+.vc-file {
+  &__message {
+    &--error {
+      @apply text-danger-700;
+    }
+  }
+}

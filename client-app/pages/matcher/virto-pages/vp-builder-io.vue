@@ -1,10 +1,12 @@
 <template>
-  <Content
-    model="page"
-    :content="pageDocumentContent"
-    :api-key="builderIoApiKey"
-    :custom-components="getRegisteredComponents()"
-  />
+  <div class="vp-builder-io">
+    <Content
+      model="page"
+      :content="pageDocumentContent"
+      :api-key="builderIoApiKey"
+      :custom-components="getRegisteredComponents()"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -1,0 +1,14 @@
+// Dark: the grid title's hover takes accent-800, the card's link ink on the tint (dark/vc-product-card.scss).
+.product-card {
+  $grid: "";
+
+  &--grid {
+    $grid: &;
+  }
+
+  &__title {
+    #{$grid} & {
+      --vc-product-title-link-hover-color: var(--color-accent-800);
+    }
+  }
+}

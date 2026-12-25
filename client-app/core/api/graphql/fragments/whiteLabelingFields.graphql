@@ -3,6 +3,7 @@ fragment whiteLabelingFields on WhiteLabelingSettingsType {
   secondaryLogoUrl
   themePresetName
   isOrganizationLogoUploaded
+  isOrganizationSecondaryLogoUploaded
   favicons {
     rel
     type

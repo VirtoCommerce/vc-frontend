@@ -1,0 +1,23 @@
+// Soft's product photo is a square white plate on a neutral-100 hairline, its picture kept off the edge: 6px on a
+// thumbnail, a share of a larger plate (8px on a grid card's).
+.vc-product-image {
+  @apply aspect-square border-neutral-100 bg-additional-50;
+
+  &__carousel-img,
+  &__img {
+    @apply aspect-square p-[max(0.375rem,3.7%)];
+  }
+
+  // Its carousel dots are small and flat: neutral-300, the current one neutral-500.
+  &__carousel-bullets {
+    @apply py-1.5;
+  }
+
+  &__carousel-bullet {
+    @apply size-1.5 border-0 bg-neutral-300;
+
+    &--active {
+      @apply bg-neutral-500 outline-0;
+    }
+  }
+}

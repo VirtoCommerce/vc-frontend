@@ -546,6 +546,84 @@ describe("useConfigurableProduct", () => {
       expect(composable.selectedConfiguration.value).toEqual({});
     });
 
+    it("does not keep an optional text that was cleared before it was ever set", async () => {
+      const mockConfiguration = {
+        configurationSections: [createTextConfigurationSection(1)],
+      };
+      mocks.getProductConfiguration.mockResolvedValue(mockConfiguration);
+      await composable.fetchProductConfiguration();
+
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: undefined,
+      });
+
+      expect(composable.selectedConfigurationInput.value).toEqual([]);
+    });
+
+    it("removes an optional text when it is cleared after typing", async () => {
+      const mockConfiguration = {
+        configurationSections: [createTextConfigurationSection(1)],
+      };
+      mocks.getProductConfiguration.mockResolvedValue(mockConfiguration);
+      await composable.fetchProductConfiguration();
+
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: "Name",
+      });
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: undefined,
+      });
+
+      expect(composable.selectedConfigurationInput.value).toEqual([]);
+    });
+
+    it("does not send whitespace-only text in an optional section", async () => {
+      const mockConfiguration = {
+        configurationSections: [createTextConfigurationSection(1)],
+      };
+      mocks.getProductConfiguration.mockResolvedValue(mockConfiguration);
+      await composable.fetchProductConfiguration();
+
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: "   ",
+      });
+
+      expect(composable.selectedConfigurationInput.value).toEqual([]);
+    });
+
+    it("keeps a section that depends on a whitespace-only text hidden", async () => {
+      const mockConfiguration = {
+        configurationSections: [
+          createTextConfigurationSection(1),
+          createTextConfigurationSection(2, { dependsOnSectionId: "text_section_1" }),
+        ],
+      };
+      mocks.getProductConfiguration.mockResolvedValue(mockConfiguration);
+      await composable.fetchProductConfiguration();
+
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: "   ",
+      });
+      expect(composable.isSectionVisible("text_section_2")).toBe(false);
+
+      composable.selectSectionValue({
+        sectionId: "text_section_1",
+        type: CONFIGURABLE_SECTION_TYPES.text,
+        customText: "Name",
+      });
+      expect(composable.isSectionVisible("text_section_2")).toBe(true);
+    });
+
     it("creates configured line item with text configuration", async () => {
       const mockConfiguration = {
         configurationSections: [createTextConfigurationSection(1)],

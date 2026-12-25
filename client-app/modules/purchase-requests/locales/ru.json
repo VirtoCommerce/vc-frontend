@@ -5,7 +5,6 @@
       "table_description": "список запросов на покупку"
     },
     "title": "Запросы на Покупку",
-    "no_purchase_requests_message": "Запросов на покупку пока нет",
     "no_purchase_requests_img_alt": "Нет заказов",
     "purchase_request_number_label": "Номер запроса на покупку",
     "date_label": "@:common.labels.date",
@@ -13,11 +12,16 @@
       "link": {
         "title": "Запросы на Покупку"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Пока нет запросов на покупку",
+        "description": "Здесь появятся запросы на покупку, созданные из файла или через форму мультизаказа."
+      }
     }
   },
   "purchase_request": {
     "title": "Запрос на покупку #{0}",
-    "failed_or_used_description": "Извините, но мы не смогли создать запрос на покупку или вы уже использовали его для создания заказа",
     "try_again": "Пожалуйста, попробуйте снова",
     "files_section": {
       "title": "Файлы"
@@ -37,7 +41,13 @@
         "cancel": "@:common.buttons.cancel"
       }
     },
-    "go_to_quote": "Перейти к котировке"
+    "go_to_quote": "Перейти к котировке",
+    "empty_states": {
+      "failed": {
+        "title": "Не удалось создать запрос на покупку",
+        "description": "Возможно, он уже использован для заказа. Попробуйте снова через форму мультизаказа."
+      }
+    }
   },
   "pages": {
     "bulk_order": {

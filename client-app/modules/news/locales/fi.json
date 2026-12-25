@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Viimeisimmät uutiset",
-      "not-found": "Uutisia ei löytynyt",
       "search-placeholder": "Hae",
-      "written-by": "Kirjoittanut"
+      "written-by": "Kirjoittanut",
+      "empty_states": {
+        "no_data": {
+          "title": "Ei vielä uutisia",
+          "description": "Uudet artikkelit näkyvät täällä."
+        },
+        "no_results": {
+          "title": "Hakuasi vastaavia artikkeleita ei löytynyt",
+          "description": "Kokeile toista hakusanaa tai poista tunniste- tai kirjoittajasuodatin."
+        }
+      }
     },
     "details": {
       "written-by": "Kirjoittanut",

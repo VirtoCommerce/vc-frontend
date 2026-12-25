@@ -177,7 +177,8 @@
       "other": "Inne",
       "vendor_name": "Dostawca: {name}",
       "not_available": "N/D",
-      "product_reviews": "Opinie o produkcie"
+      "product_reviews": "Opinie o produkcie",
+      "error_code": "Kod błędu: {code}"
     },
     "prefixes": {
       "please": "Proszę",
@@ -222,7 +223,6 @@
       "something_went_wrong": "Coś poszło nie tak. Proszę spróbować ponownie później.",
       "checkout_pricing_warning": "Dostępność, wysyłka, podatek i promocje nie są ostateczne, dopóki nie ukończysz zamówienia.",
       "wishlists_available_for_authorized": "Listy życzeń są dostępne tylko dla uwierzytelnionych użytkowników",
-      "no_addresses": "Nie masz żadnych adresów",
       "confirm_delete_address": "Czy na pewno chcesz usunąć ten adres?",
       "save_changes": "Czy chcesz zapisać zmiany?",
       "address_deletion_successful": "Adres został pomyślnie usunięty",
@@ -249,7 +249,13 @@
       "pending_operations_leaving_page_confirmation": "Niektóre operacje są w toku. Czy na pewno chcesz opuścić tę stronę? Niezapisane zmiany mogą zostać utracone.",
       "content_failed_to_load": "Nie udało się załadować części witryny. Odśwież stronę, aby kontynuować.",
       "page_loading": "Ładowanie strony…",
-      "page_loading_slow": "Ładowanie tej strony trwa dłużej niż zwykle. Możesz poczekać lub odświeżyć stronę."
+      "page_loading_slow": "Ładowanie tej strony trwa dłużej niż zwykle. Możesz poczekać lub odświeżyć stronę.",
+      "empty_states": {
+        "no_addresses": {
+          "title": "Nie ma jeszcze zapisanych adresów",
+          "description": "Tutaj pojawią się adresy dodane na tej stronie lub podczas realizacji zamówienia."
+        }
+      }
     },
     "placeholders": {
       "enter_value": "Proszę wprowadzić wartość",
@@ -681,11 +687,26 @@
           "title": "Moje ostatnie zamówienia",
           "view_all": "Wszystkie zamówienia",
           "filter_all": "Wszystkie",
-          "empty": "Nie ma jeszcze zamówień",
           "no_results": "Brak zamówień o tym statusie",
           "load_failed": "Nie udało się wczytać zamówień",
-          "statuses_label": "Statusy do wyświetlenia"
+          "retry_button": "Spróbuj ponownie",
+          "statuses_label": "Statusy do wyświetlenia",
+          "empty_states": {
+            "load_failed": {
+              "description": "Sprawdź połączenie i spróbuj ponownie."
+            },
+            "no_results": {
+              "description": "Wybierz inny status, aby zobaczyć więcej zamówień."
+            },
+            "no_data": {
+              "title": "Nie ma jeszcze zamówień",
+              "description": "Tutaj pojawią się złożone przez Ciebie zamówienia."
+            }
+          }
         }
+      },
+      "orders_filter_chips": {
+        "applied": "zastosowany"
       }
     },
     "sign_in": {
@@ -830,9 +851,14 @@
       }
     },
     "catalog": {
+      "product_list": {
+        "availability": "Dostępność",
+        "unit_price": "Cena jednostkowa"
+      },
       "view_mode": {
         "grid_label": "Siatka",
-        "list_label": "Lista"
+        "list_label": "Lista",
+        "aria_label": "Układ"
       },
       "page_size": {
         "label": "Wyników na stronę:"
@@ -867,7 +893,12 @@
           },
           "list": "Lista",
           "table": "Tabela",
-          "no_results": "Nie znaleziono wyników"
+          "empty_states": {
+            "no_results": {
+              "title": "Żadne warianty nie pasują do tych filtrów",
+              "description": "Usuń filtr, aby zobaczyć wszystkie opcje tego produktu."
+            }
+          }
         },
         "product_variation_card": {
           "variation_sku_label": "@:common.labels.sku",
@@ -881,8 +912,6 @@
           "changed_confirmation": "Konfiguracja produktu została zmieniona. Chcesz ją zapisać?",
           "check_your_configuration": "Sprawdź konfigurację produktu",
           "required_section": "Sekcja jest wymagana",
-          "optional_no_selected": "Spersonalizuj swój wybór (opcjonalne)",
-          "required_no_selected": "Uzupełnij wszystkie wymagane opcje, aby sfinalizować wybór",
           "checklist": {
             "title": "Lista kontrolna konfiguracji",
             "done": "(ukończono)",
@@ -892,7 +921,31 @@
             "fill_it_in": "Wypełnij",
             "upload_file": "Prześlij plik",
             "check_it_out": "Zobacz",
-            "review": "Sprawdź"
+            "review": "Sprawdź",
+            "before_you_add": "Zanim dodasz do koszyka:"
+          },
+          "section": {
+            "required": "Wymagane",
+            "options_count": "Brak opcji | {count} opcja | {count} opcje | {count} opcji"
+          },
+          "option_price": {
+            "included": "Wliczone",
+            "extra_price": "+{price}",
+            "quantity": "· {count} szt."
+          },
+          "tiles": {
+            "name_with_quantity": "{name} · {count} szt."
+          },
+          "options_list": {
+            "search_placeholder": "Szukaj według nazwy, marki lub rozmiaru",
+            "search_aria_label": "Szukaj opcji",
+            "no_results": "Żadna opcja nie pasuje do wyszukiwania ani filtrów.",
+            "remove_filter": "Usuń filtr: {value}",
+            "select_column": "Wybierz",
+            "image_column": "Zdjęcie",
+            "name_column": "Nazwa",
+            "price": "Cena",
+            "extra_cost": "Dopłata"
           },
           "section-text-fieldset": {
             "custom_option_with_input": "Opcja niestandardowa: {0}",
@@ -903,6 +956,18 @@
             "custom_input": "Własne dane",
             "predefined_prefix": "Predefiniowane",
             "option_label": "Opcja {0}: {1}"
+          },
+          "price_breakdown": {
+            "base": "Cena bazowa",
+            "options": "Opcje"
+          },
+          "details": {
+            "title": "Szczegóły",
+            "button": "Szczegóły"
+          },
+          "status": {
+            "ready": "Gotowe · wybrano wszystkie wymagane opcje",
+            "required_left": "Brak wymaganych opcji do wybrania | Pozostała {count} wymagana opcja | Pozostały {count} wymagane opcje | Pozostało {count} wymaganych opcji"
           }
         },
         "options": {
@@ -917,6 +982,17 @@
       "purchased_before_badge": {
         "title": "@:pages.catalog.purchased_before_filter_card.title"
       },
+      "product_options_badge": {
+        "variants": "Warianty",
+        "configurable": "Konfigurowalny"
+      },
+      "in_stock": {
+        "in_stock": "W magazynie: {quantity}",
+        "low_stock": "Niski stan: {quantity}"
+      },
+      "price_filter": {
+        "heading": "{label} ({currency})"
+      },
       "branches_modal": {
         "title": "Wybierz oddział",
         "all_branches": "Wszystkie oddziały",
@@ -925,9 +1001,17 @@
         "clear_selection": "Wyczyść wybór",
         "cancel_button": "Anuluj",
         "ok_button": "OK",
-        "no_results": "Nie znaleziono wyników",
-        "no_branches": "Nie znaleziono oddziałów",
-        "reset_search_button": "Resetuj wyszukiwanie"
+        "reset_search_button": "Resetuj wyszukiwanie",
+        "empty_states": {
+          "no_data": {
+            "title": "Brak dostępnych oddziałów",
+            "description": "Tutaj pojawią się oddziały odbioru, w których możesz sprawdzić dostępność."
+          },
+          "no_results": {
+            "title": "Żadne oddziały nie pasują do wyszukiwania",
+            "description": "Sprawdź pisownię lub wyszukaj inną nazwę lub adres."
+          }
+        }
       },
       "shipment_options": {
         "title": "Opcje dostawy",
@@ -1142,9 +1226,14 @@
       "list_details": {
         "add_all_to_cart_button": "Dodaj wszystko do koszyka",
         "list_settings_button": "@:shared.wishlists.list_card.rename_list_button",
-        "empty_list": "Twoja lista jest pusta",
         "empty_list_button": "Kontynuuj przeglądanie",
-        "list_icon": "Ikona listy"
+        "list_icon": "Ikona listy",
+        "empty_states": {
+          "no_data": {
+            "title": "Ta lista jest pusta",
+            "description": "Tutaj pojawią się produkty dodane do tej listy."
+          }
+        }
       },
       "add_to_wishlists_modal": {
         "title": "Proszę wybrać listę",
@@ -1220,7 +1309,12 @@
       "price_low_to_high": "Cena, od najniższej",
       "price_high_to_low": "Cena: od najwyższej",
       "date_new_to_old": "Data, od najnowszej",
-      "date_old_to_new": "Data, od najstarszych"
+      "date_old_to_new": "Data, od najstarszych",
+      "short": {
+        "price_low_to_high": "Cena ↑",
+        "price_high_to_low": "Cena ↓",
+        "date_new_to_old": "Najnowsze"
+      }
     },
     "dashboard": {
       "edit": "Edytuj układ",
@@ -1302,7 +1396,6 @@
         "up": "wzrost",
         "vs_last_year": "vs ten sam miesiąc poprzedniego roku"
       },
-      "load_failed": "Nie udało się wczytać raportu. Spróbuj ponownie później.",
       "period_label": "Okres",
       "periods": {
         "q1": "I kw.",
@@ -1336,37 +1429,54 @@
         "revenue_to_date": "Przychody do dziś",
         "vs_month": "vs {month}"
       },
-      "upcoming": "Nadchodzący"
+      "upcoming": "Nadchodzący",
+      "empty_states": {
+        "load_failed": {
+          "title": "Nie udało się wczytać raportu",
+          "description": "Sprawdź połączenie i spróbuj ponownie."
+        }
+      }
     }
   },
   "pages": {
     "400": {
       "error_code": "400",
       "error_text": "Złe żądanie",
-      "message": "Użytkownik nie może się już zalogować. Skontaktuj się z administratorem.",
       "img_alt": "Złe żądanie",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie możesz się teraz zalogować",
+        "description": "Twój dostęp został wyłączony. Poproś administratora firmy lub skontaktuj się ze wsparciem, aby go przywrócić."
+      }
     },
     "403": {
       "error_code": "403",
       "error_text": "Dostęp zabroniony",
-      "message": "Nie masz uprawnień do dostępu do żądanej strony.",
       "img_alt": "Dostęp zabroniony",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie masz dostępu do tej strony",
+        "description": "Poproś administratora firmy o przyznanie dostępu lub zaloguj się na inne konto."
+      }
     },
     "404": {
       "error_code": "404",
       "error_text": "Strona nie znaleziona",
-      "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Strona nie znaleziona",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "description": "Strona mogła zostać przeniesiona lub link jest nieaktualny. Przeszukaj katalog lub wróć na stronę główną."
+      }
     },
     "500": {
       "error_code": "500",
       "error_text": "Błąd wewnętrzny serwera",
-      "message": "Wystąpił błąd. Czy mamy cię przenieść na stronę główną?",
       "img_alt": "Błąd wewnętrzny serwera",
-      "home_button": "@:common.buttons.home"
+      "home_button": "@:common.buttons.home",
+      "empty_states": {
+        "title": "Nie udało się wczytać tej strony",
+        "description": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę."
+      }
     },
     "home": {
       "meta": {
@@ -1395,11 +1505,129 @@
         "subscribe_button": "Subskrybuj"
       }
     },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Jeden katalog · wielu zweryfikowanych dostawców",
+        "title": "Pozyskuj elektronikę tak, jak kupuje Twoja firma.",
+        "subtitle": "Informacje o stanie magazynowym w czasie rzeczywistym u autoryzowanych dystrybutorów, Twoje ceny kontraktowe od wyszukiwania do faktury i dostawa następnego dnia wszystkiego, co jest na stanie lokalnie.",
+        "browse_catalog": "Przeglądaj katalog",
+        "request_quote": "Poproś o ofertę",
+        "notches": {
+          "search": {
+            "title": "Wyszukaj lub przejrzyj cały katalog",
+            "text": "Według produktu, marki lub własnego SKU"
+          },
+          "guest_cart": {
+            "title": "Zbuduj koszyk jako gość",
+            "text": "Przenosi się po zalogowaniu"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Sieć autoryzowanych dystrybutorów",
+        "title": "Kupuj według dostawcy",
+        "authorized": "Autoryzowany dystrybutor",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU w katalogu"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Autoryzowani dostawcy"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Dostawa linii w magazynie"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Przeglądaj asortyment",
+        "title": "Kupuj według kategorii",
+        "all_categories": "Wszystkie kategorie",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Ulubione przez klientów",
+            "meta": "Od inteligentnych gadżetów domowych po kino domowe — podłączone, sparowane i gotowe do wysyłki"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Najlepiej sprzedające się",
+            "meta": "Od smartfonów 5G po uchwyty samochodowe — zapakowane, naładowane i gotowe do masowej wysyłki."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Kupuj bez konta",
+        "title": "Popularne wśród kupujących",
+        "see_all": "Zobacz wszystko"
+      },
+      "why_buy": {
+        "eyebrow": "Dlaczego warto u nas kupować",
+        "title": "Proste warunki, rzeczywisty stan magazynowy",
+        "cards": {
+          "stock": {
+            "title": "Informacje o stanie magazynowym w czasie rzeczywistym",
+            "text": "Ilość na stanie w każdym magazynie, z czasem realizacji, gdy trzeba ją pozyskać."
+          },
+          "pricing": {
+            "title": "Ceny kontraktowe wszędzie",
+            "text": "Twoja negocjowana cena jest widoczna od wyszukiwania do faktury, w tym podatki i fracht."
+          },
+          "fulfillment": {
+            "title": "Dostawa następnego dnia",
+            "text": "Zamówienia w magazynie są wysyłane tego samego dnia, z gwarancją producenta i bezpłatnymi zwrotami w ciągu 30 dni."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Co to zmienia",
+        "title": "Poniedziałkowy poranek, w liczbach",
+        "stats": {
+          "reorder": {
+            "value": "2 kliknięcia",
+            "label": "Aby ponownie zamówić dostawę z zeszłego miesiąca, w tym ilości linii"
+          },
+          "trail": {
+            "value": "1 ścieżka",
+            "label": "Od zapisanej listy do złożonego zamówienia z historią zatwierdzeń"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Cen widocznych to Twoje ceny kontraktowe, w tym podatki i fracht"
+          },
+          "calls": {
+            "value": "0 połączeń",
+            "label": "Zamawianie, śledzenie i wyszukiwanie dokumentów — bez drzewa telefonicznego"
+          }
+        },
+        "quote": {
+          "text": "„Przestaliśmy prowadzić arkusz kalkulacyjny z cenami — strona pokazuje nasze.”",
+          "name": "Kierownik ds. zaopatrzenia",
+          "role": "Grupa ds. obiektów · 6 lokalizacji"
+        }
+      },
+      "brands": {
+        "eyebrow": "Autoryzowany dystrybutor dla"
+      },
+      "cta": {
+        "title": "Zostań klientem",
+        "text": "Ceny kontraktowe, uzgodnione warunki płatności i płatność PO — zazwyczaj zatwierdzane w ciągu jednego dnia roboczego.",
+        "become_customer": "Zostań klientem",
+        "talk_to_sales": "Porozmawiaj ze sprzedażą"
+      }
+    },
     "forgot_password": {
       "meta": {
         "title": "Zapomniałeś hasła"
       },
-      "header": "zresetuj swoje hasło",
+      "header": "Zresetuj swoje hasło",
       "email_will_be_sended_message": "Wyślemy Ci e-mail z instrukcjami resetowania hasła",
       "reset_link_was_sent_message": "Wysłaliśmy Ci link do resetowania hasła na Twój email.",
       "home_button": "@:common.buttons.home"
@@ -1503,7 +1731,7 @@
           "title": "@:pages.account.orders.title",
           "table_description": "@:pages.account.orders.title"
         },
-        "search_placeholder": "Szukaj po numerze, nazwisku lub innych danych",
+        "search_placeholder": "Produkt, SKU lub nr zamówienia",
         "title": "Zamówienia",
         "order_number_label": "Numer zamówienia",
         "purchase_number_label": "Numer zamówienia",
@@ -1514,11 +1742,95 @@
         "date_label": "@:common.labels.date",
         "total_label": "@:common.labels.total",
         "no_orders_img_alt": "Brak zamówień",
-        "no_orders_message": "Nie ma jeszcze zamówień",
-        "no_results_message": "Nie znaleziono wyników",
         "buttons": {
           "no_orders": "Kontynuuj przeglądanie",
-          "reset_search": "Resetuj wyszukiwanie"
+          "reset_search": "Resetuj wyszukiwanie",
+          "find_in_catalog": "Znajdź w katalogu"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze zamówień",
+            "description": "Tutaj pojawią się zamówienia złożone przez Ciebie lub w Twoim imieniu przez przedstawiciela handlowego."
+          },
+          "no_results": {
+            "title": "Żadne zamówienia nie pasują do wyszukiwania",
+            "description": "Sprawdź numer zamówienia lub wyszukaj według nazwy produktu albo numeru zamówienia zakupowego."
+          },
+          "not_ordered": {
+            "title": "Nie zamawiano jeszcze „{keyword}”",
+            "description": "Sprawdź pisownię lub znajdź produkt w katalogu."
+          }
+        },
+        "quick_list": {
+          "order_label": "Zamówienie",
+          "purchase_order": "Zamówienie zakupu {number}",
+          "invoice": "Faktura {number}",
+          "contains": "Zawiera",
+          "quantity": "×{quantity}",
+          "items": "Brak produktów | {n} produkt | {n} produkty | {n} produktów",
+          "items_summary": "Brak produktów | {n} produkt: {names} | {n} produkty: {names} | {n} produktów: {names}",
+          "units": "Brak sztuk | {n} sztuka | {n} sztuki | {n} sztuk",
+          "items_and_units": "{items} · {units}",
+          "more_items": "+{n} pozycji więcej | +{n} pozycja więcej | +{n} pozycje więcej | +{n} pozycji więcej",
+          "search_summary": "Brak zamówień dla „{keyword}” | {n} zamówienie dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówienia dla „{keyword}” · pasujące produkty są pokazane jako pierwsze | {n} zamówień dla „{keyword}” · pasujące produkty są pokazane jako pierwsze",
+          "list_separator": ", ",
+          "details_separator": " · "
+        },
+        "reorder": {
+          "button": "Zamów ponownie",
+          "title": "Zamów ponownie zamówienie nr {number}",
+          "note": "Ceny i stany magazynowe są aktualne, a nie z {date}. Ilości pochodzą z zamówienia — zmień je przed dodaniem.",
+          "load_error": "Nie udało się wczytać aktualnych cen i stanów magazynowych. Spróbuj ponownie później.",
+          "prices_error": "Nie udało się wczytać aktualnych cen. Zmień ilość, aby spróbować ponownie, lub dodaj produkty: koszyk pokaże ich ceny.",
+          "select_all": "Zaznacz wszystko",
+          "quantity_label": "Ilość: {name}",
+          "ordered_label": "Zamówiono",
+          "price_up": "Cena wzrosła",
+          "price_down": "Cena spadła",
+          "was_price": "wcześniej {price}",
+          "unavailable_title": "Brak produktów | {n} produktu nie można dodać stąd | {n} produktów nie można dodać stąd | {n} produktów nie można dodać stąd",
+          "configurable": "Wybierz jego opcje na stronie produktu.",
+          "add_items": "Dodaj do koszyka | Dodaj {n} produkt do koszyka | Dodaj {n} produkty do koszyka | Dodaj {n} produktów do koszyka",
+          "added": "Nie dodano produktów | {n} produkt z zamówienia nr {number} dodano do koszyka | {n} produkty z zamówienia nr {number} dodano do koszyka | {n} produktów z zamówienia nr {number} dodano do koszyka",
+          "limited": "Dodano mniej, niż zamówiono, z powodu stanu magazynowego lub limitu ilości: {names}",
+          "skipped": "Nie dodano do koszyka: {names}"
+        },
+        "by_item": {
+          "view_label": "Widok zamówień",
+          "view_orders": "Zamówienia",
+          "view_items": "Produkty",
+          "search_placeholder": "Szukaj po nazwie, SKU lub marce",
+          "search_button": "Szukaj produktów",
+          "filters_label": "Szybkie filtry",
+          "quick_filters": {
+            "all": "Wszystkie produkty",
+            "reorder_due": "Czas zamówić",
+            "price_changed": "Zmiana ceny",
+            "low_stock": "Mało w magazynie"
+          },
+          "item_label": "Produkt",
+          "ordered_label": "Zamówiono",
+          "last_ordered": "Ostatnie zamówienie",
+          "last_ordered_on": "Ostatnie zamówienie: {date}",
+          "price_label": "Cena",
+          "quantity_label": "Ilość",
+          "orders_count": "Brak zamówień | {n} zamówienie | {n} zamówienia | {n} zamówień",
+          "same_price": "Jak ostatnio",
+          "select_item": "Wybierz {name}",
+          "selected": "Nie wybrano produktów | Wybrano {n} produkt | Wybrano {n} produkty | Wybrano {n} produktów",
+          "clear_selection": "Wyczyść",
+          "added": "Nie dodano produktów | Dodano {n} produkt do koszyka | Dodano {n} produkty do koszyka | Dodano {n} produktów do koszyka",
+          "choose_options": "Wybierz opcje",
+          "history_toggle": "Historia zamówień: {name}",
+          "history_title": "Zamówienia z tym produktem",
+          "history_load_error": "Nie udało się wczytać zamówień z tym produktem. Spróbuj ponownie później.",
+          "show_orders": "Pokaż te zamówienia | Pokaż to zamówienie | Pokaż te {n} zamówienia | Pokaż tych {n} zamówień",
+          "empty": {
+            "no_data": "Nie zamówiono jeszcze żadnych produktów",
+            "no_results": "Nie znaleziono produktów",
+            "no_results_description": "Spróbuj innego wyszukiwania lub filtra."
+          },
+          "table_description": "Zamówione produkty"
         }
       },
       "order_details": {
@@ -1590,10 +1902,15 @@
         "meta": {
           "title": "@:shared.account.navigation.links.lists"
         },
-        "no_lists": "Nie utworzyłeś jeszcze żadnych list",
         "create_list_button": "Utwórz listę",
         "create_list_button_mobile": "Utwórz",
-        "lists_icon": "Ikona listy"
+        "lists_icon": "Ikona listy",
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze list",
+            "description": "Utwórz listę, aby zapisywać często kupowane produkty i zamawiać je ponownie jednym kliknięciem."
+          }
+        }
       },
       "list_details": {
         "meta": {
@@ -1621,7 +1938,12 @@
       },
       "promotion_coupons": {
         "title": "Wszystkie kupony i promocje",
-        "no_lists": "Nie masz żadnych kuponów ani promocji"
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze kuponów ani promocji",
+            "description": "Tutaj pojawią się kupony i promocje dostępne dla Twojego konta."
+          }
+        }
       },
       "security": {
         "title": "@:common.links.security",
@@ -1649,7 +1971,6 @@
         },
         "title": "Informacje o firmie",
         "content_header": "Adresy",
-        "no_addresses_message": "Nie ma jeszcze adresów",
         "address_not_delete_message": "Domyślny adres nie może zostać usunięty",
         "address_saved_successful_message": "Adres został pomyślnie zapisany",
         "add_to_favorites": "Oznacz jako ulubiony",
@@ -1668,6 +1989,12 @@
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
           "add_new_address_mobile": "Dodaj nowy"
+        },
+        "empty_states": {
+          "no_addresses": {
+            "title": "Nie ma jeszcze adresów firmy",
+            "description": "Dodaj adresy wysyłki i adresy rozliczeniowe, z których członkowie będą mogli korzystać przy realizacji zamówienia."
+          }
         }
       },
       "members": {
@@ -1678,8 +2005,6 @@
         "title": "Członkowie firmy",
         "search_placeholder": "Szukaj po imieniu, roli lub e-mail",
         "no_members_img_alt": "Brak członków",
-        "no_members_message": "Nie ma jeszcze członków",
-        "no_results_message": "Nie znaleziono wyników",
         "invite_sent": "Zaproszenie wysłane",
         "filters": "Filtry członków",
         "labels": {
@@ -1714,6 +2039,16 @@
         "notifications": {
           "invite_revoked": "Zaproszenie cofnięte",
           "invite_resent": "Zaproszenie wysłane ponownie"
+        },
+        "empty_states": {
+          "no_data": {
+            "title": "Nie ma jeszcze członków",
+            "description": "Zaproś współpracowników, aby mogli składać i zatwierdzać zamówienia oraz zarządzać kontem firmy."
+          },
+          "no_results": {
+            "title": "Brak członków pasujących do wyszukiwania",
+            "description": "Sprawdź imię i nazwisko lub e-mail albo usuń filtr roli lub statusu."
+          }
         }
       }
     },
@@ -1723,12 +2058,19 @@
       },
       "title": "Koszyk",
       "empty_cart_description": "Twój koszyk jest pusty",
-      "empty_cart_search_text": "Użyj wyszukiwarki, aby znaleźć wszystko, czego potrzebujesz",
       "recently_browsed_products": "Ostatnio przeglądane",
       "save_for_later": "Zapisz na później",
       "saved_for_later": "Zapisano na później",
-      "saved_for_later_not_found": "Nie masz żadnych produktów zapisanych na później",
-      "move_to_cart": "Przenieś do koszyka"
+      "move_to_cart": "Przenieś do koszyka",
+      "empty_states": {
+        "saved_for_later": {
+          "title": "Nic nie zapisano na później",
+          "description": "Użyj opcji „Zapisz na później” w koszyku, aby zachować tu produkty bez kupowania ich teraz."
+        },
+        "empty_cart": {
+          "description": "Przeglądaj katalog lub zamów ponownie z zapisanej listy — dodane produkty pojawią się tutaj."
+        }
+      }
     },
     "checkout": {
       "meta": {
@@ -1770,22 +2112,29 @@
       "products_found_message_search": "znaleziono wynik | znaleziono wyników",
       "search_in_category": "Szukaj \"{keyword}\" w {category}",
       "filters_button": "@:common.buttons.filters",
-      "sort_by_label": "@:common.labels.sort_by",
       "choose_button": "@:common.buttons.choose",
       "add_to_wishlist_tooltip": "Dodaj do listy",
       "in_the_list_tooltip": "Na liście",
       "variations_button": "Brak wariantów | {count} wariant | {count} warianty | {count} wariantów",
       "customize_button": "Dostosuj",
       "show_on_a_separate_page": "Pokaż na osobnej stronie",
-      "no_products_message": "Nie ma produktów w tej kategorii",
-      "no_products_filtered_message": "Nie znaleziono wyników",
       "no_facet_found_message": "Brak wyników",
       "no_products_button": "Resetuj wyszukiwanie",
       "products_icon": "Ikona produktu",
       "show_all_results": "Pokaż wszystkie wyniki",
       "load_previous_page": "Załaduj poprzednią stronę",
       "load_next_page": "Załaduj następną stronę",
-      "available_variations": "Brak dostępnych wariantów | Dostępny 1 wariant | Dostępnych wariantów: {count}"
+      "available_variations": "Brak dostępnych wariantów | Dostępny 1 wariant | Dostępnych wariantów: {count}",
+      "empty_states": {
+        "no_data": {
+          "title": "W tej kategorii nie ma jeszcze produktów",
+          "description": "Nowe produkty są dodawane regularnie. Sprawdź podobną kategorię lub przeszukaj cały katalog."
+        },
+        "no_results": {
+          "title": "Żadne produkty nie pasują do wyszukiwania lub filtrów",
+          "description": "Sprawdź pisownię, użyj mniejszej liczby filtrów lub wyłącz „Pokaż dostępne”."
+        }
+      }
     },
     "product": {
       "sku_label": "@:common.labels.sku",
@@ -1920,14 +2269,27 @@
         "title": "Zablokowany"
       },
       "title": "Twoje konto jest zablokowane",
-      "message": "@:common.messages.blocked"
+      "empty_states": {
+        "description": "Skontaktuj się z administratorem firmy lub naszym zespołem wsparcia, aby przywrócić dostęp.",
+        "contact_button": "Skontaktuj się ze wsparciem"
+      }
     },
     "brands": {
       "top_brands_title": "Najlepsze marki",
       "title": "Marki",
       "search": "Szukaj",
       "button_all": "Wszystkie",
-      "no_results": "Brak wyników"
+      "no_results": "Brak wyników",
+      "empty_states": {
+        "no_results": {
+          "title": "Żadne marki nie pasują do wyszukiwania",
+          "description": "Sprawdź pisownię lub spróbuj innego słowa kluczowego."
+        },
+        "not_found": {
+          "title": "Nie znaleziono marki",
+          "description": "Marka mogła zostać usunięta lub link jest nieaktualny."
+        }
+      }
     },
     "brand": {
       "products_title": "Produkty"

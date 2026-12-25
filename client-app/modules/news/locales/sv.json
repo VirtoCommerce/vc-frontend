@@ -2,9 +2,18 @@
   "news": {
     "list": {
       "title": "Senaste nyheterna",
-      "not-found": "Inga nyheter hittades",
       "search-placeholder": "Sök",
-      "written-by": "Skrivet av"
+      "written-by": "Skrivet av",
+      "empty_states": {
+        "no_data": {
+          "title": "Inga nyheter ännu",
+          "description": "Nya artiklar visas här."
+        },
+        "no_results": {
+          "title": "Inga artiklar matchar din sökning",
+          "description": "Prova ett annat sökord eller ta bort tagg- eller författarfiltret."
+        }
+      }
     },
     "details": {
       "written-by": "Skrivet av",

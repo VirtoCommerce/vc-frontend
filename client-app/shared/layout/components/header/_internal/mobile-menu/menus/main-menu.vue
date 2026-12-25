@@ -5,10 +5,10 @@
     </VcLoaderOverlay>
   </Teleport>
 
-  <section class="grow divide-y divide-additional-50 divide-opacity-20 overflow-y-auto">
-    <ul class="flex flex-col gap-y-2 px-9 py-6">
+  <section class="main-menu">
+    <ul class="main-menu__group" data-test-id="main-menu-group">
       <li>
-        <MobileMenuLink :link="menuItem" class="py-1 text-2xl font-bold" @close="$emit('close')">
+        <MobileMenuLink :link="menuItem" class="main-menu__link" size="lg" @close="$emit('close')">
           {{ menuItem.title }}
         </MobileMenuLink>
       </li>
@@ -33,40 +33,42 @@
       </li>
     </ul>
 
-    <div class="flex flex-col gap-y-2 px-9 py-6">
+    <div class="main-menu__group main-menu__group--account" data-test-id="main-menu-group">
       <template v-if="isAuthenticated">
         <!-- Account -->
-        <div class="my-2 flex flex-row gap-4 text-xl">
-          <div
-            class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-accent-300"
-          >
-            <VcImage v-if="user.photoUrl" :src="user.photoUrl" :alt="user.contact?.fullName" class="size-12" lazy />
+        <div class="main-menu__profile">
+          <div class="main-menu__avatar">
+            <VcImage
+              v-if="user.photoUrl"
+              :src="user.photoUrl"
+              :alt="user.contact?.fullName"
+              class="main-menu__photo"
+              lazy
+            />
 
             <VcIcon v-else name="user" />
           </div>
 
-          <div
-            class="line-clamp-3 flex flex-wrap items-center gap-x-1 text-[--mobile-menu-text-color] [word-break:break-word]"
-          >
+          <div class="main-menu__identity">
             <template v-if="operator">
-              <span class="font-bold">
+              <span class="main-menu__name">
                 {{ operator.contact?.fullName || operator.userName }}
               </span>
 
               {{ $t("shared.layout.header.top_header.logged_in_as") }}
             </template>
 
-            <span class="font-bold">
+            <span class="main-menu__name">
               {{ user.contact?.fullName || user.userName }}
             </span>
           </div>
         </div>
 
-        <div class="mb-4 flex justify-between gap-2">
+        <div class="main-menu__actions">
           <button
             v-if="operator"
             type="button"
-            class="flex items-center gap-1 font-bold text-[--mobile-menu-navigation-color]"
+            class="main-menu__back-to-operator"
             data-test-id="mobile-back-to-operator-button"
             @click="onBackToOperator"
           >
@@ -77,7 +79,7 @@
 
           <button
             type="button"
-            class="group flex items-center gap-1 font-bold text-[--mobile-menu-link-color]"
+            class="main-menu__logout"
             data-test-id="mobile-account-menu-logout-row"
             @click="signMeOut"
           >
@@ -88,13 +90,13 @@
         </div>
 
         <!-- Account sections -->
-        <ul class="flex flex-col gap-y-2">
+        <ul class="main-menu__sections">
           <!-- Registered sections (e.g. Sales Rep hub) always lead, in registration order. Mobile does
                NOT honor `priority` (desktop does): the built-ins below are hardcoded blocks, so there's
                no list to interleave into. Priority-aware mobile is deferred to the mobile-menu redesign.
                See AccountNavigationSectionType.priority. -->
           <li v-for="section in mobileRegisteredAccountSections" :key="section.id">
-            <MobileMenuLink :link="section" class="py-1 text-2xl font-bold" @select="$emit('selectItem', section)">
+            <MobileMenuLink :link="section" class="main-menu__link" size="lg" @select="$emit('selectItem', section)">
               {{ section.title }}
             </MobileMenuLink>
           </li>
@@ -104,7 +106,8 @@
             <MobileMenuLink
               v-if="mobilePurchasingMenuItem"
               :link="mobilePurchasingMenuItem"
-              class="py-1 text-2xl font-bold"
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobilePurchasingMenuItem!)"
             >
               {{ mobilePurchasingMenuItem.title }}
@@ -116,7 +119,8 @@
             <MobileMenuLink
               v-if="mobileMarketingMenuItem && mobileMarketingMenuItem.children?.length"
               :link="mobileMarketingMenuItem"
-              class="py-1 text-2xl font-bold"
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileMarketingMenuItem!)"
             >
               {{ mobileMarketingMenuItem.title }}
@@ -128,7 +132,8 @@
             <MobileMenuLink
               v-if="mobileCorporateMenuItem && isCorporateMember"
               :link="mobileCorporateMenuItem"
-              class="py-1 text-2xl font-bold"
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileCorporateMenuItem!)"
             >
               {{ mobileCorporateMenuItem.title }}
@@ -140,7 +145,8 @@
             <MobileMenuLink
               v-if="mobileUserMenuItem"
               :link="mobileUserMenuItem"
-              class="py-1 text-2xl font-bold"
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileUserMenuItem!)"
             >
               {{ mobileUserMenuItem.title }}
@@ -150,13 +156,14 @@
       </template>
 
       <!-- Unauthorized links -->
-      <ul v-else class="mb-1">
+      <ul v-else class="main-menu__guest">
         <li>
           <MobileMenuLink
             v-for="item in unauthorizedMenuItems"
             :key="item.title"
             :link="item"
-            class="py-1.5 text-2xl font-bold"
+            class="main-menu__link main-menu__link--guest"
+            size="lg"
             @close="$emit('close')"
           >
             {{ item.title }}
@@ -168,7 +175,8 @@
       <MobileMenuLink
         v-if="supportedCurrencies.length > 1"
         :link="settingsMenuItem"
-        class="py-1 text-2xl font-bold"
+        class="main-menu__link"
+        size="lg"
         @select="$emit('selectItem', settingsMenuItem)"
       >
         {{ $t("shared.layout.header.mobile.settings") }}
@@ -224,3 +232,65 @@ const settingsMenuItem: ExtendedMenuLinkType = {
   children: [{}],
 };
 </script>
+
+<style lang="scss">
+.main-menu {
+  @apply grow overflow-y-auto;
+
+  &__group {
+    @apply flex flex-col gap-y-2 px-9 py-6;
+
+    &--account {
+      @apply border-t border-additional-50/20;
+    }
+  }
+
+  &__link {
+    &--guest {
+      --mobile-menu-link-padding-block: theme("spacing[1.5]");
+    }
+  }
+
+  &__profile {
+    @apply my-2 flex flex-row gap-4 text-xl;
+  }
+
+  &__avatar {
+    @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-accent-300;
+  }
+
+  &__photo {
+    @apply size-12;
+  }
+
+  &__identity {
+    @apply line-clamp-3 flex flex-wrap items-center gap-x-1 text-[--mobile-menu-text-color];
+
+    overflow-wrap: anywhere;
+  }
+
+  &__name {
+    @apply font-bold;
+  }
+
+  &__actions {
+    @apply mb-4 flex justify-between gap-2;
+  }
+
+  &__back-to-operator {
+    @apply flex items-center gap-1 font-bold text-[--mobile-menu-navigation-color];
+  }
+
+  &__logout {
+    @apply flex items-center gap-1 font-bold text-[--mobile-menu-link-color];
+  }
+
+  &__sections {
+    @apply flex flex-col gap-y-2;
+  }
+
+  &__guest {
+    @apply mb-1;
+  }
+}
+</style>

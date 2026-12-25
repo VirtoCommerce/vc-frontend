@@ -8,8 +8,6 @@
     "scope": {
       "own": "自分の返品"
     },
-    "no_returns_message": "返品はまだありません",
-    "no_results_message": "検索条件に一致する返品はありません",
     "search_placeholder": "RMA・注文・参照番号・商品で検索",
     "search_placeholder_organization": "RMA・注文・参照番号・商品・購入者で検索",
     "search_aria": "返品を検索",
@@ -60,7 +58,12 @@
         "quantity": "返品数"
       },
       "quantity_for": "{name} の返品数",
-      "continue": "次へ"
+      "continue": "次へ",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "返品期間を過ぎているか、返品の対象外である可能性があります。"
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "このストアでは返品が無効です",
@@ -97,11 +100,20 @@
         "status": "ステータス",
         "quantity": "数量"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "返品はまだありません",
+        "description": "注文から開始した返品が、ステータスとともにここに表示されます。"
+      },
+      "no_results": {
+        "title": "検索条件に一致する返品はありません",
+        "description": "別のキーワードをお試しいただくか、ステータスまたは日付のフィルターを解除してください。"
+      }
     }
   },
   "return_details": {
     "title": "返品 {0}",
-    "not_found_message": "この返品は見つかりませんでした",
     "summary_section": "概要",
     "items_section": "商品",
     "order_number": "注文番号",
@@ -115,7 +127,13 @@
       "requested": "申請数",
       "approved": "承認数"
     },
-    "table_description": "返品する商品"
+    "table_description": "返品する商品",
+    "empty_states": {
+      "not_found": {
+        "title": "返品が見つかりません",
+        "description": "キャンセルされたか、別のアカウントに属している可能性があります。"
+      }
+    }
   },
   "return_cancel": {
     "title": "返品をキャンセル",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "返品内容の入力",
     "title_with_number": "返品 {number} の内容の入力",
-    "not_editable_message": "この返品は変更できなくなりました",
-    "not_editable_message_with_status": "この返品は変更できなくなりました（ステータス: {status}）",
     "details_section": "詳細",
     "bulk_section": "すべての明細に適用",
     "apply_to_all": "{count} 件すべてに同じ理由を適用",
@@ -150,6 +166,13 @@
     "uploads_pending": "ファイルのアップロード完了を待っています",
     "uploads_failed": "一部のファイルをアップロードできませんでした。送信前に削除または再試行してください。",
     "quantity_for": "{name} の返品数量",
-    "available": "（利用可能 {quantity}）"
+    "available": "（利用可能 {quantity}）",
+    "empty_states": {
+      "not_editable": {
+        "title": "この返品は変更できなくなりました",
+        "description": "返品一覧から引き続き確認できます。",
+        "description_with_status": "現在のステータスは {status} です。返品一覧から引き続き確認できます。"
+      }
+    }
   }
 }

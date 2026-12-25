@@ -13,6 +13,7 @@
         v-if="product.isConfigurable"
         class="product-price-block__configuration-checklist"
         :product-id="product.id"
+        only-unset
       />
 
       <VcLink

@@ -8,8 +8,6 @@
     "scope": {
       "own": "I miei resi"
     },
-    "no_returns_message": "Non ci sono ancora resi",
-    "no_results_message": "Nessun reso corrisponde alla ricerca",
     "search_placeholder": "Cerca per RMA, ordine, riferimento o prodotto",
     "search_placeholder_organization": "Cerca per RMA, ordine, riferimento, prodotto o acquirente",
     "search_aria": "Cerca resi",
@@ -60,7 +58,12 @@
         "quantity": "Quantità"
       },
       "quantity_for": "Quantità da restituire per {name}",
-      "continue": "Continua"
+      "continue": "Continua",
+      "empty_states": {
+        "nothing_returnable": {
+          "description": "Gli articoli potrebbero aver superato il periodo di reso o non essere idonei al reso."
+        }
+      }
     },
     "ineligibility": {
       "RETURNS_DISABLED": "I resi sono disattivati per questo negozio",
@@ -97,11 +100,20 @@
         "status": "Stato",
         "quantity": "Qtà"
       }
+    },
+    "empty_states": {
+      "no_data": {
+        "title": "Nessun reso per ora",
+        "description": "Qui compariranno i resi avviati da un ordine, con il relativo stato."
+      },
+      "no_results": {
+        "title": "Nessun reso corrisponde alla ricerca",
+        "description": "Prova un’altra parola chiave o rimuovi il filtro per stato o data."
+      }
     }
   },
   "return_details": {
     "title": "Reso {0}",
-    "not_found_message": "Questo reso non è stato trovato",
     "summary_section": "Riepilogo",
     "items_section": "Articoli",
     "order_number": "Numero d'ordine",
@@ -115,7 +127,13 @@
       "requested": "Richiesto",
       "approved": "Approvato"
     },
-    "table_description": "articoli resi"
+    "table_description": "articoli resi",
+    "empty_states": {
+      "not_found": {
+        "title": "Reso non trovato",
+        "description": "Potrebbe essere stato annullato o appartenere a un altro account."
+      }
+    }
   },
   "return_cancel": {
     "title": "Annulla reso",
@@ -127,8 +145,6 @@
   "return_edit": {
     "title": "Aggiungi i dettagli del reso",
     "title_with_number": "Aggiungi i dettagli del reso {number}",
-    "not_editable_message": "Questo reso non può più essere modificato",
-    "not_editable_message_with_status": "Questo reso non può più essere modificato: il suo stato è {status}",
     "details_section": "Dettagli",
     "bulk_section": "Applica a tutte le righe",
     "apply_to_all": "Applica un motivo a tutte le {count} righe",
@@ -150,6 +166,13 @@
     "uploads_pending": "In attesa del completamento del caricamento dei file",
     "uploads_failed": "Alcuni file non sono stati caricati. Rimuovili o riprova prima di inviare.",
     "quantity_for": "Quantità da rendere per {name}",
-    "available": "su {quantity} disponibili"
+    "available": "su {quantity} disponibili",
+    "empty_states": {
+      "not_editable": {
+        "title": "Questo reso non può più essere modificato",
+        "description": "Puoi comunque visualizzarlo nell’elenco dei resi.",
+        "description_with_status": "Il suo stato è {status}. Puoi comunque visualizzarlo nell’elenco dei resi."
+      }
+    }
   }
 }

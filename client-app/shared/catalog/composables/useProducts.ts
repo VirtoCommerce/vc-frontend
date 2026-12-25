@@ -64,6 +64,7 @@ export function useProducts(
      * empty first. Off by default since most consumers use the empty state itself as their
      * "loading" signal (e.g. a skeleton keyed off `products.length === 0`); opt in where stale
      * data on screen for a moment is preferable to the list flashing empty on every refetch.
+     * A refetch that fails clears them all the same.
      * @default false
      */
     preserveProductsWhileFetching?: boolean;
@@ -149,7 +150,7 @@ export function useProducts(
   const products = ref<Product[]>([]);
   const facets = ref<FacetItemType[]>([]);
   // Per-instance "sort by" options from the search response (only fetched when withFacets). Owned by this
-  // useProducts instance — passed to the sort dropdown by the consumer rather than shared via module state.
+  // useProducts instance — passed to the sort dropdown and tabs by the consumer rather than shared via module state.
   const productSortings = ref<ProductSortingType[]>([]);
 
   const prevProductsFilters = ref<ProductsFiltersType>();
@@ -395,6 +396,12 @@ export function useProducts(
 
   let latestRequest = 0;
 
+  function clearProducts() {
+    products.value = [];
+    totalProductsCount.value = 0;
+    pagesCount.value = 1;
+  }
+
   async function fetchProducts(_searchParams: Partial<ProductsSearchParamsType>, withZeroPriceOverride?: boolean) {
     const request = ++latestRequest;
     const searchParams = {
@@ -407,9 +414,7 @@ export function useProducts(
 
     fetchingProducts.value = true;
     if (!preserveProductsWhileFetching) {
-      products.value = [];
-      totalProductsCount.value = 0;
-      pagesCount.value = 1;
+      clearProducts();
     }
 
     if (searchParams.page) {
@@ -467,6 +472,12 @@ export function useProducts(
       return { items, totalCount };
     } catch (e) {
       Logger.error(`useProducts.${fetchProducts.name}`, e);
+
+      // The kept results answer the query before this one.
+      if (request === latestRequest) {
+        clearProducts();
+      }
+
       throw e;
     } finally {
       if (request === latestRequest) {

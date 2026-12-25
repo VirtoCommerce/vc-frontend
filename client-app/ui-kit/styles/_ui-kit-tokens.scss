@@ -989,11 +989,54 @@
   --vc-tile-button-outline-info-border:      var(--color-neutral-200);
   --vc-tile-button-outline-info-text:        var(--color-neutral-700);
   --vc-tile-button-outline-info-icon:        var(--color-info-500);
+
+  // ============================================================
+  // VcEmptyView — the medallion (plate and icon) per `color`.
+  // Dark values: in the html.dark block below.
+  // ============================================================
+  --vc-empty-view-primary-plate-bg:   var(--color-primary-100);
+  --vc-empty-view-primary-icon:       var(--color-primary-600);
+  --vc-empty-view-secondary-plate-bg: var(--color-secondary-100);
+  --vc-empty-view-secondary-icon:     var(--color-secondary-600);
+  --vc-empty-view-accent-plate-bg:    var(--color-accent-100);
+  --vc-empty-view-accent-icon:        var(--color-accent-600);
+  --vc-empty-view-neutral-plate-bg:   var(--color-neutral-100);
+  --vc-empty-view-neutral-icon:       var(--color-neutral-600);
+  --vc-empty-view-info-plate-bg:      var(--color-info-100);
+  --vc-empty-view-info-icon:          var(--color-info-600);
+  --vc-empty-view-success-plate-bg:   var(--color-success-100);
+  --vc-empty-view-success-icon:       var(--color-success-600);
+  --vc-empty-view-warning-plate-bg:   var(--color-warning-100);
+  --vc-empty-view-warning-icon:       var(--color-warning-600);
+  --vc-empty-view-danger-plate-bg:    var(--color-danger-100);
+  --vc-empty-view-danger-icon:        var(--color-danger-500);
+
+  // ============================================================
+  // The drawings (`ui-kit/images/empty-states`) — the parts that read a token.
+  // Each drawing repeats these as its own fallbacks. Dark values: in the html.dark block below.
+  // ============================================================
+  --vc-drawing-backdrop-color:              var(--color-secondary-200);
+  --vc-drawing-shadow-color:                var(--color-secondary-400);
+  --vc-drawing-surface-color:               var(--color-additional-50);
+  --vc-drawing-highlight-color:             var(--color-secondary-200);
+  --vc-drawing-pale-highlight-color:        var(--color-secondary-100);
+  --vc-drawing-tinted-highlight-color:      var(--color-primary-100);
+  --vc-drawing-tinted-pale-highlight-color: var(--color-primary-50);
+  --vc-drawing-tinted-backdrop-color:       var(--color-primary-200);
+  --vc-drawing-tinted-shadow-color:         var(--color-primary-400);
+  --vc-drawing-error-backdrop-color:        var(--color-danger-100);
+  --vc-drawing-error-shadow-color:          var(--color-danger-200);
+  --vc-drawing-pale-shadow-color:           var(--color-secondary-300);
+  --vc-drawing-badge-color:                 var(--color-success-500);
 }
 
 // Dark defaults go on the tokens, here in `theme`: a `dark/` rule on the variable a token feeds would hide a preset's,
 // a design's or a fork's token in dark, and `_dark-kit.scss` (`vc.kit`) would beat a design's `html.dark[data-design]`.
 html.dark {
+  // The raised popover gets an edge in dark; a popover that sets these tokens itself keeps its own.
+  --vc-popover-border-width: 1px;
+  --vc-popover-border-color: var(--color-vc-popover-border, color-mix(in srgb, var(--color-additional-50), white 16%));
+
   // Dark -50 sits too close to the panel, so tonal badges keep -100.
   --vc-badge-tonal-primary-bg:   var(--color-vc-background-tonal-primary,   var(--color-primary-100));
   --vc-badge-tonal-secondary-bg: var(--color-vc-background-tonal-secondary, var(--color-secondary-100));
@@ -1003,4 +1046,63 @@ html.dark {
   --vc-badge-tonal-warning-bg:   var(--color-vc-background-tonal-warning,   var(--color-warning-100));
   --vc-badge-tonal-danger-bg:    var(--color-vc-background-tonal-danger,    var(--color-danger-100));
   --vc-badge-tonal-accent-bg:    var(--color-vc-background-tonal-accent,    var(--color-accent-100));
+
+  // The -800 ink is too dim on the dark soft fill.
+  --vc-button-soft-primary-text:   var(--color-vc-text-soft-primary,   var(--color-primary-900));
+  --vc-button-soft-secondary-text: var(--color-vc-text-soft-secondary, var(--color-secondary-900));
+  --vc-button-soft-accent-text:    var(--color-vc-text-soft-accent,    var(--color-accent-900));
+  --vc-button-soft-neutral-text:   var(--color-vc-text-soft-neutral,   var(--color-neutral-900));
+  --vc-button-soft-success-text:   var(--color-vc-text-soft-success,   var(--color-success-900));
+  --vc-button-soft-danger-text:    var(--color-vc-text-soft-danger,    var(--color-danger-900));
+  --vc-button-soft-info-text:      var(--color-vc-text-soft-info,      var(--color-info-900));
+  --vc-button-soft-warning-text:   var(--color-vc-text-soft-warning,   var(--color-warning-900));
+
+  // Tonal chip text takes -900 of the inverted scale (light: -800).
+  @each $color in (primary, secondary, neutral, info, success, warning, danger, accent) {
+    --vc-chip-tonal-#{$color}-text: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
+  }
+
+  // Accent-500 stays dark on the dark scales, 3.0-3.6:1 on the panel; 700 is the first step that clears 4.5:1 in all 7.
+  --vc-tab-switch-hover-color: var(--color-accent-700);
+
+  @each $color, $icon-mix in (primary: 45%, secondary: 40%, accent: 45%, neutral: 40%, info: 45%, success: 45%, warning: 45%, danger: 45%) {
+    --vc-empty-view-#{$color}-plate-bg: color-mix(in srgb, var(--color-#{$color}-500) 22%, var(--color-additional-50));
+    --vc-empty-view-#{$color}-icon: color-mix(
+      in srgb,
+      var(--color-#{$color}-500) #{$icon-mix},
+      var(--color-neutral-950)
+    );
+  }
+
+  // The drawings (`ui-kit/images/empty-states`, inline SVG only) paint from the palette, except the backdrop and the
+  // parts below. The light values are on `:root` above; the backdrop needs no dark value, the inverted scale gives it.
+  // The ground shadow would come out lighter than the object on the inverted scale; the surface stays light.
+  --vc-drawing-shadow-color: color-mix(in srgb, var(--color-secondary-500) 30%, var(--color-secondary-200));
+  --vc-drawing-surface-color: var(--color-neutral-950);
+
+  // Tinted backdrops: a lifted disc tinted with the scale's 500 step.
+  --vc-drawing-tinted-backdrop-color: color-mix(in srgb, var(--color-primary-500) 22%, var(--color-additional-50));
+  --vc-drawing-error-backdrop-color: color-mix(in srgb, var(--color-danger-500) 26%, var(--color-additional-50));
+
+  // Shadows: the pale and the tinted one take more of the 500 step than their backdrop, so on the dark page they come
+  // out lighter than it; the error one darkens its backdrop toward the page.
+  --vc-drawing-pale-shadow-color: color-mix(in srgb, var(--color-secondary-500) 60%, var(--color-secondary-200));
+  --vc-drawing-tinted-shadow-color: color-mix(in srgb, var(--color-primary-500) 32%, var(--color-additional-50));
+  --vc-drawing-error-shadow-color: color-mix(
+    in srgb,
+    var(--vc-drawing-error-backdrop-color),
+    var(--color-additional-50) 30%
+  );
+
+  // Highlights stay light: a light tint of the same hue.
+  --vc-drawing-pale-highlight-color: color-mix(in srgb, var(--color-secondary-500) 22%, var(--color-neutral-950));
+  --vc-drawing-highlight-color: color-mix(in srgb, var(--color-secondary-500) 42%, var(--color-neutral-950));
+  --vc-drawing-tinted-pale-highlight-color: color-mix(
+    in srgb,
+    var(--color-primary-500) 12%,
+    var(--color-neutral-950)
+  );
+  --vc-drawing-tinted-highlight-color: color-mix(in srgb, var(--color-primary-500) 30%, var(--color-neutral-950));
+
+  --vc-drawing-badge-color: var(--color-success-400);
 }

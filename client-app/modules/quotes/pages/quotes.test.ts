@@ -7,6 +7,8 @@ import type { VueWrapper } from "@vue/test-utils";
 
 const openedWindow = { focus: vi.fn() };
 
+const listState = vi.hoisted(() => ({ empty: false, keyword: "", appliedKeyword: "" }));
+
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
@@ -36,14 +38,19 @@ vi.mock("@vue/apollo-composable", () => ({
 
 vi.mock("../useUserQuotes", () => ({
   useUserQuotes: () => ({
-    quotes: ref([
-      { id: "quote-1", number: "Q-0001", status: "Draft", createdDate: new Date("2026-01-01") },
-      { id: "quote-2", number: "Q-0002", status: "Approved", createdDate: new Date("2026-01-02") },
-    ]),
+    quotes: ref(
+      listState.empty
+        ? []
+        : [
+            { id: "quote-1", number: "Q-0001", status: "Draft", createdDate: new Date("2026-01-01") },
+            { id: "quote-2", number: "Q-0002", status: "Approved", createdDate: new Date("2026-01-02") },
+          ],
+    ),
     fetching: ref(false),
     pages: ref(1),
     page: ref(1),
-    keyword: ref(""),
+    keyword: ref(listState.keyword),
+    appliedKeyword: ref(listState.appliedKeyword),
     sort: ref({ column: "createdDate", direction: "desc" }),
     fetchQuotes: vi.fn(),
   }),
@@ -149,5 +156,23 @@ describe("Quotes", () => {
     for (const row of rows) {
       expect(row.attributes("tabindex")).toBe("0");
     }
+  });
+});
+
+describe("Quotes empty state", () => {
+  afterEach(() => {
+    Object.assign(listState, { empty: false, keyword: "", appliedKeyword: "" });
+  });
+
+  it.each([
+    ["a keyword typed but not searched", "xyz", "", "empty", "quotes.empty_states.no_data.title"],
+    ["a search, then another keyword typed", "xyz", "abc", "search", "quotes.empty_states.no_results.title"],
+  ])("follows the applied keyword after %s", (_case, keyword, appliedKeyword, variant, text) => {
+    Object.assign(listState, { empty: true, keyword, appliedKeyword });
+
+    const emptyView = createComponent().get("vc-empty-view-stub");
+
+    expect(emptyView.attributes("variant")).toBe(variant);
+    expect(emptyView.attributes("text")).toBe(text);
   });
 });

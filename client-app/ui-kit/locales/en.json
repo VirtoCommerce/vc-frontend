@@ -141,13 +141,18 @@
       "page_limit": "No more results could be shown."
     },
     "table": {
-      "empty": "No records found",
       "error": "Failed to load data",
       "retry": "Try again",
       "select_row_number": "Select row {number}",
       "select_all": "Select all",
       "deselect_all": "Deselect all",
-      "selection_column": "Row selection"
+      "selection_column": "Row selection",
+      "empty_states": {
+        "no_data": {
+          "title": "No records yet",
+          "description": "New records will appear here."
+        }
+      }
     },
     "slider": {
       "tooltip": "{count} items",
