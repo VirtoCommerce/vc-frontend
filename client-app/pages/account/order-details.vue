@@ -84,7 +84,7 @@
 
           <!-- Billing Address Widget -->
           <VcWidget v-if="billingAddress" :title="$t('common.titles.billing_address')">
-            <AddressInfo :address="billingAddress" class="order-details__address" />
+            <AddressInfo :address="billingAddress" />
           </VcWidget>
 
           <!-- Shipping Method Card -->
@@ -96,7 +96,7 @@
 
           <!-- Shipping Address Card -->
           <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
-            <AddressInfo :address="deliveryAddress" class="order-details__address">
+            <AddressInfo :address="deliveryAddress">
               <template v-if="shipmentType === 'pick_up' && pickupLocation" #actions>
                 <div class="order-details__pickup-actions">
                   <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
@@ -319,10 +319,6 @@ watchEffect(() => {
 
   &__pay-button {
     @apply mt-4;
-  }
-
-  &__address {
-    @apply text-base;
   }
 
   &__pickup-actions {
