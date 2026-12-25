@@ -1,6 +1,6 @@
 <template>
   <div class="order-payment-method">
-    <VcLabel>
+    <VcLabel :id="labelId">
       {{ $t("pages.account.order_payment.payment_method_label") }}
     </VcLabel>
 
@@ -25,7 +25,7 @@
             </template>
           </div>
 
-          <OrderPaymentEditButton :disabled="disabled" :loading="loading" @click="$emit('edit')" />
+          <OrderPaymentEditButton :disabled="disabled" :loading="loading" :label-id="labelId" @click="$emit('edit')" />
         </div>
 
         <div class="order-payment-method__body">
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentId } from "@/ui-kit/composables";
 import OrderPaymentEditButton from "./order-payment-edit-button.vue";
 import type { OrderPaymentMethodType } from "@/core/api/graphql/types";
 
@@ -52,6 +53,8 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const labelId = useComponentId("order-payment-method-label");
 </script>
 
 <style lang="scss">

@@ -1,6 +1,8 @@
 <template>
   <div class="order-payment-edit-button">
     <VcButton
+      :id="textId"
+      :aria-labelledby="labelId ? `${textId} ${labelId}` : undefined"
       :disabled="disabled"
       :loading="loading"
       size="sm"
@@ -12,6 +14,8 @@
     </VcButton>
 
     <VcButton
+      :id="iconId"
+      :aria-labelledby="labelId ? `${iconId} ${labelId}` : undefined"
       :disabled="disabled"
       :aria-label="$t('pages.account.order_payment.edit_button')"
       class="order-payment-edit-button__icon"
@@ -24,9 +28,13 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentId } from "@/ui-kit/composables";
+
 interface IProps {
   disabled?: boolean;
   loading?: boolean;
+  /** Id of the element naming the edited section: the buttons then read "Edit <section>". */
+  labelId?: string;
 }
 
 interface IEmits {
@@ -35,6 +43,10 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const componentId = useComponentId("order-payment-edit-button");
+const textId = `${componentId}-text`;
+const iconId = `${componentId}-icon`;
 </script>
 
 <style lang="scss">

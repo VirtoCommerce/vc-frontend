@@ -1,6 +1,6 @@
 <template>
   <div class="order-payment-billing-address">
-    <VcLabel>
+    <VcLabel :id="labelId">
       {{ $t("pages.account.order_payment.billing_address_label") }}
     </VcLabel>
 
@@ -33,6 +33,7 @@
         <OrderPaymentEditButton
           :disabled="disabled"
           :loading="loading"
+          :label-id="labelId"
           class="order-payment-billing-address__edit"
           @click="$emit('edit')"
         />
@@ -42,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentId } from "@/ui-kit/composables";
 import OrderPaymentEditButton from "./order-payment-edit-button.vue";
 import type { OrderAddressType } from "@/core/api/graphql/types";
 
@@ -57,6 +59,8 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const labelId = useComponentId("order-payment-billing-address-label");
 </script>
 
 <style lang="scss">
