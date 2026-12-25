@@ -16,7 +16,7 @@
       class="order-data__cancel-reason"
       :color="cancelReasonColor"
       icon="exclamation-circle"
-      variant="outline-dark"
+      variant="tonal"
     >
       {{ order.cancelReason }}
     </VcAlert>
