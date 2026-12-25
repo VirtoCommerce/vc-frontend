@@ -201,6 +201,18 @@ describe("PurchasedProductRow", () => {
     ).toHaveProperty("disabled");
   });
 
+  it.each([
+    { unavailableReason: "unavailable" as const, title: "common.messages.product_no_longer_available" },
+    { unavailableReason: "outOfStock" as const, title: "common.messages.product_out_of_stock" },
+  ])("blocks reorder and says why when the reason is $unavailableReason", ({ unavailableReason, title }) => {
+    const attributes = mountRow({ line: createLine({ unavailableReason }) })
+      .find(REORDER)
+      .attributes();
+
+    expect(attributes).toHaveProperty("disabled");
+    expect(attributes.title).toBe(translate(title));
+  });
+
   it("lets the row be selected only when the table allows it", () => {
     const checkbox = (props: Parameters<typeof mountRow>[0]) =>
       mountRow(props).findComponent({ name: "VcCheckbox" }).attributes("disabled");

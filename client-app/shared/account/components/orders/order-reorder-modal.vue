@@ -144,15 +144,11 @@
                 :properties="item.properties"
                 with-image
                 with-properties
-                :deleted="!item.isConfigurable"
+                :deleted="item.line.unavailableReason !== 'configurable'"
               >
                 <template #after>
                   <span class="order-reorder-modal__reason">
-                    {{
-                      item.isConfigurable
-                        ? $t("pages.account.orders.reorder.configurable")
-                        : $t("common.messages.product_no_longer_available")
-                    }}
+                    {{ $t(UNAVAILABLE_REASON_LABELS[item.line.unavailableReason ?? "unavailable"]) }}
                   </span>
                 </template>
               </VcLineItem>
@@ -209,7 +205,7 @@ import { useComponentId } from "@/ui-kit/composables";
 import { useReorderToCart } from "../../composables/useReorderToCart";
 import OrderPriceChangeBadge from "./order-price-change-badge.vue";
 import type { CustomerOrderType, GetProductsPricesSumQuery } from "@/core/api/graphql/types";
-import type { ReorderLineType, ReorderPriceChangeType } from "@/core/utilities";
+import type { ReorderLineType, ReorderPriceChangeType, ReorderUnavailableReasonType } from "@/core/utilities";
 import type { RouteLocationRaw } from "vue-router";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -232,13 +228,17 @@ interface IReorderItem {
   listTotal?: VcMoneyType;
   showPlacedPrice: boolean;
   priceChange?: ReorderPriceChangeType;
-  isConfigurable: boolean;
   line: ReorderLineType;
 }
 
 const props = defineProps<IProps>();
 
 const NOTIFICATIONS_GROUP = "order-reorder";
+const UNAVAILABLE_REASON_LABELS: Record<ReorderUnavailableReasonType, string> = {
+  unavailable: "common.messages.product_no_longer_available",
+  outOfStock: "common.messages.product_out_of_stock",
+  configurable: "pages.account.orders.reorder.configurable",
+};
 
 const { t, n } = useI18n();
 const { addReorderLines, changing } = useReorderToCart(NOTIFICATIONS_GROUP);
@@ -356,7 +356,6 @@ function toItem(line: ReorderLineType): IReorderItem {
     listTotal: prices?.listTotal,
     showPlacedPrice: !!prices?.showPlacedPrice,
     priceChange: getReorderPriceChange(line.paidPrice, currentPrice),
-    isConfigurable: line.unavailableReason === "configurable",
     line,
   };
 }

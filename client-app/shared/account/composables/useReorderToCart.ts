@@ -1,4 +1,5 @@
 import { useI18n } from "vue-i18n";
+import { DEFAULT_NOTIFICATION_DURATION } from "@/core/constants";
 import { ValidationErrorObjectType } from "@/core/enums";
 import { isReorderLineLimited, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
@@ -56,7 +57,12 @@ export function useReorderToCart(notificationsGroup: string) {
         text: getAddedText(added.length),
         group: notificationsGroup,
         singleInGroup: true,
-        button: { text: t("common.buttons.view_cart"), to: { name: ROUTES.CART.NAME } },
+        duration: DEFAULT_NOTIFICATION_DURATION,
+        button: {
+          text: t("common.buttons.view_cart"),
+          to: { name: ROUTES.CART.NAME },
+          clickHandler: (notificationId) => notifications.close(notificationId),
+        },
       });
     }
 
@@ -65,6 +71,7 @@ export function useReorderToCart(notificationsGroup: string) {
         text: t("pages.account.orders.reorder.limited", { names: limited.map((line) => line.name).join(separator) }),
         group: `${notificationsGroup}-limited`,
         singleInGroup: true,
+        duration: DEFAULT_NOTIFICATION_DURATION,
       });
     }
 
@@ -73,6 +80,7 @@ export function useReorderToCart(notificationsGroup: string) {
         text: t("pages.account.orders.reorder.skipped", { names: skipped.map((line) => line.name).join(separator) }),
         group: `${notificationsGroup}-skipped`,
         singleInGroup: true,
+        duration: DEFAULT_NOTIFICATION_DURATION,
       });
     }
   }

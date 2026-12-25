@@ -82,7 +82,7 @@ function createOrder(): CustomerOrderType {
   } as unknown as CustomerOrderType;
 }
 
-function setAvailableProduct(): void {
+function setAvailableProduct(availability: Record<string, unknown> = {}): void {
   mocks.availability.result.value = {
     products: {
       items: [
@@ -99,6 +99,7 @@ function setAvailableProduct(): void {
             isBuyable: true,
             isInStock: true,
             availableQuantity: 50,
+            ...availability,
           },
           price: { actual: money(10) },
         },
@@ -121,6 +122,7 @@ function mountModal() {
             '<div><slot name="line-items" /><span v-if="withSubtotal" data-test-id="subtotal">subtotal</span></div>',
         },
         VcLineItem: {
+          name: "VcLineItem",
           props: ["total"],
           template:
             '<div><slot /><span v-if="total" data-test-id="line-total">{{ total.formattedAmount }}</span><slot name="after" /></div>',
@@ -145,6 +147,28 @@ describe("OrderReorderModal", () => {
     mocks.prices.result.value = undefined;
     mocks.prices.error.value = null;
     setAvailableProduct();
+  });
+
+  it.each([
+    {
+      name: "a product with no stock",
+      availability: { isInStock: false, isAvailable: false, availableQuantity: 0 },
+      label: "common.messages.product_out_of_stock",
+    },
+    {
+      name: "a deactivated product",
+      availability: { isActive: false, isAvailable: false, isBuyable: false },
+      label: "common.messages.product_no_longer_available",
+    },
+  ])("says why $name cannot be reordered", async ({ availability, label }) => {
+    setAvailableProduct(availability);
+    const wrapper = mountModal();
+    await nextTick();
+
+    const lineItem = wrapper.findComponent({ name: "VcLineItem" });
+
+    expect(wrapper.find("input").exists()).toBe(false);
+    expect(lineItem.text()).toBe(translate(label));
   });
 
   it("names each quantity input after its product", async () => {
