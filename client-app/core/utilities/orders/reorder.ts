@@ -10,7 +10,7 @@ type ReorderOrderLineType = Pick<
   "id" | "productId" | "name" | "sku" | "imageUrl" | "quantity" | "showPlacedPrice"
 > & { price?: MoneyFragment; placedPrice?: MoneyFragment };
 
-export type ReorderUnavailableReasonType = "unavailable" | "configurable";
+export type ReorderUnavailableReasonType = "unavailable" | "outOfStock" | "configurable";
 
 export type ReorderPriceChangeType = "up" | "down";
 
@@ -44,7 +44,16 @@ function getUnavailableReason(product: ReorderProductType | undefined): ReorderU
   const { isActive, isAvailable, isBuyable, isInStock } = product.availabilityData;
   const isPhysical = product.productType !== ProductType.Digital;
 
-  if (!isActive || !isAvailable || !isBuyable || (isPhysical && !isInStock) || !product.price.actual.amount) {
+  if (!isActive || !isBuyable || !product.price.actual.amount) {
+    return "unavailable";
+  }
+
+  // Checked before `isAvailable`, which is also false for a product with no stock.
+  if (isPhysical && !isInStock) {
+    return "outOfStock";
+  }
+
+  if (!isAvailable) {
     return "unavailable";
   }
 
