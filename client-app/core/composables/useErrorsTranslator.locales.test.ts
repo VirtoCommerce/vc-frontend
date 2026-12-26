@@ -60,3 +60,28 @@ describe("quantity validation errors in every locale", () => {
     expect(result.limit[0]).not.toBe("server text");
   });
 });
+
+describe("expired sign-in code error in every locale", () => {
+  it.each(locales)("%s shows its own text on the sign-in and impersonate forms", (locale, messages) => {
+    const i18n = createI18n(locale as string, "USD");
+    i18n.global.setLocaleMessage(locale as string, messages as Record<string, unknown>);
+    i18n.global.locale.value = locale as string;
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const error = { code: "code_expired", description: "server text" };
+          const signIn = useErrorsTranslator<typeof error>("shared.account.sign_in_form.errors");
+          const impersonate = useErrorsTranslator<typeof error>("shared.account.impersonate_form.errors");
+          return () => [h("p", signIn.translate(error)), h("p", impersonate.translate(error))];
+        },
+      }),
+      { global: { plugins: [i18n] } },
+    );
+    const [signInText, impersonateText] = wrapper.findAll("p").map((item) => item.text());
+
+    expect(signInText).toBeTruthy();
+    expect(signInText).not.toBe("server text");
+    expect(impersonateText).toBe(signInText);
+  });
+});
