@@ -1208,6 +1208,10 @@
         "zip": "CAP",
         "form_unavailable": "Al momento non è possibile salvare carte. Riprova più tardi.",
         "error": "Qualcosa è andato storto. Riprova.",
+        "errors": {
+          "declined": "La carta è stata rifiutata. Controlla i dati o usa un'altra carta.",
+          "retry_later": "Questa carta è stata appena verificata. Attendi {minutes} min, poi salvala di nuovo."
+        },
         "card": "Carta",
         "load_failed": "Impossibile caricare le carte salvate.",
         "forms_load_failed": "Impossibile caricare i moduli della carta.",

@@ -1208,6 +1208,10 @@
         "zip": "Postnummer",
         "form_unavailable": "Det går inte att spara kort just nu. Försök igen senare.",
         "error": "Något gick fel. Försök igen.",
+        "errors": {
+          "declined": "Kortet nekades. Kontrollera uppgifterna eller använd ett annat kort.",
+          "retry_later": "Kortet kontrollerades nyss. Vänta {minutes} min och spara det sedan igen."
+        },
         "card": "Kort",
         "load_failed": "Det gick inte att läsa in dina sparade kort.",
         "forms_load_failed": "Det gick inte att läsa in kortformulären.",

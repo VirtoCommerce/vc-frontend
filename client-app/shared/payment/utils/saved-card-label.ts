@@ -1,4 +1,5 @@
 import { Logger } from "@/core/utilities";
+import type { GraphQLFormattedError } from "graphql";
 
 /**
  * How a saved card is named to the customer: brand and last 4 digits, never more of the number.
@@ -20,11 +21,40 @@ export function savedCardExpiry(
   return month && year ? `${month}/${year}` : undefined;
 }
 
+type TranslateType = (key: string, named: Record<string, unknown>) => string;
+
+/** The server's saved-card error codes that have their own translated text. */
+const SAVED_CARD_ERROR_KEYS: Record<string, string> = {
+  SAVED_PAYMENT_METHOD_DECLINED: "shared.payment.saved_cards.errors.declined",
+  SAVED_PAYMENT_METHOD_RETRY_LATER: "shared.payment.saved_cards.errors.retry_later",
+};
+
+/** Authorize.Net's default duplicate window, used when the server does not say how long to wait. */
+const DEFAULT_RETRY_AFTER_SECONDS = 120;
+
 /**
- * The text shown for a failed saved-card operation: always the translated fallback. The server's own message (e.g.
- * "This card pays for 2 subscriptions.") is not translated, so it only goes to the log.
+ * The text shown for a failed saved-card operation. The server's own message (e.g. "This card pays for 2
+ * subscriptions.") is not translated, so it only goes to the log; a known error code (the bank declined the card, or
+ * the same card must wait before it is checked again) gets its translated text when `t` is given, any other error the
+ * translated fallback.
  */
-export function savedCardErrorMessage(error: unknown, fallback: string): string {
+export function savedCardErrorMessage(error: unknown, fallback: string, t?: TranslateType): string {
   Logger.error("saved-cards", error);
-  return fallback;
+
+  const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<GraphQLFormattedError> } | null)?.graphQLErrors;
+  const known = graphQLErrors?.find(
+    ({ extensions }) => typeof extensions?.code === "string" && extensions.code in SAVED_CARD_ERROR_KEYS,
+  );
+  if (!t || !known) {
+    return fallback;
+  }
+
+  const data = known.extensions?.data as { retryAfterSeconds?: unknown } | undefined;
+  const seconds = Number(data?.retryAfterSeconds);
+  const minutes = Math.max(
+    1,
+    Math.ceil((Number.isFinite(seconds) && seconds > 0 ? seconds : DEFAULT_RETRY_AFTER_SECONDS) / 60),
+  );
+
+  return t(SAVED_CARD_ERROR_KEYS[known.extensions!.code as string], { minutes });
 }

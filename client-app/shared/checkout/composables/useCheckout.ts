@@ -143,7 +143,7 @@ export function _useCheckout(cartId?: string) {
 
   const { themeContext } = useThemeContext();
   const { pushHistoricalEvent } = useHistoricalEvents();
-  const { finalizePayment } = usePayment();
+  const { finalizePayment, selectedSavedCardId } = usePayment();
 
   const deliveryAddress = computed(() => shipment.value?.deliveryAddress);
   const isShippingMethodBopis = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
@@ -575,7 +575,13 @@ export function _useCheckout(cartId?: string) {
       analytics("purchase", order);
     }
 
-    await router.replace({ name: canPayNow.value && !orderPayed ? "CheckoutPayment" : "CheckoutCompleted" });
+    if (canPayNow.value && !orderPayed) {
+      // Keep the saved card the buyer chose in the cart: the payment page would otherwise select the default card.
+      const card = selectedSavedCardId.value;
+      await router.replace({ name: "CheckoutPayment", query: card ? { card } : undefined });
+    } else {
+      await router.replace({ name: "CheckoutCompleted" });
+    }
   }
 
   async function createOrderFromCart(): Promise<CustomerOrderType | null> {

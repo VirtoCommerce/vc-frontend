@@ -30,4 +30,37 @@ describe("savedCardErrorMessage", () => {
     expect(savedCardErrorMessage(error, "Etwas ist schiefgelaufen.")).toBe("Etwas ist schiefgelaufen.");
     expect(Logger.error).toHaveBeenCalledWith("saved-cards", error);
   });
+
+  const t = (key: string, named: Record<string, unknown>) => `${key}|${JSON.stringify(named)}`;
+
+  it("shows the translated text of a declined card", () => {
+    const error = {
+      graphQLErrors: [{ message: "The card was declined.", extensions: { code: "SAVED_PAYMENT_METHOD_DECLINED" } }],
+    };
+
+    expect(savedCardErrorMessage(error, "fallback", t)).toBe(
+      'shared.payment.saved_cards.errors.declined|{"minutes":2}',
+    );
+  });
+
+  it("says how many minutes to wait before the same card is checked again", () => {
+    const error = {
+      graphQLErrors: [
+        {
+          message: "Wait.",
+          extensions: { code: "SAVED_PAYMENT_METHOD_RETRY_LATER", data: { retryAfterSeconds: 150 } },
+        },
+      ],
+    };
+
+    expect(savedCardErrorMessage(error, "fallback", t)).toBe(
+      'shared.payment.saved_cards.errors.retry_later|{"minutes":3}',
+    );
+  });
+
+  it("keeps the fallback for any other error code", () => {
+    const error = { graphQLErrors: [{ message: "Oops", extensions: { code: "SAVED_PAYMENT_METHOD_ERROR" } }] };
+
+    expect(savedCardErrorMessage(error, "fallback", t)).toBe("fallback");
+  });
 });

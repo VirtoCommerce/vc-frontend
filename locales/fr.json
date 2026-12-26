@@ -1208,6 +1208,10 @@
         "zip": "Code postal",
         "form_unavailable": "Les cartes ne peuvent pas être enregistrées pour le moment. Veuillez réessayer plus tard.",
         "error": "Une erreur s'est produite. Veuillez réessayer.",
+        "errors": {
+          "declined": "La carte a été refusée. Vérifiez les informations ou utilisez une autre carte.",
+          "retry_later": "Cette carte vient d'être vérifiée. Attendez {minutes} min, puis enregistrez-la à nouveau."
+        },
         "card": "Carte",
         "load_failed": "Impossible de charger vos cartes enregistrées.",
         "forms_load_failed": "Impossible de charger les formulaires de carte.",

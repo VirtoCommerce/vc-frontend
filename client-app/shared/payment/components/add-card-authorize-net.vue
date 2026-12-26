@@ -25,7 +25,10 @@
           v-model="billing.address"
           class="add-card-authorize-net__address"
           :label="$t('shared.payment.saved_cards.address')"
+          :message="billingErrors.address"
+          :error="!!billingErrors.address"
           required
+          @blur="billingTouched.address = true"
           autocomplete="address-line1"
           :disabled="adding"
           test-id="authorize-net-billing-address"
@@ -50,7 +53,10 @@
         <VcInput
           v-model="billing.zip"
           :label="$t('shared.payment.saved_cards.zip')"
+          :message="billingErrors.zip"
+          :error="!!billingErrors.zip"
           required
+          @blur="billingTouched.zip = true"
           autocomplete="postal-code"
           :disabled="adding"
           test-id="authorize-net-billing-zip"
@@ -130,6 +136,13 @@ function parameter(key: string): string {
 
 const scriptURL = computed(() => parameter("acceptJsPath"));
 const { loadAcceptJS, dispatchData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
+
+// The bank checks the street and ZIP code when the card is saved: an empty one is marked once the buyer leaves it.
+const billingTouched = reactive({ address: false, zip: false });
+const billingErrors = computed(() => ({
+  address: billingTouched.address && !billing.address.trim() ? t("common.messages.required_field") : undefined,
+  zip: billingTouched.zip && !billing.zip.trim() ? t("common.messages.required_field") : undefined,
+}));
 
 const canAdd = computed(() => cardValid.value && !!billing.address.trim() && !!billing.zip.trim() && !adding.value);
 
@@ -231,7 +244,7 @@ async function addCard() {
     emit("added");
   } catch (e) {
     Logger.error("add-card-authorize-net.addCard", e);
-    addError.value = errorMessage(e, t("shared.payment.saved_cards.error"));
+    addError.value = errorMessage(e, t("shared.payment.saved_cards.error"), t);
   } finally {
     adding.value = false;
   }

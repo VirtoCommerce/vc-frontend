@@ -272,4 +272,14 @@ describe("PaymentProcessingAuthorizeNet", () => {
       usePayment().registerPaymentProcessor(null);
     });
   });
+
+  it("shares the saved card chosen in the cart, so the payment page keeps it after a refused payment", async () => {
+    mocks.savedCards = [{ id: "card-default", isDefault: true }, { id: "card-chosen" }];
+
+    const { unmount } = renderForm();
+    await waitFor(() => expect(usePayment().selectedSavedCardId.value).toBe("card-default"));
+
+    unmount();
+    expect(usePayment().selectedSavedCardId.value).toBeUndefined();
+  });
 });

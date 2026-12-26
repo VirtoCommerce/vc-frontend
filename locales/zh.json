@@ -1208,6 +1208,10 @@
         "zip": "邮政编码",
         "form_unavailable": "目前无法保存卡。请稍后再试。",
         "error": "出现问题。请重试。",
+        "errors": {
+          "declined": "银行卡被拒绝。请检查卡信息或使用其他卡。",
+          "retry_later": "此卡刚刚经过验证。请等待 {minutes} 分钟后再保存。"
+        },
         "card": "卡",
         "load_failed": "无法加载已保存的卡。",
         "forms_load_failed": "无法加载添加卡的表单。",

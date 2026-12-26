@@ -1208,6 +1208,10 @@
         "zip": "Postnummer",
         "form_unavailable": "Kort kan ikke lagres akkurat nå. Prøv igjen senere.",
         "error": "Noe gikk galt. Prøv igjen.",
+        "errors": {
+          "declined": "Kortet ble avvist. Kontroller opplysningene eller bruk et annet kort.",
+          "retry_later": "Kortet ble nettopp kontrollert. Vent {minutes} min, og lagre det deretter på nytt."
+        },
         "card": "Kort",
         "load_failed": "Kunne ikke laste inn de lagrede kortene.",
         "forms_load_failed": "Kunne ikke laste inn kortskjemaene.",

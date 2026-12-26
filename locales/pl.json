@@ -1208,6 +1208,10 @@
         "zip": "Kod pocztowy",
         "form_unavailable": "Obecnie nie można zapisywać kart. Spróbuj ponownie później.",
         "error": "Coś poszło nie tak. Spróbuj ponownie.",
+        "errors": {
+          "declined": "Karta została odrzucona. Sprawdź dane lub użyj innej karty.",
+          "retry_later": "Ta karta została przed chwilą sprawdzona. Odczekaj {minutes} min, a potem zapisz ją ponownie."
+        },
         "card": "Karta",
         "load_failed": "Nie udało się wczytać zapisanych kart.",
         "forms_load_failed": "Nie udało się wczytać formularzy karty.",

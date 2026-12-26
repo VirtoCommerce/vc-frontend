@@ -129,7 +129,14 @@ const { analytics } = useAnalytics();
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
 const { loadAcceptJS, dispatchData, sendOpaqueData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
-const { registerPaymentProcessor, unregisterPaymentProcessor, setCardDataValid, setCardDataInvalid } = usePayment();
+const {
+  registerPaymentProcessor,
+  unregisterPaymentProcessor,
+  setCardDataValid,
+  setCardDataInvalid,
+  selectedSavedCardId,
+  setSelectedSavedCard,
+} = usePayment();
 const { fetch: fetchSavedCards, methodsFor } = useSavedPaymentMethods();
 const cardSaving = useCardSavingRequirement();
 
@@ -391,7 +398,13 @@ onUnmounted(() => {
   // payment only runs on single-page checkout (see canPayFromCart), where this form and Place order show together.
   isActive = false;
   unregisterPaymentProcessor(sendPaymentData);
+  if (selectedSavedCardId.value === selectedCard.value) {
+    setSelectedSavedCard(undefined);
+  }
 });
+
+// Shared with the checkout: when paying from the cart fails, the payment page opens with this card, not the default.
+watch(selectedCard, (id) => setSelectedSavedCard(id === NEW_CARD ? undefined : id));
 
 // Ready to pay only once the form is initialized and its processor registered: a preselected saved card must not
 // open Place order while Accept.js is still loading, or after the initialization failed.

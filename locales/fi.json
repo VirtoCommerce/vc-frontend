@@ -1208,6 +1208,10 @@
         "zip": "Postinumero",
         "form_unavailable": "Kortteja ei voi tallentaa juuri nyt. Yritä myöhemmin uudelleen.",
         "error": "Jokin meni vikaan. Yritä uudelleen.",
+        "errors": {
+          "declined": "Kortti hylättiin. Tarkista tiedot tai käytä toista korttia.",
+          "retry_later": "Kortti tarkistettiin juuri. Odota {minutes} min ja tallenna se sitten uudelleen."
+        },
         "card": "Kortti",
         "load_failed": "Tallennettuja kortteja ei voitu ladata.",
         "forms_load_failed": "Korttilomakkeita ei voitu ladata.",

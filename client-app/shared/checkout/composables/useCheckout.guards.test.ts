@@ -105,7 +105,7 @@ vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ error: h.er
 
 vi.mock("@/shared/payment", () => ({
   PaymentMethodGroupType: { 0: "Manual", Manual: 0 },
-  usePayment: () => ({ finalizePayment: vi.fn() }),
+  usePayment: () => ({ finalizePayment: vi.fn(), selectedSavedCardId: { value: undefined } }),
 }));
 
 vi.mock("@/shared/account/components/add-or-update-address-modal.vue", () => ({ default: {} }));

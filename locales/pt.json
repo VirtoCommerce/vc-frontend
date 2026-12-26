@@ -1208,6 +1208,10 @@
         "zip": "Código postal",
         "form_unavailable": "Não é possível guardar cartões neste momento. Tente novamente mais tarde.",
         "error": "Algo correu mal. Tente novamente.",
+        "errors": {
+          "declined": "O cartão foi recusado. Verifique os dados ou utilize outro cartão.",
+          "retry_later": "Este cartão acabou de ser verificado. Aguarde {minutes} min e guarde-o novamente."
+        },
         "card": "Cartão",
         "load_failed": "Não foi possível carregar os cartões guardados.",
         "forms_load_failed": "Não foi possível carregar os formulários de cartão.",
