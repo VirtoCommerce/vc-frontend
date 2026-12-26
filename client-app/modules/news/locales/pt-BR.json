@@ -1,0 +1,26 @@
+{
+  "news": {
+    "list": {
+      "title": "Últimas notícias",
+      "search-placeholder": "Pesquisar",
+      "written-by": "Escrito por",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há notícias",
+          "description": "Novos artigos aparecerão aqui."
+        },
+        "no_results": {
+          "title": "Nenhum artigo corresponde à sua pesquisa",
+          "description": "Tente outra palavra-chave ou remova o filtro de tag ou de autor."
+        }
+      }
+    },
+    "details": {
+      "written-by": "Escrito por",
+      "last-updated": "Última atualização:",
+      "breadcrumbs": {
+        "news": "Notícias"
+      }
+    }
+  }
+}

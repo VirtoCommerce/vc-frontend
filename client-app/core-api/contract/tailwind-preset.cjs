@@ -7,7 +7,10 @@
 // Regenerate with: yarn build:core-types
 const preset = {
   "safelist": [
-    "lg:inline"
+    "lg:inline",
+    "bg-additional-50",
+    "bg-neutral-100",
+    "bg-neutral-800"
   ],
   "theme": {
     "colors": {

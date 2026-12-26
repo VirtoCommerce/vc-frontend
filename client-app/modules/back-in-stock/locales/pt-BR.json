@@ -1,0 +1,40 @@
+{
+  "back_in_stock": {
+    "deactivate_modal": {
+      "cancel_button": "@:common.buttons.cancel",
+      "delete_button": "@:common.buttons.delete",
+      "message": "Tem certeza de que deseja cancelar a inscrição nas notificações de estoque de “{productName}”?",
+      "title": "Confirmar Exclusão"
+    },
+    "list_details": {
+      "empty_list_button": "Continuar navegando",
+      "empty_states": {
+        "no_data": {
+          "title": "Ainda não há alertas de reabastecimento",
+          "description": "Use “Alerta stock” em um produto fora de estoque e ele aparecerá aqui."
+        },
+        "no_results": {
+          "title": "Nenhum produto corresponde à sua pesquisa",
+          "description": "Verifique a ortografia ou tente outra palavra-chave."
+        }
+      }
+    },
+    "messages": {
+      "click_to_receive_alert": "Clique para receber um alerta",
+      "stock_alert": "Alerta de estoque",
+      "you_are_subscribed": "Você está inscrito! Avisaremos quando voltar ao estoque.",
+      "you_will_be_notified": "Você será notificado"
+    },
+    "navigation": {
+      "route_name": "Lista de Reabastecimento"
+    },
+    "subscriptions": {
+      "meta": {
+        "title": "Lista de Reabastecimento"
+      },
+      "reset_search": "Limpar pesquisa",
+      "search_button": "Pesquisar",
+      "search_placeholder": "Pesquisar por nome do produto"
+    }
+  }
+}

@@ -9,9 +9,10 @@ const en = { cultureName: "en-US", twoLetterLanguageName: "en", nativeName: "Eng
 const de = { cultureName: "de-DE", twoLetterLanguageName: "de", nativeName: "Deutsch (Deutschland)" };
 const pl = { cultureName: "pl-PL", twoLetterLanguageName: "pl", nativeName: "polski (Polska)" };
 
-const { getSlugInfo, broadcastEmit, currentLanguage, previousCultureSlug } = vi.hoisted(() => ({
+const { getSlugInfo, broadcastEmit, currentLanguage, previousCultureSlug, storeLanguages } = vi.hoisted(() => ({
   getSlugInfo: vi.fn(),
   broadcastEmit: vi.fn(),
+  storeLanguages: { value: [] as { cultureName: string; twoLetterLanguageName: string; nativeName: string }[] },
   currentLanguage: {
     value: { cultureName: "en-US", twoLetterLanguageName: "en", nativeName: "English (United States)" },
   },
@@ -20,7 +21,7 @@ const { getSlugInfo, broadcastEmit, currentLanguage, previousCultureSlug } = vi.
 
 vi.mock("@/core/composables/useLanguages", () => ({
   useLanguages: () => ({
-    supportedLanguages: ref([en, de, pl]),
+    supportedLanguages: ref(storeLanguages.value.length ? storeLanguages.value : [en, de, pl]),
     currentLanguage: ref(currentLanguage.value),
     pinLocale: vi.fn(),
     removeLocaleFromUrl: vi.fn(),
@@ -61,6 +62,27 @@ function mountSelector() {
 }
 
 describe("LanguageSelector", () => {
+  afterEach(() => {
+    storeLanguages.value = [];
+  });
+
+  it("names a language without its region when the store has one culture of it", () => {
+    expect(mountSelector().find('[data-culture-name="de-DE"]').text()).toBe("Deutsch");
+  });
+
+  it("keeps the region in the names of two cultures of one language", () => {
+    storeLanguages.value = [
+      en,
+      { cultureName: "pt-BR", twoLetterLanguageName: "pt", nativeName: "português (Brasil)" },
+      { cultureName: "pt-PT", twoLetterLanguageName: "pt", nativeName: "português (Portugal)" },
+    ];
+    const selector = mountSelector();
+
+    expect(selector.find('[data-culture-name="pt-BR"]').text()).toBe("português (Brasil)");
+    expect(selector.find('[data-culture-name="pt-PT"]').text()).toBe("português (Portugal)");
+    expect(selector.find('[data-culture-name="en-US"]').text()).toBe("English");
+  });
+
   it("renders every option flag as decorative, so each option is named by its own label only", () => {
     const options = mountSelector().findAll(".menu-item");
 
