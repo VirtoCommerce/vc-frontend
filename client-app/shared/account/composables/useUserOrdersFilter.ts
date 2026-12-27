@@ -222,6 +222,24 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     selectedDateFilterType.value.endDate = undefined;
   }
 
+  // The filters a link brings: both the popover and the list start from them.
+  function restoreFilters(data: OrdersFilterDataType): void {
+    filterData.value = {
+      statuses: [...data.statuses],
+      customerNames: [...(data.customerNames ?? [])],
+      startDate: data.startDate,
+      endDate: data.endDate,
+    };
+    appliedFilterData.value = {
+      ...filterData.value,
+      statuses: [...data.statuses],
+      customerNames: [...(data.customerNames ?? [])],
+    };
+    selectedDateFilterType.value = dateFilterTypes.value[0];
+    selectedDateFilterType.value.startDate = data.startDate;
+    selectedDateFilterType.value.endDate = data.endDate;
+  }
+
   // A status chip applies at once, and the filters popover picks the change up as its own starting point.
   function toggleStatusFilter(status: string): void {
     const statuses = appliedFilterData.value.statuses.includes(status)
@@ -273,6 +291,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     applyFilters,
     resetFilters,
     resetFilterData,
+    restoreFilters,
     removeFilterChipsItem,
     toggleStatusFilter,
     setFacetsLocalization,
