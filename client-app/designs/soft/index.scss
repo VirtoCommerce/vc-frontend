@@ -6,6 +6,7 @@
 
 @layer vc.design.kit {
   html[data-design="soft"] {
+    @include meta.load-css("blocks/vc-action-menu");
     @include meta.load-css("blocks/vc-container");
     @include meta.load-css("blocks/vc-line-item");
     @include meta.load-css("blocks/vc-product-actions");
@@ -24,6 +25,7 @@
   }
 
   html.dark[data-design="soft"] {
+    @include meta.load-css("dark/vc-action-menu");
     @include meta.load-css("dark/vc-line-item");
     @include meta.load-css("dark/vc-product-card");
     @include meta.load-css("dark/vc-product-image");
