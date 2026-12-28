@@ -5,7 +5,7 @@ export const PRODUCT_VARIATIONS_LAYOUT_PROPERTY_VALUES = {
   b2c: "B2C",
 };
 
-/** The server's default low stock threshold, for a store whose backend does not publish the setting. */
+/** Matches the server's default, for a store whose backend does not publish the setting. */
 export const DEFAULT_LOW_STOCK_THRESHOLD = 50;
 
 /** The product property the platform reads a product's brand name from, whatever its case. */
