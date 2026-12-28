@@ -23,14 +23,15 @@ const props = defineProps<IProps>();
 const DOMESTIC_COUNTRY_CODE = "USA";
 
 const lines = computed(() => {
-  const { firstName, lastName, name, line1, line2, city, regionId, regionName, postalCode, countryCode } =
+  const { organization, firstName, lastName, name, line1, line2, city, regionId, regionName, postalCode, countryCode } =
     props.address;
   const isDomestic = countryCode === DOMESTIC_COUNTRY_CODE;
   const region = isDomestic ? regionId || regionName : regionName;
   const regionLine = [region, postalCode].filter(Boolean).join(" ");
 
   return [
-    [firstName, lastName].filter(Boolean).join(" ") || name,
+    organization,
+    [firstName, lastName].filter(Boolean).join(" ") || (name === organization ? undefined : name),
     line1,
     line2,
     [city, regionLine].filter(Boolean).join(", "),
@@ -45,7 +46,9 @@ const contacts = computed(() =>
 
 <style lang="scss">
 .print-document-address {
-  @apply flex flex-col;
+  @apply flex min-w-0 flex-col;
+
+  word-break: break-word;
 
   &__contact {
     @apply text-neutral-600;

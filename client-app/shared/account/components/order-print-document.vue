@@ -97,7 +97,10 @@ const totals = computed(() => {
   });
 });
 
-const notes = computed<PrintDocumentNoteType[]>(() =>
-  props.order.comment ? [{ label: t("common.titles.order_comment"), text: props.order.comment }] : [],
-);
+const notes = computed<PrintDocumentNoteType[]>(() => [
+  ...(props.order.cancelReason
+    ? [{ label: t("shared.print_document.order.cancel_reason"), text: props.order.cancelReason }]
+    : []),
+  ...(props.order.comment ? [{ label: t("common.titles.order_comment"), text: props.order.comment }] : []),
+]);
 </script>

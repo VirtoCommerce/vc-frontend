@@ -18,7 +18,7 @@ export function useQuoteItemTotal() {
 
     const amount = price.amount * (item.selectedTierPrice?.quantity ?? 0);
 
-    return { ...price, amount, formattedAmount: n(amount, "currency") };
+    return { ...price, amount, formattedAmount: n(amount, { key: "currency", currency: price.currency.code }) };
   }
 
   return { getQuoteItemTotal };

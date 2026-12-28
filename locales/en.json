@@ -1422,7 +1422,8 @@
         "title": "Order confirmation",
         "number": "Order no.",
         "date": "Order date",
-        "total": "Total ({currency})"
+        "total": "Total ({currency})",
+        "cancel_reason": "Cancellation reason"
       },
       "cart": {
         "title": "Cart estimate",

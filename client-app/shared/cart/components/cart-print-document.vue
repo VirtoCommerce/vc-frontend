@@ -28,6 +28,7 @@ import {
 import { useFullCart } from "../composables";
 import type { CartTotalType } from "@/core/api/graphql/types";
 import type { PrintDocumentSumsType } from "@/shared/common/composables";
+import type { PrintDocumentItemGroupType } from "@/shared/common/types";
 import PrintDocument from "@/shared/common/components/print-document.vue";
 
 const { t, d, n } = useI18n();
@@ -55,7 +56,14 @@ const fields = computed(() => [
   { label: t("shared.print_document.cart.currency"), value: cart.value?.currency.code ?? "" },
 ]);
 
-const groups = computed(() => getGroups(selectedLineItems.value, cart.value?.currency.code));
+const groups = computed<PrintDocumentItemGroupType[]>(() => [
+  ...getGroups(selectedLineItems.value, cart.value?.currency.code),
+  {
+    id: "gifts",
+    title: t("shared.checkout.accepted_gifts.title"),
+    items: (cart.value?.gifts ?? []).map(({ id, name, quantity }) => ({ id, name, quantity })),
+  },
+]);
 
 const cartTotals = computed(() => (cart.value?.cartTotals ?? []).filter((total): total is CartTotalType => !!total));
 

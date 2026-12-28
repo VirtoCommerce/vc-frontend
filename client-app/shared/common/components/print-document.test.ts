@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
+import { PropertyValueTypes } from "@/core/api/graphql/types";
 import PrintDocument from "./print-document.vue";
-import type { MoneyType } from "@/core/api/graphql/types";
+import type { MoneyType, Property } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 
 const usePrintPageFooterMock = vi.hoisted(() => vi.fn());
@@ -18,7 +19,6 @@ vi.mock("@/core/composables", () => ({
   }),
   useWhiteLabeling: () => ({ logoUrl: computed(() => undefined) }),
 }));
-vi.mock("@/core/utilities", () => ({ getPropertyValue: (property: { value: string }) => property.value }));
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({
     t: (key: string, params?: Record<string, string>) => (params ? key + " " + JSON.stringify(params) : key),
@@ -94,15 +94,41 @@ describe("PrintDocument", () => {
     expect(wrapper.find("[data-test-id=print-document-parties-section]").exists()).toBe(false);
   });
 
-  it("prints the list price only when asked and when it differs", () => {
-    const groups = [{ id: "main", items: [item("a", { listPrice: money(12) }), item("b", { listPrice: money(10) })] }];
+  it("prints the list price and the list amount only for a discounted item", () => {
+    const wrapper = mountDocument({
+      groups: [
+        {
+          id: "main",
+          items: [
+            item("a", { listPrice: money(12), listTotal: money(24) }),
+            item("b", { listPrice: money(10), listTotal: money(20) }),
+          ],
+        },
+      ],
+    });
 
-    expect(mountDocument({ groups }).find("[data-test-id=print-document-list-price-label]").exists()).toBe(false);
+    const texts = (name: string) => wrapper.findAll(`[data-test-id=${name}]`).map((price) => price.text());
+    expect(texts("print-document-list-price-label")).toEqual(["$12"]);
+    expect(texts("print-document-list-total-label")).toEqual(["$24"]);
+  });
 
-    const listPrices = mountDocument({ groups, withListPrice: true }).findAll(
-      "[data-test-id=print-document-list-price-label]",
-    );
-    expect(listPrices.map((price) => price.text())).toEqual(["$12"]);
+  it("prints no list price for an item without an actual price", () => {
+    const wrapper = mountDocument({
+      groups: [{ id: "main", items: [item("a", { listPrice: money(12), actualPrice: undefined })] }],
+    });
+
+    expect(wrapper.find("[data-test-id=print-document-list-price-label]").exists()).toBe(false);
+  });
+
+  it("prints property values as they come, already formatted for display", () => {
+    const properties = [
+      { name: "ready", label: "Ready", value: "21.12.2026", propertyValueType: PropertyValueTypes.DateTime },
+      { name: "certified", label: "Certified", value: "No", propertyValueType: PropertyValueTypes.Boolean },
+    ] as Property[];
+    const wrapper = mountDocument({ groups: [{ id: "main", items: [item("a", { properties })] }] });
+
+    expect(wrapper.text()).toContain('{"label":"Ready","value":"21.12.2026"}');
+    expect(wrapper.text()).toContain('{"label":"Certified","value":"No"}');
   });
 
   it("marks the grand total and prints a pending amount as text", () => {

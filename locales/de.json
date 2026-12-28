@@ -135,7 +135,7 @@
       "properties": "Eigenschaften",
       "price_per_item": "Preis pro Artikel",
       "created": "Erstellt",
-      "purchase_order_number": "Bestellnummer",
+      "purchase_order_number": "Kundenbestellnummer",
       "promotion_code": "Aktionscode",
       "secure_checkout": "Sicherer Checkout",
       "creates": "Erstellt",
@@ -1422,7 +1422,8 @@
         "title": "Auftragsbestätigung",
         "number": "Bestell-Nr.",
         "date": "Bestelldatum",
-        "total": "Gesamt ({currency})"
+        "total": "Gesamt ({currency})",
+        "cancel_reason": "Stornierungsgrund"
       },
       "cart": {
         "title": "Warenkorb-Kostenvoranschlag",

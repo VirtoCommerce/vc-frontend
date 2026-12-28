@@ -1422,7 +1422,8 @@
         "title": "Confirmación del pedido",
         "number": "N.º de pedido",
         "date": "Fecha del pedido",
-        "total": "Total ({currency})"
+        "total": "Total ({currency})",
+        "cancel_reason": "Motivo de cancelación"
       },
       "cart": {
         "title": "Presupuesto del carrito",

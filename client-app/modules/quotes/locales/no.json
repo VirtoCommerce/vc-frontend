@@ -81,6 +81,7 @@
       "title": "Tilbud",
       "number": "Tilbudsnr.",
       "date": "Tilbudsdato",
+      "valid_until": "Gyldig til",
       "total": "Tilbud totalt ({currency})",
       "note": "Tilbudte priser forutsetter at selgeren aksepterer bestillingen. Dette tilbudet er ikke en faktura."
     }

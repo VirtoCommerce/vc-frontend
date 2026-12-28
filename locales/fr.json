@@ -1422,7 +1422,8 @@
         "title": "Confirmation de commande",
         "number": "N° de commande",
         "date": "Date de commande",
-        "total": "Total ({currency})"
+        "total": "Total ({currency})",
+        "cancel_reason": "Motif d'annulation"
       },
       "cart": {
         "title": "Estimation du panier",

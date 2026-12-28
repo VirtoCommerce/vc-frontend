@@ -1,4 +1,5 @@
 fragment quoteAddressFields on QuoteAddressType {
+  organization
   firstName
   lastName
   line1

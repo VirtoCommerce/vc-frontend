@@ -8,6 +8,7 @@ query GetQuote($id: String, $storeId: String, $userId: String, $currencyCode: St
     id
     number
     createdDate
+    expirationDate
     cancelledDate
     cancelReason
     comment

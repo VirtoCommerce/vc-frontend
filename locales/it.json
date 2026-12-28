@@ -1422,7 +1422,8 @@
         "title": "Conferma d'ordine",
         "number": "N. ordine",
         "date": "Data dell'ordine",
-        "total": "Totale ({currency})"
+        "total": "Totale ({currency})",
+        "cancel_reason": "Motivo dell'annullamento"
       },
       "cart": {
         "title": "Preventivo del carrello",

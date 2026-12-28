@@ -1422,7 +1422,8 @@
         "title": "订单确认",
         "number": "订单号",
         "date": "订单日期",
-        "total": "合计（{currency}）"
+        "total": "合计（{currency}）",
+        "cancel_reason": "取消原因"
       },
       "cart": {
         "title": "购物车估价单",

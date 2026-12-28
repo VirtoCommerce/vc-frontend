@@ -81,6 +81,7 @@
       "title": "Offert",
       "number": "Offertnr",
       "date": "Offertdatum",
+      "valid_until": "Giltig till",
       "total": "Offert totalt ({currency})",
       "note": "Offererade priser gäller under förutsättning att säljaren godkänner beställningen. Denna offert är ingen faktura."
     }

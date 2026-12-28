@@ -9,7 +9,9 @@
     </div>
 
     <div class="print-document-head__id">
-      <VcTypography v-if="title" tag="h1" class="print-document-head__title">{{ title }}</VcTypography>
+      <VcTypography v-if="title" tag="h1" variant="base" class="print-document-head__title">
+        {{ title }}
+      </VcTypography>
 
       <dl class="print-document-head__fields">
         <template v-for="field in filledFields" :key="field.label">
@@ -67,8 +69,9 @@ const filledFields = computed(() => props.fields.filter((field) => !!field.value
   &__title {
     --vc-typography-font-size: theme("fontSize.2xl");
     --vc-typography-font-weight: theme("fontWeight.black");
+    --vc-typography-text-transform: uppercase;
 
-    @apply mb-1.5;
+    @apply mb-1.5 font-heading leading-tight tracking-wide;
   }
 
   &__fields {

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, ref } from "vue";
 import CartPrintDocument from "./cart-print-document.vue";
 import type { MoneyType } from "@/core/api/graphql/types";
-import type { PrintDocumentTotalType } from "@/shared/common/types";
+import type { PrintDocumentItemGroupType, PrintDocumentTotalType } from "@/shared/common/types";
 
 interface IState {
   cart?: Record<string, unknown>;
@@ -14,7 +14,11 @@ interface IState {
 
 const state = vi.hoisted((): IState => ({}));
 
-const PrintDocumentStub = vi.hoisted(() => ({ name: "PrintDocumentStub", props: ["totals"], template: "<div />" }));
+const PrintDocumentStub = vi.hoisted(() => ({
+  name: "PrintDocumentStub",
+  props: ["totals", "groups"],
+  template: "<div />",
+}));
 
 vi.mock("@/shared/common/components/print-document.vue", () => ({ default: PrintDocumentStub }));
 vi.mock("../composables", () => ({
@@ -105,6 +109,16 @@ describe("CartPrintDocument", () => {
     state.deliveryAddress = { line1: "1 Test Street" };
 
     expect(getTotal("tax")).toMatchObject({ value: money(0) });
+  });
+
+  it("prints the accepted gifts as their own group", () => {
+    state.cart = { ...state.cart, gifts: [{ id: "gift-1", name: "Mug", quantity: 2, promotionId: "p" }] };
+
+    const { groups } = mountDocument().findComponent(defineComponent(PrintDocumentStub)).props() as {
+      groups: PrintDocumentItemGroupType[];
+    };
+
+    expect(groups.at(-1)).toMatchObject({ id: "gifts", items: [{ id: "gift-1", name: "Mug", quantity: 2 }] });
   });
 
   it("prints a tax the store already computed as its amount", () => {

@@ -1422,7 +1422,8 @@
         "title": "Tilausvahvistus",
         "number": "Tilausnro",
         "date": "Tilauspäivä",
-        "total": "Yhteensä ({currency})"
+        "total": "Yhteensä ({currency})",
+        "cancel_reason": "Peruutuksen syy"
       },
       "cart": {
         "title": "Ostoskorin arvio",
