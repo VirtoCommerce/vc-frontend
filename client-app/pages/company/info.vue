@@ -224,7 +224,7 @@
 
             <template #desktop-body>
               <tr v-for="address in addresses" :key="address.id" class="even:bg-neutral-50">
-                <td class="px-4 py-3 text-center">
+                <td class="px-4 py-3 text-center print:p-1.5">
                   <VcTooltip placement="bottom-start" width="max-content">
                     <template #trigger>
                       <VcIcon
@@ -251,7 +251,7 @@
                   </VcTooltip>
                 </td>
 
-                <td class="px-5 py-3">
+                <td class="px-5 py-3 print:p-1.5">
                   <span>{{ address.line1 }}</span>
 
                   <template v-if="address.city">, {{ address.city }}</template>
@@ -259,26 +259,26 @@
                   <template v-if="address.regionName">, {{ address.regionName }}</template>
                 </td>
 
-                <td class="px-5 py-3">
+                <td class="px-5 py-3 print:p-1.5">
                   {{ address.countryName }}
                 </td>
 
-                <td class="px-5 py-3 text-center">
+                <td class="px-5 py-3 text-center print:p-1.5">
                   {{ address.postalCode }}
                 </td>
 
-                <td class="px-5 py-3">
+                <td class="px-5 py-3 print:p-1.5">
                   {{ address.description }}
                 </td>
 
-                <td :class="{ 'text-right': !canEditOrganization }" class="px-5 py-3 text-center">
+                <td :class="{ 'text-right': !canEditOrganization }" class="px-5 py-3 text-center print:p-1.5">
                   <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="outline-dark">
                     <VcIcon name="apply" />
                     {{ $t("pages.company.info.labels.default") }}
                   </VcChip>
                 </td>
 
-                <td v-if="canEditOrganization" class="px-5 py-3 text-center">
+                <td v-if="canEditOrganization" class="px-5 py-3 text-center print:p-1.5">
                   <AddressDropdownMenu
                     :address="address"
                     class="inline-block"

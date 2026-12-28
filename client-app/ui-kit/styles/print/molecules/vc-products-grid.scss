@@ -13,8 +13,12 @@
   &__wrapper {
     @apply gap-3;
 
-    // A short grid keeps the one row it was cut to; a full grid prints four cards a row,
-    // as category-products.vue prints the category list.
+    // The cards were cut to one row of the screen, and a sheet has fewer columns than the screen.
+    #{$short} & {
+      @apply grid-flow-col grid-cols-none auto-cols-[minmax(0,25%)];
+    }
+
+    // Four cards a row, as category-products.vue prints the category list.
     #{$full} & {
       --cols: 4;
     }

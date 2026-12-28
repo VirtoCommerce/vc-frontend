@@ -343,7 +343,8 @@ The rules for block files:
   utility wins. A transition class that is a BEM modifier (`bottom-header__dropdown--closed`) is restyled like any modifier.
 
 Print rules sit in `vc.print` and win in print, so a block file needs no screen-only `@media` and
-never restates print. Token values apply in print too, except the frame's side space, column, gap and header and footer
+never restates print. Token values apply in print too, except those a print rule sets for its block
+(`ui-kit/styles/print/**`, such as the price size in a line item) and the frame's side space, column, gap and header and footer
 offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still applies)
 ([Page frame](#page-frame)).
 

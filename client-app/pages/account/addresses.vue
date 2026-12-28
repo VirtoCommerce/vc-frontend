@@ -96,22 +96,24 @@
 
           <template #desktop-body>
             <tr v-for="address in addresses" :key="address.id" class="even:bg-neutral-50">
-              <td class="overflow-hidden text-ellipsis p-5">{{ address.firstName }} {{ address.lastName }}</td>
+              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
+                {{ address.firstName }} {{ address.lastName }}
+              </td>
 
-              <td class="overflow-hidden text-ellipsis p-5">
+              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
                 {{ address.countryCode }} {{ address.regionName }} {{ address.city }} {{ address.line1 }}
                 {{ address.postalCode }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5">
+              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
                 {{ address.phone }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5">
+              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
                 {{ address.email }}
               </td>
 
-              <td class="p-5 text-end">
+              <td class="p-5 text-end print:p-1.5">
                 <AddressDropdownMenu
                   class="inline-block"
                   :address="address"

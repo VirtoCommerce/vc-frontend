@@ -188,7 +188,7 @@ const columns = computed<VcTableColumnType[]>(() => [
     id: "status",
     title: t("quotes.status_label"),
     sortable: true,
-    classes: "px-3",
+    classes: "px-3 print:px-1.5",
   },
   {
     id: "total",
