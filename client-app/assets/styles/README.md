@@ -475,7 +475,8 @@ While the design shows, its `styles.json` replaces the theme's own styles; witho
 - The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
   loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
   storefront's config, autoprefixer for `.browserslistrc`, ui-kit icons inlined. It shows the CSS at once unless
-  it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. It answers the newest
+  it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. A theme whose
+  sources compile to no CSS shows and is reported, because Site Builder refuses to save it. It answers the newest
   `themeSources` with `themeBuilt`: the CSS, the sources' hash, the storefront version, the violations (what
   Site Builder refuses) and the hints (the [design rules](#checks), which it does not).
 - Site Builder publishes the CSS; the theme snapshot names it in `design`, as a path of its endpoint on the
