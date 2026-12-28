@@ -11,7 +11,8 @@ import type { IThemeFileFont, IThemeGoogleFont, IThemeStyles, ThemeFontType } fr
 
 type AssetUrlResolverType = (url: string, assetsBaseUrl: string | undefined) => string | undefined;
 
-const THEME_STYLES_ID = "vc-theme-styles";
+export const THEME_STYLES_ID = "vc-theme-styles";
+export const THEME_FONTS_ATTRIBUTE = "data-theme-fonts";
 const GOOGLE_FONTS_URL = "https://fonts.googleapis.com/css2";
 const FAMILY_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9 ]{0,62}[A-Za-z0-9])?$/;
 const DEFAULT_FONT_WEIGHT = 400;
@@ -152,15 +153,16 @@ function createFontFaces(font: IThemeFileFont, resolveUrl: (url: string) => stri
 }
 
 /**
- * The styles' fonts as stylesheet text, as the storefront loads them: an `@import` of each Google font, first, then
- * an `@font-face` of each font file the asset library holds. A family is checked by name and an address by
+ * The styles' fonts, as the storefront loads them: `hrefs` are the Google fonts' stylesheets, and `css` holds an
+ * `@font-face` of each font file the asset library holds. A family is checked by name and an address by
  * `resolveUrl`, as for the storefront's own fonts.
  */
-export function getThemeFontsCss(styles: IThemeStyles, resolveUrl: (url: string) => string | undefined): string {
+export function getThemeFonts(
+  styles: IThemeStyles,
+  resolveUrl: (url: string) => string | undefined,
+): { hrefs: string[]; css: string } {
   const fonts = getFonts(styles);
-  const imports = fonts
-    .filter((font) => font.source === "google")
-    .map((font) => `@import url("${getGoogleFontsUrl(font)}");`);
+  const hrefs = fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl);
   const faces = fonts
     .filter((font) => font.source === "file")
     .flatMap((font) =>
@@ -171,7 +173,7 @@ export function getThemeFontsCss(styles: IThemeStyles, resolveUrl: (url: string)
       ),
     );
 
-  return [...imports, ...faces].join("\n");
+  return { hrefs, css: faces.join("\n") };
 }
 
 function applyVariables(styles: IThemeStyles | undefined): void {
@@ -190,7 +192,7 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
     const fonts = getFonts(styles);
 
     replaceStylesheetLinks(
-      "data-theme-fonts",
+      THEME_FONTS_ATTRIBUTE,
       fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl),
       FONT_LOAD_WARNING,
     );

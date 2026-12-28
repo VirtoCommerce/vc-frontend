@@ -1,16 +1,13 @@
 import postcss from "postcss";
 import colorsSource from "@/assets/styles/_colors.scss?raw";
 import {
-  checkBlockSelector,
+  checkFileSelector,
   checkPresetSelector,
-  checkStyledBlock,
   checkTokensSelector,
-  colorProblem,
+  declarationProblem,
   dropShadowSteps,
-  isCustomProperty,
-  isOnPresetRoot,
   isOwnToken,
-  OS_COLOR_SCHEME,
+  mediaProblem,
   readColorSemantics,
   stripPrefix,
   unescapeIdent,
@@ -20,7 +17,7 @@ import { validateThemeCss } from "./css-validator";
 import { getDropShadows } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
 import type { IThemeFiles } from "@/core/utilities/design/theme-folder";
-import type { AnyNode, AtRule, Declaration, Root, Rule } from "postcss";
+import type { AnyNode, AtRule, Root, Rule } from "postcss";
 
 // The rules Site Builder refuses a theme's CSS for, and, as hints under `style/`, the rules
 // `scripts/check-designs.ts` applies to the bundled designs.
@@ -31,6 +28,10 @@ const BLOCKS = new Set(__SB_THEME_FACTS__.blocks);
 const KIT_BLOCKS = new Set(__SB_THEME_FACTS__.kitBlocks);
 const SEMANTICS: ReadonlySet<string> = readColorSemantics(colorsSource);
 const DROPS = dropShadowSteps(getDropShadows());
+const MEDIA_PROBLEMS = {
+  "os-theme": "follows the OS theme, not the storefront's html.dark",
+  print: "holds print rules; a design has none, as the storefront prints in its own styles",
+};
 
 /** Where a compiled node comes from in the theme folder. */
 export type LocateType = (node: AnyNode) => { file: string; line: number };
@@ -54,7 +55,6 @@ export interface IThemeCssContext {
 }
 
 export interface IThemeCssChecks {
-  /** What Site Builder refuses the CSS for. */
   violations: IThemeViolation[];
   /** The bundled designs' style rules: the server takes the theme anyway, and the preview applies it. */
   hints: IThemeViolation[];
@@ -131,8 +131,7 @@ function selectorProblem(selector: string, { kind, block }: IPlace, theme: strin
     return `"${selector}": a ${kind} file's rules sit below ${html}[data-design="${theme}"], where index.scss loads it`;
   }
 
-  // The file's own block counts even where no component defines it: `blockHints` reports that, by its name.
-  return checkBlockSelector(below, block, kind) ?? checkStyledBlock(below, new Set([...BLOCKS, block]));
+  return checkFileSelector(below, block, kind, BLOCKS);
 }
 
 function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType): void {
@@ -177,31 +176,6 @@ function ownTokens(root: Root, placeOfNode: (node: AnyNode) => IPlace | undefine
   return names;
 }
 
-function declarationProblem(
-  node: Declaration,
-  place: IPlace,
-  theme: string,
-  reads: ReadonlySet<string>,
-): string | undefined {
-  const { kind } = place;
-
-  if (kind === "tokens" && !isCustomProperty(node.prop)) {
-    return "_tokens.scss sets custom properties only";
-  }
-
-  if (kind === "preset") {
-    return isOnPresetRoot(node, theme) && !unescapeIdent(node.prop).startsWith("--vc-")
-      ? "the preset's html takes public --vc-* tokens only"
-      : colorProblem(node, SEMANTICS, { isPreset: true }, DROPS);
-  }
-
-  if (kind === "tokens") {
-    return colorProblem(node, reads, { noPrivate: true, tokenBlocks: BLOCKS }, DROPS);
-  }
-
-  return colorProblem(node, reads, { ownBlock: ownBlockOf(place) }, DROPS);
-}
-
 /** A block or dark file named after no component's block. */
 function blockHints(paths: string[], files: IThemeFiles): IThemeViolation[] {
   return paths
@@ -216,7 +190,10 @@ function blockHints(paths: string[], files: IThemeFiles): IThemeViolation[] {
     }));
 }
 
-/** The rules of `scripts/check-designs.ts`, on the file each compiled node comes from. */
+/**
+ * The rules of `scripts/check-designs.ts` on layers, selectors, colours and `@media`, on the file each compiled node
+ * comes from. Not its list of at-rules: a theme may hold the `@keyframes` and `@font-face` Site Builder takes.
+ */
 function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: ReportType): void {
   const files = getThemeFiles(theme);
   const place = (node: AnyNode) => placeOf(locate(node).file, files);
@@ -232,7 +209,8 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
 
   root.walkDecls((node) => {
     const at = place(node);
-    const problem = at && declarationProblem(node, at, theme, reads);
+    const problem =
+      at && declarationProblem(node, { kind: at.kind, name: theme, ownBlock: ownBlockOf(at) }, BLOCKS, reads, DROPS);
 
     if (problem) {
       report(node, `${HINT}color`, `${node.prop}: ${problem}`);
@@ -240,8 +218,10 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
   });
 
   root.walkAtRules("media", (node) => {
-    if (OS_COLOR_SCHEME.test(node.params)) {
-      report(node, `${HINT}media`, `@media ${node.params} follows the OS theme, not the storefront's html.dark`);
+    const problem = mediaProblem(node.params);
+
+    if (problem) {
+      report(node, `${HINT}media`, `@media ${node.params} ${MEDIA_PROBLEMS[problem]}`);
     }
   });
 }

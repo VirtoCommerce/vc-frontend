@@ -57,6 +57,7 @@ export type PreviewV2MessageType =
 export interface ISceneLookMessage {
   type: "sceneLook";
   id: string;
+  /** The palette must be complete: the scene has no other one under it. */
   preset: Record<string, string>;
   darkPreset?: Record<string, string>;
   styles?: IThemeStyles;
@@ -64,7 +65,6 @@ export interface ISceneLookMessage {
   fonts?: string[];
 }
 
-/** What the design gallery asks for. */
 export type GalleryMessageType = { type: "sceneKit" } | ISceneLookMessage | { type: "presets" };
 
 /** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
@@ -76,8 +76,9 @@ export interface IThemeViolation {
 }
 
 /**
- * Sent after the newest `themeSources` (a build that a newer one overtakes sends nothing): the theme's CSS, empty
- * when Sass or Tailwind failed, with `error` set.
+ * Sent after the newest `themeSources` (a build that a newer one overtakes sends nothing): the theme's CSS. It
+ * is empty with `error` set when the build failed, and without `error` when `theme` is no theme's name, its
+ * `index.scss` is missing, or the theme writes no CSS.
  */
 export interface IThemeBuiltData {
   theme: string;
@@ -101,7 +102,7 @@ export interface ISceneKitData {
   html: string;
   /** The storefront's stylesheets, without the theme's and the designs' own; the font files the scene needs are in it. */
   css: string;
-  /** Stylesheets of another origin, which cannot be read here, but Google's fonts: `css` holds those. */
+  /** Stylesheets the frame must link: other origins' ones, and Google font stylesheets that could not be read. */
   cssHrefs?: string[];
   /** A bundled design's CSS, under `html[data-design="<name>"]`; `""` for the classic design. */
   designs: Record<string, string>;

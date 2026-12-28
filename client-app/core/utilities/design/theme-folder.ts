@@ -29,7 +29,10 @@ export interface IThemeFiles {
   dark: string;
 }
 
-/** `sb-` and lowercase words joined by `-`, without `-draft`: a theme never takes a bundled design's name. */
+/**
+ * `sb-` and lowercase words joined by `-`, without `-draft`. A bundled design's folder must not start with `sb-`, so
+ * that no theme takes its name; no check enforces it in a fork.
+ */
 export function isThemeName(value: unknown): value is string {
   return (
     typeof value === "string" &&

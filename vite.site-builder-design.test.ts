@@ -21,6 +21,7 @@ import {
   designFactsDefine,
   findFunctionKeys,
   readTokenFallbacks,
+  warnOfExtraPresets,
 } from "./vite.site-builder-design.js";
 
 describe("findFunctionKeys", () => {
@@ -36,6 +37,31 @@ describe("findFunctionKeys", () => {
       "theme.extend.spacing",
       "theme.extend.fontFamily.sans.1",
     ]);
+  });
+});
+
+describe("warnOfExtraPresets", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    [2, 0],
+    [3, 1],
+  ])("of %i Tailwind presets warns %i times", (count, warnings) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    warnOfExtraPresets(Array.from({ length: count }, () => ({})));
+
+    expect(warn).toHaveBeenCalledTimes(warnings);
+  });
+
+  it("knows every preset of the project's own config", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    designFactsDefine();
+
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("presets"));
   });
 });
 
@@ -65,7 +91,6 @@ describe("collectThemeBlocks", () => {
   it("skips a file it cannot parse with one warning that names it", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    // A component is still a block by its file name.
     expect([...collectThemeBlocks(root).blocks].sort((a, b) => a.localeCompare(b))).toEqual(["good", "indented"]);
     expect(warn.mock.calls.map(([message]) => String(message)).sort((a, b) => a.localeCompare(b))).toEqual([
       expect.stringContaining(`${path.join("client-app", "indented.vue")},`),

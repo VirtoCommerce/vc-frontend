@@ -7,7 +7,9 @@ import type { Declaration } from "postcss";
 export type FileKindType = "tokens" | "blocks" | "dark";
 
 /** A media query on the OS colour scheme. */
-export const OS_COLOR_SCHEME = /prefers-color-scheme/i;
+const OS_COLOR_SCHEME = /prefers-color-scheme/i;
+/** The same as in postcss.sfc-layers.cjs, by which the build moves print rules to vc.print. */
+const PRINT_QUERY = /^\s*(?:only\s+)?print\b/i;
 const COLOR_SEMANTIC = /^[ \t]*(--[\w-]+)[ \t]*:/gm;
 
 /** The kit names its public colour tokens `…color…`, `…bg…`, `…-text`, `…-border` or `…-icon`. */
@@ -513,4 +515,56 @@ export function isOnPresetRoot(node: Declaration, preset: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Why no design holds a `@media` with these params: it follows the OS theme, or its every query is for print. */
+export function mediaProblem(params: string): "os-theme" | "print" | undefined {
+  if (OS_COLOR_SCHEME.test(params)) {
+    return "os-theme";
+  }
+
+  return params.split(",").every((query) => PRINT_QUERY.test(query)) ? "print" : undefined;
+}
+
+/** Why a selector, without the design's own html, may not stand in `block`'s file, or `null`. */
+export function checkFileSelector(
+  selector: string,
+  block: string,
+  kind: "blocks" | "dark",
+  blocks: ReadonlySet<string>,
+): string | null {
+  // The file's own block counts even where no component defines it: that is reported once, by the file's name.
+  return checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, new Set([...blocks, block]));
+}
+
+/** The file a declaration stands in. */
+export interface IDeclarationPlace {
+  kind: FileKindType | "preset";
+  /** The design's or the preset's name. */
+  name: string;
+  /** See `IColorPlace`. */
+  ownBlock?: string;
+}
+
+/** Why a declaration may not stand in its file, or `undefined`. */
+export function declarationProblem(
+  node: Declaration,
+  { kind, name, ownBlock }: IDeclarationPlace,
+  blocks: ReadonlySet<string>,
+  semantics: ReadonlySet<string>,
+  drops: ReadonlySet<string>,
+): string | undefined {
+  if (kind === "preset") {
+    return isOnPresetRoot(node, name) && !unescapeIdent(node.prop).startsWith("--vc-")
+      ? "the preset's html takes public --vc-* tokens only"
+      : colorProblem(node, semantics, { isPreset: true }, drops);
+  }
+
+  if (kind === "tokens") {
+    return isCustomProperty(node.prop)
+      ? colorProblem(node, semantics, { noPrivate: true, tokenBlocks: blocks }, drops)
+      : "_tokens.scss sets custom properties only";
+  }
+
+  return colorProblem(node, semantics, { ownBlock }, drops);
 }

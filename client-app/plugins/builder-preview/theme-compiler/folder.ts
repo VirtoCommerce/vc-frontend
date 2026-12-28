@@ -19,8 +19,8 @@ const TOMBSTONE_KEY = "$deleted";
 const TOMBSTONE_MAX_LENGTH = 64;
 
 const TOKEN_NAME = /^[a-z0-9_]+$/;
-const SPACE = "[ \\t\\n\\r\\f]";
-const NUMBER = "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:e[+-]?[0-9]+)?";
+const SPACE = String.raw`[ \t\n\r\f]`;
+const NUMBER = String.raw`[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?`;
 const CHANNEL = `${NUMBER}%?`;
 const HUE = `${NUMBER}(?:deg|grad|rad|turn)?`;
 
@@ -30,7 +30,7 @@ function colorFunction(name: string, first: string): string {
   const withCommas = `${first}${comma}${CHANNEL}${comma}${CHANNEL}(?:${comma}${CHANNEL})?`;
   const withSpaces = `${first}${SPACE}+${CHANNEL}${SPACE}+${CHANNEL}(?:${SPACE}*/${SPACE}*${CHANNEL})?`;
 
-  return `${name}\\(${SPACE}*(?:${withCommas}|${withSpaces})${SPACE}*\\)`;
+  return String.raw`${name}\(${SPACE}*(?:${withCommas}|${withSpaces})${SPACE}*\)`;
 }
 
 /** The colours Site Builder takes in a preset. */
