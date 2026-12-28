@@ -46,6 +46,13 @@ describe("validateThemeCss", () => {
   it.each([
     ["layer", "a rule outside a layer", `${HTML} { margin: 0 }`],
     ["layer", "another layer", inLayer(`${HTML} { margin: 0 }`, "utilities")],
+    ["layer", "an escaped dot in a layer's name", inLayer(`${HTML} { margin: 0 }`, "vc\\.design.app")],
+    [
+      "layer",
+      "an escaped dot in the preset layer's name",
+      inLayer('html[data-design="sb-test"] { margin: 0 }', "vc\\2e preset"),
+    ],
+    ["layer", "an escaped dot in a list of layers", "@layer theme, vc\\.preset;"],
     ["layer", "a nested layer", inLayer("@layer theme;")],
     ["layer", "@scope", inLayer("@scope (.a) { .b { margin: 0 } }")],
     ["layer", "@import", '@import "a.css";'],

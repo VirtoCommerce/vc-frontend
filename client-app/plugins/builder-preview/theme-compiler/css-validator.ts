@@ -149,7 +149,10 @@ function isKeyframeSelector(prelude: ICssToken[]): boolean {
   });
 }
 
-/** Idents joined by dots, separated by commas; `undefined` when the prelude is anything else. */
+/**
+ * Idents joined by dots, separated by commas; `undefined` when the prelude is anything else. A dot inside an ident
+ * stays escaped: `vc\.preset` is one top-level layer, not `vc.preset`.
+ */
 function readLayerNames(prelude: ICssToken[]): string[] | undefined {
   const names: string[] = [];
 
@@ -170,7 +173,7 @@ function readLayerNames(prelude: ICssToken[]): string[] | undefined {
       return undefined;
     }
 
-    names.push(parts.map(({ value }) => value).join(""));
+    names.push(parts.map(({ kind, value }) => (kind === "ident" ? value.replaceAll(".", "\\.") : value)).join(""));
   }
 
   return names;
