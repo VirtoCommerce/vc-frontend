@@ -172,4 +172,36 @@ describe("compileTheme", () => {
       }),
     ]);
   });
+
+  it.each(['html[data-preset="sb-test"]:foo(:)', 'html[data-preset="sb-test"] .vc-button:foo(:)'])(
+    "builds a theme whose preset file has the selector %s, which the hints' parser cannot read",
+    async (selector) => {
+      const build = await compileTheme(
+        "sb-test",
+        {
+          ...PRESETS,
+          ...themeOf(".vc-widget {\n  margin: 0;\n}"),
+          "assets/presets/sb-test.scss": `@layer vc.preset {\n  ${selector} {\n    --vc-button-radius: 0;\n  }\n}`,
+        },
+        undefined,
+      );
+
+      expect(build.error).toBeUndefined();
+      expect(build.css).toContain(":foo(:)");
+    },
+  );
+
+  it("hints once at a file named after no component's block, not at each selector in it", async () => {
+    const file = "designs/sb-test/blocks/no-such-block.scss";
+    const { hints } = await compileTheme(
+      "sb-test",
+      {
+        [INDEX]: themeOf("")[INDEX].replace("vc.design.kit", "vc.design.app").replace("vc-widget", "no-such-block"),
+        [file]: ".no-such-block {\n  margin: 0;\n}\n\n.no-such-block__title {\n  margin: 0;\n}",
+      },
+      undefined,
+    );
+
+    expect(hints).toEqual([expect.objectContaining({ file, line: 0, rule: "style/block" })]);
+  });
 });

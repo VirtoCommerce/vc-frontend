@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Logger } from "@/core/utilities";
+import { THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { setupThemePreview } from "./theme-preview";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IPublishedTheme } from "./types";
@@ -173,7 +174,7 @@ describe("the designer's look in a new tab", () => {
     );
 
     const ready = setupThemePreview("B2B-store");
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
     await ready;
     expect(shownTheme()?.design?.name).toBe("sb-example");
 

@@ -24,7 +24,7 @@ import type { AnyNode, AtRule, Root, Rule } from "postcss";
 
 const HINT = "style/";
 
-const BLOCKS = new Set(__SB_THEME_FACTS__.blocks);
+const BLOCKS: ReadonlySet<string> = new Set(__SB_THEME_FACTS__.blocks);
 const KIT_BLOCKS = new Set(__SB_THEME_FACTS__.kitBlocks);
 const SEMANTICS: ReadonlySet<string> = readColorSemantics(colorsSource);
 const DROPS = dropShadowSteps(getDropShadows());
@@ -43,6 +43,8 @@ interface IPlace {
   kind: "tokens" | "blocks" | "dark" | "preset";
   file: string;
   block: string;
+  /** Every component's block, and the file's own even where no component defines it: `blockHints` reports that. */
+  blocks: ReadonlySet<string>;
   layer: string;
 }
 
@@ -97,30 +99,31 @@ function isKeyframeStep(rule: Rule): boolean {
 
 function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
   const block = file.slice(file.lastIndexOf("/") + 1, -".scss".length);
+  const blocks = BLOCKS.has(block) ? BLOCKS : new Set([...BLOCKS, block]);
   const blockLayer = KIT_BLOCKS.has(block) ? "vc.design.kit" : "vc.design.app";
 
   if (file === files.tokens) {
-    return { kind: "tokens", file, block, layer: "theme" };
+    return { kind: "tokens", file, block, blocks: BLOCKS, layer: "theme" };
   }
 
   if (file === files.presetStyles) {
-    return { kind: "preset", file, block, layer: "vc.preset" };
+    return { kind: "preset", file, block, blocks: BLOCKS, layer: "vc.preset" };
   }
 
   if (file.startsWith(files.blocks) || file.startsWith(files.dark)) {
-    return { kind: file.startsWith(files.dark) ? "dark" : "blocks", file, block, layer: blockLayer };
+    return { kind: file.startsWith(files.dark) ? "dark" : "blocks", file, block, blocks, layer: blockLayer };
   }
 
   return undefined;
 }
 
-function selectorProblem(selector: string, { kind, block }: IPlace, theme: string): string | null {
+function selectorProblem(selector: string, { kind, block, blocks }: IPlace, theme: string): string | null {
   if (kind === "tokens") {
     return checkTokensSelector(selector, theme);
   }
 
   if (kind === "preset") {
-    return checkPresetSelector(selector, theme, BLOCKS);
+    return checkPresetSelector(selector, theme, blocks);
   }
 
   const below = stripPrefix(selector, kind, theme, true);
@@ -131,7 +134,16 @@ function selectorProblem(selector: string, { kind, block }: IPlace, theme: strin
     return `"${selector}": a ${kind} file's rules sit below ${html}[data-design="${theme}"], where index.scss loads it`;
   }
 
-  return checkFileSelector(below, block, kind, BLOCKS);
+  return checkFileSelector(below, block, kind, blocks);
+}
+
+/** A check of a selector it cannot read throws; the security subset reports that selector. */
+function problemOf(check: () => string | null | undefined): string | null | undefined {
+  try {
+    return check();
+  } catch {
+    return null;
+  }
 }
 
 function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType): void {
@@ -140,14 +152,7 @@ function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType)
   }
 
   for (const selector of rule.selectors) {
-    let problem: string | null;
-
-    try {
-      problem = selectorProblem(selector, place, theme);
-    } catch {
-      // The security subset reports a selector it cannot read.
-      problem = null;
-    }
+    const problem = problemOf(() => selectorProblem(selector, place, theme));
 
     if (problem) {
       report(rule, `${HINT}selector`, problem);
@@ -194,9 +199,10 @@ function blockHints(paths: string[], files: IThemeFiles): IThemeViolation[] {
  * The rules of `scripts/check-designs.ts` on layers, selectors, colours and `@media`, on the file each compiled node
  * comes from. Not its list of at-rules: a theme may hold the `@keyframes` and `@font-face` Site Builder takes.
  */
-function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: ReportType): void {
+function checkStyle(root: Root, { theme, paths, locate }: IThemeCssContext, report: ReportType): void {
   const files = getThemeFiles(theme);
-  const place = (node: AnyNode) => placeOf(locate(node).file, files);
+  const places = new Map(paths.map((path) => [path, placeOf(path, files)]));
+  const place = (node: AnyNode) => places.get(locate(node).file);
   const reads = new Set([...SEMANTICS, ...ownTokens(root, place)]);
 
   root.walkRules((rule) => {
@@ -216,7 +222,7 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
 
     const semantics = at.kind === "preset" ? SEMANTICS : reads;
     const declarationPlace = { kind: at.kind, name: theme, ownBlock: ownBlockOf(at) };
-    const problem = declarationProblem(node, declarationPlace, BLOCKS, semantics, DROPS);
+    const problem = problemOf(() => declarationProblem(node, declarationPlace, BLOCKS, semantics, DROPS));
 
     if (problem) {
       report(node, `${HINT}color`, `${node.prop}: ${problem}`);

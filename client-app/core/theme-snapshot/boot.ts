@@ -1,7 +1,7 @@
 import { START_LOCATION } from "vue-router";
 import { Logger, withTimeout } from "@/core/utilities";
 import { isSiteBuilderEnabled } from "./enabled";
-import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
+import { THEME_SNAPSHOT_LOG_SCOPE, THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import {
   isThemeForLanguage,
   isThemeSnapshotRejected,
@@ -27,7 +27,8 @@ export interface IThemeSnapshotBoot {
   settle(context: IThemeSnapshotContext): Promise<void>;
 }
 
-export const THEME_SNAPSHOT_REFETCH_TIMEOUT_MS = 1500;
+// Forks may import it from here.
+export { THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 
 type OutcomeType = { result: IPublishedTheme | null } | { error: unknown };
 

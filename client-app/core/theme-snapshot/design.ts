@@ -11,7 +11,7 @@ import {
   setDesignAttribute,
   setPresetAttribute,
 } from "@/core/utilities/design";
-import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
+import { THEME_SNAPSHOT_LOG_SCOPE, THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeBuiltInDesign, IThemeViewDesign } from "./types";
 
@@ -19,8 +19,6 @@ type ThemeDesignType = IThemeViewDesign | IThemeBuiltInDesign;
 
 export const THEME_DESIGN_ATTRIBUTE = "data-theme-design";
 const CSS_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme's design styles.`;
-/** As long as the boot waits for the snapshot; a design's CSS that loads later still shows. */
-const THEME_CSS_TIMEOUT_MS = 1500;
 
 function isBuiltInDesign(design: ThemeDesignType): design is IThemeBuiltInDesign {
   return design.css === undefined && design.cssUrl === undefined;
@@ -72,7 +70,7 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
 
 /**
  * Shows the theme's design over `bundledDesign` and follows `theme.design`. An own design's preset and styles apply once
- * its CSS is in; white-labeling keeps its preset. Waits 1.5 s at most; never rejects.
+ * its CSS is in; white-labeling keeps its preset. The wait is limited, later CSS still shows; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
   const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();
@@ -200,5 +198,5 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
     (design) => void apply(design),
   );
 
-  return withTimeout(apply(theme.value?.design), THEME_CSS_TIMEOUT_MS).then(() => undefined);
+  return withTimeout(apply(theme.value?.design), THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
 }

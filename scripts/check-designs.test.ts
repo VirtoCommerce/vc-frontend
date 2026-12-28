@@ -6,15 +6,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   checkBlockSelector,
   checkColorValue,
-  checkDesigns,
-  checkPresets,
   checkPresetSelector,
   checkStyledBlock,
   checkTokensSelector,
-  colorSemantics,
-  definedBlocks,
-  sourceBlocks,
-} from "./check-designs.js";
+} from "../client-app/core/utilities/design/rules.js";
+import { checkDesigns, checkPresets, colorSemantics } from "./check-designs.js";
+import { definedBlocks, sourceBlocks } from "./design-blocks.js";
 import type { IDesignCheckOptions } from "./check-designs.js";
 
 const SOFT = 'html[data-design="soft"]';
