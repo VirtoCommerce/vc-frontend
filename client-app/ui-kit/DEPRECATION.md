@@ -170,9 +170,10 @@ changes in the PR.
 
 ### Blocks
 
-The list takes a component's block from its file name, so after the component's file is renamed to the new block, the
-old block's names leave the list, even while the component still renders them. Run `yarn generate:ui-kit-classes` in the
-same change.
+The list takes a component's block from its file name. After the component's file is renamed to the new block, the old
+root class, its `--props-*` variables and the values behind a `*` (`vc-chip--size--sm`) leave the list, even while the
+component still renders them. The old elements and other modifiers stay while they are rendered. Run
+`yarn generate:ui-kit-classes` in the same change.
 
 Forks target a block in `_custom.scss`, and nothing warns when it stops
 matching. Our own styles name blocks outside the component as well: a design's
