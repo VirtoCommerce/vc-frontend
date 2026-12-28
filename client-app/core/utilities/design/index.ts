@@ -137,23 +137,57 @@ export function getDesignFonts(
   return ownValue(custom, design) ?? ownValue(configs, design)?.fonts ?? [];
 }
 
-/** Replaces the stylesheet links tagged with `attribute` and logs a link that fails to load. */
-export function replaceStylesheetLinks(attribute: string, hrefs: string[], warning: string): void {
-  document.head.querySelectorAll(`link[${attribute}]`).forEach((link) => link.remove());
+/** A link removed before it loads fires no event, so it settles on removal. */
+const pendingLinks = new WeakMap<Element, () => void>();
+
+/**
+ * Replaces the stylesheet links tagged with `attribute` and logs a link that fails to load. `onSettled` runs once
+ * per link: when it loads, fails or is replaced before either.
+ */
+export function replaceStylesheetLinks(
+  attribute: string,
+  hrefs: string[],
+  warning: string,
+  onSettled?: (isLoaded: boolean) => void,
+): void {
+  document.head.querySelectorAll(`link[${attribute}]`).forEach((link) => {
+    pendingLinks.get(link)?.();
+    link.remove();
+  });
 
   for (const href of hrefs) {
     const link = document.createElement("link");
+    let isSettled = false;
+    const settle = (isLoaded: boolean) => {
+      if (!isSettled) {
+        isSettled = true;
+        pendingLinks.delete(link);
+        onSettled?.(isLoaded);
+      }
+    };
+
     link.rel = "stylesheet";
     link.href = href;
     link.setAttribute(attribute, "");
-    link.addEventListener("error", () => Logger.warn(warning, link.href), { once: true });
+    link.addEventListener("load", () => settle(true), { once: true });
+    link.addEventListener(
+      "error",
+      () => {
+        Logger.warn(warning, link.href);
+        settle(false);
+      },
+      { once: true },
+    );
+    pendingLinks.set(link, () => settle(false));
     document.head.append(link);
   }
 }
 
+export const DESIGN_FONTS_ATTRIBUTE = "data-design-fonts";
+
 /** Fire and forget: the mount never waits for a design's fonts. Replaces the previous design's links. */
 export function loadDesignFonts(design: string, fonts: string[] = getDesignFonts(design)): void {
-  replaceStylesheetLinks("data-design-fonts", fonts, "Failed to load the design fonts.");
+  replaceStylesheetLinks(DESIGN_FONTS_ATTRIBUTE, fonts, "Failed to load the design fonts.");
 }
 
 function reportStylesFailure(error: unknown, owner: "design" | "preset"): void {
@@ -161,17 +195,20 @@ function reportStylesFailure(error: unknown, owner: "design" | "preset"): void {
   Logger.error(`Failed to load the ${owner} styles.`, error);
 }
 
-async function loadStyles(styles: DesignStylesType, name: string, owner: "design" | "preset"): Promise<void> {
+/** `false` when the styles failed to load; a name without styles has nothing to fail. */
+async function loadStyles(styles: DesignStylesType, name: string, owner: "design" | "preset"): Promise<boolean> {
   const load = ownValue(styles, name);
 
   if (!load) {
-    return;
+    return true;
   }
 
   try {
     await load();
+    return true;
   } catch (error) {
     reportStylesFailure(error, owner);
+    return false;
   }
 }
 
@@ -181,12 +218,15 @@ async function loadStyles(styles: DesignStylesType, name: string, owner: "design
  */
 export async function loadDesignStyles(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<void> {
   loadDesignFonts(design);
+  await loadDesignChunk(design, styles);
+}
 
-  if (design === CLASSIC_DESIGN) {
-    return;
-  }
-
-  await loadStyles(styles, design, "design");
+/**
+ * A design's styles without its fonts, for a switch that changes the fonts only once the styles are in. Resolves to
+ * `false` when they fail to load; never rejects.
+ */
+export async function loadDesignChunk(design: string, styles: DesignStylesType = DESIGN_STYLES): Promise<boolean> {
+  return design === CLASSIC_DESIGN || loadStyles(styles, design, "design");
 }
 
 /**
