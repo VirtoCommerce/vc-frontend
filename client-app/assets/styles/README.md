@@ -6,7 +6,8 @@ component styles sit in low layers, design and print rules in higher ones, and a
 writes outside a layer beats all of them.
 
 The storefront ships two designs from one markup: `classic` (default) and `soft`. The `design`
-setting in `client-app/config/settings_data.json` picks one; `app-runner.ts` writes it to
+setting in `client-app/config/settings_data.json` picks one, unless a published
+[Site Builder theme](#site-builder-themes) brings its own; `app-runner.ts` writes it to
 `<html data-design="…">` before the app mounts, and `addPresetToThemeContext`
 (`core/composables/useThemeContext.ts`) writes the active colour preset's file name to
 `<html data-preset="…">`. The design switches styles only: markup and `Vc*` props never change,
@@ -193,7 +194,7 @@ client-app/designs/
 ui-kit holds only the base look, never a design: a design is one of the app's looks, and an app may have many.
 
 - The folder name is the design name: the value of `design` in `client-app/config/settings_data.json`,
-  read at build time.
+  read at build time. The design of a published [Site Builder theme](#site-builder-themes) outranks it.
 - Classic has no folder: it is the components' own styles and the token defaults. A design sets only
   what differs from classic.
 - The app finds designs by folder (`client-app/core/utilities/design/index.ts`); nothing lists their
@@ -452,6 +453,23 @@ logo for dark backgrounds shows its main logo on every surface.
 
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
+
+### Site Builder themes
+
+A theme published in Site Builder may bring a design, which outranks the `design` setting. The theme snapshot names it
+in `design`:
+
+- An own design is kept in Site Builder instead of the repository, under a name that starts with `sb-`. Do not give a
+  bundled design's folder that prefix, or the two names can meet. The snapshot gives its CSS as a path of Site
+  Builder's endpoint on the storefront's own origin (`/api/site-builder/theme/css/…`). It comes with its own fonts and
+  palette, in place of the bundled design and its preset; a white labeling preset still wins.
+- A bundled design is `{ "name": "<bundled design>", "fonts": [] }`, with no `css` or `cssUrl`. The storefront loads
+  that design's styles and fonts and keeps the active preset and the theme's palette and styles. A name that is not a
+  bundled design keeps the storefront's own, with a warning in development.
+
+The storefront waits up to 1.5 s for the snapshot and up to 1.5 s more for the design's styles before mounting. When
+either arrives later, the theme's design takes over then, on the same page; when the styles do not load, the bundled
+design stays.
 
 ---
 
