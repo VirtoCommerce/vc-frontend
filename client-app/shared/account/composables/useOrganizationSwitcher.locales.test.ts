@@ -5,18 +5,13 @@ import { createI18n } from "@/i18n";
 import { useOrganizationSwitcher } from "./useOrganizationSwitcher";
 import type { IdentityErrorType } from "@/core/api/graphql/types";
 
-const { authErrors, organizations, switchOrganization } = vi.hoisted(() => ({
+const { authErrors, switchOrganization } = vi.hoisted(() => ({
   authErrors: { value: [] as IdentityErrorType[] },
-  organizations: { value: [] as { id: string; name: string }[] },
   switchOrganization: vi.fn(),
 }));
 
 vi.mock("@/core/composables/useAuth", () => ({ useAuth: () => ({ errors: authErrors }) }));
 vi.mock("@/shared/account/composables/useUser", () => ({ useUser: () => ({ switchOrganization }) }));
-
-vi.mock("@/shared/account/composables/useUserOrganizations", () => ({
-  useUserOrganizations: () => ({ organizations }),
-}));
 
 const localeFiles = import.meta.glob<{ default: Record<string, unknown> }>("../../../../locales/*.json", {
   eager: true,
@@ -63,7 +58,6 @@ describe("organization switch errors in every locale", () => {
     const organizationId = "org-b";
     const description = `Server text about '${organizationId}'`;
     authErrors.value = [{ code, description }];
-    organizations.value = [];
     switchOrganization.mockResolvedValue(false);
     const { switchError, trySwitch } = mountSwitcher(locale, messages);
 
@@ -80,12 +74,11 @@ describe("organization switch errors in every locale", () => {
     const organizationId = "org-b";
     const organizationName = "Harbor Retail";
     authErrors.value = [{ code: "invalid_organization_id", description: `Server text about '${organizationId}'` }];
-    organizations.value = [{ id: organizationId, name: organizationName }];
     switchOrganization.mockResolvedValue(false);
     const { switchError, trySwitch } = mountSwitcher(locale, messages);
 
     // Act
-    await trySwitch(organizationId);
+    await trySwitch(organizationId, organizationName);
 
     // Assert
     expect(switchError.value).toContain(organizationName);

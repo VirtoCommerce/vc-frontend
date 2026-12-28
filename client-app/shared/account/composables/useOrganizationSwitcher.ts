@@ -4,21 +4,18 @@ import { useAuth, useErrorsTranslator } from "@/core/composables";
 import { IdentityErrors } from "@/core/enums";
 import { isLockoutError } from "@/core/utilities";
 import { useUser } from "@/shared/account/composables/useUser";
-import { useUserOrganizations } from "@/shared/account/composables/useUserOrganizations";
 import type { IdentityErrorType } from "@/core/api/graphql/types";
 
 export function useOrganizationSwitcher() {
   const { t } = useI18n();
   const { switchOrganization } = useUser();
-  const { organizations } = useUserOrganizations();
   const { errors: authErrors } = useAuth();
   const { translate } = useErrorsTranslator<IdentityErrorType>("shared.account.sign_in_form.errors");
 
   const switchError = ref<string | null>(null);
 
-  async function trySwitch(organizationId: string): Promise<boolean> {
+  async function trySwitch(organizationId: string, organizationName?: string): Promise<boolean> {
     switchError.value = null;
-    const organizationName = organizations.value.find(({ id }) => id === organizationId)?.name;
     const succeeded = await switchOrganization(organizationId);
 
     if (!succeeded && authErrors.value?.length) {
