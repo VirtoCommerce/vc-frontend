@@ -35,7 +35,7 @@ describe("validateThemeCss", () => {
     ["escapes", "an escaped brace in a selector", inLayer(`${HTML} .a\\{b { margin: 0 }`)],
     ["escapes", "an escaped url name with a file of the library", rule(`background: u\\72l("${ASSETS}a.png")`)],
     ["BOM", "a byte order mark", `\uFEFF${rule("margin: 0")}`],
-    ["CRLF", "Windows line breaks", rule("margin: 0;\r\n padding: 0").replace("{", "{\r\n")],
+    ["CRLF", "Windows line breaks", inLayer(`\r\n${HTML} .a {\r\n margin: 0;\r\n padding: 0 }`)],
     ["url", "a file of the asset library", rule(`background: url("${ASSETS}a.png")`)],
     ["url", "a data image", rule('background: url("data:image/png;base64,AAAA")')],
     ["url", "a local font", inLayer('@font-face { font-family: "A"; src: local("A") }')],
