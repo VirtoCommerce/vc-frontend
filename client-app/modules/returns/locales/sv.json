@@ -57,6 +57,8 @@
         "returnable": "Returnerbar",
         "quantity": "Antal"
       },
+      "ordered_count": "Beställt: {count}",
+      "returnable_count": "Returnerbar: {count}",
       "quantity_for": "Returantal för {name}",
       "continue": "Fortsätt",
       "empty_states": {
@@ -123,6 +125,8 @@
     "cancel_reason": "Orsak till avbokning",
     "reject_reason": "Orsak till avslag",
     "cancel_button": "Avbryt retur",
+    "requested_count": "Begärt: {count}",
+    "approved_count": "Godkänt: {count}",
     "columns": {
       "requested": "Begärt",
       "approved": "Godkänt"

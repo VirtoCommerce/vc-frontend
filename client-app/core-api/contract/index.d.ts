@@ -2083,9 +2083,12 @@ interface IProps$d {
     displayValue?: string;
     icon?: string;
     truncate?: boolean;
+    /** Matters only without `truncate`: when off, a long status wraps. */
+    nowrap?: boolean;
 }
 declare const __VLS_export$d: vue.DefineComponent<IProps$d, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$d> & Readonly<{}>, {
     truncate: boolean;
+    nowrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$d: typeof __VLS_export$d;
 
@@ -7186,6 +7189,8 @@ interface IProps$3 {
 }
 declare const __VLS_template$1: () => {
     __VLS_Slots: {
+        'after-description'?: (props: {}) => any;
+    } & {
         'after-description'?: (props: {}) => any;
     };
 };

@@ -57,6 +57,8 @@
         "returnable": "Retournierbar",
         "quantity": "Menge"
       },
+      "ordered_count": "Bestellt: {count}",
+      "returnable_count": "Retournierbar: {count}",
       "quantity_for": "Rücksendemenge für {name}",
       "continue": "Weiter",
       "empty_states": {
@@ -123,6 +125,8 @@
     "cancel_reason": "Stornierungsgrund",
     "reject_reason": "Ablehnungsgrund",
     "cancel_button": "Rücksendung stornieren",
+    "requested_count": "Angefragt: {count}",
+    "approved_count": "Genehmigt: {count}",
     "columns": {
       "requested": "Angefragt",
       "approved": "Genehmigt"

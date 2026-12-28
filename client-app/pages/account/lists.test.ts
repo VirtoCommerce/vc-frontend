@@ -13,6 +13,7 @@ const mocks = await vi.hoisted(async () => {
   const { ref, defineComponent: define, h: createElement } = await import("vue");
 
   return {
+    isMobile: ref(false),
     // Module-scoped in the real composable and shared with every caller, including the dialogs opened from here.
     lists: ref<WishlistType[]>([]),
     loading: ref(false),
@@ -22,10 +23,16 @@ const mocks = await vi.hoisted(async () => {
       setup: (props) => () =>
         createElement("div", { "data-test-id": "wishlist-card", "data-list-id": (props.list as WishlistType).id }),
     }),
+    MobileCard: define({ setup: () => () => createElement("div", { "data-test-id": "wishlist-mobile-card" }) }),
     Skeleton: define({ setup: () => () => createElement("div", { "data-test-id": "wishlist-card-skeleton" }) }),
     Empty: define({ setup: () => () => createElement("div") }),
   };
 });
+
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vueuse/core")>()),
+  useBreakpoints: () => ({ smaller: (name: string) => (name === "lg" ? mocks.isMobile : { value: false }) }),
+}));
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
@@ -44,6 +51,7 @@ vi.mock("@/shared/wishlists", () => ({
   UnsuccessfulCreateWishlistModal: mocks.Empty,
   WishlistCard: mocks.Card,
   WishlistCardSkeleton: mocks.Skeleton,
+  WishlistMobileCard: mocks.MobileCard,
 }));
 
 function wishlist(id: string): WishlistType {
@@ -100,6 +108,7 @@ function card(id: string) {
 }
 
 beforeEach(() => {
+  mocks.isMobile.value = false;
   mocks.lists.value = [];
   mocks.loading.value = false;
   mocks.fetchWishlists.mockReset();
@@ -166,5 +175,19 @@ describe("the list card skeletons", () => {
     await nextTick();
 
     expect(skeletons()).not.toHaveLength(0);
+  });
+});
+
+describe("the list cards", () => {
+  it("are rows on a desktop and cards below lg", async () => {
+    await renderLoaded("list-1", "list-2");
+
+    expect(document.querySelectorAll("[data-test-id='wishlist-card']")).toHaveLength(2);
+
+    mocks.isMobile.value = true;
+    await nextTick();
+
+    expect(document.querySelectorAll("[data-test-id='wishlist-card']")).toHaveLength(0);
+    expect(document.querySelectorAll("[data-test-id='wishlist-mobile-card']")).toHaveLength(2);
   });
 });

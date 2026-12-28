@@ -57,6 +57,8 @@
         "returnable": "Devolvible",
         "quantity": "Cantidad"
       },
+      "ordered_count": "Pedido: {count}",
+      "returnable_count": "Devolvible: {count}",
       "quantity_for": "Cantidad a devolver de {name}",
       "continue": "Continuar",
       "empty_states": {
@@ -123,6 +125,8 @@
     "cancel_reason": "Motivo de cancelación",
     "reject_reason": "Motivo del rechazo",
     "cancel_button": "Cancelar devolución",
+    "requested_count": "Solicitado: {count}",
+    "approved_count": "Aprobado: {count}",
     "columns": {
       "requested": "Solicitado",
       "approved": "Aprobado"

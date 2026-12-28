@@ -33,13 +33,14 @@
         </template>
 
         <template v-else>
-          <WishlistCard
+          <component
+            :is="isMobile ? WishlistMobileCard : WishlistCard"
             v-for="list in lists"
             :key="list.id"
             :list="list"
-            @settings="openListSettingsModal(list, $event)"
-            @share="openShareListModal(list, $event)"
-            @remove="openDeleteListModal(list, $event)"
+            @settings="openListSettingsModal(list)"
+            @share="openShareListModal(list)"
+            @remove="openDeleteListModal(list)"
           />
         </template>
       </div>
@@ -62,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { invoke } from "@vueuse/core";
+import { invoke, useBreakpoints } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead, useThemeContext } from "@/core/composables";
@@ -76,13 +77,17 @@ import {
   useWishlists,
   WishlistCard,
   WishlistCardSkeleton,
+  WishlistMobileCard,
 } from "@/shared/wishlists";
+import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { WishlistType } from "@/core/api/graphql/types";
 
 const { t } = useI18n();
 const { themeContext } = useThemeContext();
 const { openModal } = useModal();
 const { loading, lists, fetchWishlists } = useWishlists();
+
+const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 
 usePageHead({
   title: t("pages.account.lists.meta.title"),
@@ -110,11 +115,8 @@ function openCreateListModal() {
   }
 }
 
-// `triggerElement` comes from the card's menu: the menu item that was clicked is hidden by the time the modal
-// closes, so focus has to return to the still-visible trigger instead.
-function openListSettingsModal(list: WishlistType, triggerElement?: HTMLElement) {
+function openListSettingsModal(list: WishlistType) {
   openModal({
-    triggerElement,
     component: AddOrUpdateWishlistModal,
     props: {
       list,
@@ -122,9 +124,8 @@ function openListSettingsModal(list: WishlistType, triggerElement?: HTMLElement)
   });
 }
 
-function openShareListModal(list: WishlistType, triggerElement?: HTMLElement) {
+function openShareListModal(list: WishlistType) {
   openModal({
-    triggerElement,
     component: ShareWishlistModal,
     props: {
       list,
@@ -132,9 +133,8 @@ function openShareListModal(list: WishlistType, triggerElement?: HTMLElement) {
   });
 }
 
-function openDeleteListModal(list: WishlistType, triggerElement?: HTMLElement) {
+function openDeleteListModal(list: WishlistType) {
   openModal({
-    triggerElement,
     component: DeleteWishlistsModal,
     props: {
       list,
@@ -174,7 +174,10 @@ void invoke(async () => {
   }
 
   &__container {
-    @apply @container;
+    // Below lg the lists are cards, so the row layout and its skeletons must not switch on.
+    @media (width >= theme("screens.lg")) {
+      @apply @container;
+    }
   }
 
   &__items {

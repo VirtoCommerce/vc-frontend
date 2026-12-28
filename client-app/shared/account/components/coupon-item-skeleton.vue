@@ -1,5 +1,9 @@
 <template>
-  <VcWidget :class="['coupon-item-skeleton', { 'coupon-item-skeleton--compact': compact }]">
+  <div v-if="isMobile && !compact" class="coupon-item-skeleton">
+    <ItemCardSkeleton :rows="1" meta status />
+  </div>
+
+  <VcWidget v-else :class="['coupon-item-skeleton', { 'coupon-item-skeleton--compact': compact }]">
     <template #default-container>
       <div class="coupon-item-skeleton__wrapper">
         <div class="coupon-item-skeleton__title">
@@ -29,12 +33,18 @@
 </template>
 
 <script setup lang="ts">
+import { useBreakpoints } from "@vueuse/core";
+import { BREAKPOINTS } from "@/ui-kit/constants";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
+
 interface IProps {
   /** Matches CouponItem's compact layout, so the placeholder has the shape of the card that replaces it. */
   compact?: boolean;
 }
 
 withDefaults(defineProps<IProps>(), { compact: false });
+
+const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 </script>
 
 <style lang="scss">
@@ -49,11 +59,7 @@ withDefaults(defineProps<IProps>(), { compact: false });
   }
 
   &__wrapper {
-    @apply p-4 grid grid-cols-3 gap-4 animate-pulse;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply grid-cols-12 gap-5;
-    }
+    @apply p-4 grid grid-cols-12 gap-5 animate-pulse;
 
     #{$compact} & {
       @apply flex flex-col gap-y-1;
@@ -66,14 +72,10 @@ withDefaults(defineProps<IProps>(), { compact: false });
 
   // In compact, lines take the real card's line boxes (and the code its button), so the card replacing it doesn't jump.
   &__title {
-    @apply order-1 col-span-1 flex items-center justify-center;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-none col-span-2;
-    }
+    @apply col-span-2 flex items-center justify-center;
 
     #{$compact} & {
-      @apply order-none justify-start;
+      @apply justify-start;
 
       --height: theme("lineHeight.7");
 
@@ -84,15 +86,9 @@ withDefaults(defineProps<IProps>(), { compact: false });
   }
 
   &__name {
-    @apply order-2 col-span-2 flex items-center border-l border-neutral-300 pl-4;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-none col-span-3 border-l-0 pl-0;
-    }
+    @apply col-span-3 flex items-center;
 
     #{$compact} & {
-      @apply order-none border-l-0 pl-0;
-
       --height: theme("lineHeight.6");
 
       @container (min-width: theme("containers.2xl")) {
@@ -102,14 +98,10 @@ withDefaults(defineProps<IProps>(), { compact: false });
   }
 
   &__description {
-    @apply order-3 col-span-3 hidden items-center;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-none col-span-3 flex;
-    }
+    @apply col-span-3 flex items-center;
 
     #{$compact} & {
-      @apply order-none flex flex-col gap-y-1;
+      @apply flex-col gap-y-1;
 
       --height: theme("lineHeight.5");
 
@@ -120,14 +112,10 @@ withDefaults(defineProps<IProps>(), { compact: false });
   }
 
   &__end-date {
-    @apply order-last col-span-3 flex items-center;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-none col-span-2 mt-0 flex-col;
-    }
+    @apply col-span-2 flex flex-col items-center;
 
     #{$compact} & {
-      @apply order-none flex-row;
+      @apply flex-row;
 
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-7 col-start-3 row-start-3;
@@ -136,15 +124,11 @@ withDefaults(defineProps<IProps>(), { compact: false });
   }
 
   &__code {
-    @apply order-4 col-span-3 flex items-center;
-
-    @media (min-width: theme("screens.lg")) {
-      @apply order-none col-span-2;
-    }
+    @apply col-span-2 flex items-center;
 
     // Code button: py-3, a leading-5 code, a text-xs label and a 1px border on each side.
     #{$compact} & {
-      @apply order-none mt-2;
+      @apply mt-2;
 
       --height: calc(theme("spacing.6") + theme("lineHeight.5") + theme("lineHeight.4") + 2px);
 

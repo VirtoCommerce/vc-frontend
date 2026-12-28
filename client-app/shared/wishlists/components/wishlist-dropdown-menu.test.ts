@@ -1,91 +1,90 @@
-import { render, cleanup, configure } from "@testing-library/vue";
-import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h } from "vue";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import { createI18n } from "vue-i18n";
+import { VcActionMenu, VcButton, VcMenuItem } from "@/ui-kit/components/molecules";
+import { POPOVER_HOST_ID } from "@/ui-kit/constants";
 import WishlistDropdownMenu from "./wishlist-dropdown-menu.vue";
-import type { RenderResult } from "@testing-library/vue";
-import "@testing-library/jest-dom/vitest";
 
-configure({ testIdAttribute: "data-test-id" });
+const i18n = createI18n({ legacy: false, locale: "en", messages: { en: {} }, missingWarn: false, fallbackWarn: false });
 
-const messages = {
-  en: {
-    common: { labels: { actions: "Actions" } },
-    shared: {
-      wishlists: {
-        list_card: {
-          rename_list_button: "Rename",
-          share_button: "Share",
-          remove_list_button: "Remove list",
-        },
-      },
-    },
-  },
-};
+const EDIT = "wishlist-card-edit-menu-item";
+const SHARE = "wishlist-card-share-menu-item";
+const REMOVE = "wishlist-card-remove-menu-item";
 
-/** The real dropdown only renders its content once opened; the menu's own gating is what is under test. */
-const VcDropdownMenu = defineComponent({
-  setup(_props, { slots }) {
-    return () => h("div", [slots.trigger?.({ triggerProps: {} }), slots.content?.({ close: () => {} })]);
-  },
+let popoverHost: HTMLElement;
+
+enableAutoUnmount(afterEach);
+
+beforeEach(() => {
+  popoverHost = document.createElement("div");
+  popoverHost.id = POPOVER_HOST_ID;
+  document.body.appendChild(popoverHost);
 });
 
-const VcMenuItem = defineComponent({
-  setup(_props, { slots }) {
-    return () => h("div", slots.default?.());
-  },
-});
+afterEach(() => popoverHost.remove());
 
-let component: RenderResult;
-
-afterEach(() => {
-  cleanup();
-});
-
-function renderMenu(props: { shareable?: boolean; removable?: boolean } = {}) {
-  component = render(WishlistDropdownMenu, {
+function mountMenu(props: { shareable?: boolean; removable?: boolean; compact?: boolean; ariaLabel?: string } = {}) {
+  const wrapper = mount(WishlistDropdownMenu, {
     props,
-    global: {
-      plugins: [createI18n({ legacy: false, locale: "en", messages })],
-      stubs: { VcDropdownMenu, VcMenuItem, VcButton: true, VcIcon: true },
-    },
+    attachTo: document.body,
+    global: { plugins: [i18n], components: { VcActionMenu, VcButton, VcMenuItem }, stubs: { VcIcon: true } },
   });
+  const trigger = () => wrapper.findComponent(VcButton);
 
-  return component;
+  return {
+    wrapper,
+    trigger,
+    async open() {
+      await trigger().trigger("click");
+      await nextTick();
+      await nextTick();
+      return wrapper.findAllComponents(VcMenuItem);
+    },
+  };
 }
 
-const renameItem = () => component.queryByTestId("wishlist-card-edit-menu-item");
-const shareItem = () => component.queryByTestId("wishlist-card-share-menu-item");
-const removeItem = () => component.queryByTestId("wishlist-card-remove-menu-item");
+async function openedItemIds(props: Parameters<typeof mountMenu>[0]) {
+  return (await mountMenu(props).open()).map((item) => item.attributes("data-test-id"));
+}
 
 describe("WishlistDropdownMenu", () => {
-  it("offers rename to everyone who can reach the menu", () => {
-    renderMenu();
-
-    expect(renameItem()).toBeInTheDocument();
-  });
-
-  it("offers remove to the owner only", () => {
+  it("offers rename to everyone who can reach the menu", async () => {
     // A co-member of an organization list holds Write and so reaches this menu, but deleting the list is the
     // owner's call — the backend refuses it either way (VCST-6125 follow-up).
-    renderMenu({ removable: false });
-
-    expect(removeItem()).not.toBeInTheDocument();
-
-    cleanup();
-    renderMenu({ removable: true });
-
-    expect(removeItem()).toBeInTheDocument();
+    expect(await openedItemIds({})).toEqual([EDIT]);
   });
 
-  it("offers share to the owner of a corporate list only", () => {
-    renderMenu({ shareable: false });
+  it("offers remove to the owner only", async () => {
+    expect(await openedItemIds({ removable: true })).toEqual([EDIT, REMOVE]);
+  });
 
-    expect(shareItem()).not.toBeInTheDocument();
+  it("offers share to the owner of a corporate list only", async () => {
+    expect(await openedItemIds({ shareable: true })).toEqual([EDIT, SHARE]);
+  });
 
-    cleanup();
-    renderMenu({ shareable: true });
+  it.each([
+    [0, "edit"],
+    [1, "share"],
+    [2, "remove"],
+  ])("item %i emits %s with the focus back on the trigger, where a dialog returns it", async (index, event) => {
+    const { wrapper, trigger, open } = mountMenu({ shareable: true, removable: true });
 
-    expect(shareItem()).toBeInTheDocument();
+    await (await open())[index].find("button").trigger("click");
+
+    expect(wrapper.emitted(event)).toHaveLength(1);
+    expect(document.activeElement).toBe(trigger().element);
+  });
+
+  it("shows the cog button, and the ⋮ button when compact", () => {
+    expect(mountMenu().trigger().props("icon")).toBe(true);
+    expect(mountMenu({ compact: true }).trigger().props("icon")).toBe("ellipsis-vertical");
+  });
+
+  it.each([false, true])("names the button after the list, compact: %s", (compact) => {
+    const { wrapper, trigger } = mountMenu({ compact, ariaLabel: "Actions for Office" });
+
+    expect(trigger().attributes("aria-label")).toBe("Actions for Office");
+    expect(wrapper.findAll('[data-test-id="wishlist-card-menu-button"]')).toHaveLength(1);
   });
 });

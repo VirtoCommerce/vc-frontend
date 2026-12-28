@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { BrowserTargetType } from "@/core/enums";
+import { VcItemCard } from "@/ui-kit/components/molecules";
 import Quotes from "./quotes.vue";
 import type { VueWrapper } from "@vue/test-utils";
 
@@ -43,7 +44,13 @@ vi.mock("../useUserQuotes", () => ({
         ? []
         : [
             { id: "quote-1", number: "Q-0001", status: "Draft", createdDate: new Date("2026-01-01") },
-            { id: "quote-2", number: "Q-0002", status: "Approved", createdDate: new Date("2026-01-02") },
+            {
+              id: "quote-2",
+              number: "Q-0002",
+              status: "Approved",
+              createdDate: new Date("2026-01-02"),
+              totals: { grandTotalInclTax: { formattedAmount: "$20.00" } },
+            },
           ],
     ),
     fetching: ref(false),
@@ -70,9 +77,18 @@ const VcWidgetStub = defineComponent({
 
 const VcTableStub = defineComponent({
   name: "VcTable",
+  props: { items: { type: Array, default: () => [] } },
 
-  setup(_, { slots }) {
-    return () => h("table", [h("tbody", slots["desktop-body"]?.())]);
+  setup(props, { slots }) {
+    return () =>
+      h("table", [
+        h("tbody", slots["desktop-body"]?.()),
+        h(
+          "div",
+          { "data-test-id": "mobile" },
+          props.items.map((item) => slots["mobile-item"]?.({ item })),
+        ),
+      ]);
   },
 });
 
@@ -80,6 +96,7 @@ function createComponent() {
   return mount(Quotes, {
     global: {
       mocks: { $t: (key: string) => key, $d: String },
+      components: { VcItemCard },
       stubs: {
         VcWidget: VcWidgetStub,
         VcTable: VcTableStub,
@@ -156,6 +173,30 @@ describe("Quotes", () => {
     for (const row of rows) {
       expect(row.attributes("tabindex")).toBe("0");
     }
+  });
+});
+
+describe("Quotes on phones", () => {
+  it("links each card to its quote, a draft to the edit page", () => {
+    const links = createComponent().get('[data-test-id="mobile"]').findAll("a");
+
+    expect(links.map((link) => [link.text(), link.attributes("href"), link.attributes("target")])).toEqual([
+      ["Q-0001", "/EditQuote/quote-1", "_blank"],
+      ["Q-0002", "/ViewQuote/quote-2", "_blank"],
+    ]);
+  });
+
+  it("shows the date, the total and the status on the card", () => {
+    const card = createComponent().findAllComponents(VcItemCard)[1];
+
+    expect(card.props("description")).toBe(String(new Date("2026-01-02")));
+    expect(card.props("value")).toBe("$20.00");
+    expect(card.findComponent({ name: "QuoteStatus" }).attributes()).toMatchObject({
+      status: "Approved",
+      size: "sm",
+      truncate: "false",
+      nowrap: "false",
+    });
   });
 });
 

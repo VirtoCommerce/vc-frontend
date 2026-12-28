@@ -5,6 +5,7 @@
         :variant="orderStatus?.variant"
         :color="orderStatus?.color || defaultColor"
         :truncate="truncate"
+        :nowrap="nowrap"
         size="sm"
         rounded
       >
@@ -30,10 +31,13 @@ interface IProps {
   displayValue?: string;
   icon?: string;
   truncate?: boolean;
+  /** Matters only without `truncate`: when off, a long status wraps. */
+  nowrap?: boolean;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
   truncate: true,
+  nowrap: true,
 });
 
 const { themeContext } = useThemeContext();

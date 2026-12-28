@@ -1,5 +1,7 @@
 <template>
-  <div class="wishlist-card-skeleton">
+  <ItemCardSkeleton v-if="isMobile" :rows="1" :description-lines="0" meta status />
+
+  <div v-else class="wishlist-card-skeleton">
     <div class="wishlist-card-skeleton__title-row">
       <div class="wishlist-card-skeleton__title">&nbsp;</div>
 
@@ -17,6 +19,14 @@
     <div class="wishlist-card-skeleton__dropdown">&nbsp;</div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { useBreakpoints } from "@vueuse/core";
+import { BREAKPOINTS } from "@/ui-kit/constants";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
+
+const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
+</script>
 
 <style lang="scss">
 .wishlist-card-skeleton {

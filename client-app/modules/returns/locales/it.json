@@ -57,6 +57,8 @@
         "returnable": "Restituibile",
         "quantity": "Quantità"
       },
+      "ordered_count": "Ordinato: {count}",
+      "returnable_count": "Restituibile: {count}",
       "quantity_for": "Quantità da restituire per {name}",
       "continue": "Continua",
       "empty_states": {
@@ -123,6 +125,8 @@
     "cancel_reason": "Motivo dell'annullamento",
     "reject_reason": "Motivo del rifiuto",
     "cancel_button": "Annulla reso",
+    "requested_count": "Richiesto: {count}",
+    "approved_count": "Approvato: {count}",
     "columns": {
       "requested": "Richiesto",
       "approved": "Approvato"

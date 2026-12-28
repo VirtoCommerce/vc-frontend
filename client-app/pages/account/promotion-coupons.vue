@@ -41,6 +41,10 @@ const { loading, coupons, page, pagesCount } = usePromotionCoupons();
 .promotion-coupons {
   &__wrapper {
     @apply space-y-2.5;
+
+    @media (width < theme("screens.lg")) {
+      @apply space-y-3;
+    }
   }
 
   &__pagination {

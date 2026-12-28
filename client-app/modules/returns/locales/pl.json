@@ -57,6 +57,8 @@
         "returnable": "Do zwrotu",
         "quantity": "Ilość"
       },
+      "ordered_count": "Zamówiono: {count}",
+      "returnable_count": "Do zwrotu: {count}",
       "quantity_for": "Ilość do zwrotu dla {name}",
       "continue": "Kontynuuj",
       "empty_states": {
@@ -123,6 +125,8 @@
     "cancel_reason": "Powód anulowania",
     "reject_reason": "Powód odrzucenia",
     "cancel_button": "Anuluj zwrot",
+    "requested_count": "Zgłoszono: {count}",
+    "approved_count": "Zatwierdzono: {count}",
     "columns": {
       "requested": "Zgłoszono",
       "approved": "Zatwierdzono"

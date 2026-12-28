@@ -10,6 +10,7 @@
     :bordered="bordered"
     :skeleton-rows="skeletonRows"
     mobile-breakpoint="lg"
+    mobile-cards
     class="orders-table"
     @header-click="emit('headerClick', $event)"
     @page-changed="emit('pageChanged', $event)"
@@ -17,6 +18,10 @@
   >
     <template #mobile-item="{ item }">
       <OrderCard :item="item" :order-scope="orderScope" />
+    </template>
+
+    <template #mobile-skeleton>
+      <ItemCardSkeleton :rows="skeletonRows" value status />
     </template>
 
     <!-- Desktop columns -->
@@ -94,6 +99,7 @@ import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 
 interface IProps {
   loading: boolean;
