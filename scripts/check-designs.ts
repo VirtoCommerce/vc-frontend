@@ -29,15 +29,6 @@ import type { Exception, Importer } from "sass";
 
 // The rules are in client-app/assets/styles/README.md; `yarn lint` does not parse SCSS, so this runs in CI.
 
-export {
-  checkBlockSelector,
-  checkColorValue,
-  checkPresetSelector,
-  checkStyledBlock,
-  checkTokensSelector,
-} from "../client-app/core/utilities/design/rules.js";
-export { definedBlocks, sourceBlocks } from "./design-blocks.js";
-
 export interface ICheckOptions {
   /** The blocks the stylesheets and components define, from `sourceBlocks`. */
   blocks: Set<string>;
@@ -406,8 +397,10 @@ function checkCompiledFile(
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
   const block = path.basename(file, ".scss");
   const real = realpathSync(file);
+  // The file's own block counts even where no component defines it: that is reported once, by the file's name.
+  const fileBlocks = new Set([...blocks, block]);
   const selectorProblem = (selector: string) =>
-    kind === "tokens" ? checkTokensSelector(selector, design) : checkFileSelector(selector, block, kind, blocks);
+    kind === "tokens" ? checkTokensSelector(selector, design) : checkFileSelector(selector, block, kind, fileBlocks);
   const reportAll = (node: ChildNode, problems: (string | null | undefined)[]) => {
     for (const problem of problems) {
       if (problem) {
