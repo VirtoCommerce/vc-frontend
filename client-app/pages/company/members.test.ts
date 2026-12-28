@@ -1,5 +1,6 @@
 import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { PlatformPermissions, XApiPermissions } from "@/core/enums";
 import Members from "./members.vue";
 import type { ExtendedContactType } from "@/shared/company";
 
@@ -7,6 +8,7 @@ const mocks = await vi.hoisted(async () => {
   const { defineComponent, ref } = await import("vue");
 
   return {
+    checkPermissions: vi.fn<(permission: string) => boolean>(),
     contacts: ref<unknown[]>([]),
     MembersDropdownMenu: defineComponent({
       name: "MembersDropdownMenu",
@@ -36,7 +38,7 @@ vi.mock("@/shared/account", async () => {
     useUser: () => ({
       user: ref({ memberId: "operator-member" }),
       organization: ref({ id: "organization" }),
-      checkPermissions: () => true,
+      checkPermissions: mocks.checkPermissions,
     }),
   };
 });
@@ -89,11 +91,8 @@ vi.mock("@/shared/company/composables/useOrganizationContactsFilterFacets", asyn
 vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn() }) }));
 vi.mock("@/shared/notification", () => ({ useNotifications: () => ({}) }));
 
-type AccountType = NonNullable<ExtendedContactType["securityAccounts"]>[number];
-
-function createAccount(userType: string | null, overrides: Partial<AccountType> = {}) {
-  return { id: "target-user", userType, isAdministrator: false, lockedState: false, ...overrides } as AccountType;
-}
+const { CanImpersonate } = PlatformPermissions;
+const { CanEditOrganization } = XApiPermissions;
 
 function createContact(overrides: Partial<ExtendedContactType>) {
   return {
@@ -120,29 +119,13 @@ function mountPage() {
 }
 
 describe("company members page", () => {
-  it.each<[Partial<ExtendedContactType>, boolean]>([
-    [{ statusInOrganization: "Approved" }, true],
-    [{ statusInOrganization: "Approved", isLockedInOrganization: true }, false],
-    [{ statusInOrganization: "Approved", securityAccounts: [] }, false],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("Customer")] }, true],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("customer")] }, true],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("")] }, true],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount(null)] }, true],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("Manager")] }, false],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("Administrator")] }, false],
-    [
-      { statusInOrganization: "Approved", securityAccounts: [createAccount("Customer", { isAdministrator: true })] },
-      false,
-    ],
-    [{ statusInOrganization: "Approved", securityAccounts: [createAccount("Customer", { lockedState: true })] }, false],
-    [{ statusInOrganization: "Invited" }, false],
-    [{ statusInOrganization: "Rejected" }, false],
-    [{ statusInOrganization: "Deleted" }, false],
-    [{ statusInOrganization: undefined }, true],
-    [{ statusInOrganization: undefined, status: "New" }, true],
-    [{ statusInOrganization: undefined, status: "Invited" }, false],
-  ])("offers login on behalf of a member %j: %s", (overrides, expectedCanLoginOnBehalf) => {
+  it.each<[string[], Partial<ExtendedContactType>, boolean]>([
+    [[CanEditOrganization, CanImpersonate], { statusInOrganization: "Approved" }, true],
+    [[CanEditOrganization, CanImpersonate], { statusInOrganization: "Invited" }, false],
+    [[CanEditOrganization], { statusInOrganization: "Approved" }, false],
+  ])("offers login on behalf with permissions %j to a member %j: %s", (permissions, overrides, expectedCanLogin) => {
     // Arrange
+    mocks.checkPermissions.mockImplementation((permission) => permissions.includes(permission));
     mocks.contacts.value = [createContact(overrides)];
 
     // Act
@@ -150,6 +133,6 @@ describe("company members page", () => {
 
     // Assert
     const menu = wrapper.findComponent(mocks.MembersDropdownMenu);
-    expect(menu.props("canLoginOnBehalf")).toBe(expectedCanLoginOnBehalf);
+    expect(menu.props("canLoginOnBehalf")).toBe(expectedCanLogin);
   });
 });

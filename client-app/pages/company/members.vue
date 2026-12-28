@@ -352,20 +352,13 @@ import {
 } from "@/shared/company";
 import { useAssignableCompanyRoles } from "@/shared/company/composables/useAssignableCompanyRoles";
 import { useOrganizationContactsFilterFacets } from "@/shared/company/composables/useOrganizationContactsFilterFacets";
-import { ContactStatus } from "@/shared/company/types";
+import { canBeImpersonated, getDisplayStatus } from "@/shared/company/utils";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
-import type { IdentityErrorInfoType, UserType } from "@/core/api/graphql/types";
+import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
 import type { FacetItemType, FacetValueItemType, ISortInfo } from "@/core/types";
 import type { ExtendedContactType } from "@/shared/company";
 import type { INotification } from "@/shared/notification";
-
-const BLOCKING_STATUSES = new Set<string>([
-  ContactStatus.Invited,
-  ContactStatus.Rejected,
-  ContactStatus.Deleted,
-  ContactStatus.Locked,
-]);
 
 const { t, te } = useI18n();
 const { translate: translateIdentityError } = useErrorsTranslator<IdentityErrorInfoType>("identity_error");
@@ -433,31 +426,11 @@ const hasSearchOrFilters = computed<boolean>(
 );
 
 function canLoginOnBehalfOf(contact: ExtendedContactType): boolean {
-  const account = contact.securityAccounts?.[0];
-
-  if (!userCanLoginOnBehalf.value || !account) {
-    return false;
-  }
-
-  const status = getDisplayStatus(contact);
-  const isBlocked = !!account.lockedState || (!!status && BLOCKING_STATUSES.has(status));
-
-  return !isBlocked && isCustomer(account);
-}
-
-// The platform treats an empty user type as Customer.
-function isCustomer(account: UserType): boolean {
-  const { isAdministrator, userType } = account;
-
-  return !isAdministrator && (!userType || "Customer".localeCompare(userType, "en", { sensitivity: "accent" }) === 0);
+  return userCanLoginOnBehalf.value && canBeImpersonated(contact);
 }
 
 function canShowDropdownFor(contact: ExtendedContactType): boolean {
   return contact.id !== user.value.memberId && (userCanEditOrganization.value || canLoginOnBehalfOf(contact));
-}
-
-function getDisplayStatus(contact: ExtendedContactType): string | undefined {
-  return contact.isLockedInOrganization ? ContactStatus.Locked : (contact.statusInOrganization ?? contact.status);
 }
 
 const columns = computed<VcTableColumnType[]>(() => {

@@ -1,7 +1,14 @@
 import { uniqBy } from "lodash-es";
 import { ContactStatus } from "../types";
 import type { ExtendedContactType } from "../types";
-import type { ContactType, RoleType } from "@/core/api/graphql/types";
+import type { ContactType, RoleType, UserType } from "@/core/api/graphql/types";
+
+const BLOCKING_STATUSES = new Set<string>([
+  ContactStatus.Invited,
+  ContactStatus.Rejected,
+  ContactStatus.Deleted,
+  ContactStatus.Locked,
+]);
 
 export function getContactEmailAddresses(contact: ContactType): string[] {
   let emails: string[] = [];
@@ -43,4 +50,28 @@ export function convertToExtendedContact(contact: ContactType, fullNameFallback:
       emails: getContactEmailAddresses(contact),
     },
   };
+}
+
+export function canBeImpersonated(contact: ContactType): boolean {
+  const account = contact.securityAccounts?.[0];
+
+  if (!account) {
+    return false;
+  }
+
+  const status = getDisplayStatus(contact);
+  const isBlocked = !!account.lockedState || (!!status && BLOCKING_STATUSES.has(status));
+
+  return !isBlocked && isCustomer(account);
+}
+
+export function getDisplayStatus(contact: ContactType): string | undefined {
+  return contact.isLockedInOrganization ? ContactStatus.Locked : (contact.statusInOrganization ?? contact.status);
+}
+
+// The platform treats an empty user type as Customer.
+function isCustomer(account: UserType): boolean {
+  const { isAdministrator, userType } = account;
+
+  return !isAdministrator && (!userType || "Customer".localeCompare(userType, "en", { sensitivity: "accent" }) === 0);
 }
