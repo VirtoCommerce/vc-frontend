@@ -1,15 +1,29 @@
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_DISPLAY_IN_STOCK_QUANTITY } from "@/core/constants";
 import { createI18n } from "@/i18n";
-import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { uiKit } from "@/ui-kit";
 import enMessages from "../../../../locales/en.json";
 import InStock from "./in-stock.vue";
 
+const settings = vi.hoisted((): Record<string, unknown> => ({}));
+
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: (moduleId: string) => ({ getSettingValue: (name: string) => settings[`${moduleId}/${name}`] }),
+}));
+
+function setLowStockThreshold(value: unknown) {
+  settings["VirtoCommerce.XOrder/XOrder.PurchasedProductsLowStockThreshold"] = value;
+}
+
 enableAutoUnmount(afterEach);
 
 describe("in-stock chip", () => {
+  beforeEach(() => {
+    setLowStockThreshold(undefined);
+  });
+
   function mountChip(props: InstanceType<typeof InStock>["$props"]) {
     const i18n = createI18n("en", "USD");
     i18n.global.setLocaleMessage("en", enMessages);
@@ -21,11 +35,35 @@ describe("in-stock chip", () => {
   }
 
   it("reads a low count as In stock: N when asked not to show low stock", () => {
-    const chip = mountChip({ isInStock: true, quantity: LOW_STOCK_THRESHOLD });
+    const chip = mountChip({ isInStock: true, quantity: DEFAULT_LOW_STOCK_THRESHOLD });
 
-    expect(chip.text()).toBe(`In stock: ${LOW_STOCK_THRESHOLD}`);
+    expect(chip.text()).toBe(`In stock: ${DEFAULT_LOW_STOCK_THRESHOLD}`);
     expect(chip.props("color")).toBe("success");
     expect(chip.attributes("title")).toBeUndefined();
+  });
+
+  it.each([
+    { quantity: 20, text: "Low stock: 20", color: "warning" },
+    { quantity: 21, text: "In stock: 21", color: "success" },
+  ])("reads $quantity as $text when the store's threshold is 20", ({ quantity, text, color }) => {
+    setLowStockThreshold(20);
+    const chip = mountChip({ isInStock: true, quantity, showLowStock: true });
+
+    expect(chip.text()).toBe(text);
+    expect(chip.props("color")).toBe(color);
+  });
+
+  it("calls no stock low when the store's threshold is zero", () => {
+    setLowStockThreshold(0);
+
+    expect(mountChip({ isInStock: true, quantity: 1, showLowStock: true }).text()).toBe("In stock: 1");
+  });
+
+  it.each([
+    { quantity: DEFAULT_LOW_STOCK_THRESHOLD, text: `Low stock: ${DEFAULT_LOW_STOCK_THRESHOLD}` },
+    { quantity: DEFAULT_LOW_STOCK_THRESHOLD + 1, text: `In stock: ${DEFAULT_LOW_STOCK_THRESHOLD + 1}` },
+  ])("reads $quantity as $text when the backend does not publish the threshold", ({ quantity, text }) => {
+    expect(mountChip({ isInStock: true, quantity, showLowStock: true }).text()).toBe(text);
   });
 
   it("caps the count it names and wraps it in a narrow column", () => {

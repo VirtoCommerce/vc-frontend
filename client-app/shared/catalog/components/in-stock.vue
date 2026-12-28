@@ -63,8 +63,10 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { MAX_DISPLAY_IN_STOCK_QUANTITY } from "@/core/constants";
-import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
+import { MODULE_XORDER_KEYS } from "@/core/constants/modules";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 
 interface IProps {
   isInStock?: boolean;
@@ -85,7 +87,15 @@ const props = withDefaults(defineProps<IProps>(), {
   textEnabled: true,
 });
 
-const isLowStock = computed(() => props.showLowStock && !!props.quantity && props.quantity <= LOW_STOCK_THRESHOLD);
+const { getSettingValue } = useModuleSettings(MODULE_XORDER_KEYS.MODULE_ID);
+
+const lowStockThreshold = computed(() => {
+  const value = getSettingValue(MODULE_XORDER_KEYS.LOW_STOCK_THRESHOLD);
+
+  return typeof value === "number" ? value : DEFAULT_LOW_STOCK_THRESHOLD;
+});
+
+const isLowStock = computed(() => props.showLowStock && !!props.quantity && props.quantity <= lowStockThreshold.value);
 
 const inStockQuantityLabel = computed<string>(() =>
   props.quantity && props.quantity > MAX_DISPLAY_IN_STOCK_QUANTITY

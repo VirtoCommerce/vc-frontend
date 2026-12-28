@@ -29,6 +29,7 @@
 
         <AddToCartSimple v-else :product="variation">
           <InStock
+            show-low-stock
             :is-in-stock="variation.availabilityData.isInStock"
             :quantity="variation.availabilityData.availableQuantity"
           />

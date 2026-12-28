@@ -32,6 +32,11 @@ export const MODULE_XFRONTEND_KEYS = {
   BRAND_PROFILE_FOUNDING_DATE: "XFrontend.BrandProfile.FoundingDate",
 } as const;
 
+export const MODULE_XORDER_KEYS = {
+  MODULE_ID: "VirtoCommerce.XOrder",
+  LOW_STOCK_THRESHOLD: "XOrder.PurchasedProductsLowStockThreshold",
+} as const;
+
 export const MODULE_ID_SHIPPING = "VirtoCommerce.Shipping";
 export const BOPIS_MAP_ENABLED_KEY = "Shipping.Bopis.GoogleMaps.Enabled";
 export const BOPIS_MAP_API_KEY = "Shipping.Bopis.GoogleMaps.ApiKey";
