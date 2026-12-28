@@ -1,5 +1,3 @@
-@use "blocks/vc-item-card" as item-card;
-
 html[data-design="soft"] {
   --vc-radius: 0.75rem;
   --vc-base-font-family: Inter, sans-serif;
@@ -57,9 +55,14 @@ html[data-design="soft"] {
   // VcActionMenu
   --vc-action-menu-bg-color: var(--vc-plate-bg-color);
 
-  // VcItemCard has the plate's colour, and a linked card takes the product card's warm lift on hover.
+  // The two parts of a card's shadow on hover, warmed by the secondary colour: VcItemCard below and the grid's
+  // VcProductCard (blocks/vc-product-card.scss).
+  --vc-card-hover-shadow-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
+  --vc-card-hover-shadow-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+
+  // VcItemCard has the plate's colour.
   --vc-item-card-bg-color: var(--vc-plate-bg-color);
-  --vc-item-card-hover-shadow: #{item-card.$hover-shadow-1}, #{item-card.$hover-shadow-2};
+  --vc-item-card-hover-shadow: var(--vc-card-hover-shadow-1), var(--vc-card-hover-shadow-2);
 
   // VcWidget. Its radius and padding alias the plate's here, outside the media queries, so a fork that sets
   // --vc-widget-* once changes widgets only, at every width.
@@ -127,8 +130,8 @@ html.dark[data-design="soft"] {
   // VcProductCard: a tinted inset on the plate rather than a solid card; dark/vc-product-card.scss draws its edge.
   --vc-product-card-bg-color: rgb(from var(--color-neutral-300) r g b / 0.6);
 
-  // VcItemCard: faint lines of the light ink, as on the product card. The light lift above would reach dark mode, so it is
-  // switched off here. Paprika's neutral-300 is no brighter than the line, so the hover outline is the same ink at 30%.
+  // Faint light-ink lines, as on the product card. The light lift
+  // would reach dark, so it is off; paprika's neutral-300 is no brighter than the line, hence 30% ink on hover.
   --vc-item-card-border-color: rgb(from var(--color-neutral-950) r g b / 0.1);
   --vc-item-card-divider-color: rgb(from var(--color-neutral-950) r g b / 0.1);
   --vc-item-card-hover-shadow: 0 0 transparent;

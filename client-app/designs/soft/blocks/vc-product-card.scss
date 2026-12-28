@@ -1,5 +1,3 @@
-@use "vc-item-card" as item-card;
-
 // Soft's product card: in the grid a flat plate on a neutral-200 hairline that lifts on a warm shadow under the
 // pointer; a list row keeps the kit's hairline and shadow steps, drawn in the darkest neutral.
 .vc-product-card {
@@ -42,8 +40,8 @@
 
     // The large shadow step, warmed by the secondary colour.
     &:hover {
-      --vc-shadow-lg-1: #{item-card.$hover-shadow-1};
-      --vc-shadow-lg-2: #{item-card.$hover-shadow-2};
+      --vc-shadow-lg-1: var(--vc-card-hover-shadow-1);
+      --vc-shadow-lg-2: var(--vc-card-hover-shadow-2);
 
       @apply shadow-lg;
     }

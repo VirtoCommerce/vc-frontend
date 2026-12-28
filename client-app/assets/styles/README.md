@@ -317,7 +317,10 @@ are the theme's steps, which soft reshapes on the card: `--vc-shadow-lg-<n>` on 
 (`.vc-product-card--border.vc-product-card--view-mode--grid:hover`), `--vc-shadow-md-<n>` and, on hover,
 `--vc-shadow-lg-<n>` on a list row (`.vc-product-card--border.vc-product-card--view-mode--list`), and in dark also
 `--vc-shadow-inner-1` on a grid card. The frosted actions pill draws its rim from `--vc-shadow-default-<n>` on
-`.vc-product-actions--background`. Set them on the same selectors, restating dark.
+`.vc-product-actions--background`. Set them on the same selectors, restating dark. In light, the two parts of the grid
+card's hover shadow are `--vc-card-hover-shadow-1` and `--vc-card-hover-shadow-2`, set on `html[data-design="soft"]`; a
+linked VcItemCard's `--vc-item-card-hover-shadow` reads the same two, so set them there to change both cards. Dark reads
+neither.
 
 VcVariantPicker with `type="card"` reads `--vc-variant-picker-card-padding`, the space between the
 card's edge and its content (classic: `0.375rem` top and bottom, a side padding that grows with the
