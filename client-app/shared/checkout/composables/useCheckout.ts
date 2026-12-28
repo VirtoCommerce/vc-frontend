@@ -535,6 +535,8 @@ export function _useCheckout(cartId?: string) {
 
   async function completePlacedOrder(order: CustomerOrderType): Promise<void> {
     let orderPayed = false;
+    // Read the saved card the buyer chose before the cart is refetched: the emptied cart closes the payment form, which clears the choice.
+    const chosenSavedCardId = selectedSavedCardId.value;
 
     try {
       // Only run the registered cart payment processor when the selected method actually
@@ -577,8 +579,10 @@ export function _useCheckout(cartId?: string) {
 
     if (canPayNow.value && !orderPayed) {
       // Keep the saved card the buyer chose in the cart: the payment page would otherwise select the default card.
-      const card = selectedSavedCardId.value;
-      await router.replace({ name: "CheckoutPayment", query: card ? { card } : undefined });
+      await router.replace({
+        name: "CheckoutPayment",
+        query: chosenSavedCardId ? { card: chosenSavedCardId } : undefined,
+      });
     } else {
       await router.replace({ name: "CheckoutCompleted" });
     }
