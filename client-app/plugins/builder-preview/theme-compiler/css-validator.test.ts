@@ -79,6 +79,16 @@ describe("validateThemeCss", () => {
     ["url", "another host without its protocol", rule("background: url(//evil.example.com/a.png)")],
     ["url", "another host under an escaped name", rule('background: u\\72l("https://evil.example.com/a.png")')],
     ["url", "another host in image-set()", rule('background: image-set("https://evil.example.com/a.png" 1x)')],
+    [
+      "url",
+      "another host after a function named as an escaped [",
+      rule('background: image-set(\\[() "https://evil.example.com/a.png" 1x)'),
+    ],
+    [
+      "url",
+      "another host after a function named as an escaped {",
+      rule('background: image-set(\\{() "https://evil.example.com/a.png" 1x)'),
+    ],
     ["url", "var() in an image function", rule("background: image-set(var(--a) 1x)")],
     ["url", "another host's font", inLayer('@font-face { src: url("https://evil.example.com/a.woff2") }')],
   ])("%s: refuses %s", (name, _case, css) => {

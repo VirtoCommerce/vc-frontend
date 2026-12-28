@@ -38,6 +38,11 @@ const RULE = {
 
 type RuleNameType = (typeof RULE)[keyof typeof RULE];
 
+interface IOpenBlock {
+  close: CssTokenKindType;
+  isImage: boolean;
+}
+
 function shorten(value: string): string {
   return value.length > MAX_MESSAGE_VALUE_LENGTH ? `${value.slice(0, MAX_MESSAGE_VALUE_LENGTH)}…` : value;
 }
@@ -196,20 +201,6 @@ function isAllowedUrl(url: string, assetsBaseUrl: string | undefined): boolean {
   return isAssetUrl(url, assetsBaseUrl) || (DATA_IMAGE_REGEX.test(url) && !url.includes("#"));
 }
 
-function closesInnermost(open: string[], kind: CssTokenKindType): boolean {
-  const innermost = open.at(-1);
-
-  if (innermost === undefined) {
-    return false;
-  }
-
-  if (kind === "]" || kind === "}") {
-    return innermost === (kind === "]" ? "[" : "{");
-  }
-
-  return innermost !== "[" && innermost !== "{";
-}
-
 function nextNonWhitespace(tokens: ICssToken[], index: number): ICssToken | undefined {
   return tokens.slice(index).find((token) => !isWhitespaceToken(token));
 }
@@ -217,7 +208,7 @@ function nextNonWhitespace(tokens: ICssToken[], index: number): ICssToken | unde
 /** The values a browser loads or runs, wherever they stand: URLs, and the script properties and functions. */
 function checkValues(tokens: ICssToken[], assetsBaseUrl: string | undefined, errors: IThemeCssError[]): void {
   // As a browser nests blocks: a closing token that is not the innermost one's is a token like another.
-  const open: string[] = [];
+  const open: IOpenBlock[] = [];
   const checkUrl = (url: string, offset: number) => {
     if (!isAllowedUrl(url, assetsBaseUrl)) {
       const message = `"${shorten(url)}" is neither a file of the asset library nor a data:image/ URL of svg+xml, png, webp, gif or jpeg`;
@@ -241,7 +232,7 @@ function checkValues(tokens: ICssToken[], assetsBaseUrl: string | undefined, err
         errors.push({ offset, rule: RULE.syntax, message: "a string not closed on its line" });
         break;
       case "string":
-        if (IMAGE_FUNCTIONS.has(open.at(-1) ?? "")) {
+        if (open.at(-1)?.isImage) {
           checkUrl(value, offset);
         } else if (value.replaceAll(SCRIPT_TEXT_NOISE_REGEX, "").toLowerCase().includes("javascript:")) {
           // A URL parser drops tabs and line breaks, so "java\tscript:" is read as "javascript:".
@@ -255,17 +246,21 @@ function checkValues(tokens: ICssToken[], assetsBaseUrl: string | undefined, err
         break;
       case "function":
         checkFunction(tokens, index, open, errors);
-        open.push(name);
+        open.push({ close: ")", isImage: IMAGE_FUNCTIONS.has(name) });
         break;
       case "(":
+        open.push({ close: ")", isImage: false });
+        break;
       case "[":
+        open.push({ close: "]", isImage: false });
+        break;
       case "{":
-        open.push(kind);
+        open.push({ close: "}", isImage: false });
         break;
       case ")":
       case "]":
       case "}":
-        if (closesInnermost(open, kind)) {
+        if (open.at(-1)?.close === kind) {
           open.pop();
         }
         break;
@@ -275,7 +270,7 @@ function checkValues(tokens: ICssToken[], assetsBaseUrl: string | undefined, err
   });
 }
 
-function checkFunction(tokens: ICssToken[], index: number, open: string[], errors: IThemeCssError[]): void {
+function checkFunction(tokens: ICssToken[], index: number, open: IOpenBlock[], errors: IThemeCssError[]): void {
   const offset = tokens[index].start;
   const name = tokens[index].value.toLowerCase();
 
@@ -283,7 +278,7 @@ function checkFunction(tokens: ICssToken[], index: number, open: string[], error
     errors.push({ offset, rule: RULE.forbidden, message: "expression() runs script" });
   }
 
-  if (isDynamicFunction(name) && open.some((item) => IMAGE_FUNCTIONS.has(item))) {
+  if (isDynamicFunction(name) && open.some((block) => block.isImage)) {
     const message = `${name}() inside an image function, whose URL is then not known on save`;
 
     errors.push({ offset, rule: RULE.url, message });
