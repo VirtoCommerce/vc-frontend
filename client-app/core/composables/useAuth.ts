@@ -8,6 +8,14 @@ import { TabsType, unauthorizedErrorEvent, useBroadcast, userBeforeUnauthorizeEv
 import type { ConnectTokenResponseType, TwoFactorChallengeType } from "../types";
 import type { AfterFetchContext } from "@vueuse/core";
 
+const ORGANIZATION_ERRORS = new Set<string>([
+  IdentityErrors.INVALID_ORGANIZATION_ID,
+  IdentityErrors.USER_IS_LOCKED_IN_ORGANIZATION,
+  IdentityErrors.USER_INVITATION_PENDING_IN_ORGANIZATION,
+  IdentityErrors.USER_IS_REJECTED_IN_ORGANIZATION,
+  IdentityErrors.USER_IS_REMOVED_FROM_ORGANIZATION,
+]);
+
 function _useAuth() {
   const broadcast = useBroadcast();
 
@@ -191,13 +199,7 @@ function _useAuth() {
   function isOrganizationSwitchRefused(): boolean {
     const isSwitch = !!getTokenParams.value?.has("organization_id");
 
-    return (
-      isSwitch &&
-      !!errors.value?.some(
-        ({ code }) =>
-          code === IdentityErrors.INVALID_ORGANIZATION_ID || code === IdentityErrors.USER_IS_LOCKED_IN_ORGANIZATION,
-      )
-    );
+    return isSwitch && !!errors.value?.some(({ code }) => ORGANIZATION_ERRORS.has(code ?? ""));
   }
 
   async function unauthorize() {

@@ -126,25 +126,28 @@ describe("useAuth", () => {
   });
 
   describe("refresh", () => {
-    it.each(["invalid_organization_id", "user_is_locked_in_organization"])(
-      "keeps the session when the switch to an organization is refused with %s",
-      async (errorCode) => {
-        // Arrange
-        tokenResponse.value = { errors: [{ code: errorCode }] };
-        executeTokenRequest.mockRejectedValueOnce(new Error("Bad Request"));
-        const { refresh, setAccessToken, setRefreshToken, headers, errors } = await getUseAuth();
-        setAccessToken("access-1");
-        setRefreshToken("refresh-1");
+    it.each([
+      "invalid_organization_id",
+      "user_is_locked_in_organization",
+      "user_invitation_pending_in_organization",
+      "user_is_rejected_in_organization",
+      "user_is_removed_from_organization",
+    ])("keeps the session when the switch to an organization is refused with %s", async (errorCode) => {
+      // Arrange
+      tokenResponse.value = { errors: [{ code: errorCode }] };
+      executeTokenRequest.mockRejectedValueOnce(new Error("Bad Request"));
+      const { refresh, setAccessToken, setRefreshToken, headers, errors } = await getUseAuth();
+      setAccessToken("access-1");
+      setRefreshToken("refresh-1");
 
-        // Act
-        await refresh("org-b");
+      // Act
+      await refresh("org-b");
 
-        // Assert
-        expect(headers.value).toEqual({ Authorization: "Bearer access-1" });
-        expect(errors.value).toEqual([{ code: errorCode }]);
-        expect(emit).not.toHaveBeenCalled();
-      },
-    );
+      // Assert
+      expect(headers.value).toEqual({ Authorization: "Bearer access-1" });
+      expect(errors.value).toEqual([{ code: errorCode }]);
+      expect(emit).not.toHaveBeenCalled();
+    });
 
     it("keeps the session when the token is refreshed during a refused switch", async () => {
       // Arrange
