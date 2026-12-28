@@ -137,7 +137,7 @@ function selectorProblem(selector: string, { kind, block, blocks }: IPlace, them
   return checkFileSelector(below, block, kind, blocks);
 }
 
-/** A check throws on a selector it cannot read: that selector gets no hint, and the theme still builds. */
+/** A check throws on a selector it cannot read: it gives no hint then, and the theme still builds. */
 function problemOf(check: () => string | null | undefined): string | null | undefined {
   try {
     return check();
