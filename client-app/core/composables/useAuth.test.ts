@@ -4,9 +4,11 @@ import type { Ref } from "vue";
 
 const tokenParams: { value?: Ref<URLSearchParams | undefined> } = {};
 const tokenResponse = ref<unknown>(null);
+const executeToken = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+const requestCaptchaToken = vi.fn<(challenge: unknown) => Promise<string | null>>();
 
 function tokenRequest() {
-  return { data: tokenResponse, execute: vi.fn().mockResolvedValue(undefined), isFetching: ref(false) };
+  return { data: tokenResponse, execute: executeToken, isFetching: ref(false) };
 }
 
 vi.mock("@/core/api/common", () => ({
@@ -21,6 +23,11 @@ vi.mock("@/core/api/common", () => ({
 vi.mock("@/core/api/common/utils", () => ({
   errorHandler: vi.fn(),
   toServerError: vi.fn(),
+}));
+
+vi.mock("@/core/captcha", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestCaptchaToken: (challenge: unknown) => requestCaptchaToken(challenge),
 }));
 
 vi.mock("@/core/globals", () => ({
@@ -43,6 +50,8 @@ describe("useAuth", () => {
   afterEach(() => {
     localStorage.clear();
     tokenResponse.value = null;
+    executeToken.mockReset().mockResolvedValue(undefined);
+    requestCaptchaToken.mockReset();
   });
 
   describe("authorize", () => {
@@ -67,6 +76,71 @@ describe("useAuth", () => {
       await authorize("buyer@acme.com", "secret");
 
       expect(tokenParams.value!.value!.get("organization_id")).toBe("org-b");
+    });
+  });
+
+  describe("captcha", () => {
+    const challenge = { code: "CAPTCHA_REQUIRED", provider: "Turnstile", siteKey: "site", action: "sign_in_password" };
+    const refusal = { errors: [{ code: "CAPTCHA_REQUIRED" }], captcha: challenge };
+
+    function refuseOnce() {
+      executeToken.mockImplementationOnce(() => {
+        tokenResponse.value = refusal;
+        return Promise.reject(new Error("Bad Request"));
+      });
+    }
+
+    it("shows the check and repeats the sign-in once with the token", async () => {
+      refuseOnce();
+      const { authorize, errors } = await getUseAuth();
+      requestCaptchaToken.mockImplementationOnce(() => {
+        // the form must not show the refusal while the check is open
+        expect(errors.value).toBeUndefined();
+        return Promise.resolve("solved");
+      });
+
+      await authorize("buyer@acme.com", "secret");
+
+      expect(requestCaptchaToken).toHaveBeenCalledExactlyOnceWith(challenge);
+      expect(executeToken).toHaveBeenCalledTimes(2);
+      expect(Object.fromEntries(tokenParams.value!.value!)).toMatchObject({
+        grant_type: "password",
+        username: "buyer@acme.com",
+        password: "secret",
+        captcha_token: "solved",
+      });
+    });
+
+    it("leaves the refusal in errors when the check is closed", async () => {
+      refuseOnce();
+      requestCaptchaToken.mockResolvedValueOnce(null);
+      const { authorize, errors } = await getUseAuth();
+
+      await expect(authorize("buyer@acme.com", "secret")).rejects.toThrow("Bad Request");
+
+      expect(executeToken).toHaveBeenCalledTimes(1);
+      expect(errors.value).toEqual(refusal.errors);
+    });
+
+    it("does not ask again when the repeated sign-in is refused too", async () => {
+      refuseOnce();
+      refuseOnce();
+      requestCaptchaToken.mockResolvedValue("solved");
+      const { authorize } = await getUseAuth();
+
+      await expect(authorize("buyer@acme.com", "secret")).rejects.toThrow("Bad Request");
+
+      expect(requestCaptchaToken).toHaveBeenCalledTimes(1);
+      expect(executeToken).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not show the check for a wrong password", async () => {
+      executeToken.mockRejectedValueOnce(new Error("Bad Request"));
+      const { authorize } = await getUseAuth();
+
+      await expect(authorize("buyer@acme.com", "wrong")).rejects.toThrow("Bad Request");
+
+      expect(requestCaptchaToken).not.toHaveBeenCalled();
     });
   });
 
