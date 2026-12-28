@@ -143,6 +143,20 @@ function collectBrowsers(): string[] {
 /** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */
 const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
 
+/** tw-elements' plugin, whose classes no design applies, and ui-kit's preset, the one the theme compiler uses. */
+const KNOWN_TAILWIND_PRESETS = 2;
+
+/** The theme compiler follows no preset a fork adds: a warning says so, and the build goes on. */
+export function warnOfExtraPresets(presets: unknown[] = []): void {
+  if (presets.length > KNOWN_TAILWIND_PRESETS) {
+    console.warn(
+      `tailwind.config.ts sets ${presets.length} presets, of which the Site Builder theme compiler follows only ` +
+        "ui-kit's, so a theme's preview can differ from the storefront. To match, add the others in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts too.",
+    );
+  }
+}
+
 /** The config's `theme.extend`; a warning names the keys the theme compiler does not follow, and the build goes on. */
 function readTailwindExtend(): Record<string, unknown> {
   const config = loadConfig(path.join(ROOT, "tailwind.config.ts"));
@@ -152,6 +166,8 @@ function readTailwindExtend(): Record<string, unknown> {
       .filter((key) => key !== "extend")
       .map((key) => `theme.${key}`),
   ];
+
+  warnOfExtraPresets(config.presets);
 
   if (unmirrored.length) {
     console.warn(
