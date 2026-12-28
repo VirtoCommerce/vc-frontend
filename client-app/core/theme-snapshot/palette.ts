@@ -1,4 +1,5 @@
 import { watch } from "vue";
+import { darkPresets, presets } from "@/assets/presets";
 import { useDarkMode } from "@/core/composables/useDarkMode";
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { writeThemeVariables } from "@/core/plugins/config.plugin";
@@ -17,11 +18,13 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
   }
 
   function applyPalette(palette: IThemePalette | undefined): void {
+    // An own design starts from the default preset, so the active one's optional colors must not reach it.
+    const base = shownDesign.value ? { light: presets.default, dark: darkPresets.default } : presetPalette;
     // Nothing checks that a palette has every token, and a storefront release can add one that older snapshots lack.
     const source = palette
       ? {
-          light: { ...presetPalette.light, ...palette.light } as IThemeConfigPreset,
-          dark: palette.dark ? ({ ...presetPalette.dark, ...palette.dark } as IThemeConfigPreset) : undefined,
+          light: { ...base.light, ...palette.light } as IThemeConfigPreset,
+          dark: palette.dark ? ({ ...base.dark, ...palette.dark } as IThemeConfigPreset) : undefined,
         }
       : presetPalette;
 
