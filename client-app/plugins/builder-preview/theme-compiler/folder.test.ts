@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkThemeFolder } from "./folder";
+import { checkThemeFolder, hashSources } from "./folder";
 
 const LIGHT = "assets/presets/sb-test.json";
 const INDEX = "designs/sb-test/index.scss";
@@ -12,6 +12,15 @@ function check(files: Record<string, string>, theme = "sb-test") {
 function rulesOf(files: Record<string, string>) {
   return check(files).violations.map(({ file, rule }) => [file, rule]);
 }
+
+describe("hashSources", () => {
+  it("hashes path and content, each closed by a NUL, in the order of the paths", async () => {
+    // printf 'a.scss\0b\0b.json\0{}\0' | shasum -a 256
+    expect(await hashSources({ "b.json": "{}", "a.scss": "b" })).toBe(
+      "0ae24b2346eaf90e33d2e6b798de4ba6b55f44b824fdfe09d1dac3c773da656b",
+    );
+  });
+});
 
 describe("checkThemeFolder", () => {
   it.each(["vc-button.scss", "_mixins.scss", "a_b-1.scss"])("takes the block file %s", (name) => {
