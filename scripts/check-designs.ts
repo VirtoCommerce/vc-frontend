@@ -1,5 +1,4 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { globSync } from "glob";
@@ -9,23 +8,21 @@ import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
 import resolveConfig from "tailwindcss/resolveConfig.js";
 import {
-  checkBlockSelector,
+  checkFileSelector,
   checkPresetSelector,
-  checkStyledBlock,
   checkTokensSelector,
-  colorProblem,
+  declarationProblem,
   dropShadowSteps,
   hasCompoundBeforePrefix,
   isCustomProperty,
-  isOnPresetRoot,
   isOwnToken,
-  OS_COLOR_SCHEME,
+  mediaProblem,
   readColorSemantics,
   stripPrefix,
   unescapeIdent,
 } from "../client-app/core/utilities/design/rules.js";
 import { collectBlocks } from "./design-blocks.js";
-import type { FileKindType, IColorPlace } from "../client-app/core/utilities/design/rules.js";
+import type { FileKindType, IDeclarationPlace } from "../client-app/core/utilities/design/rules.js";
 import type { Dirent } from "node:fs";
 import type { AtRule, ChildNode, Container, CssSyntaxError, Declaration, Root, Rule } from "postcss";
 import type { Exception, Importer } from "sass";
@@ -115,10 +112,6 @@ const LOAD_CSS = /load-css\(\s*(?:\$url\s*:\s*)?["']([^"']+)["']/g;
 const ALLOWED_AT_RULES = new Set(["media", "supports", "container", "starting-style"]);
 /** The query Tailwind's `dark:` writes, as `darkMode` stays `media`. */
 const DARK_VARIANT_QUERY = "(prefers-color-scheme: dark)";
-
-const require = createRequire(import.meta.url);
-// The build's print-only test (postcss.sfc-layers.cjs), so both read the same queries as print.
-const { isPrintOnly } = require("../postcss.sfc-layers.cjs") as { isPrintOnly: (node: ChildNode) => boolean };
 
 // `tailwind.config.ts` sets `module.exports`, so it is loaded the way Tailwind loads it, not imported.
 const tailwindConfig = loadConfig(fileURLToPath(new URL("../tailwind.config.ts", import.meta.url)));
@@ -281,14 +274,16 @@ function reportMedia(node: ChildNode, report: ReportType, owner: string, places:
     return;
   }
 
-  if (OS_COLOR_SCHEME.test(node.params)) {
+  const problem = mediaProblem(node.params);
+
+  if (problem === "os-theme") {
     const source = node.params === DARK_VARIANT_QUERY ? " (`dark:` writes it)" : "";
 
     report(
       node,
       `@media ${node.params} follows the OS theme, not the storefront's dark mode${source}; drop it: ${places}`,
     );
-  } else if (isPrintOnly(node)) {
+  } else if (problem === "print") {
     report(
       node,
       `@media ${node.params}: ${owner} holds no print rules (\`print:\` writes them); they go in vc.print: a kit block's in client-app/ui-kit/styles/print/, an app block's in its component's own @media print`,
@@ -376,11 +371,6 @@ function ownBlockOf({ file, kind, layer }: SourceType): string | undefined {
   return kind === "tokens" || layer !== "app" ? undefined : path.basename(file, ".scss");
 }
 
-/** Where a design file's declarations stand. */
-function colorPlaceOf(source: SourceType, blocks: ReadonlySet<string>): IColorPlace {
-  return source.kind === "tokens" ? { noPrivate: true, tokenBlocks: blocks } : { ownBlock: ownBlockOf(source) };
-}
-
 /** A declared property comes before Tailwind's `--tw-*` companions: `background-color, --tw-bg-opacity`. */
 function colorMessage({ props, problem }: IColorLine): string {
   const names = [...props].sort((a, b) => Number(isCustomProperty(a)) - Number(isCustomProperty(b)));
@@ -410,18 +400,14 @@ function checkCompiledFile(
   semantics: ReadonlySet<string>,
 ): { errors: string[]; keys: Set<string> } {
   const { file, kind } = source;
-  const place = colorPlaceOf(source, blocks);
+  const place: IDeclarationPlace = { kind, name: design, ownBlock: ownBlockOf(source) };
   const errors: string[] = [];
   const keys = new Set<string>();
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
   const block = path.basename(file, ".scss");
   const real = realpathSync(file);
-  // The file's own block counts even where no component defines it: `blockFileErrors` reports that once, by its name.
-  const styled = new Set([...blocks, block]);
   const selectorProblem = (selector: string) =>
-    kind === "tokens"
-      ? checkTokensSelector(selector, design)
-      : (checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, styled));
+    kind === "tokens" ? checkTokensSelector(selector, design) : checkFileSelector(selector, block, kind, blocks);
   const reportAll = (node: ChildNode, problems: (string | null | undefined)[]) => {
     for (const problem of problems) {
       if (problem) {
@@ -446,10 +432,8 @@ function checkCompiledFile(
       if (own) {
         keys.add(`${wrappers(node)}|${ruleKey(node.selectors, own)}`);
       }
-    } else if (node.type === "decl" && kind === "tokens" && !isCustomProperty(node.prop)) {
-      report(node, `${node.prop}: _tokens.scss sets custom properties only`);
     } else if (node.type === "decl") {
-      const problem = colorProblem(node, semantics, place, DROP_SHADOW_STEPS);
+      const problem = declarationProblem(node, place, blocks, semantics, DROP_SHADOW_STEPS);
 
       if (problem) {
         reportColor(node, problem);
@@ -785,10 +769,7 @@ function checkPresetFile(
         report(node, problem);
       }
     } else if (node.type === "decl") {
-      const problem =
-        isOnPresetRoot(node, preset) && !unescapeIdent(node.prop).startsWith("--vc-")
-          ? "the preset's html takes public --vc-* tokens only"
-          : colorProblem(node, semantics, { isPreset: true }, DROP_SHADOW_STEPS);
+      const problem = declarationProblem(node, { kind: "preset", name: preset }, blocks, semantics, DROP_SHADOW_STEPS);
 
       if (problem) {
         reportColor(node, problem);
