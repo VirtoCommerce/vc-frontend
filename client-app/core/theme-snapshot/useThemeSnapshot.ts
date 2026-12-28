@@ -74,12 +74,14 @@ function _useThemeSnapshot() {
     isRejected.value = false;
   }
 
+  /** @deprecated The storefront applies a late snapshot at once, with `setPublished`. */
   function setLate(value: IPublishedTheme | null): void {
     late.value = value;
     hasFailed.value = false;
     isRejected.value = false;
   }
 
+  /** @deprecated Applies what `setLate` kept. */
   function promoteLate(): boolean {
     if (late.value === undefined) {
       return false;

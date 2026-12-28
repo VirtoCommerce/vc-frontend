@@ -476,10 +476,10 @@ designs/<theme>/dark/*.scss
   `themeSources` with `themeBuilt`: the CSS, the sources' hash, the storefront version, the violations (what
   Site Builder refuses) and the hints (the [design rules](#checks), which it does not).
 - Site Builder publishes the CSS; the theme snapshot names it in `design`, as a path of its endpoint on the
-  storefront's own origin (`/api/site-builder/theme/css/…`). The storefront waits up to 1.5 s for it before
-  mounting, with the theme's fonts and palette, in place of the bundled design and its preset; a white labeling
-  preset still wins. When the CSS does not load, the bundled design stays; when it loads later, the theme's design
-  takes over then. A font from the asset library goes in an `@font-face` of the design.
+  storefront's own origin (`/api/site-builder/theme/css/…`). The storefront waits up to 1.5 s for the snapshot and up to 1.5 s
+  more for the CSS before mounting, with the theme's fonts and palette, in place of the bundled design and its
+  preset; a white labeling preset still wins. When either arrives later, the theme's design takes over then, on the
+  same page; when the CSS does not load, the bundled design stays. A font from the asset library goes in an `@font-face` of the design.
 - A theme's CSS keeps to the [layers](#the-order) and to its `html[data-design="<theme>"]` (or
   `html[data-preset="<theme>"]` in `vc.preset`), and loads `url()`s only from the asset library or as an image
   `data:` URI. Site Builder refuses a theme that does not; the preview reads the CSS with the same rules.
