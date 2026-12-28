@@ -6,6 +6,8 @@ let isPrinting = false;
 let isPrintListenerAdded = false;
 // The last screen answer per query, for a query a component first asks while the page is printing.
 const screenMatches = new Map<string, boolean>();
+// The listeners that missed a change while printing: the window may have been resized by the time it ends.
+const missedListeners = new Map<EventListener, MediaQueryList>();
 
 function addPrintListeners(win: Window): void {
   if (isPrintListenerAdded) {
@@ -23,6 +25,12 @@ function addPrintListeners(win: Window): void {
   win.addEventListener("afterprint", () => {
     win.setTimeout(() => {
       isPrinting = false;
+
+      const missed = [...missedListeners];
+      missedListeners.clear();
+      missed.forEach(([listener, { matches, media }]) => {
+        listener(Object.assign(new Event("change"), { matches, media }));
+      });
     });
   });
 }
@@ -47,24 +55,27 @@ function createPrintStableMediaQueryList(mediaQueryList: MediaQueryList): MediaQ
   const wrappedListeners = new WeakMap<EventListenerOrEventListenerObject, EventListener>();
 
   function wrap(listener: EventListenerOrEventListenerObject): EventListener {
-    let wrapped = wrappedListeners.get(listener);
+    const existing = wrappedListeners.get(listener);
 
-    if (!wrapped) {
-      wrapped = (event: Event) => {
-        // A query first asked while printing has no screen answer to keep, so it takes every event.
-        if (isPrinting && screenMatches.has(mediaQueryList.media)) {
-          return;
-        }
-        readMatches(mediaQueryList);
-
-        if (typeof listener === "function") {
-          listener(event);
-        } else {
-          listener.handleEvent(event);
-        }
-      };
-      wrappedListeners.set(listener, wrapped);
+    if (existing) {
+      return existing;
     }
+
+    const wrapped: EventListener = (event) => {
+      // A query first asked while printing has no screen answer to keep, so it takes every event.
+      if (isPrinting && screenMatches.has(mediaQueryList.media)) {
+        missedListeners.set(wrapped, mediaQueryList);
+        return;
+      }
+      readMatches(mediaQueryList);
+
+      if (typeof listener === "function") {
+        listener(event);
+      } else {
+        listener.handleEvent(event);
+      }
+    };
+    wrappedListeners.set(listener, wrapped);
 
     return wrapped;
   }
@@ -84,7 +95,9 @@ function createPrintStableMediaQueryList(mediaQueryList: MediaQueryList): MediaQ
     removeEventListener: {
       value(type: string, listener: EventListenerOrEventListenerObject | null, options?: EventListenerOptions) {
         if (listener) {
-          mediaQueryList.removeEventListener(type, wrappedListeners.get(listener) ?? listener, options);
+          const wrapped = wrap(listener);
+          missedListeners.delete(wrapped);
+          mediaQueryList.removeEventListener(type, wrapped, options);
         }
       },
     },
