@@ -73,7 +73,7 @@ export function installThemeSnapshotNavigation(router: Router, getContext: () =>
     return;
   }
 
-  const { promoteLate, hasFailed, isRejected } = useThemeSnapshot();
+  const { hasFailed, isRejected } = useThemeSnapshot();
   let isRetrying = false;
 
   async function retry(context: IThemeSnapshotContext): Promise<void> {
@@ -91,10 +91,6 @@ export function installThemeSnapshotNavigation(router: Router, getContext: () =>
     const isSamePage = from !== START_LOCATION && to.path === from.path;
 
     if (failure || isSamePage) {
-      return;
-    }
-
-    if (promoteLate()) {
       return;
     }
 

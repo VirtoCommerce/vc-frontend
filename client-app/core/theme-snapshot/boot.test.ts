@@ -317,6 +317,27 @@ describe("startThemeSnapshot", () => {
     expect(useThemeSnapshot().published.value?.publication).toBe(9);
   });
 
+  it("does not ask again after a failure while the visitor stays on the page", async () => {
+    leaveBootRequest(Promise.reject(new Error("offline")));
+    const fetchMock = mockFetch(snapshotResponse());
+
+    const boot = startThemeSnapshot({ domain: "localhost" });
+    await flushRequests();
+    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+    const router = await startRouter();
+    router.beforeEach((to) => to.path !== "/blocked");
+
+    await router.push({ path: "/", query: { sort: "price" } });
+    await router.push({ path: "/", query: { sort: "price" }, hash: "#reviews" });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await router.push("/blocked");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await router.push("/next");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("does not ask again on navigations when the store has no theme", async () => {
     leaveBootRequest(Promise.resolve({ data: { themeSnapshot: null } }));
     const fetchMock = mockFetch();
