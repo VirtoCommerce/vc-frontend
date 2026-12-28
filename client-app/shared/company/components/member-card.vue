@@ -7,7 +7,7 @@
     :meta="meta"
   >
     <template #actions>
-      <slot name="actions" :title="contact.fullName" />
+      <slot name="actions" />
     </template>
 
     <template #status>
@@ -33,8 +33,8 @@ interface IProps {
 const props = defineProps<IProps>();
 
 defineSlots<{
-  /** The member menu. `title` is the card's title. */
-  actions?: (scope: { title: string }) => unknown;
+  /** The member menu. */
+  actions?: () => unknown;
 }>();
 
 const { t } = useI18n();

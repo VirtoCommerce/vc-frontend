@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import {
   toInputAddress,
+  getAddressee,
   getAddressName,
   getAddressRecipient,
   isEqualAddresses,
@@ -18,6 +19,17 @@ describe("getAddressRecipient", () => {
     [{}, ""],
   ])("names %o as %s", (address, expected) => {
     expect(getAddressRecipient(address)).toBe(expected);
+  });
+});
+
+describe("getAddressee", () => {
+  it.each([
+    [{ firstName: "Ann", lastName: "Lee", name: "Office", organization: "Acme" }, "Ann Lee"],
+    [{ firstName: "", name: "Office", organization: "Acme" }, "Office"],
+    [{ firstName: "", name: "", organization: "Acme" }, "Acme"],
+    [{}, ""],
+  ])("names %o as %s", (address, expected) => {
+    expect(getAddressee(address)).toBe(expected);
   });
 });
 

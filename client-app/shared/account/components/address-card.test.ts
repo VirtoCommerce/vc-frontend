@@ -31,7 +31,7 @@ function mountCard(overrides: Partial<MemberAddressFieldsFragment> = {}) {
   const wrapper = mount(AddressCard, {
     props: { address: { ...address, ...overrides } },
     slots: {
-      actions: ({ title }: { title: string }) => h("button", { "data-test-id": "menu", "aria-label": title }),
+      actions: () => h("button", { "data-test-id": "menu" }),
     },
     global: { plugins: [i18n], components: { VcItemCard, VcChip }, stubs: { VcIcon: true } },
   });
@@ -79,9 +79,9 @@ describe("AddressCard", () => {
     expect(chip.props()).toMatchObject({ color: "info", icon: "apply" });
   });
 
-  it("puts the menu in the card's actions and tells it the title", () => {
+  it("puts the menu in the card's actions", () => {
     const menu = mountCard().wrapper.find('[data-test-id="item-card-actions"] [data-test-id="menu"]');
 
-    expect(menu.attributes("aria-label")).toBe("Ann Lee");
+    expect(menu.exists()).toBe(true);
   });
 });

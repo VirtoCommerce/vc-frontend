@@ -1,7 +1,7 @@
 <template>
   <VcItemCard class="company-address-card" :title="title" :description="locality" :meta="meta">
     <template #actions>
-      <slot name="actions" :title="title" />
+      <slot name="actions" />
     </template>
 
     <template #status>
@@ -29,8 +29,8 @@ interface IProps {
 const props = defineProps<IProps>();
 
 defineSlots<{
-  /** The address menu. `title` is the card's title. */
-  actions?: (scope: { title: string }) => unknown;
+  /** The address menu. */
+  actions?: () => unknown;
 }>();
 
 const { t } = useI18n();

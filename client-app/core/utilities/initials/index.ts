@@ -26,5 +26,5 @@ export function getInitials({ firstName, lastName, fullName, userName }: INameSo
 }
 
 function getFirstLetter(text: string | undefined): string | undefined {
-  return text?.match(/\p{L}/u)?.[0];
+  return /\p{L}/u.exec(text ?? "")?.[0];
 }

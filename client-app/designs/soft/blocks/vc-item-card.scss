@@ -1,0 +1,4 @@
+// Only variables, so index.scss does not load it. The warm lift of a card on hover: a linked VcItemCard's
+// (_tokens.scss) and the grid's VcProductCard's.
+$hover-shadow-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
+$hover-shadow-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);

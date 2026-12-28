@@ -118,25 +118,6 @@
     @apply flex w-min min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600;
   }
 
-  &__meta-item {
-    @apply flex w-max max-w-full items-start gap-1;
-  }
-
-  &__meta-icon {
-    --vc-icon-size: 0.875rem;
-    --vc-icon-color: var(--color-neutral-500);
-
-    @apply flex-none;
-  }
-
-  &__meta-text {
-    @apply [word-break:break-word];
-  }
-
-  &__meta-label {
-    @apply sr-only;
-  }
-
   &__status {
     @apply ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5;
   }

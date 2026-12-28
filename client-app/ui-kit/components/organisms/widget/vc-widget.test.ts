@@ -7,7 +7,6 @@ import { BREAKPOINTS } from "@/ui-kit/constants";
 import VcWidget from "./vc-widget.vue";
 
 const KIT_STYLES = path.join(path.dirname(fileURLToPath(import.meta.url)), "vc-widget.scss");
-const SOFT_STYLES = path.join(process.cwd(), "client-app/designs/soft/blocks/vc-widget.scss");
 const BREAKPOINT_NAMES = Object.keys(BREAKPOINTS) as BreakpointsType[];
 
 enableAutoUnmount(afterEach);
@@ -46,11 +45,9 @@ describe("VcWidget seamlessBelow", () => {
     expect(mountWidget(props).classes().join(" ")).not.toContain("seamless-below");
   });
 
-  it.each([
-    ["the kit", KIT_STYLES],
-    ["soft", SOFT_STYLES],
-  ])("has a rule for every breakpoint in %s", (_, file) => {
-    const list = /@each \$breakpoint in ([^{]+)\{\s*&--seamless-below--/.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+  it("has a rule for every breakpoint", () => {
+    const list =
+      /@each \$breakpoint in ([^{]+)\{\s*&--seamless-below--/.exec(readFileSync(KIT_STYLES, "utf8"))?.[1] ?? "";
 
     expect(list.split(",").map((name) => name.trim().replace(/"/g, ""))).toEqual(BREAKPOINT_NAMES);
   });

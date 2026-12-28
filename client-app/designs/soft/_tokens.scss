@@ -1,3 +1,5 @@
+@use "blocks/vc-item-card" as item-card;
+
 html[data-design="soft"] {
   --vc-radius: 0.75rem;
   --vc-base-font-family: Inter, sans-serif;
@@ -57,8 +59,7 @@ html[data-design="soft"] {
 
   // VcItemCard has the plate's colour, and a linked card takes the product card's warm lift on hover.
   --vc-item-card-bg-color: var(--vc-plate-bg-color);
-  // prettier-ignore
-  --vc-item-card-hover-shadow: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16), 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+  --vc-item-card-hover-shadow: #{item-card.$hover-shadow-1}, #{item-card.$hover-shadow-2};
 
   // VcWidget. Its radius and padding alias the plate's here, outside the media queries, so a fork that sets
   // --vc-widget-* once changes widgets only, at every width.

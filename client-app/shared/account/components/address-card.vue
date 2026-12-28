@@ -1,7 +1,7 @@
 <template>
   <VcItemCard class="address-card" :title="title" :meta="meta">
     <template #actions>
-      <slot name="actions" :title="title" />
+      <slot name="actions" />
     </template>
 
     <template #description>
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { getAddressRecipient, toCSV } from "@/core/utilities";
+import { getAddressee, getAddressRecipient, toCSV } from "@/core/utilities";
 import type { MemberAddressFieldsFragment } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -31,14 +31,14 @@ interface IProps {
 const props = defineProps<IProps>();
 
 defineSlots<{
-  /** The address menu. `title` is the card's title. */
-  actions?: (scope: { title: string }) => unknown;
+  /** The address menu. */
+  actions?: () => unknown;
 }>();
 
 const { t } = useI18n();
 
 const recipient = computed(() => getAddressRecipient(props.address));
-const title = computed(() => recipient.value || props.address.organization || props.address.line1 || "");
+const title = computed(() => getAddressee(props.address) || props.address.line1 || "");
 
 const street = computed(() => toCSV([props.address.line1, props.address.line2]));
 const locality = computed(() =>

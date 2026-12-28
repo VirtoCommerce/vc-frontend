@@ -48,14 +48,7 @@
       data-test-id="item-card-footer"
     >
       <div v-if="shownMeta.length" class="vc-item-card__meta">
-        <span v-for="(item, index) in shownMeta" :key="index" class="vc-item-card__meta-item">
-          <VcIcon v-if="item.icon" class="vc-item-card__meta-icon" :name="item.icon" />
-
-          <span class="vc-item-card__meta-text">
-            <span v-if="item.hiddenLabel" class="vc-item-card__meta-label">{{ item.hiddenLabel }}</span>
-            {{ item.text }}
-          </span>
-        </span>
+        <VcItemCardMeta v-for="(item, index) in shownMeta" :key="index" :item="item" />
       </div>
 
       <div v-if="hasSlotContent($slots.status?.())" class="vc-item-card__status">
@@ -68,8 +61,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUpdated, useTemplateRef } from "vue";
 import { createWarnOnce, getLinkRel, hasSlotContent } from "@/ui-kit/utilities";
+import VcItemCardMeta from "./vc-item-card-meta.vue";
 import type { RouteLocationRaw } from "vue-router";
-import VcIcon from "@/ui-kit/components/atoms/icon/vc-icon.vue";
 
 interface IProps {
   /** The item's name or number; a long one wraps. Needed unless `#title` is filled; `0` is shown. */

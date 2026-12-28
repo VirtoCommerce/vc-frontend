@@ -25,6 +25,13 @@ export function getAddressRecipient(address: Pick<MemberAddressType, "firstName"
   return toCSV([address.firstName, address.lastName], " ") || address.name || "";
 }
 
+/** The recipient, or the organization without one. */
+export function getAddressee(
+  address: Pick<MemberAddressType, "firstName" | "lastName" | "name" | "organization">,
+): string {
+  return getAddressRecipient(address) || address.organization || "";
+}
+
 export function stringifyAddress(address?: AnyAddressType | null): string {
   if (!address) {
     return "";

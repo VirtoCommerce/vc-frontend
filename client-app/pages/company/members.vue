@@ -293,7 +293,7 @@
             <MemberCard :contact="item" :status="getDisplayStatus(item)">
               <template #actions>
                 <MembersDropdownMenu
-                  v-if="canManageMembers && canShowDropdownFor(item)"
+                  v-if="canShowDropdownFor(item)"
                   :contact-status="getDisplayStatus(item)"
                   :can-edit-organization="userCanEditOrganization"
                   :can-login-on-behalf="canLoginOnBehalfOf(item)"

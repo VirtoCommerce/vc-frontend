@@ -96,7 +96,7 @@ import { useI18n } from "vue-i18n";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useCountries, usePageHead } from "@/core/composables";
 import { AddressType } from "@/core/enums";
-import { getAddressRecipient, toCSV } from "@/core/utilities";
+import { getAddressee, toCSV } from "@/core/utilities";
 import { AddressCard, AddressDropdownMenu, useCustomerAddresses } from "@/shared/account";
 import { ADDRESS_FORM_FIELD_NAMES, useFieldErrors } from "@/shared/common";
 import { useModal } from "@/shared/modal";
@@ -152,8 +152,8 @@ const columns = computed<VcTableColumnType[]>(() => [
 // With the street: a recipient can have several addresses. Without a person the recipient is the address's name, and
 // the address form saves `line1` in it.
 function getMenuLabel(address: MemberAddressFieldsFragment): string {
-  const recipient = getAddressRecipient(address) || address.organization;
-  const line1 = address.line1 && recipient?.includes(address.line1) ? undefined : address.line1;
+  const recipient = getAddressee(address);
+  const line1 = address.line1 && recipient.includes(address.line1) ? undefined : address.line1;
 
   return t("common.labels.actions_for", { name: toCSV([recipient, line1, address.line2]) });
 }
