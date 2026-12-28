@@ -1,5 +1,11 @@
 <template>
-  <VcButton v-bind="$attrs" :disabled="loading" icon @click="filtersVisible = true">
+  <VcButton
+    v-bind="$attrs"
+    :disabled="loading"
+    :aria-label="$t('common.buttons.filters')"
+    icon
+    @click="filtersVisible = true"
+  >
     <VcIcon name="filter" />
 
     <span>{{ $t("common.buttons.filters") }}</span>
