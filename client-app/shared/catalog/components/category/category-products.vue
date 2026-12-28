@@ -301,6 +301,11 @@ function sendGASelectItemEvent(product: Product): void {
       @media (min-width: theme("screens.md")) {
         @apply divide-y-0 mx-0 space-y-3.5;
       }
+
+      // A sheet has no side padding for the negative margins to fill, so they would cut the prices off.
+      @media print {
+        @apply mx-0;
+      }
     }
   }
 

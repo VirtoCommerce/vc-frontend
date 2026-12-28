@@ -72,6 +72,10 @@ function isSelected(value: string): boolean {
     @apply mx-0 flex-wrap overflow-visible px-0;
   }
 
+  @media print {
+    @apply hidden;
+  }
+
   &__legend {
     @apply sr-only;
   }

@@ -153,13 +153,14 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetProductsPricesSumQuery } from "@/core/api/graphql/cart";
 import { useGetProductsAvailabilityQuery } from "@/core/api/graphql/catalog";
 import { getReorderLines } from "@/core/utilities";
 import { useShortCart } from "@/shared/cart";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { useOrderScope } from "../composables/useOrderScope";
 import { usePurchasedProductsByScope } from "../composables/usePurchasedProductsByScope";
 import { useReorderToCart } from "../composables/useReorderToCart";
@@ -236,7 +237,8 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
   { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8.5rem" },
   { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
-  { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
+  // The row prints without its actions, so the heading over them does not print either.
+  { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem", classes: "print:hidden" },
 ]);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
 const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
@@ -447,6 +449,10 @@ watch(orderScope, () => {
 
   &__list-controls {
     @apply mb-3 flex flex-wrap items-center justify-between gap-3;
+
+    @media print {
+      @apply hidden;
+    }
   }
 
   &__sort {

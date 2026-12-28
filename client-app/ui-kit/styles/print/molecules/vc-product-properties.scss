@@ -1,4 +1,8 @@
 .vc-product-properties {
   --vc-property-font-size: theme("fontSize.xxs");
   --vc-property-label-color: theme("colors.neutral.600");
+
+  .vc-product-card--view-mode--list & {
+    @apply block mt-1 ms-0 w-full max-w-64;
+  }
 }
