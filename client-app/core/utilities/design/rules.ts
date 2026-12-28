@@ -445,7 +445,7 @@ function presetProblem(prop: string, text: string): string {
 }
 
 /** Where a declaration stands, for `colorProblem`. */
-export interface IColorPlace {
+interface IColorPlace {
   isPreset?: boolean;
   /** No private variable at all, colour or not: in a preset stylesheet and a design's `_tokens.scss`. */
   noPrivate?: boolean;
@@ -462,7 +462,7 @@ export interface IColorPlace {
  * private variable at all; nor does a design's `_tokens.scss`, but for a block's own token that holds no colour.
  * `drops` are the theme's `dropShadowSteps`.
  */
-export function colorProblem(
+function colorProblem(
   { prop, value }: { prop: string; value: string },
   semantics: ReadonlySet<string>,
   { isPreset = false, noPrivate = isPreset, ownBlock, tokenBlocks = new Set() }: IColorPlace = {},
@@ -507,7 +507,7 @@ export function readColorSemantics(colorsScss: string): Set<string> {
 }
 
 /** A declaration on the preset's html alone, where a token is inherited, so a block's own setting wins. */
-export function isOnPresetRoot(node: Declaration, preset: string): boolean {
+function isOnPresetRoot(node: Declaration, preset: string): boolean {
   const rule = node.parent;
 
   try {
@@ -537,7 +537,6 @@ export function checkFileSelector(
   return checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, new Set([...blocks, block]));
 }
 
-/** The file a declaration stands in. */
 export interface IDeclarationPlace {
   kind: FileKindType | "preset";
   /** The design's or the preset's name. */

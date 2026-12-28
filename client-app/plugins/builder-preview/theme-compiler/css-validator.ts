@@ -699,7 +699,10 @@ class ThemeCssParser {
   }
 }
 
-/** Why Site Builder would refuse the theme `theme`'s CSS; none when it takes it. */
+/**
+ * Why Site Builder would refuse the theme `theme`'s CSS; none when it takes it, and for empty CSS, which
+ * `compileTheme` reports.
+ */
 export function validateThemeCss(css: string, theme: string, assetsBaseUrl: string | undefined): IThemeCssError[] {
   const bom = css.startsWith(BOM) ? BOM.length : 0;
   const text = css.slice(bom);

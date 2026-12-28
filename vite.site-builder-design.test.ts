@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import loadConfig from "tailwindcss/loadConfig.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_DESIGN_ENTRIES,
@@ -10,6 +12,7 @@ import {
   MAX_ICONS,
 } from "./client-app/shared/static-content/custom-sections/kit/limits.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
+import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
 import { collectBlocks } from "./scripts/design-blocks.js";
 import {
@@ -21,8 +24,11 @@ import {
   designFactsDefine,
   findFunctionKeys,
   readTokenFallbacks,
+  themeFactsDefine,
   warnOfExtraPresets,
 } from "./vite.site-builder-design.js";
+
+vi.mock("tailwindcss/loadConfig.js", { spy: true });
 
 describe("findFunctionKeys", () => {
   it("names each function, nested ones and those in a list included", () => {
@@ -45,23 +51,27 @@ describe("warnOfExtraPresets", () => {
     vi.restoreAllMocks();
   });
 
+  const twElementsPreset = { plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] };
+
   it.each([
-    [2, 0],
-    [3, 1],
-  ])("of %i Tailwind presets warns %i times", (count, warnings) => {
+    ["not of the known ones", [twElementsPreset, uiKitPreset], 0],
+    ["of one added to them", [twElementsPreset, uiKitPreset, {}], 1],
+    ["of one in place of a known one", [{ plugins: [() => undefined] }, uiKitPreset], 1],
+  ])("warns %s", (_case, presets, warnings) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    warnOfExtraPresets(Array.from({ length: count }, () => ({})));
+    warnOfExtraPresets(presets);
 
     expect(warn).toHaveBeenCalledTimes(warnings);
   });
 
-  it("knows every preset of the project's own config", () => {
+  it("reads the presets of the Tailwind config", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(loadConfig).mockReturnValueOnce({ content: [], presets: [{}] });
 
-    designFactsDefine();
+    themeFactsDefine();
 
-    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("presets"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("presets"));
   });
 });
 

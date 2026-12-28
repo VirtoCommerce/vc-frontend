@@ -123,9 +123,10 @@ export interface IPresetData {
   dark?: Record<string, string>;
 }
 
-/** The answer to `presets`: every preset the storefront bundles, in its order, and the one the store's palette is on. */
+/** The answer to `presets`: every preset the storefront bundles, in its order. */
 export interface IPresetsData {
   presets: IPresetData[];
+  /** The preset the store's palette goes over; an own design's goes over the `default` one. */
   active?: string;
 }
 

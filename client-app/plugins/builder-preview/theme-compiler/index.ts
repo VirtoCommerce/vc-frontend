@@ -31,7 +31,7 @@ export interface IThemeBuild {
   hints: IThemeViolation[];
   error?: string;
   folder: IThemeFolder;
-  /** The theme compiled and its CSS breaks none of the rules Site Builder refuses CSS for: the preview may show it. */
+  /** The theme compiled and its CSS, empty or not, holds nothing Site Builder refuses: the preview may show it. */
   isSafe: boolean;
 }
 
@@ -154,10 +154,11 @@ export async function compileTheme(
   const sourcesHash = await hashSources(files);
   const { index } = getThemeFiles(theme);
   const none: IThemeCssChecks = { violations: [], hints: [] };
+  const emptyCss: IThemeViolation = { file: index, line: 0, rule: "css", message: "the theme writes no CSS" };
   const build = (css: string | undefined, { violations, hints }: IThemeCssChecks, error?: string): IThemeBuild => ({
     css: css ?? "",
     sourcesHash,
-    violations: [...folderViolations, ...violations],
+    violations: [...folderViolations, ...(css === "" ? [emptyCss] : []), ...violations],
     hints,
     folder,
     isSafe: css !== undefined && !violations.length,

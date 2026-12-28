@@ -109,6 +109,22 @@ describe("the designer's look in a new tab", () => {
     expect(shownTheme()?.isDraft).toBe(false);
   });
 
+  it.each([
+    ["an address", "https://cdn.example.com/assets/", "https://cdn.example.com/assets/"],
+    ["no address", undefined, undefined],
+    ["an empty address", "", undefined],
+    ["an address that is no text", 1, undefined],
+  ])("takes the asset library's base of a store without a published theme from %s", async (_, assetsBaseUrl, base) => {
+    useThemeSnapshot().setPublished(null);
+    openTab("&themePreview=link");
+    answer({ palette: PRESET, assetsBaseUrl });
+
+    await setupThemePreview("B2B-store");
+
+    expect(shownTheme()?.palette).toEqual(PRESET);
+    expect(shownTheme()?.assetsBaseUrl).toBe(base);
+  });
+
   it("shows the storefront's own design when the answer names none", async () => {
     openTab("&themePreview=link");
     answer({ palette: PRESET });

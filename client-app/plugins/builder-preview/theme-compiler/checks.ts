@@ -160,7 +160,7 @@ function ownBlockOf({ layer, block }: IPlace): string | undefined {
   return layer === "vc.design.app" ? block : undefined;
 }
 
-/** The app blocks' own tokens the theme sets, each in its block's own file: its other files read them as semantics. */
+/** The app blocks' own tokens the theme sets, each in its block's file; semantics for its other design files. */
 function ownTokens(root: Root, placeOfNode: (node: AnyNode) => IPlace | undefined): Set<string> {
   const names = new Set<string>();
 
@@ -209,8 +209,14 @@ function checkStyle(root: Root, { theme, locate }: IThemeCssContext, report: Rep
 
   root.walkDecls((node) => {
     const at = place(node);
-    const problem =
-      at && declarationProblem(node, { kind: at.kind, name: theme, ownBlock: ownBlockOf(at) }, BLOCKS, reads, DROPS);
+
+    if (!at) {
+      return;
+    }
+
+    const semantics = at.kind === "preset" ? SEMANTICS : reads;
+    const declarationPlace = { kind: at.kind, name: theme, ownBlock: ownBlockOf(at) };
+    const problem = declarationProblem(node, declarationPlace, BLOCKS, semantics, DROPS);
 
     if (problem) {
       report(node, `${HINT}color`, `${node.prop}: ${problem}`);

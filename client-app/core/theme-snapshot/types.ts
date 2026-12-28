@@ -203,7 +203,7 @@ export interface IThemeDraft {
   assetsBaseUrl?: string;
   /**
    * A bundled design the theme picks, over the design built from the designer's sources and the published one; `null`:
-   * the storefront's own design, as for a name that is not bundled. Left out, or an own design: the built one, else
+   * the storefront's own design, as for a name that is not bundled. Left out, or anything else: the built one, else
    * the published one.
    */
   design?: IThemeBuiltInDesign | null;

@@ -456,7 +456,7 @@ component (in that component's task) over a block file when several designs will
 ### Site Builder themes
 
 A Site Builder theme is a design kept in Site Builder instead of the repository, in the same format, under a name
-that starts with `sb-` so it never meets a bundled design:
+that starts with `sb-`. Do not give a bundled design's folder that prefix, or the two names can meet:
 
 ```text
 assets/presets/<theme>.json        # the light palette, as in client-app/ui-kit/presets/
@@ -475,7 +475,7 @@ While the design shows, its `styles.json` replaces the theme's own styles; witho
 - The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
   loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
   storefront's config, autoprefixer for `.browserslistrc`, ui-kit icons inlined. It shows the CSS at once unless
-  the CSS breaks a rule Site Builder refuses CSS for; then the last safe build stays. It answers the newest
+  it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. It answers the newest
   `themeSources` with `themeBuilt`: the CSS, the sources' hash, the storefront version, the violations (what
   Site Builder refuses) and the hints (the [design rules](#checks), which it does not).
 - Site Builder publishes the CSS; the theme snapshot names it in `design`, as a path of its endpoint on the

@@ -908,6 +908,17 @@ describe("buildTheme", () => {
     expect(shownCss()).toBe("safe");
   });
 
+  it("shows a safe build that writes no CSS in place of the last one", async () => {
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockResolvedValueOnce(buildOf(""));
+
+    await preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+
+    expect(shownCss()).toBe("");
+  });
+
   it("answers with `error` when the compiler's chunk fails to load, and leaves the page to no reload", async () => {
     vi.spyOn(Logger, "error").mockImplementation(() => {});
     const { preview, post } = createPreview();

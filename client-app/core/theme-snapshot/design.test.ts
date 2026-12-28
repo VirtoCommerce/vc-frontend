@@ -142,9 +142,13 @@ describe("setupThemeDesign with the theme's own design", () => {
 
   it("holds the start for 1.5 s at most, and still shows a design whose CSS loads later", async () => {
     vi.useFakeTimers();
-    const ready = setup();
-    await vi.advanceTimersByTimeAsync(1500);
-    await ready;
+    const onReady = vi.fn();
+    void setup().then(onReady);
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(onReady).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onReady).toHaveBeenCalledOnce();
     expect(shownAttributes()).toEqual(["soft", "coffee"]);
 
     vi.useRealTimers();
@@ -165,8 +169,9 @@ describe("setupThemeDesign with the theme's own design", () => {
     expect(getLinks()).toEqual([]);
   });
 
-  it("brings the bundled design back when a new design's CSS fails to load", async () => {
+  it("brings the bundled design and the active preset back when a new design's CSS fails to load", async () => {
     vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+    useThemeContext().themeContext.value.activePresetName = "coffee";
     void setup();
     await settleLink("load");
 
@@ -174,7 +179,7 @@ describe("setupThemeDesign with the theme's own design", () => {
     await flushPromises();
     await settleLink("error");
 
-    expect(document.documentElement.dataset.design).toBe("soft");
+    expect(shownAttributes()).toEqual(["soft", "coffee"]);
     expect(useThemeSnapshot().shownDesign.value).toBeUndefined();
   });
 

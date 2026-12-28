@@ -17,7 +17,7 @@ import type { IThemeBuiltInDesign, IThemeViewDesign } from "./types";
 
 type ThemeDesignType = IThemeViewDesign | IThemeBuiltInDesign;
 
-const THEME_DESIGN_ATTRIBUTE = "data-theme-design";
+export const THEME_DESIGN_ATTRIBUTE = "data-theme-design";
 const CSS_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme's design styles.`;
 /** As long as the boot waits for a refetched snapshot; a design's CSS that loads later still shows. */
 const THEME_CSS_TIMEOUT_MS = 1500;

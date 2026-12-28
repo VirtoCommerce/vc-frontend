@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import loadConfig from "tailwindcss/loadConfig.js";
@@ -143,16 +144,26 @@ function collectBrowsers(): string[] {
 /** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */
 const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
 
-/** tw-elements' plugin, whose classes no design applies, and ui-kit's preset, the one the theme compiler uses. */
-const KNOWN_TAILWIND_PRESETS = 2;
+/**
+ * tw-elements' plugin, whose classes no design applies, and ui-kit's preset, the one the theme compiler uses. As text:
+ * `loadConfig` loads its own copies.
+ */
+const KNOWN_TAILWIND_PRESETS = new Set(
+  [{ plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] }, uiKitPreset].map((preset) =>
+    JSON.stringify(preset),
+  ),
+);
 
-/** The theme compiler follows no preset a fork adds: a warning says so, and the build goes on. */
+/** Warns when the Tailwind config has a preset other than the known ones; the build goes on. */
 export function warnOfExtraPresets(presets: unknown[] = []): void {
-  if (presets.length > KNOWN_TAILWIND_PRESETS) {
+  const extra = presets.filter((preset) => !KNOWN_TAILWIND_PRESETS.has(JSON.stringify(preset)));
+
+  if (extra.length) {
     console.warn(
-      `tailwind.config.ts sets ${presets.length} presets, of which the Site Builder theme compiler follows only ` +
-        "ui-kit's, so a theme's preview can differ from the storefront. To match, add the others in " +
-        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts too.",
+      `tailwind.config.ts sets presets the Site Builder theme compiler does not follow (${extra.length}), so a ` +
+        "theme's preview can differ from the storefront. To match, add them in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts and to KNOWN_TAILWIND_PRESETS in " +
+        "vite.site-builder-design.ts.",
     );
   }
 }

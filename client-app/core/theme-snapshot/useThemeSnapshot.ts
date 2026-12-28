@@ -114,7 +114,7 @@ function _useThemeSnapshot() {
     setPublished,
     /** @deprecated Use `setPublished`: a late snapshot applies at once. */
     setLate: (value: IPublishedTheme | null): void => setPublished(value),
-    /** @deprecated No snapshot waits for a navigation any more: always `false`. */
+    /** @deprecated Always `false`: no snapshot waits for a navigation. */
     promoteLate: (): boolean => false,
     setFailed,
     setDraft,

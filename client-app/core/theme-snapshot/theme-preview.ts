@@ -1,5 +1,5 @@
 import { useDarkMode } from "@/core/composables/useDarkMode";
-import { isRecord, Logger, withTimeout } from "@/core/utilities";
+import { isRecord, Logger, toNonEmptyString, withTimeout } from "@/core/utilities";
 import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
 import { toBuiltInDesign } from "./built-in-design";
 import { HTTP_ERROR_MESSAGE_PREFIX, THEME_PREVIEW_PARAMS, THEME_SNAPSHOT_LOG_SCOPE } from "./query";
@@ -58,6 +58,7 @@ function showThemePreview(value: unknown): void {
     isLookOnly: true,
     palette: readPalette(value.palette),
     styles: isRecord(value.styles) ? value.styles : null,
+    assetsBaseUrl: toNonEmptyString(value.assetsBaseUrl),
   };
   const bundledDesign = (value.design ?? null) === null ? null : toBuiltInDesign(value.design);
 

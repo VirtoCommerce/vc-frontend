@@ -41,6 +41,16 @@ describe("compileTheme", () => {
     expect(build.error).toBeUndefined();
   });
 
+  it.each([
+    ["nothing", ""],
+    ["only a comment", "/* later */\n"],
+  ])("names the index file of a theme that holds %s, whose empty CSS Site Builder refuses", async (_case, index) => {
+    const { css, violations } = await compileTheme("sb-test", { ...PRESETS, [INDEX]: index }, undefined);
+
+    expect(css).toBe("");
+    expect(violations).toEqual([{ file: INDEX, line: 0, rule: "css", message: "the theme writes no CSS" }]);
+  });
+
   it("finds a theme that does not compile unsafe, and says why", async () => {
     expect(await compileTheme("sb-test", themeOf(".vc-widget {"), undefined)).toMatchObject({
       css: "",
@@ -49,8 +59,7 @@ describe("compileTheme", () => {
     });
   });
 
-  // Under `yarn dev` the browser has no `process`, so a read of it fails the build. Node's own libraries read others.
-  it("reads no autoprefixer setting from `process.env`", async () => {
+  it("reads no autoprefixer setting from `process.env`, which the browser lacks", async () => {
     const reads: PropertyKey[] = [];
     const env = new Proxy(process.env, {
       get(target, name) {
@@ -131,5 +140,36 @@ describe("compileTheme", () => {
     );
 
     expect(hints).toEqual([]);
+  });
+
+  it("hints at a preset file that reads an app block's own token", async () => {
+    const presetStyles = "assets/presets/sb-test.scss";
+    const { hints } = await compileTheme(
+      "sb-test",
+      {
+        [INDEX]: `@use "sass:meta";
+@layer vc.design.app {
+  html[data-design="sb-test"] {
+    @include meta.load-css("blocks/app-header");
+  }
+}`,
+        "designs/sb-test/blocks/app-header.scss": ".app-header {\n  --app-header-tint: var(--color-neutral-50);\n}",
+        [presetStyles]: `@layer vc.preset {
+  html[data-preset="sb-test"] .app-header {
+    background-color: var(--app-header-tint);
+  }
+}`,
+      },
+      undefined,
+    );
+
+    expect(hints).toEqual([
+      expect.objectContaining({
+        file: presetStyles,
+        line: 3,
+        rule: "style/color",
+        message: expect.stringContaining("is no preset variable"),
+      }),
+    ]);
   });
 });

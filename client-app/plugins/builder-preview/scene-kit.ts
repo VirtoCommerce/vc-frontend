@@ -6,6 +6,7 @@ import { addThemeVariables, THEME_VARIABLES_ID } from "@/core/plugins/config.plu
 import {
   addStyleVariables,
   getThemeFonts,
+  THEME_DESIGN_ATTRIBUTE,
   THEME_FONTS_ATTRIBUTE,
   THEME_STYLES_ID,
   useThemeSnapshot,
@@ -41,7 +42,7 @@ const LOG_SCOPE = "[builder-preview]";
 const LOOK_STYLESHEETS = [
   `#${THEME_VARIABLES_ID}`,
   `#${THEME_STYLES_ID}`,
-  "[data-theme-design]",
+  `[${THEME_DESIGN_ATTRIBUTE}]`,
   `[${THEME_FONTS_ATTRIBUTE}]`,
   `[${DESIGN_FONTS_ATTRIBUTE}]`,
 ].join(", ");
@@ -372,7 +373,10 @@ async function getLookCss(app: App, { preset, darkPreset, styles, fonts = [] }: 
   return joinCss(...imports, stylesheets.css, files, ...variables);
 }
 
-/** The store's palette is merged over `active`: white-labeling's preset, else the theme settings' current one. */
+/**
+ * The store's palette is merged over `active`: white-labeling's preset, else the theme settings' current one. An own
+ * design's goes over the `default` preset.
+ */
 function getPresets(): IPresetsData {
   const list = Object.entries(presets).map(([name, light]): IPresetData => {
     const dark = Object.hasOwn(darkPresets, name) ? darkPresets[name] : undefined;
