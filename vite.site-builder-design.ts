@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import browserslist from "browserslist";
 import loadConfig from "tailwindcss/loadConfig.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
 import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
@@ -133,12 +134,10 @@ export function designFactsDefine(): Record<string, string> {
   };
 }
 
-/** `.browserslistrc`'s queries, which autoprefixer reads in the storefront's own build. */
-function collectBrowsers(): string[] {
-  return readFileSync(path.join(ROOT, ".browserslistrc"), "utf-8")
-    .split("\n")
-    .map((line) => line.replace(/#.*/, "").trim())
-    .filter(Boolean);
+/** The queries autoprefixer reads in the storefront's own build, from `.browserslistrc` or `package.json`. */
+export function collectBrowsers(root: string = ROOT): string[] {
+  // A config of one query in `package.json` comes as a string.
+  return [browserslist.loadConfig({ path: root }) ?? browserslist.defaults].flat();
 }
 
 /** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */

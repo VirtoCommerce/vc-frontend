@@ -6,7 +6,8 @@ component styles sit in low layers, design and print rules in higher ones, and a
 writes outside a layer beats all of them.
 
 The storefront ships two designs from one markup: `classic` (default) and `soft`. The `design`
-setting in `client-app/config/settings_data.json` picks one; `app-runner.ts` writes it to
+setting in `client-app/config/settings_data.json` picks one, unless a published
+[Site Builder theme](#site-builder-themes) brings its own; `app-runner.ts` writes it to
 `<html data-design="…">` before the app mounts, and `addPresetToThemeContext`
 (`core/composables/useThemeContext.ts`) writes the active colour preset's file name to
 `<html data-preset="…">`. The design switches styles only: markup and `Vc*` props never change,
@@ -193,7 +194,7 @@ client-app/designs/
 ui-kit holds only the base look, never a design: a design is one of the app's looks, and an app may have many.
 
 - The folder name is the design name: the value of `design` in `client-app/config/settings_data.json`,
-  read at build time.
+  read at build time. The design of a published [Site Builder theme](#site-builder-themes) outranks it.
 - Classic has no folder: it is the components' own styles and the token defaults. A design sets only
   what differs from classic.
 - The app finds designs by folder (`client-app/core/utilities/design/index.ts`); nothing lists their
@@ -455,8 +456,22 @@ component (in that component's task) over a block file when several designs will
 
 ### Site Builder themes
 
-A Site Builder theme is a design kept in Site Builder instead of the repository, in the same format, under a name
-that starts with `sb-`. Do not give a bundled design's folder that prefix, or the two names can meet:
+A theme published in Site Builder may bring a design, which outranks the `design` setting. The theme snapshot names it
+in `design`:
+
+- An own design is kept in Site Builder instead of the repository, under a name that starts with `sb-`. Do not give a
+  bundled design's folder that prefix, or the two names can meet. The snapshot gives its CSS as a path of Site
+  Builder's endpoint on the storefront's own origin (`/api/site-builder/theme/css/…`). It comes with its own fonts and
+  palette, in place of the bundled design and its preset; a white labeling preset still wins.
+- A bundled design is `{ "name": "<bundled design>", "fonts": [] }`, with no `css` or `cssUrl`. The storefront loads
+  that design's styles and fonts and keeps the active preset and the theme's palette and styles. A name that is not a
+  bundled design keeps the storefront's own, with a warning in development.
+
+The storefront waits up to 1.5 s for the snapshot and up to 1.5 s more for the design's styles before mounting. When
+either arrives later, the theme's design takes over then, on the same page; when the styles do not load, the bundled
+design stays.
+
+An own design has the format of a folder here:
 
 ```text
 assets/presets/<theme>.json        # the light palette, as in client-app/ui-kit/presets/
@@ -474,31 +489,24 @@ While the design shows, its `styles.json` replaces the theme's own styles; witho
 
 - The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
   loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
-  storefront's config, autoprefixer for `.browserslistrc`, ui-kit icons inlined. It shows the CSS at once unless
-  it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. A theme whose
-  sources compile to no CSS shows and is reported, because Site Builder refuses to save it. It answers the newest
+  storefront's config, autoprefixer for its browserslist queries, ui-kit icons inlined. It shows the CSS at once
+  unless it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. A theme
+  whose sources compile to no CSS shows and is reported, because Site Builder refuses to save it. It answers the newest
   `themeSources` with `themeBuilt`: the CSS, the sources' hash, the storefront version, the violations (what
-  Site Builder refuses) and the hints (the [design rules](#checks), which it does not).
-- Site Builder publishes the CSS; the theme snapshot names it in `design`, as a path of its endpoint on the
-  storefront's own origin (`/api/site-builder/theme/css/…`). The storefront waits up to 1.5 s for the snapshot and up to 1.5 s
-  more for the CSS before mounting, with the theme's fonts and palette, in place of the bundled design and its
-  preset; a white labeling preset still wins. When either arrives later, the theme's design takes over then, on the
-  same page; when the CSS does not load, the bundled design stays. A font from the asset library goes in an `@font-face` of the design.
+  Site Builder refuses, except the values in `styles.json`, which only the server checks) and the hints (the
+  [design rules](#checks), which it does not).
 - A theme's CSS keeps to the [layers](#the-order) and to its `html[data-design="<theme>"]` (or
   `html[data-preset="<theme>"]` in `vc.preset`), and loads `url()`s only from the asset library or as an image
-  `data:` URI. Site Builder refuses a theme that does not; the preview reads the CSS with the same rules.
+  `data:` URI. Site Builder refuses a theme that does not; the preview reads the CSS with the same rules. A font from
+  the asset library goes in an `@font-face` of the design.
 - A theme is built against one storefront version (breakpoints and Tailwind are baked in): after an upgrade the
   designer builds it again before it is published.
 - The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers, blocks and tokens;
   `designs`, the bundled designs (classic first, then each folder of `client-app/designs/`); and `examples`, per
   bundled design the folder `sb-example` an own design starts from, with the storefront's default preset. Classic's
-  is only its base font and radius on `_tokens.scss`. `example`, soft's, stays for designers that do not read
-  `examples`.
-- A theme may show a bundled design instead of its own: `design` is then `{ "name": "<bundled design>",
-  "fonts": [] }`, with no `css` or `cssUrl`, in the published snapshot and in the preview's `draft` message (where
-  `null` picks the storefront's own design). The storefront loads that design's styles and fonts and keeps the
-  active preset and the theme's palette and styles, at boot within the same 1.5 s and live in the preview. A name
-  that is not a bundled design keeps the storefront's own, with a warning in development.
+  is only its base font and radius on `_tokens.scss`.
+- The preview's `draft` message names a bundled design in the same `design`, where `null` picks the storefront's own
+  design. It shows live.
 
 ---
 

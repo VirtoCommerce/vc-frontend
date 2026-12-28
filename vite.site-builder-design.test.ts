@@ -16,6 +16,7 @@ import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
 import { collectBlocks } from "./scripts/design-blocks.js";
 import {
+  collectBrowsers,
   collectDesignFacts,
   collectIconElements,
   collectIconNames,
@@ -72,6 +73,28 @@ describe("warnOfExtraPresets", () => {
     themeFactsDefine();
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("presets"));
+  });
+});
+
+describe("collectBrowsers", () => {
+  let root = "";
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "browsers-"));
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it.each([
+    [".browserslistrc", "last 2 versions # comment\n\nnot dead\n", ["last 2 versions", "not dead"]],
+    ["package.json", JSON.stringify({ browserslist: ["last 1 version", "not dead"] }), ["last 1 version", "not dead"]],
+    ["package.json", JSON.stringify({ browserslist: "last 1 version" }), ["last 1 version"]],
+  ])("reads the queries of %s", (file, text, queries) => {
+    writeFileSync(path.join(root, file), text);
+
+    expect(collectBrowsers(root)).toEqual(queries);
   });
 });
 

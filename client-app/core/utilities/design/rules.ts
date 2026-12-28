@@ -118,7 +118,7 @@ function isDark(node: selectorParser.Node): boolean {
   return node.type === "class" && node.value === "dark";
 }
 
-export function prefixKind(
+function prefixKind(
   compound: selectorParser.Node[],
   design: string,
   attribute = "data-design",
@@ -141,7 +141,7 @@ export function prefixKind(
   return count(isDark) ? "dark" : "blocks";
 }
 
-export function splitCompounds(selector: string): selectorParser.Node[][] {
+function splitCompounds(selector: string): selectorParser.Node[][] {
   const compounds: selectorParser.Node[][] = [[]];
 
   selectorParser((root) => {
@@ -198,7 +198,7 @@ export function checkStyledBlock(selector: string, blocks: Set<string>): string 
 }
 
 /** The design's or the preset's html alone (`html[data-design="<name>"]`, `html.dark[data-preset="<name>"]`). */
-export function isRootSelector(selector: string, name: string, attribute = "data-design"): boolean {
+function isRootSelector(selector: string, name: string, attribute = "data-design"): boolean {
   const compounds = splitCompounds(selector);
 
   return compounds.length === 1 && prefixKind(compounds[0], name, attribute) !== undefined;
