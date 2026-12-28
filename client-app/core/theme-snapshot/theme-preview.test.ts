@@ -16,7 +16,7 @@ const OWN_DESIGN = {
   css: ".a{}",
   fonts: ["https://fonts.googleapis.com/css2?family=Creepster", "https://evil.example/font.css"],
   preset: PRESET,
-  styles: { "button.radius": "4px" },
+  styles: { tokens: { vc_radius: "4px" } },
 };
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
@@ -64,14 +64,14 @@ describe("the designer's look in a new tab", () => {
 
   it("shows an own design by its drafts, in the designer's color scheme", async () => {
     openTab("&themePreview=a%2Bb&colorScheme=dark");
-    answer({ design: OWN_DESIGN, palette: PRESET, styles: { "text.size": "18px" } });
+    answer({ design: OWN_DESIGN, palette: PRESET, styles: { tokens: { vc_radius: "12px" } } });
 
     await setupThemePreview("B2B-store");
 
     expect(fetchMock.mock.calls).toEqual([["/api/site-builder/theme/preview?storeId=B2B-store&link=a%2Bb"]]);
     expect(shownTheme()?.design).toEqual({ ...OWN_DESIGN, fonts: [OWN_DESIGN.fonts[0]] });
     expect(shownTheme()?.palette).toEqual(PRESET);
-    expect(shownTheme()?.styles).toEqual({ "text.size": "18px" });
+    expect(shownTheme()?.styles).toEqual({ tokens: { vc_radius: "12px" } });
     expect(setColorModeOverride.mock.calls).toEqual([["dark"]]);
   });
 
@@ -84,6 +84,29 @@ describe("the designer's look in a new tab", () => {
     expect(shownTheme()?.design).toEqual({ name: "soft", fonts: [] });
     expect(shownTheme()?.palette).toBeUndefined();
     expect(setColorModeOverride.mock.calls).toEqual([["light"]]);
+  });
+
+  it.each([
+    ["left out", { light: PRESET.light }],
+    ["written as null", { light: PRESET.light, dark: null }],
+  ])("gives the theme no dark palette when its dark part is %s", async (_, palette) => {
+    openTab("&themePreview=link");
+    answer({ palette });
+
+    await setupThemePreview("B2B-store");
+
+    expect(shownTheme()?.palette?.light).toEqual(PRESET.light);
+    expect(shownTheme()?.palette?.dark).toBeUndefined();
+  });
+
+  it("shows the rest of the page as published, not as a draft being edited", async () => {
+    openTab("&themePreview=link");
+    answer({ design: OWN_DESIGN });
+
+    await setupThemePreview("B2B-store");
+
+    expect(shownTheme()?.design?.name).toBe("sb-halloween");
+    expect(shownTheme()?.isDraft).toBe(false);
   });
 
   it("shows the storefront's own design when the answer names none", async () => {

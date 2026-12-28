@@ -55,7 +55,7 @@ function _useThemeSnapshot() {
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},
       assetsBaseUrl: toNonEmptyString(snapshot?.assetsBaseUrl) ?? toNonEmptyString(parts?.assetsBaseUrl),
       menus: published.value?.menus ?? [],
-      isDraft: !!parts,
+      isDraft: !!parts && !parts.isLookOnly,
     };
   });
 

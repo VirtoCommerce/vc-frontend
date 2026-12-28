@@ -5,7 +5,7 @@ import { toBuiltInDesign } from "./built-in-design";
 import { HTTP_ERROR_MESSAGE_PREFIX, THEME_PREVIEW_PARAMS, THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import { readPreset } from "./request";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemeViewDesign } from "./types";
+import type { IThemePalette, IThemeViewDesign } from "./types";
 
 const THEME_PREVIEW_TIMEOUT_MS = 1500;
 
@@ -54,7 +54,11 @@ function showThemePreview(value: unknown): void {
 
   const { setBuiltDesign, setDraft } = useThemeSnapshot();
   // The platform may leave a `null` part out of its answer.
-  const draft = { palette: readPreset(value.palette) ?? null, styles: isRecord(value.styles) ? value.styles : null };
+  const draft = {
+    isLookOnly: true,
+    palette: readPalette(value.palette),
+    styles: isRecord(value.styles) ? value.styles : null,
+  };
   const bundledDesign = (value.design ?? null) === null ? null : toBuiltInDesign(value.design);
 
   if (bundledDesign === undefined) {
@@ -63,6 +67,17 @@ function showThemePreview(value: unknown): void {
   } else {
     setDraft({ ...draft, design: bundledDesign });
   }
+}
+
+/** Unlike a design's preset, a theme's palette without a dark part means no dark theme. */
+function readPalette(value: unknown): IThemePalette | null {
+  const palette = readPreset(value);
+
+  if (!palette) {
+    return null;
+  }
+
+  return isRecord(value) && isRecord(value.dark) ? palette : { light: palette.light };
 }
 
 function readOwnDesign(value: unknown): IThemeViewDesign {
