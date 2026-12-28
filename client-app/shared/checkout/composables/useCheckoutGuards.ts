@@ -5,6 +5,11 @@ import type { MaybeRefOrGetter } from "vue";
 export type CheckoutGuardType = {
   /** True when the order can be placed as far as this guard is concerned. */
   canPlaceOrder: MaybeRefOrGetter<boolean>;
+  /**
+   * Why the guard holds the order, in the shopper's language: shown next to Place order while `canPlaceOrder` is false,
+   * so the shopper sees what to do without looking for the guard's block on the page.
+   */
+  reason?: MaybeRefOrGetter<string | undefined>;
 };
 
 // App-wide: guards are registered by modules (e.g. a terms checkbox that must be accepted) and read by the Place order
@@ -25,10 +30,21 @@ const useCheckoutGuardsState = createGlobalState(() => {
 
   const canPlaceOrder = computed(() => [...guards.value.values()].every((guard) => toValue(guard.canPlaceOrder)));
 
+  /** The reasons of the guards holding the order, once each. */
+  const blockReasons = computed(() => [
+    ...new Set(
+      [...guards.value.values()]
+        .filter((guard) => !toValue(guard.canPlaceOrder))
+        .map((guard) => toValue(guard.reason))
+        .filter((reason): reason is string => !!reason),
+    ),
+  ]);
+
   return {
     registerGuard,
     unregisterGuard,
     canPlaceOrder,
+    blockReasons,
   };
 });
 

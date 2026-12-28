@@ -135,6 +135,8 @@
 
           <PlaceOrder data-test-id="place-order-button" class="mt-4" />
 
+          <PlaceOrderHints />
+
           <transition name="slide-fade-top" mode="out-in" appear>
             <VcAlert v-show="hasValidationErrors" color="warning" size="sm" variant="solid-light" class="mt-4" icon>
               {{ $t("common.messages.something_went_wrong") }}
@@ -159,7 +161,14 @@
 import { computed } from "vue";
 import { OrderLineItems } from "@/shared/account";
 import { useCoupon, useFullCart } from "@/shared/cart";
-import { AcceptedGifts, OrderCommentSection, OrderSummary, PlaceOrder, useCheckout } from "@/shared/checkout";
+import {
+  AcceptedGifts,
+  OrderCommentSection,
+  OrderSummary,
+  PlaceOrder,
+  PlaceOrderHints,
+  useCheckout,
+} from "@/shared/checkout";
 import { AddressSelection, VendorName } from "@/shared/common";
 import LoyaltyValidationAlert from "@/shared/cart/components/loyalty-validation-alert.vue";
 

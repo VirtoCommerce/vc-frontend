@@ -129,6 +129,8 @@
                     {{ $t("common.messages.fill_all_required") }}
                   </VcAlert>
                 </transition>
+
+                <PlaceOrderHints />
               </template>
 
               <transition name="slide-fade-top" mode="out-in" appear>
@@ -217,6 +219,7 @@ import {
   OrderCommentSection,
   OrderSummary,
   PlaceOrder,
+  PlaceOrderHints,
   ProceedTo,
   ShippingDetailsSection,
   useCheckout,

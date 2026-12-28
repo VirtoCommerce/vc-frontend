@@ -4,7 +4,7 @@ import { useCheckoutGuards } from "./useCheckoutGuards";
 
 // Modules block Place order through guards (a terms checkbox, for one); the button reads `canPlaceOrder`.
 describe("useCheckoutGuards", () => {
-  const { registerGuard, unregisterGuard, canPlaceOrder } = useCheckoutGuards();
+  const { registerGuard, unregisterGuard, canPlaceOrder, blockReasons } = useCheckoutGuards();
 
   afterEach(() => {
     unregisterGuard("a");
@@ -46,5 +46,24 @@ describe("useCheckoutGuards", () => {
 
     first.value = false;
     expect(canPlaceOrder.value).toBe(false);
+  });
+
+  it("gives the reasons of the guards that hold the order, and none of those that allow it", () => {
+    const accepted = ref(false);
+    registerGuard("a", { canPlaceOrder: accepted, reason: () => "Accept the terms." });
+    registerGuard("b", { canPlaceOrder: true, reason: "Not shown." });
+
+    expect(blockReasons.value).toEqual(["Accept the terms."]);
+
+    accepted.value = true;
+    expect(blockReasons.value).toEqual([]);
+  });
+
+  it("holds the order without a reason when the guard gives none", () => {
+    registerGuard("a", { canPlaceOrder: false });
+    registerGuard("b", { canPlaceOrder: false, reason: ref(undefined) });
+
+    expect(canPlaceOrder.value).toBe(false);
+    expect(blockReasons.value).toEqual([]);
   });
 });

@@ -105,6 +105,28 @@ describe("BankCardForm", () => {
     cleanup();
   });
 
+  // VCST-6863: each field names its card detail, so the browser can fill in a saved card, with a digit keypad on mobile.
+  describe("Autofill", () => {
+    it("names the card details for the browser", () => {
+      const cardholderInput = renderedComponent.getByLabelText<HTMLInputElement>(
+        "shared.payment.bank_card_form.cardholder_name_label",
+      );
+
+      expect(getCardNumberInput()).toHaveAttribute("autocomplete", "cc-number");
+      expect(getCardNumberInput()).toHaveAttribute("name", "cardNumber");
+      expect(cardholderInput).toHaveAttribute("autocomplete", "cc-name");
+      expect(cardholderInput).toHaveAttribute("name", "cardholderName");
+      expect(getExpirationInput()).toHaveAttribute("autocomplete", "cc-exp");
+      expect(getSecurityCodeInput()).toHaveAttribute("autocomplete", "cc-csc");
+    });
+
+    it("opens a digit keypad for the numeric fields", () => {
+      expect(getCardNumberInput()).toHaveAttribute("inputmode", "numeric");
+      expect(getExpirationInput()).toHaveAttribute("inputmode", "numeric");
+      expect(getSecurityCodeInput()).toHaveAttribute("inputmode", "numeric");
+    });
+  });
+
   describe("Card Number Field", () => {
     it("should format input with spaces every 4 digits", async () => {
       const input = getCardNumberInput();

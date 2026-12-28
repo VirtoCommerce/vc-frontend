@@ -1,6 +1,7 @@
 <template>
-  <!-- Embedded in a parent's form, the fields render in a div: a form can't hold another form. -->
-  <component :is="embedded ? 'div' : 'form'" class="flex flex-col gap-y-3" :autocomplete="embedded ? undefined : 'off'">
+  <!-- Embedded in a parent's form, the fields render in a div: a form can't hold another form. Each field names its card
+  detail (autocomplete cc-*), so the browser can fill in a saved card. -->
+  <component :is="embedded ? 'div' : 'form'" class="flex flex-col gap-y-3">
     <VcInput
       v-model="cardNumber"
       :mask="cardMaskOptions"
@@ -10,6 +11,9 @@
       :readonly="readonly"
       :disabled="disabled"
       placeholder="1111 1111 1111 1111"
+      name="cardNumber"
+      autocomplete="cc-number"
+      :aria="{ inputmode: 'numeric' }"
       minlength="12"
       maxlength="19"
       required
@@ -24,6 +28,8 @@
       :error="!!formErrors.cardholderName || !!errors.cardholderName"
       :readonly="readonly"
       :disabled="disabled"
+      name="cardholderName"
+      autocomplete="cc-name"
       required
       test-id-input="card-holder-input"
       @input="input"
@@ -40,7 +46,8 @@
         :readonly="readonly"
         :disabled="disabled"
         name="expirationDate"
-        autocomplete="off"
+        autocomplete="cc-exp"
+        :aria="{ inputmode: 'numeric' }"
         minlength="7"
         maxlength="7"
         class="basis-1/4"
@@ -60,7 +67,8 @@
         type="password"
         :placeholder="securityCodePlaceholder"
         name="securityCode"
-        autocomplete="off"
+        autocomplete="cc-csc"
+        :aria="{ inputmode: 'numeric' }"
         :minlength="securityCodeLength"
         :maxlength="securityCodeLength"
         class="basis-1/4"
