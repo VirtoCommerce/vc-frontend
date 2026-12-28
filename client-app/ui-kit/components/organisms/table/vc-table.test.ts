@@ -1,5 +1,5 @@
 import { mount, shallowMount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { h, nextTick, ref } from "vue";
 import { createI18n } from "vue-i18n";
 import { VcItemCard } from "@/ui-kit/components/molecules";
@@ -3150,39 +3150,45 @@ describe("mobileCards", () => {
       "mobile-item": mobileItem,
     },
   ) {
-    return mount(VcTable, {
+    const wrapper = mount(VcTable, {
       props: { items, mobileCards: true, ...props },
       slots,
       global: { stubs: stateStubs, plugins: [i18n], mocks: { $t: (key: string) => key } },
     });
+    onTestFinished(() => wrapper.unmount());
+
+    // The first child is the hidden container of the columns.
+    return { wrapper, mobileView: wrapper.element.children[1] };
   }
 
   const cardsWarnings = () => warnSpy.mock.calls.filter(([message]) => String(message).includes("mobileCards"));
 
   it("lists the records, one item each", () => {
-    const wrapper = mountCards();
+    const { wrapper, mobileView } = mountCards();
 
     expect(wrapper.findAll("ul")).toHaveLength(1);
+    expect(wrapper.get("ul").attributes("role")).toBe("list");
     expect(wrapper.findAll("ul > li").map((item) => item.text())).toEqual(items.map((item) => String(item.name)));
-    expect(wrapper.find(".vc-table__mobile--cards").exists()).toBe(true);
+    expect([...mobileView.classList]).toContain("vc-table__mobile--cards");
   });
 
   it("changes nothing without the prop", () => {
-    const wrapper = mountCards({ mobileCards: false });
+    const { wrapper, mobileView } = mountCards({ mobileCards: false });
 
-    expect(wrapper.find("ul, li, .vc-table__mobile--cards").exists()).toBe(false);
+    expect(wrapper.find("ul, li").exists()).toBe(false);
+    expect([...mobileView.classList]).toEqual(["vc-table__mobile"]);
     expect(wrapper.findAll("article")).toHaveLength(items.length);
   });
 
   it.each([{ loading: true }, { error: true }, { items: [] }])("has no list with %o", (props) => {
-    const wrapper = mountCards(props);
+    const { wrapper, mobileView } = mountCards(props);
 
-    expect(wrapper.find(".vc-table__mobile--cards").exists()).toBe(true);
+    expect([...mobileView.classList]).toContain("vc-table__mobile--cards");
     expect(wrapper.find("ul, li").exists()).toBe(false);
   });
 
   it("hands #mobile-item the row's selection", async () => {
-    const wrapper = mountCards(
+    const { wrapper } = mountCards(
       { selectionMode: "multiple", selection: ["1"] },
       {
         "mobile-item": ({ selected, selectable, toggle }) =>
@@ -3201,21 +3207,21 @@ describe("mobileCards", () => {
   });
 
   it("shows a card per skeleton row, without a card warning", () => {
-    const wrapper = mountCards({ loading: true, skeletonRows: 3 });
+    const { wrapper } = mountCards({ loading: true, skeletonRows: 3 });
 
     expect(wrapper.findAllComponents(VcItemCard)).toHaveLength(3);
     expect(warnSpy.mock.calls.filter(([message]) => String(message).includes("VcItemCard"))).toEqual([]);
   });
 
   it("keeps the grid skeleton without the prop", () => {
-    const wrapper = mountCards({ mobileCards: false, loading: true, skeletonRows: 3 });
+    const { wrapper, mobileView } = mountCards({ mobileCards: false, loading: true, skeletonRows: 3 });
 
     expect(wrapper.findComponent(VcItemCard).exists()).toBe(false);
-    expect(wrapper.findAll(".vc-table__mobile-skeleton")).toHaveLength(3);
+    expect(mobileView.children).toHaveLength(3);
   });
 
   it("warns once about mobileBordered", async () => {
-    const wrapper = mountCards({ mobileBordered: true });
+    const { wrapper } = mountCards({ mobileBordered: true });
 
     expect(cardsWarnings()).toHaveLength(1);
 
@@ -3225,7 +3231,7 @@ describe("mobileCards", () => {
   });
 
   it("warns once when #mobile-item is missing", async () => {
-    const wrapper = mountCards({}, {});
+    const { wrapper } = mountCards({}, {});
 
     expect(cardsWarnings()).toHaveLength(1);
 
@@ -3235,7 +3241,7 @@ describe("mobileCards", () => {
   });
 
   it("warns when mobileBordered is turned on later", async () => {
-    const wrapper = mountCards();
+    const { wrapper } = mountCards();
 
     expect(cardsWarnings()).toEqual([]);
 

@@ -49,7 +49,9 @@
         <DefaultEmptyState v-else />
       </template>
 
-      <ul v-else-if="mobileCards" class="vc-table__mobile-list">
+      <!-- Without markers WebKit drops the implicit list role, so VoiceOver would announce no list -->
+      <!-- eslint-disable-next-line vuejs-accessibility/no-redundant-roles -->
+      <ul v-else-if="mobileCards" class="vc-table__mobile-list" role="list">
         <li v-for="(item, index) in items" :key="getItemKey(item, index)">
           <slot name="mobile-item" :item="item" :index="index" v-bind="selectionSlotScope(item, index)" />
         </li>
@@ -913,7 +915,6 @@ const scrollbarStyle = computed(() => {
 });
 
 const desktopBorderWidth = computed(() => (props.bordered ? "var(--vc-table-border-width, 1px)" : "0"));
-
 const mobileBorderWidth = computed(() => (props.mobileBordered ? "var(--vc-table-border-width, 1px)" : "0"));
 
 const desktopRadius = computed(() => (props.bordered ? "var(--radius)" : "0"));

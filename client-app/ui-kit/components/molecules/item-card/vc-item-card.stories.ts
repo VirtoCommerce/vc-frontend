@@ -189,4 +189,8 @@ export const Disabled = story(`<VcItemCard
   <template #actions>
     <VcButton aria-label="Edit order CO-1024" icon="pencil" color="secondary" variant="ghost" size="sm" disabled />
   </template>
+
+  <template #status>
+    <VcChip variant="outline" size="sm" rounded>No longer available</VcChip>
+  </template>
 </VcItemCard>`);

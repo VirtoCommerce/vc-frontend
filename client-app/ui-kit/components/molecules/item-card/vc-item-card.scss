@@ -70,7 +70,6 @@
     }
   }
 
-  // `:where` keeps the focus selector to one class.
   &--link:hover,
   &--link:has(:where(#{$title}:focus-visible)) {
     border-color: var(--hover-border-color);
