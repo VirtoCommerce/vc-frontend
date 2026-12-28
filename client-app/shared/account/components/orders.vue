@@ -147,7 +147,7 @@ import { breakpointsTailwind, useBreakpoints, useMediaQuery } from "@vueuse/core
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { STATUS_ORDERS_FACET_NAME } from "@/core/constants";
+import { DEFAULT_SORT, STATUS_ORDERS_FACET_NAME } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { QueryParamName } from "@/core/enums";
 import { Sort } from "@/core/types";
@@ -219,6 +219,7 @@ const {
   state: queryState,
   isListRoute,
   write: writeQuery,
+  clear: clearQuery,
 } = useOrdersListQuery(() => columns.value.filter((column) => column.sortable).map((column) => column.id));
 
 // Statuses have their own chips above the list.
@@ -359,7 +360,7 @@ async function resetFiltersWithKeyword(patch: Partial<OrdersListStateType> = {},
 }
 
 // The scope is changed from the account menu; the URL may stay the same, the orders do not.
-watch(orderScope, () => resetFiltersWithKeyword({ sort: new Sort().toString() }, true));
+watch(orderScope, () => resetFiltersWithKeyword({ sort: DEFAULT_SORT.toString() }, true));
 
 // Filters are applied in the popovers and the chips; the list follows them through the URL.
 watch(
@@ -389,7 +390,7 @@ watch(pages, async (value) => {
 onMounted(async () => {
   // A product search from the items view starts the list over with only that search.
   if (props.initialKeyword) {
-    await resetFiltersWithKeyword({ keyword: props.initialKeyword, sort: new Sort().toString() });
+    await resetFiltersWithKeyword({ keyword: props.initialKeyword, sort: DEFAULT_SORT.toString() });
     return;
   }
 
@@ -398,16 +399,7 @@ onMounted(async () => {
 });
 
 // The link holds the list only while the list is open: the items view shares the route and the order scope.
-onBeforeUnmount(() => {
-  if (isListRoute.value) {
-    writeQuery({
-      keyword: "",
-      filter: { statuses: [], customerNames: [] },
-      sort: new Sort().toString(),
-      page: 1,
-    });
-  }
-});
+onBeforeUnmount(clearQuery);
 </script>
 
 <style lang="scss">

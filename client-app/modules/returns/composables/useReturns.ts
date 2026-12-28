@@ -4,6 +4,7 @@ import { DEFAULT_SORT } from "@/core/constants";
 import { globals } from "@/core/globals";
 import { Sort } from "@/core/types";
 import { toEndDateFilterValue, toStartDateFilterValue } from "@/core/utilities/date";
+import { getQueryArray, getQueryString, setQueryValue } from "@/core/utilities/route-query";
 import { useGetOrganizationReturnsQuery } from "@/modules/returns/api/graphql/queries/getOrganizationReturns";
 import { useGetReturnsQuery } from "@/modules/returns/api/graphql/queries/getReturns";
 import {
@@ -15,7 +16,7 @@ import {
 import { useUser } from "@/shared/account/composables/useUser";
 import type { ISortInfo } from "@/core/types";
 import type { ReturnScopeType, ReturnsFilterDataType } from "@/modules/returns/types";
-import type { LocationQueryRaw, LocationQueryValue } from "vue-router";
+import type { LocationQueryRaw } from "vue-router";
 
 const DEFAULT_ITEMS_PER_PAGE = 10;
 
@@ -44,7 +45,7 @@ export function useReturns() {
 
   // Own returns unless the link asks for the organization's.
   const scope = computed<ReturnScopeType>(() =>
-    canViewOrganizationReturns.value && asString(route.query.scope) === RETURN_SCOPE.ORGANIZATION
+    canViewOrganizationReturns.value && getQueryString(route.query.scope) === RETURN_SCOPE.ORGANIZATION
       ? RETURN_SCOPE.ORGANIZATION
       : RETURN_SCOPE.OWN,
   );
@@ -57,12 +58,12 @@ export function useReturns() {
 
   const state = computed<ListStateType>(() => ({
     scope: scope.value,
-    keyword: asString(route.query.keyword),
-    statuses: asArray(route.query.status).filter(isStatusInScope),
-    startDate: asString(route.query.startDate) || undefined,
-    endDate: asString(route.query.endDate) || undefined,
-    sort: asString(route.query.sort) || DEFAULT_SORT.toString(),
-    page: Math.max(Number.parseInt(asString(route.query.page), 10) || 1, 1),
+    keyword: getQueryString(route.query.keyword),
+    statuses: getQueryArray(route.query.status).filter(isStatusInScope),
+    startDate: getQueryString(route.query.startDate) || undefined,
+    endDate: getQueryString(route.query.endDate) || undefined,
+    sort: getQueryString(route.query.sort) || DEFAULT_SORT.toString(),
+    page: Math.max(Number.parseInt(getQueryString(route.query.page), 10) || 1, 1),
   }));
 
   const keyword = computed(() => state.value.keyword);
@@ -156,13 +157,13 @@ export function useReturns() {
     const next = { ...state.value, ...patch };
     const query: LocationQueryRaw = { ...route.query };
 
-    put(query, "scope", next.scope === RETURN_SCOPE.OWN ? "" : next.scope);
-    put(query, "keyword", next.keyword);
-    put(query, "status", next.statuses);
-    put(query, "startDate", next.startDate);
-    put(query, "endDate", next.endDate);
-    put(query, "sort", next.sort === DEFAULT_SORT.toString() ? "" : next.sort);
-    put(query, "page", next.page > 1 ? String(next.page) : "");
+    setQueryValue(query, "scope", next.scope === RETURN_SCOPE.OWN ? "" : next.scope);
+    setQueryValue(query, "keyword", next.keyword);
+    setQueryValue(query, "status", next.statuses);
+    setQueryValue(query, "startDate", next.startDate);
+    setQueryValue(query, "endDate", next.endDate);
+    setQueryValue(query, "sort", next.sort === DEFAULT_SORT.toString() ? "" : next.sort);
+    setQueryValue(query, "page", next.page > 1 ? String(next.page) : "");
 
     void router.replace({ query });
   }
@@ -189,24 +190,4 @@ export function useReturns() {
     changePage,
     resetFilters,
   };
-}
-
-function asString(value: LocationQueryValue | LocationQueryValue[] | undefined): string {
-  return (Array.isArray(value) ? value[0] : value) ?? "";
-}
-
-function asArray(value: LocationQueryValue | LocationQueryValue[] | undefined): string[] {
-  if (Array.isArray(value)) {
-    return value.filter((item): item is string => Boolean(item));
-  }
-
-  return value ? [value] : [];
-}
-
-function put(query: LocationQueryRaw, key: string, value: string | string[] | undefined): void {
-  if (!value?.length) {
-    delete query[key];
-  } else {
-    query[key] = value;
-  }
 }

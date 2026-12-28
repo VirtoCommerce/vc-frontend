@@ -68,6 +68,15 @@ function applyFilters() {
   appliedFilterData.value = { ...filterData.value };
 }
 
+function copyFilterData(data: OrdersFilterDataType): OrdersFilterDataType {
+  return {
+    statuses: [...data.statuses],
+    customerNames: [...(data.customerNames ?? [])],
+    startDate: data.startDate,
+    endDate: data.endDate,
+  };
+}
+
 function resetFilterData() {
   filterData.value = { statuses: [], customerNames: [], startDate: undefined, endDate: undefined };
   appliedFilterData.value = { ...filterData.value };
@@ -215,29 +224,21 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     );
   });
 
-  function resetFilters() {
-    resetFilterData();
+  function selectCustomDateRange(startDate?: string, endDate?: string): void {
     selectedDateFilterType.value = dateFilterTypes.value[0];
-    selectedDateFilterType.value.startDate = undefined;
-    selectedDateFilterType.value.endDate = undefined;
+    selectedDateFilterType.value.startDate = startDate;
+    selectedDateFilterType.value.endDate = endDate;
   }
 
   // The filters a link brings: both the popover and the list start from them.
   function restoreFilters(data: OrdersFilterDataType): void {
-    filterData.value = {
-      statuses: [...data.statuses],
-      customerNames: [...(data.customerNames ?? [])],
-      startDate: data.startDate,
-      endDate: data.endDate,
-    };
-    appliedFilterData.value = {
-      ...filterData.value,
-      statuses: [...data.statuses],
-      customerNames: [...(data.customerNames ?? [])],
-    };
-    selectedDateFilterType.value = dateFilterTypes.value[0];
-    selectedDateFilterType.value.startDate = data.startDate;
-    selectedDateFilterType.value.endDate = data.endDate;
+    filterData.value = copyFilterData(data);
+    appliedFilterData.value = copyFilterData(data);
+    selectCustomDateRange(data.startDate, data.endDate);
+  }
+
+  function resetFilters() {
+    restoreFilters({ statuses: [], customerNames: [] });
   }
 
   // A status chip applies at once, and the filters popover picks the change up as its own starting point.
@@ -273,9 +274,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     filterData.value = { ...appliedFilterData.value };
 
     if (item.fieldName === "startDate" || item.fieldName === "endDate") {
-      selectedDateFilterType.value = dateFilterTypes.value[0];
-      selectedDateFilterType.value.startDate = appliedFilterData.value?.startDate;
-      selectedDateFilterType.value.endDate = appliedFilterData.value?.endDate;
+      selectCustomDateRange(appliedFilterData.value.startDate, appliedFilterData.value.endDate);
     }
   }
 

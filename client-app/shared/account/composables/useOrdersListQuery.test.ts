@@ -76,4 +76,25 @@ describe("useOrdersListQuery", () => {
     expect(state).toMatchObject({ filter: { statuses: ["New"] }, page: 2 });
     expect(router.currentRoute.value.fullPath).toBe("/custom");
   });
+
+  it("clears the list params, an unfinished write included, and keeps the others", async () => {
+    const { router, list } = await openList(
+      "/orders?utm_source=mail&status=New&customerName=Ann&startDate=2026-01-01&endDate=2026-01-31&sort=total:asc&page=2",
+    );
+
+    list.write({ keyword: "SKU1" });
+    list.clear();
+    await flushPromises();
+
+    expect(router.currentRoute.value.query).toEqual({ utm_source: "mail" });
+  });
+
+  it("leaves the link of another route alone when cleared", async () => {
+    const { router, list } = await openList("/custom?page=2");
+
+    list.clear();
+    await flushPromises();
+
+    expect(router.currentRoute.value.fullPath).toBe("/custom?page=2");
+  });
 });

@@ -1,6 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
+import { DEFAULT_SORT } from "@/core/constants";
+import { Sort } from "@/core/types";
 import { toEndDateFilterValue, toStartDateFilterValue } from "@/core/utilities";
 import { useUserOrdersFilter } from "../composables/useUserOrdersFilter";
 import Orders from "./orders.vue";
@@ -15,6 +17,7 @@ const replace = vi.fn(({ query }: { query: LocationQueryRaw }) => {
 
 const fetchOrders = vi.fn();
 const page = ref(1);
+const sort = ref(new Sort());
 const orderScope = ref<"private" | "organization">("private");
 const requestedPages: number[] = [];
 
@@ -50,7 +53,6 @@ vi.mock("../composables", () => ({
 }));
 
 vi.mock("@/shared/account/composables/useUserOrders", async () => {
-  const { Sort } = await import("@/core/types");
   const { ref: vueRef, shallowRef } = await import("vue");
   return {
     facets: shallowRef([]),
@@ -58,7 +60,7 @@ vi.mock("@/shared/account/composables/useUserOrders", async () => {
       loading: vueRef(false),
       orders: vueRef([]),
       fetchOrders,
-      sort: vueRef(new Sort()),
+      sort,
       pages: vueRef(0),
       page,
       keyword: vueRef(""),
@@ -109,6 +111,7 @@ describe("orders list state in the link", () => {
     });
     requestedPages.length = 0;
     page.value = 1;
+    sort.value = new Sort();
     orderScope.value = "private";
     useUserOrdersFilter().resetFilterData();
   });
@@ -150,6 +153,7 @@ describe("orders list state in the link", () => {
 
     expect(lastFilterExpression()).toBe("");
     expect(requestedPages.at(-1)).toBe(1);
+    expect(sort.value.toString()).toBe(DEFAULT_SORT.toString());
   });
 
   it("writes the applied filters to the link, leaving out what is empty", async () => {
