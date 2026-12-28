@@ -6,6 +6,7 @@
     :placement="placement"
     :offset-options="4"
     width="max-content"
+    radius="var(--vc-action-menu-radius, var(--vc-radius, 0.5rem))"
     enable-teleport
     lazy
     shadow

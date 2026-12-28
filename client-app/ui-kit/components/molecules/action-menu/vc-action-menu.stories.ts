@@ -31,6 +31,7 @@ const meta: Meta<typeof VcActionMenu> = {
           "| Variable (set on `html`) | Classic value |",
           "| --- | --- |",
           "| `--vc-action-menu-bg-color` | additional-50 |",
+          "| `--vc-action-menu-radius` | `var(--vc-radius)`, 0.5rem |",
         ].join("\n"),
       },
     },
