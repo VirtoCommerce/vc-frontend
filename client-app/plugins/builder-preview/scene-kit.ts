@@ -2,10 +2,22 @@ import { partition } from "lodash-es";
 import { createVNode, nextTick, render } from "vue";
 import { darkPresets, presets } from "@/assets/presets";
 import { useThemeContext } from "@/core/composables/useThemeContext";
-import { addThemeVariables } from "@/core/plugins/config.plugin";
-import { addStyleVariables, getThemeFontsCss, useThemeSnapshot } from "@/core/theme-snapshot";
+import { addThemeVariables, THEME_VARIABLES_ID } from "@/core/plugins/config.plugin";
+import {
+  addStyleVariables,
+  getThemeFonts,
+  THEME_FONTS_ATTRIBUTE,
+  THEME_STYLES_ID,
+  useThemeSnapshot,
+} from "@/core/theme-snapshot";
 import { Logger } from "@/core/utilities";
-import { byDesignName, CLASSIC_DESIGN, DESIGN_NAMES, getDesignFonts } from "@/core/utilities/design";
+import {
+  byDesignName,
+  CLASSIC_DESIGN,
+  DESIGN_FONTS_ATTRIBUTE,
+  DESIGN_NAMES,
+  getDesignFonts,
+} from "@/core/utilities/design";
 import { THEME_FONTS_PREFIX } from "@/core/utilities/design/theme-folder";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
@@ -27,11 +39,11 @@ type GalleryPostType = (type: GalleryMessageType["type"], data: ISceneKitData | 
 const LOG_SCOPE = "[builder-preview]";
 /** The look of the theme and of the design shown here: the gallery gives each scene its own. */
 const LOOK_STYLESHEETS = [
-  "#vc-theme-variables",
-  "#vc-theme-styles",
+  `#${THEME_VARIABLES_ID}`,
+  `#${THEME_STYLES_ID}`,
   "[data-theme-design]",
-  "[data-theme-fonts]",
-  "[data-design-fonts]",
+  `[${THEME_FONTS_ATTRIBUTE}]`,
+  `[${DESIGN_FONTS_ATTRIBUTE}]`,
 ].join(", ");
 /** The stylesheet object model writes an attribute selector's value in double quotes, whatever the source had. */
 const DESIGN_SCOPES = DESIGN_NAMES.map((name) => `[data-design="${name}"]`);
@@ -40,9 +52,6 @@ const ICON_POLL_MS = 16;
 const CSS_URL_REGEX = /url\(\s*(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|([^"'()\s]+))\s*\)/g;
 /** A data URL and a reference into the same document need no address. */
 const KEPT_URL_REGEX = /^(?:data:|#|$)/i;
-
-/** As `getThemeFontsCss` writes a font stylesheet. */
-const FONT_IMPORT_REGEX = /@import url\("([^"]+)"\);/g;
 
 /** A bundled design's CSS as text, which applies nothing here. Classic has none. */
 const DESIGN_CSS = byDesignName(
@@ -69,8 +78,7 @@ export async function answerDesignGallery(app: App, message: GalleryMessageType,
 }
 
 async function getSceneKit(app: App): Promise<ISceneKitData> {
-  const html = await getSceneMarkup(app);
-  const text = getSceneText(app);
+  const { html, text } = await getSceneMarkup(app);
   const signal = getFontsSignal();
   const { css, cssHrefs } = getStorefrontCss();
   const [fontHrefs, otherHrefs] = partition(cssHrefs, isFontStylesheet);
@@ -108,7 +116,7 @@ function mountScene(app: App): { container: HTMLElement; unmount: () => void } {
   return { container, unmount: () => render(null, container) };
 }
 
-async function getSceneMarkup(app: App): Promise<string> {
+async function getSceneMarkup(app: App): Promise<{ html: string; text: string }> {
   const { container, unmount } = mountScene(app);
 
   try {
@@ -121,19 +129,25 @@ async function getSceneMarkup(app: App): Promise<string> {
     await nextTick();
     await waitForIcons(root);
 
-    return toStaticMarkup(root);
+    return { html: toStaticMarkup(root), text: toFontText(root) };
   } finally {
     unmount();
   }
 }
 
 /** The characters the scene's fonts must have, capitals included: a heading may be written in them. */
-function getSceneText(app: App): string {
-  const { container, unmount } = mountScene(app);
-  const text = container.textContent ?? "";
-  unmount();
+function toFontText(scene: Element): string {
+  const text = scene.textContent ?? "";
 
   return text + text.toUpperCase();
+}
+
+function getSceneText(app: App): string {
+  const { container, unmount } = mountScene(app);
+  const text = toFontText(container);
+  unmount();
+
+  return text;
 }
 
 /** An icon's SVG loads after the first render. One that never loads is left empty. */
@@ -342,15 +356,15 @@ async function getLookCss(app: App, { preset, darkPreset, styles, fonts = [] }: 
   }
 
   const variables = [...sheet.cssRules].map((rule) => rule.cssText);
-  const styleFonts = styles ? getThemeFontsCss(styles, (url) => toAssetUrl(url, assetsBaseUrl)) : "";
-  const hrefs = [...fonts, ...[...styleFonts.matchAll(FONT_IMPORT_REGEX)].map(([, href]) => href)]
+  const styleFonts = getThemeFonts(styles ?? {}, (url) => toAssetUrl(url, assetsBaseUrl));
+  const hrefs = [...fonts, ...styleFonts.hrefs]
     .map((href) => toAbsoluteUrl(href, document.baseURI))
     .filter(isFontStylesheet);
   const text = getSceneText(app);
   const signal = getFontsSignal();
   const [stylesheets, files] = await Promise.all([
     embedFontStylesheets([...new Set(hrefs)], text, signal),
-    embedFontFiles(styleFonts.replace(FONT_IMPORT_REGEX, "").trim(), text, signal),
+    embedFontFiles(styleFonts.css, text, signal),
   ]);
   // An `@import` is valid only at the top.
   const imports = stylesheets.failedHrefs.map((href) => `@import url("${href}");`);

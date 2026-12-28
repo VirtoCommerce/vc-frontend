@@ -5,7 +5,7 @@ import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { BOX_SHADOWS } from "@/ui-kit/constants";
 import { publishTheme } from "./published-theme.mock";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
-import { addStyleVariables, getGoogleFontsUrl, getThemeFontsCss, setupThemeStyles } from "./styles";
+import { addStyleVariables, getGoogleFontsUrl, getThemeFonts, setupThemeStyles } from "./styles";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeGoogleFont, IThemeStyles } from "./types";
 import type { EffectScope } from "vue";
@@ -314,9 +314,9 @@ describe("addStyleVariables", () => {
   });
 });
 
-describe("getThemeFontsCss", () => {
-  it("imports the Google fonts first, then gives each font file of the asset library a face", () => {
-    const css = getThemeFontsCss(
+describe("getThemeFonts", () => {
+  it("lists each Google font's stylesheet and gives each font file of the asset library a face", () => {
+    const fonts = getThemeFonts(
       {
         fonts: [
           {
@@ -334,11 +334,12 @@ describe("getThemeFontsCss", () => {
       (url) => toAssetUrl(url, ASSETS),
     );
 
-    expect(css.split("\n")).toEqual([
-      '@import url("https://fonts.googleapis.com/css2?family=Open%20Sans:wght@400&display=swap");',
-      `@font-face { font-family: "Acme Sans"; src: url("${ASSETS}acme.woff2"); font-weight: 700; ` +
+    expect(fonts).toEqual({
+      hrefs: ["https://fonts.googleapis.com/css2?family=Open%20Sans:wght@400&display=swap"],
+      css:
+        `@font-face { font-family: "Acme Sans"; src: url("${ASSETS}acme.woff2"); font-weight: 700; ` +
         "font-style: italic; font-display: swap; }",
-    ]);
+    });
   });
 });
 

@@ -77,17 +77,19 @@ describe("answerDesignGallery", () => {
 
     const scene = document.createElement("div");
     scene.innerHTML = post.mock.calls[0][1].html;
-    const parts = scene.querySelector(".vc-product-card__content")?.children ?? [];
+    const find = (id: string) => scene.querySelector(`[data-test-id="design-scene-${id}"]`);
+    const content = find("title")?.parentElement;
+    const parts = ["title", "price", "button"].map((id) =>
+      [...(content?.children ?? [])].findIndex((child) => child.contains(find(id))),
+    );
 
-    expect(scene.querySelector(".vc-product-card__media .vc-product-image img")).not.toBeNull();
-    expect([...parts].map(({ classList }) => classList[0])).toEqual([
-      "vc-product-card__expander",
-      "vc-product-title",
-      "vc-product-price",
-      "vc-product-button",
-    ]);
-    expect(scene.querySelector(".design-scene__header img")?.getAttribute("src")).toMatch(/^http.*\/logo\.svg$/);
-    expect(scene.querySelector(".design-scene__aside .vc-widget")).not.toBeNull();
+    expect(find("card")?.contains(find("image"))).toBe(true);
+    expect(content?.contains(find("image"))).toBe(false);
+    expect(find("image")?.querySelector("img")).not.toBeNull();
+    // The card's own first child grows to push the button down.
+    expect(parts).toEqual([1, 2, 3]);
+    expect(find("logo")?.querySelector("img")?.getAttribute("src")).toMatch(/^http.*\/logo\.svg$/);
+    expect(find("widget")).not.toBeNull();
   });
 
   it("embeds the font files Cloudflare serves from the storefront's own address, without CORS headers", async () => {

@@ -183,9 +183,11 @@ export function replaceStylesheetLinks(
   }
 }
 
+export const DESIGN_FONTS_ATTRIBUTE = "data-design-fonts";
+
 /** Fire and forget: the mount never waits for a design's fonts. Replaces the previous design's links. */
 export function loadDesignFonts(design: string, fonts: string[] = getDesignFonts(design)): void {
-  replaceStylesheetLinks("data-design-fonts", fonts, "Failed to load the design fonts.");
+  replaceStylesheetLinks(DESIGN_FONTS_ATTRIBUTE, fonts, "Failed to load the design fonts.");
 }
 
 function reportStylesFailure(error: unknown, owner: "design" | "preset"): void {

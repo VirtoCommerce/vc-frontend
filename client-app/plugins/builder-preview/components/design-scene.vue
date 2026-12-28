@@ -1,7 +1,7 @@
 <template>
   <div class="design-scene">
     <div class="design-scene__header">
-      <AppLogo class="design-scene__logo" />
+      <AppLogo class="design-scene__logo" data-test-id="design-scene-logo" />
 
       <div class="design-scene__links">
         <BottomHeaderLink v-for="link in links" :key="link.id" :link="link">
@@ -15,16 +15,20 @@
     </div>
 
     <div class="design-scene__body">
-      <VcProductCard class="design-scene__card" border>
+      <VcProductCard class="design-scene__card" data-test-id="design-scene-card" border>
         <template #media>
-          <VcProductImage :alt="productName" :lazy="false" />
+          <VcProductImage :alt="productName" :lazy="false" data-test-id="design-scene-image" />
         </template>
 
-        <VcProductTitle :title="productName" lines-number="1" />
+        <VcProductTitle :title="productName" lines-number="1" data-test-id="design-scene-title" />
 
-        <VcProductPrice :actual-price="actualPrice" :list-price="listPrice" />
+        <VcProductPrice :actual-price="actualPrice" :list-price="listPrice" data-test-id="design-scene-price" />
 
-        <VcProductButton :button-text="$t('ui_kit.buttons.add_to_cart')" variant="solid" />
+        <VcProductButton
+          :button-text="$t('ui_kit.buttons.add_to_cart')"
+          variant="solid"
+          data-test-id="design-scene-button"
+        />
       </VcProductCard>
 
       <div class="design-scene__aside">
@@ -32,7 +36,7 @@
           {{ $t("common.links.catalog") }}
         </VcTypography>
 
-        <VcWidget :title="$t('common.titles.order_summary')" size="sm">
+        <VcWidget :title="$t('common.titles.order_summary')" size="sm" data-test-id="design-scene-widget">
           <div class="design-scene__totals">
             <div class="design-scene__total">
               <span>{{ $t("common.labels.subtotal") }}</span>
@@ -99,7 +103,7 @@ const listPrice = computed(() => ({ amount: LIST_PRICE, formattedAmount: n(LIST_
 .design-scene {
   --app-logo-bg-color: var(--header-bottom-bg-color);
 
-  @apply flex min-h-[26.75rem] w-[40rem] flex-col bg-additional-50 [zoom:0.75];
+  @apply flex min-h-[calc(20rem/0.75)] w-[40rem] flex-col bg-additional-50 [zoom:0.75];
 
   &__header {
     @apply flex items-center gap-5 bg-[--header-bottom-bg-color] px-5 py-2 text-[--header-bottom-text-color];
