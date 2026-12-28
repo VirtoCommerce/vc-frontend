@@ -1,5 +1,6 @@
 import postcss from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Logger } from "@/core/utilities";
 import { inlineIcons } from "./icons";
 
 const SVG = "<svg/>";
@@ -15,6 +16,7 @@ async function inline(value: string): Promise<string> {
 describe("inlineIcons", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it.each(["solid/circle-mask", "outline/box", "flags/fr"])("inlines %s from its own file", async (name) => {
@@ -36,4 +38,18 @@ describe("inlineIcons", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+
+  it.each([
+    ["a rejected fetch", "solid/credit-card", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["an HTTP error", "outline/credit-card", () => Promise.resolve(new Response("", { status: 404 }))],
+  ])("logs %s, leaves the icon as written and asks again on the next build", async (_case, name, fail) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(new Response(SVG))).mockImplementationOnce(fail);
+    vi.stubGlobal("fetch", fetchMock);
+    const value = `url("@/ui-kit/icons/${name}.svg")`;
+
+    expect(await inline(value)).toContain(value);
+    expect(warn.mock.calls[0][0]).toContain(`/icons/${name}.svg`);
+    expect(await inline(value)).toContain(INLINED);
+  });
 });

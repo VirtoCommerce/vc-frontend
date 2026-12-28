@@ -1,3 +1,4 @@
+import { Logger } from "@/core/utilities";
 import { getFlagIconUrl, getIconUrl } from "@/ui-kit/utilities";
 import type { Root } from "postcss";
 
@@ -5,7 +6,9 @@ import type { Root } from "postcss";
 const ICON_URL = /url\(\s*(["']?)@\/ui-kit\/icons\/([\w-]+\/[\w-]+\.svg)\1\s*\)/g;
 const ICON_FILE = /^(solid|outline|flags)\/(.+)\.svg$/;
 
-const URL_READERS: Record<string, (name?: string) => string> = {
+type IconFolderType = "solid" | "outline" | "flags";
+
+const URL_READERS: Record<IconFolderType, (name?: string) => string> = {
   solid: (name) => getIconUrl(name, "solid"),
   outline: (name) => getIconUrl(name, "outline"),
   flags: getFlagIconUrl,
@@ -18,7 +21,7 @@ function findIconUrl(file: string): string | undefined {
     return undefined;
   }
 
-  const getUrl = URL_READERS[folder];
+  const getUrl = URL_READERS[folder as IconFolderType];
   const url = getUrl(name);
 
   // Every unknown icon gets the same URL, the one of no name.
@@ -27,28 +30,38 @@ function findIconUrl(file: string): string | undefined {
 
 const svgTexts = new Map<string, Promise<string | undefined>>();
 
+async function fetchSvg(url: string): Promise<string | undefined> {
+  try {
+    const response = await fetch(url);
+
+    if (response.ok) {
+      return await response.text();
+    }
+
+    Logger.warn(`[theme-compiler] Failed to load the icon ${url}: HTTP ${response.status}`);
+  } catch (error) {
+    Logger.warn(`[theme-compiler] Failed to load the icon ${url}`, error);
+  }
+
+  return undefined;
+}
+
 /** An icon's SVG; a failed fetch is not kept, so the next build asks again. */
-function loadSvg(name: string): Promise<string | undefined> {
+async function loadSvg(name: string): Promise<string | undefined> {
   const url = findIconUrl(name);
 
   if (!url) {
-    return Promise.resolve(undefined);
+    return undefined;
   }
 
-  let text = svgTexts.get(name);
+  const pending = svgTexts.get(name) ?? fetchSvg(url);
 
-  if (!text) {
-    text = fetch(url)
-      .then((response) => (response.ok ? response.text() : undefined))
-      .catch(() => undefined)
-      .then((value) => {
-        if (value === undefined) {
-          svgTexts.delete(name);
-        }
+  svgTexts.set(name, pending);
 
-        return value;
-      });
-    svgTexts.set(name, text);
+  const text = await pending;
+
+  if (text === undefined) {
+    svgTexts.delete(name);
   }
 
   return text;
