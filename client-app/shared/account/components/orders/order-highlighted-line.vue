@@ -19,7 +19,7 @@ import type { OrderLineItemType } from "@/core/api/graphql/types";
 interface IProps {
   item: Pick<OrderLineItemType, "name" | "sku">;
   keyword?: string;
-  /** The line is cut to one row: a long name is shortened before the match, the SKU stays whole. */
+  /** Never shortens the SKU: its beginning tells one variation from another. */
   clipped?: boolean;
 }
 

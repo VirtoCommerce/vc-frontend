@@ -15,7 +15,6 @@ import { shortenTextBeforeMatch, splitTextByKeyword } from "@/core/utilities";
 interface IProps {
   text: string;
   keyword?: string;
-  /** The text is one clipped line: a long beginning before the match is shortened. */
   clipped?: boolean;
 }
 

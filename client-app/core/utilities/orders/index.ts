@@ -54,7 +54,7 @@ export function splitTextByKeyword(text: string, keyword: string): TextSegmentTy
 }
 const MAX_TEXT_BEFORE_MATCH = 16;
 
-/** Cuts a long beginning before the first match, so that the match stays in sight where the text is one clipped line. */
+/** Keeps the match in sight where the text is clipped to one line. */
 export function shortenTextBeforeMatch(segments: TextSegmentType[]): TextSegmentType[] {
   const [first, ...rest] = segments;
 

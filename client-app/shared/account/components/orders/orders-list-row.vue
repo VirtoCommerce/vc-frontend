@@ -206,7 +206,7 @@ const cellTag = computed(() => (props.card ? "div" : "td"));
 const items = computed(() => (props.order.items ?? []).filter((item) => !item.isGift));
 const matchedIds = computed(() => props.order.matchedLineItemIds ?? []);
 const matchedOrderedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
-// A gift is named here all the same: without it the row would not show why the search found the order.
+// Without the gift the row would not show why the search found the order.
 const matchedItems = computed(() => [
   ...matchedOrderedItems.value,
   ...(props.order.items ?? []).filter((item) => item.isGift && matchedIds.value.includes(item.id)),
