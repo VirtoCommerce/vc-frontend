@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import loadConfig from "tailwindcss/loadConfig.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
 import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
+import { collectBlocks } from "./scripts/design-blocks.js";
 import type { IDesignFacts, IDesignToken } from "./client-app/shared/static-content/custom-sections/design-facts.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -129,4 +131,107 @@ export function designFactsDefine(): Record<string, string> {
     __SB_MASK_NAMES__: JSON.stringify(collectMaskNames()),
     __SB_ICON_ELEMENTS__: JSON.stringify(collectIconElements()),
   };
+}
+
+/** `.browserslistrc`'s queries, which autoprefixer reads in the storefront's own build. */
+function collectBrowsers(): string[] {
+  return readFileSync(path.join(ROOT, ".browserslistrc"), "utf-8")
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim())
+    .filter(Boolean);
+}
+
+/** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */
+const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
+
+/**
+ * tw-elements' plugin, whose classes no design applies, and ui-kit's preset, the one the theme compiler uses. As text:
+ * `loadConfig` loads its own copies.
+ */
+const KNOWN_TAILWIND_PRESETS = new Set(
+  [{ plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] }, uiKitPreset].map((preset) =>
+    JSON.stringify(preset),
+  ),
+);
+
+/** Warns when the Tailwind config has a preset other than the known ones; the build goes on. */
+export function warnOfExtraPresets(presets: unknown[] = []): void {
+  const extra = presets.filter((preset) => !KNOWN_TAILWIND_PRESETS.has(JSON.stringify(preset)));
+
+  if (extra.length) {
+    console.warn(
+      `tailwind.config.ts sets presets the Site Builder theme compiler does not follow (${extra.length}), so a ` +
+        "theme's preview can differ from the storefront. To match, add them in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts and to KNOWN_TAILWIND_PRESETS in " +
+        "vite.site-builder-design.ts.",
+    );
+  }
+}
+
+/** The config's `theme.extend`; a warning names the keys the theme compiler does not follow, and the build goes on. */
+function readTailwindExtend(): Record<string, unknown> {
+  const config = loadConfig(path.join(ROOT, "tailwind.config.ts"));
+  const unmirrored = [
+    ...Object.keys(config).filter((key) => !MIRRORED_TAILWIND_KEYS.has(key)),
+    ...Object.keys(config.theme ?? {})
+      .filter((key) => key !== "extend")
+      .map((key) => `theme.${key}`),
+  ];
+
+  warnOfExtraPresets(config.presets);
+
+  if (unmirrored.length) {
+    console.warn(
+      `tailwind.config.ts sets ${unmirrored.join(", ")}, which the Site Builder theme compiler does not follow, ` +
+        "so a theme's preview can differ from the storefront. To match, set it in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts too.",
+    );
+  }
+
+  const extend = config.theme?.extend ?? {};
+  const functions = findFunctionKeys(extend, "theme.extend");
+
+  if (functions.length) {
+    console.warn(
+      `tailwind.config.ts sets a function in ${functions.join(", ")}, which the Site Builder theme compiler does not ` +
+        "get, so a theme's preview can differ from the storefront. To match, set plain values there.",
+    );
+  }
+
+  return extend;
+}
+
+/** `JSON.stringify` drops a function without a word. */
+export function findFunctionKeys(value: unknown, key: string): string[] {
+  if (typeof value === "function") {
+    return [key];
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([name, item]) => findFunctionKeys(item, `${key}.${name}`))
+    : [];
+}
+
+/** A fork may write styles the parser cannot read, such as indented Sass: a warning names the file, and the build goes on. */
+export function collectThemeBlocks(root = ROOT): ReturnType<typeof collectBlocks> {
+  return collectBlocks(root, (file, error) => {
+    console.warn(
+      `The Site Builder theme compiler cannot read the styles of ${path.relative(root, file)}, so its preview can ` +
+        `warn about a theme that styles the blocks defined there. ${error instanceof Error ? error.message : String(error)}`,
+    );
+  });
+}
+
+/**
+ * What the preview's theme compiler bakes in: the Tailwind config's own `extend`, the blocks a theme may style
+ * (ui-kit's apart too) and the browsers autoprefixer writes for.
+ */
+export function themeFactsDefine(): Record<string, string> {
+  const extend = readTailwindExtend();
+  const { blocks, kitBlocks } = collectThemeBlocks();
+  const sorted = (names: Set<string>) => [...names].sort((a, b) => a.localeCompare(b));
+  const browsers = collectBrowsers();
+  const facts = { tailwindExtend: extend, blocks: sorted(blocks), kitBlocks: sorted(kitBlocks), browsers };
+
+  return { __SB_THEME_FACTS__: JSON.stringify(facts) };
 }

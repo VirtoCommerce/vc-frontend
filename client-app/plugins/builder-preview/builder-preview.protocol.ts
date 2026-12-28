@@ -51,6 +51,14 @@ export type PreviewV2MessageType =
   | { type: "inspector"; enabled: boolean }
   | { type: "colorScheme"; scheme: "light" | "dark" };
 
+/** A rule a theme's compiled CSS breaks, at the source file and line (`0` when unknown). */
+export interface IThemeViolation {
+  file: string;
+  line: number;
+  rule: string;
+  message: string;
+}
+
 /** Sent after every render and whenever the page's data changes the template choice. */
 export interface IResolvedData {
   url: string;

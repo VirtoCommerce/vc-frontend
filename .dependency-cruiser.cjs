@@ -244,7 +244,13 @@ module.exports = {
       severity: "error",
       from: {
         path: "^client-app/",
-        pathNot: ["^client-app/ui-kit/", "[.](test|test-d|stories)[.]ts$", "/__tests__/"],
+        pathNot: [
+          "^client-app/ui-kit/",
+          "[.](test|test-d|stories)[.]ts$",
+          "/__tests__/",
+          // builds a theme with the storefront's Tailwind config: ui-kit's preset, which no public entry exports
+          "^client-app/plugins/builder-preview/theme-compiler/tailwind[.]ts$",
+        ],
       },
       to: {
         path: "^client-app/ui-kit/",
