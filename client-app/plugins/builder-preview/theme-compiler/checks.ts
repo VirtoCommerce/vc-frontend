@@ -137,7 +137,7 @@ function selectorProblem(selector: string, { kind, block, blocks }: IPlace, them
   return checkFileSelector(below, block, kind, blocks);
 }
 
-/** A check of a selector it cannot read throws; the security subset reports that selector. */
+/** A check throws on a selector it cannot read: that selector gets no hint, and the theme still builds. */
 function problemOf(check: () => string | null | undefined): string | null | undefined {
   try {
     return check();
