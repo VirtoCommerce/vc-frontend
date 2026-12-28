@@ -1,6 +1,11 @@
 import { useI18n } from "vue-i18n";
 import { RETURN_STATUS_COLORS } from "@/modules/returns/constants";
 
+// An operator can add statuses of their own, so an unknown code gets a neutral colour.
+function statusColor(code?: string): VcChipColorType {
+  return RETURN_STATUS_COLORS[code ?? ""] ?? "neutral";
+}
+
 export function useReturnStatusLabel() {
   const { t, te } = useI18n();
 
@@ -15,11 +20,6 @@ export function useReturnStatusLabel() {
     const key = `returns.statuses.${code}`;
 
     return code && te(key) ? t(key) : (displayValue ?? code ?? "");
-  }
-
-  // An operator can add statuses of their own, so an unknown code gets a neutral colour.
-  function statusColor(code?: string): VcChipColorType {
-    return RETURN_STATUS_COLORS[code ?? ""] ?? "neutral";
   }
 
   return { statusLabel, statusColor };
