@@ -48,6 +48,22 @@ updates:
       - dependency-name: tw-elements
         update-types:
           - version-update:semver-major
+      # @vue/apollo-composable 4 supports only Apollo Client 3.
+      - dependency-name: "@apollo/client"
+        update-types:
+          - version-update:semver-major
+      # Tailwind 4 is a separate migration (config, preset and @apply).
+      - dependency-name: tailwindcss
+        update-types:
+          - version-update:semver-major
+      # The codegen packages share plugin-helpers: upgrade the whole family together.
+      - dependency-name: "@graphql-codegen/*"
+        update-types:
+          - version-update:semver-major
+      # storybook-addon-tag-badges 4 requires Storybook 11; upgrade it together with Storybook.
+      - dependency-name: storybook-addon-tag-badges
+        update-types:
+          - version-update:semver-major
     groups:
       # Batch routine, low-risk version bumps into a single PR to reduce noise.
       dependencies:
