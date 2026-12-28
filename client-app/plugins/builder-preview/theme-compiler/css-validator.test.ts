@@ -89,6 +89,11 @@ describe("validateThemeCss", () => {
       "another host after a function named as an escaped {",
       rule('background: image-set(\\{() "https://evil.example.com/a.png" 1x)'),
     ],
+    [
+      "url",
+      "another host in an image function spelled with a Kelvin sign",
+      rule('background: -web\\212A it-image-set("https://evil.example.com/a.png" 1x)'),
+    ],
     ["url", "var() in an image function", rule("background: image-set(var(--a) 1x)")],
     ["url", "another host's font", inLayer('@font-face { src: url("https://evil.example.com/a.woff2") }')],
   ])("%s: refuses %s", (name, _case, css) => {
