@@ -17,6 +17,20 @@ describe("useDarkMode", () => {
     expect(localStorage.getItem("vc-color-mode")).toBe("light");
   });
 
+  it("prints in the light scheme and returns to the dark one", () => {
+    const { isDark, setActivePreset, setColorModeOverride } = useDarkMode();
+    setActivePreset(true);
+    setColorModeOverride("dark");
+    const { classList } = document.documentElement;
+
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(classList.contains("dark")).toBe(false);
+    expect(isDark.value).toBe(true);
+
+    window.dispatchEvent(new Event("afterprint"));
+    expect(classList.contains("dark")).toBe(true);
+  });
+
   it("still takes a preset name, available only for a preset with a dark variant", () => {
     const { isDarkModeAvailable, setActivePreset } = useDarkMode();
 

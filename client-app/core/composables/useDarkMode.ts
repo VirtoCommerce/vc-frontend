@@ -1,4 +1,4 @@
-import { createGlobalState, useLocalStorage, useMediaQuery } from "@vueuse/core";
+import { createGlobalState, useEventListener, useLocalStorage, useMediaQuery } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { darkPresets } from "@/assets/presets";
 
@@ -37,17 +37,27 @@ function _useDarkMode() {
     return mode === "dark";
   });
 
+  let isPrinting = false;
+
   // Sync html.dark class with isDark state, but only after preset is known.
   // Before that, the FOUC script in index.html manages the class.
-  watch(
-    isDark,
-    (value) => {
-      if (isPresetKnown.value) {
-        document.documentElement.classList.toggle("dark", value);
-      }
-    },
-    { immediate: true },
-  );
+  function syncDarkClass() {
+    if (isPresetKnown.value) {
+      document.documentElement.classList.toggle("dark", isDark.value && !isPrinting);
+    }
+  }
+
+  watch(isDark, syncDarkClass, { immediate: true });
+
+  // Paper is white and the print dialog drops backgrounds by default, which would leave the dark theme's light text.
+  useEventListener("beforeprint", () => {
+    isPrinting = true;
+    syncDarkClass();
+  });
+  useEventListener("afterprint", () => {
+    isPrinting = false;
+    syncDarkClass();
+  });
 
   function setActivePreset(withDarkPreset: boolean): void;
   /** @deprecated Pass whether the active preset has a dark variant. */
@@ -56,7 +66,7 @@ function _useDarkMode() {
     isPresetKnown.value = true;
     hasDarkPreset.value = typeof value === "string" ? value in darkPresets : value;
     // Force DOM sync now that the preset is known
-    document.documentElement.classList.toggle("dark", isDark.value);
+    syncDarkClass();
     // Persist availability flag so the FOUC script in index.html can check it
     localStorage.setItem(DARK_AVAILABLE_KEY, JSON.stringify(isDarkModeAvailable.value));
   }
