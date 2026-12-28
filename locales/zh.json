@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "操作",
+      "actions_for": "{name}的操作",
       "notifications": "通知",
       "user_name": "用户名",
       "password": "密码",

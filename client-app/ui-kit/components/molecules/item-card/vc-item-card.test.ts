@@ -134,7 +134,10 @@ describe("VcItemCard content", () => {
 
   it("leaves out a meta item without text", () => {
     const wrapper = mountCard({
-      props: { title: "Q-1", meta: [{ icon: "mail", hiddenLabel: "Email", text: "" }, { text: "Acme" }] },
+      props: {
+        title: "Q-1",
+        meta: [{ icon: "mail", hiddenLabel: "Email" }, { icon: "phone", text: "" }, { text: "Acme" }],
+      },
     });
 
     expect(wrapper.get(part("footer")).text()).toBe("Acme");

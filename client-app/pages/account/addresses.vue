@@ -26,7 +26,7 @@
       </template>
     </VcEmptyView>
 
-    <VcWidget v-else size="lg">
+    <VcWidget v-else size="lg" seamless-below="lg">
       <template #default-container>
         <!-- View Table -->
         <VcTable
@@ -37,61 +37,23 @@
           :pages="pages"
           :page="page"
           :description="$t('pages.account.addresses.meta.table_description')"
+          mobile-breakpoint="lg"
+          mobile-cards
           @page-changed="onPageChange"
           @header-click="applySorting"
         >
-          <template #mobile-item="itemData">
-            <div class="relative grid grid-cols-2 gap-y-4 border-b border-neutral-200 p-6">
-              <div class="flex flex-col">
-                <span class="text-sm text-neutral-400">
-                  {{ $t("common.labels.recipient_name") }}
-                </span>
-
-                <span class="overflow-hidden text-ellipsis pr-4 font-black">
-                  {{ itemData.item.firstName }} {{ itemData.item.lastName }}
-                </span>
-              </div>
-
-              <div class="flex flex-col">
-                <span class="text-sm text-neutral-400">
-                  {{ $t("common.labels.address") }}
-                </span>
-
-                <span class="overflow-hidden text-ellipsis">
-                  {{ itemData.item.countryCode }} {{ itemData.item.regionName }} {{ itemData.item.city }}
-                  {{ itemData.item.line1 }}
-                  {{ itemData.item.postalCode }}
-                </span>
-              </div>
-
-              <div class="flex flex-col">
-                <span class="text-sm text-neutral-400">
-                  {{ $t("common.labels.phone") }}
-                </span>
-
-                <span class="overflow-hidden text-ellipsis pr-4">
-                  {{ itemData.item.phone }}
-                </span>
-              </div>
-
-              <div class="flex flex-col">
-                <span class="text-sm text-neutral-400">
-                  {{ $t("common.labels.email") }}
-                </span>
-
-                <span class="overflow-hidden text-ellipsis">
-                  {{ itemData.item.email }}
-                </span>
-              </div>
-
-              <AddressDropdownMenu
-                class="absolute right-4 top-3"
-                :address="itemData.item"
-                placement="left-start"
-                @edit="openAddOrUpdateAddressModal(itemData.item)"
-                @delete="removeAddress(itemData.item)"
-              />
-            </div>
+          <template #mobile-item="{ item }">
+            <AddressCard :address="item">
+              <template #actions>
+                <AddressDropdownMenu
+                  :address="item"
+                  :aria-label="getMenuLabel(item)"
+                  compact
+                  @edit="openAddOrUpdateAddressModal(item)"
+                  @delete="removeAddress(item)"
+                />
+              </template>
+            </AddressCard>
           </template>
 
           <template #desktop-body>
@@ -115,6 +77,7 @@
                 <AddressDropdownMenu
                   class="inline-block"
                   :address="address"
+                  :aria-label="getMenuLabel(address)"
                   @edit="openAddOrUpdateAddressModal(address)"
                   @delete="removeAddress(address)"
                 />
@@ -133,7 +96,8 @@ import { useI18n } from "vue-i18n";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { useCountries, usePageHead } from "@/core/composables";
 import { AddressType } from "@/core/enums";
-import { AddressDropdownMenu, useCustomerAddresses } from "@/shared/account";
+import { getAddressRecipient, toCSV } from "@/core/utilities";
+import { AddressCard, AddressDropdownMenu, useCustomerAddresses } from "@/shared/account";
 import { ADDRESS_FORM_FIELD_NAMES, useFieldErrors } from "@/shared/common";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
@@ -184,6 +148,15 @@ const columns = computed<VcTableColumnType[]>(() => [
     sortable: true,
   },
 ]);
+
+// With the street: a recipient can have several addresses. Without a person the recipient is the address's name, and
+// the address form saves `line1` in it.
+function getMenuLabel(address: MemberAddressFieldsFragment): string {
+  const recipient = getAddressRecipient(address) || address.organization;
+  const line1 = address.line1 && recipient?.includes(address.line1) ? undefined : address.line1;
+
+  return t("common.labels.actions_for", { name: toCSV([recipient, line1, address.line2]) });
+}
 
 function onPageChange(newPage: number): void {
   window.scroll({ top: 0, behavior: "smooth" });

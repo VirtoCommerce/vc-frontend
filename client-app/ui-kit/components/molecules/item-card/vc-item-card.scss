@@ -27,22 +27,23 @@
     @apply opacity-60;
   }
 
+  // The controls stay centred in the first row; a title of several lines grows into the second one.
   &__head {
-    @apply flex min-w-0 items-center gap-2.5;
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-center;
   }
 
   &__prepend {
-    @apply flex flex-none items-center;
+    @apply col-start-1 row-start-1 me-2.5 flex min-h-[1lh] items-center;
   }
 
   &__initials {
-    @apply flex size-8 flex-none items-center justify-center rounded-full bg-neutral-200 text-xs font-bold text-neutral-950;
+    @apply col-start-1 row-start-1 me-2.5 flex size-8 items-center justify-center rounded-full bg-neutral-200 text-xs font-bold text-neutral-950;
   }
 
   &__title {
     $title: &;
 
-    @apply min-w-0 grow truncate font-bold text-neutral-950;
+    @apply col-start-2 row-span-2 row-start-1 font-bold text-neutral-950 [word-break:break-word];
 
     #{$link} & {
       @apply text-[--link-color] no-underline;
@@ -77,11 +78,11 @@
   }
 
   &__custom-title {
-    @apply min-w-0 grow text-neutral-950 [word-break:break-word];
+    @apply col-start-2 row-span-2 row-start-1 text-neutral-950 [word-break:break-word];
   }
 
   &__actions {
-    @apply relative -my-1 -me-1.5 flex flex-none items-center;
+    @apply relative col-start-3 row-start-1 -my-1 -me-1.5 ms-2.5 flex items-center;
 
     #{$link} & {
       @apply z-[2];
@@ -109,16 +110,16 @@
   }
 
   &__footer {
-    @apply mt-1 flex min-w-0 items-center gap-3 border-t border-[--divider-color] pt-2.5;
+    @apply mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-[--divider-color] pt-2.5;
   }
 
-  // Zero basis: the status takes its width first, the meta gets the rest.
+  // As wide as its widest item (at most the card's width): a status that does not fit beside it wraps to its own row.
   &__meta {
-    @apply flex min-w-0 grow basis-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600;
+    @apply flex w-min min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600;
   }
 
   &__meta-item {
-    @apply flex min-w-0 max-w-full items-center gap-1;
+    @apply flex w-max max-w-full items-start gap-1;
   }
 
   &__meta-icon {
@@ -129,7 +130,7 @@
   }
 
   &__meta-text {
-    @apply truncate;
+    @apply [word-break:break-word];
   }
 
   &__meta-label {

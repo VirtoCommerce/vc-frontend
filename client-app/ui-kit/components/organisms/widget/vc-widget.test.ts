@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import VcWidget from "./vc-widget.vue";
 
 const KIT_STYLES = path.join(path.dirname(fileURLToPath(import.meta.url)), "vc-widget.scss");
 const SOFT_STYLES = path.join(process.cwd(), "client-app/designs/soft/blocks/vc-widget.scss");
 const BREAKPOINT_NAMES = Object.keys(BREAKPOINTS) as BreakpointsType[];
+
+enableAutoUnmount(afterEach);
 
 function mountWidget(props: InstanceType<typeof VcWidget>["$props"] = {}) {
   return mount(VcWidget, {

@@ -1,4 +1,5 @@
 import { cloneDeep as clone, isEqual, pick } from "lodash-es";
+import { toCSV } from "../common";
 import type { AnyAddressType } from "../../types";
 import type { InputMemberAddressType, MemberAddressType } from "@/core/api/graphql/types";
 
@@ -17,6 +18,11 @@ export function toInputAddress(address: AnyAddressType): InputMemberAddressType 
 export function getAddressName(address: AnyAddressType): string {
   const { countryCode, regionName, city, line1 } = address;
   return [countryCode, regionName, city, line1].filter(Boolean).join(", ");
+}
+
+/** The person of the address, or the address's own name without one. */
+export function getAddressRecipient(address: Pick<MemberAddressType, "firstName" | "lastName" | "name">): string {
+  return toCSV([address.firstName, address.lastName], " ") || address.name || "";
 }
 
 export function stringifyAddress(address?: AnyAddressType | null): string {

@@ -29,15 +29,19 @@ export function getContactRoles(contact: ContactType): RoleType[] {
   );
 }
 
-export function convertToExtendedContact(contact: ContactType, fullNameFallback: string): ExtendedContactType {
-  const contactFullName: string = getFullName(contact).trim();
+export function isInvitedContact(contact: ContactType): boolean {
   // The status in the organization shows an invitation to an existing customer, whose own status is active
   const status = contact.statusInOrganization ?? contact.status;
-  const isInvited = !status || status === ContactStatus.Invited.toString();
+
+  return !status || status === ContactStatus.Invited.toString();
+}
+
+export function convertToExtendedContact(contact: ContactType, fullNameFallback: string): ExtendedContactType {
+  const contactFullName: string = getFullName(contact).trim();
 
   return {
     ...contact,
-    fullName: !isInvited && contactFullName ? contactFullName : fullNameFallback,
+    fullName: !isInvitedContact(contact) && contactFullName ? contactFullName : fullNameFallback,
     extended: {
       roles: getContactRoles(contact),
       emails: getContactEmailAddresses(contact),

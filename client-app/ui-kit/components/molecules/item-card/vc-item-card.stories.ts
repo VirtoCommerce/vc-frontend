@@ -150,8 +150,9 @@ export const LongText = story(`<div class="w-80 max-w-full">
     value="$1,240,000.00"
     :meta="[
       { icon: 'map-pin', hiddenLabel: 'Ship to', text: '1200 Longstreet Boulevard, Building 14, Austin, TX' },
-      { icon: 'clock', hiddenLabel: 'Expires', text: 'Dec 31, 2026' },
+      { icon: 'mail', hiddenLabel: 'Email', text: 'receiving.department.north@subsidiary.example-corporation.com' },
     ]"
+    initials="PO"
   >
     <template #actions>
       <VcActionMenu aria-label="Actions for the purchase order">
@@ -161,6 +162,19 @@ export const LongText = story(`<div class="w-80 max-w-full">
 
     <template #status>
       <VcChip color="warning" variant="outline" size="sm" rounded>Pending</VcChip>
+    </template>
+  </VcItemCard>
+</div>`);
+
+export const StatusOnItsOwnRow = story(`<div class="w-72 max-w-full">
+  <VcItemCard
+    title="5 River Parkway"
+    description="Hillview, Illinois, United States, 62701"
+    :meta="[{ icon: 'phone', hiddenLabel: 'Phone', text: '+1 555 0101, ext. 2040' }]"
+  >
+    <template #status>
+      <VcChip color="warning" variant="outline" size="sm" icon="star" rounded>Default</VcChip>
+      <VcChip variant="outline" size="sm" icon="whishlist" rounded>Favorite</VcChip>
     </template>
   </VcItemCard>
 </div>`);

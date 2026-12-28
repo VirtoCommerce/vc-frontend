@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Действия",
+      "actions_for": "Действия: {name}",
       "notifications": "Уведомления",
       "user_name": "Имя пользователя",
       "password": "Пароль",

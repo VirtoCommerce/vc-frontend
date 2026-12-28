@@ -1,8 +1,25 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { toInputAddress, getAddressName, isEqualAddresses, isMemberAddressType, stringifyAddress } from "./index";
+import {
+  toInputAddress,
+  getAddressName,
+  getAddressRecipient,
+  isEqualAddresses,
+  isMemberAddressType,
+  stringifyAddress,
+} from "./index";
 import type { AnyAddressType } from "../../types";
 import type { MemberAddressType, InputMemberAddressType, OrderAddressType } from "@/core/api/graphql/types";
+
+describe("getAddressRecipient", () => {
+  it.each([
+    [{ firstName: "Ann", lastName: "Lee", name: "Office" }, "Ann Lee"],
+    [{ firstName: "", lastName: undefined, name: "Office" }, "Office"],
+    [{}, ""],
+  ])("names %o as %s", (address, expected) => {
+    expect(getAddressRecipient(address)).toBe(expected);
+  });
+});
 
 describe("toInputAddress", () => {
   it("should convert a AnyAddressType to InputMemberAddressType correctly", () => {

@@ -72,7 +72,7 @@ import type { RouteLocationRaw } from "vue-router";
 import VcIcon from "@/ui-kit/components/atoms/icon/vc-icon.vue";
 
 interface IProps {
-  /** The item's name or number, on one line. Needed unless `#title` is filled; `0` is shown. */
+  /** The item's name or number; a long one wraps. Needed unless `#title` is filled; `0` is shown. */
   title?: string | number;
   /** Makes the whole card a link to a route; its accessible name is the title. Wins over `externalLink`. */
   to?: RouteLocationRaw;
@@ -84,7 +84,7 @@ interface IProps {
   description?: string;
   /** The headline number: a total, an amount of points. `0` is shown. */
   value?: string | number;
-  /** Icon and text pairs in the footer. They wrap when they do not fit one line; one without text is left out. */
+  /** Icon and text pairs in the footer. They, and a long text in one, wrap as needed; one without text is left out. */
   meta?: VcItemCardMetaType[];
   /** Ready text of one or two letters; the card does not derive it from a name. */
   initials?: string;
