@@ -1,7 +1,7 @@
 import { THEME_LAYERS } from "@/core/utilities/design/theme-folder";
 import { IMAGE_FUNCTIONS, isDynamicFunction } from "@/shared/static-content/custom-sections/css-values";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
-import { tokenizeCss } from "./css-tokens";
+import { BOM, isUtf8Text, tokenizeCss } from "./css-tokens";
 import type { CssTokenKindType, ICssToken } from "./css-tokens";
 
 // The rules Site Builder's `ThemeCssValidator` refuses a theme's CSS for, read token by token as it reads them.
@@ -15,10 +15,8 @@ export interface IThemeCssError {
 
 const MAX_CSS_BYTES = 1024 * 1024;
 const MAX_DEPTH = 16;
+const MAX_MESSAGE_VALUE_LENGTH = 80;
 const PRESET_LAYER = "vc.preset";
-const BOM = "\uFEFF";
-/** A lone surrogate: no UTF-8 text holds it. */
-const LONE_SURROGATE_REGEX = /\p{Cs}/u;
 const FORBIDDEN_TEXT_REGEX = /(?<![\w-])(?:expression\(|behavior:|-moz-binding|javascript:)/gi;
 const CONTROL_REGEX = /\p{Cc}/u;
 const DATA_IMAGE_REGEX = /^data:image\/(?:svg\+xml|png|webp|gif|jpeg)[;,]/i;
@@ -41,7 +39,7 @@ const RULE = {
 type RuleNameType = (typeof RULE)[keyof typeof RULE];
 
 function shorten(value: string): string {
-  return value.length > 80 ? `${value.slice(0, 80)}…` : value;
+  return value.length > MAX_MESSAGE_VALUE_LENGTH ? `${value.slice(0, MAX_MESSAGE_VALUE_LENGTH)}…` : value;
 }
 
 function isWhitespaceToken(token: ICssToken): boolean {
@@ -672,21 +670,9 @@ class ThemeCssParser {
 
   /** From its `{` past its `}`, nested blocks included. */
   private skipBlock(): void {
-    const open: CssTokenKindType[] = [];
+    const end = findClose(this.tokens, this.position);
 
-    this.position++;
-
-    while (!this.isAtEnd) {
-      const { kind } = this.current;
-
-      this.position++;
-
-      if (kind === "}" && !open.length) {
-        return;
-      }
-
-      track(open, kind);
-    }
+    this.position = end < 0 ? this.tokens.length : end + 1;
   }
 
   private skipWhitespace(): boolean {
@@ -710,7 +696,7 @@ export function validateThemeCss(css: string, theme: string, assetsBaseUrl: stri
   const bom = css.startsWith(BOM) ? BOM.length : 0;
   const text = css.slice(bom);
 
-  if (LONE_SURROGATE_REGEX.test(text)) {
+  if (!isUtf8Text(text)) {
     return [{ rule: RULE.size, message: "the CSS is not UTF-8 text" }];
   }
 

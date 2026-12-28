@@ -35,14 +35,21 @@ export interface ICssToken {
   start: number;
 }
 
+export const BOM = "\uFEFF";
+
 const REPLACEMENT = "\uFFFD";
 const MAX_ESCAPE_HEX_DIGITS = 6;
 const MAX_CODE_POINT = 0x10ffff;
-const BOM = "\uFEFF";
+/** With the `u` flag, only a surrogate without its pair, which UTF-8 cannot hold. */
+const LONE_SURROGATE_REGEX = /\p{Surrogate}/u;
 const PREPROCESS_REGEX = /\r\n?|\f|\0/g;
 const PUNCTUATION: ReadonlySet<string> = new Set(["(", ")", "[", "]", "{", "}", ",", ":", ";"]);
 const LETTER_REGEX = /^[a-z_]$/i;
 const HEX_DIGIT_REGEX = /^[\da-f]$/i;
+
+export function isUtf8Text(text: string): boolean {
+  return !LONE_SURROGATE_REGEX.test(text);
+}
 
 function isWhitespace(char: string): boolean {
   return char === "\n" || char === "\t" || char === " ";
@@ -96,6 +103,8 @@ function preprocess(css: string): [text: string, dropped: number[]] {
 
 class CssReader {
   private position = 0;
+  /** Where the token being read starts. */
+  private start = 0;
 
   constructor(private readonly text: string) {}
 
@@ -103,55 +112,58 @@ class CssReader {
   read(): ICssToken | undefined {
     this.skipComments();
 
-    const start = this.position;
+    this.start = this.position;
 
-    if (start >= this.text.length) {
+    if (this.isAtEnd()) {
       return undefined;
     }
 
-    const current = this.text[start];
-    const token = (kind: CssTokenKindType, value: string): ICssToken => ({ kind, value, start });
+    const current = this.text[this.start];
 
     if (isWhitespace(current)) {
       this.skipWhitespace();
-      return token("whitespace", " ");
+      return this.token("whitespace", " ");
     }
 
     if (isQuote(current)) {
       this.position++;
-      return this.readString(current, token);
+      return this.readString(current);
     }
 
     if (PUNCTUATION.has(current)) {
       this.position++;
-      return token(current as CssTokenKindType, current);
+      return this.token(current as CssTokenKindType, current);
     }
 
     if (this.consume("<!--")) {
-      return token("cdo", "<!--");
+      return this.token("cdo", "<!--");
     }
 
-    return this.consume("-->") ? token("cdc", "-->") : this.readNameNumberOrDelim(token);
+    return this.consume("-->") ? this.token("cdc", "-->") : this.readNameNumberOrDelim();
   }
 
-  private readNameNumberOrDelim(token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private token(kind: CssTokenKindType, value: string): ICssToken {
+    return { kind, value, start: this.start };
+  }
+
+  private readNameNumberOrDelim(): ICssToken {
     if (this.startsNumber(0)) {
-      return this.readNumeric(token);
+      return this.readNumeric();
     }
 
     if (this.startsIdentSequence(0)) {
-      return this.readIdentLike(token);
+      return this.readIdentLike();
     }
 
     const current = this.text[this.position++];
 
     if (current === "#" && (isIdentChar(this.peek(0)) || this.startsEscape(0))) {
-      return token("hash", this.readIdentSequence());
+      return this.token("hash", this.readIdentSequence());
     }
 
     return current === "@" && this.startsIdentSequence(0)
-      ? token("at-keyword", this.readIdentSequence())
-      : token("delim", current);
+      ? this.token("at-keyword", this.readIdentSequence())
+      : this.token("delim", current);
   }
 
   private peek(offset: number): string {
@@ -180,7 +192,7 @@ class CssReader {
     }
   }
 
-  private readString(ending: string, token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private readString(ending: string): ICssToken {
     let value = "";
 
     while (!this.isAtEnd()) {
@@ -188,11 +200,11 @@ class CssReader {
 
       if (current === ending) {
         this.position++;
-        return token("string", value);
+        return this.token("string", value);
       }
 
       if (current === "\n") {
-        return token("bad-string", value);
+        return this.token("bad-string", value);
       }
 
       this.position++;
@@ -206,10 +218,10 @@ class CssReader {
       }
     }
 
-    return token("string", value);
+    return this.token("string", value);
   }
 
-  private readIdentLike(token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private readIdentLike(): ICssToken {
     const name = this.readIdentSequence();
 
     if (name.toLowerCase() === "url" && this.peek(0) === "(") {
@@ -221,18 +233,18 @@ class CssReader {
 
       const next = isWhitespace(this.peek(0)) ? this.peek(1) : this.peek(0);
 
-      return isQuote(next) ? token("function", name) : this.readUrl(token);
+      return isQuote(next) ? this.token("function", name) : this.readUrl();
     }
 
     if (this.peek(0) === "(") {
       this.position++;
-      return token("function", name);
+      return this.token("function", name);
     }
 
-    return token("ident", name);
+    return this.token("ident", name);
   }
 
-  private readUrl(token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private readUrl(): ICssToken {
     let value = "";
 
     this.skipWhitespace();
@@ -241,7 +253,7 @@ class CssReader {
       const current = this.text[this.position++];
 
       if (current === ")") {
-        return token("url", value);
+        return this.token("url", value);
       }
 
       if (isWhitespace(current)) {
@@ -249,22 +261,22 @@ class CssReader {
 
         if (this.isAtEnd() || this.peek(0) === ")") {
           this.position = Math.min(this.position + 1, this.text.length);
-          return token("url", value);
+          return this.token("url", value);
         }
 
-        return this.readBadUrl(value, token);
+        return this.readBadUrl(value);
       }
 
       const char = this.readUrlChar(current);
 
       if (char === undefined) {
-        return this.readBadUrl(value, token);
+        return this.readBadUrl(value);
       }
 
       value += char;
     }
 
-    return token("url", value);
+    return this.token("url", value);
   }
 
   /** `undefined` for what makes the URL a bad one. */
@@ -280,7 +292,7 @@ class CssReader {
     return isValidEscape(current, this.peek(0)) ? this.readEscape() : undefined;
   }
 
-  private readBadUrl(value: string, token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private readBadUrl(value: string): ICssToken {
     while (!this.isAtEnd()) {
       const current = this.text[this.position++];
 
@@ -293,22 +305,22 @@ class CssReader {
       }
     }
 
-    return token("bad-url", value);
+    return this.token("bad-url", value);
   }
 
-  private readNumeric(token: (kind: CssTokenKindType, value: string) => ICssToken): ICssToken {
+  private readNumeric(): ICssToken {
     const number = this.readNumber();
 
     if (this.startsIdentSequence(0)) {
-      return token("dimension", number + this.readIdentSequence());
+      return this.token("dimension", number + this.readIdentSequence());
     }
 
     if (this.peek(0) === "%") {
       this.position++;
-      return token("percentage", `${number}%`);
+      return this.token("percentage", `${number}%`);
     }
 
-    return token("number", number);
+    return this.token("number", number);
   }
 
   private readNumber(): string {

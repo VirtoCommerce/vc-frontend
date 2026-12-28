@@ -11,7 +11,7 @@ import mkcert from "vite-plugin-mkcert";
 import { federatedHostPlugin, federatedAlias, federatedDefine, isFederatedHost } from "./vite.federation.js";
 import { designFactsDefine, themeFactsDefine } from "./vite.site-builder-design.js";
 import { themeSnapshotPlugin } from "./vite.site-builder.js";
-import type { ProxyOptions, UserConfig, PluginOption } from "vite";
+import type { ProxyOptions, UserConfig, PluginOption, Rollup } from "vite";
 
 const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf-8")) as {
   version: string;
@@ -19,57 +19,46 @@ const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, 
 
 const graphql = graphqlImport.default ?? graphqlImport;
 
-// The preview's theme compiler (plugins/builder-preview/theme-compiler) and everything it imports: Sass, Tailwind,
-// autoprefixer. Only the Site Builder preview loads it, on its first theme build.
-const THEME_COMPILER_LIBS = [
-  "sass",
-  "immutable",
-  "tailwindcss",
-  "@tailwindcss",
-  "@alloc/quick-lru",
-  "autoprefixer",
-  "postcss",
-  "postcss-js",
-  "postcss-nested",
-  "postcss-selector-parser",
-  "postcss-value-parser",
-  "browserslist",
-  "baseline-browser-mapping",
-  "caniuse-lite",
-  "electron-to-chromium",
-  "node-releases",
-  "fraction.js",
-  "picocolors",
-  "nanoid",
-  "source-map-js",
-  "cssesc",
-  "camelcase-css",
-  "didyoumean",
-  "dlv",
-  "util-deprecate",
-];
-
 // Libraries imported only via dynamic import()/defineAsyncComponent; kept out of the eager
 // `vendor` chunk so they stay in their own lazy chunks. `@module-federation/*` is reached
 // only through the switch-gated dynamic import in app-runner, so deferring it keeps the MF
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.
-const DEFERRED_LIBS = [
-  "skyflow-js",
-  "barcode-detector",
-  "marked",
-  "nouislider",
-  "sortablejs",
-  "@module-federation",
-  ...THEME_COMPILER_LIBS,
-];
+const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "sortablejs", "@module-federation"];
+
+const THEME_COMPILER_FOLDER = "/plugins/builder-preview/theme-compiler/";
+
+/**
+ * Whether the page reaches the library only through the preview's theme compiler, itself a lazy chunk: Sass, Tailwind,
+ * autoprefixer and whatever their next versions depend on.
+ */
+function isThemeCompilerLib(id: string, getModuleInfo: Rollup.GetModuleInfo): boolean {
+  const ids = new Set([id]);
+
+  // The set grows while it is walked, from importer to importer.
+  for (const current of ids) {
+    if (current.includes(THEME_COMPILER_FOLDER)) {
+      continue;
+    }
+
+    const info = getModuleInfo(current);
+
+    if (info?.isEntry) {
+      return false;
+    }
+
+    [...(info?.importers ?? []), ...(info?.dynamicImporters ?? [])].forEach((importer) => ids.add(importer));
+  }
+
+  return true;
+}
 
 // Everything else from node_modules goes to a single shared eager `vendor` chunk.
-function getVendorChunk(id = ""): string | undefined {
+function getVendorChunk(id: string, { getModuleInfo }: { getModuleInfo: Rollup.GetModuleInfo }): string | undefined {
   if (!id.includes("node_modules")) {
     return;
   }
   const isDeferredLib = DEFERRED_LIBS.some((lib) => id.includes(`/node_modules/${lib}/`));
-  if (isDeferredLib) {
+  if (isDeferredLib || isThemeCompilerLib(id, getModuleInfo)) {
     return;
   }
   return "vendor";
