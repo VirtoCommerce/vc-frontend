@@ -6,7 +6,7 @@
           {{ organization?.name }}
         </span>
 
-        <VcImage v-else :src="$cfg.logo_inverted_image" :alt="$context.storeName" class="mobile-menu__logo" lazy />
+        <AppLogo v-else class="mobile-menu__logo" />
       </div>
 
       <!-- Dark mode toggle -->
@@ -92,6 +92,7 @@ import { getLinkAttr } from "@/core/utilities";
 import { useUser } from "@/shared/account";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import type { RouteLocationRaw } from "vue-router";
+import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 import DarkModeToggle from "@/shared/layout/components/header/_internal/dark-mode-toggle.vue";
 import DefaultMenu from "@/shared/layout/components/header/_internal/mobile-menu/menus/default-menu.vue";
 import MainMenu from "@/shared/layout/components/header/_internal/mobile-menu/menus/main-menu.vue";
@@ -196,6 +197,8 @@ onMounted(() => {
 .mobile-menu {
   --sidebar-max-width: 430px;
   --vc-radio-button-base-color: var(--mobile-menu-control-color);
+  // The colour painted under the logo, for AppLogo.
+  --app-logo-bg-color: var(--mobile-menu-bg-color);
 
   @apply fixed z-50 flex size-full flex-col bg-[--mobile-menu-bg-color] text-[--mobile-menu-text-color];
 
