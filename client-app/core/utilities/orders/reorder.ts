@@ -48,7 +48,7 @@ function getUnavailableReason(product: ReorderProductType | undefined): ReorderU
     return "unavailable";
   }
 
-  // Checked before `isAvailable`, which is also false for a product with no stock.
+  // Goes before the general availability check, which a product with no stock fails as well.
   if (isPhysical && !isInStock) {
     return "outOfStock";
   }
