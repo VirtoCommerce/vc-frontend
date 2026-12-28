@@ -14,7 +14,9 @@
       <span class="order-lines-preview__product">
         <VcImage class="order-lines-preview__image" :src="item.imageUrl" size-suffix="sm" lazy alt="" />
 
-        <span class="order-lines-preview__name">{{ item.name }}</span>
+        <span class="order-lines-preview__name">
+          <OrderHighlightedLine :item="item" :keyword="keyword" />
+        </span>
       </span>
     </VcTableColumn>
 
@@ -45,7 +47,9 @@
       <div class="order-lines-preview__card">
         <VcImage class="order-lines-preview__image" :src="item.imageUrl" size-suffix="sm" lazy alt="" />
 
-        <span class="order-lines-preview__name">{{ item.name }}</span>
+        <span class="order-lines-preview__name">
+          <OrderHighlightedLine :item="item" :keyword="keyword" />
+        </span>
 
         <span class="order-lines-preview__card-numbers">
           <VcPriceDisplay v-if="!compact" :value="item.price" />
@@ -61,11 +65,13 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import OrderHighlightedLine from "./order-highlighted-line.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
 interface IProps {
   items: OrderLineItemType[];
   compact?: boolean;
+  keyword?: string;
 }
 
 const props = defineProps<IProps>();
@@ -75,6 +81,7 @@ const lines = computed(() =>
   props.items.map((item) => ({
     id: item.id,
     name: item.name,
+    sku: item.sku,
     imageUrl: item.imageUrl ?? undefined,
     price: item.showPlacedPrice ? item.placedPrice : item.price,
     quantity: item.quantity,

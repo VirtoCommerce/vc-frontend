@@ -256,6 +256,14 @@ describe("OrdersListRow", () => {
     expect(iconButton.attributes("aria-expanded")).toBe("true");
   });
 
+  it.each([true, false])("passes the keyword to the opened lines (card: %s)", async (card) => {
+    const wrapper = mountRow({ card, keyword: "bolt" });
+
+    await wrapper.find(card ? TOGGLE : '[data-test-id="order-CO-1-items-icon-button"]').trigger("click");
+
+    expect(wrapper.findComponent(OrderLinesPreview).props("keyword")).toBe("bolt");
+  });
+
   it("turns the quick view off on phones", () => {
     expect(mountRow({ mobile: true }).findComponent(TooltipStub).props("disabled")).toBe(true);
     expect(mountRow().findComponent(TooltipStub).props("disabled")).toBe(false);

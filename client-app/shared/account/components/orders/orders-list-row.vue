@@ -48,13 +48,7 @@
                     {{ $t("shared.checkout.accepted_gifts.gift_label") }}
                   </VcBadge>
 
-                  <template v-if="isFoundBySku(item)">
-                    <OrderHighlightedText :text="item.sku" :keyword="keyword" />{{
-                      $t("pages.account.orders.quick_list.details_separator")
-                    }}
-                  </template>
-
-                  <OrderHighlightedText :text="item.name" :keyword="keyword" />
+                  <OrderHighlightedLine :item="item" :keyword="keyword" clipped />
                   {{ $t("pages.account.orders.quick_list.quantity", { quantity: $n(item.quantity) }) }}
                 </template>
               </span>
@@ -149,13 +143,13 @@
     </component>
 
     <div v-if="card && expanded" :id="linesId" ref="lines" class="orders-list-row__lines">
-      <OrderLinesPreview :items="sortedItems" />
+      <OrderLinesPreview :items="sortedItems" :keyword="keyword" />
     </div>
   </component>
 
   <tr v-if="!card && expanded" :id="linesId" class="orders-list-row__lines-row">
     <td class="orders-list-row__lines-cell" :colspan="TABLE_COLUMNS_COUNT">
-      <OrderLinesPreview :items="sortedItems" />
+      <OrderLinesPreview :items="sortedItems" :keyword="keyword" />
     </td>
   </tr>
 </template>
@@ -165,13 +159,13 @@ import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBrowserTarget } from "@/core/composables";
 import { BrowserTargetType } from "@/core/enums";
-import { getDisplayTotals, hasEveryKeywordWord, splitTextByKeyword } from "@/core/utilities";
+import { getDisplayTotals } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useModal } from "@/shared/modal";
 import { useComponentId } from "@/ui-kit/composables";
 import { useOrderNavigation } from "../../composables/useOrderNavigation";
 import OrderStatus from "../order-status.vue";
-import OrderHighlightedText from "./order-highlighted-text.vue";
+import OrderHighlightedLine from "./order-highlighted-line.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
 import OrderReorderModal from "./order-reorder-modal.vue";
 import OrderThumbnails from "./order-thumbnails.vue";
@@ -270,14 +264,6 @@ const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK 
 
 function sumUnits(lines: OrderLineItemType[]): number {
   return lines.reduce((sum, item) => sum + item.quantity, 0);
-}
-
-function isFoundBySku(item: OrderLineItemType): boolean {
-  const keyword = props.keyword ?? "";
-
-  return (
-    !hasEveryKeywordWord(item.name, keyword) && splitTextByKeyword(item.sku, keyword).some((segment) => segment.matched)
-  );
 }
 
 function openReorder(event: MouseEvent): void {

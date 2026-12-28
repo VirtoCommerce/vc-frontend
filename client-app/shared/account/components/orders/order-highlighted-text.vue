@@ -15,11 +15,17 @@ import { shortenTextBeforeMatch, splitTextByKeyword } from "@/core/utilities";
 interface IProps {
   text: string;
   keyword?: string;
+  /** The text is one clipped line: a long beginning before the match is shortened. */
+  clipped?: boolean;
 }
 
 const props = defineProps<IProps>();
 
-const segments = computed(() => shortenTextBeforeMatch(splitTextByKeyword(props.text, props.keyword ?? "")));
+const segments = computed(() => {
+  const parts = splitTextByKeyword(props.text, props.keyword ?? "");
+
+  return props.clipped ? shortenTextBeforeMatch(parts) : parts;
+});
 </script>
 
 <style lang="scss">
