@@ -60,7 +60,7 @@ html[data-design="soft"] {
   --vc-card-hover-shadow-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
   --vc-card-hover-shadow-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
 
-  // VcItemCard has the plate's colour.
+  // VcItemCard
   --vc-item-card-bg-color: var(--vc-plate-bg-color);
   --vc-item-card-hover-shadow: var(--vc-card-hover-shadow-1), var(--vc-card-hover-shadow-2);
 

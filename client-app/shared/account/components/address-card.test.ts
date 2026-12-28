@@ -67,13 +67,21 @@ describe("AddressCard", () => {
   });
 
   it.each([
-    ["the street is the title", { firstName: "", lastName: "", name: "", organization: "" }],
-    ["the address name is the street", { firstName: "", lastName: "", name: "Main st 1" }],
-  ])("shows only the rest of the street when %s", (_, overrides) => {
-    const { title, lines } = mountCard(overrides);
+    ["the street is the title", { name: "", organization: "" }, "Main st 1"],
+    ["the address name is the street", { name: "Main st 1" }, "Main st 1"],
+    ["the address name ends with it", { name: "USA, Texas, Austin, Main st 1" }, "USA, Texas, Austin, Main st 1"],
+  ])("shows only the rest of the street when %s", (_, overrides, expected) => {
+    const { title, lines } = mountCard({ firstName: "", lastName: "", ...overrides });
 
-    expect(title()).toBe("Main st 1");
+    expect(title()).toBe(expected);
     expect(lines()).toEqual(["Suite 5", "Austin, Texas, USA, 78701"]);
+  });
+
+  it("keeps a street that only looks like the end of the title", () => {
+    const { title, lines } = mountCard({ firstName: "", lastName: "", name: "Office 5", line1: "5" });
+
+    expect(title()).toBe("Office 5");
+    expect(lines()[0]).toBe("5, Suite 5");
   });
 
   it("does not repeat an organization that became the title", () => {
