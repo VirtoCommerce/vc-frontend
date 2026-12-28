@@ -143,23 +143,16 @@ export interface IResolvedData {
   overriddenByWhiteLabeling: string[];
 }
 
-const PREVIEW_V2_TYPES = new Set([
-  "render",
-  "draft",
-  "inspector",
-  "colorScheme",
-  "themeSources",
-  "sceneKit",
-  "sceneLook",
-  "presets",
-]);
+const GALLERY_TYPES = new Set<string>(["sceneKit", "sceneLook", "presets"] satisfies GalleryMessageType["type"][]);
+
+const PREVIEW_V2_TYPES = new Set(["render", "draft", "inspector", "colorScheme", "themeSources", ...GALLERY_TYPES]);
 
 export function isPreviewV2Type(type: string): boolean {
   return PREVIEW_V2_TYPES.has(type);
 }
 
 export function isGalleryMessage(message: { type: string }): message is GalleryMessageType {
-  return message.type === "sceneKit" || message.type === "sceneLook" || message.type === "presets";
+  return GALLERY_TYPES.has(message.type);
 }
 
 export function isPreviewV2Message(value: unknown): value is PreviewV2MessageType & { source: "builder" } {

@@ -362,18 +362,16 @@ function createGalleryGate(): { open: () => void; wait: () => Promise<void> } {
   };
 }
 
-function answerGallery(context: IPreviewContext, data: GalleryMessageType): void {
-  void context.galleryGate
-    .wait()
-    .then(() => import("./scene-kit"))
-    .then(({ answerDesignGallery }) =>
-      answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
-    )
-    .catch((error) => {
-      // The designer shows its gallery without the answer; the preview does not reload for it.
-      ignoreChunkLoadFailure(error);
-      Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error);
-    });
+async function answerGallery(context: IPreviewContext, data: GalleryMessageType): Promise<void> {
+  try {
+    await context.galleryGate.wait();
+    const { answerDesignGallery } = await import("./scene-kit");
+    await answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply));
+  } catch (error) {
+    // The designer shows its gallery without the answer; the preview does not reload for it.
+    ignoreChunkLoadFailure(error);
+    Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error);
+  }
 }
 
 async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2MessageType): Promise<void> {
@@ -406,7 +404,7 @@ async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2M
     case "sceneKit":
     case "sceneLook":
     case "presets":
-      answerGallery(context, data);
+      void answerGallery(context, data);
       break;
   }
 }
@@ -612,7 +610,7 @@ function handleMessages(context: IPreviewContext) {
   return addBuilderMessageListener(window, context.builderOrigin, window.parent, (data) => {
     // The design gallery gives up on an answer after a time, so it waits for the first render's language only.
     if (context.previewV2 && isGalleryMessage(data)) {
-      answerGallery(context, data);
+      void answerGallery(context, data);
       return;
     }
 

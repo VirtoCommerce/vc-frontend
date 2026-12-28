@@ -13,13 +13,14 @@ import {
 } from "@/core/theme-snapshot";
 import { Logger } from "@/core/utilities";
 import {
+  BUILT_IN_DESIGNS,
   byDesignName,
   CLASSIC_DESIGN,
   DESIGN_FONTS_ATTRIBUTE,
   DESIGN_NAMES,
   getDesignFonts,
 } from "@/core/utilities/design";
-import { THEME_FONTS_PREFIX } from "@/core/utilities/design/theme-folder";
+import { isThemeFontUrl } from "@/core/utilities/design/theme-folder";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import DesignScene from "./components/design-scene.vue";
@@ -82,7 +83,7 @@ async function getSceneKit(app: App): Promise<ISceneKitData> {
   const { html, text } = await getSceneMarkup(app);
   const signal = getFontsSignal();
   const { css, cssHrefs } = getStorefrontCss();
-  const [fontHrefs, otherHrefs] = partition(cssHrefs, isFontStylesheet);
+  const [fontHrefs, otherHrefs] = partition(cssHrefs, isThemeFontUrl);
   const [storefrontCss, fonts, designs] = await Promise.all([
     embedFontFiles(css, text, signal),
     embedFontStylesheets(fontHrefs, text, signal),
@@ -97,10 +98,6 @@ async function getSceneKit(app: App): Promise<ISceneKitData> {
     ...(linkedHrefs.length ? { cssHrefs: linkedHrefs } : {}),
     ...designs,
   };
-}
-
-function isFontStylesheet(href: string): boolean {
-  return href.startsWith(THEME_FONTS_PREFIX);
 }
 
 function joinCss(...parts: string[]): string {
@@ -306,7 +303,7 @@ async function getDesigns(text: string, signal: AbortSignal): Promise<Pick<IScen
   const designFonts: ISceneKitData["designFonts"] = {};
 
   await Promise.all(
-    [CLASSIC_DESIGN, ...DESIGN_NAMES].map(async (name) => {
+    BUILT_IN_DESIGNS.map(async (name) => {
       const hrefs = getDesignFonts(name).map((href) => toAbsoluteUrl(href, document.baseURI));
       const [css, fonts] = await Promise.all([
         embedFontFiles(designs[name] ?? "", text, signal),
@@ -360,7 +357,7 @@ async function getLookCss(app: App, { preset, darkPreset, styles, fonts = [] }: 
   const styleFonts = getThemeFonts(styles ?? {}, (url) => toAssetUrl(url, assetsBaseUrl));
   const hrefs = [...fonts, ...styleFonts.hrefs]
     .map((href) => toAbsoluteUrl(href, document.baseURI))
-    .filter(isFontStylesheet);
+    .filter(isThemeFontUrl);
   const text = getSceneText(app);
   const signal = getFontsSignal();
   const [stylesheets, files] = await Promise.all([

@@ -54,7 +54,7 @@ describe("answerDesignGallery", () => {
   }
 
   it("puts the styles' and the own design's fonts in the look's CSS, Google's only", async () => {
-    await askLook([LORA, "https://fonts.test/other.css"]);
+    await askLook([LORA, `${LORA}\\`, "https://fonts.test/other.css"]);
 
     const { id, css } = post.mock.calls[0][1];
     expect(id).toBe("scene-1");
@@ -75,8 +75,7 @@ describe("answerDesignGallery", () => {
   it("draws the card of the kit's own parts, so its button is placed under the image, title and price", async () => {
     await answerDesignGallery(createStorefront(), { type: "sceneKit" }, post);
 
-    const scene = document.createElement("div");
-    scene.innerHTML = post.mock.calls[0][1].html;
+    const scene = new DOMParser().parseFromString(post.mock.calls[0][1].html, "text/html").body;
     const find = (id: string) => scene.querySelector(`[data-test-id="design-scene-${id}"]`);
     const content = find("title")?.parentElement;
     const parts = ["title", "price", "button"].map((id) =>

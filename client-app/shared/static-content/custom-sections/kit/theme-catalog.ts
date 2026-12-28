@@ -1,5 +1,5 @@
 import { darkPresets, presets } from "@/assets/presets";
-import { CLASSIC_DESIGN, DESIGN_NAMES, getDesignFonts } from "@/core/utilities/design";
+import { BUILT_IN_DESIGNS, CLASSIC_DESIGN, getDesignFonts } from "@/core/utilities/design";
 import { getThemeFiles, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
 
 /** What a Site Builder theme is built against: the designer sends its sources only to a storefront that has this. */
@@ -99,13 +99,9 @@ function getClassicExample(): Record<string, string> {
   });
 }
 
-function getBuiltInDesigns(): string[] {
-  return [CLASSIC_DESIGN, ...DESIGN_NAMES];
-}
-
 function getThemeExamples(): Record<string, Record<string, string>> {
   return Object.fromEntries(
-    getBuiltInDesigns().map((design) => [
+    BUILT_IN_DESIGNS.map((design) => [
       design,
       design === CLASSIC_DESIGN ? getClassicExample() : getDesignExample(design),
     ]),
@@ -118,7 +114,7 @@ export function getThemeCatalog(): IThemeCatalog {
     layers: [...THEME_LAYERS],
     blocks: __SB_THEME_FACTS__.blocks,
     tokens: Object.keys(__SB_DESIGN_FACTS__.tokens).sort((a, b) => (a < b ? -1 : 1)),
-    designs: getBuiltInDesigns(),
+    designs: [...BUILT_IN_DESIGNS],
     examples: getThemeExamples(),
   };
 }
