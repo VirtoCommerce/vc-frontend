@@ -361,6 +361,11 @@ watch(
 
         grid-area: select;
       }
+
+      // VcTable prints no heading for the selection column.
+      @media print {
+        @apply hidden;
+      }
     }
 
     &--item {

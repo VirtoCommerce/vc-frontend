@@ -31,7 +31,8 @@
   }
 
   &__sort-button {
-    @apply p-0 m-0 [font:inherit] text-inherit;
+    // Chromium leaves a button's box out of the heading row it repeats on the next sheets; without a box the text stays.
+    @apply contents [font:inherit] text-inherit;
 
     // Preflight sets `text-transform: none` on buttons, which would drop the title's uppercase.
     text-transform: inherit;
@@ -48,12 +49,17 @@
     @apply hidden;
   }
 
-  &__row {
+  // By tag, so the rows a page draws itself (`#desktop-item`, `#desktop-body`) line up with the headings too.
+  &__body > tr {
     @apply bg-transparent break-inside-avoid;
+
+    > td:not(.vc-table__state-cell) {
+      @apply p-1.5 border-0 border-b border-neutral-200;
+    }
   }
 
   &__cell {
-    @apply p-1.5 bg-transparent border-0 border-b border-neutral-200 text-xs text-neutral-950;
+    @apply bg-transparent text-xs text-neutral-950;
 
     &:first-child,
     #{$selectionCell} + & {

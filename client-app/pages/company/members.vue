@@ -253,19 +253,22 @@
         >
           <template #desktop-body>
             <tr v-for="contact in contacts" :key="contact.id" class="even:bg-neutral-50">
-              <td class="w-40 max-w-40 truncate px-4 py-2.5" :title="contact.fullName">
+              <td class="w-40 max-w-40 truncate px-4 py-2.5 print:p-1.5" :title="contact.fullName">
                 {{ contact.fullName }}
               </td>
 
-              <td class="max-w-52 truncate px-4 py-2.5" :title="contact.extended.roles.map((r) => r.name).join(', ')">
+              <td
+                class="max-w-52 truncate px-4 py-2.5 print:p-1.5"
+                :title="contact.extended.roles.map((r) => r.name).join(', ')"
+              >
                 {{ contact.extended.roles.map((r) => r.name).join(", ") }}
               </td>
 
-              <td class="w-1/4 max-w-52 truncate px-4 py-2.5" :title="contact.extended.emails[0]">
+              <td class="w-1/4 max-w-52 truncate px-4 py-2.5 print:p-1.5" :title="contact.extended.emails[0]">
                 {{ contact.extended.emails[0] }}
               </td>
 
-              <td class="px-4 py-3 text-center">
+              <td class="px-4 py-3 text-center print:p-1.5">
                 <MemberStatus :status="getDisplayStatus(contact)" />
               </td>
 
