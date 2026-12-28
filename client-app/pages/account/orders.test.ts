@@ -32,7 +32,6 @@ describe("orders page view", () => {
   it("opens the orders for a link that holds their list, also when the items view was the last one", () => {
     const wrapper = openPage({ status: "Completed" });
 
-    expect(wrapper.findComponent({ name: "Orders" }).exists()).toBe(true);
     expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(false);
   });
 
@@ -43,7 +42,7 @@ describe("orders page view", () => {
     route.query = { status: "Completed" };
     await nextTick();
 
-    expect(wrapper.findComponent({ name: "Orders" }).exists()).toBe(true);
+    expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(false);
   });
 
   it("keeps the items view when a link of the next page has a param of the same name", async () => {

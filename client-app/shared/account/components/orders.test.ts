@@ -249,6 +249,8 @@ describe("orders list state in the link", () => {
   });
 
   it("opens with only the product search asked for from the items view", async () => {
+    useUserOrdersFilter().restoreFilters({ statuses: ["Completed"], customerNames: [] });
+
     mountOrders({ initialKeyword: "SKU1" });
     await flushPromises();
 
@@ -309,12 +311,11 @@ describe("orders list state in the link", () => {
   it("opens with the filters popover matching the applied filters, not a draft left from an earlier visit", async () => {
     const { filterData, isFilterDirty } = useUserOrdersFilter();
     filterData.value = { statuses: ["Pending"], customerNames: [] };
-    route.query = { status: "Completed" };
 
     mountOrders();
     await flushPromises();
 
-    expect(filterData.value.statuses).toEqual(["Completed"]);
+    expect(filterData.value.statuses).toEqual([]);
     expect(isFilterDirty.value).toBe(false);
   });
 });

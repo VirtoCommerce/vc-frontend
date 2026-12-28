@@ -50,6 +50,7 @@
           <VcChip
             v-for="item in otherFilterChipsItems"
             :key="item.value"
+            class="orders__chip orders__chip--applied"
             color="secondary"
             closable
             rounded
@@ -58,7 +59,7 @@
             {{ item.label }}
           </VcChip>
 
-          <VcChip color="secondary" variant="outline" clickable rounded @click="resetFilters">
+          <VcChip class="orders__chip" color="secondary" variant="outline" clickable rounded @click="resetFilters">
             <span>{{ $t("common.buttons.reset_filters") }}</span>
 
             <VcIcon name="reset" />
@@ -438,12 +439,21 @@ onBeforeUnmount(clearQuery);
     }
   }
 
-  // The applied filters continue the row of status chips; on phones they lead it, as the row scrolls sideways there.
+  // The applied filters and the reset continue the row of status chips.
   &__chips {
-    @apply order-first flex shrink-0 gap-2;
+    @apply contents;
+  }
 
-    @media (width >= theme("screens.sm")) {
-      @apply contents;
+  &__chip {
+    @apply shrink-0;
+
+    // On phones the row scrolls sideways: the applied filters lead it, so they are seen without scrolling.
+    &--applied {
+      @apply order-first;
+
+      @media (width >= theme("screens.sm")) {
+        @apply order-none;
+      }
     }
   }
 
