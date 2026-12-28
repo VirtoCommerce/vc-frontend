@@ -1,5 +1,7 @@
 <template>
-  <PrintDocumentHead class="print-page-head" :fields="fields" />
+  <div class="print-page-head">
+    <PrintDocumentHead :fields="fields" />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -11,5 +13,20 @@ import { usePrintDate } from "@/shared/common/composables";
 const { t, d } = useI18n();
 const now = usePrintDate();
 
-const fields = computed(() => [{ label: t("common.labels.created_date"), value: d(now.value) }]);
+const fields = computed(() => [{ label: t("common.labels.created_date"), value: d(now.value, "short") }]);
 </script>
+
+<style lang="scss">
+.print-page-head {
+  @apply hidden;
+
+  @media print {
+    @apply block;
+
+    // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
+    [data-print-document] & {
+      @apply hidden;
+    }
+  }
+}
+</style>

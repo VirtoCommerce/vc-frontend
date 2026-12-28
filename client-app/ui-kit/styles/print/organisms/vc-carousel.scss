@@ -1,0 +1,24 @@
+.vc-carousel {
+  &__btn {
+    @apply hidden;
+  }
+
+  // Swiper keeps the slide widths and the offset it measured on screen as inline styles,
+  // so on paper the slides would run past the edge of the sheet.
+  .swiper {
+    @apply grid grid-cols-4 gap-3;
+  }
+
+  .swiper-wrapper {
+    @apply contents;
+  }
+
+  .swiper-slide {
+    @apply min-w-full max-w-full break-inside-avoid;
+
+    // Two rows hold every card a screen shows at once.
+    &:nth-child(n + 9) {
+      @apply hidden;
+    }
+  }
+}

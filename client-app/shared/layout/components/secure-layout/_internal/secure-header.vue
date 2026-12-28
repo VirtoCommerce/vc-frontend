@@ -6,8 +6,6 @@
 
     <div class="secure-header__status">
       <SecureCheckoutBadge />
-
-      <Created />
     </div>
   </header>
 </template>
@@ -16,7 +14,6 @@
 import { useCssVar, useElementBounding } from "@vueuse/core";
 import { useTemplateRef, watch } from "vue";
 import AppLogo from "../../app-logo/app-logo.vue";
-import Created from "../../print/created.vue";
 import SecureCheckoutBadge from "./secure-checkout-badge.vue";
 
 const headerElement = useTemplateRef<HTMLElement>("headerElement");
@@ -47,12 +44,7 @@ watch(
   }
 
   @media print {
-    @apply relative px-0 shadow-none;
-
-    // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
-    [data-print-document] & {
-      @apply hidden;
-    }
+    @apply hidden;
   }
 
   &__logo {
@@ -61,14 +53,10 @@ watch(
     @media (width >= theme("screens.lg")) {
       @apply h-12;
     }
-
-    @media print {
-      @apply h-12;
-    }
   }
 
   &__status {
-    @apply flex items-center gap-3;
+    @apply flex;
   }
 }
 </style>

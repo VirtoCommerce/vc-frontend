@@ -31,8 +31,8 @@ vi.mock("../footer/app-footer.vue", () => ({
   default: defineComponent({ name: "AppFooter", setup: () => () => h("footer", { id: "footer" }) }),
 }));
 
-vi.mock("../print/created.vue", () => ({
-  default: defineComponent({ name: "Created", setup: () => () => null }),
+vi.mock("../print/print-page-head.vue", () => ({
+  default: defineComponent({ name: "PrintPageHead", setup: () => () => null }),
 }));
 
 const RouterLink = defineComponent({

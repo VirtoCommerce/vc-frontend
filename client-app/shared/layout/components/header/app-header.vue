@@ -27,11 +27,6 @@
         <MegaMenu v-if="isMegamenuShown" :stuck="isStuck" />
       </div>
     </template>
-
-    <!-- Outside the switch above: the head prints whichever header the page shows -->
-    <div class="app-header__print">
-      <PrintPageHead />
-    </div>
   </div>
 </template>
 
@@ -44,7 +39,6 @@ import { useUser } from "@/shared/account";
 import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import AnnouncementBar from "../announcement-bar/announcement-bar.vue";
-import PrintPageHead from "../print/print-page-head.vue";
 import BottomHeader from "./_internal/bottom-header.vue";
 import MegaMenu from "./_internal/mega-menu.vue";
 import MobileHeader from "./_internal/mobile-header.vue";
@@ -134,19 +128,6 @@ onDeactivated(() => {
 
     @media print {
       @apply hidden;
-    }
-  }
-
-  &__print {
-    @apply hidden;
-
-    @media print {
-      @apply block;
-
-      // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
-      [data-print-document] & {
-        @apply hidden;
-      }
     }
   }
 }

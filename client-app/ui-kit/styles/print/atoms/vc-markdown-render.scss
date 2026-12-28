@@ -1,4 +1,45 @@
 .vc-markdown-render {
   // Body text at the sheet's text size, as tables and line items print.
   @apply text-xs/normal;
+
+  // Below the page title, which prints at 2xl.
+  h1 {
+    @apply text-lg/tight;
+  }
+
+  h2 {
+    @apply text-base/tight;
+  }
+
+  h3 {
+    @apply text-sm/tight;
+  }
+
+  h4,
+  h5,
+  h6 {
+    @apply text-xs/tight;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply break-after-avoid;
+  }
+
+  table {
+    @apply text-xs/normal;
+
+    tr {
+      @apply break-inside-avoid;
+    }
+
+    td,
+    th {
+      @apply p-1.5;
+    }
+  }
 }

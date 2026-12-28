@@ -113,6 +113,11 @@ async function openMapModal() {
 
 <style lang="scss">
 .product-pickup-locations {
+  // Only a button that opens the map: nothing to read on paper.
+  @media print {
+    @apply hidden;
+  }
+
   &__container {
     @apply relative py-4 px-5;
   }

@@ -1,5 +1,5 @@
 <template>
-  <div class="features-block" :class="model.background">
+  <div class="features-block" :class="[model.background, 'print:bg-transparent']">
     <div class="features-block__container">
       <VcTypography tag="h2" variant="h1" class="features-block__title">
         {{ model.title }}
@@ -70,6 +70,11 @@ const gridClass = computed(() => {
   // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+
+    // The background does not print.
+    @media print {
+      @apply text-neutral-950;
+    }
   }
 
   &__container {
@@ -77,6 +82,10 @@ const gridClass = computed(() => {
 
     @media (width >= theme("screens.md")) {
       @apply px-12;
+    }
+
+    @media print {
+      @apply px-0;
     }
   }
 

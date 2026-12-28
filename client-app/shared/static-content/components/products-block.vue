@@ -1,7 +1,7 @@
 <template>
   <div
     class="products-block"
-    :class="background"
+    :class="[background, 'print:bg-transparent']"
     v-track-item="displayProducts"
     data-vc-track="product-list"
     data-list-id="products_block"
@@ -115,6 +115,11 @@ watchEffect(async () => {
   // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+
+    // The background does not print.
+    @media print {
+      @apply text-neutral-950;
+    }
   }
 
   &__container {

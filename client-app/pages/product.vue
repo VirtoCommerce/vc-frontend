@@ -100,7 +100,7 @@
             v-if="xPickupEnabled && pickupLocations?.length > 0 && product.availabilityData.isAvailable"
             :loading="pickupLocationsLoading"
             :product-id="productId"
-            class="mt-5 print:mt-0"
+            class="mt-5"
           />
         </template>
       </VcLayout>

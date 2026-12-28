@@ -27,11 +27,15 @@ defineProps<IProps>();
 
   // A section of a printed sheet: a small label over its content, as a widget prints.
   @media print {
-    @apply space-y-1.5 mb-4 break-inside-avoid;
+    @apply space-y-1.5 mb-4;
   }
 
   &__header {
     @apply flex items-center gap-2;
+
+    @media print {
+      @apply break-after-avoid;
+    }
   }
 
   &__icon {

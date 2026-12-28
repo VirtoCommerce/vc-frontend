@@ -20,7 +20,6 @@ vi.mock("@/core/composables", () => ({
 vi.mock("@/shared/account", () => ({ useUser: () => ({ isAuthenticated: ref(true) }) }));
 
 vi.mock("../announcement-bar/announcement-bar.vue", () => ({ default: { render: () => null } }));
-vi.mock("../print/print-page-head.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/mobile-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/top-header.vue", () => ({ default: { render: () => null } }));
 vi.mock("./_internal/bottom-header.vue", () => ({

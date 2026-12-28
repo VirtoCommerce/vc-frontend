@@ -125,6 +125,7 @@ const modules = [Navigation];
 const wrapperClasses = computed(() => {
   return {
     [props.background]: !props.isTransparent,
+    "print:bg-transparent": !props.isTransparent,
     "slider-block--with-heading": props.title || props.subtitle,
   };
 });
@@ -176,6 +177,11 @@ function getLinkAttr(item: SlideType) {
   // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+
+    // The background does not print.
+    @media print {
+      @apply text-neutral-950;
+    }
   }
 
   &__container {
@@ -208,10 +214,26 @@ function getLinkAttr(item: SlideType) {
 
   &__swiper {
     @apply w-full;
+
+    // Swiper keeps the slide widths and the offset it measured on screen as inline styles,
+    // so on paper the banner would shift and lose its edge.
+    @media print {
+      .swiper-wrapper {
+        @apply contents;
+      }
+    }
   }
 
   &__slide {
     @apply text-center;
+
+    @media print {
+      @apply max-w-full;
+
+      &:not(.swiper-slide-active) {
+        @apply hidden;
+      }
+    }
   }
 
   &__image-wrap {
@@ -228,6 +250,11 @@ function getLinkAttr(item: SlideType) {
     --vc-image-object-position: left;
 
     @apply size-full;
+
+    // The band shows the middle of the picture, not its top.
+    @media print {
+      @apply max-h-48;
+    }
   }
 
   &__slide-title {
