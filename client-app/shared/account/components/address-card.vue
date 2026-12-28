@@ -40,7 +40,11 @@ const { t } = useI18n();
 const recipient = computed(() => getAddressRecipient(props.address));
 const title = computed(() => getAddressee(props.address) || props.address.line1 || "");
 
-const street = computed(() => toCSV([props.address.line1, props.address.line2]));
+const street = computed(() => {
+  const { line1, line2 } = props.address;
+
+  return toCSV([line1 === title.value ? undefined : line1, line2]);
+});
 const locality = computed(() =>
   toCSV([props.address.city, props.address.regionName, props.address.countryCode, props.address.postalCode]),
 );

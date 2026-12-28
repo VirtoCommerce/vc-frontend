@@ -1,5 +1,10 @@
 <template>
-  <VcItemCard class="company-address-card" :title="title" :description="locality" :meta="meta">
+  <VcItemCard
+    class="company-address-card"
+    :title="street || locality"
+    :description="street ? locality : undefined"
+    :meta="meta"
+  >
     <template #actions>
       <slot name="actions" />
     </template>
@@ -35,7 +40,7 @@ defineSlots<{
 
 const { t } = useI18n();
 
-const title = computed(() => toCSV([props.address.line1, props.address.line2]));
+const street = computed(() => toCSV([props.address.line1, props.address.line2]));
 const locality = computed(() =>
   toCSV([props.address.city, props.address.regionName, props.address.countryName, props.address.postalCode]),
 );

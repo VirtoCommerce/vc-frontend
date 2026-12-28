@@ -26,7 +26,7 @@ import type { ExtendedContactType } from "../types";
 
 interface IProps {
   contact: ExtendedContactType;
-  /** The status to show; the page derives it from the contact's own and organization status. */
+  /** The status to show; an unknown or missing one reads as inactive. */
   status?: string;
 }
 

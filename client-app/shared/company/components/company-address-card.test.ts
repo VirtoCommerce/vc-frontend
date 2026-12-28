@@ -42,6 +42,13 @@ describe("CompanyAddressCard", () => {
     expect(card.props("meta")!.map((item) => item.text)).toEqual(["Back door", "+1 555"]);
   });
 
+  it("takes the locality as the title without a street, and does not repeat it", () => {
+    const card = mountCard({ line1: "", line2: undefined }).findComponent(VcItemCard);
+
+    expect(card.props("title")).toBe("Austin, Texas, United States, 78701");
+    expect(card.props("description")).toBeUndefined();
+  });
+
   it.each([
     ["none", {}, []],
     ["Default", { isDefault: true }, ["pages.company.info.labels.default"]],

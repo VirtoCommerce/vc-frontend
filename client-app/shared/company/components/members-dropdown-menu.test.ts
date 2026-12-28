@@ -66,6 +66,10 @@ describe("MembersDropdownMenu", () => {
     expect(trigger().attributes("aria-label")).toBe("Actions for Ann");
   });
 
+  it("keeps the default name of the cog button", () => {
+    expect(mountMenu({ canEditOrganization: true }).trigger().attributes("aria-label")).toBe("common.labels.actions");
+  });
+
   it.each([
     ["active", ContactStatus.Approved, true, false, { edit: [], lockOrUnlock: [], remove: [] }],
     ["blocked", ContactStatus.Locked, true, false, { edit: [], lockOrUnlock: [true], remove: [] }],

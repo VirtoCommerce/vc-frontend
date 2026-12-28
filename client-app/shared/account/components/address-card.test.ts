@@ -40,6 +40,7 @@ function mountCard(overrides: Partial<MemberAddressFieldsFragment> = {}) {
   return {
     wrapper,
     title: () => card().props("title"),
+    lines: () => wrapper.findAll('[data-test-id="item-card-context"] span').map((line) => line.text()),
     meta: () =>
       card()
         .props("meta")!
@@ -50,11 +51,10 @@ function mountCard(overrides: Partial<MemberAddressFieldsFragment> = {}) {
 
 describe("AddressCard", () => {
   it("shows the recipient, the street, the locality and the contacts", () => {
-    const { wrapper, title, meta } = mountCard();
-    const lines = wrapper.findAll('[data-test-id="item-card-context"] span').map((line) => line.text());
+    const { title, lines, meta } = mountCard();
 
     expect(title()).toBe("Ann Lee");
-    expect(lines).toEqual(["Main st 1, Suite 5", "Austin, Texas, USA, 78701"]);
+    expect(lines()).toEqual(["Main st 1, Suite 5", "Austin, Texas, USA, 78701"]);
     expect(meta()).toEqual(["Acme", "ann@acme.test", "+1 555"]);
   });
 
@@ -64,6 +64,16 @@ describe("AddressCard", () => {
     ["the street", { firstName: "", lastName: "", name: "", organization: "" }, "Main st 1"],
   ])("without a recipient takes %s as the title", (_, overrides, expected) => {
     expect(mountCard(overrides).title()).toBe(expected);
+  });
+
+  it.each([
+    ["the street is the title", { firstName: "", lastName: "", name: "", organization: "" }],
+    ["the address name is the street", { firstName: "", lastName: "", name: "Main st 1" }],
+  ])("shows only the rest of the street when %s", (_, overrides) => {
+    const { title, lines } = mountCard(overrides);
+
+    expect(title()).toBe("Main st 1");
+    expect(lines()).toEqual(["Suite 5", "Austin, Texas, USA, 78701"]);
   });
 
   it("does not repeat an organization that became the title", () => {
