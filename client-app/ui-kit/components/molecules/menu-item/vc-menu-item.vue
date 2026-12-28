@@ -56,7 +56,7 @@ import {
   vcMenuListKey,
 } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
 import { useComponentId } from "@/ui-kit/composables";
-import { getLinkAttr } from "@/ui-kit/utilities";
+import { getLinkAttr, getLinkRel } from "@/ui-kit/utilities";
 import { INTERACTIVE_PARENT_KEY } from "./vc-menu-item-context";
 import type { ComponentPublicInstance } from "vue";
 import type { RouteLocationRaw } from "vue-router";
@@ -70,6 +70,7 @@ interface IProps {
   size?: "xs" | "sm" | "md" | "lg";
   to?: RouteLocationRaw;
   externalLink?: string;
+  /** Applies to `to` and `externalLink`; `_blank` adds `rel="noopener noreferrer"`. */
   target?: "_self" | "_blank";
   title?: string;
   /** The current or selected item's look. A `VcMenuList` is entered at it: the tab stop while focus is outside the list, unless it is disabled (hidden by `v-show`, it still is: hide rows with `v-if`). In a `role="listbox"` it is also the selection (`aria-selected`). */
@@ -185,13 +186,15 @@ const effectiveRole = computed(() => props.role ?? (isListMember.value ? menuLis
 // A list has one tab stop; the arrow keys reach the other items.
 const innerTabindex = computed(() => (isListMember.value && !menuList?.isTabStop(listItem) ? -1 : props.tabindex));
 
+const linkRel = computed(() => getLinkRel(props.target));
+
 const attrs = computed(() => {
   if (innerTag.value === "router-link") {
-    return { to: props.to, target: props.target, tabindex: innerTabindex.value };
+    return { to: props.to, target: props.target, rel: linkRel.value, tabindex: innerTabindex.value };
   }
 
   if (innerTag.value === "a") {
-    return { href: props.externalLink, target: props.target, tabindex: innerTabindex.value };
+    return { href: props.externalLink, target: props.target, rel: linkRel.value, tabindex: innerTabindex.value };
   }
 
   if (innerTag.value === "button") {
