@@ -104,6 +104,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { FILE_DEFAULT_ICON_URL, FILE_ERROR_ICON_URL, FILE_TYPE_ICON_URLS } from "@/ui-kit/constants";
 import { ContentType } from "@/ui-kit/enums";
 import { getFileSize, isAttachedFile, isFailedFile, isUploadingFile, isUploadedFile } from "@/ui-kit/utilities";
 
@@ -140,19 +141,13 @@ function onFileDownloadClick(e: Event) {
 }
 
 const icon = computed(() => {
-  let fileName: string;
-
-  const contentType = props.file.contentType;
-
   if (isFailedFile(props.file)) {
-    fileName = "error";
-  } else if (Object.keys(ContentType).includes(contentType as ContentType)) {
-    fileName = ContentType[contentType as ContentType]?.replace("/", "-") || "file";
-  } else {
-    fileName = "file";
+    return FILE_ERROR_ICON_URL;
   }
 
-  return `file-${fileName}.svg`;
+  const contentType = ContentType[props.file.contentType as ContentType];
+
+  return FILE_TYPE_ICON_URLS[contentType] ?? FILE_DEFAULT_ICON_URL;
 });
 
 const fileSize = computed(() => getFileSize(props.file.size));
