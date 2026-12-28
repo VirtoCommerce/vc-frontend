@@ -11,7 +11,6 @@ import type { IPublishedTheme, IThemeDraft, IThemeView, IThemeViewDesign } from 
 function _useThemeSnapshot() {
   const { currentLanguage, defaultStoreCulture } = useLanguages();
   const published = shallowRef<IPublishedTheme>();
-  const late = shallowRef<IPublishedTheme | null>();
   const draft = shallowRef<IThemeDraft>();
   const hasFailed = ref(false);
   const isRejected = ref(false);
@@ -55,7 +54,7 @@ function _useThemeSnapshot() {
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},
       assetsBaseUrl: toNonEmptyString(snapshot?.assetsBaseUrl) ?? toNonEmptyString(parts?.assetsBaseUrl),
       menus: published.value?.menus ?? [],
-      isDraft: !!parts,
+      isDraft: !!parts && !parts.isLookOnly,
     };
   });
 
@@ -69,26 +68,8 @@ function _useThemeSnapshot() {
   function setPublished(value: IPublishedTheme | null): void {
     published.value = value ?? undefined;
     isNull.value = value === null;
-    late.value = undefined;
     hasFailed.value = false;
     isRejected.value = false;
-  }
-
-  /** @deprecated The storefront applies a late snapshot at once, with `setPublished`. */
-  function setLate(value: IPublishedTheme | null): void {
-    late.value = value;
-    hasFailed.value = false;
-    isRejected.value = false;
-  }
-
-  /** @deprecated Applies what `setLate` kept. */
-  function promoteLate(): boolean {
-    if (late.value === undefined) {
-      return false;
-    }
-
-    setPublished(late.value);
-    return true;
   }
 
   function setFailed(isRequestRejected = false): void {
@@ -131,8 +112,10 @@ function _useThemeSnapshot() {
     hasNoTheme,
     isThemeApplied,
     setPublished,
-    setLate,
-    promoteLate,
+    /** @deprecated Use `setPublished`: a late snapshot applies at once. */
+    setLate: (value: IPublishedTheme | null): void => setPublished(value),
+    /** @deprecated No snapshot waits for a navigation any more: always `false`. */
+    promoteLate: (): boolean => false,
     setFailed,
     setDraft,
     setBuiltDesign,

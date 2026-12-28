@@ -22,7 +22,6 @@ const CSS_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme's
 /** As long as the boot waits for a refetched snapshot; a design's CSS that loads later still shows. */
 const THEME_CSS_TIMEOUT_MS = 1500;
 
-/** A bundled design picked by name: it has no CSS of its own. */
 function isBuiltInDesign(design: ThemeDesignType): design is IThemeBuiltInDesign {
   return design.css === undefined && design.cssUrl === undefined;
 }
@@ -72,13 +71,8 @@ function loadDesignLink(cssUrl: string): Promise<boolean> {
 }
 
 /**
- * Shows the theme's design in place of `bundledDesign`: its name on `html[data-design]`, and on `html[data-preset]`
- * unless white-labeling sets the preset; its fonts; its CSS. A design whose CSS fails to load gives way to the
- * bundled one. Its preset and styles replace the theme's palette and styles only once its CSS is shown; the shown
- * design's new preset or styles, with the same CSS and fonts, apply at once. A bundled design the theme picks by name
- * shows once its styles are in, with the active preset and the theme's palette and styles; an unknown name, or styles
- * that fail to load, keep `bundledDesign`, and classic shows when its styles fail too. The promise settles once the
- * first design's styles have loaded or failed, or after 1.5 s with the bundled design still shown; never rejects.
+ * Shows the theme's design over `bundledDesign` and follows `theme.design`. An own design's preset and styles apply once
+ * its CSS is in; white-labeling keeps its preset. Waits 1.5 s at most; never rejects.
  */
 export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: () => boolean): Promise<void> {
   const { theme, shownDesign, setShownDesign, rejectDesign } = useThemeSnapshot();
@@ -182,8 +176,8 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
       return;
     }
 
-    // Loaded before the attributes switch, so its rules match nothing until then: the first design keeps the bundled
-    // one meanwhile, but a design replacing a shown one leaves the page without either until it loads.
+    // The attributes switch once it is in, so the bundled design stays meanwhile. A shown design's own link is replaced
+    // at once, though: the page is without either design's styles until the new one loads.
     const isLoaded = await loadDesignLink(cssUrl);
 
     if (wanted !== design) {
@@ -197,6 +191,8 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
 
     setDesignStyle(undefined);
     showDesign(design);
+    // The same design with a new preset or styles may have come while its CSS was loading.
+    await apply(theme.value?.design);
   }
 
   watch(

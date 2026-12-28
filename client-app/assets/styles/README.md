@@ -464,10 +464,13 @@ assets/presets/<theme>.dark.json   # the dark palette
 assets/presets/<theme>.scss        # optional preset styles, in @layer vc.preset
 designs/<theme>/index.scss         # the wiring, as above; ui-kit's and the app's blocks in one folder
 designs/<theme>/design.json        # { "fonts": [<Google Fonts stylesheet URL>, …] }
+designs/<theme>/styles.json        # optional: fonts, tokens and shadow (see below)
 designs/<theme>/_tokens.scss
 designs/<theme>/blocks/*.scss
 designs/<theme>/dark/*.scss
 ```
+
+While the design shows, its `styles.json` replaces the theme's own styles; without the file those styles are dropped.
 
 - The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
   loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
@@ -487,7 +490,7 @@ designs/<theme>/dark/*.scss
   designer builds it again before it is published.
 - The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers, blocks and tokens;
   `designs`, the bundled designs (classic first, then each folder of `client-app/designs/`); and `examples`, per
-  bundled design the folder `sb-example` an own design starts from, with the classic default preset. Classic's
+  bundled design the folder `sb-example` an own design starts from, with the storefront's default preset. Classic's
   is only its base font and radius on `_tokens.scss`. `example`, soft's, stays for designers that do not read
   `examples`.
 - A theme may show a bundled design instead of its own: `design` is then `{ "name": "<bundled design>",

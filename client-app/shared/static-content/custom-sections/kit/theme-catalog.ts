@@ -1,6 +1,6 @@
+import { darkPresets, presets } from "@/assets/presets";
 import { CLASSIC_DESIGN, DESIGN_NAMES, getDesignFonts } from "@/core/utilities/design";
 import { getThemeFiles, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
-import { darkPresets, presets } from "@/ui-kit/presets";
 
 /** What a Site Builder theme is built against: the designer sends its sources only to a storefront that has this. */
 export interface IThemeCatalog {
@@ -55,7 +55,7 @@ function sortByPath(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-/** The classic default preset, light and dark, as the example's own preset. */
+/** The storefront's default preset, light and dark, as the example's own preset. */
 function presetFiles(): Record<string, string> {
   const files = getThemeFiles(EXAMPLE);
 
@@ -102,7 +102,6 @@ function getClassicExample(): Record<string, string> {
   });
 }
 
-/** The bundled designs a theme may pick: classic, then every design folder. */
 function getBuiltInDesigns(): string[] {
   return [CLASSIC_DESIGN, ...DESIGN_NAMES];
 }

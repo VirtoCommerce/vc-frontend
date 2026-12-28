@@ -203,9 +203,12 @@ export interface IThemeDraft {
   assetsBaseUrl?: string;
   /**
    * A bundled design the theme picks, over the design built from the designer's sources and the published one; `null`:
-   * the storefront's own design. Left out, or anything else: the built design, else the published one.
+   * the storefront's own design, as for a name that is not bundled. Left out, or an own design: the built one, else
+   * the published one.
    */
   design?: IThemeBuiltInDesign | null;
+  /** Only the look of a signed preview link: the rest of the page shows as published. */
+  isLookOnly?: boolean;
   /** A version from the history: it shows with the published design, whatever `design` says. */
   isVersion?: boolean;
 }
@@ -253,5 +256,6 @@ export interface IThemeView {
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;
   menus: IThemeMenu[];
+  /** The designer's draft shows; `false` for the look of a signed preview link. */
   isDraft: boolean;
 }
