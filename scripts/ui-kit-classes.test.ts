@@ -14,11 +14,16 @@ const VUE = `<template>
 <script setup lang="ts">
 import "./vc-box.types";
 
+const id = useComponentId("vc-box");
+const icons = import.meta.glob("../icons/*.svg");
+
 const partClasses = (base: string) => \`\${base}--fixed--start\`;
+/* a comment after the glob */
 </script>
 
 <style lang="scss">
 .vc-box {
+  /* --props-height: gone */
   --props-width: v-bind(props.width);
 }
 </style>
@@ -44,7 +49,14 @@ describe("publicNames", () => {
       "vc-box__label",
       "vc-box__part",
       "vc-box__part--fixed--start",
+      "vc-icon__glyph",
     ]);
+  });
+
+  it("drops a root class renamed in the markup even when the script passes it to useComponentId", () => {
+    const renamed = publicNames({ block: "vc-box", vue: VUE.replace("'vc-box',", "'vc-case',"), css: CSS });
+
+    expect(compareNames(names, renamed).removed).toEqual(["vc-box"]);
   });
 
   it("drops an element renamed in the markup even when its old rule stays in the styles", () => {
@@ -74,7 +86,9 @@ describe("client-app/ui-kit/public-classes.txt", () => {
       `ui-kit no longer has: ${removed.join(", ")}.
 Designs, forks and Site Builder select these names. Keep the old one next to the new one for a deprecation cycle
 (client-app/ui-kit/DEPRECATION.md, "Renaming a BEM Class"). If it has to go now, run \`yarn generate:ui-kit-classes\`
-and list it under Breaking changes in the PR.`,
+and list it under Breaking changes in the PR.
+A name that ends in a prop value also goes when its rule leaves \`vc-<name>.scss\`. If your fork has its own stylesheet
+for the component, run \`yarn generate:ui-kit-classes\` and commit the list.`,
     ).toEqual([]);
   });
 

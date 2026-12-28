@@ -142,8 +142,10 @@ Current aliases:
 ## Renaming a BEM Class
 
 A block, element or modifier class is public API too, and so is a `--props-*` variable a component sets for its
-styles: designs, forks and Site Builder's CSS select them. `ui-kit/public-classes.txt` lists them all, and
-`scripts/ui-kit-classes.test.ts` fails when the kit and the list differ.
+styles: designs, forks and Site Builder's CSS select them. `ui-kit/public-classes.txt` lists them, and
+`scripts/ui-kit-classes.test.ts` fails when the kit and the list differ. A modifier value built from a prop that the
+component's `vc-<name>.scss` does not style is listed only as `*` (`vc-rating--mode--*`), so the test does not notice
+when it is renamed.
 
 To rename a class, render the old one next to the new one for a deprecation cycle and style the new one only:
 
@@ -152,11 +154,25 @@ To rename a class, render the old one next to the new one for a deprecation cycl
 <span class="vc-button__label vc-button__slot">
 ```
 
+For a modifier built from a prop (`vc-checkbox--size--${size}`), keep both selectors in the styles as well: the list
+takes the values from there.
+
+```scss
+&--dim,
+&--size { // deprecated, use --dim
+  &--sm { … }
+}
+```
+
 For a `--props-*` variable, set both names. Then run `yarn generate:ui-kit-classes`: the list gains the new name and
 keeps the old one. When the old name goes, the test fails: run the command again and list the name under Breaking
 changes in the PR.
 
 ### Blocks
+
+The list takes a component's block from its file name, so after the component's file is renamed to the new block, the
+old block's names leave the list, even while the component still renders them. Run `yarn generate:ui-kit-classes` in the
+same change.
 
 Forks target a block in `_custom.scss`, and nothing warns when it stops
 matching. Our own styles name blocks outside the component as well: a design's
@@ -191,7 +207,7 @@ Map the deprecated value to its canonical replacement before using it in the tem
 const canonicalVariant = computed(() => resolveVariant("VcButton", props.variant));
 ```
 
-Render using the canonical value (e.g. in the `:class` binding) so styles only need to target canonical names. Add new deprecated→canonical pairs to `LEGACY_VARIANT_MAP` in `variant-compat.ts`.
+Render using the canonical value (e.g. in the `:class` binding) so styles only need to target canonical names. The old value's class (`vc-button--solid-light--*`) is no longer rendered: run `yarn generate:ui-kit-classes` and list it under Breaking changes in the PR. Add new deprecated→canonical pairs to `LEGACY_VARIANT_MAP` in `variant-compat.ts`.
 
 ### 3. Documentation
 

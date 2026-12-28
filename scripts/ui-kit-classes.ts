@@ -27,7 +27,8 @@ const KIT = path.join(ROOT, "client-app/ui-kit");
 const COMPONENTS = path.join(KIT, "components");
 export const CLASSES_FILE = path.join(KIT, "public-classes.txt");
 
-const COMMENT = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<!\S)\/\/.*/g;
+// A comment starts after a space, unlike the `/*` of a glob in a string.
+const COMMENT = /<!--[\s\S]*?-->|(?<!\S)\/\*[\s\S]*?\*\/|(?<!\S)\/\/.*/g;
 /** `${baseClass}--fixed--start`, masked: the block or element comes from a variable. */
 const UNNAMED_CLASS = /(?<=[`\s])\*(?:__|--)[\w*-]+/g;
 const PROPS_VARIABLE = /--props-[\w-]+/g;
@@ -68,12 +69,16 @@ function maskExpressions(text: string): string {
   return result.replace(/\*+/g, "*");
 }
 
+function withoutComments(text: string): string {
+  return text.split(COMMENT).join(" ");
+}
+
 /** The markup and scripts that can put a class on the component, `*` standing for each `${…}`. */
 function classSource({ vue, shared = "" }: IKitComponent): string {
   const { template, script, scriptSetup } = parseSfc(vue).descriptor;
   const code = [template?.content, script?.content, scriptSetup?.content, shared].join("\n");
 
-  return maskExpressions(code.split(COMMENT).join(" "));
+  return maskExpressions(withoutComments(code));
 }
 
 function styledClasses(css: string): string[] {
@@ -97,15 +102,19 @@ function styledClasses(css: string): string[] {
 export function publicNames(component: IKitComponent): string[] {
   const { block, vue, css } = component;
   const source = classSource(component);
-  // Not after `/`, `.` or `-`: that is a file name, a selector or another block.
-  const ownClass = new RegExp(String.raw`(?<![\w./-])${block}(?:(?:__|--)[\w*-]+)?(?![\w./-])`, "g");
+  // Not after `/`, `.` or `-`: that is a file name, a selector or another block; and not the prefix of an id. An element
+  // or a modifier of another block counts too: a part moved to a file of its own keeps the parent's class.
+  const ownClass = new RegExp(
+    String.raw`(?<![\w./-]|useComponentId\(")(?:${block}|vc-[a-z\d]+(?:-[a-z\d]+)*(?:__|--)[\w*-]+)(?![\w./-])`,
+    "g",
+  );
   const rendered = [...source.matchAll(ownClass)].map(([name]) => name);
   const patterns = [...rendered, ...(source.match(UNNAMED_CLASS) ?? [])]
     .filter((name) => name.includes("*"))
     .map((name) => new RegExp("^" + name.replaceAll("*", String.raw`[\w-]+`) + "$"));
   const isOwn = (name: string) => name.startsWith(`${block}__`) || name.startsWith(`${block}--`);
   const values = styledClasses(css).filter((name) => isOwn(name) && patterns.some((pattern) => pattern.test(name)));
-  const variables = (vue.match(PROPS_VARIABLE) ?? []).map((name) => `${block} ${name}`);
+  const variables = (withoutComments(vue).match(PROPS_VARIABLE) ?? []).map((name) => `${block} ${name}`);
 
   return [...new Set([...rendered, ...values, ...variables])].sort(byCode);
 }
@@ -144,7 +153,7 @@ export function readKit(): IKitComponent[] {
 }
 
 export function kitNames(): string[] {
-  return readKit().flatMap(publicNames).sort(byCode);
+  return [...new Set(readKit().flatMap(publicNames))].sort(byCode);
 }
 
 export function compareNames(listed: string[], current: string[]): { removed: string[]; added: string[] } {
