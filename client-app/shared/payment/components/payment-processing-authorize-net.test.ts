@@ -1,7 +1,12 @@
 import { cleanup, render, waitFor } from "@testing-library/vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
-import { authorizePayment, initializeCartPayment, initializePayment } from "@/core/api/graphql";
+import {
+  authorizePayment,
+  getOrderCardSavingRequired,
+  initializeCartPayment,
+  initializePayment,
+} from "@/core/api/graphql";
 import { useCardSavingRequirement } from "../composables/useCardSavingRequirement";
 import { usePayment } from "../composables/usePayment";
 import PaymentProcessingAuthorizeNet from "./payment-processing-authorize-net.vue";
@@ -19,6 +24,7 @@ vi.mock("vue-i18n", () => ({
 
 vi.mock("@/core/api/graphql", () => ({
   authorizePayment: vi.fn(),
+  getOrderCardSavingRequired: vi.fn(),
   initializeCartPayment: vi.fn(),
   initializePayment: vi.fn(),
 }));
@@ -137,6 +143,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
     vi.mocked(initializeCartPayment).mockResolvedValue(initialized);
     vi.mocked(initializePayment).mockResolvedValue(initialized);
     vi.mocked(authorizePayment).mockResolvedValue({ isSuccess: true });
+    vi.mocked(getOrderCardSavingRequired).mockResolvedValue(false);
   });
 
   afterEach(() => {
@@ -182,6 +189,31 @@ describe("PaymentProcessingAuthorizeNet", () => {
     expect(checkbox()).toBeChecked();
     expect(checkbox()).toBeDisabled();
     expect(await findByText("shared.payment.saved_cards.save_card_required")).toBeInTheDocument();
+  });
+
+  // VCST-6863: the order's payment page opened in another tab has no requirement from the checkout; the server's does.
+  it("saves the card of an order the server requires it for, without a requirement from the checkout", async () => {
+    vi.mocked(getOrderCardSavingRequired).mockResolvedValue(true);
+    const { container, findByText } = renderForm({ order });
+    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card"]');
+
+    await waitFor(() => expect(checkbox()).not.toBeNull());
+    expect(getOrderCardSavingRequired).toHaveBeenCalledWith("order-1");
+    expect(checkbox()).toBeChecked();
+    expect(checkbox()).toBeDisabled();
+    expect(await findByText("shared.payment.saved_cards.save_card_required")).toBeInTheDocument();
+
+    await usePayment().finalizePayment(order);
+
+    const [{ parameters }] = vi.mocked(authorizePayment).mock.calls[0];
+    expect(parameters).toContainEqual({ key: "storeForFutureUse", value: "true" });
+  });
+
+  it("does not ask the server about a cart: the checkout gives a cart's requirement", async () => {
+    const { container } = renderForm();
+
+    await waitFor(() => expect(container.querySelector('[data-test-id="authorize-net-save-card"]')).not.toBeNull());
+    expect(getOrderCardSavingRequired).not.toHaveBeenCalled();
   });
 
   it("clears the requirement after a payment that carried it, and keeps one it did not use", async () => {

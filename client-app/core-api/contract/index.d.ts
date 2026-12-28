@@ -7911,11 +7911,17 @@ declare const useWishlistSharingScopes: typeof _useWishlistSharingScopes;
 type CheckoutGuardType = {
     /** True when the order can be placed as far as this guard is concerned. */
     canPlaceOrder: MaybeRefOrGetter<boolean>;
+    /**
+     * Why the guard holds the order, in the shopper's language: shown next to Place order while `canPlaceOrder` is false,
+     * so the shopper sees what to do without looking for the guard's block on the page.
+     */
+    reason?: MaybeRefOrGetter<string | undefined>;
 };
 declare function useCheckoutGuards(): {
     registerGuard: (id: string, guard: CheckoutGuardType) => () => void;
     unregisterGuard: (id: string) => void;
     canPlaceOrder: vue.ComputedRef<boolean>;
+    blockReasons: vue.ComputedRef<string[]>;
 };
 
 declare function _useThemeContext(): {

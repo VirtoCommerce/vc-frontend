@@ -69,7 +69,12 @@
 import { clone } from "lodash-es";
 import { computed, onMounted, onUnmounted, ref, shallowRef, toRefs, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { authorizePayment, initializeCartPayment, initializePayment } from "@/core/api/graphql";
+import {
+  authorizePayment,
+  getOrderCardSavingRequired,
+  initializeCartPayment,
+  initializePayment,
+} from "@/core/api/graphql";
 import { useAnalytics } from "@/core/composables/useAnalytics";
 import { Logger } from "@/core/utilities";
 import { useUser } from "@/shared/account/composables/useUser";
@@ -83,6 +88,7 @@ import { mapAcceptJsErrors } from "../utils/accept-js-errors";
 import PaymentPolicies from "./payment-policies.vue";
 import SavedCardPicker from "./saved-card-picker.vue";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "./types";
+import type { ICardSavingRequirement } from "../composables/useCardSavingRequirement";
 import type {
   AuthorizePaymentResultType,
   CustomerOrderType,
@@ -144,8 +150,15 @@ const cardSaving = useCardSavingRequirement();
 // again whenever it changes: on single-page checkout the terms are accepted below this form, after it is shown.
 const { cart: paidCart, order: paidOrder } = toRefs(props);
 const readCardSavingRequirement = () => cardSaving.read({ cart: paidCart.value, order: paidOrder.value });
-const cardSavingRequirement = shallowRef(readCardSavingRequirement());
-watch(cardSaving.revision, () => (cardSavingRequirement.value = readCardSavingRequirement()), { flush: "sync" });
+const sessionCardSavingRequirement = shallowRef(readCardSavingRequirement());
+watch(cardSaving.revision, () => (sessionCardSavingRequirement.value = readCardSavingRequirement()), { flush: "sync" });
+
+// The server's own rule for an order: paying it saves the card whatever this form sends (e.g. the order has a
+// subscription), also when its payment page was opened in another tab, which has no requirement from the checkout.
+const orderRequiresCardSaving = ref(false);
+const cardSavingRequirement = computed<ICardSavingRequirement | undefined>(
+  () => sessionCardSavingRequirement.value ?? (orderRequiresCardSaving.value ? { requiredAt: 0 } : undefined),
+);
 
 /** Only a signed-in customer has an account to keep cards in. */
 const canSaveCard = computed(() => isAuthenticated.value);
@@ -187,6 +200,15 @@ async function initializeByCartOrOrder(): Promise<InitializePaymentResultType | 
   throw new Error("Authorize.Net payment requires either cart+payment or order context");
 }
 
+/** Only for an order: a cart's requirement comes from the checkout, before an order exists. */
+async function initOrderCardSavingRequirement() {
+  if (!isAuthenticated.value || props.cart || !props.order?.id) {
+    return;
+  }
+
+  orderRequiresCardSaving.value = await getOrderCardSavingRequired(props.order.id);
+}
+
 async function initSavedCards() {
   if (!isAuthenticated.value) {
     return;
@@ -209,6 +231,7 @@ async function initPayment() {
     const [{ isSuccess, paymentActionType, publicParameters = [], errorMessage = "" }] = await Promise.all([
       initializeByCartOrOrder(),
       initSavedCards(),
+      initOrderCardSavingRequirement(),
     ]);
 
     if (paymentActionType !== PaymentActionType[PaymentActionType.PreparedForm]) {
