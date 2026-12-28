@@ -2,8 +2,12 @@ import { globals } from "@/core/globals";
 import { graphqlClient } from "../../../client";
 import mutationDocument from "./sendVerifyEmailMutation.graphql";
 import type { Mutations, MutationsSendVerifyEmailArgs } from "@/core/api/graphql/types";
+import type { HandlesCaptchaErrorsContextType } from "@/core/captcha";
 
-export async function sendVerifyEmail(userId: string): Promise<boolean | undefined> {
+export async function sendVerifyEmail(
+  userId: string,
+  context?: HandlesCaptchaErrorsContextType,
+): Promise<boolean | undefined> {
   const { storeId, cultureName } = globals;
 
   const response = await graphqlClient.mutate<
@@ -18,6 +22,7 @@ export async function sendVerifyEmail(userId: string): Promise<boolean | undefin
         languageCode: cultureName,
       },
     },
+    context,
   });
 
   return response?.data?.sendVerifyEmail;

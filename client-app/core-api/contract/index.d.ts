@@ -96,7 +96,7 @@ declare const __VLS_template$u: () => {
 type __VLS_Slots$u = ReturnType<typeof __VLS_template$u>['__VLS_Slots'];
 declare const __VLS_base$u: vue.DefineComponent<IProps$Q, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$Q> & Readonly<{}>, {
     size: VcBadgeSizeType;
-    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    color: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     variant: VcBadgeVariantType;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$U: __VLS_WithSlots$u<typeof __VLS_base$u, __VLS_Slots$u>;
@@ -655,7 +655,7 @@ declare const __VLS_base$k: vue.DefineComponent<IProps$B, {}, {}, {}, {}, vue.Co
 }>, {
     size: VcChipSizeType;
     to: string | vue_router.RouteLocationAsRelativeGeneric | vue_router.RouteLocationAsPathGeneric | null;
-    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    color: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     tabindex: string | number;
     variant: VcChipVariantType;
     nowrap: boolean;
@@ -772,7 +772,7 @@ declare const __VLS_base$g: vue.DefineComponent<IProps$y, {}, {}, {}, {}, vue.Co
 }, string, vue.PublicProps, Readonly<IProps$y> & Readonly<{
     onClose?: (() => any) | undefined;
 }>, {
-    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    color: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     closable: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$B: __VLS_WithSlots$g<typeof __VLS_base$g, __VLS_Slots$g>;
@@ -998,7 +998,7 @@ declare const __VLS_base$d: vue.DefineComponent<IProps$u, {}, {}, {}, {}, vue.Co
     onClick?: ((value: MouseEvent) => any) | undefined;
 }>, {
     size: "sm" | "md" | "lg" | "xs";
-    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    color: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     tabindex: number | `${number}`;
     ariaSelected: boolean;
     clickable: boolean;
@@ -1157,7 +1157,7 @@ declare const __VLS_export$u: vue.DefineComponent<IProps$r, {}, {}, {}, {}, vue.
 }, string, vue.PublicProps, Readonly<IProps$r> & Readonly<{
     onClick?: (() => any) | undefined;
 }>, {
-    color: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    color: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     icon: string;
     tooltipText: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
@@ -1703,7 +1703,7 @@ declare const __VLS_base$8: vue.DefineComponent<IProps$j, {
     onClose?: (() => any) | undefined;
 }>, {
     show: boolean;
-    variant: "primary" | "secondary" | "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+    variant: "success" | "info" | "danger" | "warning" | "neutral" | "primary" | "secondary" | "accent";
     scrollable: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const __VLS_export$k: __VLS_WithSlots$8<typeof __VLS_base$8, __VLS_Slots$8>;
@@ -4590,6 +4590,22 @@ type ChangeWishlistPayloadType = CreateWishlistPayloadType & {
     message?: string;
 };
 
+/** What the backend sends with a captcha refusal: the widget to show and the action to pass to it. */
+type CaptchaChallengeType = {
+    code?: string;
+    /** One of {@link CaptchaProviderType}; a provider this app does not know shows an error in the dialog. */
+    provider: string;
+    siteKey: string;
+    action?: string;
+};
+/**
+ * Operation context of a caller that shows captcha refusals itself (next to its form): the generic error handler then skips them.
+ * Other callers get the generic error, so a refusal is never silent.
+ */
+type HandlesCaptchaErrorsContextType = {
+    handlesCaptchaErrors?: boolean;
+};
+
 type TwoFactorProviderType = {
     name: string;
     destination?: string;
@@ -4612,6 +4628,8 @@ type ConnectTokenResponseType = {
     error?: string;
     token_type?: string;
     lockoutSecondsRemaining?: number;
+    /** Set when the sign-in was refused for a captcha: the widget to show before repeating it. */
+    captcha?: CaptchaChallengeType | null;
 } & Partial<TwoFactorChallengeType>;
 
 interface ICurrency {
@@ -6075,14 +6093,14 @@ declare function _useUser(): {
     }) => Promise<void>;
     updateUser: (personalData: UserPersonalDataType, context?: ErrorNotificationsContextType) => Promise<void>;
     confirmEmail: (payload: InputConfirmEmailType) => Promise<CustomIdentityResultType>;
-    registerUser: (payload: SignMeUpType) => Promise<AccountCreationResultType>;
-    registerOrganization: (payload: RegisterOrganizationType) => Promise<AccountCreationResultType>;
-    forgotPassword: (payload: ForgotPasswordType) => Promise<boolean>;
+    registerUser: (payload: SignMeUpType, context?: HandlesCaptchaErrorsContextType) => Promise<AccountCreationResultType>;
+    registerOrganization: (payload: RegisterOrganizationType, context?: HandlesCaptchaErrorsContextType) => Promise<AccountCreationResultType>;
+    forgotPassword: (payload: ForgotPasswordType, context?: HandlesCaptchaErrorsContextType) => Promise<boolean>;
     resetPassword: (payload: ResetPasswordType) => Promise<IdentityResultType>;
     inviteUser: (payload: InputInviteUserType) => Promise<CustomIdentityResultType>;
     registerByInvite: (payload: InputRegisterByInvitationType) => Promise<CustomIdentityResultType>;
     changePassword: (payload: ChangePasswordType) => Promise<IdentityResultType>;
-    sendVerifyEmail: (userId: string) => Promise<boolean | undefined>;
+    sendVerifyEmail: (userId: string, context?: HandlesCaptchaErrorsContextType) => Promise<boolean | undefined>;
     switchOrganization: (organizationId: string) => Promise<boolean>;
     loading: Readonly<vue.Ref<boolean, boolean>>;
     savedUserId: Readonly<vue.Ref<string, string>>;

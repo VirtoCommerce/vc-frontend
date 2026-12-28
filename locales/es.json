@@ -255,7 +255,9 @@
           "title": "Aún no hay direcciones guardadas",
           "description": "Aquí aparecerán las direcciones que añadas en esta página o al finalizar la compra."
         }
-      }
+      },
+      "captcha_failed": "No se superó la comprobación de seguridad. Inténtelo de nuevo.",
+      "captcha_unavailable": "La comprobación de seguridad no está disponible temporalmente. Inténtelo de nuevo en unos minutos."
     },
     "placeholders": {
       "enter_value": "Por favor, introduce un valor",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Demasiados códigos incorrectos. Espere unos minutos y vuelva a iniciar sesión.",
           "mfa_provider_not_available": "No podemos enviar un código de inicio de sesión a esta cuenta. Póngase en contacto con su administrador.",
           "two_factor_unavailable": "Esta cuenta requiere un segundo paso de inicio de sesión, pero no está disponible. Póngase en contacto con su administrador.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Complete la comprobación de seguridad para continuar.",
+          "captcha_invalid": "No se superó la comprobación de seguridad. Inténtelo de nuevo.",
+          "captcha_unavailable": "La comprobación de seguridad no está disponible temporalmente. Inténtelo de nuevo en unos minutos."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Verificación exitosa. Cambiando a la vista del cliente…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "No se pudo cargar el informe",
           "description": "Revisa tu conexión e inténtalo de nuevo."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Comprobación de seguridad rápida",
+        "text": "Para proteger su cuenta, confirme que no es un robot. Solo tardará un momento."
+      },
+      "widget": {
+        "loading": "Cargando la comprobación…",
+        "load_error": "No se pudo cargar la comprobación. Revise su conexión e inténtelo de nuevo.",
+        "retry": "Reintentar",
+        "simulator_button": "No soy un robot",
+        "simulator_note": "Comprobación de prueba: esta tienda usa el simulador de captcha."
       }
     }
   },

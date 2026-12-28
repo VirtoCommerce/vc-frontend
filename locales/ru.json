@@ -255,7 +255,9 @@
           "title": "Пока нет сохранённых адресов",
           "description": "Здесь появятся адреса, добавленные на этой странице или при оформлении заказа."
         }
-      }
+      },
+      "captcha_failed": "Проверка безопасности не пройдена. Попробуйте ещё раз.",
+      "captcha_unavailable": "Проверка безопасности временно недоступна. Попробуйте через несколько минут."
     },
     "placeholders": {
       "enter_value": "Введите значение",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Слишком много неверных кодов. Подождите несколько минут и войдите снова.",
           "mfa_provider_not_available": "Не удаётся отправить код для входа на этот аккаунт. Обратитесь к администратору.",
           "two_factor_unavailable": "Для этого аккаунта нужен второй шаг входа, но он недоступен. Обратитесь к администратору.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Пройдите проверку безопасности, чтобы продолжить.",
+          "captcha_invalid": "Проверка безопасности не пройдена. Попробуйте ещё раз.",
+          "captcha_unavailable": "Проверка безопасности временно недоступна. Попробуйте через несколько минут."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Проверка пройдена. Переключаемся на представление клиента…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Не удалось загрузить отчёт",
           "description": "Проверьте подключение и попробуйте снова."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Быстрая проверка безопасности",
+        "text": "Чтобы защитить ваш аккаунт, подтвердите, что вы не робот. Это займёт мгновение."
+      },
+      "widget": {
+        "loading": "Загружаем проверку…",
+        "load_error": "Не удалось загрузить проверку. Проверьте подключение и попробуйте ещё раз.",
+        "retry": "Повторить",
+        "simulator_button": "Я не робот",
+        "simulator_note": "Тестовая проверка: в магазине включён симулятор captcha."
       }
     }
   },

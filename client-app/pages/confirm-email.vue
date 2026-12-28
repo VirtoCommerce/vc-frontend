@@ -51,9 +51,15 @@
         {{ $t("pages.confirm_email.email_confirmation_failed_text") }}
       </span>
 
-      <span v-if="linkSentSuccessfully === false">
+      <span v-if="linkSentSuccessfully === false && !captchaError">
         {{ $t("pages.confirm_email.link_sent_error_text") }}
       </span>
+    </div>
+
+    <div role="alert">
+      <VcAlert v-if="captchaError" class="confirm-email__captcha-error" color="danger" size="sm" variant="soft" icon>
+        {{ captchaError }}
+      </VcAlert>
     </div>
 
     <VcButton :loading="loading" min-width="12rem" @click="resendLink">
@@ -71,6 +77,7 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead, useRouteQueryParam } from "@/core/composables";
 import { useUser } from "@/shared/account";
+import { getCaptchaErrorMessageKey } from "@/shared/captcha";
 import type { CustomIdentityResultType } from "@/core/api/graphql/types";
 
 const { t } = useI18n();
@@ -88,8 +95,23 @@ const loaded = ref(false);
 const emailConfirmed = ref(false);
 const linkSentSuccessfully = ref<boolean | undefined>();
 
+const captchaError = ref<string>();
+
 async function resendLink(): Promise<void> {
-  linkSentSuccessfully.value = await sendVerifyEmail(userId.value);
+  captchaError.value = undefined;
+
+  try {
+    linkSentSuccessfully.value = await sendVerifyEmail(userId.value, { handlesCaptchaErrors: true });
+  } catch (error) {
+    // The security check was closed, failed or is down: say so on the page, the button sends again
+    const messageKey = getCaptchaErrorMessageKey(error);
+    if (!messageKey) {
+      throw error;
+    }
+
+    captchaError.value = t(messageKey);
+    linkSentSuccessfully.value = false;
+  }
 
   emailConfirmed.value = false;
 }
@@ -114,6 +136,10 @@ void invoke(async () => {
 
   &__text {
     @apply mb-10 max-w-md;
+  }
+
+  &__captcha-error {
+    @apply -mt-4 mb-6 max-w-md;
   }
 
   &__subtitle {

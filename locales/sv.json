@@ -255,7 +255,9 @@
           "title": "Inga sparade adresser ännu",
           "description": "Adresser som du lägger till här eller i kassan visas här."
         }
-      }
+      },
+      "captcha_failed": "Säkerhetskontrollen godkändes inte. Försök igen.",
+      "captcha_unavailable": "Säkerhetskontrollen är tillfälligt otillgänglig. Försök igen om några minuter."
     },
     "placeholders": {
       "enter_value": "Ange ett värde",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "För många felaktiga koder. Vänta några minuter och logga in igen.",
           "mfa_provider_not_available": "Vi kan inte skicka en inloggningskod till det här kontot. Kontakta din administratör.",
           "two_factor_unavailable": "Det här kontot kräver ett andra inloggningssteg, men det är inte tillgängligt. Kontakta administratören.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Slutför säkerhetskontrollen för att fortsätta.",
+          "captcha_invalid": "Säkerhetskontrollen godkändes inte. Försök igen.",
+          "captcha_unavailable": "Säkerhetskontrollen är tillfälligt otillgänglig. Försök igen om några minuter."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Verifiering lyckades. Växlar till kundvyn…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Kunde inte läsa in rapporten",
           "description": "Kontrollera anslutningen och försök igen."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Snabb säkerhetskontroll",
+        "text": "Bekräfta att du inte är en robot för att skydda ditt konto. Det tar bara ett ögonblick."
+      },
+      "widget": {
+        "loading": "Läser in kontrollen…",
+        "load_error": "Kontrollen kunde inte läsas in. Kontrollera anslutningen och försök igen.",
+        "retry": "Försök igen",
+        "simulator_button": "Jag är inte en robot",
+        "simulator_note": "Testkontroll: den här butiken använder captcha-simulatorn."
       }
     }
   },

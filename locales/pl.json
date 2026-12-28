@@ -255,7 +255,9 @@
           "title": "Nie ma jeszcze zapisanych adresów",
           "description": "Tutaj pojawią się adresy dodane na tej stronie lub podczas realizacji zamówienia."
         }
-      }
+      },
+      "captcha_failed": "Kontrola bezpieczeństwa nie powiodła się. Spróbuj ponownie.",
+      "captcha_unavailable": "Kontrola bezpieczeństwa jest chwilowo niedostępna. Spróbuj ponownie za kilka minut."
     },
     "placeholders": {
       "enter_value": "Proszę wprowadzić wartość",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Zbyt wiele nieprawidłowych kodów. Odczekaj kilka minut i zaloguj się ponownie.",
           "mfa_provider_not_available": "Nie możemy wysłać kodu logowania na to konto. Skontaktuj się z administratorem.",
           "two_factor_unavailable": "To konto wymaga drugiego kroku logowania, ale jest on niedostępny. Skontaktuj się z administratorem.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Ukończ kontrolę bezpieczeństwa, aby kontynuować.",
+          "captcha_invalid": "Kontrola bezpieczeństwa nie powiodła się. Spróbuj ponownie.",
+          "captcha_unavailable": "Kontrola bezpieczeństwa jest chwilowo niedostępna. Spróbuj ponownie za kilka minut."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Weryfikacja udana. Przełączanie do widoku klienta…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Nie udało się wczytać raportu",
           "description": "Sprawdź połączenie i spróbuj ponownie."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Szybka kontrola bezpieczeństwa",
+        "text": "Aby chronić konto, potwierdź, że nie jesteś robotem. To zajmie chwilę."
+      },
+      "widget": {
+        "loading": "Ładowanie kontroli…",
+        "load_error": "Nie udało się załadować kontroli. Sprawdź połączenie i spróbuj ponownie.",
+        "retry": "Spróbuj ponownie",
+        "simulator_button": "Nie jestem robotem",
+        "simulator_note": "Kontrola testowa: ten sklep używa symulatora captcha."
       }
     }
   },

@@ -255,7 +255,9 @@
           "title": "Ei vielä tallennettuja osoitteita",
           "description": "Tällä sivulla tai kassalla lisäämäsi osoitteet näkyvät täällä."
         }
-      }
+      },
+      "captcha_failed": "Turvatarkistus ei onnistunut. Yritä uudelleen.",
+      "captcha_unavailable": "Turvatarkistus ei ole tilapäisesti käytettävissä. Yritä uudelleen muutaman minuutin kuluttua."
     },
     "placeholders": {
       "enter_value": "Syötä arvo",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Liian monta virheellistä koodia. Odota muutama minuutti ja kirjaudu uudelleen.",
           "mfa_provider_not_available": "Tälle tilille ei voi lähettää kirjautumiskoodia. Ota yhteyttä järjestelmänvalvojaan.",
           "two_factor_unavailable": "Tämä tili vaatii toisen kirjautumisvaiheen, mutta se ei ole käytettävissä. Ota yhteyttä järjestelmänvalvojaan.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Suorita turvatarkistus jatkaaksesi.",
+          "captcha_invalid": "Turvatarkistus ei onnistunut. Yritä uudelleen.",
+          "captcha_unavailable": "Turvatarkistus ei ole tilapäisesti käytettävissä. Yritä uudelleen muutaman minuutin kuluttua."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Vahvistus onnistui. Vaihdetaan asiakasnäkymään…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Raporttia ei voitu ladata",
           "description": "Tarkista yhteys ja yritä uudelleen."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Nopea turvatarkistus",
+        "text": "Suojataksesi tilisi vahvista, ettet ole robotti. Tämä vie vain hetken."
+      },
+      "widget": {
+        "loading": "Ladataan tarkistusta…",
+        "load_error": "Tarkistusta ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
+        "retry": "Yritä uudelleen",
+        "simulator_button": "En ole robotti",
+        "simulator_note": "Testitarkistus: tämä kauppa käyttää captcha-simulaattoria."
       }
     }
   },

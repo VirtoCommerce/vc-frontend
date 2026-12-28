@@ -255,7 +255,9 @@
           "title": "Noch keine gespeicherten Adressen",
           "description": "Adressen, die Sie auf dieser Seite oder an der Kasse hinzufügen, erscheinen hier."
         }
-      }
+      },
+      "captcha_failed": "Die Sicherheitsprüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
+      "captcha_unavailable": "Die Sicherheitsprüfung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in einigen Minuten erneut."
     },
     "placeholders": {
       "enter_value": "Bitte geben Sie einen Wert ein",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Zu viele falsche Codes. Warten Sie einige Minuten und melden Sie sich erneut an.",
           "mfa_provider_not_available": "Wir können an dieses Konto keinen Anmeldecode senden. Bitte wenden Sie sich an Ihren Administrator.",
           "two_factor_unavailable": "Für dieses Konto ist ein zweiter Anmeldeschritt erforderlich, der jedoch nicht verfügbar ist. Wenden Sie sich an Ihren Administrator.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Bitte schließen Sie die Sicherheitsprüfung ab, um fortzufahren.",
+          "captcha_invalid": "Die Sicherheitsprüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
+          "captcha_unavailable": "Die Sicherheitsprüfung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in einigen Minuten erneut."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Überprüfung erfolgreich. Wechsel zur Kundenansicht…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Der Bericht konnte nicht geladen werden",
           "description": "Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Kurze Sicherheitsprüfung",
+        "text": "Bestätigen Sie zum Schutz Ihres Kontos, dass Sie kein Roboter sind. Das dauert nur einen Moment."
+      },
+      "widget": {
+        "loading": "Prüfung wird geladen…",
+        "load_error": "Die Prüfung konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "retry": "Erneut versuchen",
+        "simulator_button": "Ich bin kein Roboter",
+        "simulator_note": "Testprüfung: Dieser Shop verwendet den Captcha-Simulator."
       }
     }
   },

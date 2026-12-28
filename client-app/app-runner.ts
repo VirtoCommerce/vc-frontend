@@ -49,6 +49,7 @@ import { getPreviewBootOptions as getPageBuilderPreviewBoot } from "@/plugins/bu
 import { createRouter } from "@/router";
 import { useUser } from "@/shared/account";
 import { registerAccountDashboardBlocks } from "@/shared/account/dashboard-blocks";
+import { installCaptchaChallengeHandler } from "@/shared/captcha";
 import ProductBlocks from "@/shared/catalog/components/product";
 import { usePageLayout } from "@/shared/layout/composables/usePageLayout";
 import { useNotifications } from "@/shared/notification";
@@ -286,6 +287,10 @@ export default async () => {
   if (isAuthenticated.value || themeContext.value.storeSettings.anonymousUsersAllowed) {
     void fetchCatalogMenu();
   }
+
+  // Shows the security check whenever the backend asks for one, then repeats the request.
+  // Before the modules: a module that sets its own handler in `init()` replaces this one.
+  installCaptchaChallengeHandler();
 
   // The account dashboard's blocks, before the app mounts — as each module below registers its own in `init()`.
   registerAccountDashboardBlocks();

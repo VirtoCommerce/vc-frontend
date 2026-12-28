@@ -156,6 +156,7 @@ import { object, ref as yupRef, string } from "yup";
 import { checkEmailUniqueness } from "@/core/api/graphql/account";
 import { usePageHead, useErrorsTranslator, useAnalytics } from "@/core/composables";
 import { PasswordTips, RegistrationKind, usePasswordRequirements, useUser } from "@/shared/account";
+import { getCaptchaErrorMessageKey } from "@/shared/captcha";
 import type { AccountCreationResultType, RegistrationErrorType } from "@/core/api/graphql/types";
 
 const router = useRouter();
@@ -245,23 +246,40 @@ const onSubmit = handleSubmit(async (data) => {
 
   commonErrors.value = [];
 
-  if (registrationKind.value === RegistrationKind.personal) {
-    result = await registerUser({
-      email: data.email.trim(),
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      userName: data.email.trim(),
-      password: data.password,
-    });
-  } else {
-    result = await registerOrganization({
-      organizationName: data.organizationName?.trim(),
-      email: data.email.trim(),
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      userName: data.email.trim(),
-      password: data.password,
-    });
+  try {
+    if (registrationKind.value === RegistrationKind.personal) {
+      result = await registerUser(
+        {
+          email: data.email.trim(),
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          userName: data.email.trim(),
+          password: data.password,
+        },
+        { handlesCaptchaErrors: true },
+      );
+    } else {
+      result = await registerOrganization(
+        {
+          organizationName: data.organizationName?.trim(),
+          email: data.email.trim(),
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          userName: data.email.trim(),
+          password: data.password,
+        },
+        { handlesCaptchaErrors: true },
+      );
+    }
+  } catch (error) {
+    // The security check was closed, failed or is down: say so at the form, the user can submit again
+    const messageKey = getCaptchaErrorMessageKey(error);
+    if (messageKey) {
+      commonErrors.value = [t(messageKey)];
+      return;
+    }
+
+    throw error;
   }
 
   if (result.succeeded) {

@@ -255,7 +255,9 @@
           "title": "Nessun indirizzo salvato per ora",
           "description": "Qui compariranno gli indirizzi che aggiungi in questa pagina o al checkout."
         }
-      }
+      },
+      "captcha_failed": "Il controllo di sicurezza non è stato superato. Riprova.",
+      "captcha_unavailable": "Il controllo di sicurezza non è temporaneamente disponibile. Riprova tra qualche minuto."
     },
     "placeholders": {
       "enter_value": "Inserisci un valore",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Troppi codici errati. Attendi qualche minuto e accedi di nuovo.",
           "mfa_provider_not_available": "Non è possibile inviare un codice di accesso a questo account. Contatta il tuo amministratore.",
           "two_factor_unavailable": "Questo account richiede un secondo passaggio di accesso, ma non è disponibile. Contatta l'amministratore.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Completa il controllo di sicurezza per continuare.",
+          "captcha_invalid": "Il controllo di sicurezza non è stato superato. Riprova.",
+          "captcha_unavailable": "Il controllo di sicurezza non è temporaneamente disponibile. Riprova tra qualche minuto."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Verifica riuscita. Passaggio alla vista cliente…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Impossibile caricare il report",
           "description": "Controlla la connessione e riprova."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Controllo di sicurezza rapido",
+        "text": "Per proteggere il tuo account, conferma di non essere un robot. Ci vuole un attimo."
+      },
+      "widget": {
+        "loading": "Caricamento del controllo…",
+        "load_error": "Impossibile caricare il controllo. Verifica la connessione e riprova.",
+        "retry": "Riprova",
+        "simulator_button": "Non sono un robot",
+        "simulator_note": "Controllo di prova: questo negozio usa il simulatore captcha."
       }
     }
   },

@@ -72,6 +72,11 @@ vi.mock("@/shared/account", () => ({
 }));
 // Imported by its own path, so the barrel mock above does not cover it; the real module reaches the GraphQL client.
 vi.mock("@/shared/account/dashboard-blocks", () => ({ registerAccountDashboardBlocks: vi.fn() }));
+vi.mock("@/shared/captcha", () => ({
+  installCaptchaChallengeHandler: () => {
+    order.push("installCaptchaChallengeHandler");
+  },
+}));
 
 const LANGUAGES = {
   currentLanguage: ref({ cultureName: "en-US" }),
@@ -166,7 +171,11 @@ vi.mock("@/modules/mfa", () => ({ init: vi.fn() }));
 vi.mock("@/modules/news", () => ({ init: vi.fn() }));
 vi.mock("@/modules/purchase-requests", () => ({ initialize: vi.fn() }));
 vi.mock("@/modules/push-messages", () => ({ init: vi.fn() }));
-vi.mock("@/modules/quotes", () => ({ init: vi.fn() }));
+vi.mock("@/modules/quotes", () => ({
+  init: () => {
+    order.push("initModuleQuotes");
+  },
+}));
 vi.mock("@/modules/returns", () => ({ init: vi.fn() }));
 vi.mock("@/modules/skyflow", () => ({ init: vi.fn() }));
 vi.mock("@/modules/punchout", () => ({ init: vi.fn() }));
@@ -268,6 +277,14 @@ describe("app-runner boot order", () => {
     expect(order.indexOf("setUser"), "setUser did not run before the loader").toBeGreaterThan(-1);
     expect(order.indexOf("setUser")).toBeLessThan(loaderAt);
   });
+  it("sets the default captcha dialog before the modules, so a handler a module sets wins", async () => {
+    await runBoot();
+
+    const installedAt = order.indexOf("installCaptchaChallengeHandler");
+    expect(installedAt, `order was ${order.join(" -> ")}`).toBeGreaterThan(-1);
+    expect(order.indexOf("initModuleQuotes")).toBeGreaterThan(installedAt);
+  });
+
   describe("discovery wiring", () => {
     const PLUGINS = [{ id: "sales-rep" }] as unknown as readonly IPlatformPlugin[];
 

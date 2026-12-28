@@ -1,10 +1,12 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorHandler, HttpError, toServerError, useFetch } from "@/core/api/common";
+import { CAPTCHA_TOKEN_HEADER, isCaptchaCode, isCaptchaRetryableCode, requestCaptchaToken } from "@/core/captcha";
 import { useAnalytics, useAuth } from "@/core/composables";
 import { Logger } from "@/core/utilities";
 import { useSignMeIn } from "@/shared/account/composables";
 import type { IdentityErrorType } from "@/core/api/graphql/types";
+import type { CaptchaChallengeType } from "@/core/captcha";
 
 export interface ICodeSignInResponse {
   succeeded: boolean;
@@ -13,9 +15,45 @@ export interface ICodeSignInResponse {
   tokensDiscarded?: boolean;
 }
 
+interface ISendCodeResult<TResponse> {
+  response?: TResponse;
+  /** Why the platform refused the request for a captcha */
+  challenge?: CaptchaChallengeType;
+}
+
 interface IExchangeCodeOptions {
   onExchanged: () => Promise<unknown>;
   trackAnalytics?: boolean;
+}
+
+async function postCode<TResponse>(
+  url: string,
+  body: Record<string, unknown>,
+  captchaToken?: string,
+): Promise<ISendCodeResult<TResponse>> {
+  let challenge: CaptchaChallengeType | undefined;
+
+  const { data } = await useFetch(
+    url,
+    { headers: captchaToken ? { [CAPTCHA_TOKEN_HEADER]: captchaToken } : {} },
+    {
+      onFetchError: (context) => {
+        const captcha = (context.data as { captcha?: CaptchaChallengeType } | null)?.captcha;
+
+        if (isCaptchaCode(captcha?.code)) {
+          // The form shows a captcha refusal itself
+          challenge = captcha;
+        } else if (context.response?.status !== HttpError.BAD_REQUEST) {
+          errorHandler(toServerError(context.error, context.response?.status), JSON.stringify(context.error));
+        }
+        return context;
+      },
+    },
+  )
+    .post(body)
+    .json<TResponse>();
+
+  return { response: data.value ?? undefined, challenge };
 }
 
 export function useCodeSignIn(loginMethod: string) {
@@ -33,21 +71,29 @@ export function useCodeSignIn(loginMethod: string) {
     resetSignInErrors();
 
     try {
-      const { data } = await useFetch(url, {
-        onFetchError: (context) => {
-          if (context.response?.status !== HttpError.BAD_REQUEST) {
-            errorHandler(toServerError(context.error, context.response?.status), JSON.stringify(context.error));
-          }
-          return context;
-        },
-      })
-        .post(body)
-        .json<TResponse>();
+      let result = await postCode<TResponse>(url, body);
 
-      return data.value ?? undefined;
+      if (result.challenge && isCaptchaRetryableCode(result.challenge.code)) {
+        const captchaToken = await requestCaptchaToken(result.challenge);
+
+        if (captchaToken) {
+          result = await postCode<TResponse>(url, body, captchaToken);
+        }
+      }
+
+      if (result.challenge) {
+        return { succeeded: false, error: getCaptchaError(result.challenge) } as TResponse;
+      }
+
+      return result.response;
     } finally {
       loading.value = false;
     }
+  }
+
+  /** The sign-in form's messages are named by the lower-case code, as /connect/token returns it. */
+  function getCaptchaError({ code }: CaptchaChallengeType): IdentityErrorType {
+    return { ...getGenericError(), code: code?.toLowerCase() };
   }
 
   async function exchangeCode(

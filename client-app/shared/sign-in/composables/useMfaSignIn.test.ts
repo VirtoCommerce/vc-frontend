@@ -162,10 +162,12 @@ describe("useMfaSignIn", () => {
   it("resendCode leaves a 400 to the form and reports any other failure globally", async () => {
     const fetchState = await getFetchState();
     let onFetchError: ((context: { response: { status: number } | null; error: unknown }) => unknown) | undefined;
-    fetchState.useFetch.mockImplementation((_url: string, options: { onFetchError: typeof onFetchError }) => {
-      onFetchError = options.onFetchError;
-      return { post: () => ({ json: () => Promise.resolve(fetchState.fetchResult) }) };
-    });
+    fetchState.useFetch.mockImplementation(
+      (_url: string, _init: RequestInit, options: { onFetchError: typeof onFetchError }) => {
+        onFetchError = options.onFetchError;
+        return { post: () => ({ json: () => Promise.resolve(fetchState.fetchResult) }) };
+      },
+    );
 
     const { resendCode } = await getComposable();
     await resendCode("token-1");

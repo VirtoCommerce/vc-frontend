@@ -255,7 +255,9 @@
           "title": "No saved addresses yet",
           "description": "Addresses you add here or at checkout will appear here."
         }
-      }
+      },
+      "captcha_failed": "The security check was not passed. Please try again.",
+      "captcha_unavailable": "The security check is temporarily unavailable. Please try again in a few minutes."
     },
     "placeholders": {
       "enter_value": "Enter a value",
@@ -564,7 +566,10 @@
           "code_attempts_exceeded": "Too many incorrect codes. Wait a few minutes and sign in again.",
           "mfa_provider_not_available": "We can't send a sign-in code to this account. Please contact your administrator.",
           "two_factor_unavailable": "This account requires a second sign-in step, but it is not available. Contact your administrator.",
-          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed"
+          "two_factor_required": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "Please complete the security check to continue.",
+          "captcha_invalid": "The security check was not passed. Please try again.",
+          "captcha_unavailable": "The security check is temporarily unavailable. Please try again in a few minutes."
         }
       },
       "impersonate_form": {
@@ -577,6 +582,9 @@
         "success": "Verification successful. Switching to customer view…",
         "errors": {
           "login_failed": "@:shared.account.sign_in_form.errors.login_failed",
+          "captcha_required": "@:shared.account.sign_in_form.errors.captcha_required",
+          "captcha_invalid": "@:shared.account.sign_in_form.errors.captcha_invalid",
+          "captcha_unavailable": "@:shared.account.sign_in_form.errors.captcha_unavailable",
           "user_is_temporary_locked_out": "@:shared.account.sign_in_form.errors.user_is_temporary_locked_out",
           "user_is_locked_out": "@:shared.account.sign_in_form.errors.user_is_locked_out",
           "email_verification_is_required": "@:shared.account.sign_in_form.errors.email_verification_is_required",
@@ -1399,6 +1407,19 @@
           "title": "Couldn't load the report",
           "description": "Check your connection and try again."
         }
+      }
+    },
+    "captcha": {
+      "modal": {
+        "title": "Quick security check",
+        "text": "To protect your account, confirm that you are not a robot. It takes a moment."
+      },
+      "widget": {
+        "loading": "Loading the check…",
+        "load_error": "The check could not be loaded. Check your connection and try again.",
+        "retry": "Try again",
+        "simulator_button": "I'm not a robot",
+        "simulator_note": "Test check: this store uses the captcha simulator."
       }
     }
   },
