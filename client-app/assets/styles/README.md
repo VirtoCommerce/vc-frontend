@@ -255,7 +255,8 @@ A token an element sets on itself (`--vc-button-radius` on `.vc-input` and `.vc-
 overridden on that element's block, not on `html`: in the design's `blocks/<block>.scss`
 (`vc-input.scss`, `vc-date-range-input.scss`), or on that block in `_custom.scss`. Tooltips and
 dropdown menus set `--vc-popover-radius` on their popover the same way; set `--vc-tooltip-radius`
-and `--vc-dropdown-menu-radius` instead, on `html` as usual.
+and `--vc-dropdown-menu-radius` instead, on `html` as usual. `VcActionMenu` passes its radius to its
+popover as a prop, so it does not follow `--vc-popover-radius` either: set `--vc-action-menu-radius`.
 Soft's organization switcher and preferences menu set `--vc-popover-padding` and
 `--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way (the preferences
 menu's padding in both designs), and their panels subtract both from the card's size (20rem × 50vh; 38.75rem,
@@ -688,6 +689,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-heading-font-style` | Italic or upright bare `h1`–`h6` | `inherit` |
 | `--vc-heading-text-transform` | The letter case of bare `h1`–`h6` | `inherit` |
 | `--vc-heading-letter-spacing` | The letter spacing of bare `h1`–`h6` | `inherit` |
+| `--vc-action-menu-radius` | VcActionMenu panel corners | `var(--vc-radius)` |
 | `--vc-alert-radius` | VcAlert corners | `var(--vc-radius)` |
 | `--vc-badge-radius` | VcBadge corners | `var(--vc-radius)` |
 | `--vc-button-radius` | VcButton corners. VcInput and VcDateRangeInput set it on themselves for their buttons (see [Two ways a design changes the look](#two-ways-a-design-changes-the-look)) | `var(--vc-radius)` |
@@ -708,7 +710,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
 | `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header and footer plates | Not set: classic reads it nowhere |
-| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
+| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover; VcActionMenu does not read it | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
 | `--vc-product-price-font-size` | VcProductPrice font size | `var(--vc-font-size-base)`; its size modifiers set their own |
