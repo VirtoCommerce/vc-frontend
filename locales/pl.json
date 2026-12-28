@@ -135,7 +135,7 @@
       "properties": "Właściwości",
       "price_per_item": "Cena za sztukę",
       "created": "Utworzono",
-      "purchase_order_number": "Numer zamówienia",
+      "purchase_order_number": "Numer zamówienia zakupu",
       "promotion_code": "Kod promocyjny",
       "secure_checkout": "Bezpieczne zakupy",
       "creates": "Tworzy",
@@ -1422,7 +1422,8 @@
         "title": "Potwierdzenie zamówienia",
         "number": "Nr zamówienia",
         "date": "Data zamówienia",
-        "total": "Razem ({currency})"
+        "total": "Razem ({currency})",
+        "cancel_reason": "Powód anulowania"
       },
       "cart": {
         "title": "Wycena koszyka",

@@ -16,6 +16,7 @@ export type AnyAddressType = {
   regionId?: string;
   regionName?: string;
   name?: string;
+  organization?: string;
   geoLocation?: string;
   workingHours?: string;
   availabilityNote?: string;

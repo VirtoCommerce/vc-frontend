@@ -1422,7 +1422,8 @@
         "title": "注文確認書",
         "number": "注文番号",
         "date": "注文日",
-        "total": "合計（{currency}）"
+        "total": "合計（{currency}）",
+        "cancel_reason": "キャンセル理由"
       },
       "cart": {
         "title": "カート見積書",

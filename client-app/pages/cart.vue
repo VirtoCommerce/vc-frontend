@@ -41,7 +41,7 @@
         <RecentlyBrowsedProducts
           v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
           :products="recentlyBrowsedProducts"
-          class="mt-5"
+          class="mt-5 print:hidden"
         />
       </template>
 
@@ -73,18 +73,18 @@
           <GiftsSection
             v-if="$cfg.checkout_gifts_enabled && availableExtendedGifts.length"
             :gifts="availableExtendedGifts"
-            class="mt-5"
+            class="mt-5 print:hidden"
             @toggle:gift="toggleGift"
           />
 
           <!-- Sections for single page checkout -->
-          <template v-if="isSinglePageCheckout">
+          <div v-if="isSinglePageCheckout" class="print:hidden">
             <ShippingDetailsSection v-if="isShippingSectionVisible" class="mt-5" />
 
             <BillingDetailsSection v-if="isPaymentSectionVisible" :cart="cart" />
 
             <OrderCommentSection v-if="isCommentSectionVisible" v-model:comment="comment" class="mt-5" />
-          </template>
+          </div>
 
           <CartForLater
             v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
@@ -98,7 +98,7 @@
           <RecentlyBrowsedProducts
             v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
             :products="recentlyBrowsedProducts"
-            class="mt-5"
+            class="mt-5 print:hidden"
           />
 
           <template #sidebar>

@@ -81,6 +81,7 @@
       "title": "Oferta",
       "number": "Nr oferty",
       "date": "Data oferty",
+      "valid_until": "Ważna do",
       "total": "Suma oferty ({currency})",
       "note": "Ceny w ofercie obowiązują pod warunkiem przyjęcia zamówienia przez sprzedawcę. Ta oferta nie jest fakturą."
     }

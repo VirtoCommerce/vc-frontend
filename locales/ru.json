@@ -135,7 +135,7 @@
       "properties": "Свойства",
       "price_per_item": "Цена за единицу",
       "created": "Создано",
-      "purchase_order_number": "Номер заказа",
+      "purchase_order_number": "Номер заказа на закупку",
       "promotion_code": "Промокод",
       "secure_checkout": "Безопасная оплата",
       "creates": "Создает",
@@ -1422,7 +1422,8 @@
         "title": "Подтверждение заказа",
         "number": "Заказ №",
         "date": "Дата заказа",
-        "total": "Итого ({currency})"
+        "total": "Итого ({currency})",
+        "cancel_reason": "Причина отмены"
       },
       "cart": {
         "title": "Расчёт корзины",

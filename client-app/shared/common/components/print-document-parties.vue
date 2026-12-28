@@ -1,7 +1,7 @@
 <template>
   <section v-if="hasParties" class="print-document-parties" data-test-id="print-document-parties-section">
     <div v-if="billingAddress" class="print-document-parties__party">
-      <VcTypography tag="h2" class="print-document-parties__label">
+      <VcTypography tag="h2" variant="base" class="print-document-parties__label">
         {{ $t("shared.print_document.bill_to") }}
       </VcTypography>
 
@@ -9,7 +9,7 @@
     </div>
 
     <div v-if="shippingAddress" class="print-document-parties__party">
-      <VcTypography tag="h2" class="print-document-parties__label">
+      <VcTypography tag="h2" variant="base" class="print-document-parties__label">
         {{ shippingAddressLabel ?? $t("shared.print_document.ship_to") }}
       </VcTypography>
 
@@ -17,7 +17,7 @@
     </div>
 
     <div v-if="terms.length" class="print-document-parties__party">
-      <VcTypography tag="h2" class="print-document-parties__label">
+      <VcTypography tag="h2" variant="base" class="print-document-parties__label">
         {{ $t("shared.print_document.shipping_and_payment") }}
       </VcTypography>
 
@@ -70,9 +70,9 @@ const hasParties = computed(() => !!props.billingAddress || !!props.shippingAddr
     --vc-typography-font-size: theme("fontSize.xxs");
     --vc-typography-font-weight: theme("fontWeight.bold");
     --vc-typography-color: theme("colors.neutral.600");
-    --vc-typography-letter-spacing: theme("letterSpacing.wider");
+    --vc-typography-text-transform: uppercase;
 
-    @apply mb-1;
+    @apply mb-1 tracking-wider;
   }
 
   &__terms {

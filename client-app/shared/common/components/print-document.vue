@@ -10,7 +10,7 @@
       </div>
 
       <div class="print-document__id">
-        <VcTypography tag="h1" class="print-document__title">{{ title }}</VcTypography>
+        <VcTypography tag="h1" variant="base" class="print-document__title">{{ title }}</VcTypography>
 
         <dl class="print-document__fields">
           <template v-for="field in filledFields" :key="field.label">
@@ -109,6 +109,14 @@
 
           <td class="print-document__cell print-document__cell--number">
             <VcPriceDisplay v-if="row.item.extendedPrice" :value="row.item.extendedPrice" />
+
+            <span
+              v-if="row.listTotal"
+              class="print-document__list-price"
+              data-test-id="print-document-list-total-label"
+            >
+              <VcPriceDisplay :value="row.listTotal" />
+            </span>
           </td>
         </tr>
       </tbody>
@@ -117,7 +125,9 @@
     <section class="print-document__end">
       <div class="print-document__notes">
         <div v-for="note in notes" :key="note.text" class="print-document__note">
-          <VcTypography v-if="note.label" tag="h2" class="print-document__note-label">{{ note.label }}</VcTypography>
+          <VcTypography v-if="note.label" tag="h2" variant="base" class="print-document__note-label">
+            {{ note.label }}
+          </VcTypography>
 
           <p class="print-document__note-text" :class="{ 'print-document__note-text--plain': !note.label }">
             {{ note.text }}
@@ -157,7 +167,6 @@ import { useHead } from "@unhead/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { PRINT_DOCUMENT_ATTRIBUTE, useBrandProfile, usePrintPageFooter, useWhiteLabeling } from "@/core/composables";
-import { getPropertyValue } from "@/core/utilities";
 import { CONFIGURABLE_SECTION_TYPES } from "@/shared/catalog/constants/configurableProducts";
 import { usePrintDate } from "../composables/usePrintDocumentGroups";
 import PrintDocumentParties from "./print-document-parties.vue";
@@ -167,6 +176,7 @@ import type {
   PrintDocumentNoteType,
   PrintDocumentTotalType,
 } from "../types";
+import type { MoneyType } from "@/core/api/graphql/types";
 import type { AnyAddressType, PreparedLineItemType } from "@/core/types";
 
 interface IProps {
@@ -183,8 +193,6 @@ interface IProps {
   shippingMethod?: string;
   paymentMethod?: string;
   groups: PrintDocumentItemGroupType[];
-  /** Prints an item's list price under its unit price when the two differ, as a quote shows a discount. */
-  withListPrice?: boolean;
   totals: PrintDocumentTotalType[];
   notes?: PrintDocumentNoteType[];
 }
@@ -216,7 +224,9 @@ const rowGroups = computed(() => {
         index: ++index,
         item,
         details: getDetails(item),
-        listPrice: getListPrice(item),
+        // The amounts before the item's own discount: the subtotal is the sum of these.
+        listPrice: getUndiscounted(item.listPrice, item.actualPrice),
+        listTotal: getUndiscounted(item.listTotal, item.extendedPrice),
       })),
     }));
 });
@@ -239,8 +249,9 @@ useHead({ htmlAttrs: { [PRINT_DOCUMENT_ATTRIBUTE]: "" } });
 function getDetails(item: PreparedLineItemType): string[] {
   const sku = item.sku ? [t("shared.print_document.detail", { label: t("common.labels.sku"), value: item.sku })] : [];
 
+  // The values are already formatted for display.
   const properties = (item.properties ?? [])
-    .map((property) => ({ label: property.label || property.name, value: getPropertyValue(property) }))
+    .map((property) => ({ label: property.label || property.name, value: String(property.value ?? "") }))
     .filter((property) => !!property.value)
     .map((property) => t("shared.print_document.detail", property));
 
@@ -273,10 +284,8 @@ function getConfigurationText(configurationItem: NonNullable<PreparedLineItemTyp
   }
 }
 
-function getListPrice(item: PreparedLineItemType) {
-  const { listPrice, actualPrice } = item;
-
-  return props.withListPrice && listPrice && listPrice.amount !== actualPrice?.amount ? listPrice : undefined;
+function getUndiscounted(list: MoneyType | undefined, actual: MoneyType | undefined): MoneyType | undefined {
+  return list && actual && list.amount !== actual.amount ? list : undefined;
 }
 </script>
 
@@ -313,8 +322,9 @@ function getListPrice(item: PreparedLineItemType) {
   &__title {
     --vc-typography-font-size: theme("fontSize.2xl");
     --vc-typography-font-weight: theme("fontWeight.black");
+    --vc-typography-text-transform: uppercase;
 
-    @apply mb-1.5;
+    @apply mb-1.5 font-heading leading-tight tracking-wide;
   }
 
   &__fields {
@@ -343,7 +353,7 @@ function getListPrice(item: PreparedLineItemType) {
     }
 
     &--quantity {
-      @apply w-12;
+      @apply w-20;
     }
   }
 
@@ -355,12 +365,16 @@ function getListPrice(item: PreparedLineItemType) {
     }
 
     &--number {
-      @apply text-end;
+      @apply text-end whitespace-nowrap;
     }
   }
 
+  &__group {
+    @apply break-inside-avoid break-after-avoid;
+  }
+
   &__group-title {
-    @apply pt-2.5 pb-1 text-xxs font-bold uppercase tracking-wider text-neutral-600;
+    @apply pt-2.5 pb-1 text-start text-xxs font-bold uppercase tracking-wider text-neutral-600;
   }
 
   &__row {
@@ -369,6 +383,8 @@ function getListPrice(item: PreparedLineItemType) {
 
   &__cell {
     @apply py-1.5 border-b border-neutral-200 align-top;
+
+    word-break: break-word;
 
     & + & {
       @apply ps-2;
@@ -407,9 +423,9 @@ function getListPrice(item: PreparedLineItemType) {
     --vc-typography-font-size: theme("fontSize.xxs");
     --vc-typography-font-weight: theme("fontWeight.bold");
     --vc-typography-color: theme("colors.neutral.600");
-    --vc-typography-letter-spacing: theme("letterSpacing.wider");
+    --vc-typography-text-transform: uppercase;
 
-    @apply mb-1;
+    @apply mb-1 tracking-wider;
   }
 
   &__note-text {

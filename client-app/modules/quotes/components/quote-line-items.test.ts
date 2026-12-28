@@ -57,7 +57,7 @@ describe("QuoteLineItems quantity without a tier quantity", () => {
 });
 
 function money(amount: number): MoneyType {
-  return { amount, formattedAmount: `$${amount}` } as MoneyType;
+  return { amount, formattedAmount: `$${amount}`, currency: { code: "USD" } } as MoneyType;
 }
 
 function mountWithPrices() {

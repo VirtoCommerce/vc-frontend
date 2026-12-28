@@ -81,6 +81,7 @@
       "title": "Presupuesto",
       "number": "N.º de presupuesto",
       "date": "Fecha del presupuesto",
+      "valid_until": "Válida hasta",
       "total": "Total del presupuesto ({currency})",
       "note": "Los precios presupuestados están sujetos a la aceptación del pedido por parte del vendedor. Este presupuesto no es una factura."
     }

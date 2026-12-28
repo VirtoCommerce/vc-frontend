@@ -135,7 +135,7 @@
       "properties": "Propriedades",
       "price_per_item": "Preço por item",
       "created": "Criado",
-      "purchase_order_number": "Número do Pedido",
+      "purchase_order_number": "Número do pedido de compra",
       "promotion_code": "Código Promocional",
       "secure_checkout": "Checkout Seguro",
       "creates": "Cria",
@@ -1422,7 +1422,8 @@
         "title": "Confirmação do pedido",
         "number": "N.º do pedido",
         "date": "Data do pedido",
-        "total": "Total ({currency})"
+        "total": "Total ({currency})",
+        "cancel_reason": "Motivo do cancelamento"
       },
       "cart": {
         "title": "Estimativa do carrinho",

@@ -7,7 +7,6 @@
     :billing-address="billingAddress"
     :shipping-address="shippingAddress"
     :groups="groups"
-    with-list-price
     :totals="totals"
     :notes="notes"
   />
@@ -38,6 +37,10 @@ const { getTotals } = usePrintDocumentTotals();
 const fields = computed(() => [
   { label: t("quote_details.print.number"), value: props.quote.number },
   { label: t("quote_details.print.date"), value: d(props.quote.createdDate, "short") },
+  {
+    label: t("quote_details.print.valid_until"),
+    value: props.quote.expirationDate ? d(props.quote.expirationDate, "short") : "",
+  },
   { label: t("quote_details.status"), value: props.quote.status ?? "" },
 ]);
 

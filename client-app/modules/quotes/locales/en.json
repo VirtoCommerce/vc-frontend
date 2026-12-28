@@ -81,6 +81,7 @@
       "title": "Quote",
       "number": "Quote no.",
       "date": "Quote date",
+      "valid_until": "Valid until",
       "total": "Quote total ({currency})",
       "note": "Quoted prices are subject to the seller's acceptance of the order. This quote is not an invoice."
     }

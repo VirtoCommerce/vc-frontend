@@ -1422,7 +1422,8 @@
         "title": "Orderbekräftelse",
         "number": "Ordernr",
         "date": "Orderdatum",
-        "total": "Totalt ({currency})"
+        "total": "Totalt ({currency})",
+        "cancel_reason": "Orsak till annullering"
       },
       "cart": {
         "title": "Kostnadsförslag för varukorg",
