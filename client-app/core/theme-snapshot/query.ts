@@ -40,6 +40,8 @@ export const THEME_SNAPSHOT_QUERY = `query ThemeSnapshot($domain: String, $store
 }`;
 
 export const DESIGNER_PREVIEW_PATH = "/designer-preview";
+/** The designer's link to a tab: the look it signed and its color scheme. */
+export const THEME_PREVIEW_PARAMS = { link: "themePreview", colorScheme: "colorScheme" } as const;
 
 export const URL_LOCALE_PATTERN = String.raw`^\/?(?<locale>[a-z]{2}(?:-[A-Z]{2})?)(\/|$)`;
 

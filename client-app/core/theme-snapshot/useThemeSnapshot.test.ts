@@ -47,27 +47,38 @@ describe("useThemeSnapshot", () => {
 
       expect(hasNoTheme.value).toBe(false);
     });
+  });
 
-    it("stays as it is while a late snapshot waits for the next navigation", async () => {
-      const { hasNoTheme, setLate, promoteLate } = await loadThemeSnapshot();
+  describe("a fork's boot that keeps a late snapshot for the next navigation", () => {
+    interface ILateSnapshotApi {
+      setLate(value: IPublishedTheme | null): void;
+      promoteLate(): boolean;
+    }
 
-      setLate(null);
-      expect(hasNoTheme.value).toBe(false);
+    it("shows it at once, and leaves nothing to the navigation", async () => {
+      const snapshot = await loadThemeSnapshot();
+      const { setLate, promoteLate }: ILateSnapshotApi = snapshot;
+      snapshot.setFailed(true);
 
-      promoteLate();
-      expect(hasNoTheme.value).toBe(true);
+      setLate(THEME);
+      expect(snapshot.published.value).toEqual(THEME);
+      expect(snapshot.hasFailed.value).toBe(false);
+      expect(snapshot.isRejected.value).toBe(false);
+
+      expect(promoteLate()).toBe(false);
+      expect(snapshot.published.value).toEqual(THEME);
     });
   });
 
   describe("isRejected", () => {
     it("stays after a later failure of another kind, until a snapshot is accepted", async () => {
-      const { isRejected, setFailed, setLate } = await loadThemeSnapshot();
+      const { isRejected, setFailed, setPublished } = await loadThemeSnapshot();
 
       setFailed(true);
       setFailed();
       expect(isRejected.value).toBe(true);
 
-      setLate(null);
+      setPublished(null);
       expect(isRejected.value).toBe(false);
     });
   });
@@ -105,6 +116,38 @@ describe("useThemeSnapshot", () => {
 
       setDraft({ styles: null });
       expect(theme.value?.styles).toBeUndefined();
+    });
+
+    it("takes the shown own design's styles, none when it has none, and the theme's again once it is gone", async () => {
+      const { theme, setPublished, setShownDesign } = await loadThemeSnapshot();
+      const design = { name: "sb-ocean", css: "", fonts: [], preset: { light: {} } };
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, styles: PUBLISHED_STYLES } });
+
+      setShownDesign({ ...design, styles: { shadow: "none" } });
+      expect(theme.value?.styles).toEqual({ shadow: "none" });
+
+      setShownDesign(design);
+      expect(theme.value?.styles).toBeUndefined();
+
+      setShownDesign(undefined);
+      expect(theme.value?.styles).toEqual(PUBLISHED_STYLES);
+    });
+  });
+
+  describe("theme design", () => {
+    const PUBLISHED = { name: "sb-published", cssUrl: "/published.css", fonts: [], preset: { light: {} } };
+    const BUILT = { name: "sb-draft", css: "", fonts: [], preset: { light: {} } };
+
+    it("shows a version with the published design, and a draft with the built one again", async () => {
+      const { theme, setPublished, setBuiltDesign, setDraft } = await loadThemeSnapshot();
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, design: PUBLISHED } });
+      setBuiltDesign(BUILT);
+
+      setDraft({ isVersion: true, design: null });
+      expect(theme.value?.design?.name).toBe("sb-published");
+
+      setDraft({});
+      expect(theme.value?.design?.name).toBe("sb-draft");
     });
   });
 

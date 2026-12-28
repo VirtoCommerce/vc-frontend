@@ -61,6 +61,15 @@ export function writeThemeVariables(preset: IThemeConfigPreset, darkPreset?: ITh
     sheet.deleteRule(0);
   }
 
+  addThemeVariables(sheet, preset, darkPreset);
+}
+
+/** The preset's variables under `:root`, or with a dark preset under `:root:not(.dark)` and `html.dark`. */
+export function addThemeVariables(
+  sheet: CSSStyleSheet,
+  preset: IThemeConfigPreset,
+  darkPreset?: IThemeConfigPreset,
+): void {
   if (darkPreset) {
     addPresetRule(sheet, ":root:not(.dark)", preset);
     addPresetRule(sheet, "html.dark", darkPreset);

@@ -1,5 +1,5 @@
 import { START_LOCATION } from "vue-router";
-import { Logger } from "@/core/utilities";
+import { Logger, withTimeout } from "@/core/utilities";
 import { isSiteBuilderEnabled } from "./enabled";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
 import {
@@ -9,6 +9,7 @@ import {
   requestThemeSnapshot,
   takeBootThemeSnapshotRequest,
 } from "./request";
+import { setupThemePreview } from "./theme-preview";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeSnapshotRequest } from "./request";
 import type { IPublishedTheme } from "./types";
@@ -22,7 +23,7 @@ export interface IThemeSnapshotContext {
 export interface IThemeSnapshotBoot {
   /** Starts early when the boot snapshot is for another context, so the second request runs alongside boot. */
   prepare(context: IThemeSnapshotContext): void;
-  /** A snapshot still in flight is not waited for: it takes over on the next navigation. Never throws. */
+  /** Waits for the snapshot up to the limit; a later one takes over as soon as it arrives. Never throws. */
   settle(context: IThemeSnapshotContext): Promise<void>;
 }
 
@@ -30,77 +31,66 @@ export const THEME_SNAPSHOT_REFETCH_TIMEOUT_MS = 1500;
 
 type OutcomeType = { result: IPublishedTheme | null } | { error: unknown };
 
-type RefetchType = () => Promise<OutcomeType>;
-
 export function startThemeSnapshot(fallback: { domain: string; cultureName?: string }): IThemeSnapshotBoot | undefined {
   if (!isSiteBuilderEnabled()) {
     return undefined;
   }
 
   const request = takeBootThemeSnapshotRequest() ?? requestThemeSnapshot(fallback);
-  let outcome: OutcomeType | undefined;
   let refetch: Promise<OutcomeType> | undefined;
-  const settled = readOutcome(request).then((value) => {
-    outcome = value;
-    return value;
-  });
+  let preview: Promise<void> | undefined;
+  const settled = readOutcome(request);
 
-  function getRefetch(context: IThemeSnapshotContext): RefetchType {
-    return () =>
-      (refetch ??= readOutcome(requestThemeSnapshot({ ...context, permalink: request.variables.permalink })));
+  function getRefetch(context: IThemeSnapshotContext): Promise<OutcomeType> {
+    refetch ??= readOutcome(requestThemeSnapshot({ ...context, permalink: request.variables.permalink }));
+    return refetch;
+  }
+
+  async function apply(context: IThemeSnapshotContext): Promise<void> {
+    const value = await settled;
+    accept(isForOtherContext(value, context) ? await getRefetch(context) : value);
   }
 
   return {
     prepare(context) {
+      preview = setupThemePreview(context.storeId);
       void settled.then((value) => {
         if (isForOtherContext(value, context)) {
-          void getRefetch(context)();
+          void getRefetch(context);
         }
       });
     },
     async settle(context) {
-      if (!outcome) {
-        void settled.then((value) => acceptLate(value, context, getRefetch(context)));
-        return;
-      }
-
-      await accept(outcome, context, getRefetch(context));
+      await preview;
+      await withTimeout(apply(context), THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
     },
   };
 }
 
-/**
- * A late snapshot takes over after a navigation, so the page being left is never re-rendered.
- * The first navigation does not retry: the request failed only moments before.
- */
+/** Asks again after a failure. The first navigation does not retry: the request failed only moments before. */
 export function installThemeSnapshotNavigation(router: Router, getContext: () => IThemeSnapshotContext): void {
   if (!isSiteBuilderEnabled()) {
     return;
   }
 
-  const { promoteLate, hasFailed, isRejected } = useThemeSnapshot();
+  const { hasFailed, isRejected } = useThemeSnapshot();
   let isRetrying = false;
 
   async function retry(context: IThemeSnapshotContext): Promise<void> {
     isRetrying = true;
-    const ask = () => readOutcome(requestThemeSnapshot(context));
 
     try {
-      await acceptLate(await ask(), context, ask);
+      accept(await readOutcome(requestThemeSnapshot(context)));
     } finally {
       isRetrying = false;
     }
   }
 
   router.afterEach((to, from, failure) => {
-    // A query or hash change (sorting, filters, an anchor) keeps the page, which must not change its theme under it.
+    // A query or hash change (sorting, filters, an anchor) keeps the page.
     const isSamePage = from !== START_LOCATION && to.path === from.path;
 
     if (failure || isSamePage) {
-      return;
-    }
-
-    if (promoteLate()) {
       return;
     }
 
@@ -110,52 +100,19 @@ export function installThemeSnapshotNavigation(router: Router, getContext: () =>
   });
 }
 
-async function accept(outcome: OutcomeType, context: IThemeSnapshotContext, refetch: RefetchType): Promise<void> {
-  const { setPublished } = useThemeSnapshot();
+function accept(outcome: OutcomeType): void {
+  const { setPublished, setFailed } = useThemeSnapshot();
 
   if ("error" in outcome) {
-    return failBoot(outcome.error);
-  }
-
-  if (!isForOtherContext(outcome, context)) {
-    setPublished(outcome.result);
-    return;
-  }
-
-  const pending = refetch();
-  const second = await withTimeout(pending, THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
-
-  if (!second) {
-    void pending.then((value) => acceptLate(value, context));
-    return;
-  }
-
-  if ("error" in second) {
-    return failBoot(second.error);
-  }
-
-  setPublished(second.result);
-}
-
-function failBoot(error: unknown): void {
-  Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} The theme snapshot request failed; the built-in templates are used`, error);
-  useThemeSnapshot().setFailed(isThemeSnapshotRejected(error));
-}
-
-async function acceptLate(outcome: OutcomeType, context: IThemeSnapshotContext, refetch?: RefetchType): Promise<void> {
-  const { setLate, setFailed } = useThemeSnapshot();
-
-  if ("error" in outcome) {
+    Logger.warn(
+      `${THEME_SNAPSHOT_LOG_SCOPE} The theme snapshot request failed; the built-in templates are used`,
+      outcome.error,
+    );
     setFailed(isThemeSnapshotRejected(outcome.error));
     return;
   }
 
-  if (!refetch || !isForOtherContext(outcome, context)) {
-    setLate(outcome.result);
-    return;
-  }
-
-  await acceptLate(await refetch(), context);
+  setPublished(outcome.result);
 }
 
 /** A language the publication has no file for is served in the store default: asking again would get the same. */
@@ -176,18 +133,5 @@ async function readOutcome(request: IThemeSnapshotRequest): Promise<OutcomeType>
     return { result: readThemeSnapshotResponse(await request.response, cultureName, permalink) };
   } catch (error) {
     return { error };
-  }
-}
-
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), timeoutMs);
-  });
-
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    clearTimeout(timer);
   }
 }

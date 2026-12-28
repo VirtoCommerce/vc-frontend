@@ -1,6 +1,46 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
-import { isThemeForLanguage } from "./request";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Logger } from "@/core/utilities";
+import { isThemeForLanguage, readThemeDesign } from "./request";
+
+describe("readThemeDesign", () => {
+  const DESIGN = { name: "sb-test", cssUrl: "/api/site-builder/theme/css/abc.css" };
+
+  beforeEach(() => {
+    vi.stubGlobal("window", { location: { origin: "https://shop.example" } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["left out", {}],
+    ["written as null", { light: null, dark: null }],
+  ])("takes a design whose presets have no colours and are %s", (_name, preset) => {
+    expect(readThemeDesign({ ...DESIGN, preset })).toEqual(
+      expect.objectContaining({ preset: { light: {}, dark: {} } }),
+    );
+  });
+
+  it.each([
+    ["another origin without a scheme", "//evil.example/api/site-builder/theme/css/abc.css"],
+    ["an absolute URL", "https://evil.example/api/site-builder/theme/css/abc.css"],
+    ["another path", "/other/abc.css"],
+    ["a step out of the endpoint", "/api/site-builder/theme/css/../abc.css"],
+    ["an encoded dot", "/api/site-builder/theme/css/a%2Ecss"],
+    ["an encoded slash", "/api/site-builder/theme/css/..%2fabc.css"],
+    ["an encoded backslash", "/api/site-builder/theme/css/..%5cabc.css"],
+    ["a backslash", "/api/site-builder/theme/css/a\\b.css"],
+    ["a list", ["/api/site-builder/theme/css/abc.css"]],
+  ])("ignores a design whose CSS URL is or has %s", (_name, cssUrl) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+
+    expect(readThemeDesign({ ...DESIGN, cssUrl, preset: {} })).toBeUndefined();
+    expect(warn).toHaveBeenCalledOnce();
+  });
+});
 
 describe("isThemeForLanguage", () => {
   it.each([

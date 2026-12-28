@@ -140,6 +140,7 @@ vi.mock("@/shared/layout/composables/usePageLayout", () => ({
 }));
 vi.mock("@/core/theme-snapshot", () => ({
   installThemeSnapshotNavigation: vi.fn(),
+  setupThemeDesign: vi.fn(async () => undefined),
   setupThemePalette: vi.fn(),
   setupThemeStyles: vi.fn(),
   startThemeSnapshot: vi.fn(() => undefined),

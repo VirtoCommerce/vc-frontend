@@ -99,6 +99,21 @@ describe("startThemeSnapshot", () => {
     expect(useThemeSnapshot().theme.value?.menus[0].name).toBe("main");
   });
 
+  it("has the look the designer signed a link to in place once settled, over the published one", async () => {
+    window.history.replaceState(null, "", "/designer-preview?themePreview=link");
+    mockFetch({ design: { name: "soft" } });
+    leaveBootRequest(Promise.resolve(snapshotResponse()));
+
+    const boot = startThemeSnapshot({ domain: "localhost" });
+    boot?.prepare({ storeId: STORE_ID, cultureName: "en-US" });
+    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+
+    expect(useThemeSnapshot().theme.value?.design?.name).toBe("soft");
+    expect(useThemeSnapshot().published.value?.publication).toBe(3);
+    useThemeSnapshot().setDraft(undefined);
+    window.history.replaceState(null, "", "/");
+  });
+
   it("keeps what the response says is at the permalink the inline script asked for", async () => {
     mockFetch();
     const slug = {
@@ -251,18 +266,32 @@ describe("startThemeSnapshot", () => {
     expect(useThemeSnapshot().hasFailed.value).toBe(false);
   });
 
-  it("keeps a late snapshot for the next navigation", async () => {
-    let resolveLate: (value: unknown) => void = () => {};
-    leaveBootRequest(new Promise((resolve) => (resolveLate = resolve)));
-    const router = await startRouter();
+  it("waits for a snapshot still in flight", async () => {
+    let resolveSnapshot: (value: unknown) => void = () => {};
+    leaveBootRequest(new Promise((resolve) => (resolveSnapshot = resolve)));
 
     const boot = startThemeSnapshot({ domain: "localhost" });
-    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
-    resolveLate(snapshotResponse({ publication: 7 }));
+    const settled = boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
     await flushRequests();
+    resolveSnapshot(snapshotResponse({ publication: 7 }));
+    await settled;
 
+    expect(useThemeSnapshot().published.value?.publication).toBe(7);
+  });
+
+  it("shows a snapshot that comes after the limit without a navigation", async () => {
+    vi.useFakeTimers();
+    let resolveLate: (value: unknown) => void = () => {};
+    leaveBootRequest(new Promise((resolve) => (resolveLate = resolve)));
+
+    const boot = startThemeSnapshot({ domain: "localhost" });
+    const settled = boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+    await vi.advanceTimersByTimeAsync(THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
+    await settled;
     expect(useThemeSnapshot().published.value).toBeUndefined();
-    await router.push("/next");
+
+    resolveLate(snapshotResponse({ publication: 7 }));
+    await vi.advanceTimersByTimeAsync(0);
     expect(useThemeSnapshot().published.value?.publication).toBe(7);
   });
 
@@ -286,6 +315,27 @@ describe("startThemeSnapshot", () => {
     await router.push("/b");
 
     expect(useThemeSnapshot().published.value?.publication).toBe(9);
+  });
+
+  it("does not ask again after a failure while the visitor stays on the page", async () => {
+    leaveBootRequest(Promise.reject(new Error("offline")));
+    const fetchMock = mockFetch(snapshotResponse());
+
+    const boot = startThemeSnapshot({ domain: "localhost" });
+    await flushRequests();
+    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+    const router = await startRouter();
+    router.beforeEach((to) => to.path !== "/blocked");
+
+    await router.push({ path: "/", query: { sort: "price" } });
+    await router.push({ path: "/", query: { sort: "price" }, hash: "#reviews" });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await router.push("/blocked");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await router.push("/next");
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it("does not ask again on navigations when the store has no theme", async () => {
@@ -379,44 +429,7 @@ describe("startThemeSnapshot", () => {
     expect(useThemeSnapshot().hasFailed.value).toBe(true);
   });
 
-  it("does not re-render the page when a navigation is cancelled", async () => {
-    let resolveLate: (value: unknown) => void = () => {};
-    leaveBootRequest(new Promise((resolve) => (resolveLate = resolve)));
-    const router = await startRouter();
-    router.beforeEach((to) => to.path !== "/blocked");
-
-    const boot = startThemeSnapshot({ domain: "localhost" });
-    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
-    resolveLate(snapshotResponse({ publication: 7 }));
-    await flushRequests();
-
-    await router.push("/blocked");
-    expect(useThemeSnapshot().published.value).toBeUndefined();
-
-    await router.push("/next");
-    expect(useThemeSnapshot().published.value?.publication).toBe(7);
-  });
-
-  it("does not re-render the page when only its query or hash changes", async () => {
-    let resolveLate: (value: unknown) => void = () => {};
-    leaveBootRequest(new Promise((resolve) => (resolveLate = resolve)));
-    const router = await startRouter();
-    await router.push("/category");
-
-    const boot = startThemeSnapshot({ domain: "localhost" });
-    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
-    resolveLate(snapshotResponse({ publication: 7 }));
-    await flushRequests();
-
-    await router.replace({ path: "/category", query: { sort: "price" } });
-    await router.push({ path: "/category", query: { sort: "price" }, hash: "#reviews" });
-    expect(useThemeSnapshot().published.value).toBeUndefined();
-
-    await router.push("/next");
-    expect(useThemeSnapshot().published.value?.publication).toBe(7);
-  });
-
-  it("does not hold boot longer than the refetch timeout", async () => {
+  it("does not hold boot longer than the limit when it asks again", async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn().mockReturnValue(new Promise(() => {}));
     vi.stubGlobal("fetch", fetchMock);
