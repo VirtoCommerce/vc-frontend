@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compileTheme } from "./index";
 
 const INDEX = "designs/sb-test/index.scss";
@@ -16,7 +16,74 @@ function themeOf(widget: string): Record<string, string> {
   };
 }
 
+const PRESETS = { "assets/presets/sb-test.json": "{}", "assets/presets/sb-test.dark.json": "{}" };
+
 describe("compileTheme", () => {
+  it("finds a full theme free of violations and safe to show", async () => {
+    const files = { ...PRESETS, ...themeOf(".vc-widget {\n  @apply p-4;\n}") };
+
+    expect(await compileTheme("sb-test", files, undefined)).toMatchObject({
+      css: expect.stringContaining("padding"),
+      violations: [],
+      hints: [],
+      isSafe: true,
+    });
+  });
+
+  it.each([
+    ["a theme that writes no CSS", "sb-test", { [INDEX]: "" }, true],
+    ["a name that is no theme's", "soft", { [INDEX]: "" }, false],
+    ["a theme without index.scss", "sb-test", {}, false],
+  ])("answers empty CSS and no error for %s", async (_case, theme, files, isSafe) => {
+    const build = await compileTheme(theme, { ...PRESETS, ...files }, undefined);
+
+    expect(build).toMatchObject({ css: "", isSafe });
+    expect(build.error).toBeUndefined();
+  });
+
+  it("finds a theme that does not compile unsafe, and says why", async () => {
+    expect(await compileTheme("sb-test", themeOf(".vc-widget {"), undefined)).toMatchObject({
+      css: "",
+      isSafe: false,
+      error: expect.any(String),
+    });
+  });
+
+  // Under `yarn dev` the browser has no `process`, so a read of it fails the build. Node's own libraries read others.
+  it("reads no autoprefixer setting from `process.env`", async () => {
+    const reads: PropertyKey[] = [];
+    const env = new Proxy(process.env, {
+      get(target, name) {
+        reads.push(name);
+
+        return Reflect.get(target, name);
+      },
+    });
+    vi.stubGlobal("process", Object.create(process, { env: { value: env } }));
+
+    await compileTheme("sb-test", themeOf(".vc-widget {\n  margin: 0;\n}"), undefined).finally(() =>
+      vi.unstubAllGlobals(),
+    );
+
+    expect(reads).not.toContain("AUTOPREFIXER_GRID");
+  });
+
+  it.each([
+    ["print", "holds print rules"],
+    ["(prefers-color-scheme: dark)", "follows the OS theme"],
+  ])("hints at @media %s, which a bundled design may not hold", async (params, problem) => {
+    const { hints, isSafe } = await compileTheme(
+      "sb-test",
+      themeOf(`.vc-widget {\n  @media ${params} {\n    margin: 0;\n  }\n}`),
+      undefined,
+    );
+
+    expect(hints).toEqual([
+      expect.objectContaining({ file: WIDGET, rule: "style/media", message: expect.stringContaining(problem) }),
+    ]);
+    expect(isSafe).toBe(true);
+  });
+
   it("names a hint's own file and line", async () => {
     const { hints } = await compileTheme(
       "sb-test",

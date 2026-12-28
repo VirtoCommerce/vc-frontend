@@ -17,7 +17,8 @@ const SCHEME = "theme:/";
 const SCHEME_PREFIX = /^theme:\/*/;
 const ENTRY = `${SCHEME}__entry__.scss`;
 
-const prefixer = autoprefixer({ overrideBrowserslist: __SB_THEME_FACTS__.browsers });
+// Without `grid` it reads `process.env`, which the browser does not have.
+const prefixer = autoprefixer({ overrideBrowserslist: __SB_THEME_FACTS__.browsers, grid: false });
 
 type LookupType = ReturnType<typeof createSourceLookup>;
 
@@ -30,7 +31,7 @@ export interface IThemeBuild {
   hints: IThemeViolation[];
   error?: string;
   folder: IThemeFolder;
-  /** The CSS breaks none of the rules Site Builder refuses CSS for, so the preview may show it. */
+  /** The theme compiled and its CSS breaks none of the rules Site Builder refuses CSS for: the preview may show it. */
   isSafe: boolean;
 }
 
@@ -153,18 +154,18 @@ export async function compileTheme(
   const sourcesHash = await hashSources(files);
   const { index } = getThemeFiles(theme);
   const none: IThemeCssChecks = { violations: [], hints: [] };
-  const build = (css: string, { violations, hints }: IThemeCssChecks, error?: string): IThemeBuild => ({
-    css,
+  const build = (css: string | undefined, { violations, hints }: IThemeCssChecks, error?: string): IThemeBuild => ({
+    css: css ?? "",
     sourcesHash,
     violations: [...folderViolations, ...violations],
     hints,
     folder,
-    isSafe: !!css && !violations.length,
+    isSafe: css !== undefined && !violations.length,
     ...(error === undefined ? {} : { error }),
   });
 
   if (!isThemeName(theme) || !Object.hasOwn(files, index)) {
-    return build("", none);
+    return build(undefined, none);
   }
 
   let lookup: LookupType | undefined;
@@ -198,6 +199,6 @@ export async function compileTheme(
   } catch (error) {
     const violation = compileViolation(error, files, index, lookup);
 
-    return build("", { ...none, violations: [violation] }, violation.message);
+    return build(undefined, { ...none, violations: [violation] }, violation.message);
   }
 }

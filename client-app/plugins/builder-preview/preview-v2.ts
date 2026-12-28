@@ -426,8 +426,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
 
   /**
    * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless it
-   * breaks a rule Site Builder refuses CSS for, or does not compile; then the last safe build stays. A folder's
-   * violations alone do not hold it back.
+   * breaks a rule Site Builder refuses CSS for, or nothing compiled (an error, no theme's name, no `index.scss`); then
+   * the last safe build stays. A folder's violations alone do not hold it back.
    */
   async function buildTheme(theme: string, files: Record<string, string>): Promise<void> {
     lastThemeBuild += 1;
