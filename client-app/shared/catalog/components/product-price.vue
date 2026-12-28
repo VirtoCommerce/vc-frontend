@@ -40,6 +40,7 @@
           :product="variationResult"
         >
           <InStock
+            show-low-stock
             :is-in-stock="variationResult.availabilityData?.isInStock"
             :is-digital="isDigital"
             :quantity="variationResult.availabilityData?.availableQuantity"
@@ -114,6 +115,7 @@
 
         <component v-else :is="product.isConfigurable ? AddToCart : AddToCartSimple" :product="product">
           <InStock
+            show-low-stock
             :is-in-stock="product.availabilityData?.isInStock"
             :is-digital="isDigital"
             :quantity="product.availabilityData?.availableQuantity"

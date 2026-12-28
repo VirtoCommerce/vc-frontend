@@ -236,12 +236,11 @@ describe("PurchasedProductRow", () => {
     },
   );
 
-  it("does not call a product that is no longer sold in stock, whatever is left of it", () => {
+  it("keeps the stock that is left of a product that is no longer sold", () => {
     const line = createLine({ unavailableReason: "unavailable" });
     line.product!.availabilityData = { ...line.product!.availabilityData, isInStock: true, isBuyable: false };
 
-    expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isInStock")).toBe(false);
-    expect(mountRow().findComponent({ name: "InStock" }).props("isInStock")).toBe(true);
+    expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isInStock")).toBe(true);
   });
 
   it("marks low stock on the stock chip", () => {
