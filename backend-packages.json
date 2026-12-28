@@ -1,8 +1,8 @@
 {
   "ManifestVersion": "2.0",
-  "PlatformVersion": "3.1116.0",
+  "PlatformVersion": "3.1120.0",
   "PlatformImage": "ghcr.io/virtocommerce/platform",
-  "PlatformImageTag": "3.1116.0",
+  "PlatformImageTag": "3.1120.0",
   "PlatformAssetUrl": "",
   "Sources": [
     {
@@ -93,7 +93,7 @@
         },
         {
           "Id": "VirtoCommerce.PageBuilderModule",
-          "Version": "3.1041.0"
+          "Version": "3.1042.0"
         },
         {
           "Id": "VirtoCommerce.XRecommend",
@@ -169,7 +169,7 @@
         },
         {
           "Id": "VirtoCommerce.SqlQueries",
-          "Version": "3.1011.0"
+          "Version": "3.1013.0"
         },
         {
           "Id": "VirtoCommerce.BackupRestore",
@@ -193,11 +193,11 @@
         },
         {
           "Id": "VirtoCommerce.Sitemaps",
-          "Version": "3.1009.0"
+          "Version": "3.1010.0"
         },
         {
           "Id": "VirtoCommerce.Passkeys",
-          "Version": "3.1003.0"
+          "Version": "3.1004.0"
         },
         {
           "Id": "VirtoCommerce.Seo",
@@ -209,7 +209,7 @@
         },
         {
           "Id": "VirtoCommerce.AvalaraTax",
-          "Version": "3.1008.0"
+          "Version": "3.1009.0"
         },
         {
           "Id": "VirtoCommerce.CustomerReviews",
@@ -241,7 +241,7 @@
         },
         {
           "Id": "VirtoCommerce.Content",
-          "Version": "3.1010.0"
+          "Version": "3.1013.0"
         },
         {
           "Id": "VirtoCommerce.Contracts",
@@ -285,7 +285,7 @@
         },
         {
           "Id": "VirtoCommerce.Export",
-          "Version": "3.1010.0"
+          "Version": "3.1011.0"
         },
         {
           "Id": "VirtoCommerce.UCP",
@@ -293,7 +293,7 @@
         },
         {
           "Id": "VirtoCommerce.Notifications",
-          "Version": "3.1027.0"
+          "Version": "3.1028.0"
         },
         {
           "Id": "VirtoCommerce.XOrder",
@@ -313,7 +313,7 @@
         },
         {
           "Id": "VirtoCommerce.Assets",
-          "Version": "3.1014.0"
+          "Version": "3.1015.0"
         },
         {
           "Id": "VirtoCommerce.Return",
@@ -341,7 +341,7 @@
         },
         {
           "Id": "VirtoCommerce.Orders",
-          "Version": "3.1029.0"
+          "Version": "3.1030.0"
         },
         {
           "Id": "VirtoCommerce.Skyflow",
@@ -349,11 +349,11 @@
         },
         {
           "Id": "VirtoCommerce.ProfileExperienceApiModule",
-          "Version": "3.1034.0"
+          "Version": "3.1035.0"
         },
         {
           "Id": "VirtoCommerce.Customer",
-          "Version": "3.1039.0"
+          "Version": "3.1041.0"
         },
         {
           "Id": "VirtoCommerce.Datatrans",
@@ -361,7 +361,7 @@
         },
         {
           "Id": "VirtoCommerce.AdminShell",
-          "Version": "3.1107.0"
+          "Version": "3.1110.0"
         },
         {
           "Id": "VirtoCommerce.AdminAngularJs",
