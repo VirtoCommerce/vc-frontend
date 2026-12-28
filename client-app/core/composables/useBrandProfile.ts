@@ -22,7 +22,7 @@ export type OrganizationFactsType = {
   foundingDate?: string;
 };
 
-// Lives in the date utilities; exported here too for existing imports.
+// Re-exported for client code that imports it from here.
 export { toIsoCalendarDate };
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);

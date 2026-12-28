@@ -9,7 +9,7 @@ import Orders from "./orders.vue";
 import type { LocationQueryRaw } from "vue-router";
 
 const route = reactive<{ name: string; query: LocationQueryRaw }>({ name: "Orders", query: {} });
-// Navigates like the real router, so the page sees its own writes the way it sees a click.
+// Writes the query back at once (the real router is asynchronous), so the page sees its own writes.
 const replace = vi.fn(({ query }: { query: LocationQueryRaw }) => {
   route.query = query;
   return Promise.resolve();
@@ -17,6 +17,7 @@ const replace = vi.fn(({ query }: { query: LocationQueryRaw }) => {
 
 const fetchOrders = vi.fn();
 const page = ref(1);
+const pages = ref(0);
 const sort = ref(new Sort());
 const orderScope = ref<"private" | "organization">("private");
 const requestedPages: number[] = [];
@@ -61,7 +62,7 @@ vi.mock("@/shared/account/composables/useUserOrders", async () => {
       orders: vueRef([]),
       fetchOrders,
       sort,
-      pages: vueRef(0),
+      pages,
       page,
       keyword: vueRef(""),
       totalCount: vueRef(0),
@@ -111,13 +112,20 @@ describe("orders list state in the link", () => {
     });
     requestedPages.length = 0;
     page.value = 1;
+    pages.value = 0;
     sort.value = new Sort();
     orderScope.value = "private";
     useUserOrdersFilter().resetFilterData();
   });
 
   it("applies the filters the link holds when the page opens, as after Back or a reload", async () => {
-    route.query = { startDate: "2026-11-01", endDate: "2026-11-30", status: "Completed", page: "2" };
+    route.query = {
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      status: "Completed",
+      sort: "total:asc",
+      page: "2",
+    };
 
     mountOrders();
     await flushPromises();
@@ -125,6 +133,11 @@ describe("orders list state in the link", () => {
     expect(lastFilterExpression()).toContain('status:"Completed"');
     expect(lastFilterExpression()).toContain(CREATED_IN_NOVEMBER);
     expect(requestedPages.at(-1)).toBe(2);
+    expect(sort.value.toString()).toBe("total:asc");
+    expect(useUserOrdersFilter().selectedDateFilterType.value).toMatchObject({
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+    });
     expect(useUserOrdersFilter().appliedFilterData.value).toMatchObject({
       statuses: ["Completed"],
       startDate: "2026-11-01",
@@ -211,6 +224,49 @@ describe("orders list state in the link", () => {
 
     expect(fetchOrders).toHaveBeenCalledTimes(1);
     expect(lastFilterExpression()).toContain("SKU1");
+  });
+
+  it("still retries the last search when an older request fails after it", async () => {
+    const rejects: ((reason: Error) => void)[] = [];
+    fetchOrders.mockImplementation(() => new Promise((_, reject) => rejects.push(reject)));
+
+    route.query = { keyword: "SKU1" };
+    mountOrders({}, vi.fn());
+    route.query = { keyword: "SKU2" };
+    await flushPromises();
+    expect(rejects).toHaveLength(2);
+
+    rejects[1](new Error("network"));
+    await flushPromises();
+    rejects[0](new Error("network"));
+    await flushPromises();
+
+    route.query = { keyword: "SKU2" };
+    await flushPromises();
+
+    expect(fetchOrders).toHaveBeenCalledTimes(3);
+    expect(lastFilterExpression()).toContain("SKU2");
+  });
+
+  it("opens with only the product search asked for from the items view", async () => {
+    mountOrders({ initialKeyword: "SKU1" });
+    await flushPromises();
+
+    expect(lastFilterExpression()).toContain("SKU1");
+    expect(route.query).toEqual({ keyword: "SKU1" });
+  });
+
+  it("moves to the last page when the link names a page past the end", async () => {
+    route.query = { page: "5" };
+    mountOrders();
+    await flushPromises();
+    expect(requestedPages.at(-1)).toBe(5);
+
+    pages.value = 2;
+    await flushPromises();
+
+    expect(requestedPages.at(-1)).toBe(2);
+    expect(route.query).toEqual({ page: "2" });
   });
 
   it("drops the one-off product search from the link when the list goes away for the items view", async () => {

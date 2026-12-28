@@ -1,11 +1,12 @@
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick, reactive } from "vue";
 import OrdersPage from "./orders.vue";
 import type { LocationQueryRaw } from "vue-router";
 
-const mocks = vi.hoisted<{ query: LocationQueryRaw }>(() => ({ query: {} }));
+const route = reactive<{ name: string; query: LocationQueryRaw }>({ name: "Orders", query: {} });
 
-vi.mock("vue-router", () => ({ useRoute: () => ({ name: "Orders", query: mocks.query }), useRouter: vi.fn() }));
+vi.mock("vue-router", () => ({ useRoute: () => route, useRouter: vi.fn() }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("@/core/composables", () => ({ usePageHead: vi.fn() }));
 vi.mock("@/shared/account", () => ({
@@ -18,13 +19,14 @@ vi.mock("@/shared/account", () => ({
 enableAutoUnmount(afterEach);
 
 function openPage(query: LocationQueryRaw) {
-  mocks.query = query;
+  route.query = query;
   return shallowMount(OrdersPage, { global: { mocks: { $t: (key: string) => key }, stubs: { VcTypography: true } } });
 }
 
 describe("orders page view", () => {
   beforeEach(() => {
     localStorage.setItem("orders-view-user-1", "items");
+    route.name = "Orders";
   });
 
   it("opens the orders for a link that holds their list, also when the items view was the last one", () => {
@@ -32,6 +34,25 @@ describe("orders page view", () => {
 
     expect(wrapper.findComponent({ name: "Orders" }).exists()).toBe(true);
     expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(false);
+  });
+
+  it("opens the orders when Back brings such a link to the open items view", async () => {
+    const wrapper = openPage({});
+    expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(true);
+
+    route.query = { status: "Completed" };
+    await nextTick();
+
+    expect(wrapper.findComponent({ name: "Orders" }).exists()).toBe(true);
+  });
+
+  it("keeps the items view when a link of the next page has a param of the same name", async () => {
+    const wrapper = openPage({});
+
+    Object.assign(route, { name: "Returns", query: { page: "2" } });
+    await nextTick();
+
+    expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(true);
   });
 
   it("keeps the items view for a link without the orders list", () => {

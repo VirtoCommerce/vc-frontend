@@ -2074,7 +2074,7 @@ interface IProps$c {
     isDigital?: boolean;
     quantity?: number | null;
     size?: VcChipSizeType;
-    /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock". */
+    /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock: N". */
     textEnabled?: boolean;
     /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
     showLowStock?: boolean;
@@ -2675,10 +2675,10 @@ type CustomerOrderType = {
     isPrototype: Scalars['Boolean']['output'];
     items: Array<OrderLineItemType>;
     languageCode?: Maybe<Scalars['String']['output']>;
-    modifiedBy?: Maybe<Scalars['String']['output']>;
-    modifiedDate?: Maybe<Scalars['DateTime']['output']>;
     /** Ids of the line items that match the search keyword. Filled by `orders` and `organizationOrders`; empty without a keyword. */
     matchedLineItemIds: Array<Scalars['String']['output']>;
+    modifiedBy?: Maybe<Scalars['String']['output']>;
+    modifiedDate?: Maybe<Scalars['DateTime']['output']>;
     number: Scalars['String']['output'];
     objectType: Scalars['String']['output'];
     operationType: Scalars['String']['output'];
@@ -5721,6 +5721,9 @@ declare const ROUTES: {
     };
     readonly SAVED_FOR_LATER: {
         readonly NAME: "SavedForLater";
+    };
+    readonly ORDERS: {
+        readonly NAME: "Orders";
     };
     readonly ORDER_DETAILS: {
         readonly NAME: "OrderDetails";

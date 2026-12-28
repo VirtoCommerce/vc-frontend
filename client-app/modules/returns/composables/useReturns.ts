@@ -3,7 +3,7 @@ import { useRoute, useRouter } from "vue-router";
 import { DEFAULT_SORT } from "@/core/constants";
 import { globals } from "@/core/globals";
 import { Sort } from "@/core/types";
-import { toEndDateFilterValue, toStartDateFilterValue } from "@/core/utilities/date";
+import { toEndDateFilterValue, toIsoCalendarDate, toStartDateFilterValue } from "@/core/utilities/date";
 import { getQueryArray, getQueryString, setQueryValue } from "@/core/utilities/route-query";
 import { useGetOrganizationReturnsQuery } from "@/modules/returns/api/graphql/queries/getOrganizationReturns";
 import { useGetReturnsQuery } from "@/modules/returns/api/graphql/queries/getReturns";
@@ -60,8 +60,8 @@ export function useReturns() {
     scope: scope.value,
     keyword: getQueryString(route.query.keyword),
     statuses: getQueryArray(route.query.status).filter(isStatusInScope),
-    startDate: getQueryString(route.query.startDate) || undefined,
-    endDate: getQueryString(route.query.endDate) || undefined,
+    startDate: toIsoCalendarDate(getQueryString(route.query.startDate)),
+    endDate: toIsoCalendarDate(getQueryString(route.query.endDate)),
     sort: getQueryString(route.query.sort) || DEFAULT_SORT.toString(),
     page: Math.max(Number.parseInt(getQueryString(route.query.page), 10) || 1, 1),
   }));

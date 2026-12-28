@@ -230,7 +230,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     selectedDateFilterType.value.endDate = endDate;
   }
 
-  // The filters a link brings: both the popover and the list start from them.
+  // Sets both the popover draft and the applied filters.
   function restoreFilters(data: OrdersFilterDataType): void {
     filterData.value = copyFilterData(data);
     appliedFilterData.value = copyFilterData(data);

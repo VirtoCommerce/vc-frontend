@@ -26,6 +26,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { usePageHead } from "@/core/composables";
+import { ROUTES } from "@/router/routes/constants";
 import { Orders, OrdersViewSwitch, PurchasedProducts, useUser } from "@/shared/account";
 import { hasOrdersListQuery } from "@/shared/account/composables/useOrdersListQuery";
 import type { OrdersViewType } from "@/shared/account/types";
@@ -39,10 +40,16 @@ usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 
 const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
 
-// A link with the orders list opens the orders, whichever view was the last one.
-if (hasOrdersListQuery(route.query)) {
-  view.value = "orders";
-}
+// A link with the orders list opens the orders, whichever view was the last one; Back can bring it to the open page.
+watch(
+  () => route.query,
+  (query) => {
+    if (route.name === ROUTES.ORDERS.NAME && hasOrdersListQuery(query)) {
+      view.value = "orders";
+    }
+  },
+  { immediate: true },
+);
 
 const ordersKeyword = ref("");
 const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");

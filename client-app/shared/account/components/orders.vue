@@ -241,7 +241,7 @@ const statusChips = computed<OrdersFilterChipType[]>(() => {
 const localKeyword = ref("");
 // The search the orders on screen were found by; the typed keyword runs ahead of it while a search loads.
 const appliedKeyword = ref("");
-// The list state on screen; the route query catches up with it after each write.
+// The list state last asked for; the route query catches up with it after each write.
 let shownState: OrdersListStateType | undefined;
 let hasShownStateFailed = false;
 const hasSearchOrFilters = computed<boolean>(() => !!keyword.value || !isFilterEmpty.value);
@@ -314,8 +314,10 @@ async function showState(state: OrdersListStateType, isForced = false): Promise<
   try {
     await loadOrders();
   } catch (e) {
-    // The same search may be retried after a failure.
-    hasShownStateFailed = shownState === state;
+    // The same search may be retried after a failure; a late failure of an older one changes nothing.
+    if (shownState === state) {
+      hasShownStateFailed = true;
+    }
     throw e;
   }
 }
@@ -359,10 +361,10 @@ async function resetFiltersWithKeyword(patch: Partial<OrdersListStateType> = {},
   await showWritten({ keyword: "", filter: { ...appliedFilterData.value }, page: 1, ...patch }, isForced);
 }
 
-// The scope is changed from the account menu; the URL may stay the same, the orders do not.
+// The scope is changed from the account and mobile menus, not through the URL.
 watch(orderScope, () => resetFiltersWithKeyword({ sort: DEFAULT_SORT.toString() }, true));
 
-// Filters are applied in the popovers and the chips; the list follows them through the URL.
+// Filters applied in the popovers and the chips go to the list and the URL.
 watch(
   appliedFilterData,
   async (value) => {
@@ -380,7 +382,7 @@ watch(queryState, async (state) => {
   }
 });
 
-// Narrowing the list can leave a page from the link past its end.
+// A link may name a page past the end of the list.
 watch(pages, async (value) => {
   if (value > 0 && page.value > value) {
     await showWritten({ page: value });
@@ -394,7 +396,7 @@ onMounted(async () => {
     return;
   }
 
-  // The list a link holds, after Back, a reload or a shared link; nothing reset on its own.
+  // After Back, a reload or a shared link the list opens as the link holds it.
   await showState(queryState.value);
 });
 
@@ -436,11 +438,11 @@ onBeforeUnmount(clearQuery);
     }
   }
 
-  // The applied filters continue the row of status chips.
+  // The applied filters continue the row of status chips; on phones they lead it, as the row scrolls sideways there.
   &__chips {
-    @apply hidden;
+    @apply order-first flex shrink-0 gap-2;
 
-    @media (width >= theme("screens.lg")) {
+    @media (width >= theme("screens.sm")) {
       @apply contents;
     }
   }

@@ -1,8 +1,10 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { useOrdersListQuery } from "./useOrdersListQuery";
+
+enableAutoUnmount(afterEach);
 
 // The real router: a mocked replace lands at once and hides what happens before the route catches up.
 async function openList(url: string) {
@@ -37,6 +39,22 @@ describe("useOrdersListQuery", () => {
 
     expect(state).toMatchObject({ filter: { statuses: ["New"] }, sort: "total:asc" });
     expect(router.currentRoute.value.query).toEqual({ utm_source: "mail", status: ["New"], sort: "total:asc" });
+  });
+
+  it("keeps the buyers in the link and reads them back", async () => {
+    const { router, list } = await openList("/orders");
+
+    list.write({ filter: { statuses: [], customerNames: ["Ann", "Bob"] } });
+    await flushPromises();
+
+    expect(router.currentRoute.value.query).toEqual({ customerName: ["Ann", "Bob"] });
+    expect(list.state.value.filter.customerNames).toEqual(["Ann", "Bob"]);
+  });
+
+  it("reads a value repeated in the link once", async () => {
+    const { list } = await openList("/orders?status=New&status=New&status=Pending");
+
+    expect(list.state.value.filter.statuses).toEqual(["New", "Pending"]);
   });
 
   it("builds on the route again once a write has landed", async () => {
