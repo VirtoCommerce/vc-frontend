@@ -397,10 +397,15 @@ onMounted(async () => {
   await showState(queryState.value);
 });
 
-// The product search from the items view is a one-off: back from the items view, the list starts without it.
+// The link holds the list only while the list is open: the items view shares the route and the order scope.
 onBeforeUnmount(() => {
-  if (props.initialKeyword && keyword.value === props.initialKeyword) {
-    writeQuery({ keyword: "", page: 1 });
+  if (isListRoute.value) {
+    writeQuery({
+      keyword: "",
+      filter: { statuses: [], customerNames: [] },
+      sort: new Sort().toString(),
+      page: 1,
+    });
   }
 });
 </script>

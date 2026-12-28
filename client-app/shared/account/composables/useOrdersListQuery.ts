@@ -1,4 +1,4 @@
-import { computed, toValue } from "vue";
+import { computed, toValue, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { DEFAULT_SORT } from "@/core/constants";
 import { Sort } from "@/core/types";
@@ -17,6 +17,7 @@ export type OrdersListStateType = {
 type QueryValueType = LocationQueryValue | LocationQueryValue[] | undefined;
 
 const ORDERS_ROUTE_NAME = "Orders";
+const LIST_QUERY_KEYS = ["keyword", "status", "customerName", "startDate", "endDate", "sort", "page"];
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -32,10 +33,24 @@ export function useOrdersListQuery(sortColumns: MaybeRefOrGetter<string[]>) {
   // The route moves on before the list unmounts: the query of the next page is not the list's.
   const isListRoute = computed(() => route.name === ORDERS_ROUTE_NAME);
 
+  // The router applies a replace asynchronously: a write made before that builds on this query, not on the old route.
+  // On a page of another route nothing is replaced, and the query lives here only.
+  let pendingQuery: LocationQueryRaw | undefined;
+
+  watch(
+    () => route.query,
+    () => {
+      if (isListRoute.value) {
+        pendingQuery = undefined;
+      }
+    },
+    { flush: "sync" },
+  );
+
   // One replace for the whole query: two setters of useRouteQueryParam in the same tick would overwrite each other.
   function write(patch: Partial<OrdersListStateType>): OrdersListStateType {
-    const next = { ...state.value, ...patch };
-    const query: LocationQueryRaw = { ...route.query };
+    const query: LocationQueryRaw = { ...(pendingQuery ?? route.query) };
+    const next = { ...readOrdersListQuery(query as LocationQuery, toValue(sortColumns)), ...patch };
 
     put(query, "keyword", next.keyword);
     put(query, "status", next.filter.statuses);
@@ -45,6 +60,8 @@ export function useOrdersListQuery(sortColumns: MaybeRefOrGetter<string[]>) {
     put(query, "sort", next.sort === DEFAULT_SORT.toString() ? "" : next.sort);
     put(query, "page", next.page > 1 ? String(next.page) : "");
 
+    pendingQuery = query;
+
     if (isListRoute.value) {
       void router.replace({ query });
     }
@@ -53,6 +70,10 @@ export function useOrdersListQuery(sortColumns: MaybeRefOrGetter<string[]>) {
   }
 
   return { state, isListRoute, write };
+}
+
+export function hasOrdersListQuery(query: LocationQuery): boolean {
+  return LIST_QUERY_KEYS.some((key) => key in query);
 }
 
 export function readOrdersListQuery(query: LocationQuery, sortColumns: string[]): OrdersListStateType {

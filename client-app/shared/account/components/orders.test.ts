@@ -221,6 +221,31 @@ describe("orders list state in the link", () => {
     expect(lastFilterExpression()).not.toContain("SKU1");
   });
 
+  it("takes the list out of the link when it goes away for the items view", async () => {
+    route.query = { status: "Completed", page: "2", utm_source: "mail" };
+    const wrapper = mountOrders();
+    await flushPromises();
+
+    wrapper.unmount();
+    await flushPromises();
+
+    expect(route.query).toEqual({ utm_source: "mail" });
+  });
+
+  it("leaves the link of the next page alone when the list goes away with its route", async () => {
+    route.query = { status: "Completed" };
+    const wrapper = mountOrders();
+    await flushPromises();
+    replace.mockClear();
+
+    route.name = "Dashboard";
+    wrapper.unmount();
+    await flushPromises();
+    route.name = "Orders";
+
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("opens with the filters popover matching the applied filters, not a draft left from an earlier visit", async () => {
     const { filterData, isFilterDirty } = useUserOrdersFilter();
     filterData.value = { statuses: ["Pending"], customerNames: [] };
