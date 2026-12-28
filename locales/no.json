@@ -1210,6 +1210,7 @@
         "error": "Noe gikk galt. Prøv igjen.",
         "errors": {
           "declined": "Kortet ble avvist. Kontroller opplysningene eller bruk et annet kort.",
+          "limit_reached": "Du har lagret så mange kort som er tillatt. Fjern et kort du ikke lenger bruker, og legg deretter til dette.",
           "retry_later": "Kortet ble nettopp kontrollert. Vent {minutes} min, og lagre det deretter på nytt."
         },
         "card": "Kort",

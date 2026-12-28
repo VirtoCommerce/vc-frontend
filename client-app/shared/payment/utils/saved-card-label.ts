@@ -27,6 +27,7 @@ type TranslateType = (key: string, named: Record<string, unknown>) => string;
 const SAVED_CARD_ERROR_KEYS: Record<string, string> = {
   SAVED_PAYMENT_METHOD_DECLINED: "shared.payment.saved_cards.errors.declined",
   SAVED_PAYMENT_METHOD_RETRY_LATER: "shared.payment.saved_cards.errors.retry_later",
+  SAVED_PAYMENT_METHOD_LIMIT_REACHED: "shared.payment.saved_cards.errors.limit_reached",
 };
 
 /** Authorize.Net's default duplicate window, used when the server does not say how long to wait. */

@@ -1210,6 +1210,7 @@
         "error": "Something went wrong. Please try again.",
         "errors": {
           "declined": "The card was declined. Check the details or try another card.",
+          "limit_reached": "You have saved as many cards as allowed. Remove a card you no longer use, then add this one.",
           "retry_later": "This card was checked a moment ago. Wait {minutes} min, then save it again."
         },
         "card": "Card",
