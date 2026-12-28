@@ -6,15 +6,13 @@ import {
   isThemeName,
   THEME_FONTS_PREFIX,
 } from "@/core/utilities/design/theme-folder";
+import { BOM, isUtf8Text } from "./css-tokens";
 import type { IThemeViolation } from "../builder-preview.protocol";
 import type { IThemePalette, IThemeStyles } from "@/core/theme-snapshot";
 
 const FILE_MAX_BYTES = 256 * 1024;
 const FOLDER_MAX_BYTES = 2 * 1024 * 1024;
 const BLOCK_FILE = /^_?[a-z0-9]+(?:[-_][a-z0-9]+)*\.scss$/;
-/** With the `u` flag, only a surrogate without its pair, which UTF-8 cannot hold. */
-const LONE_SURROGATE = /\p{Surrogate}/u;
-const BOM = "\uFEFF";
 const TOMBSTONE_KEY = "$deleted";
 const TOMBSTONE_MAX_LENGTH = 64;
 
@@ -108,7 +106,7 @@ function isTombstone(text: string): boolean {
 }
 
 function checkContent(path: string, text: string, size: number): IThemeViolation[] {
-  if (LONE_SURROGATE.test(text)) {
+  if (!isUtf8Text(text)) {
     return [violation(path, "content", `${path} is not UTF-8 text`)];
   }
 
@@ -123,7 +121,7 @@ function checkContent(path: string, text: string, size: number): IThemeViolation
   }
 
   if (size > FILE_MAX_BYTES) {
-    violations.push(violation(path, "size", `${path} is over 256 KB`));
+    violations.push(violation(path, "size", `${path} is over ${FILE_MAX_BYTES / 1024} KB`));
   }
 
   return violations;
@@ -209,7 +207,7 @@ export function checkThemeFolder(
   }
 
   if (total > FOLDER_MAX_BYTES) {
-    violations.push(violation("", "size", "the theme folder is over 2 MB"));
+    violations.push(violation("", "size", `the theme folder is over ${FOLDER_MAX_BYTES / 1024 / 1024} MB`));
   }
 
   if (files[names.index] === undefined) {
