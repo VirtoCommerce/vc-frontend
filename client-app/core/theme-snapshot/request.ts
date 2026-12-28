@@ -36,7 +36,7 @@ const SUPPORTED_FORMAT = 1;
 
 /** Site Builder's endpoint for a published design's CSS, on the storefront's own origin. */
 const THEME_CSS_PATH = "/api/site-builder/theme/css/";
-/** A `\` the URL parser reads as `/`, or an encoded dot or slash it keeps and a proxy may decode into a path step. */
+/** A `\` or an encoded dot or slash: the URL parser or a proxy may read it as a path step. */
 const PATH_ESCAPE_REGEX = /\\|%(?:2e|2f|5c)/i;
 
 const REJECTED_REQUEST_MESSAGE = `${HTTP_ERROR_MESSAGE_PREFIX}400`;
