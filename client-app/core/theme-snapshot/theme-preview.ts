@@ -1,13 +1,15 @@
 import { useDarkMode } from "@/core/composables/useDarkMode";
 import { isRecord, Logger, toNonEmptyString, withTimeout } from "@/core/utilities";
-import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
-import { toBuiltInDesign } from "./built-in-design";
-import { HTTP_ERROR_MESSAGE_PREFIX, THEME_PREVIEW_PARAMS, THEME_SNAPSHOT_LOG_SCOPE } from "./query";
-import { readPreset } from "./request";
+import { readDraftDesign } from "./built-in-design";
+import {
+  HTTP_ERROR_MESSAGE_PREFIX,
+  THEME_PREVIEW_PARAMS,
+  THEME_SNAPSHOT_LOG_SCOPE,
+  THEME_SNAPSHOT_REFETCH_TIMEOUT_MS,
+} from "./query";
+import { readDesignParts, readPreset } from "./request";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemePalette, IThemeViewDesign } from "./types";
-
-const THEME_PREVIEW_TIMEOUT_MS = 1500;
 
 /**
  * Shows the look the designer signed a link to, drafts included. Never throws: without a valid link the published look
@@ -23,7 +25,7 @@ export async function setupThemePreview(storeId: string): Promise<void> {
 
   await withTimeout(
     applyThemePreview(storeId, link, params.get(THEME_PREVIEW_PARAMS.colorScheme)),
-    THEME_PREVIEW_TIMEOUT_MS,
+    THEME_SNAPSHOT_REFETCH_TIMEOUT_MS,
   );
 }
 
@@ -60,7 +62,7 @@ function showThemePreview(value: unknown): void {
     styles: isRecord(value.styles) ? value.styles : null,
     assetsBaseUrl: toNonEmptyString(value.assetsBaseUrl),
   };
-  const bundledDesign = (value.design ?? null) === null ? null : toBuiltInDesign(value.design);
+  const bundledDesign = readDraftDesign(value.design ?? null);
 
   if (bundledDesign === undefined) {
     setBuiltDesign(readOwnDesign(value.design));
@@ -82,17 +84,11 @@ function readPalette(value: unknown): IThemePalette | null {
 }
 
 function readOwnDesign(value: unknown): IThemeViewDesign {
-  const preset = isRecord(value) ? readPreset(value.preset) : undefined;
+  const parts = readDesignParts(value);
 
-  if (!isRecord(value) || !isThemeName(value.name) || typeof value.css !== "string" || !preset) {
+  if (!parts || !isRecord(value) || typeof value.css !== "string") {
     throw new Error("The theme preview's design is not one this storefront reads");
   }
 
-  return {
-    name: value.name,
-    css: value.css,
-    fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
-    preset,
-    ...(isRecord(value.styles) ? { styles: value.styles } : {}),
-  };
+  return { ...parts, css: value.css };
 }
