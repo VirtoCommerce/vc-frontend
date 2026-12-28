@@ -28,7 +28,7 @@ declare const __SB_THEME_FACTS__: {
   blocks: string[];
   /** The blocks of ui-kit's components, sorted: their rules go in `vc.design.kit`. */
   kitBlocks: string[];
-  /** `.browserslistrc`'s queries. */
+  /** The storefront's browserslist queries. */
   browsers: string[];
 };
 

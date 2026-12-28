@@ -1,8 +1,8 @@
 import selectorParser from "postcss-selector-parser";
 import type { Declaration } from "postcss";
 
-// The design rules scripts/check-designs.ts applies. App code, so this file imports no Node module. The rules are in
-// client-app/assets/styles/README.md.
+// The design rules scripts/check-designs.ts and the Site Builder theme compiler share; the compiler runs in the
+// browser, so this file imports no Node module. The rules are in client-app/assets/styles/README.md.
 
 export type FileKindType = "tokens" | "blocks" | "dark";
 

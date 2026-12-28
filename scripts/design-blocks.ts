@@ -5,7 +5,7 @@ import postcssScss from "postcss-scss";
 import { blockOf } from "../client-app/core/utilities/design/rules.js";
 import type { Root } from "postcss";
 
-// The blocks a design may style.
+// The blocks a design may style, for check-designs and for the theme compiler, which gets them from the build.
 
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/g;
 
