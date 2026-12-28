@@ -12,15 +12,12 @@ export interface IThemeCatalog {
   blocks: string[];
   /** The design tokens, sorted. */
   tokens: string[];
-  /** Soft as a theme folder named `sb-example`, by path. Kept for designers that do not read `examples`. */
-  example: Record<string, string>;
   /** The bundled designs a theme may pick by name, in the order a designer lists them: classic first. */
   designs: string[];
   /** Per bundled design, the theme folder `sb-example` an own design based on it starts from, by path. */
   examples: Record<string, Record<string, string>>;
 }
 
-const SOFT = "soft";
 const EXAMPLE = "sb-example";
 /** Classic's own values of the tokens its example sets, as the storefront falls back to them. */
 const CLASSIC_EXAMPLE_TOKENS = ["--vc-base-font-family", "--vc-radius"];
@@ -116,15 +113,12 @@ function getThemeExamples(): Record<string, Record<string, string>> {
 }
 
 export function getThemeCatalog(): IThemeCatalog {
-  const examples = getThemeExamples();
-
   return {
     frontendVersion: import.meta.env.APP_VERSION,
     layers: [...THEME_LAYERS],
     blocks: __SB_THEME_FACTS__.blocks,
     tokens: Object.keys(__SB_DESIGN_FACTS__.tokens).sort((a, b) => (a < b ? -1 : 1)),
-    example: examples[SOFT] ?? {},
     designs: getBuiltInDesigns(),
-    examples,
+    examples: getThemeExamples(),
   };
 }

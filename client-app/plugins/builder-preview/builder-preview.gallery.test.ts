@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Logger } from "@/core/utilities";
+import { isIgnoredChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import plugin from "./builder-preview.plugin";
 import type { App } from "vue";
 import type { Router } from "vue-router";
@@ -124,6 +125,21 @@ describe("the design gallery's messages", () => {
     await send({ type: "sceneKit" });
 
     await expectAnswers(1);
+  });
+
+  it("do not reload the preview when the answer's code fails to load", async () => {
+    const error = new Error("Failed to fetch dynamically imported module");
+    const logError = vi.spyOn(Logger, "error").mockImplementation(() => undefined);
+    state.answerDesignGallery.mockRejectedValueOnce(error);
+
+    await send({ type: "connect", protocol: 2 });
+    await send(RENDER);
+    await send({ type: "sceneKit" });
+    await expectAnswers(1);
+    await flushPromises();
+
+    expect(logError).toHaveBeenCalledWith(expect.stringContaining("sceneKit"), error);
+    expect(isIgnoredChunkLoadFailure(error)).toBe(true);
   });
 
   it.each([

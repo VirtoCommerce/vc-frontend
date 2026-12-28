@@ -22,8 +22,8 @@ export function toBuiltInDesign(value: unknown): IThemeBuiltInDesign | undefined
 }
 
 /**
- * The draft's design: a bundled one it picks, `null` for the storefront's own, otherwise `undefined`, as an own design
- * does not come in the draft.
+ * The draft's design: a bundled one it picks, `null` for the storefront's own, otherwise `undefined`: an own design
+ * shows from the sources the designer sends, not from the draft.
  */
 export function readDraftDesign(value: unknown): IThemeBuiltInDesign | null | undefined {
   return value === null ? null : toBuiltInDesign(value);

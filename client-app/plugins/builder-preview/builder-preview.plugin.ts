@@ -8,6 +8,7 @@ import { getThemeVariableName } from "@/core/plugins/config.plugin";
 import { getBuilderOrigin, isSiteBuilderEnabled, isPreviewV2Frame, PREVIEW_PROTOCOL } from "@/core/theme-snapshot";
 import { DESIGNER_PREVIEW_PATH, THEME_PREVIEW_PARAMS } from "@/core/theme-snapshot/query";
 import { Logger } from "@/core/utilities";
+import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { useStaticPage } from "@/shared/static-content";
 import { templateBlocks } from "@/shared/static-content/components";
 import {
@@ -368,7 +369,11 @@ function answerGallery(context: IPreviewContext, data: GalleryMessageType): void
     .then(({ answerDesignGallery }) =>
       answerDesignGallery(context.app, data, (type, reply) => postToDesigner(context.builderOrigin, type, reply)),
     )
-    .catch((error) => Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error));
+    .catch((error) => {
+      // The designer shows its gallery without the answer; the preview does not reload for it.
+      ignoreChunkLoadFailure(error);
+      Logger.error(`[builder-preview] Failed to load the answer to "${data.type}"`, error);
+    });
 }
 
 async function handlePreviewV2Message(context: IPreviewContext, data: PreviewV2MessageType): Promise<void> {

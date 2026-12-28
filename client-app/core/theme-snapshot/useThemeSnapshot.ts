@@ -15,7 +15,7 @@ function _useThemeSnapshot() {
   const hasFailed = ref(false);
   const isRejected = ref(false);
   const isNull = ref(false);
-  /** The own design of a signed preview link, in place of the published one. */
+  /** The own design of a signed preview link, or built from the designer's sources, in place of the published one. */
   const builtDesign = shallowRef<IThemeViewDesign>();
   /** A published design whose CSS failed to load: the bundled design shows instead. */
   const rejectedCssUrl = ref<string>();
@@ -33,7 +33,7 @@ function _useThemeSnapshot() {
     // A bundled design has no CSS of its own to fail.
     const isDesignRejected = rejectedCssUrl.value !== undefined && snapshot?.design?.cssUrl === rejectedCssUrl.value;
     const publishedDesign = isDesignRejected ? undefined : snapshot?.design;
-    // The draft's pick of a bundled design outranks a signed link's own one; `null` picks the storefront's.
+    // The draft's pick of a bundled design outranks an own one; `null` picks the storefront's.
     const draftDesign = readDraftDesign(parts?.design);
     const chosenDesign =
       draftDesign === undefined ? (builtDesign.value ?? publishedDesign) : (draftDesign ?? undefined);

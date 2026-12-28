@@ -101,7 +101,7 @@ export interface IThemeDesign {
  * CSS and no preset of its own, so the theme's palette and styles still apply.
  */
 export interface IThemeBuiltInDesign {
-  /** `classic` or a folder of `client-app/designs/`. */
+  /** `classic` or a folder of `client-app/designs/`: the catalog's `theme.designs`. */
   name: string;
   /** Always empty: the bundled design loads its own fonts. */
   fonts: string[];
@@ -110,7 +110,10 @@ export interface IThemeBuiltInDesign {
   cssUrl?: undefined;
 }
 
-/** The published theme's design, or a signed preview link's, with its CSS inline. */
+/**
+ * The published theme's design; or, with its CSS inline, a signed preview link's or the one the preview built from the
+ * designer's sources.
+ */
 export interface IThemeViewDesign {
   name: string;
   cssUrl?: string;
@@ -202,9 +205,9 @@ export interface IThemeDraft {
   /** The asset library's base, for a store whose published snapshot names none yet; the published one wins. */
   assetsBaseUrl?: string;
   /**
-   * A bundled design the theme picks, over a signed preview link's own design and the published one; `null`: the
-   * storefront's own design, as for a name that is not bundled. Left out, or anything else: the link's one, else the
-   * published one.
+   * A bundled design the theme picks, over an own design (a signed preview link's, or built from the designer's
+   * sources) and the published one; `null`: the storefront's own design, as for a name that is not bundled. Left out,
+   * or anything else: the own one, else the published one.
    */
   design?: IThemeBuiltInDesign | null;
   /** Only the look of a signed preview link: the rest of the page shows as published. */

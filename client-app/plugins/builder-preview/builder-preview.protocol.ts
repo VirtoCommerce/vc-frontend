@@ -85,7 +85,7 @@ export interface IThemeBuiltData {
   css: string;
   sourcesHash: string;
   builtWith: string;
-  /** What Site Builder refuses the theme for. */
+  /** What Site Builder refuses the theme for, except the values in `styles.json`, which only the server checks. */
   violations: IThemeViolation[];
   /** The bundled designs' style rules the CSS breaks (`style/…`): Site Builder takes the theme anyway. */
   hints: IThemeViolation[];
