@@ -38,6 +38,17 @@ describe("OrderHighlightedLine", () => {
     expect(matches(wrapper)).toEqual(["SB-1"]);
   });
 
+  it("keeps the whole SKU where the line is clipped", () => {
+    const sku = "ASSA-ABLOY-4500-SS-RH-626";
+    const wrapper = mount(OrderHighlightedLine, {
+      props: { item: { ...ITEM, sku }, keyword: "626", clipped: true },
+      global: { mocks: { $t: (key: string) => key } },
+    });
+
+    expect(wrapper.text()).toBe(`${sku}${SEPARATOR}${ITEM.name}`);
+    expect(matches(wrapper)).toEqual(["626"]);
+  });
+
   it("shows the plain name without a keyword", () => {
     const wrapper = mountLine();
 

@@ -1,7 +1,7 @@
 <template>
   <span class="order-highlighted-line">
     <template v-if="isFoundBySku">
-      <OrderHighlightedText :text="item.sku" :keyword="keyword" :clipped="clipped" />{{
+      <OrderHighlightedText :text="item.sku" :keyword="keyword" />{{
         $t("pages.account.orders.quick_list.details_separator")
       }}
     </template>
@@ -19,6 +19,7 @@ import type { OrderLineItemType } from "@/core/api/graphql/types";
 interface IProps {
   item: Pick<OrderLineItemType, "name" | "sku">;
   keyword?: string;
+  /** The line is cut to one row: a long name is shortened before the match, the SKU stays whole. */
   clipped?: boolean;
 }
 
