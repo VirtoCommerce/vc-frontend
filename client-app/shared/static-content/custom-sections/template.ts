@@ -128,7 +128,8 @@ function sanitize(template: string, kit: IKit): DocumentFragment {
     });
 
     overAttributeCap.forEach((element) => element.remove());
-    return fragment;
+    // `null` means unparseable input; an empty fragment is then rejected as a template without a root element.
+    return fragment ?? document.createDocumentFragment();
   } finally {
     purifier.removeHook("beforeSanitizeAttributes", markOverAttributeCap);
   }
