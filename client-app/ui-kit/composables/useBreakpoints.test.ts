@@ -105,6 +105,18 @@ describe("useBreakpoints", () => {
     expect(isMobile.value).toBe(true);
   });
 
+  it("takes the width the window was resized to while printing", async () => {
+    const isMobile = runInScope(() => useBreakpoints(BREAKPOINTS).smaller("lg"));
+
+    window.dispatchEvent(new Event("beforeprint"));
+    resizeTo(800);
+    window.dispatchEvent(new Event("afterprint"));
+    vi.runAllTimers();
+    await nextTick();
+
+    expect(isMobile.value).toBe(true);
+  });
+
   it("returns to the screen answer for a query first asked while printing", async () => {
     window.dispatchEvent(new Event("beforeprint"));
     resizeTo(720);
