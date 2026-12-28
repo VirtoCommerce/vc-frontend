@@ -311,7 +311,7 @@ const selectionTotal = computed(() => {
     pricedIds.size === selectedLines.value.length &&
     selectedLines.value.every((line) => pricedIds.has(line.productId));
 
-  return isSelectionPriced ? pricesSum?.total : undefined;
+  return isSelectionPriced ? pricesSum?.extendedPriceTotal : undefined;
 });
 
 function isRowSelectable(product: PurchasedProductFragment): boolean {
