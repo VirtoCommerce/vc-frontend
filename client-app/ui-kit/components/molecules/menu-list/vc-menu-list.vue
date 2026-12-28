@@ -145,9 +145,9 @@ useResizeObserver(root, () => {
   wasShown = shown;
 });
 
-/** Focuses the tab stop: inside the list the item focused last; otherwise the enabled `active` item, else the first enabled one (a row hidden by `v-show` counts). */
-function focus(): void {
-  tabStop.value?.el()?.focus();
+/** Focuses the tab stop: inside the list the item focused last; otherwise the enabled `active` item, else the first enabled one (a row hidden by `v-show` counts). `options` go to the element's own `focus()`. */
+function focus(options?: FocusOptions): void {
+  tabStop.value?.el()?.focus(options);
 }
 
 onMounted(() => {

@@ -1,0 +1,12 @@
+.vc-action-menu {
+  // A flex or grid parent would stretch the root, and the panel opens from its edge, not from the button.
+  @apply size-fit;
+
+  // Teleported: an ancestor of the menu does not reach it, `html` does.
+  &__list {
+    --bg-color: var(--vc-action-menu-bg-color, var(--color-additional-50));
+    --vc-menu-item-bg-color: transparent;
+
+    @apply overflow-hidden rounded-[inherit] bg-[--bg-color];
+  }
+}

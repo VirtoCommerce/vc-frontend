@@ -70,6 +70,7 @@
       "unavailable_date": "Esta data não está disponível"
     },
     "labels": {
+      "actions": "Ações",
       "not_available": "N/D",
       "price_per_item": "Preço por item",
       "product": "Produto",
