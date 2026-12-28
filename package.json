@@ -78,7 +78,7 @@
     "axios": "^1.22.0",
     "barcode-detector": "3.2.6",
     "dompurify": "^3.5.1",
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.1",
     "graphql": "^16.14.2",
     "graphql-tag": "^2.13.0",
     "graphql-ws": "^6.5.0",
