@@ -1,4 +1,4 @@
-// A theme Site Builder stores as sources and the preview builds: its name, its files and where its CSS may go.
+// A theme made in Site Builder: its name, its files and where its CSS may go.
 
 const THEME_NAME = /^sb-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THEME_NAME_MAX_LENGTH = 40;
