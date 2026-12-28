@@ -111,13 +111,9 @@ export interface IThemeBuiltInDesign {
 }
 
 /** The published theme's design, or a signed preview link's, with its CSS inline. */
-export interface IThemeViewDesign {
-  name: string;
+export interface IThemeViewDesign extends Omit<IThemeDesign, "cssUrl"> {
   cssUrl?: string;
   css?: string;
-  fonts: string[];
-  preset: IThemePalette;
-  styles?: IThemeStyles;
 }
 
 /** A setting of a section schema, as the designer builds its form from it. */

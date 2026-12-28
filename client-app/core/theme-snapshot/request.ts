@@ -179,26 +179,32 @@ export function readPreset(value: unknown): IThemePalette | undefined {
   return isStringRecord(light) && isStringRecord(dark) ? { light, dark } : undefined;
 }
 
-function toThemeDesign(value: unknown): IThemeDesign | undefined {
+/** An own design without its CSS, or `undefined` when its name or preset is not one this storefront reads. */
+export function readDesignParts(value: unknown): Omit<IThemeDesign, "cssUrl"> | undefined {
   if (!isRecord(value) || !isThemeName(value.name)) {
     return undefined;
   }
 
-  const cssUrl = toCssUrl(value.cssUrl);
   const preset = readPreset(value.preset);
 
-  if (!cssUrl || !preset) {
+  if (!preset) {
     return undefined;
   }
 
   return {
     name: value.name,
-    cssUrl,
     fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
     preset,
     // Applied as the theme's styles are: what is not a known font or token is skipped then.
     ...(isRecord(value.styles) ? { styles: value.styles } : {}),
   };
+}
+
+function toThemeDesign(value: unknown): IThemeDesign | undefined {
+  const parts = readDesignParts(value);
+  const cssUrl = isRecord(value) ? toCssUrl(value.cssUrl) : undefined;
+
+  return parts && cssUrl ? { ...parts, cssUrl } : undefined;
 }
 
 /** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */

@@ -10,7 +10,9 @@ export type FileKindType = "tokens" | "blocks" | "dark";
 const OS_COLOR_SCHEME = /prefers-color-scheme/i;
 /** The same as in postcss.sfc-layers.cjs, by which the build moves print rules to vc.print. */
 const PRINT_QUERY = /^\s*(?:only\s+)?print\b/i;
-const COLOR_SEMANTIC = /^[ \t]*(--[\w-]+)[ \t]*:/gm;
+const SCSS_COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
+/** A custom property where a declaration may start, so a name inside `var()` is none. */
+const CUSTOM_DECLARATION = /(?<=^|[;{}])\s*(--[\w-]+)\s*:/g;
 
 /** The kit names its public colour tokens `…color…`, `…bg…`, `…-text`, `…-border` or `…-icon`. */
 const COLOR_TOKEN = /(?:color|bg)|(?:-(?:text|border|icon)$)/i;
@@ -104,7 +106,11 @@ export function blockOf(className: string): string | undefined {
 }
 
 /** `null` when a selector's last compound has a class of a component's block, otherwise why not. */
-function checkLastCompound(selector: string, compound: selectorParser.Node[], blocks: Set<string>): string | null {
+function checkLastCompound(
+  selector: string,
+  compound: selectorParser.Node[],
+  blocks: ReadonlySet<string>,
+): string | null {
   const isStyled = compound.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
 
   return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
@@ -181,7 +187,7 @@ function isUnreadableClassMatch(node: selectorParser.Node): boolean {
  * `null`, or why a block or dark file's selector matches `[class]` by presence, prefix or substring outside `:not()`,
  * or styles no block. Any component's block counts, not only the file's own: a design may restyle any component.
  */
-export function checkStyledBlock(selector: string, blocks: Set<string>): string | null {
+export function checkStyledBlock(selector: string, blocks: ReadonlySet<string>): string | null {
   let matchesClass = false;
 
   selectorParser((root) => {
@@ -254,7 +260,7 @@ function isWiring(node: selectorParser.Node): boolean {
 }
 
 /** `null` when a preset stylesheet's selector is allowed, otherwise why it is not. */
-export function checkPresetSelector(selector: string, preset: string, blocks: Set<string>): string | null {
+export function checkPresetSelector(selector: string, preset: string, blocks: ReadonlySet<string>): string | null {
   const [prefix, ...below] = splitCompounds(selector);
 
   if (!prefixKind(prefix, preset, "data-preset")) {
@@ -503,18 +509,16 @@ export function dropShadowSteps(dropShadow: Record<string, string | string[]>): 
 
 /** The semantic colours `_colors.scss` derives from the preset's keys, `--link-color` and the like. */
 export function readColorSemantics(colorsScss: string): Set<string> {
-  return new Set([...colorsScss.matchAll(COLOR_SEMANTIC)].map(([, name]) => name));
+  const declarations = colorsScss.replaceAll(SCSS_COMMENT, " ").matchAll(CUSTOM_DECLARATION);
+
+  return new Set([...declarations].map(([, name]) => name));
 }
 
 /** A declaration on the preset's html alone, where a token is inherited, so a block's own setting wins. */
 function isOnPresetRoot(node: Declaration, preset: string): boolean {
   const rule = node.parent;
 
-  try {
-    return rule?.type === "rule" && rule.selectors.some((selector) => isRootSelector(selector, preset, "data-preset"));
-  } catch {
-    return false;
-  }
+  return rule?.type === "rule" && rule.selectors.some((selector) => isRootSelector(selector, preset, "data-preset"));
 }
 
 /** Why no design holds a `@media` with these params: it follows the OS theme, or its every query is for print. */
@@ -526,15 +530,17 @@ export function mediaProblem(params: string): "os-theme" | "print" | undefined {
   return params.split(",").every((query) => PRINT_QUERY.test(query)) ? "print" : undefined;
 }
 
-/** Why a selector, without the design's own html, may not stand in `block`'s file, or `null`. */
+/**
+ * Why a selector, without the design's own html, may not stand in `block`'s file, or `null`.
+ * `blocks` already holds `block`: the caller builds the set once per file.
+ */
 export function checkFileSelector(
   selector: string,
   block: string,
   kind: "blocks" | "dark",
   blocks: ReadonlySet<string>,
 ): string | null {
-  // The file's own block counts even where no component defines it: that is reported once, by the file's name.
-  return checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, new Set([...blocks, block]));
+  return checkBlockSelector(selector, block, kind) ?? checkStyledBlock(selector, blocks);
 }
 
 export interface IDeclarationPlace {

@@ -5,6 +5,7 @@ import { useThemeContext } from "@/core/composables/useThemeContext";
 import { Logger } from "@/core/utilities";
 import { setupThemeDesign } from "./design";
 import { publishTheme } from "./published-theme.mock";
+import { THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";
 import type { IThemeDesign } from "./types";
 import type { StoreResponseType } from "@/core/api/graphql/types";
@@ -140,11 +141,11 @@ describe("setupThemeDesign with the theme's own design", () => {
     expect(loadDesignFonts).toHaveBeenCalledExactlyOnceWith("sb-ocean", OCEAN.fonts);
   });
 
-  it("holds the start for 1.5 s at most, and still shows a design whose CSS loads later", async () => {
+  it("holds the start for a limited time only, and still shows a design whose CSS loads later", async () => {
     vi.useFakeTimers();
     const onReady = vi.fn();
     void setup().then(onReady);
-    await vi.advanceTimersByTimeAsync(1499);
+    await vi.advanceTimersByTimeAsync(THEME_SNAPSHOT_REFETCH_TIMEOUT_MS - 1);
     expect(onReady).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
