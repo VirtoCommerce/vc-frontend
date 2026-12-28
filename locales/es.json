@@ -1210,6 +1210,7 @@
         "error": "Algo salió mal. Inténtelo de nuevo.",
         "errors": {
           "declined": "La tarjeta fue rechazada. Revise los datos o use otra tarjeta.",
+          "limit_reached": "Ya ha guardado el número máximo de tarjetas. Elimine una tarjeta que ya no use y luego añada esta.",
           "retry_later": "Esta tarjeta se acaba de verificar. Espere {minutes} min y vuelva a guardarla."
         },
         "card": "Tarjeta",

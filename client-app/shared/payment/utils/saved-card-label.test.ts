@@ -58,6 +58,16 @@ describe("savedCardErrorMessage", () => {
     );
   });
 
+  it("asks to remove a card when there is no room for another", () => {
+    const error = {
+      graphQLErrors: [{ message: "No room.", extensions: { code: "SAVED_PAYMENT_METHOD_LIMIT_REACHED" } }],
+    };
+
+    expect(savedCardErrorMessage(error, "fallback", t)).toMatch(
+      /^shared\.payment\.saved_cards\.errors\.limit_reached\|/,
+    );
+  });
+
   it("keeps the fallback for any other error code", () => {
     const error = { graphQLErrors: [{ message: "Oops", extensions: { code: "SAVED_PAYMENT_METHOD_ERROR" } }] };
 

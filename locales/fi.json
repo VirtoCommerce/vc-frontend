@@ -1210,6 +1210,7 @@
         "error": "Jokin meni vikaan. Yritä uudelleen.",
         "errors": {
           "declined": "Kortti hylättiin. Tarkista tiedot tai käytä toista korttia.",
+          "limit_reached": "Olet tallentanut sallitun enimmäismäärän kortteja. Poista kortti, jota et enää käytä, ja lisää sitten tämä.",
           "retry_later": "Kortti tarkistettiin juuri. Odota {minutes} min ja tallenna se sitten uudelleen."
         },
         "card": "Kortti",

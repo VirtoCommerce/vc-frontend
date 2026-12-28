@@ -1210,6 +1210,7 @@
         "error": "Qualcosa è andato storto. Riprova.",
         "errors": {
           "declined": "La carta è stata rifiutata. Controlla i dati o usa un'altra carta.",
+          "limit_reached": "Hai salvato il numero massimo di carte consentito. Rimuovi una carta che non usi più, poi aggiungi questa.",
           "retry_later": "Questa carta è stata appena verificata. Attendi {minutes} min, poi salvala di nuovo."
         },
         "card": "Carta",

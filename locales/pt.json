@@ -1210,6 +1210,7 @@
         "error": "Algo correu mal. Tente novamente.",
         "errors": {
           "declined": "O cartão foi recusado. Verifique os dados ou utilize outro cartão.",
+          "limit_reached": "Já guardou o número máximo de cartões. Remova um cartão que já não utiliza e adicione este.",
           "retry_later": "Este cartão acabou de ser verificado. Aguarde {minutes} min e guarde-o novamente."
         },
         "card": "Cartão",

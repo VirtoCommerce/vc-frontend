@@ -1210,6 +1210,7 @@
         "error": "Något gick fel. Försök igen.",
         "errors": {
           "declined": "Kortet nekades. Kontrollera uppgifterna eller använd ett annat kort.",
+          "limit_reached": "Du har sparat så många kort som tillåts. Ta bort ett kort som du inte längre använder och lägg sedan till det här.",
           "retry_later": "Kortet kontrollerades nyss. Vänta {minutes} min och spara det sedan igen."
         },
         "card": "Kort",
