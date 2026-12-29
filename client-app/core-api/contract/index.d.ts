@@ -2228,6 +2228,12 @@ declare const __VLS_export$m: <T extends VcTableItemType>(__VLS_props: NonNullab
         skeletonRows?: number;
         bordered?: boolean;
         mobileBordered?: boolean;
+        /**
+         * Spaces the `#mobile-item`s as separate cards, such as `VcItemCard`, and gives the skeleton the card's shape; the
+         * mobile border does not apply. Inside a VcWidget three settings go together: `mobile-breakpoint="lg"` and
+         * `mobile-cards` here, `seamless-below="lg"` on the widget.
+         */
+        mobileCards?: boolean;
         scrollable?: boolean;
         /**
          * Makes the table header sticky. When used without `maxHeight`, the header
@@ -2291,6 +2297,14 @@ declare const __VLS_export$m: <T extends VcTableItemType>(__VLS_props: NonNullab
         error?: (props: {}) => any;
     } & {
         'mobile-empty'?: (props: {}) => any;
+    } & {
+        'mobile-item'?: (props: {
+            selected: boolean;
+            toggle: () => void;
+            selectable: boolean;
+            item: T;
+            index: number;
+        }) => any;
     } & {
         'mobile-item'?: (props: {
             selected: boolean;
@@ -2423,6 +2437,12 @@ interface IProps$k {
      * VcContainer's padding.
      */
     seamless?: boolean;
+    /**
+     * `seamless` below this breakpoint, a normal widget from it up; `seamless` wins when both are set. For a table that
+     * turns into cards three settings go together: `seamless-below="lg"` here, `mobile-breakpoint="lg"` and `mobile-cards`
+     * on the VcTable.
+     */
+    seamlessBelow?: BreakpointsType;
 }
 declare const __VLS_template$7: () => {
     __VLS_Slots: {
@@ -6841,6 +6861,9 @@ declare const ROUTES: {
     readonly SAVED_FOR_LATER: {
         readonly NAME: "SavedForLater";
     };
+    readonly ORDERS: {
+        readonly NAME: "Orders";
+    };
     readonly ORDER_DETAILS: {
         readonly NAME: "OrderDetails";
     };
@@ -7909,6 +7932,8 @@ declare function _useWishlistSharingScopes(): {
 };
 declare const useWishlistSharingScopes: typeof _useWishlistSharingScopes;
 
+/** Why a guard holds the order, or `undefined` while it gives no reason. */
+type CheckoutGuardReasonType = string | undefined;
 type CheckoutGuardType = {
     /** True when the order can be placed as far as this guard is concerned. */
     canPlaceOrder: MaybeRefOrGetter<boolean>;
@@ -7916,7 +7941,7 @@ type CheckoutGuardType = {
      * Why the guard holds the order, in the shopper's language: shown next to Place order while `canPlaceOrder` is false,
      * so the shopper sees what to do without looking for the guard's block on the page.
      */
-    reason?: MaybeRefOrGetter<string | undefined>;
+    reason?: MaybeRefOrGetter<CheckoutGuardReasonType>;
 };
 declare function useCheckoutGuards(): {
     registerGuard: (id: string, guard: CheckoutGuardType) => () => void;
@@ -8373,41 +8398,6 @@ declare function useReportingData<TStatistics extends ReportingStatisticsType>(p
  */
 declare function useReportingPlan(period: MaybeRefOrGetter<ReportingPeriodType>): vue.ComputedRef<ReportingPlanType>;
 
-interface IProps$5 {
-    coupon: PromotionCouponType;
-    /**
-     * Layout for narrow containers (e.g. a widget column): name, description and expiry stack between the label and
-     * the code, and the card switches layouts on its own width, not the viewport's.
-     */
-    compact?: boolean;
-}
-declare const __VLS_template$1: () => {
-    __VLS_Slots: {
-        'after-description'?: (props: {}) => any;
-    };
-};
-type __VLS_Slots$1 = ReturnType<typeof __VLS_template$1>['__VLS_Slots'];
-declare const __VLS_base$1: vue.DefineComponent<IProps$5, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$5> & Readonly<{}>, {
-    compact: boolean;
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const __VLS_export$5: __VLS_WithSlots$1<typeof __VLS_base$1, __VLS_Slots$1>;
-declare const _default$5: typeof __VLS_export$5;
-
-type __VLS_WithSlots$1<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};
-
-interface IProps$4 {
-    /** Matches CouponItem's compact layout, so the placeholder has the shape of the card that replaces it. */
-    compact?: boolean;
-}
-declare const __VLS_export$4: vue.DefineComponent<IProps$4, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$4> & Readonly<{}>, {
-    compact: boolean;
-}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const _default$4: typeof __VLS_export$4;
-
 declare function useSavedPaymentMethods(): {
     methods: vue.Ref<{
         id: string;
@@ -8528,7 +8518,7 @@ type BankCardType = {
 };
 type BankCardErrorsType = Partial<BankCardType>;
 
-interface IProps$3 {
+interface IProps$5 {
     modelValue: BankCardType;
     valid?: boolean;
     readonly?: boolean;
@@ -8537,36 +8527,71 @@ interface IProps$3 {
     /** The form sits inside a parent `<form>`, which submits it: the fields render in a `<div>` instead of a `<form>`. */
     embedded?: boolean;
 }
-declare const __VLS_export$3: vue.DefineComponent<IProps$3, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
+declare const __VLS_export$5: vue.DefineComponent<IProps$5, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {} & {
     submit: () => any;
     "update:modelValue": (bankCardData: Partial<BankCardType>) => any;
     "update:valid": (value: boolean) => any;
-}, string, vue.PublicProps, Readonly<IProps$3> & Readonly<{
+}, string, vue.PublicProps, Readonly<IProps$5> & Readonly<{
     onSubmit?: (() => any) | undefined;
     "onUpdate:modelValue"?: ((bankCardData: Partial<BankCardType>) => any) | undefined;
     "onUpdate:valid"?: ((value: boolean) => any) | undefined;
 }>, {
     errors: Partial<BankCardType>;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
-declare const _default$3: typeof __VLS_export$3;
+declare const _default$5: typeof __VLS_export$5;
 
-interface IProps$2 {
+interface IProps$4 {
     methods: SavedPaymentMethodFieldsFragment[];
     /** The value that stands for "use a new card". */
     newCardValue: string;
     name: string;
     disabled?: boolean;
 }
-type __VLS_Props = IProps$2;
+type __VLS_Props = IProps$4;
 type __VLS_ModelProps = {
     modelValue: string;
 };
 type __VLS_PublicProps = __VLS_Props & __VLS_ModelProps;
-declare const __VLS_export$2: vue.DefineComponent<__VLS_PublicProps, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
+declare const __VLS_export$4: vue.DefineComponent<__VLS_PublicProps, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
     "update:modelValue": (value: string) => any;
 }, string, vue.PublicProps, Readonly<__VLS_PublicProps> & Readonly<{
     "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 }>, {}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const _default$4: typeof __VLS_export$4;
+
+interface IProps$3 {
+    coupon: PromotionCouponType;
+    /**
+     * Layout for narrow containers (e.g. a widget column): name, description and expiry stack between the label and
+     * the code, and the card switches layouts on its own width, not the viewport's.
+     */
+    compact?: boolean;
+}
+declare const __VLS_template$1: () => {
+    __VLS_Slots: {
+        'after-description'?: (props: {}) => any;
+    };
+};
+type __VLS_Slots$1 = ReturnType<typeof __VLS_template$1>['__VLS_Slots'];
+declare const __VLS_base$1: vue.DefineComponent<IProps$3, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$3> & Readonly<{}>, {
+    compact: boolean;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export$3: __VLS_WithSlots$1<typeof __VLS_base$1, __VLS_Slots$1>;
+declare const _default$3: typeof __VLS_export$3;
+
+type __VLS_WithSlots$1<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+interface IProps$2 {
+    /** Matches CouponItem's compact layout, so the placeholder has the shape of the card that replaces it. */
+    compact?: boolean;
+}
+declare const __VLS_export$2: vue.DefineComponent<IProps$2, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$2> & Readonly<{}>, {
+    compact: boolean;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$2: typeof __VLS_export$2;
 
 declare const useFetch: typeof _vueuse_core.useFetch;
@@ -8986,8 +9011,8 @@ declare const MIN_ROWS = 1;
 /** Contract version, single-sourced from core-api/package.json (managed by build:core-types / bump:core). */
 declare const CORE_VERSION: string;
 
-export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$3 as BankCardForm, CORE_VERSION, _default$f as ConfigurationItems, ContentType, _default$5 as CouponItem, _default$4 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$e as IdentityProvider, _default$g as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$h as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$2 as SavedCardPicker, _default$d as SignInCodeForm, _default$r as VcAddToCart, _default$U as VcAlert, _default$17 as VcBadge, _default$16 as VcBreadcrumbs, _default$T as VcButton, _default$S as VcCalendar, _default$15 as VcCheckbox, _default$14 as VcCheckboxGroup, _default$R as VcChip, _default$13 as VcContainer, _default$q as VcDatePicker, _default$p as VcDateRangePicker, _default$Q as VcDialog, _default$P as VcDialogContent, _default$O as VcDialogFooter, _default$N as VcDialogHeader, _default$M as VcDropdownMenu, _default$L as VcEmptyView, _default$12 as VcIcon, _default$11 as VcImage, _default$K as VcInput, _default$10 as VcInputDetails, _default$$ as VcLabel, _default$i as VcLayout, _default$J as VcLineItems, _default$_ as VcLink, _default$I as VcList, _default$H as VcListItem, _default$Z as VcLoader, _default$G as VcLoaderOverlay, _default$Y as VcMarkdownRender, _default$F as VcMenuItem, _default$o as VcModal, _default$n as VcPagination, _default$E as VcPopover, _default$X as VcPriceDisplay, _default$D as VcProductActions, _default$C as VcProductActionsButton, _default$B as VcProductPrice, _default$A as VcProductTitle, _default$W as VcRadioButton, _default$z as VcRating, _default$y as VcSelect, _default$x as VcShape, _default$w as VcTabSwitch, _default$m as VcTable, _default$l as VcTableColumn, _default$v as VcTextarea, _default$V as VcTooltip, _default$u as VcTypography, _default$t as VcVariantPicker, _default$s as VcVariantPickerGroup, _default$k as VcWidget, _default$j as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
-export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISiteBuilderSectionContributionType, ISiteBuilderSectionFieldType, ISiteBuilderSectionSchemaType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SiteBuilderSectionDeclarationType, SiteBuilderSectionKindType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
+export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$5 as BankCardForm, CORE_VERSION, _default$f as ConfigurationItems, ContentType, _default$3 as CouponItem, _default$2 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$e as IdentityProvider, _default$g as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$h as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$4 as SavedCardPicker, _default$d as SignInCodeForm, _default$r as VcAddToCart, _default$U as VcAlert, _default$17 as VcBadge, _default$16 as VcBreadcrumbs, _default$T as VcButton, _default$S as VcCalendar, _default$15 as VcCheckbox, _default$14 as VcCheckboxGroup, _default$R as VcChip, _default$13 as VcContainer, _default$q as VcDatePicker, _default$p as VcDateRangePicker, _default$Q as VcDialog, _default$P as VcDialogContent, _default$O as VcDialogFooter, _default$N as VcDialogHeader, _default$M as VcDropdownMenu, _default$L as VcEmptyView, _default$12 as VcIcon, _default$11 as VcImage, _default$K as VcInput, _default$10 as VcInputDetails, _default$$ as VcLabel, _default$i as VcLayout, _default$J as VcLineItems, _default$_ as VcLink, _default$I as VcList, _default$H as VcListItem, _default$Z as VcLoader, _default$G as VcLoaderOverlay, _default$Y as VcMarkdownRender, _default$F as VcMenuItem, _default$o as VcModal, _default$n as VcPagination, _default$E as VcPopover, _default$X as VcPriceDisplay, _default$D as VcProductActions, _default$C as VcProductActionsButton, _default$B as VcProductPrice, _default$A as VcProductTitle, _default$W as VcRadioButton, _default$z as VcRating, _default$y as VcSelect, _default$x as VcShape, _default$w as VcTabSwitch, _default$m as VcTable, _default$l as VcTableColumn, _default$v as VcTextarea, _default$V as VcTooltip, _default$u as VcTypography, _default$t as VcVariantPicker, _default$s as VcVariantPickerGroup, _default$k as VcWidget, _default$j as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
+export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardReasonType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISiteBuilderSectionContributionType, ISiteBuilderSectionFieldType, ISiteBuilderSectionSchemaType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SiteBuilderSectionDeclarationType, SiteBuilderSectionKindType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
 
 // ── host ui-kit ambient types, inlined so this contract stands alone ──
 type VcBadgeColorType = VcMainColorType;

@@ -206,7 +206,7 @@ export { useWishlistSharingScopes } from "@/shared/wishlists/composables/useWish
 // Blocks Place order until a plugin's own condition holds (a terms checkbox it renders, a required choice). Every
 // registered guard must allow the order; unregister the guard when the plugin's block leaves the page.
 export { useCheckoutGuards } from "@/shared/checkout/composables/useCheckoutGuards";
-export type { CheckoutGuardType } from "@/shared/checkout/composables/useCheckoutGuards";
+export type { CheckoutGuardReasonType, CheckoutGuardType } from "@/shared/checkout/composables/useCheckoutGuards";
 // What the sharing modal hands a scope's `onSaved`, and the shape a scope's element must expose
 // for the modal to read it.
 export type {
@@ -315,20 +315,6 @@ export type { BankCardType } from "@/shared/payment/types";
 // host does. Props and the `after-description` slot are contract.
 export { default as CouponItem } from "@/shared/account/components/coupon-item.vue";
 export { default as CouponItemSkeleton } from "@/shared/account/components/coupon-item-skeleton.vue";
-
-// Saved cards: the shopper's stored payment methods and the card form, so a payment method that saves cards (a
-// plugin's own, or one a plugin needs a saved card for) lists, labels and adds them the way the host's pages do.
-// `useCardSavingRequirement` says whether the checkout's card must be saved and with which consent. The two
-// components are frozen: their props and events are contract.
-export { useSavedPaymentMethods } from "@/shared/payment/composables/useSavedPaymentMethods";
-export { useCardSavingRequirement } from "@/shared/payment/composables/useCardSavingRequirement";
-export { savedCardExpiry, savedCardLabel } from "@/shared/payment/utils/saved-card-label";
-export { addSavedPaymentMethod } from "@/core/api/graphql/payment/mutations/addSavedPaymentMethod";
-export { authorizePayment } from "@/core/api/graphql/payment/mutations/authorizePayment";
-export { initializePayment } from "@/core/api/graphql/payment/mutations/initializePayment";
-export { default as BankCardForm } from "@/shared/payment/components/bank-card-form.vue";
-export { default as SavedCardPicker } from "@/shared/payment/components/saved-card-picker.vue";
-export type { BankCardType } from "@/shared/payment/types";
 
 // Files. `useFetch` is the host's fetch with its auth interceptors, so a plugin can read a
 // protected file URL as the signed-in user; `downloadFile` saves one through it.
