@@ -11,6 +11,19 @@
         </div>
 
         <div class="p-5 md:p-6">
+          <VcAlert
+            v-if="isRefused"
+            class="mb-5"
+            color="danger"
+            size="sm"
+            variant="soft"
+            icon
+            data-test-id="payment-refused"
+          >
+            {{ $t("pages.payment_result.subtitle.failed", [placedOrder.number]) }}.
+            {{ $t("pages.payment_result.text.failed") }}
+          </VcAlert>
+
           <PaymentProcessingRedirection
             v-if="paymentMethodType === PaymentActionType.Redirection"
             :order="placedOrder"
@@ -58,7 +71,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { OrderSummary, useCheckout } from "@/shared/checkout";
 import { PaymentActionType, PaymentProcessingRedirection } from "@/shared/payment";
 import type { PaymentInType } from "@/core/api/graphql/types";
@@ -67,11 +80,14 @@ import PaymentProcessingCyberSource from "@/shared/payment/components/payment-pr
 import PaymentProcessingDatatrans from "@/shared/payment/components/payment-processing-datatrans.vue";
 
 const router = useRouter();
+const route = useRoute();
 const { placedOrder, allOrderItemsAreDigital } = useCheckout();
 
 const payment = computed<PaymentInType | undefined>(() => placedOrder.value!.inPayments[0]);
 const paymentMethodType = computed<number | undefined>(() => payment.value?.paymentMethod?.paymentMethodType);
 const paymentTypeName = computed<string | undefined>(() => payment.value?.paymentMethod?.typeName);
+/** The cart's payment of this order was refused; the order waits for another try here. */
+const isRefused = computed(() => route.query.refused === "1");
 
 async function onPaymentResult(success: boolean) {
   await router.replace({

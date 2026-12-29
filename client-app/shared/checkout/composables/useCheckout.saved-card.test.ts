@@ -136,11 +136,23 @@ describe("useCheckout: the saved card the buyer chose after a refused payment", 
 
     await checkout.createOrderFromCart();
 
-    expect(h.replace).toHaveBeenCalledWith({ name: "CheckoutPayment", query: { card: "card-mastercard" } });
+    expect(h.replace).toHaveBeenCalledWith({
+      name: "CheckoutPayment",
+      query: { card: "card-mastercard", refused: "1" },
+    });
   });
 
   it("opens the payment page without a card when the buyer chose none", async () => {
     h.selectedSavedCardId.value = undefined;
+
+    await checkout.createOrderFromCart();
+
+    expect(h.replace).toHaveBeenCalledWith({ name: "CheckoutPayment", query: { refused: "1" } });
+  });
+
+  it("says nothing was refused when the order is paid on the payment page", async () => {
+    h.selectedSavedCardId.value = undefined;
+    h.finalizePayment.mockResolvedValue(undefined);
 
     await checkout.createOrderFromCart();
 
