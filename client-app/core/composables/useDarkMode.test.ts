@@ -20,7 +20,10 @@ describe("useDarkMode", () => {
   it("lets the visitor's choice replace an overriding scheme", async () => {
     const { isDark, colorMode, setActivePreset, setColorModeOverride } = useDarkMode();
     setActivePreset(true);
+    colorMode.value = "dark";
     setColorModeOverride("dark");
+    await nextTick();
+    expect(localStorage.getItem("vc-color-mode")).toBe("dark");
 
     colorMode.value = "light";
     await nextTick();

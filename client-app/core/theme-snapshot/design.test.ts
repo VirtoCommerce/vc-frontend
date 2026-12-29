@@ -7,7 +7,7 @@ import { setupThemeDesign } from "./design";
 import { publishTheme } from "./published-theme.mock";
 import { THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemeDesign } from "./types";
+import type { IThemeOwnDesign } from "./types";
 import type { StoreResponseType } from "@/core/api/graphql/types";
 import type { EffectScope } from "vue";
 
@@ -42,6 +42,7 @@ describe("setupThemeDesign with a bundled design the theme picks", () => {
     scope.stop();
     useThemeSnapshot().setPublished(null);
     useThemeSnapshot().setShownDesign(undefined);
+    vi.restoreAllMocks();
   });
 
   it("shows it with its fonts once its styles are in", async () => {
@@ -62,24 +63,43 @@ describe("setupThemeDesign with a bundled design the theme picks", () => {
     expect(loadDesignFonts).not.toHaveBeenCalled();
   });
 
-  it("shows classic when an own design gives way and no styles load", async () => {
-    loadDesignChunk.mockResolvedValue(false);
-    useThemeSnapshot().setShownDesign({ name: "sb-ocean", css: "", fonts: [], preset: { light: {} } });
+  it("keeps the storefront's design for a name that is not bundled", async () => {
+    vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+    publishTheme({ design: { name: "ghost", fonts: [] } });
 
     await setup("soft");
 
+    expect(document.documentElement.dataset.design).toBe("soft");
+    expect(loadDesignChunk).not.toHaveBeenCalled();
+  });
+
+  it("ignores one replaced while its styles were loading", async () => {
+    let finishAurora!: (isLoaded: boolean) => void;
+    loadDesignChunk.mockImplementation(async (name) =>
+      name === "aurora" ? new Promise<boolean>((resolve) => (finishAurora = resolve)) : true,
+    );
+    const ready = setup("soft");
+
+    publishTheme({ design: { name: "classic", fonts: [] } });
+    await flushPromises();
     expect(document.documentElement.dataset.design).toBe("classic");
+
+    finishAurora(true);
+    await ready;
+
+    expect(document.documentElement.dataset.design).toBe("classic");
+    expect(loadDesignFonts).toHaveBeenCalledExactlyOnceWith("classic");
   });
 });
 
 describe("setupThemeDesign with the theme's own design", () => {
-  const OCEAN: IThemeDesign = {
+  const OCEAN: IThemeOwnDesign = {
     name: "sb-ocean",
     cssUrl: "https://shop.example/api/site-builder/theme/css/ocean.css",
     fonts: ["https://fonts.googleapis.com/css2?family=Lora"],
     preset: { light: { color_primary_500: "#ocean" }, dark: {} },
   };
-  const FOREST: IThemeDesign = {
+  const FOREST: IThemeOwnDesign = {
     ...OCEAN,
     name: "sb-forest",
     cssUrl: "https://shop.example/api/site-builder/theme/css/forest.css",
@@ -101,6 +121,10 @@ describe("setupThemeDesign with the theme's own design", () => {
     await flushPromises();
   }
 
+  function getInlineCss(): string | null | undefined {
+    return document.head.querySelector("style[data-theme-design]")?.textContent;
+  }
+
   function shownAttributes(): (string | undefined)[] {
     const { design, preset } = document.documentElement.dataset;
     return [design, preset];
@@ -118,10 +142,11 @@ describe("setupThemeDesign with the theme's own design", () => {
   afterEach(() => {
     scope.stop();
     useThemeSnapshot().setPublished(null);
+    useThemeSnapshot().setOwnDesign(undefined);
     useThemeSnapshot().setShownDesign(undefined);
     // Forgets the CSS that failed: the state lives as long as the file.
     useThemeSnapshot().rejectDesign("");
-    getLinks().forEach((link) => link.remove());
+    document.head.querySelectorAll("[data-theme-design]").forEach((element) => element.remove());
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -207,7 +232,7 @@ describe("setupThemeDesign with the theme's own design", () => {
   });
 
   it("shows the latest preset and styles of a design published again while its CSS was loading", async () => {
-    const latest: IThemeDesign = {
+    const latest: IThemeOwnDesign = {
       ...OCEAN,
       preset: { light: { color_primary_500: "#lagoon" }, dark: {} },
       styles: { shadow: "none" },
@@ -233,7 +258,38 @@ describe("setupThemeDesign with the theme's own design", () => {
     await flushPromises();
 
     expect(useThemeSnapshot().shownDesign.value?.preset).toEqual(preset);
-    expect(getLinks()).toEqual([link]);
+    expect(getLinks()).toHaveLength(1);
+    expect(getLinks()[0]).toBe(link);
+  });
+
+  it("shows a signed link's design from its inline CSS at once, until the published one's CSS has loaded", async () => {
+    const lake = { name: "sb-lake", css: ".lake {}", fonts: [], preset: OCEAN.preset };
+    useThemeSnapshot().setOwnDesign(lake);
+
+    await setup();
+
+    expect(shownAttributes()).toEqual(["sb-lake", "sb-lake"]);
+    expect(getInlineCss()).toBe(lake.css);
+    expect(getLinks()).toEqual([]);
+
+    useThemeSnapshot().setOwnDesign(undefined);
+    await flushPromises();
+    expect(getInlineCss()).toBe(lake.css);
+
+    await settleLink("load");
+    expect(shownAttributes()).toEqual(["sb-ocean", "sb-ocean"]);
+    expect(getInlineCss()).toBeUndefined();
+  });
+
+  it("shows classic when it gives way to the storefront's design and no styles load", async () => {
+    void setup();
+    await settleLink("load");
+    loadDesignChunk.mockResolvedValue(false);
+
+    publishTheme();
+    await flushPromises();
+
+    expect(document.documentElement.dataset.design).toBe("classic");
   });
 
   it("leaves the preset that white-labeling chose", async () => {

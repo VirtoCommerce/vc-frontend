@@ -24,8 +24,20 @@ describe("readThemeDesign", () => {
     );
   });
 
+  it.each(["classic", "acme-dark"])("takes the bundled design %s", (name) => {
+    expect(readThemeDesign({ name, css: null })).toEqual({ name, fonts: [] });
+  });
+
+  it.each(["sb-test", "sb-test-draft", "acme--dark", ""])("ignores a design without CSS named '%s'", (name) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+
+    expect(readThemeDesign({ name })).toBeUndefined();
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ["another origin without a scheme", "//evil.example/api/site-builder/theme/css/abc.css"],
+    ["another origin behind a tab the URL parser drops", "/\t/evil.example/api/site-builder/theme/css/abc.css"],
     ["an absolute URL", "https://evil.example/api/site-builder/theme/css/abc.css"],
     ["another path", "/other/abc.css"],
     ["a step out of the endpoint", "/api/site-builder/theme/css/../abc.css"],
@@ -39,6 +51,37 @@ describe("readThemeDesign", () => {
 
     expect(readThemeDesign({ ...DESIGN, cssUrl, preset: {} })).toBeUndefined();
     expect(warn).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the warning on an ignored design", () => {
+  const DESIGN = { name: "sb-test", cssUrl: "/api/site-builder/theme/css/abc.css", preset: {} };
+
+  beforeEach(() => {
+    vi.stubGlobal("window", { location: { origin: "https://shop.example" } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["is not an object", null, "it is not an object"],
+    ["has a name of neither kind", { ...DESIGN, name: "ocean" }, "its name is not valid"],
+    ["has no preset", { ...DESIGN, preset: undefined }, "its preset is not"],
+    [
+      "has a color that is not a string",
+      { ...DESIGN, preset: { light: { color_primary_500: 1 } } },
+      "its preset is not",
+    ],
+    ["has its CSS elsewhere", { ...DESIGN, cssUrl: "/other/abc.css" }, "its cssUrl is not"],
+  ])("gives the reason when it %s", (_name, value, reason) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+
+    readThemeDesign(value);
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(reason), value);
   });
 });
 
