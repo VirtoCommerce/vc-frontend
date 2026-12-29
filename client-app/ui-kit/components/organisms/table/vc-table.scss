@@ -73,7 +73,7 @@
 
   &__mobile-list {
     // Hides the markers like `none`, which would make WebKit drop the list role.
-    list-style-type: "";
+    @apply list-[""];
   }
 
   &__mobile-skeleton {
