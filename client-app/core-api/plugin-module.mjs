@@ -59,9 +59,10 @@ export const STOREFRONT_PLUGIN_TARGETS = String.raw`<Project>
   </Target>
   <Target Name="PublishStorefrontPlugin" AfterTargets="Publish" DependsOnTargets="BuildStorefrontPlugin" Condition="'$(SkipStorefrontPlugin)' != 'true'">
     <ItemGroup>
-      <StorefrontPluginFile Include="$(StorefrontPluginOutDir)**\*" />
+      <!-- Its own folder only: plugins/ may also hold the Admin Shell plugin, which the module copies or skips itself. -->
+      <StorefrontPluginFile Include="$(StorefrontPluginOutDir)vc-frontend\**\*" />
     </ItemGroup>
-    <Copy SourceFiles="@(StorefrontPluginFile)" DestinationFiles="$(PublishDir)\..\plugins\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Copy SourceFiles="@(StorefrontPluginFile)" DestinationFiles="$(PublishDir)\..\plugins\vc-frontend\%(RecursiveDir)%(Filename)%(Extension)" />
   </Target>
 </Project>
 `;

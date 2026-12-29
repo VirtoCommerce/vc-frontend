@@ -319,7 +319,15 @@ describe("STOREFRONT_PLUGIN_TARGETS", () => {
   });
 
   it("copies the bundle beside the publish dir, where the platform probes, not into bin/", () => {
-    expect(STOREFRONT_PLUGIN_TARGETS).toContain('DestinationFiles="$(PublishDir)\\..\\plugins\\%(RecursiveDir)');
+    expect(STOREFRONT_PLUGIN_TARGETS).toContain(
+      'DestinationFiles="$(PublishDir)\\..\\plugins\\vc-frontend\\%(RecursiveDir)',
+    );
+  });
+
+  it("copies its own folder only, so another plugin's stale build stays out of the package", () => {
+    expect(STOREFRONT_PLUGIN_TARGETS).toContain(
+      '<StorefrontPluginFile Include="$(StorefrontPluginOutDir)vc-frontend\\**\\*" />',
+    );
   });
 
   it("keeps the plugin sources and the built bundle out of every default item type", () => {
