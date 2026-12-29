@@ -1,5 +1,6 @@
 // Where a compact VcLineItems draws cards: its rows and the gap between them switch at the same width. `screen` keeps it
-// out of print: a printed page is narrower than `lg` too.
+// out of print: a printed page is narrower than `lg` too. Soft repeats this condition by hand in
+// designs/soft/blocks/vc-line-item.scss and designs/soft/dark/vc-line-item.scss: change it there as well.
 @mixin line-item-compact {
   @media screen and (width < theme("screens.lg")) {
     @container (width <= theme("containers.2xl")) {

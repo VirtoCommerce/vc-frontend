@@ -12,6 +12,7 @@
   $readonly: "";
   $mobileRowEmpty: "";
   $withMeta: "";
+  $withMenu: "";
   $control: "";
 
   --bg-color: var(--color-additional-50);
@@ -67,6 +68,10 @@
 
   &--with-meta {
     $withMeta: &;
+  }
+
+  &--with-menu {
+    $withMenu: &;
   }
 
   &__before,
@@ -181,6 +186,12 @@
 
     #{$deleted} & {
       @apply hidden;
+    }
+
+    #{$withMenu} & {
+      @include line-item-compact {
+        @apply hidden;
+      }
     }
   }
 
