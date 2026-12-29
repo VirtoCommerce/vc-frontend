@@ -479,6 +479,10 @@ The storefront waits up to 1.5 s for the snapshot and up to 1.5 s more for the d
 either arrives later, the theme's design takes over then, on the same page; when the styles do not load, the bundled
 design stays.
 
+A fork that adds a preset to `tailwind.config.ts` adds it in two more places, or a theme's preview differs from the
+storefront: `client-app/plugins/builder-preview/theme-compiler/tailwind.ts`, which builds the preview's styles, and
+`readKnownTailwindPresets` in `vite.site-builder-design.ts`, which warns of a preset it does not know.
+
 While an own design shows, `html[data-design]` is its `sb-…` name, and so is `html[data-preset]` unless white labeling
 sets the preset. A fork's rules for a bundled design (`html[data-design="soft"]`) or for a preset
 (`html[data-preset="mercury"]`) do not match then: see [Customise a design](#customise-a-design).

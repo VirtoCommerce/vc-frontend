@@ -29,6 +29,7 @@ import {
   warnOfExtraPresets,
 } from "./vite.site-builder-design.js";
 
+vi.mock("node:module", { spy: true });
 vi.mock("tailwindcss/loadConfig.js", { spy: true });
 
 describe("findFunctionKeys", () => {
@@ -66,6 +67,19 @@ describe("warnOfExtraPresets", () => {
     expect(warn).toHaveBeenCalledTimes(warnings);
   });
 
+  it("works without tw-elements, which a fork may remove", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const load = vi.fn(() => {
+      throw new Error("Cannot find module");
+    });
+    vi.mocked(createRequire).mockReturnValueOnce(load as unknown as NodeJS.Require);
+
+    warnOfExtraPresets([uiKitPreset]);
+
+    expect(load).toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("reads the presets of the Tailwind config", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.mocked(loadConfig).mockReturnValueOnce({ content: [], presets: [{}] });
@@ -88,13 +102,26 @@ describe("collectBrowsers", () => {
   });
 
   it.each([
-    [".browserslistrc", "last 2 versions # comment\n\nnot dead\n", ["last 2 versions", "not dead"]],
-    ["package.json", JSON.stringify({ browserslist: ["last 1 version", "not dead"] }), ["last 1 version", "not dead"]],
-    ["package.json", JSON.stringify({ browserslist: "last 1 version" }), ["last 1 version"]],
-  ])("reads the queries of %s", (file, text, queries) => {
+    [".browserslistrc", "chrome 118-120 # comment\n\nnot chrome 119\n", ["chrome 120", "chrome 118"]],
+    [
+      "package.json",
+      JSON.stringify({ browserslist: ["chrome 119-120", "ie 11"] }),
+      ["chrome 120", "chrome 119", "ie 11"],
+    ],
+    ["package.json", JSON.stringify({ browserslist: "chrome 119-120" }), ["chrome 120", "chrome 119"]],
+  ])("reads the browsers of %s", (file, text, browsers) => {
     writeFileSync(path.join(root, file), text);
 
-    expect(collectBrowsers(root)).toEqual(queries);
+    expect(collectBrowsers(root)).toEqual(browsers);
+  });
+
+  it("resolves a query by country, which the browser cannot", () => {
+    writeFileSync(path.join(root, ".browserslistrc"), "> 5% in US");
+
+    const browsers = collectBrowsers(root);
+
+    expect(browsers).not.toEqual([]);
+    expect(browsers.filter((browser) => !/^[a-z_]+ [\w.-]+$/.test(browser))).toEqual([]);
   });
 });
 
@@ -124,8 +151,11 @@ describe("collectThemeBlocks", () => {
   it("skips a file it cannot parse with one warning that names it", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    expect([...collectThemeBlocks(root).blocks].sort((a, b) => a.localeCompare(b))).toEqual(["good", "indented"]);
-    expect(warn.mock.calls.map(([message]) => String(message)).sort((a, b) => a.localeCompare(b))).toEqual([
+    expect(collectThemeBlocks(root).blocks).toEqual(new Set(["good", "indented"]));
+    const messages = warn.mock.calls.map(([message]) => String(message));
+    messages.sort(new Intl.Collator().compare);
+
+    expect(messages).toEqual([
       expect.stringContaining(`${path.join("client-app", "indented.vue")},`),
       expect.stringContaining(`${path.join("client-app", "unfinished.scss")},`),
     ]);
