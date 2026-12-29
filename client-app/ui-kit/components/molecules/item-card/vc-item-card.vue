@@ -21,7 +21,9 @@
         <slot name="title" />
       </div>
 
-      <component :is="linkTag" v-else v-bind="linkAttrs" class="vc-item-card__title">{{ title }}</component>
+      <component :is="linkTag" v-else v-bind="linkAttrs" :title="title" class="vc-item-card__title">{{
+        title
+      }}</component>
 
       <div v-if="hasSlotContent($slots.actions?.())" class="vc-item-card__actions" data-test-id="item-card-actions">
         <slot name="actions" />
@@ -65,7 +67,10 @@ import VcItemCardMeta from "./vc-item-card-meta.vue";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IProps {
-  /** The item's name or number; a long one wraps. Needed unless `#title` is filled; `0` is shown. */
+  /**
+   * The item's name or number, on one line. A long one is cut and its full text is in the native tooltip, which touch
+   * screens do not show. Needed unless `#title` is filled; `0` is shown.
+   */
   title?: string | number;
   /** Makes the whole card a link to a route; its accessible name is the title. Wins over `externalLink`. */
   to?: RouteLocationRaw;
@@ -95,7 +100,7 @@ const props = withDefaults(defineProps<IProps>(), {
 const slots = defineSlots<{
   /** Leading element: an image, an unread dot. Replaces `initials`. In a linked card this lies under the link: no controls or tooltips here. */
   prepend?: () => unknown;
-  /** Replaces the title and its link. */
+  /** Replaces the title and its link; a long one wraps. */
   title?: () => unknown;
   /** The item's controls, such as `VcActionMenu`. They lie above the card's link, so they work in a linked card. */
   actions?: () => unknown;
