@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="members-mobile-filters">
     <VcButton
       :disabled="loading"
       icon
@@ -15,7 +15,7 @@
             v-if="appliedCount"
             :color="loading ? 'neutral' : 'primary'"
             variant="outline"
-            class="ms-1.5"
+            class="members-mobile-filters__badge"
             rounded
           >
             {{ appliedCount }}
@@ -25,7 +25,7 @@
     </VcButton>
 
     <VcPopupSidebar :is-visible="open" @hide="$emit('hide')">
-      <div class="space-y-3.5">
+      <div class="members-mobile-filters__facets">
         <FacetItem
           v-for="(facet, index) in facets"
           :key="index"
@@ -37,7 +37,7 @@
       <template #footer>
         <VcButton
           :disabled="!appliedCount && !dirty"
-          class="me-auto"
+          class="members-mobile-filters__reset"
           variant="outline"
           color="secondary"
           size="sm"
@@ -101,3 +101,19 @@ function handleReset() {
   emit("hide");
 }
 </script>
+
+<style lang="scss">
+.members-mobile-filters {
+  &__badge {
+    @apply ms-1.5;
+  }
+
+  &__facets {
+    @apply space-y-3.5;
+  }
+
+  &__reset {
+    @apply me-auto;
+  }
+}
+</style>

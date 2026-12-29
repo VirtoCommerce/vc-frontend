@@ -1,5 +1,5 @@
 <template>
-  <div class="hidden flex-wrap gap-x-3 gap-y-2 lg:flex">
+  <div class="members-filter-chips">
     <template v-for="facet in facets">
       <template v-for="facetValue in facet.values">
         <VcChip
@@ -38,3 +38,13 @@ defineEmits<IEmits>();
 
 defineProps<IProps>();
 </script>
+
+<style lang="scss">
+.members-filter-chips {
+  @apply hidden;
+
+  @media (width >= theme("screens.lg")) {
+    @apply flex flex-wrap gap-x-3 gap-y-2;
+  }
+}
+</style>

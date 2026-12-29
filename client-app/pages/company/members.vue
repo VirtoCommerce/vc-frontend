@@ -1,24 +1,30 @@
 <template>
-  <div>
+  <div class="members">
     <!-- Title block -->
-    <div class="flex items-center justify-between gap-3">
-      <VcTypography class="[word-break:break-word]" tag="h1">
-        {{ $t("pages.company.members.title") }}
-      </VcTypography>
+    <div class="members__header">
+      <div class="members__title">
+        <VcTypography tag="h1">
+          {{ $t("pages.company.members.title") }}
+        </VcTypography>
+      </div>
 
       <VcButton
         v-if="$can($permissions.xApi.CanInviteUsers)"
         variant="outline"
-        class="flex-none"
+        class="members__invite"
         @click="openInviteModal"
       >
-        <span class="md:hidden">{{ $t("pages.company.members.buttons.invite") }}</span>
+        <span class="members__invite-label members__invite-label--short">
+          {{ $t("pages.company.members.buttons.invite") }}
+        </span>
 
-        <span class="hidden md:inline">{{ $t("pages.company.members.buttons.invite_members") }}</span>
+        <span class="members__invite-label members__invite-label--full">
+          {{ $t("pages.company.members.buttons.invite_members") }}
+        </span>
       </VcButton>
     </div>
 
-    <div class="flex flex-row items-center gap-x-2 lg:flex-row-reverse lg:gap-x-5">
+    <div class="members__toolbar">
       <MembersMobileFilters
         v-if="isMobile"
         v-model:facets="selectableFacets"
@@ -43,11 +49,11 @@
         @hide="hideFilters"
       />
 
-      <div class="flex grow">
+      <div class="members__search">
         <VcInput
           v-model="localKeyword"
           maxlength="64"
-          class="w-full"
+          class="members__search-input"
           :disabled="contactsLoading"
           :placeholder="$t('pages.company.members.search_placeholder')"
           clearable
@@ -128,31 +134,34 @@
           @page-changed="changePage"
         >
           <template #desktop-body>
-            <tr v-for="contact in contacts" :key="contact.id" class="even:bg-neutral-50">
-              <td class="w-40 max-w-40 truncate px-4 py-2.5" :title="contact.fullName">
+            <tr v-for="contact in contacts" :key="contact.id" class="members__row">
+              <td class="members__cell members__cell--name" :title="contact.fullName">
                 {{ contact.fullName }}
               </td>
 
-              <td class="max-w-52 truncate px-4 py-2.5" :title="contact.extended.roles.map((r) => r.name).join(', ')">
+              <td
+                class="members__cell members__cell--roles"
+                :title="contact.extended.roles.map((r) => r.name).join(', ')"
+              >
                 {{ contact.extended.roles.map((r) => r.name).join(", ") }}
               </td>
 
-              <td class="w-1/4 max-w-52 truncate px-4 py-2.5" :title="contact.extended.emails[0]">
+              <td class="members__cell members__cell--email" :title="contact.extended.emails[0]">
                 {{ contact.extended.emails[0] }}
               </td>
 
-              <td class="px-4 py-3 text-center">
+              <td class="members__cell members__cell--status">
                 <MemberStatus :status="getDisplayStatus(contact)" />
               </td>
 
-              <td v-if="canManageMembers" class="px-5 text-right">
+              <td v-if="canManageMembers" class="members__cell members__cell--actions">
                 <MembersDropdownMenu
                   v-if="canShowDropdownFor(contact)"
                   :contact-status="getDisplayStatus(contact)"
                   :can-edit-organization="userCanEditOrganization"
                   :can-login-on-behalf="canLoginOnBehalfOf(contact)"
                   :aria-label="getMenuLabel(contact)"
-                  class="inline-block"
+                  class="members__menu"
                   @edit="openEditCustomerRoleModal(contact)"
                   @remove="openDeleteModal(contact)"
                   @lock-or-unlock="openLockOrUnlockModal(contact, $event)"
@@ -324,7 +333,7 @@ const columns = computed<VcTableColumnType[]>(() => {
       id: "status",
       title: t("pages.company.members.content_header.active"),
       align: "center",
-      classes: "w-24",
+      classes: "members__column members__column--status",
     },
   ];
 
@@ -332,7 +341,7 @@ const columns = computed<VcTableColumnType[]>(() => {
     // Add action column
     result.push({
       id: "actions",
-      classes: "w-20",
+      classes: "members__column members__column--actions",
     });
   }
 
@@ -599,3 +608,93 @@ onMounted(() => {
   void fetchContacts();
 });
 </script>
+
+<style lang="scss">
+.members {
+  &__header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  &__title {
+    word-break: break-word;
+  }
+
+  &__invite {
+    @apply flex-none;
+  }
+
+  &__invite-label {
+    &--short {
+      @media (width >= theme("screens.md")) {
+        @apply hidden;
+      }
+    }
+
+    &--full {
+      @apply hidden;
+
+      @media (width >= theme("screens.md")) {
+        @apply inline;
+      }
+    }
+  }
+
+  &__toolbar {
+    @apply flex items-center gap-x-2;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row-reverse gap-x-5;
+    }
+  }
+
+  &__search {
+    @apply flex grow;
+  }
+
+  &__search-input {
+    @apply w-full;
+  }
+
+  &__column {
+    &--status {
+      @apply w-24;
+    }
+
+    &--actions {
+      @apply w-20;
+    }
+  }
+
+  &__row {
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__cell {
+    &--name {
+      @apply w-40 max-w-40 truncate px-4 py-2.5;
+    }
+
+    &--roles {
+      @apply max-w-52 truncate px-4 py-2.5;
+    }
+
+    &--email {
+      @apply w-1/4 max-w-52 truncate px-4 py-2.5;
+    }
+
+    &--status {
+      @apply px-4 py-3 text-center;
+    }
+
+    &--actions {
+      @apply px-5 text-end;
+    }
+  }
+
+  &__menu {
+    @apply inline-block;
+  }
+}
+</style>

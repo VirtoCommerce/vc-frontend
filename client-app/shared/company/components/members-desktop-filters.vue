@@ -1,5 +1,5 @@
 <template>
-  <div class="relative">
+  <div class="members-desktop-filters">
     <VcButton
       ref="triggerElement"
       :disabled="loading"
@@ -11,26 +11,32 @@
 
       <template #append>
         <transition name="slide-fade-right">
-          <VcBadge v-if="appliedCount" :color="loading ? 'neutral' : 'primary'" variant="solid" class="ms-1.5" rounded>
+          <VcBadge
+            v-if="appliedCount"
+            :color="loading ? 'neutral' : 'primary'"
+            variant="solid"
+            class="members-desktop-filters__badge"
+            rounded
+          >
             {{ appliedCount }}
           </VcBadge>
         </transition>
       </template>
     </VcButton>
 
-    <div v-if="open" ref="dropdownElement" class="absolute right-0 z-[1] mt-2 w-[27.5rem]">
+    <div v-if="open" ref="dropdownElement" class="members-desktop-filters__dropdown">
       <VcDialog dividers size="xs">
         <VcDialogHeader @close="$emit('hide')">
           {{ $t("pages.company.members.filters") }}
         </VcDialogHeader>
 
         <VcDialogContent>
-          <div class="flex gap-5">
+          <div class="members-desktop-filters__facets">
             <FacetItem
               v-for="(facet, index) in facets"
               :key="index"
               :model-value="facet"
-              class="w-0 grow"
+              class="members-desktop-filters__facet"
               @update:model-value="updateFacet(index, $event)"
             />
           </div>
@@ -111,3 +117,25 @@ onClickOutside(
   { ignore: [triggerElement] },
 );
 </script>
+
+<style lang="scss">
+.members-desktop-filters {
+  @apply relative;
+
+  &__badge {
+    @apply ms-1.5;
+  }
+
+  &__dropdown {
+    @apply absolute end-0 z-[1] mt-2 w-[27.5rem];
+  }
+
+  &__facets {
+    @apply flex gap-5;
+  }
+
+  &__facet {
+    @apply w-0 grow;
+  }
+}
+</style>
