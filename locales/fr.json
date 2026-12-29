@@ -1217,6 +1217,7 @@
         "errors": {
           "declined": "La carte a été refusée. Vérifiez les informations ou utilisez une autre carte.",
           "limit_reached": "Vous avez enregistré le nombre maximal de cartes. Supprimez une carte que vous n'utilisez plus, puis ajoutez celle-ci.",
+          "authentication_required": "Votre banque vous demande de confirmer cette carte. Suivez les étapes de votre banque pour terminer l'ajout.",
           "retry_later": "Cette carte vient d'être vérifiée. Attendez {minutes} min, puis enregistrez-la à nouveau."
         },
         "card": "Carte",
