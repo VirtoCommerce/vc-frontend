@@ -21,7 +21,7 @@
 
     <template #status>
       <VcChip color="warning" variant="outline" size="sm" rounded :nowrap="false">
-        {{ $t("pages.account.orders.quick_list.items", list.itemsCount ?? 0) }}
+        {{ $t("shared.wishlists.list_card.items_count", { n: $n(list.itemsCount ?? 0) }, list.itemsCount ?? 0) }}
       </VcChip>
 
       <WishlistStatus v-if="sharingSetting" :sharing-setting="sharingSetting" chip />

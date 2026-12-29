@@ -101,7 +101,8 @@
         "date": "Data",
         "status": "Status",
         "quantity": "Ilość"
-      }
+      },
+      "units": "Brak sztuk | {n} sztuka | {n} sztuki | {n} sztuk"
     },
     "empty_states": {
       "no_data": {

@@ -101,7 +101,8 @@
         "date": "Päivämäärä",
         "status": "Tila",
         "quantity": "Määrä"
-      }
+      },
+      "units": "Ei kappaleita | {n} kpl | {n} kpl"
     },
     "empty_states": {
       "no_data": {

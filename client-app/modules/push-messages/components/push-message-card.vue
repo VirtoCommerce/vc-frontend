@@ -8,7 +8,9 @@
       </template>
 
       <template #title>
-        <VcMarkdownRender class="push-message-card__message" :src="pushMessage.shortMessage" />
+        <div class="push-message-card__message">
+          <VcMarkdownRender :src="pushMessage.shortMessage" />
+        </div>
       </template>
 
       <template #actions>
@@ -78,7 +80,8 @@ const plainMessage = computed(() => {
   }
 
   &__message {
-    @apply text-sm;
+    --vc-markdown-render-font-size: theme("fontSize.sm");
+    --vc-markdown-render-line-height: theme("fontSize.sm[1].lineHeight");
 
     #{$unread} & {
       @apply font-bold;

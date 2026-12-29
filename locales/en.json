@@ -669,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Expires",
+        "expires_on": "Expires {date}",
         "click_to_copy": "Click to copy",
         "clipboard_success": "Coupon copied successfully",
         "tap_to_copy": "Tap to copy"
@@ -1191,7 +1192,8 @@
         "remove_list_button": "Remove list",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "No items | {n} item | {n} items"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",

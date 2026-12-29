@@ -1,9 +1,5 @@
 <template>
   <VcItemCard class="coupon-mobile-card" :title="title" :description="coupon.description ?? undefined" :meta="meta">
-    <template v-if="$slots.default" #default>
-      <slot />
-    </template>
-
     <template v-if="couponCode" #status>
       <VcChip
         color="warning"
@@ -58,7 +54,7 @@ const meta = computed<VcItemCardMetaType[]>(() => {
     { icon: "tag", text: name && label ? label : undefined },
     {
       icon: "calendar-clock",
-      text: endDate ? `${t("shared.account.promotion_coupons.expires")} ${d(endDate, "short")}` : undefined,
+      text: endDate ? t("shared.account.promotion_coupons.expires_on", { date: d(endDate, "short") }) : undefined,
     },
   ];
 });

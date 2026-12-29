@@ -28,7 +28,7 @@
             <VcItemCard
               :title="getOperation(item) || $t('loyalty.points-history.operation')"
               :description="$d(item.createdDate)"
-              :value="item.amount"
+              :value="$n(item.amount, 'decimal')"
             >
               <template #status>
                 <VcChip
@@ -93,6 +93,11 @@ import {
 import type { LoyaltyOperationLog } from "../api/graphql/types";
 import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 
+const OPERATION_TYPES: Partial<Record<string, { labelKey: string; color: VcChipColorType; icon: string }>> = {
+  [REDEEMED_OPERATION]: { labelKey: "loyalty.points-history.redeemed", color: "warning", icon: "minus" },
+  [EARNED_OPERATION]: { labelKey: "loyalty.points-history.earned", color: "success", icon: "plus" },
+};
+
 const { t } = useI18n();
 
 const columns = computed<VcTableColumnType[]>(() => [
@@ -129,27 +134,15 @@ function getOperation(log: LoyaltyOperationLog) {
 }
 
 function getOperationType(log: LoyaltyOperationLog) {
-  if (log.operationType === REDEEMED_OPERATION) {
-    return t("loyalty.points-history.redeemed");
-  }
+  const labelKey = OPERATION_TYPES[log.operationType]?.labelKey;
 
-  if (log.operationType === EARNED_OPERATION) {
-    return t("loyalty.points-history.earned");
-  }
-
-  return log.operationType;
+  return labelKey ? t(labelKey) : log.operationType;
 }
 
 function getOperationChip(log: LoyaltyOperationLog): { color: VcChipColorType; icon?: string } {
-  if (log.operationType === REDEEMED_OPERATION) {
-    return { color: "warning", icon: "minus" };
-  }
+  const { color = "neutral", icon } = OPERATION_TYPES[log.operationType] ?? {};
 
-  if (log.operationType === EARNED_OPERATION) {
-    return { color: "success", icon: "plus" };
-  }
-
-  return { color: "neutral" };
+  return { color, icon };
 }
 
 onMounted(async () => {

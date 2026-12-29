@@ -42,6 +42,7 @@ vi.mock("../composables/useLoyaltyBalance", async () => {
 const createWrapper = createWrapperFactory(mount, PointsHistory, {
   global: {
     renderStubDefaultSlot: false,
+    mocks: { $n: (value: number, format: string) => `${format}:${value}` },
     components: { VcChip, VcItemCard },
     stubs: {
       VcTypography: true,
@@ -116,10 +117,10 @@ describe("PointsHistory phone card", () => {
     expect(mobileOperations(createWrapper())).toEqual(["loyalty.points-history.operation"]);
   });
 
-  it("shows the amount as the card's value", () => {
+  it("shows the formatted amount as the card's value", () => {
     state.historyLogs.value = [log("1", { type: "Registration" })];
 
-    expect(createWrapper().getComponent({ name: "VcItemCard" }).props("value")).toBe(10);
+    expect(createWrapper().getComponent({ name: "VcItemCard" }).props("value")).toBe("decimal:10");
   });
 
   it.each([

@@ -2,19 +2,10 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import { VcChip, VcItemCard } from "@/ui-kit/components/molecules";
-import CouponItem from "./coupon-item.vue";
+import CouponMobileCard from "./coupon-mobile-card.vue";
 import type { PromotionCouponType } from "@/core/api/graphql/types";
 
-const mocks = await vi.hoisted(async () => {
-  const { ref } = await import("vue");
-
-  return { isMobile: ref(true), copyCoupon: vi.fn() };
-});
-
-vi.mock("@vueuse/core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vueuse/core")>()),
-  useBreakpoints: () => ({ smaller: (name: string) => (name === "lg" ? mocks.isMobile : { value: false }) }),
-}));
+const mocks = vi.hoisted(() => ({ copyCoupon: vi.fn() }));
 
 vi.mock("../composables/useCouponCopy", () => ({ useCouponCopy: () => ({ copyCoupon: mocks.copyCoupon }) }));
 
@@ -25,7 +16,12 @@ const i18n = createI18n({
     en: {
       shared: {
         account: {
-          promotion_coupons: { expires: "Expires", click_to_copy: "Click to copy", tap_to_copy: "Tap to copy" },
+          promotion_coupons: {
+            expires: "Expires",
+            expires_on: "Expires {date}",
+            click_to_copy: "Click to copy",
+            tap_to_copy: "Tap to copy",
+          },
         },
       },
     },
@@ -49,34 +45,30 @@ const COPY_BUTTON = '[data-test-id="coupon-copy-button"] button';
 enableAutoUnmount(afterEach);
 
 beforeEach(() => {
-  mocks.isMobile.value = true;
   mocks.copyCoupon.mockReset();
 });
 
-function mountCoupon(overrides: Partial<PromotionCouponType> = {}, compact = false) {
-  return mount(CouponItem, {
-    props: { coupon: { ...COUPON, ...overrides }, compact },
-    slots: { "after-description": "<b data-test-id='uses-left'>2 uses left</b>" },
+function mountCoupon(overrides: Partial<PromotionCouponType> = {}) {
+  return mount(CouponMobileCard, {
+    props: { coupon: { ...COUPON, ...overrides } },
     global: {
       plugins: [i18n],
       components: { VcItemCard, VcChip },
-      stubs: { VcIcon: true, VcWidget: { template: "<section><slot name='default-container' /></section>" } },
+      stubs: { VcIcon: true },
     },
   });
 }
 
-describe("CouponItem", () => {
-  it("shows every field of the coupon in the phone card", () => {
+describe("CouponMobileCard", () => {
+  it("shows every field of the coupon", () => {
     const wrapper = mountCoupon();
-
-    expect(wrapper.findComponent(VcItemCard).exists()).toBe(true);
 
     for (const text of ["Winter sale", "-20%", "Twenty percent off boots", "WINTER20", "Expires 12/31/2026"]) {
       expect(wrapper.text()).toContain(text);
     }
   });
 
-  it("copies the upper-case code from the phone card", async () => {
+  it("copies the upper-case code", async () => {
     const button = mountCoupon().get(COPY_BUTTON);
 
     // CSS shows one of the two hints: "Tap" on touch screens, "Click" elsewhere.
@@ -87,24 +79,7 @@ describe("CouponItem", () => {
     expect(mocks.copyCoupon).toHaveBeenCalledWith("WINTER20");
   });
 
-  it("shows the after-description line in each layout", () => {
-    expect(mountCoupon().find('[data-test-id="uses-left"]').exists()).toBe(true);
-    expect(mountCoupon({}, true).find('[data-test-id="uses-left"]').exists()).toBe(true);
-
-    mocks.isMobile.value = false;
-
-    expect(mountCoupon().find('[data-test-id="uses-left"]').exists()).toBe(true);
-  });
-
-  it("keeps its own layout on desktop and when compact", () => {
-    expect(mountCoupon({}, true).findComponent(VcItemCard).exists()).toBe(false);
-
-    mocks.isMobile.value = false;
-
-    expect(mountCoupon().findComponent(VcItemCard).exists()).toBe(false);
-  });
-
-  it("titles the phone card with the label, then with the code, when the name is empty", () => {
+  it("titles the card with the label, then with the code, when the name is empty", () => {
     const title = (overrides: Partial<PromotionCouponType>) =>
       mountCoupon(overrides).findComponent(VcItemCard).props("title");
 

@@ -29,7 +29,11 @@
     <div v-if="loading || lists.length" class="lists__container">
       <div class="lists__items">
         <template v-if="showSkeletons">
-          <WishlistCardSkeleton v-for="item in 10" :key="item" />
+          <ItemCardSkeleton v-if="isMobile" :rows="SKELETON_ROWS" :description-lines="0" meta status />
+
+          <template v-else>
+            <WishlistCardSkeleton v-for="item in SKELETON_ROWS" :key="item" />
+          </template>
         </template>
 
         <template v-else>
@@ -81,6 +85,9 @@ import {
 } from "@/shared/wishlists";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { WishlistType } from "@/core/api/graphql/types";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
+
+const SKELETON_ROWS = 10;
 
 const { t } = useI18n();
 const { themeContext } = useThemeContext();

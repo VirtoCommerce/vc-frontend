@@ -7223,8 +7223,6 @@ interface IProps$3 {
 declare const __VLS_template$1: () => {
     __VLS_Slots: {
         'after-description'?: (props: {}) => any;
-    } & {
-        'after-description'?: (props: {}) => any;
     };
 };
 type __VLS_Slots$1 = ReturnType<typeof __VLS_template$1>['__VLS_Slots'];

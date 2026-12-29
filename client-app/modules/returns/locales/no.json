@@ -101,7 +101,8 @@
         "date": "Dato",
         "status": "Status",
         "quantity": "Antall"
-      }
+      },
+      "units": "Ingen enheter | {n} enhet | {n} enheter"
     },
     "empty_states": {
       "no_data": {

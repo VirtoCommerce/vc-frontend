@@ -101,7 +101,8 @@
         "date": "日付",
         "status": "ステータス",
         "quantity": "数量"
-      }
+      },
+      "units": "数量なし | {n} 個 | {n} 個"
     },
     "empty_states": {
       "no_data": {

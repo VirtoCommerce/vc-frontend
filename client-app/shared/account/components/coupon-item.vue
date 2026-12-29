@@ -1,11 +1,5 @@
 <template>
-  <CouponMobileCard v-if="isMobile && !compact" :coupon="coupon">
-    <template v-if="$slots['after-description']" #default>
-      <slot name="after-description" />
-    </template>
-  </CouponMobileCard>
-
-  <VcWidget v-else :class="['coupon-item', { 'coupon-item--compact': compact }]" :shadow="!compact">
+  <VcWidget :class="['coupon-item', { 'coupon-item--compact': compact }]" :shadow="!compact">
     <template #default-container>
       <div class="coupon-item__wrapper">
         <div class="coupon-item__title">
@@ -16,7 +10,10 @@
           <p>{{ coupon.name }}</p>
         </div>
 
-        <div class="coupon-item__description">
+        <div
+          class="coupon-item__description"
+          :class="{ 'coupon-item__description--extended': $slots['after-description'] }"
+        >
           <p class="coupon-item__description-text">{{ coupon.description }}</p>
 
           <!-- Extra line under the description (e.g. uses left in a plugin), shown at every width in both layouts.
@@ -51,10 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints } from "@vueuse/core";
-import { BREAKPOINTS } from "@/ui-kit/constants";
 import { useCouponCopy } from "../composables/useCouponCopy";
-import CouponMobileCard from "./coupon-mobile-card.vue";
 import type { PromotionCouponType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -69,13 +63,12 @@ interface IProps {
 withDefaults(defineProps<IProps>(), { compact: false });
 
 const { copyCoupon } = useCouponCopy();
-
-const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 </script>
 
 <style lang="scss">
 .coupon-item {
   $compact: "";
+  $regular: "";
 
   // Compact switches on the card's own width: it is reused in columns narrower than the viewport suggests.
   &--compact {
@@ -84,8 +77,16 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
     container-type: inline-size;
   }
 
+  &:not(#{$compact}) {
+    $regular: &;
+  }
+
   &__wrapper {
-    @apply p-4 grid grid-cols-12 gap-5;
+    @apply p-4 grid grid-cols-3 gap-4;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply grid-cols-12 gap-5;
+    }
 
     // Compact: everything stacked under the label in a narrow card; label 2 | name, description, expiry 7 | code 3
     // (one more than the regular card's 2) in a wide one.
@@ -99,10 +100,14 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
   }
 
   &__title {
-    @apply col-span-2 flex items-center justify-center font-bold text-xl text-success-500 text-center;
+    @apply order-1 col-span-1 flex items-center justify-center font-bold text-xl text-success-500 text-center;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply order-none col-span-2;
+    }
 
     #{$compact} & {
-      @apply justify-start text-start;
+      @apply order-none justify-start text-start;
 
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-2 col-start-1 row-span-3 row-start-1 justify-center text-center;
@@ -111,9 +116,15 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
   }
 
   &__name {
-    @apply col-span-3 flex items-center font-bold;
+    @apply order-2 col-span-2 flex items-center font-bold border-l border-neutral-300 pl-4;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply order-none col-span-3 border-l-0 pl-0;
+    }
 
     #{$compact} & {
+      @apply order-none border-l-0 pl-0;
+
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-7 col-start-3 row-start-1;
       }
@@ -121,13 +132,24 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
   }
 
   &__description {
-    @apply col-span-3 flex flex-col justify-center text-sm;
+    @apply order-3 col-span-3 hidden flex-col justify-center text-sm;
+
+    // Below lg the regular card drops the description text but keeps the slot line.
+    &--extended {
+      @apply flex;
+    }
+
+    @media (min-width: theme("screens.lg")) {
+      @apply order-none col-span-3 flex;
+    }
 
     @media (min-width: theme("screens.2xl")) {
       @apply col-span-4;
     }
 
     #{$compact} & {
+      @apply order-none flex;
+
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-7 col-start-3 row-start-2;
       }
@@ -136,17 +158,27 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 
   &__description-text {
     @apply line-clamp-4;
+
+    #{$regular} & {
+      @media (width < theme("screens.lg")) {
+        @apply hidden;
+      }
+    }
   }
 
   &__end-date {
-    @apply col-span-2 flex flex-col items-center justify-center text-center text-xs gap-1;
+    @apply order-last col-span-3 -mt-2.5 flex items-center justify-center text-center text-xs gap-1;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply order-none col-span-2 mt-0 flex-col;
+    }
 
     @media (min-width: theme("screens.2xl")) {
       @apply col-span-1;
     }
 
     #{$compact} & {
-      @apply flex-row justify-start text-start;
+      @apply order-none mt-0 flex-row justify-start text-start;
 
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-7 col-start-3 row-start-3;
@@ -163,10 +195,14 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
   }
 
   &__code {
-    @apply col-span-2 flex items-center;
+    @apply order-4 col-span-3 flex items-center;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply order-none col-span-2;
+    }
 
     #{$compact} & {
-      @apply mt-2;
+      @apply order-none mt-2;
 
       @container (min-width: theme("containers.2xl")) {
         @apply col-span-3 col-start-10 row-span-3 row-start-1 mt-0;

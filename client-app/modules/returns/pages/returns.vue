@@ -105,16 +105,7 @@
                 :meta="getReturnMeta(item)"
               >
                 <template #status>
-                  <VcChip
-                    v-if="item.status"
-                    :color="statusColor(item.status)"
-                    variant="outline"
-                    size="sm"
-                    rounded
-                    :nowrap="false"
-                  >
-                    {{ statusLabel(item.status, item.statusDisplayValue) }}
-                  </VcChip>
+                  <ReturnStatus v-if="item.status" :status="item.status" :display-value="item.statusDisplayValue" />
                 </template>
               </VcItemCard>
             </template>
@@ -186,6 +177,7 @@ import { useUser } from "@/shared/account/composables/useUser";
 import type { ReturnListItemFragment } from "@/modules/returns/api/graphql/types";
 import type { ReturnsFilterDataType } from "@/modules/returns/types";
 import type { RouteLocationRaw } from "vue-router";
+import ReturnStatus from "@/modules/returns/components/return-status.vue";
 import ReturnsFilters from "@/modules/returns/components/returns-filters.vue";
 import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 
@@ -229,7 +221,7 @@ const { organization } = useUser();
 const { statuses } = useReturnStatuses();
 
 const filterStatuses = computed(() => statuses.value.filter((x) => isStatusInScope(x.code)));
-const { statusLabel, statusColor } = useReturnStatusLabel();
+const { statusLabel } = useReturnStatusLabel();
 
 const localKeyword = ref(keyword.value);
 
@@ -311,10 +303,7 @@ function getReturnMeta(item: ReturnListItemFragment): VcItemCardMetaType[] {
     ...(isOrganizationScope.value
       ? [{ icon: "user", hiddenLabel: t("common.labels.buyer_name"), text: item.customerName }]
       : []),
-    {
-      icon: "package",
-      text: t("pages.account.orders.quick_list.units", { n: n(item.itemsQuantity) }, item.itemsQuantity),
-    },
+    { icon: "package", text: t("returns.list.units", { n: n(item.itemsQuantity) }, item.itemsQuantity) },
   ];
 }
 

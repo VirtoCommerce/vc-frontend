@@ -1,8 +1,10 @@
 import { render, cleanup, configure } from "@testing-library/vue";
+import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import Lists from "./lists.vue";
 import type { WishlistType } from "@/core/api/graphql/types";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 import "@testing-library/jest-dom/vitest";
 
 configure({ testIdAttribute: "data-test-id" });
@@ -124,7 +126,7 @@ describe("the list card skeletons", () => {
     renderPage();
     await nextTick();
 
-    expect(skeletons()).not.toHaveLength(0);
+    expect(skeletons()).toHaveLength(10);
 
     await finish();
 
@@ -175,6 +177,30 @@ describe("the list card skeletons", () => {
     await nextTick();
 
     expect(skeletons()).not.toHaveLength(0);
+  });
+});
+
+describe("the list card skeletons below lg", () => {
+  it("are as many cards as the rows they replace", () => {
+    mocks.isMobile.value = true;
+    deferFetch("list-1");
+
+    const page = mount(Lists, {
+      global: {
+        mocks: { $t: (key: string) => key },
+        stubs: { VcTypography: true, VcButton: true, VcEmptyView: true, ItemCardSkeleton: true },
+      },
+    });
+
+    expect(page.findComponent(ItemCardSkeleton).props()).toMatchObject({
+      rows: 10,
+      descriptionLines: 0,
+      meta: true,
+      status: true,
+    });
+    expect(page.findComponent(mocks.Skeleton).exists()).toBe(false);
+
+    page.unmount();
   });
 });
 

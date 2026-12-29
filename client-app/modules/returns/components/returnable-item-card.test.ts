@@ -35,9 +35,9 @@ function mountCard(overrides: Partial<ReturnableItemType> = {}) {
 
 describe("ReturnableItemCard", () => {
   it("shows the ordered and the returnable quantity with their captions", () => {
-    const meta = mountCard().getComponent(VcItemCard).props("meta")!;
+    const meta = mountCard({ orderedQuantity: 1500, returnableQuantity: 1200 }).getComponent(VcItemCard).props("meta")!;
 
-    expect(meta.map(({ text }) => text)).toEqual(["Ordered: 5", "Returnable: 4"]);
+    expect(meta.map(({ text }) => text)).toEqual(["Ordered: 1,500", "Returnable: 1,200"]);
   });
 
   it("asks for a quantity up to the returnable one, named after the product", () => {

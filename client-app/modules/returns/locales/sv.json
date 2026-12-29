@@ -101,7 +101,8 @@
         "date": "Datum",
         "status": "Status",
         "quantity": "Antal"
-      }
+      },
+      "units": "Inga enheter | {n} enhet | {n} enheter"
     },
     "empty_states": {
       "no_data": {

@@ -56,12 +56,12 @@ defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 const { codeText } = useReturnErrors();
 
 const meta = computed<VcItemCardMetaType[]>(() => [
-  { icon: "package", text: t("returns.select_items.ordered_count", { count: props.item.orderedQuantity }) },
-  { icon: "undo-2", text: t("returns.select_items.returnable_count", { count: props.item.returnableQuantity }) },
+  { icon: "package", text: t("returns.select_items.ordered_count", { count: n(props.item.orderedQuantity) }) },
+  { icon: "undo-2", text: t("returns.select_items.returnable_count", { count: n(props.item.returnableQuantity) }) },
 ]);
 </script>
 

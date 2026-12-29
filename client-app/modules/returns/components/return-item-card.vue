@@ -26,9 +26,7 @@
     </template>
 
     <template #status>
-      <VcChip v-if="decided" :color="statusColor(item.itemState)" variant="outline" size="sm" rounded :nowrap="false">
-        {{ statusLabel(item.itemState) }}
-      </VcChip>
+      <ReturnStatus v-if="decided" :status="item.itemState" />
     </template>
   </VcItemCard>
 </template>
@@ -37,7 +35,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { toCSV } from "@/core/utilities";
-import { useReturnStatusLabel } from "@/modules/returns/composables/useReturnStatusLabel";
+import ReturnStatus from "@/modules/returns/components/return-status.vue";
 import OrderLinePhoto from "@/shared/account/components/orders/order-line-photo.vue";
 
 interface IProps {
@@ -65,14 +63,13 @@ defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
 
-const { t } = useI18n();
-const { statusLabel, statusColor } = useReturnStatusLabel();
+const { t, n } = useI18n();
 
 const meta = computed<VcItemCardMetaType[]>(() => [
-  { icon: "package", text: t("return_details.requested_count", { count: props.item.quantity }) },
+  { icon: "package", text: t("return_details.requested_count", { count: n(props.item.quantity) }) },
   {
     icon: "check",
-    text: t("return_details.approved_count", { count: props.decided ? props.item.approvedQuantity : "—" }),
+    text: t("return_details.approved_count", { count: props.decided ? n(props.item.approvedQuantity) : "—" }),
   },
 ]);
 </script>

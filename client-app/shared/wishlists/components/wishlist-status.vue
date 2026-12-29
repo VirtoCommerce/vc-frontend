@@ -78,10 +78,10 @@ const statusText = computed(() => t(statusKey.value, { count: recipientCount.val
   }
 
   &__icon {
-    @apply text-primary;
+    --vc-icon-color: theme("colors.primary.DEFAULT");
 
     #{$private} & {
-      @apply text-info-700;
+      --vc-icon-color: theme("colors.info.700");
     }
   }
 }

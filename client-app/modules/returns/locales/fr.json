@@ -101,7 +101,8 @@
         "date": "Date",
         "status": "Statut",
         "quantity": "Qté"
-      }
+      },
+      "units": "Aucune unité | {n} unité | {n} unités"
     },
     "empty_states": {
       "no_data": {

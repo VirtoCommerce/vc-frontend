@@ -101,7 +101,8 @@
         "date": "日期",
         "status": "状态",
         "quantity": "数量"
-      }
+      },
+      "units": "无数量 | {n} 件 | {n} 件"
     },
     "empty_states": {
       "no_data": {

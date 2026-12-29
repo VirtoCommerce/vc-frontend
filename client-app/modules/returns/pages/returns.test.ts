@@ -48,6 +48,7 @@ vi.mock("@/modules/returns/composables/useReturns", async () => {
           id: "r-2",
           number: "RMA-2",
           status: "Approved",
+          statusDisplayValue: "Accepted",
           availableActions: [{ name: "edit", isAvailable: false }],
         },
       ]),
@@ -111,7 +112,7 @@ describe("Returns on phones", () => {
   });
 
   it("names the buyer only in the organization's list", () => {
-    const units = "pages.account.orders.quick_list.units:3";
+    const units = "returns.list.units:3";
 
     expect(metaTexts()).toEqual([units]);
 
@@ -125,7 +126,7 @@ describe("Returns on phones", () => {
 
     expect(chips.map((chip) => [chip.text(), chip.props("color"), chip.props("nowrap")])).toEqual([
       ["Draft", "neutral", false],
-      ["Approved", "success", false],
+      ["Accepted", "success", false],
     ]);
   });
 });

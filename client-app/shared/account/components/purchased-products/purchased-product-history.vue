@@ -113,10 +113,9 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useBrowserTarget } from "@/core/composables";
-import { BrowserTargetType } from "@/core/enums";
 import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
+import { useOrderLinkTarget } from "../../composables/useOrderLink";
 import { usePurchasedProductOrdersByScope } from "../../composables/usePurchasedProductsByScope";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
@@ -136,8 +135,6 @@ const emit = defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
 
-const { browserTarget } = useBrowserTarget();
-
 const titleId = useComponentId("purchased-product-history-title");
 
 const { connection, loading, error } = usePurchasedProductOrdersByScope(
@@ -152,8 +149,8 @@ const rows = computed(() => orders.value.map((order, index) => ({ ...order, id: 
 
 const ordersCount = computed(() => new Set(orders.value.map((order) => order.orderId)).size);
 
-const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
-const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
+const linkTarget = useOrderLinkTarget();
+const linkRel = computed(() => (linkTarget.value ? "noopener noreferrer" : undefined));
 
 function getOrderRoute(order: PurchasedProductOrderFragment): RouteLocationRaw {
   return { name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: order.orderId } };

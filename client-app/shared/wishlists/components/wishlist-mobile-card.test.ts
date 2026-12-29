@@ -20,8 +20,11 @@ vi.mock("@/shared/account/composables/useUser", () => ({
 const messages = {
   en: {
     common: { labels: { actions_for: "Actions for {name}" } },
-    pages: { account: { orders: { quick_list: { items: "No items | {n} item | {n} items" } } } },
-    shared: { wishlists: { list_card: { last_modified_label: "Last modified: {date}" } } },
+    shared: {
+      wishlists: {
+        list_card: { last_modified_label: "Last modified: {date}", items_count: "No items | {n} item | {n} items" },
+      },
+    },
   },
 };
 const i18n = createI18n({
@@ -78,6 +81,7 @@ describe("WishlistMobileCard", () => {
     expect(wrapper.findComponent(VcChip).text()).toBe("3 items");
     expect(wrapper.findComponent(VcChip).props("nowrap")).toBe(false);
     expect(mountCard({}, 0).findComponent(VcChip).text()).toBe("No items");
+    expect(mountCard({}, 1200).findComponent(VcChip).text()).toBe("1,200 items");
   });
 
   it("names the menu after the list and offers its owner every choice", () => {

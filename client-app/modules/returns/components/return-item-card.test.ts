@@ -57,6 +57,12 @@ describe("ReturnItemCard", () => {
     expect(chip.props()).toMatchObject({ color, nowrap: false });
   });
 
+  it("groups the digits of large quantities", () => {
+    const wrapper = mountCard({ itemState: "Approved", quantity: 1500, approvedQuantity: 1200 }, true);
+
+    expect(metaTexts(wrapper)).toEqual(["Requested: 1,500", "Approved: 1,200"]);
+  });
+
   it("shows the comment and the reason for decline", () => {
     const text = mountCard({ reasonComment: "Broken", rejectReason: "Used" }).text();
 

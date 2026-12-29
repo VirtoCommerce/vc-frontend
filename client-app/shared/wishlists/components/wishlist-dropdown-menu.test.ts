@@ -50,12 +50,12 @@ async function openedItemIds(props: Parameters<typeof mountMenu>[0]) {
 
 describe("WishlistDropdownMenu", () => {
   it("offers rename to everyone who can reach the menu", async () => {
-    // A co-member of an organization list holds Write and so reaches this menu, but deleting the list is the
-    // owner's call — the backend refuses it either way (VCST-6125 follow-up).
     expect(await openedItemIds({})).toEqual([EDIT]);
   });
 
   it("offers remove to the owner only", async () => {
+    // A co-member of an organization list holds Write and so reaches this menu, but deleting the list is the
+    // owner's call — the backend refuses it either way.
     expect(await openedItemIds({ removable: true })).toEqual([EDIT, REMOVE]);
   });
 

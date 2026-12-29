@@ -1,17 +1,16 @@
 import { useRouter } from "vue-router";
-import { useBrowserTarget } from "@/core/composables";
-import { BrowserTargetType } from "@/core/enums";
+import { getOrderRoute, useOrderLinkTarget } from "./useOrderLink";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 
 export function useOrderNavigation() {
   const router = useRouter();
-  const { browserTarget } = useBrowserTarget();
+  const linkTarget = useOrderLinkTarget();
 
   function goToOrderDetails(order: CustomerOrderType): void {
-    const orderRoute = router.resolve({ name: "OrderDetails", params: { orderId: order.id } });
+    const orderRoute = router.resolve(getOrderRoute(order));
 
-    if (browserTarget.value === BrowserTargetType.BLANK) {
-      globalThis.open(orderRoute.href, "_blank", "noopener,noreferrer");
+    if (linkTarget.value) {
+      globalThis.open(orderRoute.href, linkTarget.value, "noopener,noreferrer");
     } else {
       globalThis.location.href = orderRoute.href;
     }
