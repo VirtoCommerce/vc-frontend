@@ -11,6 +11,7 @@
       "deny": "Verweigern",
       "filters": "Filter",
       "ok": "OK",
+      "remove": "Entfernen",
       "remove_all": "Alle entfernen",
       "remove_from_cart": "Aus dem Warenkorb entfernen",
       "remove_selected": "Ausgewählte entfernen",
@@ -40,7 +41,8 @@
       "nav_up": "Nach oben",
       "nav_down": "Nach unten",
       "select_item": "{name} auswählen",
-      "select_all_items": "Alle Artikel auswählen"
+      "select_all_items": "Alle Artikel auswählen",
+      "item_actions": "Aktionen für {name}"
     },
     "calendar": {
       "aria_label": "Kalender",
@@ -76,6 +78,7 @@
       "product": "Produkt",
       "product_quantity": "Produktmenge",
       "properties": "Eigenschaften",
+      "quantity_value": "Menge: {quantity}",
       "subtotal": "Zwischensumme",
       "toggle_vendor_select": "Anbieter-Auswahl umschalten",
       "total": "Gesamt",

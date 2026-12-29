@@ -307,7 +307,8 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`,
 `--vc-button-icon-size` on `.vc-quantity-stepper`, and `--vc-icon-stroke` on `.vc-quantity-stepper__decrement` and
 `.vc-quantity-stepper__increment`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
-`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
+`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`, and its
+`blocks/vc-line-item.scss` sets it on `.vc-line-item__compact-properties`: `none`, and `flex` in the compact card; soft's
 `.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, its `dark/vc-product-card.scss` also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
 (`designs/soft/dark/product-card.scss`) sets the grid title's `--vc-product-title-link-hover-color` on

@@ -1,0 +1,9 @@
+// Where a compact VcLineItems draws cards: its rows and the gap between them switch at the same width. `screen` keeps it
+// out of print: a printed page is narrower than `lg` too.
+@mixin line-item-compact {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width <= theme("containers.2xl")) {
+      @content;
+    }
+  }
+}

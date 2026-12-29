@@ -1,6 +1,7 @@
 // Soft draws a grouped property, one inside a parent that groups properties (VcProductProperties), as a chip: the name
-// beside its value, with no leader dots between them. Anywhere else (a line item, a page section) it keeps the kit's
-// name, dots and value. Name and value shrink together, so a long name leaves the value its share.
+// beside its value, with no leader dots between them. Anywhere else (a line item outside its compact card, a page
+// section) it keeps the kit's name, dots and value. Name and value shrink together, so a long name leaves the value its
+// share; a compact line item shares the chip its own way (vc-line-item.scss).
 .vc-property {
   $chip: "";
 

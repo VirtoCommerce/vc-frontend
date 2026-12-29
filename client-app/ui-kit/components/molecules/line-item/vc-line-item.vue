@@ -9,6 +9,7 @@
         'vc-line-item--selected': selected,
         'vc-line-item--deleted': deleted,
       },
+      getCompactModifiers(),
     ]"
     @keydown="changeFocus"
   >
@@ -65,6 +66,33 @@
           </div>
         </div>
 
+        <VcActionMenu
+          v-if="isCompact"
+          class="vc-line-item__menu"
+          :aria-label="$t('ui_kit.accessibility.item_actions', { name })"
+        >
+          <slot name="menu" />
+
+          <VcMenuItem
+            v-if="removable"
+            color="danger"
+            data-test-id="remove-item-menu-item"
+            :disabled="disabled"
+            @click="$emit('remove')"
+          >
+            {{ $t("ui_kit.buttons.remove") }}
+          </VcMenuItem>
+        </VcActionMenu>
+
+        <VcProductProperties v-if="hasCompactProperties" class="vc-line-item__compact-properties">
+          <VcLineItemProperties
+            :properties="withProperties ? properties : []"
+            :vendor="vendor"
+            :disabled="disabled"
+            :deleted="deleted"
+          />
+        </VcProductProperties>
+
         <div
           v-if="withProperties || withPrice"
           :class="[
@@ -75,20 +103,12 @@
             },
           ]"
         >
-          <template v-if="withProperties">
-            <VcProperty
-              v-for="property in properties"
-              :key="property.name"
-              :label="property.label"
-              :disabled="disabled || deleted"
-            >
-              {{ property.value }}
-            </VcProperty>
-          </template>
-
-          <VcProperty v-if="vendor" :label="$t('ui_kit.labels.vendor')" :disabled="disabled">
-            {{ vendor.name }}
-          </VcProperty>
+          <VcLineItemProperties
+            :properties="withProperties ? properties : []"
+            :vendor="vendor"
+            :disabled="disabled"
+            :deleted="deleted"
+          />
 
           <VcProperty
             v-if="withPrice && !deleted"
@@ -114,12 +134,64 @@
         </div>
 
         <div class="vc-line-item__mobile-row">
+          <div
+            v-if="hasUnitPrice || isQuantityShown"
+            class="vc-line-item__unit-price"
+            data-test-id="line-item-unit-price"
+          >
+            <template v-if="hasUnitPrice">
+              <template v-if="isQuantityShown">
+                <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.quantity_value", { quantity }) }}</span>
+
+                <span class="vc-line-item__quantity" aria-hidden="true">{{ quantity }} ×</span>
+              </template>
+
+              <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.price_per_item") }}</span>
+
+              <VcProductPrice
+                :list-price="listPrice"
+                :actual-price="showPlacedPrice ? actualPrice : listPrice"
+                :disabled="disabled"
+                single-line
+              />
+            </template>
+
+            <span v-else class="vc-line-item__quantity">
+              {{ $t("ui_kit.labels.quantity_value", { quantity }) }}
+            </span>
+          </div>
+
           <div class="vc-line-item__slot">
-            <slot />
+            <template v-if="hasSlotWrappers()">
+              <div v-if="$slots.default" class="vc-line-item__control">
+                <slot />
+              </div>
+
+              <div v-if="hasSlotContent(slots.status?.())" class="vc-line-item__status" data-test-id="line-item-status">
+                <slot name="status" />
+              </div>
+            </template>
+
+            <slot v-else />
+          </div>
+
+          <div v-if="withTotal && isCompact" class="vc-line-item__total-row">
+            <span class="vc-line-item__total-label" data-test-id="line-item-total-label">
+              {{ $t("ui_kit.labels.total") }}
+            </span>
+
+            <VcProductPrice
+              class="vc-line-item__total"
+              :list-price="showPlacedPrice ? total : listTotal"
+              :actual-price="total"
+              align="end"
+              :disabled="disabled"
+              truncate
+            />
           </div>
 
           <VcProductPrice
-            v-if="withTotal"
+            v-else-if="withTotal"
             class="vc-line-item__total"
             :list-price="showPlacedPrice ? total : listTotal"
             :actual-price="total"
@@ -151,8 +223,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect } from "vue";
-import { hasSlotContent } from "@/ui-kit/utilities";
+import { computed, inject, onBeforeMount, onBeforeUpdate, ref, watchEffect } from "vue";
+import { createWarnOnce, hasSlotContent } from "@/ui-kit/utilities";
+import { vcLineItemContextKey } from "./vc-line-item-context";
+import VcLineItemProperties from "./vc-line-item-properties.vue";
 import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
@@ -182,6 +256,11 @@ interface IProps {
   vendor?: VcVendorType;
   browserTarget?: BrowserTargetType;
   showPlacedPrice?: boolean;
+  /**
+   * The row's quantity. Only the compact card of a `readonly` VcLineItems shows it, in place of the default slot; an
+   * editable list ignores it.
+   */
+  quantity?: number;
 }
 
 defineEmits<IEmits>();
@@ -208,11 +287,70 @@ const slots = defineSlots<{
    * `v-if` that is off, does not fill it.
    */
   eyebrow?: () => unknown;
+  /**
+   * `VcMenuItem` rows for the compact card's ⋮ menu, above "Remove". Other layouts don't show them. Disable them
+   * yourself in a disabled row.
+   */
+  menu?: () => unknown;
+  /**
+   * Chips about the item, such as its stock: under the control, or on the last line of the compact card. Other layouts
+   * hide them in a deleted row.
+   */
+  status?: () => unknown;
 }>();
+
+const list = inject(vcLineItemContextKey, undefined);
+const warnOnce = list?.warnOnce ?? createWarnOnce();
+
+const isCompact = computed(() => list?.mobileView.value === "compact");
+const isReadonlyCard = computed(() => isCompact.value && !!list?.readonly.value && !props.deleted);
+const isQuantityShown = computed(() => isReadonlyCard.value && hasQuantity());
+const hasUnitPrice = computed(
+  () =>
+    isCompact.value &&
+    !!props.withPrice &&
+    !props.deleted &&
+    !!(props.listPrice || (props.showPlacedPrice && props.actualPrice)),
+);
+const hasCompactProperties = computed(
+  () =>
+    isCompact.value &&
+    ((props.withProperties && props.properties.length > 0) ||
+      (!!props.vendor && (props.withProperties || props.withPrice))),
+);
 
 const hasImageContainer = computed(() => !!slots["after-image"] || props.withImage);
 
 const isSelected = ref<boolean>(true);
+
+function hasQuantity(): boolean {
+  return typeof props.quantity === "number";
+}
+
+// By the slot, not its content: a status that shows up later must not re-create the control.
+function hasSlotWrappers(): boolean {
+  return isCompact.value || !!slots.status;
+}
+
+/** Calls the slots, so only during render: a computed would not follow their content. */
+function getCompactModifiers() {
+  if (!isCompact.value) {
+    return {};
+  }
+
+  const isTotalOnFirstLine = isQuantityShown.value || props.deleted;
+  const hasControl = !props.deleted && !isQuantityShown.value && hasSlotContent(slots.default?.());
+  const hasFirstLine =
+    hasUnitPrice.value || isQuantityShown.value || hasControl || (props.withTotal && isTotalOnFirstLine);
+  const hasSecondLine = hasSlotContent(slots.status?.()) || (props.withTotal && !isTotalOnFirstLine);
+
+  return {
+    "vc-line-item--mobile-view--compact": true,
+    "vc-line-item--readonly": isQuantityShown.value,
+    "vc-line-item--mobile-row-empty": !hasFirstLine && !hasSecondLine,
+    "vc-line-item--with-meta": hasFirstLine && hasSecondLine,
+  };
+}
 
 function changeFocus(event: KeyboardEvent) {
   const { target: targetElement, currentTarget } = event;
@@ -235,9 +373,28 @@ function changeFocus(event: KeyboardEvent) {
   }
 }
 
+function warnAboutMisuse(): void {
+  if (slots.menu && !isCompact.value) {
+    warnOnce(
+      '[VcLineItem] `#menu` shows only in the compact card: set `mobile-view="compact"` on the VcLineItems around the row.',
+    );
+  }
+
+  if (isReadonlyCard.value && slots.default && !hasQuantity()) {
+    warnOnce(
+      "[VcLineItem] A compact `readonly` list shows the row's `quantity`, and this row has none: it keeps its default slot. Pass `:quantity` to the row, or `quantity` in the list's `items`.",
+    );
+  }
+}
+
 watchEffect(() => {
   isSelected.value = props.selected;
 });
+
+if (import.meta.env.DEV) {
+  onBeforeMount(warnAboutMisuse);
+  onBeforeUpdate(warnAboutMisuse);
+}
 </script>
 
 <style lang="scss" src="./vc-line-item.scss"></style>
