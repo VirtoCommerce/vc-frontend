@@ -1,4 +1,5 @@
 import { Logger } from "@/core/utilities/logger";
+import { toAbsoluteCssUrls } from "./absolute-urls";
 
 /** Under the 10 seconds the designer waits for an answer, with time left for the rest of it. */
 const FONTS_WAIT_MS = 4000;
@@ -39,7 +40,7 @@ export async function embedFontStylesheets(
       try {
         const response = await fetchOk(href, signal);
 
-        return await embedFontFiles(await response.text(), text, signal);
+        return await embedFontFiles(toAbsoluteCssUrls(await response.text(), href), text, signal);
       } catch (error) {
         Logger.warn(`${LOG_SCOPE} Failed to read the font stylesheet for the design gallery`, href, error);
         failedHrefs.push(href);

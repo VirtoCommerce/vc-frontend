@@ -1,6 +1,13 @@
 import { darkPresets, presets } from "@/assets/presets";
 import { BUNDLED_DESIGNS, CLASSIC_DESIGN, getDesignFonts } from "@/core/utilities/design";
-import { getThemeFiles, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
+import {
+  DESIGN_NAME_MAX_LENGTH,
+  getThemeFiles,
+  isBundledDesignName,
+  isThemeFontUrl,
+  THEME_LAYERS,
+} from "@/core/utilities/design/theme-folder";
+import { Logger } from "@/core/utilities/logger";
 
 /** What a Site Builder theme is built against: the designer sends its sources only to a storefront that has this. */
 export interface IThemeCatalog {
@@ -10,7 +17,11 @@ export interface IThemeCatalog {
   layers: string[];
   /** The blocks a theme's `blocks/` and `dark/` files may be named after, sorted. */
   blocks: string[];
-  /** The design tokens, sorted. */
+  /**
+   * The base design tokens, sorted: fonts, headings, text sizes, line heights, weights, letter spacing, radii and
+   * shadows. A theme may set any other `--vc-*` token too: the component tokens are in the token table of
+   * `client-app/assets/styles/README.md`, and `examples.soft` sets many of them.
+   */
   tokens: string[];
   /** The bundled designs a theme may pick by name, in the order a designer lists them: classic first. */
   designs: string[];
@@ -21,6 +32,16 @@ export interface IThemeCatalog {
 const EXAMPLE = "sb-example";
 /** Classic's own values of the tokens its example sets, as the storefront falls back to them. */
 const CLASSIC_EXAMPLE_TOKENS = ["--vc-base-font-family", "--vc-radius"];
+
+/** Site Builder refuses the whole catalog, its sections too, for one name that breaks its rule. */
+const catalogDesigns = BUNDLED_DESIGNS.filter(isBundledDesignName);
+const skippedDesigns = BUNDLED_DESIGNS.filter((design) => !isBundledDesignName(design));
+
+if (skippedDesigns.length) {
+  Logger.warn(
+    `Site Builder does not list these folders of client-app/designs/: ${skippedDesigns.join(", ")}. A name is lowercase words (a-z, 0-9) joined by single hyphens, at most ${DESIGN_NAME_MAX_LENGTH} characters, and does not start with "sb-".`,
+  );
+}
 
 const designSources = import.meta.glob<string>("@/designs/*/**/*.scss", {
   query: "?raw",
@@ -59,6 +80,11 @@ function presetFiles(): Record<string, string> {
   return { [files.preset]: toJsonFile(presets.default), [files.darkPreset]: toJsonFile(darkPresets.default) };
 }
 
+/** Only the fonts a theme may list: a fork's design may load others. */
+function configFile(design: string): string {
+  return toJsonFile({ fonts: getDesignFonts(design).filter(isThemeFontUrl) });
+}
+
 /** A bundled design's folder as a theme folder. */
 function getDesignExample(design: string): Record<string, string> {
   const sources = byDesignPath(designSources, design);
@@ -77,7 +103,7 @@ function getDesignExample(design: string): Record<string, string> {
   return sortByPath({
     ...Object.fromEntries(blocks),
     ...presetFiles(),
-    [files.config]: toJsonFile({ fonts: getDesignFonts(design) }),
+    [files.config]: configFile(design),
     [files.index]: toExample(sources["index.scss"], design),
     [files.tokens]: toExample(sources["_tokens.scss"] ?? "", design),
   });
@@ -93,7 +119,7 @@ function getClassicExample(): Record<string, string> {
 
   return sortByPath({
     ...presetFiles(),
-    [files.config]: toJsonFile({ fonts: getDesignFonts(CLASSIC_DESIGN) }),
+    [files.config]: configFile(CLASSIC_DESIGN),
     [files.index]: '@use "sass:meta";\n\n@layer theme {\n  @include meta.load-css("tokens");\n}\n',
     [files.tokens]: [`html[data-design="${EXAMPLE}"] {`, ...tokens, "}", ""].join("\n"),
   });
@@ -101,7 +127,7 @@ function getClassicExample(): Record<string, string> {
 
 function getThemeExamples(): Record<string, Record<string, string>> {
   return Object.fromEntries(
-    BUNDLED_DESIGNS.map((design) => [
+    catalogDesigns.map((design) => [
       design,
       design === CLASSIC_DESIGN ? getClassicExample() : getDesignExample(design),
     ]),
@@ -114,7 +140,7 @@ export function getThemeCatalog(): IThemeCatalog {
     layers: [...THEME_LAYERS],
     blocks: __SB_THEME_FACTS__.blocks,
     tokens: Object.keys(__SB_DESIGN_FACTS__.tokens).sort((a, b) => (a < b ? -1 : 1)),
-    designs: [...BUNDLED_DESIGNS],
+    designs: [...catalogDesigns],
     examples: getThemeExamples(),
   };
 }

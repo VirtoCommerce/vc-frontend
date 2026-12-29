@@ -47,7 +47,10 @@ describe("scene fonts", () => {
   });
 
   it("matches a wildcard range", async () => {
-    expect(await embedFontFiles(face(CYRILLIC, "U+04??"), "\u041a", signal)).toContain(DATA_URL);
+    const cyrillic = face(CYRILLIC, "U+04??");
+
+    expect(await embedFontFiles(cyrillic, "\u041a", signal)).toContain(DATA_URL);
+    expect(await embedFontFiles(cyrillic, "Cart", signal)).toBe(cyrillic);
   });
 
   it("embeds a font file that names no range", async () => {
@@ -65,6 +68,23 @@ describe("scene fonts", () => {
 
     expect(css).toContain(DATA_URL);
     expect(failedHrefs).toEqual([]);
+  });
+
+  it("reads a stylesheet's relative font files from the stylesheet's own folder", async () => {
+    const stylesheet = "https://store.test/fonts/brand.css";
+    fetchMock.mockImplementation((url) =>
+      Promise.resolve(
+        url === stylesheet
+          ? new Response(`${face("brand.woff2")}\n${face("cyrillic.woff2", "U+0400-045F")}`)
+          : ({ ok: true, blob: () => Promise.resolve(new Blob(["font"], { type: "font/woff2" })) } as Response),
+      ),
+    );
+
+    const { css } = await embedFontStylesheets([stylesheet], "Cart", signal);
+
+    expect(css).toContain(DATA_URL);
+    expect(css).toContain(face("https://store.test/fonts/cyrillic.woff2", "U+0400-045F"));
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([stylesheet, "https://store.test/fonts/brand.woff2"]);
   });
 
   it("names a stylesheet that cannot be read, for the scene to link", async () => {

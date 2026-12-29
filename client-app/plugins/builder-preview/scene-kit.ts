@@ -23,6 +23,7 @@ import {
 import { isThemeFontUrl } from "@/core/utilities/design/theme-folder";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
+import { toAbsoluteCssUrls, toAbsoluteUrl } from "./absolute-urls";
 import DesignScene from "./components/design-scene.vue";
 import { embedFontFiles, embedFontStylesheets, getFontsSignal } from "./scene-fonts";
 import type {
@@ -51,9 +52,6 @@ const LOOK_STYLESHEETS = [
 const DESIGN_SCOPES = DESIGN_NAMES.map((name) => `[data-design="${name}"]`);
 const ICON_WAIT_MS = 1000;
 const ICON_POLL_MS = 16;
-const CSS_URL_REGEX = /url\(\s*(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|([^"'()\s]+))\s*\)/g;
-/** A data URL and a reference into the same document need no address. */
-const KEPT_URL_REGEX = /^(?:data:|#|$)/i;
 
 /** A bundled design's CSS as text, which applies nothing here. Classic has none. */
 const DESIGN_CSS = byDesignName(
@@ -199,23 +197,6 @@ function toAbsoluteSrcset(value: string): string {
     .filter(([url]) => url)
     .map(([url, ...descriptors]) => [toAbsoluteUrl(url, document.baseURI), ...descriptors].join(" "))
     .join(", ");
-}
-
-function toAbsoluteUrl(url: string, base: string): string {
-  try {
-    return new URL(url, base).href;
-  } catch {
-    return url;
-  }
-}
-
-/** The gallery's frame has no address of the storefront's to resolve a relative `url()` against. */
-function toAbsoluteCssUrls(css: string, base: string): string {
-  return css.replace(CSS_URL_REGEX, (match, doubleQuoted?: string, singleQuoted?: string, bare?: string) => {
-    const url = doubleQuoted ?? singleQuoted ?? bare ?? "";
-
-    return KEPT_URL_REGEX.test(url) || url.includes("\\") ? match : `url("${toAbsoluteUrl(url, base)}")`;
-  });
 }
 
 /** Every stylesheet the storefront loads, but the look's and the bundled designs'. */
