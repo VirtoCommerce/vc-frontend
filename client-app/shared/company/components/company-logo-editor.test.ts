@@ -263,7 +263,7 @@ describe("CompanyLogoEditor", () => {
     uploadAs({ status: "uploaded", id: "f-1", url: "/logo.png" });
     picker().vm.$emit("addFiles", [newFile("logo.png")]);
     await flushPromises();
-    expect(name("save-v2")).toBe("common.buttons.save");
+    expect(name("save-v2")).toBe("pages.company.info.buttons.save_logo");
   });
 
   it("shows on the edit button that a logo is uploading, on the save button that it is being saved", async () => {

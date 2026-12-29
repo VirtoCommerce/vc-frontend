@@ -7,6 +7,7 @@
           :key="facet.paramName + facetValue.value"
           color="secondary"
           closable
+          :close-button-aria-label="$t('pages.company.members.buttons.remove_filter', { value: facetValue.label })"
           @close="$emit('remove', facet, facetValue)"
         >
           {{ facetValue.label }}

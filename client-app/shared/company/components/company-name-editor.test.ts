@@ -127,4 +127,14 @@ describe("CompanyNameEditor", () => {
     await flushPromises();
     expect(input().props("modelValue")).toBe("Acme Inc");
   });
+
+  it("does not save the name after the session has lost the organization", async () => {
+    const { wrapper, save, type } = await mountEditor();
+
+    await type("Acme Inc");
+    await wrapper.setProps({ organizationId: "" });
+    save().vm.$emit("click");
+
+    expect(mocks.updateOrganization).not.toHaveBeenCalled();
+  });
 });

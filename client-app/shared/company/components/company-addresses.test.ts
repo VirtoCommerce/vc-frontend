@@ -244,18 +244,29 @@ describe("CompanyAddresses", () => {
   });
 
   it("runs the menu's actions on the row's address", async () => {
-    mocks.addresses.value = [plain];
-    const [, rowMenu] = mountAddresses().menus();
+    mocks.addresses.value = [plain, favorite];
+    const rowMenu = mountAddresses().menus()[3];
 
     rowMenu.vm.$emit("toggleFavorite");
     await flushPromises();
-    expect(mocks.addToFavorite).toHaveBeenCalledExactlyOnceWith("a-1");
+    expect(mocks.removeFromFavorite).toHaveBeenCalledExactlyOnceWith("a-2");
 
     rowMenu.vm.$emit("edit");
-    expect(mocks.openModal.mock.lastCall![0].props.address).toEqual(plain);
+    expect(mocks.openModal.mock.lastCall![0].props.address).toEqual(favorite);
 
     rowMenu.vm.$emit("delete");
-    expect(mocks.openModal).toHaveBeenLastCalledWith(expect.objectContaining({ component: "VcConfirmationModal" }));
+    await mocks.openModal.mock.lastCall![0].props.onConfirm();
+    expect(mocks.removeAddresses).toHaveBeenCalledExactlyOnceWith([favorite]);
+  });
+
+  it.each([
+    ["Main st 1, Boston, MA", { line1: "Main st 1", city: "Boston", regionName: "MA" }],
+    ["Boston, MA", { city: "Boston", regionName: "MA" }],
+  ])("shows the address of the row as %s", (text, address) => {
+    mocks.addresses.value = [{ ...plain, ...address }];
+    const cells = mountAddresses().wrapper.findAll("td");
+
+    expect(cells.map((cell) => cell.text())).toContain(text);
   });
 
   it("names the menus of the card and of the table row after the street and the city", () => {
@@ -296,6 +307,19 @@ describe("CompanyAddresses", () => {
   it("goes to the previous page after the last page loses its only address", async () => {
     mocks.addresses.value = [plain];
     mocks.page.value = 2;
+    mocks.pages.value = 2;
+    mocks.deleteMemberAddresses.mockImplementation(() => {
+      mocks.pages.value = 1;
+    });
+
+    mountAddresses().menus()[0].vm.$emit("delete");
+    await mocks.openModal.mock.lastCall![0].props.onConfirm();
+
+    expect(mocks.page.value).toBe(1);
+  });
+
+  it("stays on the first page after a deletion there removes the last page", async () => {
+    mocks.addresses.value = [plain];
     mocks.pages.value = 2;
     mocks.deleteMemberAddresses.mockImplementation(() => {
       mocks.pages.value = 1;

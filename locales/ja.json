@@ -1958,7 +1958,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "新規追加"
+          "add_new_address_mobile": "新規追加",
+          "save_logo": "会社ロゴを保存"
         },
         "empty_states": {
           "no_addresses": {
@@ -1985,6 +1986,7 @@
           "invite_members": "メンバーを招待",
           "invite": "招待",
           "reset_search": "検索をリセット",
+          "remove_filter": "フィルターを削除: {value}",
           "edit_role": "役割を編集",
           "login_on_behalf": "代理ログイン",
           "block_user": "ユーザーをブロック",

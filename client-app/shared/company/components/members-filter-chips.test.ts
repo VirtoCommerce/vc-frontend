@@ -5,9 +5,9 @@ import MembersFilterChips from "./members-filter-chips.vue";
 import type { FacetItemType } from "@/core/types";
 
 const ChipStub = defineComponent({
-  props: { closable: Boolean },
+  props: { clickable: Boolean, closable: Boolean, closeButtonAriaLabel: String },
   emits: { close: () => true, click: () => true },
-  template: "<div @click=\"$emit('click')\"><slot /></div>",
+  template: "<div @click=\"clickable && $emit('click')\"><slot /></div>",
 });
 
 const facets: FacetItemType[] = [
@@ -26,7 +26,10 @@ const facets: FacetItemType[] = [
 function mountChips() {
   const wrapper = mount(MembersFilterChips, {
     props: { facets },
-    global: { mocks: { $t: (key: string) => key }, stubs: { VcChip: ChipStub, VcIcon: true } },
+    global: {
+      mocks: { $t: (key: string, params?: { value: string }) => (params ? `${key} ${params.value}` : key) },
+      stubs: { VcChip: ChipStub, VcIcon: true },
+    },
   });
 
   return { wrapper, chips: () => wrapper.findAllComponents(ChipStub) };
@@ -44,6 +47,16 @@ describe("MembersFilterChips", () => {
         .slice(0, 2)
         .map((chip) => chip.text()),
     ).toEqual(["Buyer", "New"]);
+  });
+
+  it("names the close button of a chip after its value", () => {
+    const { chips } = mountChips();
+
+    expect(
+      chips()
+        .slice(0, 2)
+        .map((chip) => chip.props("closeButtonAriaLabel")),
+    ).toEqual(["pages.company.members.buttons.remove_filter Buyer", "pages.company.members.buttons.remove_filter New"]);
   });
 
   it("asks to remove the closed value", () => {

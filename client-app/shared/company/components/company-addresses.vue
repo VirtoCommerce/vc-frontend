@@ -87,11 +87,7 @@
             </td>
 
             <td class="company-addresses__cell">
-              <span>{{ address.line1 }}</span>
-
-              <template v-if="address.city">, {{ address.city }}</template>
-
-              <template v-if="address.regionName">, {{ address.regionName }}</template>
+              {{ toCSV([address.line1, address.city, address.regionName]) }}
             </td>
 
             <td class="company-addresses__cell">
@@ -110,7 +106,7 @@
               class="company-addresses__cell"
               :class="{ 'company-addresses__cell--center': editable, 'company-addresses__cell--end': !editable }"
             >
-              <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="outline-dark">
+              <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="tonal">
                 <VcIcon name="apply" />
                 {{ $t("pages.company.info.labels.default") }}
               </VcChip>

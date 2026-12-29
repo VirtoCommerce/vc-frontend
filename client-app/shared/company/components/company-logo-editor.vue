@@ -38,7 +38,7 @@
             <VcButton
               v-if="whiteLabelingLogoUrl !== newLogoUrl"
               icon="save-v2"
-              :aria-label="$t('common.buttons.save')"
+              :aria-label="$t('pages.company.info.buttons.save_logo')"
               class="company-logo-editor__action"
               :loading="isSaving"
               @click="saveLogo"
@@ -63,7 +63,7 @@
     </div>
 
     <div class="company-logo-editor__alert">
-      <VcAlert v-if="hasFailedFiles" color="danger" variant="solid-light" size="sm" icon role="alert">
+      <VcAlert v-if="hasFailedFiles" color="danger" variant="soft" size="sm" icon role="alert">
         {{ files[0].errorMessage }}
       </VcAlert>
 

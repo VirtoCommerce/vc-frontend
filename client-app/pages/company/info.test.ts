@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { nextTick } from "vue";
 import { createI18n } from "vue-i18n";
+import { XApiPermissions } from "@/core/enums";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import CompanyInfo from "./info.vue";
 import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
@@ -14,7 +15,7 @@ const mocks = await vi.hoisted(async () => {
   return {
     organization: ref<{ id: string; name: string } | null>(null),
     loadingUser: ref(false),
-    canEdit: ref(true),
+    permissions: ref<string[]>([]),
     NameEditor: defineComponent({
       props: { organizationId: String, name: String, editable: Boolean, loading: Boolean },
       setup: () => () => h("div"),
@@ -36,7 +37,7 @@ vi.mock("@/shared/account", () => ({
   useUser: () => ({
     loading: mocks.loadingUser,
     organization: mocks.organization,
-    checkPermissions: () => mocks.canEdit.value,
+    checkPermissions: (permission: string) => mocks.permissions.value.includes(permission),
   }),
 }));
 
@@ -74,7 +75,7 @@ enableAutoUnmount(afterEach);
 beforeEach(() => {
   mocks.organization.value = { id: "org-1", name: "Acme" };
   mocks.loadingUser.value = false;
-  mocks.canEdit.value = true;
+  mocks.permissions.value = [XApiPermissions.CanEditOrganization];
 });
 
 describe("company info page", () => {
@@ -99,7 +100,7 @@ describe("company info page", () => {
   });
 
   it("leaves the name and the addresses to read without the edit permission", () => {
-    mocks.canEdit.value = false;
+    mocks.permissions.value = [XApiPermissions.CanInviteUsers];
     const { nameEditor, logoEditor, addresses } = mountPage();
 
     expect(nameEditor().props("editable")).toBe(false);

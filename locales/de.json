@@ -1958,7 +1958,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Neu hinzufügen"
+          "add_new_address_mobile": "Neu hinzufügen",
+          "save_logo": "Firmenlogo speichern"
         },
         "empty_states": {
           "no_addresses": {
@@ -1985,6 +1986,7 @@
           "invite_members": "Mitglieder einladen",
           "invite": "Einladen",
           "reset_search": "Suche zurücksetzen",
+          "remove_filter": "Filter entfernen: {value}",
           "edit_role": "Rolle bearbeiten",
           "login_on_behalf": "Im Namen anmelden",
           "block_user": "Benutzer blockieren",

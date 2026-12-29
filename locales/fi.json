@@ -1958,7 +1958,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Lisää uusi"
+          "add_new_address_mobile": "Lisää uusi",
+          "save_logo": "Tallenna yrityksen logo"
         },
         "empty_states": {
           "no_addresses": {
@@ -1985,6 +1986,7 @@
           "invite_members": "Kutsu jäseniä",
           "invite": "Kutsu",
           "reset_search": "Nollaa haku",
+          "remove_filter": "Poista suodatin: {value}",
           "edit_role": "Muokkaa roolia",
           "login_on_behalf": "Kirjaudu sisään käyttäjän nimissä",
           "block_user": "Estä käyttäjä",

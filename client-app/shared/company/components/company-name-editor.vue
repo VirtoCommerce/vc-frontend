@@ -52,6 +52,10 @@ const {
 } = useField<string>("organizationName", toTypedSchema(string().trim().required().max(64)));
 
 async function save(): Promise<void> {
+  if (!props.organizationId) {
+    return;
+  }
+
   await updateOrganization({
     id: props.organizationId,
     name: companyName.value.trim(),
