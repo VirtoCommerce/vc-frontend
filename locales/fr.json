@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Actions",
+      "actions_for": "Actions pour {name}",
       "notifications": "Notifications",
       "user_name": "Nom d'utilisateur",
       "password": "Mot de passe",
@@ -355,6 +356,7 @@
           "switching_back": "Retour en cours…",
           "no_results": "Aucun résultat trouvé",
           "organization_locked_tooltip": "Cette organisation est verrouillée. Contactez votre administrateur pour obtenir l'accès.",
+          "organization_switch_refused": "Vous ne pouvez pas passer à l'organisation {organizationName}",
           "search_organizations": "Rechercher des organisations",
           "dark_mode": {
             "system": "Thème : auto",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Votre compte a été temporairement verrouillé. Veuillez réessayer plus tard",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Votre accès à cette organisation a été bloqué. Veuillez contacter l'administrateur de votre organisation",
+          "invalid_organization_id": "Vous ne pouvez pas passer à cette organisation",
+          "user_invitation_pending_in_organization": "Votre invitation à cette organisation n'a pas encore été acceptée",
+          "user_is_rejected_in_organization": "Votre accès à cette organisation a été refusé. Veuillez contacter l'administrateur de votre organisation",
+          "user_is_removed_from_organization": "Votre accès à cette organisation a été supprimé",
           "user_cannot_login_in_store": "Accès refusé. Vous ne pouvez pas vous connecter au magasin actuel",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Utilisateur non trouvé. Veuillez vous assurer que vous avez entré les bonnes informations",

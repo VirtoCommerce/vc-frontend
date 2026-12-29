@@ -357,7 +357,7 @@ describe("OrganizationList: choosing", () => {
     await options(wrapper)[1].trigger("click");
     await flushPromises();
 
-    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-1");
+    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-1", "Org 1");
     expect(wrapper.emitted("selected")).toHaveLength(1);
   });
 
@@ -369,7 +369,7 @@ describe("OrganizationList: choosing", () => {
     await options(wrapper)[1].trigger("click");
     await flushPromises();
 
-    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-1");
+    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-1", "Org 1");
     expect(wrapper.emitted("selected")).toBeUndefined();
     expect(options(wrapper)[0].attributes("aria-selected")).toBe("true");
     expect(options(wrapper)[1].attributes("aria-selected")).toBe("false");
@@ -386,7 +386,7 @@ describe("OrganizationList: choosing", () => {
     await row.trigger("click");
     await flushPromises();
 
-    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-3");
+    expect(hoisted.trySwitch).toHaveBeenCalledWith("org-3", "Org 3");
     expect(focused()).toBe(row.element);
     expect(row.attributes("tabindex")).toBe("0");
     expect(options(wrapper)[0].attributes("tabindex")).toBe("-1");
