@@ -39,10 +39,6 @@
               />
             </template>
 
-            <template #mobile-skeleton>
-              <ItemCardSkeleton />
-            </template>
-
             <template #desktop-body>
               <tr
                 v-for="purchaseRequest in purchaseRequests"
@@ -79,7 +75,6 @@ import { usePurchaseRequests } from "@/modules/purchase-requests/composables/use
 import type { ISortInfo } from "@/core/types";
 import type { RouteLocationRaw } from "vue-router";
 import FromFile from "@/modules/purchase-requests/components/from-file.vue";
-import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 
 const { t } = useI18n();
 const router = useRouter();

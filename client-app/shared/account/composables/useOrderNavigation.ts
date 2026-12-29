@@ -7,7 +7,7 @@ export function useOrderNavigation() {
   const linkTarget = useOrderLinkTarget();
 
   function goToOrderDetails(order: CustomerOrderType): void {
-    const orderRoute = router.resolve(getOrderRoute(order));
+    const orderRoute = router.resolve(getOrderRoute(order.id));
 
     if (linkTarget.value) {
       globalThis.open(orderRoute.href, linkTarget.value, "noopener,noreferrer");

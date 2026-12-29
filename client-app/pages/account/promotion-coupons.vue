@@ -57,10 +57,10 @@ const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 <style lang="scss">
 .promotion-coupons {
   &__wrapper {
-    @apply space-y-2.5;
+    @apply flex flex-col gap-y-2.5;
 
     @media (width < theme("screens.lg")) {
-      @apply space-y-3;
+      @apply gap-y-[var(--vc-table-mobile-cards-gap,0.75rem)];
     }
   }
 

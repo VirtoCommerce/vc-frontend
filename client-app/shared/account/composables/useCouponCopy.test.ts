@@ -22,11 +22,12 @@ describe("useCouponCopy", () => {
     mocks.isSupported.value = true;
   });
 
-  it("copies the code and shows a success notification", async () => {
-    const { copyCoupon } = useCouponCopy();
+  it("copies the upper-case code it gives to show, with a success notification", async () => {
+    const { couponCode, copyCoupon } = useCouponCopy("sale10");
 
-    await copyCoupon("SALE10");
+    await copyCoupon();
 
+    expect(couponCode.value).toBe("SALE10");
     expect(mocks.copy).toHaveBeenCalledWith("SALE10");
     expect(mocks.success).toHaveBeenCalledWith(
       expect.objectContaining({ text: "shared.account.promotion_coupons.clipboard_success" }),
@@ -34,9 +35,9 @@ describe("useCouponCopy", () => {
   });
 
   it("does nothing for an empty code", async () => {
-    const { copyCoupon } = useCouponCopy();
+    const { copyCoupon } = useCouponCopy("  ");
 
-    await copyCoupon("  ");
+    await copyCoupon();
 
     expect(mocks.copy).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();
@@ -44,9 +45,9 @@ describe("useCouponCopy", () => {
 
   it("does nothing when the clipboard is not supported", async () => {
     mocks.isSupported.value = false;
-    const { copyCoupon } = useCouponCopy();
+    const { copyCoupon } = useCouponCopy("SALE10");
 
-    await copyCoupon("SALE10");
+    await copyCoupon();
 
     expect(mocks.copy).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();

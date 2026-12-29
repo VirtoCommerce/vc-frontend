@@ -1,5 +1,9 @@
 <template>
-  <VcItemCard class="coupon-mobile-card" :title="title" :description="coupon.description ?? undefined" :meta="meta">
+  <VcItemCard class="coupon-mobile-card" :description="coupon.description ?? undefined" :meta="meta">
+    <template v-if="title" #title>
+      <span class="coupon-mobile-card__title">{{ title }}</span>
+    </template>
+
     <template v-if="couponCode" #status>
       <VcChip
         color="warning"
@@ -10,7 +14,7 @@
         clickable
         :nowrap="false"
         data-test-id="coupon-copy-button"
-        @click="copyCoupon(couponCode)"
+        @click="copyCoupon()"
       >
         <span class="coupon-mobile-card__code">
           {{ couponCode }}
@@ -40,11 +44,9 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const { t, d } = useI18n();
-const { copyCoupon } = useCouponCopy();
+const { couponCode, copyCoupon } = useCouponCopy(() => props.coupon.couponCode);
 
-const couponCode = computed(() => props.coupon.couponCode?.toUpperCase());
-
-// Every field of a coupon but its id may be empty.
+// Every field of a coupon but its id may be empty. The name is shown nowhere else, so it wraps through `#title`.
 const title = computed(() => props.coupon.name || props.coupon.label || couponCode.value);
 
 const meta = computed<VcItemCardMetaType[]>(() => {
@@ -62,9 +64,11 @@ const meta = computed<VcItemCardMetaType[]>(() => {
 
 <style lang="scss">
 .coupon-mobile-card {
-  &__code {
+  &__title {
     @apply font-bold;
+  }
 
+  &__code {
     overflow-wrap: anywhere;
   }
 

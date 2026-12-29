@@ -26,7 +26,7 @@
     </div>
 
     <!-- Lists / Skeletons -->
-    <div v-if="loading || lists.length" class="lists__container">
+    <div v-if="loading || lists.length" :class="['lists__container', { 'lists__container--rows': !isMobile }]">
       <div class="lists__items">
         <template v-if="showSkeletons">
           <ItemCardSkeleton v-if="isMobile" :rows="SKELETON_ROWS" :description-lines="0" meta status />
@@ -181,17 +181,17 @@ void invoke(async () => {
   }
 
   &__container {
-    // Below lg the lists are cards, so the row layout and its skeletons must not switch on.
-    @media (width >= theme("screens.lg")) {
+    // Without the container the row layout of the lists and their skeletons never switches on.
+    &--rows {
       @apply @container;
     }
   }
 
   &__items {
-    @apply space-y-3;
+    @apply flex flex-col gap-y-[var(--vc-table-mobile-cards-gap,0.75rem)];
 
     @container (min-width: theme("containers.xl")) {
-      @apply grid grid-cols-[fit-content(40%)_minmax(0,1fr)_auto_auto_auto] gap-y-2.5 space-y-0;
+      @apply grid grid-cols-[fit-content(40%)_minmax(0,1fr)_auto_auto_auto] gap-y-2.5;
     }
   }
 }

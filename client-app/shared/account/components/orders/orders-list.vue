@@ -18,7 +18,7 @@
     </template>
 
     <template #mobile-skeleton>
-      <ItemCardSkeleton :description-lines="2" value photos actions meta status />
+      <ItemCardSkeleton :description-lines="2" value photos content-buttons meta status />
     </template>
 
     <template #desktop-item="{ item }">

@@ -61,7 +61,7 @@
           </VcButton>
 
           <VcButton
-            v-if="canShare"
+            v-if="isShareable"
             :disabled="loading"
             size="sm"
             variant="outline"
@@ -135,7 +135,6 @@ import { cloneDeep, isEqual, keyBy, pick } from "lodash-es";
 import { computed, ref, watchEffect, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from "vue-router";
-import { WishlistAccessType } from "@/core/api/graphql/types";
 import { useAnalytics, useHistoricalEvents, usePageHead } from "@/core/composables";
 import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -143,13 +142,13 @@ import { PAGE_LIMIT } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { getProductListIndex, prepareLineItem, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
-import { useUser } from "@/shared/account/composables";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
 import { useShortCart, getItemsForAddBulkItemsToCartResultsModal } from "@/shared/cart";
 import { SaveChangesModal } from "@/shared/common";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import {
+  useWishlistAccess,
   useWishlists,
   AddOrUpdateWishlistModal,
   DeleteWishlistProductModal,
@@ -183,8 +182,8 @@ const { t } = useI18n();
 const { analytics } = useAnalytics();
 const broadcast = useBroadcast();
 const { openModal } = useModal();
-const { isCorporateMember } = useUser();
 const { listLoading, list, fetchWishList, updateItemsInWishlist } = useWishlists();
+const { isShareable } = useWishlistAccess(list);
 const {
   loading: cartLoading,
   changing: cartChanging,
@@ -243,15 +242,6 @@ const wishlistListProperties = computed(() => ({
 const actualListName = computed(() => props.listName ?? list.value?.name);
 
 const isMobile = breakpoints.smaller("lg");
-
-// `isOwner` as well as write access: the two are independent, and changing the scope revokes an audience a
-// non-owner cannot even see — the backend resolves `targets` for the owner only.
-const canShare = computed(
-  () =>
-    isCorporateMember.value &&
-    !!list.value?.sharingSetting?.isOwner &&
-    list.value?.sharingSetting?.access === WishlistAccessType.Write,
-);
 
 function openListSettingsModal(): void {
   openModal({

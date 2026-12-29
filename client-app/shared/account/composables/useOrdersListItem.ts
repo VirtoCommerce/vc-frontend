@@ -3,6 +3,7 @@ import { useI18n } from "vue-i18n";
 import { getDisplayTotals } from "@/core/utilities";
 import { useModal } from "@/shared/modal";
 import OrderReorderModal from "../components/orders/order-reorder-modal.vue";
+import { isBuyerShownInOrders } from "../utils";
 import { useOrderLink } from "./useOrderLink";
 import type { OrderScopeType } from "../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -30,13 +31,11 @@ export function useOrdersListItem(order: MaybeRefOrGetter<CustomerOrderType>, sc
   );
   const totals = computed(() => getDisplayTotals(toValue(order)));
 
-  // All orders names the buyer where My orders names the PO, as the orders table does.
-  const buyerName = computed(() => (toValue(scope) === "organization" ? toValue(order).customerName : undefined));
+  const isBuyerShown = computed(() => isBuyerShownInOrders(toValue(scope)));
+  const buyerName = computed(() => (isBuyerShown.value ? toValue(order).customerName : undefined));
   const purchaseOrder = computed(() => {
     const number = toValue(order).purchaseOrderNumber;
-    return toValue(scope) === "private" && number
-      ? t("pages.account.orders.quick_list.purchase_order", { number })
-      : undefined;
+    return !isBuyerShown.value && number ? t("pages.account.orders.quick_list.purchase_order", { number }) : undefined;
   });
   const invoice = computed(() => {
     const number = toValue(order).inPayments?.[0]?.number;

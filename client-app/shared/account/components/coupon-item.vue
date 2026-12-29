@@ -30,8 +30,8 @@
         </div>
 
         <div class="coupon-item__code">
-          <button type="button" class="coupon-item__code-button" @click="copyCoupon(coupon.couponCode?.toUpperCase())">
-            <span class="coupon-item__code-value">{{ coupon.couponCode?.toUpperCase() }}</span>
+          <button type="button" class="coupon-item__code-button" @click="copyCoupon()">
+            <span class="coupon-item__code-value">{{ couponCode }}</span>
 
             <span class="coupon-item__click-label">
               {{ $t("shared.account.promotion_coupons.click_to_copy") }}
@@ -60,9 +60,9 @@ interface IProps {
   compact?: boolean;
 }
 
-withDefaults(defineProps<IProps>(), { compact: false });
+const props = withDefaults(defineProps<IProps>(), { compact: false });
 
-const { copyCoupon } = useCouponCopy();
+const { couponCode, copyCoupon } = useCouponCopy(() => props.coupon.couponCode);
 </script>
 
 <style lang="scss">
@@ -211,7 +211,7 @@ const { copyCoupon } = useCouponCopy();
   }
 
   &__code-value {
-    @apply font-bold uppercase leading-5;
+    @apply font-bold leading-5;
 
     // Not break-words: "anywhere" also lowers the code's min-content width, so a long code wraps inside the
     // w-full button instead of overflowing it.

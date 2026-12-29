@@ -47,7 +47,7 @@
         />
 
         <div v-else class="lg:p-6">
-          <div v-if="isMobile" class="flex flex-col gap-3">
+          <div v-if="isMobile" class="flex flex-col gap-y-[var(--vc-table-mobile-cards-gap,0.75rem)]">
             <PushMessageCard v-for="item in items" :key="item.id" :push-message="item" />
           </div>
 

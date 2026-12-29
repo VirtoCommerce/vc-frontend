@@ -30,7 +30,7 @@
     </VcTableColumn>
 
     <VcTableColumn
-      v-if="orderScope === 'private'"
+      v-if="!isBuyerShownInOrders(orderScope)"
       id="purchaseOrder"
       v-slot="{ item }"
       :title="$t('pages.account.orders.purchase_number_label')"
@@ -39,7 +39,7 @@
     </VcTableColumn>
 
     <VcTableColumn
-      v-if="orderScope === 'organization'"
+      v-else
       id="buyerName"
       v-slot="{ item }"
       :title="$t('pages.account.orders.buyer_name_label')"
@@ -94,6 +94,7 @@
 
 <script setup lang="ts">
 import { getDisplayTotals } from "@/core/utilities";
+import { isBuyerShownInOrders } from "../../utils";
 import OrderCard from "../order-card.vue";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";

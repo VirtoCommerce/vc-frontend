@@ -20,14 +20,21 @@ const mocks = await vi.hoisted(async () => {
     lists: ref<WishlistType[]>([]),
     loading: ref(false),
     fetchWishlists: vi.fn(),
+    openModal: vi.fn(),
     Card: define({
       props: { list: { type: Object, required: true } },
       setup: (props) => () =>
         createElement("div", { "data-test-id": "wishlist-card", "data-list-id": (props.list as WishlistType).id }),
     }),
-    MobileCard: define({ setup: () => () => createElement("div", { "data-test-id": "wishlist-mobile-card" }) }),
+    MobileCard: define({
+      emits: ["settings", "share", "remove"],
+      setup: () => () => createElement("div", { "data-test-id": "wishlist-mobile-card" }),
+    }),
     Skeleton: define({ setup: () => () => createElement("div", { "data-test-id": "wishlist-card-skeleton" }) }),
     Empty: define({ setup: () => () => createElement("div") }),
+    SettingsModal: define({ setup: () => () => createElement("div") }),
+    DeleteModal: define({ setup: () => () => createElement("div") }),
+    ShareModal: define({ setup: () => () => createElement("div") }),
   };
 });
 
@@ -43,13 +50,13 @@ vi.mock("@/core/composables", async () => {
   return { usePageHead: vi.fn(), useThemeContext: () => ({ themeContext: ref({ settings: {} }) }) };
 });
 
-vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn() }) }));
+vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: mocks.openModal }) }));
 
 vi.mock("@/shared/wishlists", () => ({
   useWishlists: () => ({ loading: mocks.loading, lists: mocks.lists, fetchWishlists: mocks.fetchWishlists }),
-  AddOrUpdateWishlistModal: mocks.Empty,
-  DeleteWishlistsModal: mocks.Empty,
-  ShareWishlistModal: mocks.Empty,
+  AddOrUpdateWishlistModal: mocks.SettingsModal,
+  DeleteWishlistsModal: mocks.DeleteModal,
+  ShareWishlistModal: mocks.ShareModal,
   UnsuccessfulCreateWishlistModal: mocks.Empty,
   WishlistCard: mocks.Card,
   WishlistCardSkeleton: mocks.Skeleton,
@@ -114,6 +121,7 @@ beforeEach(() => {
   mocks.lists.value = [];
   mocks.loading.value = false;
   mocks.fetchWishlists.mockReset();
+  mocks.openModal.mockReset();
 });
 
 afterEach(() => {
@@ -215,5 +223,33 @@ describe("the list cards", () => {
 
     expect(document.querySelectorAll("[data-test-id='wishlist-card']")).toHaveLength(0);
     expect(document.querySelectorAll("[data-test-id='wishlist-mobile-card']")).toHaveLength(2);
+  });
+
+  it.each([
+    ["settings", mocks.SettingsModal],
+    ["share", mocks.ShareModal],
+    ["remove", mocks.DeleteModal],
+  ])("open the dialog of their own list on %s", async (event, component) => {
+    mocks.isMobile.value = true;
+    mocks.lists.value = [wishlist("list-1"), wishlist("list-2")];
+    mocks.fetchWishlists.mockResolvedValue(undefined);
+
+    const page = mount(Lists, {
+      global: {
+        mocks: { $t: (key: string) => key },
+        stubs: { VcTypography: true, VcButton: true, VcEmptyView: true },
+      },
+    });
+    await nextTick();
+    await nextTick();
+
+    page.findAllComponents(mocks.MobileCard)[1].vm.$emit(event);
+
+    expect(mocks.openModal).toHaveBeenCalledTimes(1);
+    const [options] = mocks.openModal.mock.calls[0];
+    expect(options.component).toBe(component);
+    expect(options.props.list.id).toBe("list-2");
+
+    page.unmount();
   });
 });

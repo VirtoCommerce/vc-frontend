@@ -2083,12 +2083,11 @@ interface IProps$e {
     displayValue?: string;
     icon?: string;
     truncate?: boolean;
-    /** Matters only without `truncate`: when off, a long status wraps. */
-    nowrap?: boolean;
+    /** A long status takes further lines. Wins over `truncate`. */
+    wrap?: boolean;
 }
 declare const __VLS_export$e: vue.DefineComponent<IProps$e, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$e> & Readonly<{}>, {
     truncate: boolean;
-    nowrap: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, false, {}, any>;
 declare const _default$e: typeof __VLS_export$e;
 

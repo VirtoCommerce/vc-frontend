@@ -101,6 +101,9 @@ describe("PushMessageCard", () => {
     expect(menuName(mountCard({ shortMessage: "Order shipped  \nSee<br>details" }))).toBe(
       "Actions for Order shipped See details",
     );
+    expect(menuName(mountCard({ shortMessage: "<div>Order<p>shipped</p>See<ul><li>details</li></ul></div>" }))).toBe(
+      "Actions for Order shipped See details",
+    );
     expect(menuName(mountCard({ shortMessage: "<br>" }))).toBe("Actions for 12/01/2026");
   });
 

@@ -14,7 +14,7 @@
     </template>
 
     <template #status>
-      <OrderStatus :status="item.status" :display-value="item.statusDisplayValue" :truncate="false" :nowrap="false" />
+      <OrderStatus :status="item.status" :display-value="item.statusDisplayValue" wrap />
     </template>
   </VcItemCard>
 </template>
@@ -24,6 +24,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getDisplayTotals } from "@/core/utilities";
 import { useOrderLink } from "../composables/useOrderLink";
+import { isBuyerShownInOrders } from "../utils";
 import OrderStatus from "./order-status.vue";
 import type { OrderScopeType } from "../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -39,8 +40,8 @@ const { t } = useI18n();
 const { orderRoute, linkTarget } = useOrderLink(() => props.item);
 
 const meta = computed<VcItemCardMetaType[]>(() => [
-  // The buyer in the organization's orders, the PO in the user's own, as in the table's columns.
-  props.orderScope === "organization"
+  // Only the choice of the buyer or the PO is the table's: the card shows the payment method, not the invoice.
+  isBuyerShownInOrders(props.orderScope)
     ? { icon: "user", hiddenLabel: t("pages.account.orders.buyer_name_label"), text: props.item.customerName }
     : {
         icon: "hash",

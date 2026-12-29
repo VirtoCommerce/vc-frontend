@@ -12,7 +12,7 @@ const mocks = await vi.hoisted(async () => {
   return {
     isMobile: ref(false),
     loading: ref(false),
-    CouponItem: defineComponent({ props: { coupon: { type: Object, required: true } }, render: () => null }),
+    CouponItem: defineComponent({ props: { coupon: { type: Object, required: true } }, setup: () => () => null }),
   };
 });
 

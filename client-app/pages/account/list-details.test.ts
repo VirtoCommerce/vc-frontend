@@ -61,7 +61,9 @@ vi.mock("@/core/utilities", () => ({
   Logger: { error: vi.fn(), warn: vi.fn() },
 }));
 
-vi.mock("@/shared/account/composables", () => ({ useUser: () => ({ isCorporateMember: mocks.isCorporateMember }) }));
+vi.mock("@/shared/account/composables/useUser", () => ({
+  useUser: () => ({ isCorporateMember: mocks.isCorporateMember }),
+}));
 
 vi.mock("@/shared/broadcast", () => ({ dataChangedEvent: "dataChanged", useBroadcast: () => ({ emit: vi.fn() }) }));
 
@@ -83,7 +85,8 @@ vi.mock("@/shared/common", () => ({ SaveChangesModal: mocks.Empty }));
 vi.mock("@/shared/layout", () => ({ BackButtonInHeader: mocks.Empty }));
 vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn() }) }));
 
-vi.mock("@/shared/wishlists", () => ({
+vi.mock("@/shared/wishlists", async () => ({
+  ...(await import("@/shared/wishlists/composables/useWishlistAccess")),
   useWishlists: () => ({
     listLoading: mocks.listLoading,
     list: mocks.list,

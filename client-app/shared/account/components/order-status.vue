@@ -4,8 +4,8 @@
       <VcChip
         :variant="orderStatus?.variant"
         :color="orderStatus?.color || defaultColor"
-        :truncate="truncate"
-        :nowrap="nowrap"
+        :truncate="truncate && !wrap"
+        :nowrap="!wrap"
         size="sm"
         rounded
       >
@@ -31,13 +31,12 @@ interface IProps {
   displayValue?: string;
   icon?: string;
   truncate?: boolean;
-  /** Matters only without `truncate`: when off, a long status wraps. */
-  nowrap?: boolean;
+  /** A long status takes further lines. Wins over `truncate`. */
+  wrap?: boolean;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
   truncate: true,
-  nowrap: true,
 });
 
 const { themeContext } = useThemeContext();

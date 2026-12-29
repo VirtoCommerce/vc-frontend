@@ -5,9 +5,14 @@ import { VcChip, VcItemCard } from "@/ui-kit/components/molecules";
 import CouponMobileCard from "./coupon-mobile-card.vue";
 import type { PromotionCouponType } from "@/core/api/graphql/types";
 
-const mocks = vi.hoisted(() => ({ copyCoupon: vi.fn() }));
+const mocks = vi.hoisted(() => ({ copy: vi.fn() }));
 
-vi.mock("../composables/useCouponCopy", () => ({ useCouponCopy: () => ({ copyCoupon: mocks.copyCoupon }) }));
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vueuse/core")>()),
+  useClipboard: () => ({ copy: mocks.copy, isSupported: { value: true } }),
+}));
+
+vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn() }) }));
 
 const i18n = createI18n({
   legacy: false,
@@ -45,7 +50,7 @@ const COPY_BUTTON = '[data-test-id="coupon-copy-button"] button';
 enableAutoUnmount(afterEach);
 
 beforeEach(() => {
-  mocks.copyCoupon.mockReset();
+  mocks.copy.mockReset();
 });
 
 function mountCoupon(overrides: Partial<PromotionCouponType> = {}) {
@@ -76,13 +81,15 @@ describe("CouponMobileCard", () => {
 
     await button.trigger("click");
 
-    expect(mocks.copyCoupon).toHaveBeenCalledWith("WINTER20");
+    expect(mocks.copy).toHaveBeenCalledWith("WINTER20");
   });
 
-  it("titles the card with the label, then with the code, when the name is empty", () => {
-    const title = (overrides: Partial<PromotionCouponType>) =>
-      mountCoupon(overrides).findComponent(VcItemCard).props("title");
+  it("wraps the title: the name, or the label, or the code", () => {
+    // The card cuts its own title, but not the content of the slot.
+    const title = (overrides: Partial<PromotionCouponType> = {}) =>
+      mountCoupon(overrides).get('[data-test-id="item-card-custom-title"]').text();
 
+    expect(title()).toBe("Winter sale");
     expect(title({ name: undefined })).toBe("-20%");
     expect(title({ name: undefined, label: undefined })).toBe("WINTER20");
   });

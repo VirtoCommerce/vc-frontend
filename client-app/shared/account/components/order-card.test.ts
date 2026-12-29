@@ -60,8 +60,7 @@ describe("OrderCard", () => {
     expect(wrapper.text()).toContain("$3.00");
     expect(wrapper.findComponent(OrderStatus).props()).toMatchObject({
       displayValue: "Brand new",
-      truncate: false,
-      nowrap: false,
+      wrap: true,
     });
   });
 

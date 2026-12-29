@@ -135,6 +135,12 @@ describe("PointsHistory phone card", () => {
     expect(chip.props()).toMatchObject({ color, icon, nowrap: false });
     expect(chip.text()).toBe(text);
   });
+
+  it("shows no chip for a row without an operation type", () => {
+    state.historyLogs.value = [{ ...log("1", { type: "Registration" }), operationType: "" }];
+
+    expect(createWrapper().findComponent({ name: "VcChip" }).exists()).toBe(false);
+  });
 });
 
 type LocaleMessagesType = { loyalty?: { "points-history"?: Record<string, unknown> } };

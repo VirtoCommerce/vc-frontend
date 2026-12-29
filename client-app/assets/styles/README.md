@@ -775,7 +775,8 @@ Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads 
 end padding.
 
 Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
-`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`.
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`
+and of the notifications, lists and coupons pages.
 
 ### Where a design's value goes
 

@@ -28,18 +28,18 @@
       <div class="item-card-skeleton__value" data-test-id="item-card-skeleton-value">&nbsp;</div>
     </template>
 
-    <template v-if="actions" #default>
-      <div class="item-card-skeleton__actions">
-        <div class="item-card-skeleton__action" data-test-id="item-card-skeleton-action" />
+    <template v-if="contentButtons" #default>
+      <div class="item-card-skeleton__content-buttons">
+        <div class="item-card-skeleton__content-button" data-test-id="item-card-skeleton-content-button" />
 
-        <div class="item-card-skeleton__action" data-test-id="item-card-skeleton-action" />
+        <div class="item-card-skeleton__content-button" data-test-id="item-card-skeleton-content-button" />
       </div>
     </template>
 
-    <template v-if="status" #status>
+    <template v-if="meta || status" #status>
       <div v-if="meta" class="item-card-skeleton__meta" data-test-id="item-card-skeleton-meta">&nbsp;</div>
 
-      <div class="item-card-skeleton__status" data-test-id="item-card-skeleton-status" />
+      <div v-if="status" class="item-card-skeleton__status" data-test-id="item-card-skeleton-status" />
     </template>
   </VcItemCard>
 </template>
@@ -52,13 +52,13 @@ interface IProps {
   rows?: number;
   descriptionLines?: number;
   value?: boolean;
-  /** A row of two buttons above the footer. */
-  actions?: boolean;
+  /** Two buttons in the card's content, not in its `#actions`. */
+  contentButtons?: boolean;
   /** The product photos of an order, under the description. */
   photos?: boolean;
   /** The status chip in the footer. */
   status?: boolean;
-  /** A footer text too long to share the chip's row on a phone. Shown only with `status`. */
+  /** A footer text too long to share the chip's row on a phone. */
   meta?: boolean;
 }
 
@@ -75,7 +75,7 @@ withDefaults(defineProps<IProps>(), {
   &__description,
   &__value,
   &__photo,
-  &__action,
+  &__content-button,
   &__meta,
   &__status {
     @apply max-w-full animate-pulse rounded-[--vc-radius] bg-neutral-100;
@@ -101,11 +101,11 @@ withDefaults(defineProps<IProps>(), {
     @apply size-12;
   }
 
-  &__actions {
+  &__content-buttons {
     @apply flex items-center justify-between gap-2;
   }
 
-  &__action {
+  &__content-button {
     @apply h-[2.375rem] w-32;
   }
 

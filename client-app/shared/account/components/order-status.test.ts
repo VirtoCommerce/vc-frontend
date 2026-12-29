@@ -19,8 +19,10 @@ const chipProps = (props = {}) =>
     .props();
 
 describe("OrderStatus", () => {
-  it("stays on one line unless asked to wrap", () => {
+  it("cuts a long status by default, keeps it on one line without truncate, and wraps it on request", () => {
     expect(chipProps()).toMatchObject({ truncate: true, nowrap: true });
-    expect(chipProps({ truncate: false, nowrap: false })).toMatchObject({ truncate: false, nowrap: false });
+    expect(chipProps({ truncate: false })).toMatchObject({ truncate: false, nowrap: true });
+    expect(chipProps({ wrap: true })).toMatchObject({ truncate: false, nowrap: false });
+    expect(chipProps({ wrap: true, truncate: true })).toMatchObject({ truncate: false, nowrap: false });
   });
 });

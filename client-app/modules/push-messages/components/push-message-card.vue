@@ -41,6 +41,8 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
+const LINE_SELECTOR = "br, p, div, li, td, th, h1, h2, h3, h4, h5, h6, blockquote, pre";
+
 const { d } = useI18n();
 const { toggleRead } = usePushMessage(toRef(props, "pushMessage"));
 
@@ -58,8 +60,12 @@ const meta = computed<VcItemCardMetaType[]>(() => [{ icon: "clock", text: date.v
 // A message is markdown and may hold HTML; the menu's name needs its text only.
 const plainMessage = computed(() => {
   const html = marked(props.pushMessage.shortMessage ?? "", { async: false });
-  // The text of a `<br>` is empty: without a space the words around it would stick together.
-  const { body } = new DOMParser().parseFromString(html.replace(/<br\b[^>]*>/gi, " "), "text/html");
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  // Line breaks and blocks leave no space in the text: the words around them would stick together.
+  body.querySelectorAll(LINE_SELECTOR).forEach((element) => {
+    element.before(" ");
+    element.after(" ");
+  });
 
   return body.textContent?.replace(/\s+/g, " ").trim();
 });

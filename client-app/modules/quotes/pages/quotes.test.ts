@@ -194,8 +194,7 @@ describe("Quotes on phones", () => {
     expect(card.findComponent({ name: "QuoteStatus" }).attributes()).toMatchObject({
       status: "Approved",
       size: "sm",
-      truncate: "false",
-      nowrap: "false",
+      wrap: "",
     });
   });
 });

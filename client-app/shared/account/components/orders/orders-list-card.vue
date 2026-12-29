@@ -56,7 +56,7 @@
     </template>
 
     <template #status>
-      <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" :truncate="false" :nowrap="false" />
+      <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" wrap />
     </template>
   </VcItemCard>
 </template>

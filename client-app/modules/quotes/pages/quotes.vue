@@ -77,7 +77,7 @@
               :value="item.totals?.grandTotalInclTax?.formattedAmount"
             >
               <template #status>
-                <QuoteStatus :status="item.status" size="sm" :truncate="false" :nowrap="false" />
+                <QuoteStatus :status="item.status" size="sm" wrap />
               </template>
             </VcItemCard>
           </template>

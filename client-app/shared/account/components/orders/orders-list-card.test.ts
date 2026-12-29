@@ -57,6 +57,7 @@ function mountCard(
     number: "CO-1",
     createdDate: "2026-12-01T00:00:00Z",
     status: "New",
+    statusDisplayValue: "Just received",
     customerName: "Jane Buyer",
     purchaseOrderNumber: "PO-77",
     inPayments: [{ number: "IN-5" }],
@@ -101,7 +102,11 @@ describe("OrdersListCard", () => {
 
     expect(link.text()).toBe("CO-1");
     expect(link.props("to")).toEqual({ name: "OrderDetails", params: { orderId: "order-1" } });
-    expect(wrapper.findComponent(OrderStatus).props()).toMatchObject({ truncate: false, nowrap: false });
+    expect(wrapper.findComponent(OrderStatus).props()).toMatchObject({
+      status: "New",
+      displayValue: "Just received",
+      wrap: true,
+    });
   });
 
   it("opens the order where the store settings say", () => {
