@@ -533,6 +533,7 @@ export function _useCheckout(cartId?: string) {
 
   async function completePlacedOrder(order: CustomerOrderType): Promise<void> {
     let orderPayed = false;
+    let paymentRefused = false;
     // Read the saved card the buyer chose before the cart is refetched: the emptied cart closes the payment form, which clears the choice.
     const chosenSavedCardId = selectedSavedCardId.value;
 
@@ -544,6 +545,7 @@ export function _useCheckout(cartId?: string) {
       // order that should not be paid from the cart.
       const result = canPayFromCart.value ? await finalizePayment(order) : undefined;
       orderPayed = result?.isSuccess ?? false;
+      paymentRefused = !!result && !result.isSuccess;
     } catch (e) {
       Logger.error(`${useCheckout.name}.${createOrderFromCart.name}.paymentProcessor`, e);
       placedOrder.value = null;
@@ -576,10 +578,15 @@ export function _useCheckout(cartId?: string) {
     }
 
     if (canPayNow.value && !orderPayed) {
-      // Keep the saved card the buyer chose in the cart: the payment page would otherwise select the default card.
+      // Keep the saved card the buyer chose in the cart: the payment page would otherwise select the default card. A
+      // refused payment is said there too, since the cart's payment form, which got the refusal, is gone.
+      const query = {
+        ...(chosenSavedCardId ? { card: chosenSavedCardId } : {}),
+        ...(paymentRefused ? { refused: "1" } : {}),
+      };
       await router.replace({
         name: "CheckoutPayment",
-        query: chosenSavedCardId ? { card: chosenSavedCardId } : undefined,
+        query: Object.keys(query).length ? query : undefined,
       });
     } else {
       await router.replace({ name: "CheckoutCompleted" });
