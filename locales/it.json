@@ -1217,6 +1217,7 @@
         "errors": {
           "declined": "La carta è stata rifiutata. Controlla i dati o usa un'altra carta.",
           "limit_reached": "Hai salvato il numero massimo di carte consentito. Rimuovi una carta che non usi più, poi aggiungi questa.",
+          "authentication_required": "La tua banca ti chiede di confermare questa carta. Segui i passaggi della tua banca per completarne l'aggiunta.",
           "retry_later": "Questa carta è stata appena verificata. Attendi {minutes} min, poi salvala di nuovo."
         },
         "card": "Carta",

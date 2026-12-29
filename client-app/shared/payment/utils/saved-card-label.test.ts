@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Logger } from "@/core/utilities";
-import { savedCardErrorMessage, savedCardExpiry, savedCardLabel } from "./saved-card-label";
+import { savedCardConfirmation, savedCardErrorMessage, savedCardExpiry, savedCardLabel } from "./saved-card-label";
 
 vi.mock("@/core/utilities", () => ({ Logger: { error: vi.fn() } }));
 
@@ -68,9 +68,47 @@ describe("savedCardErrorMessage", () => {
     );
   });
 
+  it("asks to confirm the card with the bank", () => {
+    const error = {
+      graphQLErrors: [{ message: "Confirm.", extensions: { code: "AUTHENTICATION_REQUIRED" } }],
+    };
+
+    expect(savedCardErrorMessage(error, "fallback", t)).toMatch(
+      /^shared\.payment\.saved_cards\.errors\.authentication_required\|/,
+    );
+  });
+
   it("keeps the fallback for any other error code", () => {
     const error = { graphQLErrors: [{ message: "Oops", extensions: { code: "SAVED_PAYMENT_METHOD_ERROR" } }] };
 
     expect(savedCardErrorMessage(error, "fallback", t)).toBe("fallback");
+  });
+});
+
+describe("savedCardConfirmation", () => {
+  it("says where the bank confirms the card", () => {
+    const error = {
+      graphQLErrors: [
+        {
+          message: "Confirm.",
+          extensions: {
+            code: "AUTHENTICATION_REQUIRED",
+            data: { recoveryUrl: "https://provider.example/3ds", publicParameters: { clientSecret: "secret-1" } },
+          },
+        },
+      ],
+    };
+
+    expect(savedCardConfirmation(error)).toEqual({
+      recoveryUrl: "https://provider.example/3ds",
+      publicParameters: { clientSecret: "secret-1" },
+    });
+  });
+
+  it("is undefined for any other error", () => {
+    const error = { graphQLErrors: [{ message: "Declined.", extensions: { code: "SAVED_PAYMENT_METHOD_DECLINED" } }] };
+
+    expect(savedCardConfirmation(error)).toBeUndefined();
+    expect(savedCardConfirmation(new Error("network"))).toBeUndefined();
   });
 });

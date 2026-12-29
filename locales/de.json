@@ -1217,6 +1217,7 @@
         "errors": {
           "declined": "Die Karte wurde abgelehnt. Prüfen Sie die Angaben oder verwenden Sie eine andere Karte.",
           "limit_reached": "Sie haben die maximale Anzahl an Karten gespeichert. Entfernen Sie eine Karte, die Sie nicht mehr verwenden, und fügen Sie dann diese hinzu.",
+          "authentication_required": "Ihre Bank bittet Sie, diese Karte zu bestätigen. Folgen Sie den Schritten Ihrer Bank, um sie hinzuzufügen.",
           "retry_later": "Diese Karte wurde gerade erst geprüft. Warten Sie {minutes} Min. und speichern Sie sie dann erneut."
         },
         "card": "Karte",

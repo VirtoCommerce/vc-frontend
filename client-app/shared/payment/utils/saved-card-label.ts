@@ -28,9 +28,10 @@ const SAVED_CARD_ERROR_KEYS: Record<string, string> = {
   SAVED_PAYMENT_METHOD_DECLINED: "shared.payment.saved_cards.errors.declined",
   SAVED_PAYMENT_METHOD_RETRY_LATER: "shared.payment.saved_cards.errors.retry_later",
   SAVED_PAYMENT_METHOD_LIMIT_REACHED: "shared.payment.saved_cards.errors.limit_reached",
+  AUTHENTICATION_REQUIRED: "shared.payment.saved_cards.errors.authentication_required",
 };
 
-/** Authorize.Net's default duplicate window, used when the server does not say how long to wait. */
+/** A default wait for the same card to be checked again, used when the server does not say how long to wait. */
 const DEFAULT_RETRY_AFTER_SECONDS = 120;
 
 /**
@@ -58,4 +59,26 @@ export function savedCardErrorMessage(error: unknown, fallback: string, t?: Tran
   );
 
   return t(SAVED_CARD_ERROR_KEYS[known.extensions!.code as string], { minutes });
+}
+
+/**
+ * When the bank must confirm a card before it is saved (3-D Secure): where the customer confirms it, and what a payment
+ * method's in-page confirmation step needs, as the server sent them with a failed add. Undefined for any other error.
+ */
+export function savedCardConfirmation(
+  error: unknown,
+): { recoveryUrl?: string; publicParameters?: Record<string, string> } | undefined {
+  const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<GraphQLFormattedError> } | null)?.graphQLErrors;
+  const confirmation = graphQLErrors?.find(({ extensions }) => extensions?.code === "AUTHENTICATION_REQUIRED");
+  if (!confirmation) {
+    return undefined;
+  }
+
+  const data = confirmation.extensions?.data as
+    { recoveryUrl?: unknown; publicParameters?: Record<string, string> } | undefined;
+
+  return {
+    recoveryUrl: typeof data?.recoveryUrl === "string" ? data.recoveryUrl : undefined,
+    publicParameters: data?.publicParameters,
+  };
 }

@@ -1217,6 +1217,7 @@
         "errors": {
           "declined": "O cartão foi recusado. Verifique os dados ou utilize outro cartão.",
           "limit_reached": "Já guardou o número máximo de cartões. Remova um cartão que já não utiliza e adicione este.",
+          "authentication_required": "O seu banco pede-lhe que confirme este cartão. Siga os passos do seu banco para concluir a adição.",
           "retry_later": "Este cartão acabou de ser verificado. Aguarde {minutes} min e guarde-o novamente."
         },
         "card": "Cartão",

@@ -1217,6 +1217,7 @@
         "errors": {
           "declined": "La tarjeta fue rechazada. Revise los datos o use otra tarjeta.",
           "limit_reached": "Ya ha guardado el número máximo de tarjetas. Elimine una tarjeta que ya no use y luego añada esta.",
+          "authentication_required": "Su banco le pide que confirme esta tarjeta. Siga los pasos de su banco para terminar de añadirla.",
           "retry_later": "Esta tarjeta se acaba de verificar. Espere {minutes} min y vuelva a guardarla."
         },
         "card": "Tarjeta",
