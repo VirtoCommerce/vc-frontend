@@ -1,0 +1,12 @@
+.vc-action-menu {
+  &__list {
+    --vc-menu-item-hover-bg-color: var(--color-neutral-100);
+
+    @apply border border-neutral-200;
+
+    // Unset, so a danger row keeps the kit's red hover, in dark too.
+    .vc-menu-item__inner--color--danger {
+      --vc-menu-item-hover-bg-color: initial;
+    }
+  }
+}

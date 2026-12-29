@@ -352,7 +352,7 @@ import {
 } from "@/shared/company";
 import { useAssignableCompanyRoles } from "@/shared/company/composables/useAssignableCompanyRoles";
 import { useOrganizationContactsFilterFacets } from "@/shared/company/composables/useOrganizationContactsFilterFacets";
-import { ContactStatus } from "@/shared/company/types";
+import { canBeImpersonated, getDisplayStatus } from "@/shared/company/utils";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
 import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
@@ -426,15 +426,11 @@ const hasSearchOrFilters = computed<boolean>(
 );
 
 function canLoginOnBehalfOf(contact: ExtendedContactType): boolean {
-  return userCanLoginOnBehalf.value && !!contact.securityAccounts?.length;
+  return userCanLoginOnBehalf.value && canBeImpersonated(contact);
 }
 
 function canShowDropdownFor(contact: ExtendedContactType): boolean {
   return contact.id !== user.value.memberId && (userCanEditOrganization.value || canLoginOnBehalfOf(contact));
-}
-
-function getDisplayStatus(contact: ExtendedContactType): string | undefined {
-  return contact.isLockedInOrganization ? ContactStatus.Locked : (contact.statusInOrganization ?? contact.status);
 }
 
 const columns = computed<VcTableColumnType[]>(() => {
