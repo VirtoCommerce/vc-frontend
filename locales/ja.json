@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "操作",
+      "actions_for": "{name}の操作",
       "notifications": "通知",
       "user_name": "ユーザー名",
       "password": "パスワード",

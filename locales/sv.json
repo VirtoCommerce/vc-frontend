@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Åtgärder",
+      "actions_for": "Åtgärder för {name}",
       "notifications": "Meddelanden",
       "user_name": "Användarnamn",
       "password": "Lösenord",

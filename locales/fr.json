@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Actions",
+      "actions_for": "Actions pour {name}",
       "notifications": "Notifications",
       "user_name": "Nom d'utilisateur",
       "password": "Mot de passe",
