@@ -83,8 +83,8 @@ export interface IThemeStyles {
   shadow?: "none" | "strong";
 }
 
-/** A theme Site Builder compiled from its sources: it replaces the bundled design and its palette. */
-export interface IThemeDesign {
+/** An own design, compiled by Site Builder from its sources: it replaces the bundled design and its palette. */
+export interface IThemeOwnDesign {
   /** `sb-…`, the value of `html[data-design]` and of `html[data-preset]`. */
   name: string;
   /** The compiled CSS: Site Builder's `/api/site-builder/theme/css/…` path, on the storefront's own origin. */
@@ -97,10 +97,10 @@ export interface IThemeDesign {
 }
 
 /**
- * A design bundled with the storefront that the theme picks by name, in place of the storefront's own choice: it has no
+ * A design bundled with the storefront that the theme picks by name, in place of the storefront's default: it has no
  * CSS and no preset of its own, so the theme's palette and styles still apply.
  */
-export interface IThemeBuiltInDesign {
+export interface IThemeBundledDesign {
   /** `classic` or a folder of `client-app/designs/`. */
   name: string;
   /** Always empty: the bundled design loads its own fonts. */
@@ -110,8 +110,8 @@ export interface IThemeBuiltInDesign {
   cssUrl?: undefined;
 }
 
-/** The published theme's design, or a signed preview link's, with its CSS inline. */
-export interface IThemeViewDesign extends Omit<IThemeDesign, "cssUrl"> {
+/** The published theme's own design, or a signed preview link's, with its CSS inline. */
+export interface IThemeOwnViewDesign extends Omit<IThemeOwnDesign, "cssUrl"> {
   cssUrl?: string;
   css?: string;
 }
@@ -162,7 +162,7 @@ export interface IThemeSnapshot {
   /** Ignored with an own `design` once its CSS shows. */
   styles?: IThemeStyles;
   /** Kept only when valid; outranks the bundled design. */
-  design?: IThemeDesign | IThemeBuiltInDesign;
+  design?: IThemeOwnDesign | IThemeBundledDesign;
   /** Keyed by section type. */
   customSections?: Record<string, ICustomSectionDefinition>;
   /** The asset library's public base URL: a custom section's images come only from under it. */
@@ -199,10 +199,10 @@ export interface IThemeDraft {
   assetsBaseUrl?: string;
   /**
    * A bundled design the theme picks, over a signed preview link's own design and the published one; `null`: the
-   * storefront's own design, as for a name that is not bundled. Left out, or anything else: the link's one, else the
+   * storefront's default, as for a name that is not bundled. Left out, or anything else: the link's one, else the
    * published one.
    */
-  design?: IThemeBuiltInDesign | null;
+  design?: IThemeBundledDesign | null;
   /** Only the look of a signed preview link: the rest of the page shows as published. */
   isLookOnly?: boolean;
   /** A version from the history: it shows with the published design, whatever `design` says. */
@@ -247,7 +247,7 @@ export interface IThemeView {
   palette?: IThemePalette;
   styles?: IThemeStyles;
   /** Once an own design's CSS shows, `palette` and `styles` are the design's; a bundled one keeps the theme's. */
-  design?: IThemeViewDesign | IThemeBuiltInDesign;
+  design?: IThemeOwnViewDesign | IThemeBundledDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */
   assetsBaseUrl?: string;

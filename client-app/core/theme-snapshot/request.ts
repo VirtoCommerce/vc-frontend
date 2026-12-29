@@ -1,6 +1,6 @@
 import { getLanguageCode, isRecord, isStringRecord, Logger } from "@/core/utilities";
 import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
-import { toBuiltInDesign } from "./built-in-design";
+import { toBundledDesign } from "./bundled-design";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_SNAPSHOT_GLOBAL,
@@ -10,9 +10,9 @@ import {
 } from "./query";
 import type {
   IPublishedTheme,
-  IThemeBuiltInDesign,
-  IThemeDesign,
+  IThemeBundledDesign,
   IThemeMenu,
+  IThemeOwnDesign,
   IThemePalette,
   IThemeSlug,
   IThemeSlugPage,
@@ -70,7 +70,7 @@ export function requestThemeSnapshot(variables: IThemeSnapshotVariables): ITheme
   return { variables, response };
 }
 
-/** `null` means no usable theme: the store setting is off or the format is unsupported. Throws on a GraphQL error. */
+/** `null` means no usable theme: the backend knows no such store or the format is unsupported. Throws on a GraphQL error. */
 export function readThemeSnapshotResponse(
   body: unknown,
   requestedCultureName?: string,
@@ -180,7 +180,7 @@ export function readPreset(value: unknown): IThemePalette | undefined {
 }
 
 /** An own design without its CSS, or `undefined` when its name or preset is not one this storefront reads. */
-export function readDesignParts(value: unknown): Omit<IThemeDesign, "cssUrl"> | undefined {
+export function readDesignParts(value: unknown): Omit<IThemeOwnDesign, "cssUrl"> | undefined {
   if (!isRecord(value) || !isThemeName(value.name)) {
     return undefined;
   }
@@ -200,7 +200,7 @@ export function readDesignParts(value: unknown): Omit<IThemeDesign, "cssUrl"> | 
   };
 }
 
-function toThemeDesign(value: unknown): IThemeDesign | undefined {
+function toOwnDesign(value: unknown): IThemeOwnDesign | undefined {
   const parts = readDesignParts(value);
   const cssUrl = isRecord(value) ? toCssUrl(value.cssUrl) : undefined;
 
@@ -208,12 +208,12 @@ function toThemeDesign(value: unknown): IThemeDesign | undefined {
 }
 
 /** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */
-export function readThemeDesign(value: unknown): IThemeDesign | IThemeBuiltInDesign | undefined {
+export function readThemeDesign(value: unknown): IThemeOwnDesign | IThemeBundledDesign | undefined {
   if (value === undefined) {
     return undefined;
   }
 
-  const design = toBuiltInDesign(value) ?? toThemeDesign(value);
+  const design = toBundledDesign(value) ?? toOwnDesign(value);
 
   if (!design) {
     Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored the snapshot's design: the bundled design shows`, value);

@@ -159,12 +159,12 @@ describe("useThemeSnapshot", () => {
 
   describe("theme design", () => {
     const PUBLISHED = { name: "sb-published", cssUrl: "/published.css", fonts: [], preset: { light: {} } };
-    const BUILT = { name: "sb-draft", css: "", fonts: [], preset: { light: {} } };
+    const OWN_DESIGN = { name: "sb-draft", css: "", fonts: [], preset: { light: {} } };
 
     it("shows a version with the published design, and a draft with the built one again", async () => {
-      const { theme, setPublished, setBuiltDesign, setDraft } = await loadThemeSnapshot();
+      const { theme, setPublished, setOwnDesign, setDraft } = await loadThemeSnapshot();
       setPublished({ ...THEME, snapshot: { ...THEME.snapshot, design: PUBLISHED } });
-      setBuiltDesign(BUILT);
+      setOwnDesign(OWN_DESIGN);
 
       setDraft({ isVersion: true, design: null });
       expect(theme.value?.design?.name).toBe("sb-published");

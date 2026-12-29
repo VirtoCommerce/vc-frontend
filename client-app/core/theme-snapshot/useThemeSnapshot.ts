@@ -2,10 +2,10 @@ import { createGlobalState } from "@vueuse/core";
 import { computed, readonly, ref, shallowRef } from "vue";
 import { useLanguages } from "@/core/composables/useLanguages";
 import { toNonEmptyString } from "@/core/utilities/common";
-import { readDraftDesign } from "./built-in-design";
+import { readDraftDesign } from "./bundled-design";
 import { isSiteBuilderEnabled } from "./enabled";
 import { resolveTranslatableValues } from "./translatable";
-import type { IPublishedTheme, IThemeDraft, IThemeView, IThemeViewDesign } from "./types";
+import type { IPublishedTheme, IThemeDraft, IThemeOwnViewDesign, IThemeView } from "./types";
 
 /** `theme` is `undefined` while the storefront renders its built-in templates. */
 function _useThemeSnapshot() {
@@ -16,11 +16,11 @@ function _useThemeSnapshot() {
   const isRejected = ref(false);
   const isNull = ref(false);
   /** The own design of a signed preview link, in place of the published one. */
-  const builtDesign = shallowRef<IThemeViewDesign>();
+  const ownDesign = shallowRef<IThemeOwnViewDesign>();
   /** A published design whose CSS failed to load: the bundled design shows instead. */
   const rejectedCssUrl = ref<string>();
   /** The theme's design the page shows: set once its CSS is in, cleared when the bundled design is back. */
-  const shownDesign = shallowRef<IThemeViewDesign>();
+  const shownDesign = shallowRef<IThemeOwnViewDesign>();
 
   const theme = computed<IThemeView | undefined>(() => {
     const snapshot = published.value?.snapshot;
@@ -35,8 +35,7 @@ function _useThemeSnapshot() {
     const publishedDesign = isDesignRejected ? undefined : snapshot?.design;
     // The draft's pick of a bundled design outranks a signed link's own one; `null` picks the storefront's.
     const draftDesign = readDraftDesign(parts?.design);
-    const chosenDesign =
-      draftDesign === undefined ? (builtDesign.value ?? publishedDesign) : (draftDesign ?? undefined);
+    const chosenDesign = draftDesign === undefined ? (ownDesign.value ?? publishedDesign) : (draftDesign ?? undefined);
     const design = parts?.isVersion ? publishedDesign : chosenDesign;
     const palette = parts?.palette === undefined ? snapshot?.palette : (parts.palette ?? undefined);
     const styles = parts?.styles === undefined ? snapshot?.styles : (parts.styles ?? undefined);
@@ -81,11 +80,11 @@ function _useThemeSnapshot() {
     draft.value = value;
   }
 
-  function setBuiltDesign(value: IThemeViewDesign | undefined): void {
-    builtDesign.value = value;
+  function setOwnDesign(value: IThemeOwnViewDesign | undefined): void {
+    ownDesign.value = value;
   }
 
-  function setShownDesign(value: IThemeViewDesign | undefined): void {
+  function setShownDesign(value: IThemeOwnViewDesign | undefined): void {
     shownDesign.value = value;
   }
 
@@ -118,7 +117,7 @@ function _useThemeSnapshot() {
     promoteLate: (): boolean => false,
     setFailed,
     setDraft,
-    setBuiltDesign,
+    setOwnDesign,
     shownDesign: readonly(shownDesign),
     setShownDesign,
     rejectDesign,

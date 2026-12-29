@@ -7,7 +7,7 @@ import { setupThemeDesign } from "./design";
 import { publishTheme } from "./published-theme.mock";
 import { THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemeDesign } from "./types";
+import type { IThemeOwnDesign } from "./types";
 import type { StoreResponseType } from "@/core/api/graphql/types";
 import type { EffectScope } from "vue";
 
@@ -93,13 +93,13 @@ describe("setupThemeDesign with a bundled design the theme picks", () => {
 });
 
 describe("setupThemeDesign with the theme's own design", () => {
-  const OCEAN: IThemeDesign = {
+  const OCEAN: IThemeOwnDesign = {
     name: "sb-ocean",
     cssUrl: "https://shop.example/api/site-builder/theme/css/ocean.css",
     fonts: ["https://fonts.googleapis.com/css2?family=Lora"],
     preset: { light: { color_primary_500: "#ocean" }, dark: {} },
   };
-  const FOREST: IThemeDesign = {
+  const FOREST: IThemeOwnDesign = {
     ...OCEAN,
     name: "sb-forest",
     cssUrl: "https://shop.example/api/site-builder/theme/css/forest.css",
@@ -142,7 +142,7 @@ describe("setupThemeDesign with the theme's own design", () => {
   afterEach(() => {
     scope.stop();
     useThemeSnapshot().setPublished(null);
-    useThemeSnapshot().setBuiltDesign(undefined);
+    useThemeSnapshot().setOwnDesign(undefined);
     useThemeSnapshot().setShownDesign(undefined);
     // Forgets the CSS that failed: the state lives as long as the file.
     useThemeSnapshot().rejectDesign("");
@@ -232,7 +232,7 @@ describe("setupThemeDesign with the theme's own design", () => {
   });
 
   it("shows the latest preset and styles of a design published again while its CSS was loading", async () => {
-    const latest: IThemeDesign = {
+    const latest: IThemeOwnDesign = {
       ...OCEAN,
       preset: { light: { color_primary_500: "#lagoon" }, dark: {} },
       styles: { shadow: "none" },
@@ -264,7 +264,7 @@ describe("setupThemeDesign with the theme's own design", () => {
 
   it("shows a signed link's design from its inline CSS at once, until the published one's CSS has loaded", async () => {
     const lake = { name: "sb-lake", css: ".lake {}", fonts: [], preset: OCEAN.preset };
-    useThemeSnapshot().setBuiltDesign(lake);
+    useThemeSnapshot().setOwnDesign(lake);
 
     await setup();
 
@@ -272,7 +272,7 @@ describe("setupThemeDesign with the theme's own design", () => {
     expect(getInlineCss()).toBe(lake.css);
     expect(getLinks()).toEqual([]);
 
-    useThemeSnapshot().setBuiltDesign(undefined);
+    useThemeSnapshot().setOwnDesign(undefined);
     await flushPromises();
     expect(getInlineCss()).toBe(lake.css);
 

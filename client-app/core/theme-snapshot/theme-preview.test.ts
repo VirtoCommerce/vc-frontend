@@ -51,8 +51,8 @@ describe("the designer's look in a new tab", () => {
   });
 
   afterEach(() => {
-    const { setBuiltDesign, setDraft, setPublished } = useThemeSnapshot();
-    setBuiltDesign(undefined);
+    const { setOwnDesign, setDraft, setPublished } = useThemeSnapshot();
+    setOwnDesign(undefined);
     setDraft(undefined);
     setPublished(null);
     fetchMock.mockReset();
@@ -126,7 +126,7 @@ describe("the designer's look in a new tab", () => {
     expect(shownTheme()?.assetsBaseUrl).toBe(base);
   });
 
-  it("shows the storefront's own design when the answer names none", async () => {
+  it("shows the storefront's default design when the answer names none", async () => {
     openTab("&themePreview=link");
     answer({ palette: PRESET });
 

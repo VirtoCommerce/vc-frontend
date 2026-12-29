@@ -13,14 +13,14 @@ import {
 } from "@/core/utilities/design";
 import { THEME_SNAPSHOT_LOG_SCOPE, THEME_SNAPSHOT_REFETCH_TIMEOUT_MS } from "./query";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemeBuiltInDesign, IThemeViewDesign } from "./types";
+import type { IThemeBundledDesign, IThemeOwnViewDesign } from "./types";
 
-type ThemeDesignType = IThemeViewDesign | IThemeBuiltInDesign;
+type ThemeDesignType = IThemeOwnViewDesign | IThemeBundledDesign;
 
 export const THEME_DESIGN_ATTRIBUTE = "data-theme-design";
 const CSS_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme's design styles.`;
 
-function isBuiltInDesign(design: ThemeDesignType): design is IThemeBuiltInDesign {
+function isBundledDesign(design: ThemeDesignType): design is IThemeBundledDesign {
   return design.css === undefined && design.cssUrl === undefined;
 }
 
@@ -79,7 +79,7 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
   /** The bundled design on `html[data-design]` whenever no own design shows. */
   let bundledShown = bundledDesign;
 
-  function showDesign(design: IThemeViewDesign): void {
+  function showDesign(design: IThemeOwnViewDesign): void {
     setShownDesign(design);
     setDesignAttribute(design.name);
 
@@ -90,7 +90,7 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
     loadDesignFonts(design.name, design.fonts);
   }
 
-  function toBundledName(design: IThemeBuiltInDesign | undefined): string {
+  function toBundledName(design: IThemeBundledDesign | undefined): string {
     const name = design?.name ?? bundledDesign;
 
     if (name === CLASSIC_DESIGN || DESIGN_NAMES.includes(name)) {
@@ -117,7 +117,7 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
     return CLASSIC_DESIGN;
   }
 
-  async function showBundledDesign(design: IThemeBuiltInDesign | undefined): Promise<void> {
+  async function showBundledDesign(design: IThemeBundledDesign | undefined): Promise<void> {
     let name = toBundledName(design);
 
     if (shownDesign.value || name !== bundledShown) {
@@ -149,8 +149,8 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
       if (
         design &&
         wanted &&
-        !isBuiltInDesign(design) &&
-        !isBuiltInDesign(wanted) &&
+        !isBundledDesign(design) &&
+        !isBundledDesign(wanted) &&
         toRaw(shownDesign.value) === wanted
       ) {
         wanted = design;
@@ -162,7 +162,7 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
 
     wanted = design;
 
-    if (!design || isBuiltInDesign(design)) {
+    if (!design || isBundledDesign(design)) {
       await showBundledDesign(design);
       return;
     }
