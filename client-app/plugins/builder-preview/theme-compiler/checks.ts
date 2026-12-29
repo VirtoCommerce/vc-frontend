@@ -1,5 +1,6 @@
 import postcss from "postcss";
 import colorsSource from "@/assets/styles/_colors.scss?raw";
+import { Logger } from "@/core/utilities";
 import {
   checkFileSelector,
   checkPresetSelector,
@@ -141,7 +142,8 @@ function selectorProblem(selector: string, { kind, block, blocks }: IPlace, them
 function problemOf(check: () => string | null | undefined): string | null | undefined {
   try {
     return check();
-  } catch {
+  } catch (error) {
+    Logger.debug("[theme-compiler] a style check failed:", error);
     return null;
   }
 }
