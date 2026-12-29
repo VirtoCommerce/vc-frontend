@@ -34,6 +34,8 @@ const createWrapper = createWrapperFactory(mount, CartLineItems, {
           <div data-test-id="status"><slot name="status" :item="item" /></div>
           <div data-test-id="menu"><slot name="menu" :item="item" /></div>
           <slot name="after-content" :item="item" />
+          <slot name="after-image" :item="item" />
+          <slot name="after-title" :item="item" />
         </div></div>`,
       },
       VcMenuItem: { props: ["disabled"], template: "<button :disabled='disabled'><slot /></button>" },
@@ -44,7 +46,7 @@ const createWrapper = createWrapperFactory(mount, CartLineItems, {
       VcTooltip: true,
       InStock: true,
       ConfigurationItems: true,
-      CartItemActions: true,
+      CartItemActions: { name: "CartItemActions", props: { saveableForLater: Boolean }, template: "<div />" },
     },
   },
 });
@@ -141,10 +143,20 @@ describe("CartLineItems compact card", () => {
     expect(mountItem({}, { disabled: true }).get(MENU_ITEM).attributes("disabled")).toBeDefined();
   });
 
-  it("offers no Save for later to a guest", () => {
-    mocks.isAuthenticated.value = false;
+  it.each([
+    { title: "offers a signed-in buyer", isAuthenticated: true, count: 1 },
+    { title: "does not offer a guest", isAuthenticated: false, count: 0 },
+  ])("$title Save for later in the menu, under the image and under the name", ({ isAuthenticated, count }) => {
+    mocks.isAuthenticated.value = isAuthenticated;
 
-    expect(mountItem().find(MENU_ITEM).exists()).toBe(false);
+    const wrapper = createWrapper({ props: { items: [item] }, global: { stubs: { CartItemActions: false } } });
+    const places = [
+      MENU_ITEM,
+      '[data-test-id="cart-item-actions-after-image"] [data-test-id="save-for-later-button"]',
+      '[data-test-id="cart-item-actions-after-title"] [data-test-id="save-for-later-button"]',
+    ];
+
+    expect(places.map((place) => wrapper.findAll(place).length)).toEqual([count, count, count]);
   });
 
   it("offers no Save for later where the cart hides it", () => {
@@ -153,6 +165,15 @@ describe("CartLineItems compact card", () => {
         .find(MENU_ITEM)
         .exists(),
     ).toBe(false);
+  });
+
+  it.each([
+    [undefined, true],
+    [["save-for-later"], false],
+  ])("lets the wide list's actions save for later as the cart allows: hideControls %s", (hideControls, saveable) => {
+    const actions = mountItem({}, { hideControls }).findAllComponents({ name: "CartItemActions" });
+
+    expect(actions.map((action) => action.props("saveableForLater"))).toEqual([saveable, saveable]);
   });
 
   it("offers no Save for later for a deleted product", () => {

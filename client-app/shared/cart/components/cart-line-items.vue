@@ -59,7 +59,7 @@
 
     <template #menu="{ item }">
       <VcMenuItem
-        v-if="isAuthenticated && !hideControls?.includes('save-for-later') && !item.deleted"
+        v-if="canSaveForLater && !item.deleted"
         :disabled="disabled"
         data-test-id="save-for-later-menu-item"
         @click="$emit('saveForLater', [item.id])"
@@ -93,9 +93,8 @@
 
     <template #after-image="{ item }">
       <CartItemActions
-        class="cart-line-items__image-actions"
         icons
-        :saveable-for-later="!hideControls?.includes('save-for-later')"
+        :saveable-for-later="canSaveForLater"
         :disabled="disabled"
         data-test-id="cart-item-actions-after-image"
         @save-for-later="$emit('saveForLater', [item.id])"
@@ -104,7 +103,7 @@
 
     <template #after-title="{ item }">
       <CartItemActions
-        :saveable-for-later="!hideControls?.includes('save-for-later')"
+        :saveable-for-later="canSaveForLater"
         :disabled="disabled"
         data-test-id="cart-item-actions-after-title"
         @save-for-later="$emit('saveForLater', [item.id])"
@@ -160,6 +159,8 @@ const validationErrors = toRef(props, "validationErrors");
 
 const { browserTarget } = useBrowserTarget();
 const { isAuthenticated } = useUser();
+
+const canSaveForLater = computed(() => isAuthenticated.value && !props.hideControls?.includes("save-for-later"));
 
 const { localizedItemsErrors, setErrors } = useErrorsTranslator<ValidationErrorType>("validation_error");
 
@@ -221,13 +222,6 @@ const handleLinkClick = (item: PreparedLineItemType) => {
 
     &:not(:first-child) {
       @apply mt-2;
-    }
-  }
-
-  // On a phone the card's menu has the same actions.
-  &__image-actions {
-    @media (width < theme("screens.lg")) {
-      @apply hidden;
     }
   }
 }
