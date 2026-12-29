@@ -63,6 +63,7 @@ describe("PaymentMethodOption", () => {
     const [ownId, nameId] = button.attributes("aria-labelledby")!.split(" ");
 
     expect(ownId).toBe(button.attributes("id"));
+    expect(button.text()).toBe("shared.checkout.payment_method_modal.select_button");
     expect(document.getElementById(nameId)?.textContent?.trim()).toBe("Bank card");
   });
 

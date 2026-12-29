@@ -18,6 +18,19 @@ function mountInvite() {
 }
 
 describe("PendingInvite", () => {
+  it("shows the organization name", () => {
+    expect(mountInvite().text()).toContain("Acme");
+  });
+
+  it.each(["accept", "reject"])("names the %s button after its organization", (action) => {
+    const label = `shared.account.pending_invites_widget.${action}_button`;
+    const button = mountInvite()
+      .findAllComponents(VcButton)
+      .find((item) => item.text() === label);
+
+    expect(button?.attributes("aria-label")).toBe(`${label} Acme`);
+  });
+
   it.each([
     ["accept", "reject"],
     ["reject", "accept"],

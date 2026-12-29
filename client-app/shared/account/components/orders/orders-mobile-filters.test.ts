@@ -53,7 +53,7 @@ describe("OrdersMobileFilters", () => {
     );
   });
 
-  it("passes the block class to the sidebar dialog", () => {
+  it("passes the block class to VcPopupSidebar", () => {
     expect(mountFilters().findComponent(SidebarStub).classes()).toContain("orders-mobile-filters");
   });
 });

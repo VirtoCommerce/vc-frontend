@@ -7,6 +7,8 @@ import OrderPaymentMethod from "./order-payment-method.vue";
 import type { VueWrapper } from "@vue/test-utils";
 import VcLabel from "@/ui-kit/components/atoms/label/vc-label.vue";
 
+const EDIT_KEY = "pages.account.order_payment.edit_button";
+
 const VcButton = defineComponent({
   name: "VcButton",
   props: { ariaLabel: String, icon: String },
@@ -35,13 +37,17 @@ function labelledBy(button: Element): string[] {
   return button.getAttribute("aria-labelledby")?.split(" ") ?? [];
 }
 
+function textButton(root: VueWrapper) {
+  return root.get("button:not([data-icon])");
+}
+
 describe("OrderPaymentEditButton", () => {
   it("names the icon-only button", () => {
     wrapper = mount(OrderPaymentEditButton, { global });
 
     const icon = wrapper.get("[data-icon='edit']");
 
-    expect(icon.attributes("aria-label")).toBe("pages.account.order_payment.edit_button");
+    expect(icon.attributes("aria-label")).toBe(EDIT_KEY);
     expect(icon.attributes("aria-labelledby")).toBeUndefined();
   });
 
@@ -59,6 +65,8 @@ describe("OrderPaymentEditButton", () => {
   it("adds the section label to both buttons' names, after their own text", () => {
     wrapper = mount(OrderPaymentEditButton, { props: { labelId: "section-label" }, global });
 
+    expect(textButton(wrapper).text()).toBe(EDIT_KEY);
+
     for (const button of wrapper.findAll("button")) {
       expect(labelledBy(button.element)).toEqual([button.attributes("id"), "section-label"]);
     }
@@ -73,6 +81,7 @@ describe("OrderPaymentEditButton", () => {
     const buttons = wrapper.findAll("button");
 
     expect(buttons).toHaveLength(2);
+    expect(textButton(wrapper).text()).toBe(EDIT_KEY);
 
     for (const button of buttons) {
       const [ownId, labelId] = labelledBy(button.element);
