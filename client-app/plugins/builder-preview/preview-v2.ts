@@ -147,7 +147,7 @@ interface IPreviewV2Options {
 
 export function createPreviewV2(options: IPreviewV2Options) {
   const { router, body, blocker, post } = options;
-  const { setDraft, published, setPublished, setOwnDesign, theme: renderedTheme } = useThemeSnapshot();
+  const { setDraft, published, setPublished, ownDesign, setOwnDesign, theme: renderedTheme } = useThemeSnapshot();
   const { setOpenTemplate, lastResolution, setLastResolution } = useThemeTemplates();
   const { staticPagePreview, staticPagePreviewSubject } = useStaticPage();
   const { setColorModeOverride } = useDarkMode();
@@ -427,7 +427,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
   /**
    * Builds the theme folder the designer edits and answers with `themeBuilt`. The CSS shows at once unless it
    * breaks a rule Site Builder refuses CSS for, or nothing compiled (an error, no theme's name, no `index.scss`); then
-   * the last safe build stays. A folder's violations alone do not hold it back.
+   * the last safe build of the same design stays. Another design's build is taken off: the page shows the published
+   * design, or the storefront's default without one. A folder's violations alone do not hold the CSS back.
    */
   async function buildTheme(theme: string, files: Record<string, string>): Promise<void> {
     lastThemeBuild += 1;
@@ -450,6 +451,8 @@ export function createPreviewV2(options: IPreviewV2Options) {
 
       if (isSafe) {
         setOwnDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset, styles: folder.styles });
+      } else {
+        clearOtherBuild(theme);
       }
 
       data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };
@@ -462,12 +465,20 @@ export function createPreviewV2(options: IPreviewV2Options) {
         return;
       }
 
+      clearOtherBuild(theme);
+
       const message = error instanceof Error ? error.message : String(error);
 
       data = { theme, css: "", sourcesHash: "", builtWith, violations: [], hints: [], error: message };
     }
 
     post("themeBuilt", data);
+  }
+
+  function clearOtherBuild(theme: string): void {
+    if (ownDesign.value && ownDesign.value.name !== theme) {
+      setOwnDesign(undefined);
+    }
   }
 
   installLeavingLinkGuard(blocker);

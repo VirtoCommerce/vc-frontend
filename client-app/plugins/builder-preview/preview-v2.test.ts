@@ -866,7 +866,7 @@ describe("buildTheme", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows and answers only the newest of two builds, whichever ends last", async () => {
+  it("shows and answers only the newest of two builds when the older ends last", async () => {
     const { preview, post } = createPreview();
     let finishFirst: (build: IThemeBuild) => void = () => {};
     compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)));
@@ -876,6 +876,26 @@ describe("buildTheme", () => {
     await preview.buildTheme("sb-test", {});
     finishFirst(buildOf("first"));
     await first;
+
+    expect(post.mock.calls).toEqual([["themeBuilt", expect.objectContaining({ css: "second" })]]);
+    expect(shownCss()).toBe("second");
+  });
+
+  it("shows and answers only the newest of two builds when the older ends first", async () => {
+    const { preview, post } = createPreview();
+    let finishSecond: (build: IThemeBuild) => void = () => {};
+    compileTheme.mockResolvedValueOnce(buildOf("first"));
+    compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishSecond = resolve)));
+
+    const first = preview.buildTheme("sb-test", {});
+    const second = preview.buildTheme("sb-test", {});
+    await first;
+
+    expect(post).not.toHaveBeenCalled();
+    expect(shownCss()).toBeUndefined();
+
+    finishSecond(buildOf("second"));
+    await second;
 
     expect(post.mock.calls).toEqual([["themeBuilt", expect.objectContaining({ css: "second" })]]);
     expect(shownCss()).toBe("second");
@@ -906,6 +926,66 @@ describe("buildTheme", () => {
 
     expect(post).toHaveBeenLastCalledWith("themeBuilt", expect.objectContaining({ css: "unsafe" }));
     expect(shownCss()).toBe("safe");
+  });
+
+  it.each([
+    ["is unsafe", () => compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }))],
+    ["throws", () => compileTheme.mockRejectedValueOnce(new Error("no chunk"))],
+  ])("takes another design's build off the page when the opened design's build %s", async (_case, failBuild) => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    await preview.buildTheme("sb-first", {});
+    expect(shownCss()).toBe("safe");
+
+    failBuild();
+    await preview.buildTheme("sb-second", {});
+
+    expect(useThemeSnapshot().theme.value?.design).toBeUndefined();
+  });
+
+  it("takes the design of a preview link off the page when the opened design's build is unsafe", async () => {
+    const { preview } = createPreview();
+    const { folder } = buildOf("linked");
+    useThemeSnapshot().setOwnDesign({ name: "sb-linked", css: "linked", fonts: folder.fonts, preset: folder.preset });
+    expect(shownCss()).toBe("linked");
+    compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }));
+
+    await preview.buildTheme("sb-test", {});
+
+    expect(useThemeSnapshot().theme.value?.design).toBeUndefined();
+  });
+
+  it("keeps the last safe build on the page when a newer build of the design throws", async () => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockRejectedValueOnce(new Error("no chunk"));
+
+    await preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+
+    expect(shownCss()).toBe("safe");
+  });
+
+  it("keeps the shown design when an overtaken build of another one is unsafe", async () => {
+    const { preview } = createPreview();
+    let finishThird: (build: IThemeBuild) => void = () => {};
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }));
+    compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishThird = resolve)));
+
+    await preview.buildTheme("sb-first", {});
+    const second = preview.buildTheme("sb-second", {});
+    const third = preview.buildTheme("sb-second", {});
+    await second;
+
+    expect(shownCss()).toBe("safe");
+
+    finishThird(buildOf("third"));
+    await third;
+
+    expect(shownCss()).toBe("third");
   });
 
   it("shows a safe build that writes no CSS in place of the last one", async () => {
