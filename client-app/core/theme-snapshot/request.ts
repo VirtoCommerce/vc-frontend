@@ -207,6 +207,21 @@ function toOwnDesign(value: unknown): IThemeOwnDesign | undefined {
   return parts && cssUrl ? { ...parts, cssUrl } : undefined;
 }
 
+/** Why a design that is neither a bundled nor an own one was ignored: its first wrong part. */
+function getDesignProblem(value: unknown): string {
+  if (!isRecord(value)) {
+    return "it is not an object";
+  }
+
+  if (!isThemeName(value.name)) {
+    return "its name is not valid: `sb-…` for an own design, a bundled design's name for one without CSS";
+  }
+
+  return readPreset(value.preset)
+    ? `its cssUrl is not a path under ${THEME_CSS_PATH}`
+    : "its preset is not an object of light and dark colors";
+}
+
 /** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */
 export function readThemeDesign(value: unknown): IThemeOwnDesign | IThemeBundledDesign | undefined {
   if (value === undefined) {
@@ -216,7 +231,10 @@ export function readThemeDesign(value: unknown): IThemeOwnDesign | IThemeBundled
   const design = toBundledDesign(value) ?? toOwnDesign(value);
 
   if (!design) {
-    Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored the snapshot's design: the bundled design shows`, value);
+    Logger.warn(
+      `${THEME_SNAPSHOT_LOG_SCOPE} Ignored the snapshot's design, so the bundled one shows: ${getDesignProblem(value)}`,
+      value,
+    );
   }
 
   return design;
