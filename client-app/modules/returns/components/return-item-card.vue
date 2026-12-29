@@ -92,7 +92,8 @@ const meta = computed<VcItemCardMetaType[]>(() => [
   }
 
   &__files {
-    @apply mt-2 flex flex-col gap-1;
+    // `list-[""]` hides the markers like `none`, which would make WebKit drop the list role.
+    @apply mt-2 flex list-[""] flex-col gap-1;
   }
 }
 </style>
