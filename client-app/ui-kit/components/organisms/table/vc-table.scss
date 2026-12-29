@@ -71,6 +71,11 @@
     @apply flex flex-col gap-[--mobile-cards-gap];
   }
 
+  &__mobile-list {
+    // Hides the markers like `none`, which would make WebKit drop the list role.
+    list-style-type: "";
+  }
+
   &__mobile-skeleton {
     @apply grid grid-cols-2 gap-4 border-b border-neutral-200 p-6;
   }

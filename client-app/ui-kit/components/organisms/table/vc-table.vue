@@ -49,9 +49,8 @@
         <DefaultEmptyState v-else />
       </template>
 
-      <!-- Without markers WebKit drops the implicit list role, so VoiceOver would announce no list -->
-      <!-- eslint-disable-next-line vuejs-accessibility/no-redundant-roles -->
-      <ul v-else-if="mobileCards" class="vc-table__mobile-list" role="list">
+      <!-- Mobile cards view -->
+      <ul v-else-if="mobileCards" class="vc-table__mobile-list">
         <li v-for="(item, index) in items" :key="getItemKey(item, index)">
           <slot name="mobile-item" :item="item" :index="index" v-bind="selectionSlotScope(item, index)" />
         </li>
