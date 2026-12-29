@@ -6,6 +6,7 @@ export enum ContactStatus {
   Locked = "Locked",
   Deleted = "Deleted",
   Invited = "Invited",
+  Rejected = "Rejected",
 }
 
 export type ContactDisplayStatusType = {

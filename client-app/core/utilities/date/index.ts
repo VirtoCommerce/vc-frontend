@@ -1,3 +1,5 @@
+const ISO_CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
  * Converts ISO 8601 date-only (YYYY-MM-DD) to full date (YYYY-MM-DDTHH:mm:ss.sssZ)
  * @param dateOnly ISO 8601 date without time (YYYY-MM-DD)
@@ -40,6 +42,20 @@ export function toLocalDateOnly(date: Date): string {
 
 export function toDateISOString(isoDate: string): string {
   return isoDate.split("T")[0];
+}
+
+/** Keeps only real calendar dates in `YYYY-MM-DD`; anything else is `undefined`. */
+export function toIsoCalendarDate(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+
+  if (!trimmed || !ISO_CALENDAR_DATE.test(trimmed)) {
+    return undefined;
+  }
+
+  // An out-of-range day rolls over silently: 2026-02-30 parses as 2026-03-02.
+  const parsed = new Date(`${trimmed}T00:00:00Z`);
+
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed ? undefined : trimmed;
 }
 
 function toLocalMidnight(dateOnly: string): string {

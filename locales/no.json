@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Handlinger",
+      "actions_for": "Handlinger for {name}",
       "notifications": "Varsler",
       "user_name": "Brukernavn",
       "password": "Passord",
@@ -355,6 +356,7 @@
           "switching_back": "Bytter tilbake…",
           "no_results": "Ingen resultater funnet",
           "organization_locked_tooltip": "Denne organisasjonen er låst. Kontakt administratoren din for tilgang.",
+          "organization_switch_refused": "Du kan ikke bytte til organisasjonen {organizationName}",
           "search_organizations": "Søk i organisasjoner",
           "dark_mode": {
             "system": "Tema: automatisk",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Kontoen din er midlertidig låst. Prøv igjen senere.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Din tilgang til denne organisasjonen er blokkert. Kontakt organisasjonens administrator",
+          "invalid_organization_id": "Du kan ikke bytte til denne organisasjonen",
+          "user_invitation_pending_in_organization": "Invitasjonen din til denne organisasjonen er ikke godtatt ennå",
+          "user_is_rejected_in_organization": "Din tilgang til denne organisasjonen er avvist. Kontakt organisasjonens administrator",
+          "user_is_removed_from_organization": "Din tilgang til denne organisasjonen er fjernet",
           "user_cannot_login_in_store": "Tilgang nektet. Du kan ikke logge inn i denne butikken",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Brukeren ble ikke funnet. Kontroller at du har skrevet inn korrekt informasjon",
