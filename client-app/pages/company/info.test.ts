@@ -1,8 +1,10 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { nextTick } from "vue";
 import { createI18n } from "vue-i18n";
+import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import CompanyInfo from "./info.vue";
+import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
 
 // Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
 // own top-level bindings exist.
@@ -53,11 +55,13 @@ function mountPage() {
     global: {
       plugins: [i18n],
       config: { errorHandler },
-      stubs: { VcTypography: true, ExtensionPointList: true },
+      components: { ExtensionPointList },
+      stubs: { VcTypography: true },
     },
   });
 
   return {
+    wrapper,
     errorHandler,
     nameEditor: () => wrapper.findComponent(mocks.NameEditor),
     logoEditor: () => wrapper.findComponent(mocks.LogoEditor),
@@ -74,6 +78,18 @@ beforeEach(() => {
 });
 
 describe("company info page", () => {
+  it("renders a widget registered for the page", () => {
+    const { register, unregister } = useExtensionRegistry();
+    onTestFinished(() => unregister("companyInfo", "test-widget"));
+    register("companyInfo", "test-widget", {
+      component: { template: `<div data-test-id="plugin-widget" />` },
+    });
+
+    const { wrapper } = mountPage();
+
+    expect(wrapper.find("[data-test-id='plugin-widget']").exists()).toBe(true);
+  });
+
   it("gives the organization to its blocks", () => {
     const { nameEditor, logoEditor, addresses } = mountPage();
 
