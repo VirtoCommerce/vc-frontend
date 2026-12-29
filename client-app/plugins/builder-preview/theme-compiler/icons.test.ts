@@ -1,6 +1,6 @@
 import postcss from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Logger } from "@/core/utilities";
+import { Logger } from "@/ui-kit/utilities/logger";
 import { inlineIcons } from "./icons";
 
 const SVG = "<svg/>";
