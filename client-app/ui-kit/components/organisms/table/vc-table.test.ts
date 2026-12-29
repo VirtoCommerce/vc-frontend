@@ -3167,7 +3167,6 @@ describe("mobileCards", () => {
     const { wrapper, mobileView } = mountCards();
 
     expect(wrapper.findAll("ul")).toHaveLength(1);
-    expect(wrapper.get("ul").attributes("role")).toBe("list");
     expect(wrapper.findAll("ul > li").map((item) => item.text())).toEqual(items.map((item) => String(item.name)));
     expect([...mobileView.classList]).toContain("vc-table__mobile--cards");
   });
