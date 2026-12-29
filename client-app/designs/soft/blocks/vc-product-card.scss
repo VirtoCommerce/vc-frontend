@@ -40,8 +40,8 @@
 
     // The large shadow step, warmed by the secondary colour.
     &:hover {
-      --vc-shadow-lg-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
-      --vc-shadow-lg-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+      --vc-shadow-lg-1: var(--vc-card-hover-shadow-1);
+      --vc-shadow-lg-2: var(--vc-card-hover-shadow-2);
 
       @apply shadow-lg;
     }

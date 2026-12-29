@@ -1,0 +1,7 @@
+.demo-home-changes {
+  &__quote {
+    @apply text-neutral-950;
+
+    background-color: rgb(from var(--color-neutral-50) r g b / 0.82);
+  }
+}

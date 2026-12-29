@@ -1,0 +1,23 @@
+.demo-home-suppliers {
+  $stat: "";
+
+  // The logos are drawn for a light ground.
+  &__logo {
+    @apply bg-neutral-950;
+  }
+
+  &__stat {
+    $stat: &;
+  }
+
+  // The light end of the ramp holds 3:1 on the ink plate in coffee.
+  &__value {
+    #{$stat}:first-child & {
+      @apply text-primary-700;
+    }
+
+    #{$stat}:nth-child(2) & {
+      @apply text-accent-600;
+    }
+  }
+}

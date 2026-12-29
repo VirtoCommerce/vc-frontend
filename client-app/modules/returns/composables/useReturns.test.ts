@@ -227,6 +227,15 @@ describe("useReturns scope", () => {
     expect(replace).toHaveBeenCalledWith({ query: {} });
   });
 
+  it("ignores malformed dates in the link", () => {
+    route.query = { startDate: "yesterday", endDate: "2026-13-45" };
+
+    const { filter } = useReturns();
+
+    expect(filter.value).toMatchObject({ startDate: undefined, endDate: undefined });
+    expect(toValue(ownVariables)).toMatchObject({ startDate: undefined, endDate: undefined });
+  });
+
   it("keeps any other sort across the tabs", () => {
     // The control for the test above.
     route.query = { scope: RETURN_SCOPE.ORGANIZATION, sort: "number:asc" };

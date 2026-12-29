@@ -1,0 +1,13 @@
+.demo-home-why-buy-card {
+  &--ink {
+    @apply bg-secondary-500 text-additional-50;
+  }
+
+  &__title {
+    @apply font-semibold;
+
+    @media (width >= theme("screens.sm")) {
+      @apply tracking-[-0.0625rem];
+    }
+  }
+}

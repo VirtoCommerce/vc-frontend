@@ -1057,6 +1057,10 @@ html.dark {
   --vc-button-soft-info-text:      var(--color-vc-text-soft-info,      var(--color-info-900));
   --vc-button-soft-warning-text:   var(--color-vc-text-soft-warning,   var(--color-warning-900));
 
+  // A linked card's hover: the shadow's ink is light in dark paprika and would glow, so the outline changes instead.
+  --vc-item-card-hover-shadow: 0 0 transparent;
+  --vc-item-card-hover-border-color: var(--color-neutral-300);
+
   // Tonal chip text takes -900 of the inverted scale (light: -800).
   @each $color in (primary, secondary, neutral, info, success, warning, danger, accent) {
     --vc-chip-tonal-#{$color}-text: var(--color-vc-text-tonal-#{$color}, var(--color-#{$color}-900));
