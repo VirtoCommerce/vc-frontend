@@ -55,6 +55,15 @@ html[data-design="soft"] {
   // VcActionMenu
   --vc-action-menu-bg-color: var(--vc-plate-bg-color);
 
+  // The two parts of a card's shadow on hover, warmed by the secondary colour: VcItemCard below and the grid's
+  // VcProductCard (blocks/vc-product-card.scss).
+  --vc-card-hover-shadow-1: 0 1px 3px rgb(from var(--color-secondary-500) r g b / 0.16);
+  --vc-card-hover-shadow-2: 0 4px 16px rgb(from var(--color-secondary-500) r g b / 0.28);
+
+  // VcItemCard
+  --vc-item-card-bg-color: var(--vc-plate-bg-color);
+  --vc-item-card-hover-shadow: var(--vc-card-hover-shadow-1), var(--vc-card-hover-shadow-2);
+
   // VcWidget. Its radius and padding alias the plate's here, outside the media queries, so a fork that sets
   // --vc-widget-* once changes widgets only, at every width.
   --vc-widget-radius: var(--vc-plate-radius);
@@ -120,6 +129,13 @@ html[data-design="soft"] {
 html.dark[data-design="soft"] {
   // VcProductCard: a tinted inset on the plate rather than a solid card; dark/vc-product-card.scss draws its edge.
   --vc-product-card-bg-color: rgb(from var(--color-neutral-300) r g b / 0.6);
+
+  // Faint light-ink lines, as on the product card. The light lift
+  // would reach dark, so it is off; paprika's neutral-300 is no brighter than the line, hence 30% ink on hover.
+  --vc-item-card-border-color: rgb(from var(--color-neutral-950) r g b / 0.1);
+  --vc-item-card-divider-color: rgb(from var(--color-neutral-950) r g b / 0.1);
+  --vc-item-card-hover-shadow: 0 0 transparent;
+  --vc-item-card-hover-border-color: rgb(from var(--color-neutral-950) r g b / 0.3);
 
   // The inverted neutral-200 ring can sit at 1.1:1 on a dark surface (paprika), so the ring is the light ink at 16%
   // instead; primary-200 is a dark step in most dark presets, so the hover ring is primary-500.

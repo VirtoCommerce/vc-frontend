@@ -24,17 +24,35 @@
 import { useLocalStorage } from "@vueuse/core";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
 import { usePageHead } from "@/core/composables";
+import { ROUTES } from "@/router/routes/constants";
 import { Orders, OrdersViewSwitch, PurchasedProducts, useUser } from "@/shared/account";
+import { hasOrdersListQuery } from "@/shared/account/composables/useOrdersListQuery";
 import type { OrdersViewType } from "@/shared/account/types";
 import type { VcTypography } from "@/ui-kit/components";
 
 const { t } = useI18n();
 const { user } = useUser();
+const route = useRoute();
 
 usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 
-const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
+// The last view is remembered for the next visit; another open tab does not switch this one.
+const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders", {
+  listenToStorageChanges: false,
+});
+
+// A link with the orders list opens the orders, whichever view was the last one; Back can bring it to the open page.
+watch(
+  () => route.query,
+  (query) => {
+    if (route.name === ROUTES.ORDERS.NAME && hasOrdersListQuery(query)) {
+      view.value = "orders";
+    }
+  },
+  { immediate: true },
+);
 
 const ordersKeyword = ref("");
 const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");

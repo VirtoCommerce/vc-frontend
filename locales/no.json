@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Handlinger",
+      "actions_for": "Handlinger for {name}",
       "notifications": "Varsler",
       "user_name": "Brukernavn",
       "password": "Passord",

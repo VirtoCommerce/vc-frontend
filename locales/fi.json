@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Toiminnot",
+      "actions_for": "Toiminnot: {name}",
       "notifications": "Ilmoitukset",
       "user_name": "Käyttäjänimi",
       "password": "Salasana",

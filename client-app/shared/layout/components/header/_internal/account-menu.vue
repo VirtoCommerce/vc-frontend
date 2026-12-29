@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { getInitials } from "@/core/utilities/initials";
 import { ROUTES } from "@/router/routes/constants";
 import { useImpersonate } from "@/shared/account/composables/useImpersonate";
 import { useSignMeOut } from "@/shared/account/composables/useSignMeOut";
@@ -80,23 +81,7 @@ usePopoverEscape(() => trigger.value?.$el as HTMLElement | undefined, isOpen);
 
 const displayName = computed(() => user.value?.contact?.fullName || user.value?.userName || "");
 
-// The first letters of the first and the last name; a name without letters, such as a numeric login, has none.
-const initials = computed(() => {
-  const first = getFirstLetter(user.value?.contact?.firstName);
-  const last = getFirstLetter(user.value?.contact?.lastName);
-
-  if (first && last) {
-    return `${first}${last}`.toLocaleUpperCase();
-  }
-
-  // The first letter of every word, a word being a run of letters, marks and apostrophes, and in a full name hyphens
-  // too: "Mary O'Brien" gives M and O, "Smith Anne-Marie" S and A, the login "john-doe" J and D. An email login counts
-  // up to its "@", so the domain gives no letter.
-  const word = user.value?.contact?.fullName ? /(\p{L})[\p{L}\p{M}'’-]*/gu : /(\p{L})[\p{L}\p{M}'’]*/gu;
-  const letters = Array.from(displayName.value.replace(/@.*/u, "").matchAll(word), (match) => match[1]);
-
-  return (letters.length > 1 ? `${letters[0]}${letters.at(-1)}` : letters.join("")).toLocaleUpperCase();
-});
+const initials = computed(() => getInitials({ ...user.value?.contact, userName: user.value?.userName }));
 
 // The initials are hidden from assistive technology, so the name says whose menu it is.
 const triggerLabel = computed(() =>
@@ -113,10 +98,6 @@ function onSignOut(close: () => void): void {
 function onBackToOperator(close: () => void): void {
   close();
   void backToOperator();
-}
-
-function getFirstLetter(text: string | undefined): string | undefined {
-  return text?.match(/\p{L}/u)?.[0];
 }
 </script>
 
