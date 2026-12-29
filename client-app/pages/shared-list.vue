@@ -12,14 +12,13 @@
     />
 
     <div ref="listElement" class="shared-list__content">
-      <!-- Skeletons -->
-      <WishlistProductsSkeleton v-if="listLoading" :itemsCount="actualPageRowsCount" />
-
-      <!-- List details -->
-      <template v-else-if="!listLoading && !!list?.items?.length">
+      <!-- List details. The skeletons stand in the list's own place: its width decides between cards and a table. -->
+      <template v-if="listLoading || !!list?.items?.length">
         <VcLayout sidebar-position="right" sticky>
           <VcWidget size="lg">
-            <div class="shared-list__items">
+            <WishlistProductsSkeleton v-if="listLoading" :itemsCount="actualPageRowsCount" />
+
+            <div v-else class="shared-list__items">
               <WishlistLineItems
                 :items="pagedListItems"
                 :pending-items="pendingItems"
@@ -43,7 +42,7 @@
           </VcWidget>
 
           <template #sidebar>
-            <WishlistSummary :list="list" />
+            <WishlistSummary v-if="!listLoading && list" :list="list" />
           </template>
         </VcLayout>
       </template>

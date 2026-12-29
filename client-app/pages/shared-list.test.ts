@@ -44,7 +44,8 @@ const mocks = await vi.hoisted(async () => {
     },
   });
 
-  const Empty = define({ setup: () => () => createElement("div") });
+  const Skeleton = define({ setup: () => () => createElement("div", { "data-test-id": "skeleton" }) });
+  const Summary = define({ setup: () => () => createElement("div", { "data-test-id": "summary" }) });
 
   return {
     list: ref<WishlistType | undefined>(undefined),
@@ -60,7 +61,8 @@ const mocks = await vi.hoisted(async () => {
     pushHistoricalEvent: vi.fn(),
     lineItemsSpy,
     WishlistLineItems,
-    Empty,
+    Skeleton,
+    Summary,
   };
 });
 
@@ -107,8 +109,8 @@ vi.mock("@/shared/wishlists", () => ({
     getSharingScope: (scope?: string | null) => (scope ? mocks.scopes.value[scope] : undefined),
   }),
   WishlistLineItems: mocks.WishlistLineItems,
-  WishlistSummary: mocks.Empty,
-  WishlistProductsSkeleton: mocks.Empty,
+  WishlistSummary: mocks.Summary,
+  WishlistProductsSkeleton: mocks.Skeleton,
 }));
 
 function lineItem(overrides: Partial<LineItemType> = {}): LineItemType {
@@ -147,8 +149,13 @@ function renderPage() {
       stubs: {
         VcContainer: { template: "<div><slot /></div>" },
         VcTypography: { template: "<div><slot /></div>" },
-        VcLayout: { template: "<div><slot /><slot name='sidebar' /></div>" },
-        VcWidget: { template: "<div><slot /></div>" },
+        VcLayout: {
+          template: `<div>
+            <div><slot /></div>
+            <aside v-if="$slots.sidebar" data-test-id="sidebar"><slot name="sidebar" /></aside>
+          </div>`,
+        },
+        VcWidget: { template: "<div data-test-id='widget'><slot /></div>" },
         // Records that the page offered the socket, without pulling in any provider.
         ExtensionPoint: { template: '<div data-test-id="extension-point" />' },
         VcPagination: true,
@@ -191,6 +198,28 @@ afterEach(() => {
 });
 
 describe("SharedList", () => {
+  describe("while it loads", () => {
+    it("keeps the skeleton as wide as the list: in its widget, beside the summary's column", async () => {
+      mocks.listLoading.value = true;
+
+      const page = await renderSettled();
+
+      expect(page.getByTestId("widget")).toContainElement(page.getByTestId("skeleton"));
+      expect(page.getByTestId("sidebar")).toBeInTheDocument();
+      expect(page.queryByTestId("summary")).toBeNull();
+    });
+
+    it("gives the place to the list and its summary", async () => {
+      mocks.list.value = wishlist(PLAIN_SCOPE);
+
+      const page = await renderSettled();
+
+      expect(page.queryByTestId("skeleton")).toBeNull();
+      expect(page.getByTestId("widget")).toContainElement(page.getByTestId("line-items"));
+      expect(page.getByTestId("sidebar")).toContainElement(page.getByTestId("summary"));
+    });
+  });
+
   describe("where a list came from", () => {
     it("offers the provenance socket to whichever module claims the list", async () => {
       mocks.canRenderExtensionPoint.mockReturnValue(true);
