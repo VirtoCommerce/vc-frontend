@@ -237,7 +237,7 @@
     </VcEmptyView>
 
     <!-- Content block -->
-    <VcWidget v-else size="lg">
+    <VcWidget v-else size="lg" seamless-below="lg">
       <template #default-container>
         <VcTable
           :loading="contactsLoading"
@@ -248,6 +248,7 @@
           :page="page"
           :description="$t('pages.company.members.meta.table_description')"
           mobile-breakpoint="lg"
+          mobile-cards
           @header-click="applySorting"
           @page-changed="changePage"
         >
@@ -275,6 +276,7 @@
                   :contact-status="getDisplayStatus(contact)"
                   :can-edit-organization="userCanEditOrganization"
                   :can-login-on-behalf="canLoginOnBehalfOf(contact)"
+                  :aria-label="getMenuLabel(contact)"
                   class="inline-block"
                   @edit="openEditCustomerRoleModal(contact)"
                   @remove="openDeleteModal(contact)"
@@ -288,28 +290,15 @@
           </template>
 
           <template #mobile-item="{ item }">
-            <div class="flex items-center border-b px-5">
-              <div class="min-w-0 grow py-4.5 [word-break:break-word]">
-                <div>
-                  <b>{{ item.fullName }}</b>
-                </div>
-
-                <div class="truncate text-sm" :title="item.extended.roles.map((r) => r.name).join(', ')">
-                  {{ item.extended.roles.map((r) => r.name).join(", ") }}
-                </div>
-              </div>
-
-              <div class="py-4.5 pr-3">
-                <MemberStatus :status="getDisplayStatus(item)" />
-              </div>
-
-              <div v-if="canManageMembers" class="w-7 flex-none">
+            <MemberCard :contact="item" :status="getDisplayStatus(item)">
+              <template #actions>
                 <MembersDropdownMenu
                   v-if="canShowDropdownFor(item)"
                   :contact-status="getDisplayStatus(item)"
                   :can-edit-organization="userCanEditOrganization"
                   :can-login-on-behalf="canLoginOnBehalfOf(item)"
-                  placement="left-start"
+                  :aria-label="getMenuLabel(item)"
+                  compact
                   @edit="openEditCustomerRoleModal(item)"
                   @remove="openDeleteModal(item)"
                   @lock-or-unlock="openLockOrUnlockModal(item, $event)"
@@ -317,8 +306,8 @@
                   @revoke-invite="openRevokeInviteModal(item)"
                   @resend-invite="handleResendInvite(item)"
                 />
-              </div>
-            </div>
+              </template>
+            </MemberCard>
           </template>
 
           <template #page-limit-message>
@@ -345,6 +334,7 @@ import { FacetItem } from "@/shared/common";
 import {
   EditCustomerRoleModal,
   InviteMemberModal,
+  MemberCard,
   MemberStatus,
   MembersDropdownMenu,
   translateRoleName,
@@ -352,7 +342,7 @@ import {
 } from "@/shared/company";
 import { useAssignableCompanyRoles } from "@/shared/company/composables/useAssignableCompanyRoles";
 import { useOrganizationContactsFilterFacets } from "@/shared/company/composables/useOrganizationContactsFilterFacets";
-import { ContactStatus } from "@/shared/company/types";
+import { canBeImpersonated, getDisplayStatus, isInvitedContact } from "@/shared/company/utils";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
 import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
@@ -426,15 +416,18 @@ const hasSearchOrFilters = computed<boolean>(
 );
 
 function canLoginOnBehalfOf(contact: ExtendedContactType): boolean {
-  return userCanLoginOnBehalf.value && !!contact.securityAccounts?.length;
+  return userCanLoginOnBehalf.value && canBeImpersonated(contact);
 }
 
 function canShowDropdownFor(contact: ExtendedContactType): boolean {
   return contact.id !== user.value.memberId && (userCanEditOrganization.value || canLoginOnBehalfOf(contact));
 }
 
-function getDisplayStatus(contact: ExtendedContactType): string | undefined {
-  return contact.isLockedInOrganization ? ContactStatus.Locked : (contact.statusInOrganization ?? contact.status);
+// The full name of an invited member is the "Invite sent" text, so the email names the member.
+function getMenuLabel(contact: ExtendedContactType): string {
+  const email = isInvitedContact(contact) ? contact.extended.emails[0] : undefined;
+
+  return t("common.labels.actions_for", { name: email ?? contact.fullName });
 }
 
 const columns = computed<VcTableColumnType[]>(() => {

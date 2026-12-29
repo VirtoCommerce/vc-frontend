@@ -20,3 +20,4 @@ export * from "./string-array";
 export * from "./svg-loader";
 export * from "./text-diff";
 export * from "./variant-compat";
+export * from "./warn-once";

@@ -26,7 +26,7 @@ Before claiming a component lacks a prop, slot, event or token, open its source:
    - status dot / counter / tag → `VcBadge` (a dot is `VcBadge` without content), `VcChip`; tabs/segmented → `VcTabSwitch`;
    - card/section → `VcWidget` (+ `VcWidgetSkeleton`); dialog → `VcModal` via `useModal`, `VcConfirmationModal`;
      side panel → `VcPopupSidebar`; popover/menu → `VcPopover`, `VcDropdownMenu` + `VcMenuItem`;
-     ⋮ menu of actions for one item → `VcActionMenu` + `VcMenuItem`;
+     ⋮ menu of actions for one item → `VcActionMenu` + `VcMenuItem`; card of one item of a list → `VcItemCard`;
    - message → `VcAlert`; empty state → `VcEmptyView` / `VcEmptyPage`; loading → `VcLoader`, `VcLoaderOverlay`,
      `VcLoaderWithText`; copy-to-clipboard → `VcCopyText`; scroll area → `VcScrollbar`; tooltip → `VcTooltip`;
    - lists/tables → `VcTable` (+ `VcTableColumn`), `VcList`/`VcListItem`, `VcLineItems`/`VcLineItem`, `VcPagination`;

@@ -9,6 +9,7 @@
         'vc-widget--no-shadow': !shadow,
         'vc-widget--no-border': !border,
         'vc-widget--seamless': seamless,
+        [`vc-widget--seamless-below--${seamlessBelow}`]: seamlessBelow && !seamless,
       },
     ]"
   >
@@ -91,6 +92,12 @@ interface IProps {
    * VcContainer's padding.
    */
   seamless?: boolean;
+  /**
+   * `seamless` below this breakpoint, a normal widget from it up; `seamless` wins when both are set. For a table that
+   * turns into cards three settings go together: `seamless-below="lg"` here, `mobile-breakpoint="lg"` and `mobile-cards`
+   * on the VcTable.
+   */
+  seamlessBelow?: BreakpointsType;
 }
 
 const emit = defineEmits<IEmits>();
