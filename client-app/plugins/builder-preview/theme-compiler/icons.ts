@@ -1,6 +1,5 @@
-import { getFlagIconUrl, getIconUrl } from "@/ui-kit/utilities";
-import { createSvgLoaders } from "@/ui-kit/utilities/svg-loader";
-import type { SvgLoaderType } from "@/ui-kit/utilities/svg-loader";
+import { createSvgLoaders, getFlagIconUrl, getIconUrl } from "@/ui-kit/utilities";
+import type { SvgLoaderType } from "@/ui-kit/utilities";
 import type { Root } from "postcss";
 
 /** The kit's icons and masks as `url()` writes them in a design: `url("@/ui-kit/icons/solid/circle-mask.svg")`. */
