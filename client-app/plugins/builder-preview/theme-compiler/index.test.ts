@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Logger } from "@/core/utilities";
 import { compileTheme } from "./index";
 
 const INDEX = "designs/sb-test/index.scss";
@@ -19,6 +20,10 @@ function themeOf(widget: string): Record<string, string> {
 const PRESETS = { "assets/presets/sb-test.json": "{}", "assets/presets/sb-test.dark.json": "{}" };
 
 describe("compileTheme", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("finds a full theme free of violations and safe to show", async () => {
     const files = { ...PRESETS, ...themeOf(".vc-widget {\n  @apply p-4;\n}") };
 
@@ -176,6 +181,7 @@ describe("compileTheme", () => {
   it.each(['html[data-preset="sb-test"]:foo(:)', 'html[data-preset="sb-test"] .vc-button:foo(:)'])(
     "builds a theme whose preset file has the selector %s, which the hints' parser cannot read",
     async (selector) => {
+      const debug = vi.spyOn(Logger, "debug").mockImplementation(() => undefined);
       const build = await compileTheme(
         "sb-test",
         {
@@ -188,6 +194,7 @@ describe("compileTheme", () => {
 
       expect(build.error).toBeUndefined();
       expect(build.css).toContain(":foo(:)");
+      expect(debug).toHaveBeenCalledWith(expect.stringContaining("[theme-compiler]"), expect.any(Error));
     },
   );
 

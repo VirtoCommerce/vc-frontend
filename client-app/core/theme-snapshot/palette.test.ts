@@ -94,6 +94,7 @@ describe("setupThemePalette", () => {
   });
 
   it("fills an own design's preset from the default one, so no color of the active preset shows", async () => {
+    publishTheme();
     setup();
 
     useThemeSnapshot().setShownDesign({

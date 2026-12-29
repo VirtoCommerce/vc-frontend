@@ -43,13 +43,13 @@ describe("inlineIcons", () => {
     ["a rejected fetch", "solid/credit-card", () => Promise.reject(new TypeError("Failed to fetch"))],
     ["an HTTP error", "outline/credit-card", () => Promise.resolve(new Response("", { status: 404 }))],
   ])("logs %s, leaves the icon as written and asks again on the next build", async (_case, name, fail) => {
-    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+    const error = vi.spyOn(Logger, "error").mockImplementation(() => undefined);
     const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(new Response(SVG))).mockImplementationOnce(fail);
     vi.stubGlobal("fetch", fetchMock);
     const value = `url("@/ui-kit/icons/${name}.svg")`;
 
     expect(await inline(value)).toContain(value);
-    expect(warn.mock.calls[0][0]).toContain(`/icons/${name}.svg`);
+    expect(error).toHaveBeenCalledExactlyOnceWith("Failed to load theme icon: credit-card", expect.any(Error));
     expect(await inline(value)).toContain(INLINED);
   });
 });

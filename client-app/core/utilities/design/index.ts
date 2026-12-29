@@ -160,11 +160,8 @@ export function replaceStylesheetLinks(
 
   for (const href of hrefs) {
     const link = document.createElement("link");
-    let isSettled = false;
     const settle = (isLoaded: boolean) => {
-      if (!isSettled) {
-        isSettled = true;
-        pendingLinks.delete(link);
+      if (pendingLinks.delete(link)) {
         onSettled?.(isLoaded);
       }
     };

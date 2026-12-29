@@ -1,5 +1,6 @@
-import { Logger } from "@/core/utilities";
 import { getFlagIconUrl, getIconUrl } from "@/ui-kit/utilities";
+import { createSvgLoaders } from "@/ui-kit/utilities/svg-loader";
+import type { SvgLoaderType } from "@/ui-kit/utilities/svg-loader";
 import type { Root } from "postcss";
 
 /** The kit's icons and masks as `url()` writes them in a design: `url("@/ui-kit/icons/solid/circle-mask.svg")`. */
@@ -28,43 +29,26 @@ function findIconUrl(file: string): string | undefined {
   return url === getUrl() ? undefined : url;
 }
 
-const svgTexts = new Map<string, Promise<string | undefined>>();
+const loaders = new Map<string, SvgLoaderType>();
 
-async function fetchSvg(url: string): Promise<string | undefined> {
-  try {
-    const response = await fetch(url);
+/** Made per named icon: a glob of them all here would have the main chunk export every icon's URL. */
+function getLoader(file: string): SvgLoaderType | undefined {
+  const url = loaders.has(file) ? undefined : findIconUrl(file);
 
-    if (response.ok) {
-      return await response.text();
-    }
-
-    Logger.warn(`[theme-compiler] Failed to load the icon ${url}: HTTP ${response.status}`);
-  } catch (error) {
-    Logger.warn(`[theme-compiler] Failed to load the icon ${url}`, error);
+  if (url) {
+    createSvgLoaders({ [file]: url }, "theme icon").forEach((loader) => loaders.set(file, loader));
   }
 
-  return undefined;
+  return loaders.get(file);
 }
 
-/** An icon's SVG; a failed fetch is not kept, so the next build asks again. */
-async function loadSvg(name: string): Promise<string | undefined> {
-  const url = findIconUrl(name);
-
-  if (!url) {
+async function loadSvg(file: string): Promise<string | undefined> {
+  try {
+    return await getLoader(file)?.();
+  } catch {
+    // The loader has logged the failure, and the next build asks again.
     return undefined;
   }
-
-  const pending = svgTexts.get(name) ?? fetchSvg(url);
-
-  svgTexts.set(name, pending);
-
-  const text = await pending;
-
-  if (text === undefined) {
-    svgTexts.delete(name);
-  }
-
-  return text;
 }
 
 /**

@@ -8,6 +8,7 @@ import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
 import resolveConfig from "tailwindcss/resolveConfig.js";
 import {
+  blockNameProblem,
   checkFileSelector,
   checkPresetSelector,
   checkTokensSelector,
@@ -15,14 +16,14 @@ import {
   dropShadowSteps,
   hasCompoundBeforePrefix,
   isCustomProperty,
-  isOwnToken,
   mediaProblem,
+  ownBlockOf,
   readColorSemantics,
+  readOwnTokens,
   stripPrefix,
-  unescapeIdent,
 } from "../client-app/core/utilities/design/rules.js";
 import { collectBlocks } from "./design-blocks.js";
-import type { FileKindType, IDeclarationPlace } from "../client-app/core/utilities/design/rules.js";
+import type { FileKindType, IDeclarationPlace, OwnerType } from "../client-app/core/utilities/design/rules.js";
 import type { Dirent } from "node:fs";
 import type { AtRule, ChildNode, Container, CssSyntaxError, Declaration, Root, Rule } from "postcss";
 import type { Exception, Importer } from "sass";
@@ -60,9 +61,6 @@ export interface IPresetCheckResult {
   /** The preset stylesheets checked. */
   fileCount: number;
 }
-
-/** Whose blocks a file styles, ui-kit's or the app's: its rules ship in `vc.design.kit` or `vc.design.app`. */
-type OwnerType = "kit" | "app";
 
 interface ICheckedFileType {
   file: string;
@@ -354,14 +352,6 @@ interface IColorLine {
   problem: string;
 }
 
-/**
- * The app block whose own tokens a design file sets: a block or dark file's in the `vc.design.app` sublayer, named
- * after it. `_tokens.scss` and a ui-kit block's files have none.
- */
-function ownBlockOf({ file, kind, layer }: SourceType): string | undefined {
-  return kind === "tokens" || layer !== "app" ? undefined : path.basename(file, ".scss");
-}
-
 /** A declared property comes before Tailwind's `--tw-*` companions: `background-color, --tw-bg-opacity`. */
 function colorMessage({ props, problem }: IColorLine): string {
   const names = [...props].sort((a, b) => Number(isCustomProperty(a)) - Number(isCustomProperty(b)));
@@ -391,11 +381,11 @@ function checkCompiledFile(
   semantics: ReadonlySet<string>,
 ): { errors: string[]; keys: Set<string> } {
   const { file, kind } = source;
-  const place: IDeclarationPlace = { kind, name: design, ownBlock: ownBlockOf(source) };
+  const block = path.basename(file, ".scss");
+  const place: IDeclarationPlace = { kind, name: design, ownBlock: ownBlockOf(kind, source.layer, block) };
   const errors: string[] = [];
   const keys = new Set<string>();
   const report: ReportType = (node, message) => errors.push(`${where(node, file)}  ${message}`);
-  const block = path.basename(file, ".scss");
   const real = realpathSync(file);
   // The file's own block counts even where no component defines it: that is reported once, by the file's name.
   const fileBlocks = new Set([...blocks, block]);
@@ -578,33 +568,17 @@ function checkDesignName(file: string, design: string): string[] {
     });
 }
 
-/** The file is named after a block of a component. */
-function blockFileErrors(file: string, blocks: Set<string>): string[] {
-  const block = path.basename(file, ".scss");
-
-  return blocks.has(block) ? [] : [`${file}  .${block} is not a block of any component`];
-}
-
 /**
  * The app blocks' own tokens the design's app block and dark files set, each in its block's own file, where its value
  * passes the colour rules: so the design's app files read them as they read a `_colors.scss` semantic.
  */
-function ownTokens(sources: SourceType[], compiled: { css: Root | undefined }[]): Set<string> {
-  const names = new Set<string>();
+function ownTokens(sources: SourceType[], compiled: { css: Root | undefined }[]): string[] {
+  return sources.flatMap(({ file, kind, layer }, position) => {
+    const { css } = compiled[position];
+    const block = ownBlockOf(kind, layer, path.basename(file, ".scss"));
 
-  for (const [position, source] of sources.entries()) {
-    const block = ownBlockOf(source);
-
-    compiled[position].css?.walkDecls((node) => {
-      const name = unescapeIdent(node.prop);
-
-      if (isOwnToken(name, block)) {
-        names.add(name);
-      }
-    });
-  }
-
-  return names;
+    return css ? [...readOwnTokens(css, () => block)] : [];
+  });
 }
 
 async function checkFolder(dir: string, options: IDesignCheckOptions, errors: string[]): Promise<number> {
@@ -656,8 +630,11 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
   for (const [position, source] of sources.entries()) {
     const { css, compileErrors } = compiled[position];
 
-    if (source.kind !== "tokens") {
-      errors.push(...blockFileErrors(source.file, blocks));
+    const nameProblem =
+      source.kind === "tokens" ? undefined : blockNameProblem(path.basename(source.file, ".scss"), blocks);
+
+    if (nameProblem) {
+      errors.push(`${source.file}  ${nameProblem}`);
     }
 
     errors.push(...compileErrors);

@@ -62,8 +62,7 @@ export function startThemeSnapshot(fallback: { domain: string; cultureName?: str
       });
     },
     async settle(context) {
-      await preview;
-      await withTimeout(apply(context), THEME_SNAPSHOT_REFETCH_TIMEOUT_MS);
+      await Promise.all([preview, withTimeout(apply(context), THEME_SNAPSHOT_REFETCH_TIMEOUT_MS)]);
     },
   };
 }

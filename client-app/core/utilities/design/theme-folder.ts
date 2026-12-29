@@ -9,8 +9,12 @@ const GOOGLE_FONTS_HOST = "fonts.googleapis.com";
 export const THEME_FONTS_PREFIX = `https://${GOOGLE_FONTS_HOST}/`;
 const URL_NOISE = /[\p{Cc}\\]/u;
 
+export const THEME_LAYER = "theme";
+export const KIT_LAYER = "vc.design.kit";
+export const APP_LAYER = "vc.design.app";
+export const PRESET_LAYER = "vc.preset";
 /** The layers a theme's rules may sit in; the storefront's own stylesheet declares their order. */
-export const THEME_LAYERS: readonly string[] = ["theme", "vc.design.kit", "vc.design.app", "vc.preset"];
+export const THEME_LAYERS: readonly string[] = [THEME_LAYER, KIT_LAYER, APP_LAYER, PRESET_LAYER];
 
 export interface IThemeFiles {
   preset: string;
