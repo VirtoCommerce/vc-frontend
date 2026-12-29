@@ -97,7 +97,7 @@
           <!-- Shipping Address Card -->
           <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
             <AddressInfo :address="deliveryAddress">
-              <template v-if="shipmentType === 'pick_up' && pickupLocation" #actions>
+              <template v-if="isPickup && pickupLocation" #actions>
                 <div class="order-details__pickup-actions">
                   <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
                     {{ $t("pages.account.order_details.bopis.point_info") }}
@@ -124,6 +124,7 @@ import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
+import { OrderStatusCode } from "@/core/constants/order-status";
 import { useUserOrder, OrderLineItems } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
@@ -136,8 +137,6 @@ import OrderData from "@/shared/account/components/order-data.vue";
 import OrderMethodInfo from "@/shared/account/components/order-method-info.vue";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
 import AddressInfoModal from "@/shared/common/components/address-info-modal.vue";
-
-type ShipmentType = "delivery" | "pick_up";
 
 interface IProps {
   orderId: string;
@@ -158,6 +157,9 @@ const {
   shipment,
   payment,
   allItemsAreDigital,
+  shipmentMethodName,
+  paymentMethodName,
+  shipToTitle,
   fetchFullOrder,
   clearOrder,
 } = useUserOrder();
@@ -165,9 +167,7 @@ const { cart, addItemsToCart } = useShortCart();
 const { openModal, closeModal } = useModal();
 const { t } = useI18n();
 
-const shipmentType = computed<ShipmentType>(() => {
-  return shipment.value?.shipmentMethodCode === BOPIS_CODE ? "pick_up" : "delivery";
-});
+const isPickup = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
 
 usePageHead({
   title: computed(() => t("pages.account.order_details.meta.title", [order.value?.number])),
@@ -184,20 +184,9 @@ const isMobile = breakpoints.smaller("lg");
 const loadingAddItemsToCart = ref(false);
 
 const showPaymentButton = computed<boolean>(
-  () => !!order.value && (order.value.status === "New" || order.value.status === "Payment required"),
+  () => order.value?.status === OrderStatusCode.NEW || order.value?.status === OrderStatusCode.PAYMENT_REQUIRED,
 );
-const showReorderButton = computed<boolean>(() => !!order.value && order.value.status === "Completed");
-
-const shipmentMethodName = computed<string>(() =>
-  t(`common.methods.delivery_by_id.${shipment.value?.shipmentMethodCode}_${shipment.value?.shipmentMethodOption}`),
-);
-const paymentMethodName = computed(() => payment.value?.paymentMethod?.name);
-
-const shipToTitle = computed(() => {
-  return shipmentType.value === "delivery"
-    ? t("common.titles.shipping_address")
-    : t("pages.account.order_details.bopis.pickup_address");
-});
+const showReorderButton = computed<boolean>(() => order.value?.status === OrderStatusCode.COMPLETED);
 
 function openInfo() {
   openModal({

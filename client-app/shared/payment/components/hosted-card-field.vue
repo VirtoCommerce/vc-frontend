@@ -56,7 +56,7 @@ const hasError = computed(() => props.invalid && !!props.errorMessage);
     // Focus lives inside the iframe, so the host page cannot match it — the SDK's
     // focused class is the only signal, and the host carries the ring.
     #{$cyber-source} & {
-      @apply rounded-[3px];
+      border-radius: var(--vc-input-radius, 3px);
 
       &.flex-microform-focused {
         @include focus-ring;
@@ -70,7 +70,7 @@ const hasError = computed(() => props.invalid && !!props.errorMessage);
     }
 
     #{$datatrans} & {
-      border-radius: var(--radius);
+      border-radius: var(--vc-input-radius, var(--vc-radius, 0.5rem));
 
       &.focused {
         @include focus-ring;
