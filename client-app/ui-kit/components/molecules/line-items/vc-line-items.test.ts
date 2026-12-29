@@ -136,7 +136,7 @@ describe("VcLineItems default look", () => {
       .getComponent(VcLineItem)
       .html()
       .split("\n")
-      .filter((line) => !line.trim().startsWith("<!--"))
+      .filter((line) => !/^\s*<!--/.test(line))
       .join("\n");
   }
 

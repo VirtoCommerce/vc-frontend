@@ -116,8 +116,7 @@ function getModifiers(wrapper: VueWrapper) {
     .getComponent(VcLineItem)
     .get("div")
     .classes()
-    .filter((name) => name.startsWith("vc-line-item--"))
-    .map((name) => name.replace("vc-line-item--", ""));
+    .flatMap((name) => /^vc-line-item--(.+)$/.exec(name)?.[1] ?? []);
 }
 
 function getCompactProperties(wrapper: VueWrapper) {

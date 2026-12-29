@@ -9,7 +9,7 @@
         'vc-line-item--selected': selected,
         'vc-line-item--deleted': deleted,
       },
-      getCompactModifiers(),
+      isCompact && getCompactModifiers(),
     ]"
     @keydown="changeFocus"
   >
@@ -335,10 +335,6 @@ function hasSlotWrappers(): boolean {
 
 /** Calls the slots, so only during render: a computed would not follow their content. */
 function getCompactModifiers() {
-  if (!isCompact.value) {
-    return {};
-  }
-
   const isTotalOnFirstLine = isQuantityShown.value || props.deleted;
   const hasControl = !props.deleted && !isQuantityShown.value && hasSlotContent(slots.default?.());
   const hasFirstLine =
