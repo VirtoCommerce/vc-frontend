@@ -8,6 +8,7 @@ import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
 import resolveConfig from "tailwindcss/resolveConfig.js";
 import {
+  blankScssComments,
   blockNameProblem,
   checkFileSelector,
   checkPresetSelector,
@@ -418,7 +419,9 @@ function checkCompiledFile(
     } else if (node.type === "decl") {
       const problem = declarationProblem(node, place, blocks, semantics, DROP_SHADOW_STEPS);
 
-      if (problem) {
+      if (problem && kind === "tokens" && !isCustomProperty(node.prop)) {
+        report(node, `${node.prop}: ${problem}`);
+      } else if (problem) {
         reportColor(node, problem);
       }
     }
@@ -433,13 +436,6 @@ function isIndexAtRule(atRule: AtRule): boolean {
   );
 }
 
-/** `index.scss` without its comments, each replaced by spaces, so a commented-out load is no load and lines stay put. */
-function uncommented(file: string): string {
-  return readFileSync(file, "utf-8").replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (comment) =>
-    comment.replaceAll(/[^\n]/g, " "),
-  );
-}
-
 /** The 1-based line of `index` in `text`. */
 function lineAt(text: string, index = 0): number {
   return text.slice(0, index).split("\n").length;
@@ -447,7 +443,8 @@ function lineAt(text: string, index = 0): number {
 
 /** Where `index.scss` loads `ref`, found in its text as `checkDesignName` finds `data-design`. */
 function loadLine(indexFile: string, ref: string): string {
-  const text = uncommented(indexFile);
+  // A commented-out load is no load.
+  const text = blankScssComments(readFileSync(indexFile, "utf-8"));
   const match = [...text.matchAll(LOAD_CSS)].find((load) => load[1].replace(/\.scss$/, "") === ref);
 
   return match ? `${indexFile}:${lineAt(text, match.index)}` : indexFile;

@@ -918,8 +918,9 @@ yarn check:css-important              # no !important in client-app/ and index.h
 
 `scripts/check-designs.ts` compiles every `.scss` file of each design with Sass and Tailwind, as the
 build does, and checks the CSS it emits, so nesting, `$x: &` captures and `@apply` are read as they
-ship. A problem is reported at the source line that wrote it, except a file `index.scss` loads out
-of its place: that is reported once, at the file's `meta.load-css` line in `index.scss`. A missing
+ship. The rules themselves are in `client-app/core/utilities/design/rules.ts`. A problem is reported at
+the source line that wrote it, except a file `index.scss` loads out of its place: that is reported
+once, at the file's `meta.load-css` line in `index.scss`. A missing
 `client-app/designs/`, `client-app/ui-kit/presets/` or `client-app/assets/presets/` folder fails the check, and
 so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no design. The tests are in
 `scripts/check-designs.test.ts`.

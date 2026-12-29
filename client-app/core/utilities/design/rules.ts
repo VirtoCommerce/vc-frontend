@@ -12,7 +12,6 @@ export type OwnerType = "kit" | "app";
 const OS_COLOR_SCHEME = /prefers-color-scheme/i;
 /** The same as in postcss.sfc-layers.cjs, by which the build moves print rules to vc.print. */
 const PRINT_QUERY = /^\s*(?:only\s+)?print\b/i;
-const SCSS_COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
 /** A custom property where a declaration may start, so a name inside `var()` is none. */
 const CUSTOM_DECLARATION = /(?<=^|[;{}])\s*(--[\w-]+)\s*:/g;
 
@@ -77,6 +76,8 @@ const PRESET_VARIABLE = /^--(?:color|vc|tw)-/;
 const PUBLIC_VARIABLE = /^--(?:vc|tw)-/;
 const COLOR_RULE = "colours come only from preset variables";
 const QUOTED_OR_URL = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|url\([^)]*\)/gi;
+/** A string or a `url()` matches first, so a `//` inside one starts no comment. */
+const TEXT_OR_SCSS_COMMENT = new RegExp(String.raw`(${QUOTED_OR_URL.source})|/\*[\s\S]*?\*/|//[^\n]*`, "gi");
 const VAR_REFERENCE = /var\(\s*(--[^\s,)]+)/gi;
 const COLOR_FUNCTION = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/i;
 const COLOR_FUNCTION_CALL = /(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/gi;
@@ -540,9 +541,16 @@ export function dropShadowSteps(dropShadow: Record<string, string | string[]>): 
   return new Set(Object.values(dropShadow).map((step) => `drop-shadow(${[step].flat().join(") drop-shadow(")})`));
 }
 
+/** `scss` without its comments, each replaced by spaces, so every line and column stays put. */
+export function blankScssComments(scss: string): string {
+  return scss.replaceAll(TEXT_OR_SCSS_COMMENT, (match: string, text?: string) =>
+    text === undefined ? match.replaceAll(/[^\n]/g, " ") : match,
+  );
+}
+
 /** The semantic colours `_colors.scss` derives from the preset's keys, `--link-color` and the like. */
 export function readColorSemantics(colorsScss: string): Set<string> {
-  const declarations = colorsScss.replaceAll(SCSS_COMMENT, " ").matchAll(CUSTOM_DECLARATION);
+  const declarations = blankScssComments(colorsScss).matchAll(CUSTOM_DECLARATION);
 
   return new Set([...declarations].map(([, name]) => name));
 }
