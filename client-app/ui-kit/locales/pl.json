@@ -40,7 +40,8 @@
       "nav_up": "W górę",
       "nav_down": "W dół",
       "select_item": "Zaznacz {name}",
-      "select_all_items": "Zaznacz wszystkie produkty"
+      "select_all_items": "Zaznacz wszystkie produkty",
+      "item_actions": "Akcje: {name}"
     },
     "calendar": {
       "aria_label": "Kalendarz",

@@ -40,7 +40,8 @@
       "nav_up": "Opp",
       "nav_down": "Ned",
       "select_item": "Velg {name}",
-      "select_all_items": "Velg alle varer"
+      "select_all_items": "Velg alle varer",
+      "item_actions": "Handlinger for {name}"
     },
     "calendar": {
       "aria_label": "Kalender",

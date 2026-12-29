@@ -40,7 +40,8 @@
       "nav_up": "Upp",
       "nav_down": "Ner",
       "select_item": "Välj {name}",
-      "select_all_items": "Välj alla artiklar"
+      "select_all_items": "Välj alla artiklar",
+      "item_actions": "Åtgärder för {name}"
     },
     "calendar": {
       "aria_label": "Kalender",

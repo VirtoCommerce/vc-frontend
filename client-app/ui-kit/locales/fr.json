@@ -40,7 +40,8 @@
       "nav_up": "Haut",
       "nav_down": "Bas",
       "select_item": "Sélectionner {name}",
-      "select_all_items": "Sélectionner tous les articles"
+      "select_all_items": "Sélectionner tous les articles",
+      "item_actions": "Actions pour {name}"
     },
     "calendar": {
       "aria_label": "Calendrier",

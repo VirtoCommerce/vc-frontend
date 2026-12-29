@@ -8,6 +8,8 @@
         'vc-product-card--border': border,
         'vc-product-card--with-eyebrow': hasEyebrow(),
         'vc-product-card--with-status': hasStatus(),
+        'vc-product-card--mobile-view--compact': isCompact,
+        'vc-product-card--with-menu': hasMenu(),
       },
     ]"
   >
@@ -35,6 +37,15 @@
       <div v-if="$slots.actions && isActionsAfterContent()" class="vc-product-card__actions">
         <slot name="actions" />
       </div>
+
+      <VcActionMenu
+        v-if="hasMenu()"
+        ref="menu"
+        class="vc-product-card__menu"
+        :aria-label="name ? $t('ui_kit.accessibility.item_actions', { name }) : undefined"
+      >
+        <slot name="actions" />
+      </VcActionMenu>
     </div>
 
     <slot name="expanded-content" />
@@ -42,18 +53,28 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, onMounted } from "vue";
-import { hasSlotContent } from "@/ui-kit/utilities";
+import { computed, onMounted, onUpdated, useTemplateRef } from "vue";
+import { createWarnOnce, hasSlotContent } from "@/ui-kit/utilities";
+import VcActionMenu from "../../molecules/action-menu/vc-action-menu.vue";
 
 export interface IProps {
   viewMode?: "grid" | "list" | "item";
   background?: boolean;
   border?: boolean;
+  /**
+   * How a `list` card looks when the screen is below `lg` and the card is narrower than 672px: `compact` is a small
+   * photo with the product beside it, the price and add-to-cart below, and the actions in a ⋮ menu. No effect in
+   * `grid` and `item`.
+   */
+  mobileView?: "default" | "compact";
+  /** The product's name, for the ⋮ menu's accessible name: "Actions for {name}". Without it the menu is "Actions". */
+  name?: string;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
   viewMode: "grid",
   background: true,
+  mobileView: "default",
 });
 
 const slots = defineSlots<{
@@ -64,7 +85,11 @@ const slots = defineSlots<{
    */
   media?: () => unknown;
   /**
-   * The quick actions, with `VcProductActions` at the slot's root, rendered in the media box after `media`. A `list`
+   * Quick actions: `VcProductActions` with `VcProductActionsButton`s. A compact row draws this slot a second time, as
+   * the rows of its ⋮ menu; there is no "menu" slot. To show no actions, put the `v-if` on `VcProductActions` itself:
+   * with an empty one inside, ⋮ opens an empty menu.
+   *
+   * Outside the compact look they are in the media box after `media`. A `list`
    * row that fills `eyebrow` or `status` renders them in a cell of its own after the product's parts instead, so
    * focus reaches them after the add-to-cart. A move between the two places remounts them, and focus inside them goes
    * to the page body.
@@ -97,6 +122,10 @@ const slots = defineSlots<{
 
 const media = useTemplateRef("media");
 const content = useTemplateRef("content");
+const menu = useTemplateRef("menu");
+const warnOnce = createWarnOnce();
+
+const isCompact = computed(() => props.viewMode === "list" && props.mobileView === "compact");
 
 /**
  * Whether the card fills the eyebrow. A slot that renders only comments or blank text does not, except in the grid,
@@ -118,6 +147,22 @@ function hasStatus(): boolean {
  */
 function isActionsAfterContent(): boolean {
   return props.viewMode === "list" && (hasEyebrow() || hasStatus());
+}
+
+/** Whether the card draws its ⋮ menu; the styles show it only while the row looks compact. */
+function hasMenu(): boolean {
+  return isCompact.value && hasSlotContent(slots.actions?.());
+}
+
+function warnAboutName(): void {
+  if (menu.value && !props.name) {
+    warnOnce('[VcProductCard] Set `name` to the product\'s name: without it every ⋮ menu is called "Actions".');
+  }
+}
+
+if (import.meta.env.DEV) {
+  onMounted(warnAboutName);
+  onUpdated(warnAboutName);
 }
 
 onMounted(() => {

@@ -40,7 +40,8 @@
       "nav_up": "Ylös",
       "nav_down": "Alas",
       "select_item": "Valitse {name}",
-      "select_all_items": "Valitse kaikki tuotteet"
+      "select_all_items": "Valitse kaikki tuotteet",
+      "item_actions": "Toiminnot: {name}"
     },
     "calendar": {
       "aria_label": "Kalenteri",

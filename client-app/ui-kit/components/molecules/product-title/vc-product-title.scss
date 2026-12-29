@@ -1,5 +1,8 @@
+@use "@/ui-kit/styles/product-card-compact" as *;
+
 .vc-product-title {
   $self: &;
+  $text: "";
   $disabled: "";
   $link: "";
 
@@ -23,6 +26,8 @@
   }
 
   &__text {
+    $text: &;
+
     @apply line-clamp-[--lines-number] text-[--text-color] leading-[1.17em];
 
     word-break: break-word;
@@ -66,6 +71,17 @@
         @container (min-width: theme("containers.xl")) {
           &:not(:has(.vc-product-vendor)) #{$wrapperSelector} {
             @apply self-center;
+          }
+        }
+
+        // As tall as its text.
+        &.vc-product-card--mobile-view--compact #{$wrapperSelector} {
+          @include product-card-compact {
+            @apply h-auto;
+
+            #{$text} {
+              @apply leading-[1.0625rem];
+            }
           }
         }
       }

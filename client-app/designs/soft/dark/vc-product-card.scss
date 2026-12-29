@@ -1,3 +1,13 @@
+// Where a row takes its compact look on a phone. A copy of the kit's condition: keep it as in
+// ui-kit/styles/_product-card-compact.scss.
+@mixin compact-row {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
+
 // Dark: the card is a tinted inset on the plate, edged by a faint line of the light ink. It lifts on the darkest
 // neutral, since the theme's shadow ink is light here and would draw a halo. The maker line takes neutral-700 and the
 // title link accent-800, which keep 4.5:1 on the tint in every stock dark preset. The link's hover goes halfway to the
@@ -21,6 +31,13 @@
 
   &--border {
     @apply border-neutral-950/10;
+  }
+
+  // The line over a compact row's price.
+  &--view-mode--list.vc-product-card--mobile-view--compact > &__wrapper::before {
+    @include compact-row {
+      @apply border-neutral-950/10;
+    }
   }
 
   // The inner shadow step is a sheen along the top edge at rest; the large step keeps it and adds two drops.

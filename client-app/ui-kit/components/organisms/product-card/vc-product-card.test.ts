@@ -1,8 +1,12 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCommentVNode, createTextVNode, defineComponent, h, nextTick, ref } from "vue";
+import { createI18n } from "vue-i18n";
+import { VcActionMenu, VcProductActions, VcProductActionsButton } from "@/ui-kit/components/molecules";
+import { POPOVER_HOST_ID } from "@/ui-kit/constants";
 import VcProductCard from "./vc-product-card.vue";
 import type { VueWrapper } from "@vue/test-utils";
+import type { MockInstance } from "vitest";
 
 enableAutoUnmount(afterEach);
 
@@ -126,5 +130,109 @@ describe("VcProductCard eyebrow and status that render nothing", () => {
 
     expect(wrapper.find(".vc-product-card__eyebrow").exists()).toBe(true);
     expect(wrapper.find(".vc-product-card__status").exists()).toBe(false);
+  });
+});
+
+describe("VcProductCard compact view", () => {
+  const i18n = createI18n({
+    legacy: false,
+    locale: "en",
+    messages: {
+      en: { ui_kit: { labels: { actions: "Actions" }, accessibility: { item_actions: "Actions for {name}" } } },
+    },
+  });
+
+  let popoverHost: HTMLElement;
+  let warn: MockInstance<typeof console.warn>;
+
+  beforeEach(() => {
+    // Before the mount: the teleport resolves its target once.
+    popoverHost = document.createElement("div");
+    popoverHost.id = POPOVER_HOST_ID;
+    document.body.appendChild(popoverHost);
+    warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    popoverHost.remove();
+    warn.mockRestore();
+  });
+
+  const actionsSlot = () => h(VcProductActions, () => h(VcProductActionsButton, { ariaLabel: "Add to list" }));
+
+  function mountCompact(props: CardPropsType = {}, slots: Record<string, () => unknown> = { actions: actionsSlot }) {
+    return mount(VcProductCard, {
+      props: { viewMode: "list", mobileView: "compact", name: "Oak table", ...props },
+      slots,
+      attachTo: document.body,
+      global: { plugins: [i18n], stubs: { VcIcon: true } },
+    });
+  }
+
+  function hasMenu(wrapper: VueWrapper): boolean {
+    return wrapper.findComponent(VcActionMenu).exists();
+  }
+
+  // Not nextTick(): Vue drops an event that comes in the millisecond its listener was attached.
+  async function flush(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 2));
+  }
+
+  it("is off by default: no menu and no class of its own", () => {
+    const wrapper = mountCompact({ mobileView: undefined });
+
+    expect(hasMenu(wrapper)).toBe(false);
+    expect(wrapper.classes()).toEqual([
+      "vc-product-card",
+      "vc-product-card--view-mode--list",
+      "vc-product-card--background",
+    ]);
+  });
+
+  it("offers the actions in a menu named after the product", async () => {
+    const wrapper = mountCompact();
+    const trigger = wrapper.getComponent(VcActionMenu).get<HTMLElement>("button");
+
+    expect(trigger.attributes("aria-label")).toBe("Actions for Oak table");
+
+    await flush();
+    trigger.element.click();
+    await flush();
+
+    const items = popoverHost.querySelectorAll('[role="menu"] [role="menuitem"]');
+
+    expect(Array.from(items, (item) => item.textContent?.trim())).toEqual(["Add to list"]);
+  });
+
+  it.each([
+    ["no actions slot", {}],
+    ["only a comment in it", { actions: () => [createCommentVNode("v-if", true)] }],
+  ])("has no menu with %s", (_name, slots) => {
+    const wrapper = mountCompact({}, slots);
+
+    expect(wrapper.classes()).toContain("vc-product-card--mobile-view--compact");
+    expect(hasMenu(wrapper)).toBe(false);
+  });
+
+  it.each(["grid", "item"] as const)("does nothing in the %s view mode", (viewMode) => {
+    const wrapper = mountCompact({ viewMode, name: undefined });
+
+    expect(hasMenu(wrapper)).toBe(false);
+    expect(wrapper.classes()).not.toContain("vc-product-card--mobile-view--compact");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("warns once about a menu without the product's name", async () => {
+    const wrapper = mountCompact({ name: undefined });
+
+    await wrapper.setProps({ border: true });
+
+    expect(warn.mock.calls).toEqual([[expect.stringContaining("[VcProductCard] Set `name`")]]);
+  });
+
+  it("does not ask for a name without a menu", () => {
+    mountCompact({ name: undefined }, { actions: () => [createCommentVNode("v-if", true)] });
+
+    expect(warn).not.toHaveBeenCalled();
   });
 });

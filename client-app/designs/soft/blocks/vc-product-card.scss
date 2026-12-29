@@ -1,3 +1,13 @@
+// Where a row takes its compact look on a phone. A copy of the kit's condition: keep it as in
+// ui-kit/styles/_product-card-compact.scss.
+@mixin compact-row {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
+
 // Soft's product card: in the grid a flat plate on a neutral-200 hairline that lifts on a warm shadow under the
 // pointer; a list row keeps the kit's hairline and shadow steps, drawn in the darkest neutral.
 .vc-product-card {
@@ -6,6 +16,7 @@
   $list: "";
   $withStatus: "";
   $listWithoutStatus: "";
+  $compactList: "";
 
   &--view-mode {
     &--grid {
@@ -23,6 +34,10 @@
 
   &--view-mode--list:not(#{$withStatus}) {
     $listWithoutStatus: &;
+  }
+
+  &--view-mode--list.vc-product-card--mobile-view--compact {
+    $compactList: &;
   }
 
   &--background {
@@ -96,6 +111,20 @@
         @apply grid-cols-[minmax(0,1fr)_auto];
       }
     }
+
+    // The compact row is the kit's in both designs: here and below, what soft sets for its own rows goes back to it.
+    #{$compactList} & {
+      @include compact-row {
+        grid-template: revert-layer;
+        grid-auto-rows: revert-layer;
+        column-gap: revert-layer;
+        padding: revert-layer;
+
+        .vc-product-title__text {
+          line-height: revert-layer;
+        }
+      }
+    }
   }
 
   &__media {
@@ -107,6 +136,12 @@
     // consumer.
     #{$list}#{$withStatus} & {
       @apply contents;
+    }
+
+    #{$compactList} & {
+      @include compact-row {
+        display: revert-layer;
+      }
     }
   }
 
@@ -121,6 +156,12 @@
     #{$listWithoutStatus} & {
       @container (width < theme("containers.4xl")) {
         --vc-product-properties-display: none;
+      }
+    }
+
+    #{$compactList} & {
+      @include compact-row {
+        --vc-product-properties-display: flex;
       }
     }
   }
@@ -160,6 +201,13 @@
         @apply mb-2.5 self-end;
       }
     }
+
+    #{$compactList} & {
+      @include compact-row {
+        row-gap: revert-layer;
+        margin-bottom: revert-layer;
+      }
+    }
   }
 
   &__status {
@@ -171,6 +219,14 @@
       // In the wide row the status cell is a column: the stock over the count in the cart.
       @container (min-width: theme("containers.4xl")) {
         @apply w-[8.25rem] flex-col flex-nowrap items-start gap-1.5;
+      }
+    }
+
+    #{$compactList} & {
+      @include compact-row {
+        margin-top: revert-layer;
+        padding-bottom: revert-layer;
+        border-bottom: revert-layer;
       }
     }
   }

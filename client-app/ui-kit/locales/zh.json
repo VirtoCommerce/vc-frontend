@@ -40,7 +40,8 @@
       "nav_up": "向上",
       "nav_down": "向下",
       "select_item": "选择{name}",
-      "select_all_items": "选择所有商品"
+      "select_all_items": "选择所有商品",
+      "item_actions": "{name}的操作"
     },
     "calendar": {
       "aria_label": "日历",

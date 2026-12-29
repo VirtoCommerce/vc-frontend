@@ -40,7 +40,8 @@
       "nav_up": "上へ",
       "nav_down": "下へ",
       "select_item": "{name}を選択",
-      "select_all_items": "すべての商品を選択"
+      "select_all_items": "すべての商品を選択",
+      "item_actions": "{name}の操作"
     },
     "calendar": {
       "aria_label": "カレンダー",

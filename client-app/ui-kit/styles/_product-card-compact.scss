@@ -1,0 +1,13 @@
+// Where a compact list row of VcProductCard takes its phone look: the card, its title, the badges on its photo and its
+// loading row switch at the same width. `screen` keeps it out of print: a printed page is narrower than `lg` too.
+// `<`, not the line item's `<=`: the card's wide layout starts at containers.2xl, the line item's above it.
+// Soft repeats this condition by hand in designs/soft/blocks/product-card.scss, vc-product-card.scss and
+// product-skeleton-list.scss, and in designs/soft/dark/vc-product-card.scss and product-skeleton-list.scss: change it
+// there as well.
+@mixin product-card-compact {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
