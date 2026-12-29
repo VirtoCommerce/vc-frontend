@@ -103,7 +103,7 @@ const listPrice = computed(() => ({ amount: LIST_PRICE, formattedAmount: n(LIST_
 .design-scene {
   --app-logo-bg-color: var(--header-bottom-bg-color);
 
-  @apply flex min-h-[calc(20rem/0.75)] w-[40rem] flex-col bg-additional-50 [zoom:0.75];
+  @apply flex min-h-[calc(20rem/0.75)] w-[40rem] flex-col bg-[var(--vc-frame-bg-color,var(--body-bg-color))] [zoom:0.75];
 
   &__header {
     @apply flex items-center gap-5 bg-[--header-bottom-bg-color] px-5 py-2 text-[--header-bottom-text-color];
