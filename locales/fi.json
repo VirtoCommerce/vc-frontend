@@ -356,6 +356,7 @@
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",
           "organization_locked_tooltip": "Tämä organisaatio on lukittu. Ota yhteyttä pääkäyttäjääsi saadaksesi pääsyn.",
+          "organization_switch_refused": "Et voi vaihtaa organisaatioon {organizationName}",
           "search_organizations": "Hae organisaatioita",
           "dark_mode": {
             "system": "Teema: automaattinen",
@@ -552,6 +553,10 @@
           "user_is_temporary_locked_out": "Tilisi on tilapäisesti lukittu. Yritä uudelleen myöhemmin.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Pääsysi tähän organisaatioon on estetty. Ota yhteyttä organisaatiosi järjestelmänvalvojaan",
+          "invalid_organization_id": "Et voi vaihtaa tähän organisaatioon",
+          "user_invitation_pending_in_organization": "Kutsuasi tähän organisaatioon ei ole vielä hyväksytty",
+          "user_is_rejected_in_organization": "Pääsysi tähän organisaatioon on hylätty. Ota yhteyttä organisaatiosi järjestelmänvalvojaan",
+          "user_is_removed_from_organization": "Pääsysi tähän organisaatioon on poistettu",
           "user_cannot_login_in_store": "Pääsy evätty. Et voi kirjautua tähän kauppaan",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Käyttäjää ei löydy. Tarkista, että olet syöttänyt oikeat tiedot",

@@ -70,4 +70,15 @@ describe("MultiOrganisationMenu", () => {
 
     expect(radioValues(wrapper)).toEqual([]);
   });
+
+  it("switches to the chosen organization by its id and name", async () => {
+    // Arrange
+    const wrapper = mountComponent();
+
+    // Act
+    await wrapper.get("input[value='org-2']").setValue();
+
+    // Assert
+    expect(state.trySwitch).toHaveBeenCalledWith("org-2", "Globex");
+  });
 });

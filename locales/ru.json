@@ -356,6 +356,7 @@
           "switching_back": "Возвращаемся…",
           "no_results": "Результаты не найдены",
           "organization_locked_tooltip": "Эта организация заблокирована. Обратитесь к администратору для получения доступа.",
+          "organization_switch_refused": "Вы не можете переключиться на организацию {organizationName}",
           "search_organizations": "Поиск организаций",
           "dark_mode": {
             "system": "Тема: авто",
@@ -552,6 +553,10 @@
           "user_is_temporary_locked_out": "Ваш аккаунт временно заблокирован. Пожалуйста, попробуйте позже",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Ваш доступ к этой организации заблокирован. Пожалуйста, обратитесь к администратору организации",
+          "invalid_organization_id": "Вы не можете переключиться на эту организацию",
+          "user_invitation_pending_in_organization": "Ваше приглашение в эту организацию ещё не принято",
+          "user_is_rejected_in_organization": "Ваш доступ к этой организации отклонён. Пожалуйста, обратитесь к администратору организации",
+          "user_is_removed_from_organization": "Ваш доступ к этой организации удалён",
           "user_cannot_login_in_store": "Доступ запрещен. Вы не можете войти в текущий магазин",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Пользователь не найден. Пожалуйста, убедитесь, что вы ввели правильную информацию",
