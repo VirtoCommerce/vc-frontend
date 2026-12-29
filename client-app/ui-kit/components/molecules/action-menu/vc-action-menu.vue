@@ -4,6 +4,7 @@
     ref="popover"
     class="vc-action-menu"
     :placement="placement"
+    :disabled="isTriggerHidden"
     :offset-options="4"
     width="max-content"
     radius="var(--vc-action-menu-radius, var(--vc-radius, 0.5rem))"
@@ -46,7 +47,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef } from "vue";
+import { useResizeObserver } from "@vueuse/core";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { findFirstFocusableElement, hasSlotContent } from "@/ui-kit/utilities";
 import VcButton from "../button/vc-button.vue";
@@ -76,6 +78,8 @@ const { t } = useI18n();
 const popover = useTemplateRef<ComponentPublicInstance>("popover");
 const list = useTemplateRef<InstanceType<typeof VcMenuList>>("list");
 const label = computed(() => props.ariaLabel || t("ui_kit.labels.actions"));
+
+const isTriggerHidden = ref(false);
 
 let isMarkupChecked = false;
 
@@ -131,6 +135,11 @@ function focusItem(): void {
     root?.focus({ preventScroll: true });
   }
 }
+
+// A trigger hidden by a media query would leave the open panel in the page's corner.
+useResizeObserver(popover, () => {
+  isTriggerHidden.value = getTriggerRoot()?.getClientRects().length === 0;
+});
 
 async function onToggle(opened: boolean): Promise<void> {
   if (!opened) {
