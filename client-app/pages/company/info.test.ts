@@ -1,18 +1,49 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import enMessages from "@/ui-kit/locales/en.json";
 import CompanyInfo from "./info.vue";
+import type { MemberAddressType } from "@/core/api/graphql/types";
 
 // Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
 // own top-level bindings exist.
 const mocks = await vi.hoisted(async () => {
   const { computed, defineComponent, h, ref } = await import("vue");
+  const cardProps = { address: { type: Object, required: true } } as const;
 
   const files = ref<FileType[]>([]);
 
   return {
     files,
+    addresses: ref<MemberAddressType[]>([]),
+    canEdit: ref(true),
+    addToFavorite: vi.fn(),
+    removeFromFavorite: vi.fn(),
+    openModal: vi.fn(),
+    removeAddresses: vi.fn(),
+    Card: defineComponent({
+      name: "CompanyAddressCardStub",
+      props: cardProps,
+
+      setup:
+        (_, { slots }) =>
+        () =>
+          h("div", slots.actions?.()),
+    }),
+    Menu: defineComponent({
+      name: "AddressDropdownMenuStub",
+      props: { ...cardProps, compact: Boolean, ariaLabel: String },
+      setup: () => () => h("div"),
+    }),
+    Table: defineComponent({
+      name: "TableStub",
+      props: { items: { type: Array, default: () => [] }, mobileCards: Boolean, mobileBreakpoint: String },
+
+      setup:
+        (props, { slots }) =>
+        () =>
+          h("div", [props.items.map((item) => slots["mobile-item"]?.({ item })), slots["desktop-body"]?.()]),
+    }),
     uploadedFiles: computed(() => files.value.filter((file) => file.status === "uploaded")),
     fileOptions: ref({ allowedExtensions: [] as string[], maxFileSize: 0, maxFileCount: 0, unavailable: false }),
     fetchFileOptions: vi.fn(),
@@ -49,11 +80,11 @@ vi.mock("@/core/composables", async () => {
 vi.mock("@/shared/account", async () => {
   const { ref } = await import("vue");
   return {
-    AddressDropdownMenu: mocks.Empty,
+    AddressDropdownMenu: mocks.Menu,
     useUser: () => ({
       loading: ref(false),
       organization: ref({ id: "org-1", name: "Acme" }),
-      checkPermissions: () => true,
+      checkPermissions: () => mocks.canEdit.value,
     }),
   };
 });
@@ -62,15 +93,16 @@ vi.mock("@/shared/company", async () => {
   const { ref } = await import("vue");
   return {
     AddOrUpdateCompanyAddressModal: mocks.Empty,
+    CompanyAddressCard: mocks.Card,
     useCurrentOrganizationAddresses: () => ({
-      addresses: ref([]),
+      addresses: mocks.addresses,
       sort: ref({ column: "", direction: "" }),
       page: ref(1),
       pages: ref(1),
-      removeAddresses: vi.fn(),
+      removeAddresses: mocks.removeAddresses,
       addOrUpdateAddresses: vi.fn(),
-      addAddressToFavorite: vi.fn(),
-      removeAddressFromFavorite: vi.fn(),
+      addAddressToFavorite: mocks.addToFavorite,
+      removeAddressFromFavorite: mocks.removeFromFavorite,
       loading: ref(false),
     }),
     useOrganization: () => ({ loading: ref(false), updateOrganization: vi.fn() }),
@@ -95,8 +127,8 @@ vi.mock("@/shared/files", async () => {
   };
 });
 
-vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn(), closeModal: vi.fn() }) }));
-vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ warning: vi.fn() }) }));
+vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: mocks.openModal, closeModal: vi.fn() }) }));
+vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/ui-kit/components", () => ({ VcConfirmationModal: mocks.Empty }));
 
 const SLOT = { template: "<div><slot /></div>" };
@@ -107,7 +139,12 @@ function newFile(name: string): INewFile {
 
 function mountPage() {
   const errorHandler = vi.fn();
-  const i18n = createI18n({ locale: "en", legacy: false, messages: { en: enMessages }, missingWarn: false });
+  const i18n = createI18n({
+    locale: "en",
+    legacy: false,
+    messages: { en: { ...enMessages, common: { labels: { actions_for: "Actions for {name}" } } } },
+    missingWarn: false,
+  });
 
   const wrapper = mount(CompanyInfo, {
     global: {
@@ -122,8 +159,11 @@ function mountPage() {
         VcButton: true,
         VcImage: true,
         VcAlert: true,
-        VcTable: true,
+        VcTable: mocks.Table,
         VcEmptyView: true,
+        VcTooltip: true,
+        VcChip: true,
+        VcIcon: true,
       },
     },
   });
@@ -131,10 +171,15 @@ function mountPage() {
   return { wrapper, errorHandler, picker: () => wrapper.findComponent(mocks.FilePicker) };
 }
 
+enableAutoUnmount(afterEach);
+
 beforeEach(() => {
   mocks.files.value = [];
+  mocks.addresses.value = [];
+  mocks.canEdit.value = true;
   mocks.fileOptions.value = { allowedExtensions: [], maxFileSize: 0, maxFileCount: 0, unavailable: false };
   vi.resetAllMocks();
+  mocks.openModal.mockReturnValue(vi.fn());
 });
 
 describe("company info page", () => {
@@ -190,5 +235,67 @@ describe("company info page", () => {
     await flushPromises();
 
     expect(wrapper.findComponent({ name: "VcImage" }).attributes("src")).toBe("/logo.png");
+  });
+});
+
+describe("company info page: mobile address cards", () => {
+  const plain = { id: "a-1", isDefault: false, isFavorite: false, postalCode: "1" } as MemberAddressType;
+  const favorite = { ...plain, id: "a-2", isFavorite: true } as MemberAddressType;
+
+  it("turns the rows into cards below lg", () => {
+    mocks.addresses.value = [plain, favorite];
+    const { wrapper } = mountPage();
+
+    expect(wrapper.findComponent(mocks.Table).props()).toMatchObject({ mobileCards: true, mobileBreakpoint: "lg" });
+    expect(wrapper.findAllComponents(mocks.Card).map((card) => card.props("address"))).toEqual([plain, favorite]);
+  });
+
+  it("gives the menu to those who can edit the organization only", async () => {
+    mocks.addresses.value = [plain];
+    const { wrapper } = mountPage();
+
+    expect(wrapper.findComponent(mocks.Menu).props()).toMatchObject({ address: plain, compact: true });
+
+    mocks.canEdit.value = false;
+    await flushPromises();
+
+    expect(wrapper.findComponent(mocks.Card).exists()).toBe(true);
+    expect(wrapper.findComponent(mocks.Menu).exists()).toBe(false);
+  });
+
+  it("runs the menu's actions on the card's address", async () => {
+    mocks.addresses.value = [plain, favorite];
+    const { wrapper } = mountPage();
+    const [plainMenu, favoriteMenu] = wrapper.findAllComponents(mocks.Menu);
+
+    plainMenu.vm.$emit("toggleFavorite");
+    favoriteMenu.vm.$emit("toggleFavorite");
+    await flushPromises();
+
+    expect(mocks.addToFavorite).toHaveBeenCalledExactlyOnceWith("a-1");
+    expect(mocks.removeFromFavorite).toHaveBeenCalledExactlyOnceWith("a-2");
+
+    favoriteMenu.vm.$emit("edit");
+    expect(mocks.openModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ component: mocks.Empty, props: expect.objectContaining({ address: favorite }) }),
+    );
+
+    plainMenu.vm.$emit("delete");
+    expect(mocks.openModal).toHaveBeenLastCalledWith(expect.objectContaining({ component: "VcConfirmationModal" }));
+
+    await mocks.openModal.mock.lastCall![0].props.onConfirm();
+    expect(mocks.removeAddresses).toHaveBeenCalledExactlyOnceWith([plain]);
+  });
+
+  it("names the menus of the card and of the table row after the street and the city", () => {
+    mocks.addresses.value = [
+      { ...plain, line1: "Main st 1", line2: "Suite 5", city: "Boston" },
+      { ...favorite, line1: "Main st 1", line2: "Suite 5", city: "Austin" },
+    ];
+    const names = ["Actions for Main st 1, Suite 5, Boston", "Actions for Main st 1, Suite 5, Austin"];
+    const menus = mountPage().wrapper.findAllComponents(mocks.Menu);
+
+    expect(menus.map((menu) => menu.props("compact"))).toEqual([true, true, false, false]);
+    expect(menus.map((menu) => menu.props("ariaLabel"))).toEqual([...names, ...names]);
   });
 });

@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { toStartDateFilterValue, toEndDateFilterValue, toDateISOString, isDateString, toLocalDateOnly } from "./index";
+import {
+  toStartDateFilterValue,
+  toEndDateFilterValue,
+  toDateISOString,
+  isDateString,
+  toIsoCalendarDate,
+  toLocalDateOnly,
+} from "./index";
 
 describe("Date Utility Functions (Timezone Independent Tests)", () => {
   describe("toLocalDateOnly", () => {
@@ -147,5 +154,28 @@ describe("Date Utility Functions (Timezone Independent Tests)", () => {
       // invalid second
       expect(isDateString("2022-12-13T12:34:60.789Z")).toBe(false);
     });
+  });
+});
+
+describe("toIsoCalendarDate", () => {
+  it("accepts an ISO 8601 calendar date", () => {
+    expect(toIsoCalendarDate("1998-04-01")).toBe("1998-04-01");
+  });
+
+  it("trims surrounding whitespace", () => {
+    expect(toIsoCalendarDate("  1998-04-01  ")).toBe("1998-04-01");
+  });
+
+  it.each([
+    ["a prose value", "last spring"],
+    ["a year only", "1998"],
+    ["a US-ordered date", "04/01/1998"],
+    ["a datetime", "1998-04-01T00:00:00Z"],
+    ["an out-of-range day", "2026-02-30"],
+    ["an out-of-range month", "2026-13-01"],
+    ["a blank value", "   "],
+    ["undefined", undefined],
+  ])("rejects %s", (_label, value) => {
+    expect(toIsoCalendarDate(value)).toBeUndefined();
   });
 });

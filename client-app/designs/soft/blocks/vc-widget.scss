@@ -66,6 +66,15 @@
     }
   }
 
+  // The kit's `seamlessBelow` drops the side padding below its step; the small sizes above would put `--pad` back.
+  @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
+    &--seamless-below--#{$breakpoint} {
+      @media (width < theme("screens.#{$breakpoint}")) {
+        --p-x: 0;
+      }
+    }
+  }
+
   &__header-container {
     $header-container: &;
   }

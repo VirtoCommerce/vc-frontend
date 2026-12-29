@@ -1,7 +1,14 @@
 import { uniqBy } from "lodash-es";
 import { ContactStatus } from "../types";
 import type { ExtendedContactType } from "../types";
-import type { ContactType, RoleType } from "@/core/api/graphql/types";
+import type { ContactType, RoleType, UserType } from "@/core/api/graphql/types";
+
+const BLOCKING_STATUSES = new Set<string>([
+  ContactStatus.Invited,
+  ContactStatus.Rejected,
+  ContactStatus.Deleted,
+  ContactStatus.Locked,
+]);
 
 export function getContactEmailAddresses(contact: ContactType): string[] {
   let emails: string[] = [];
@@ -29,18 +36,46 @@ export function getContactRoles(contact: ContactType): RoleType[] {
   );
 }
 
-export function convertToExtendedContact(contact: ContactType, fullNameFallback: string): ExtendedContactType {
-  const contactFullName: string = getFullName(contact).trim();
+export function isInvitedContact(contact: ContactType): boolean {
   // The status in the organization shows an invitation to an existing customer, whose own status is active
   const status = contact.statusInOrganization ?? contact.status;
-  const isInvited = !status || status === ContactStatus.Invited.toString();
+
+  return !status || status === ContactStatus.Invited.toString();
+}
+
+export function convertToExtendedContact(contact: ContactType, fullNameFallback: string): ExtendedContactType {
+  const contactFullName: string = getFullName(contact).trim();
 
   return {
     ...contact,
-    fullName: !isInvited && contactFullName ? contactFullName : fullNameFallback,
+    fullName: !isInvitedContact(contact) && contactFullName ? contactFullName : fullNameFallback,
     extended: {
       roles: getContactRoles(contact),
       emails: getContactEmailAddresses(contact),
     },
   };
+}
+
+export function canBeImpersonated(contact: ContactType): boolean {
+  const account = contact.securityAccounts?.[0];
+
+  if (!account) {
+    return false;
+  }
+
+  const status = getDisplayStatus(contact);
+  const isBlocked = !!account.lockedState || (!!status && BLOCKING_STATUSES.has(status));
+
+  return !isBlocked && isCustomer(account);
+}
+
+export function getDisplayStatus(contact: ContactType): string | undefined {
+  return contact.isLockedInOrganization ? ContactStatus.Locked : (contact.statusInOrganization ?? contact.status);
+}
+
+// The platform treats an empty user type as Customer.
+function isCustomer(account: UserType): boolean {
+  const { isAdministrator, userType } = account;
+
+  return !isAdministrator && (!userType || "Customer".localeCompare(userType, "en", { sensitivity: "accent" }) === 0);
 }

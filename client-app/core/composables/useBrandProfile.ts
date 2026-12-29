@@ -1,5 +1,6 @@
 import { computed } from "vue";
 import { MODULE_XFRONTEND_KEYS } from "@/core/constants/modules";
+import { toIsoCalendarDate } from "@/core/utilities/date";
 import { useModuleSettings } from "./useModuleSettings";
 import { useThemeContext } from "./useThemeContext";
 import { useWhiteLabeling } from "./useWhiteLabeling";
@@ -21,9 +22,11 @@ export type OrganizationFactsType = {
   foundingDate?: string;
 };
 
+// Re-exported for client code that imports it from here.
+export { toIsoCalendarDate };
+
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 const ABSOLUTE_URL = /^https?:\/\//i;
-const ISO_CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE_SHAPE = /^\+[\d\s().-]+$/;
 const DIGIT = /\d/g;
 // E.164 caps a number at 15 digits; below 7 nothing dialable survives the country code.
@@ -44,20 +47,6 @@ export function toAbsoluteUrl(value: string | undefined, origin: string): string
   } catch {
     return undefined;
   }
-}
-
-/** Keeps only real calendar dates in `YYYY-MM-DD`; the setting itself is free text. */
-export function toIsoCalendarDate(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-
-  if (!trimmed || !ISO_CALENDAR_DATE.test(trimmed)) {
-    return undefined;
-  }
-
-  // An out-of-range day rolls over silently: 2026-02-30 parses as 2026-03-02.
-  const parsed = new Date(`${trimmed}T00:00:00Z`);
-
-  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed ? undefined : trimmed;
 }
 
 /** Keeps only numbers an agent could dial: a leading country code and 7-15 digits. */

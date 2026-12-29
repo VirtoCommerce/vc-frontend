@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "操作",
+      "actions_for": "{name}の操作",
       "notifications": "通知",
       "user_name": "ユーザー名",
       "password": "パスワード",
@@ -355,6 +356,7 @@
           "switching_back": "戻っています…",
           "no_results": "結果が見つかりません",
           "organization_locked_tooltip": "この組織はロックされています。アクセスするには管理者に連絡してください。",
+          "organization_switch_refused": "組織 {organizationName} に切り替えることはできません",
           "search_organizations": "組織を検索",
           "dark_mode": {
             "system": "テーマ：自動",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "アカウントが一時的にロックされました。しばらく時間をおいて再試行してください",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "この組織へのアクセスがブロックされました。組織の管理者にお問い合わせください",
+          "invalid_organization_id": "この組織に切り替えることはできません",
+          "user_invitation_pending_in_organization": "この組織への招待はまだ承認されていません",
+          "user_is_rejected_in_organization": "この組織へのアクセスが拒否されました。組織の管理者にお問い合わせください",
+          "user_is_removed_from_organization": "この組織へのアクセスが削除されました",
           "user_cannot_login_in_store": "アクセスが拒否されました。現在のストアにログインできません",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "ユーザーが見つかりません。入力情報を確認してください",

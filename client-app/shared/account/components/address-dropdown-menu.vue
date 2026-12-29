@@ -1,8 +1,8 @@
 <template>
-  <VcDropdownMenu :y-offset="4" :x-offset="0" :placement="placement">
-    <template #trigger="{ triggerProps }">
+  <VcActionMenu :placement="placement" :aria-label="ariaLabel">
+    <template v-if="!compact" #trigger="{ triggerProps }">
       <VcButton
-        :aria-label="$t('common.labels.actions')"
+        :aria-label="ariaLabel || $t('common.labels.actions')"
         icon
         color="secondary"
         variant="outline"
@@ -13,37 +13,35 @@
       </VcButton>
     </template>
 
-    <template #content>
-      <VcMenuItem color="secondary" @click="editAddress">
-        <VcIcon name="edit" />
+    <VcMenuItem color="secondary" @click="editAddress">
+      <VcIcon name="edit" />
 
-        <span>{{ $t("common.buttons.edit") }}</span>
-      </VcMenuItem>
+      <span>{{ $t("common.buttons.edit") }}</span>
+    </VcMenuItem>
 
-      <VcMenuItem v-if="isCorporateMember" color="secondary" @click="$emit('toggleFavorite')">
-        <VcIcon name="whishlist" />
+    <VcMenuItem v-if="isCorporateMember" color="secondary" @click="$emit('toggleFavorite')">
+      <VcIcon name="whishlist" />
 
-        <span>
-          {{
-            address.isFavorite
-              ? $t("pages.company.info.remove_from_favorites")
-              : $t("pages.company.info.add_to_favorites")
-          }}
-        </span>
-      </VcMenuItem>
+      <span>
+        {{
+          address.isFavorite
+            ? $t("pages.company.info.remove_from_favorites")
+            : $t("pages.company.info.add_to_favorites")
+        }}
+      </span>
+    </VcMenuItem>
 
-      <VcMenuItem
-        :title="address.isDefault ? $t('pages.company.info.address_not_delete_message') : undefined"
-        :disabled="address.isDefault"
-        color="secondary"
-        @click="deleteAddress"
-      >
-        <VcIcon :class="address.isDefault ? 'text-neutral-400' : 'text-danger'" name="delete-2" />
+    <VcMenuItem
+      :title="address.isDefault ? $t('pages.company.info.address_not_delete_message') : undefined"
+      :disabled="address.isDefault"
+      color="secondary"
+      @click="deleteAddress"
+    >
+      <VcIcon :color="address.isDefault ? undefined : 'danger'" name="delete-2" />
 
-        <span>{{ $t("common.buttons.delete") }}</span>
-      </VcMenuItem>
-    </template>
-  </VcDropdownMenu>
+      <span>{{ $t("common.buttons.delete") }}</span>
+    </VcMenuItem>
+  </VcActionMenu>
 </template>
 
 <script setup lang="ts">
@@ -59,7 +57,11 @@ interface IEmit {
 
 export interface IProps {
   address: MemberAddressType;
-  placement?: VcDropdownMenuPlacementType;
+  placement?: VcPopoverPlacementType;
+  /** The ⋮ button of a mobile card in place of the cog button. */
+  compact?: boolean;
+  /** Names the button and the menu; in a card, include the record's name. Default: "Actions", translated. */
+  ariaLabel?: string;
 }
 
 const emit = defineEmits<IEmit>();
