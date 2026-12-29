@@ -927,7 +927,7 @@ so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no desi
 
 | Rule | Rejected |
 | --- | --- |
-| The folder name is lower case (`a-z`, `0-9`, `-`), starts with a letter and is not `classic` | `My-Brand`, `2brand`, `classic` |
+| The folder name is lowercase words (`a-z`, `0-9`) joined by single hyphens, at most 40 characters, does not start with `sb-` and is not `classic` | `My-Brand`, `acme--dark`, `sb-dark`, `classic` |
 | The folder holds only what the [tree](#designs) shows; dotfiles (`.DS_Store`, `.gitkeep`) are ignored | `extra.scss`, a `notes/` folder |
 | `blocks/` and `dark/` hold `.scss` files directly, each named after a block of a component | `blocks/layout/footer-links.scss`, `blocks/notes.md`, `blocks/nothing.scss` |
 | A ui-kit block's files (`blocks/vc-*.scss`, `dark/vc-*.scss`) are loaded in `vc.design.kit`, every other block's in `vc.design.app` | `blocks/vc-widget` loaded in `@layer vc.design.app` |

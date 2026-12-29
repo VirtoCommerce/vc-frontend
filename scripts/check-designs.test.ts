@@ -506,14 +506,26 @@ ${kitLayer}${layer("app")}`;
       expect(result).toEqual({ errors: [], designCount: 1, fileCount: 2 });
     });
 
-    it.each(["classic", "My-Brand", "2brand"])("rejects the folder name %s", async (name) => {
-      const errors = await check({ [`${name}/_tokens.scss`]: `html[data-design="${name}"] { --vc-radius: 1rem; }` });
+    it.each(["classic", "My-Brand", "sb-dark", "acme--dark", "acme-", "a".repeat(41)])(
+      "rejects the folder name %s",
+      async (name) => {
+        const errors = await check({ [`${name}/_tokens.scss`]: `html[data-design="${name}"] { --vc-radius: 1rem; }` });
 
-      expect(errors).toContainEqual(
-        expect.stringContaining(
-          'a design folder is named in lower case (a-z, 0-9, -), starts with a letter and is not "classic"',
-        ),
-      );
+        expect(errors).toContainEqual(
+          expect.stringContaining(
+            'joined by single hyphens, at most 40 characters; it does not start with "sb-" and is not "classic"',
+          ),
+        );
+      },
+    );
+
+    it("takes a folder name that starts with a digit", async () => {
+      const errors = await check({
+        "2brand/index.scss": wiring("2brand", ["_tokens.scss"]),
+        "2brand/_tokens.scss": 'html[data-design="2brand"] { --vc-radius: 1rem; }',
+      });
+
+      expect(errors).toEqual([]);
     });
 
     it("reports a folder without index.scss", async () => {

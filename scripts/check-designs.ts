@@ -23,6 +23,7 @@ import {
   readOwnTokens,
   stripPrefix,
 } from "../client-app/core/utilities/design/rules.js";
+import { DESIGN_NAME_MAX_LENGTH, isBundledDesignName } from "../client-app/core/utilities/design/theme-folder.js";
 import { collectBlocks } from "./design-blocks.js";
 import type { FileKindType, IDeclarationPlace, OwnerType } from "../client-app/core/utilities/design/rules.js";
 import type { Dirent } from "node:fs";
@@ -84,7 +85,6 @@ interface IDesignFiles {
 
 type ReportType = (node: ChildNode, message: string) => void;
 
-const DESIGN_NAME = /^[a-z][a-z0-9-]*$/;
 const CLASSIC = "classic";
 const LAYOUT = new Map([
   ["design.ts", "file"],
@@ -582,9 +582,9 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
   const { blocks, kitBlocks, semantics } = options;
   const design = path.basename(dir);
 
-  if (!DESIGN_NAME.test(design) || design === CLASSIC) {
+  if (!isBundledDesignName(design) || design === CLASSIC) {
     errors.push(
-      `${dir}  a design folder is named in lower case (a-z, 0-9, -), starts with a letter and is not "${CLASSIC}"`,
+      `${dir}  a design folder's name is lowercase words (a-z, 0-9) joined by single hyphens, at most ${DESIGN_NAME_MAX_LENGTH} characters; it does not start with "sb-" and is not "${CLASSIC}"`,
     );
   }
 
