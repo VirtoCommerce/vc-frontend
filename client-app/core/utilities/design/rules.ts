@@ -1,10 +1,12 @@
 import selectorParser from "postcss-selector-parser";
-import type { Declaration } from "postcss";
+import type { Declaration, Root } from "postcss";
 
 // The design rules scripts/check-designs.ts applies. App code, so this file imports no Node module. The rules are in
 // client-app/assets/styles/README.md.
 
 export type FileKindType = "tokens" | "blocks" | "dark";
+/** Whose blocks a file styles, ui-kit's or the app's: its rules ship in `vc.design.kit` or `vc.design.app`. */
+export type OwnerType = "kit" | "app";
 
 /** A media query on the OS colour scheme. */
 const OS_COLOR_SCHEME = /prefers-color-scheme/i;
@@ -413,6 +415,34 @@ export function checkColorValue(value: string, semantics: ReadonlySet<string>): 
 /** An app block's own token, `--<block>-…`, in its block's own file (`blocks/<block>.scss`, `dark/<block>.scss`). */
 export function isOwnToken(name: string, block: string | undefined): boolean {
   return block !== undefined && name.startsWith(`--${block}-`);
+}
+
+/**
+ * The app block whose own tokens a design file sets: a block or dark file's in the `vc.design.app` sublayer, named
+ * after it. `_tokens.scss`, a preset stylesheet and a ui-kit block's files have none.
+ */
+export function ownBlockOf(kind: FileKindType | "preset", owner: OwnerType, block: string): string | undefined {
+  return (kind === "blocks" || kind === "dark") && owner === "app" ? block : undefined;
+}
+
+/** The app blocks' own tokens `root` sets; `getOwnBlock` gives the block a declaration's file is named after. */
+export function readOwnTokens(root: Root, getOwnBlock: (node: Declaration) => string | undefined): Set<string> {
+  const names = new Set<string>();
+
+  root.walkDecls((node) => {
+    const name = unescapeIdent(node.prop);
+
+    if (isOwnToken(name, getOwnBlock(node))) {
+      names.add(name);
+    }
+  });
+
+  return names;
+}
+
+/** Why a block or dark file may not have its name, or `undefined`. */
+export function blockNameProblem(block: string, blocks: ReadonlySet<string>): string | undefined {
+  return blocks.has(block) ? undefined : `.${block} is not a block of any component`;
 }
 
 /**
