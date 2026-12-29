@@ -646,6 +646,15 @@ describe("VcMenuList", () => {
 
       expect(document.activeElement).toBe(inners(wrapper)[0].element);
     });
+
+    it("passes its options on to the item", async () => {
+      const wrapper = await mountWithButton("GBP");
+      const focus = vi.spyOn(inners(wrapper)[2].element, "focus");
+
+      wrapper.findComponent(VcMenuList).vm.focus({ preventScroll: true });
+
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    });
   });
 
   it("keeps two lists apart", async () => {
@@ -756,7 +765,7 @@ describe("VcMenuList", () => {
       ],
       link: [
         `<VcMenuItem external-link="https://example.com" target="_blank">Link</VcMenuItem>`,
-        `<div id="menu-item-ID" class="vc-menu-item"><a href="https://example.com" target="_blank" tabindex="0" disabled="false" class="vc-menu-item__inner vc-menu-item__inner--size--md vc-menu-item__inner--color--primary"><!--v-if--><span class="vc-menu-item__content">Link</span><!--v-if--></a></div>`,
+        `<div id="menu-item-ID" class="vc-menu-item"><a href="https://example.com" target="_blank" rel="noopener noreferrer" tabindex="0" disabled="false" class="vc-menu-item__inner vc-menu-item__inner--size--md vc-menu-item__inner--color--primary"><!--v-if--><span class="vc-menu-item__content">Link</span><!--v-if--></a></div>`,
       ],
       routerLink: [
         `<VcMenuItem to="/account">Account</VcMenuItem>`,
