@@ -36,6 +36,16 @@ function getFonts(styles: IThemeStyles | undefined): ThemeFontType[] {
   return asList(styles?.fonts).filter((font) => typeof font?.family === "string" && FAMILY_REGEX.test(font.family));
 }
 
+/** The Google fonts' stylesheets, and the fonts whose files the theme names. */
+function splitFonts(styles: IThemeStyles | undefined): { hrefs: string[]; fileFonts: IThemeFileFont[] } {
+  const fonts = getFonts(styles);
+
+  return {
+    hrefs: fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl),
+    fileFonts: fonts.filter((font) => font.source === "file"),
+  };
+}
+
 /** Built here from a family and weights, so a theme never names a stylesheet. */
 export function getGoogleFontsUrl({ family, weights, italic }: IThemeGoogleFont): string {
   const valid = asList(weights).filter(isFontWeight);
@@ -162,17 +172,14 @@ export function getThemeFonts(
   styles: IThemeStyles,
   resolveUrl: (url: string) => string | undefined,
 ): { hrefs: string[]; css: string } {
-  const fonts = getFonts(styles);
-  const hrefs = fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl);
-  const faces = fonts
-    .filter((font) => font.source === "file")
-    .flatMap((font) =>
-      getFontFiles(font, resolveUrl).map(
-        ({ href, weight, style }) =>
-          `@font-face { font-family: "${font.family}"; src: url("${href}"); font-weight: ${weight}; ` +
-          `font-style: ${style}; font-display: swap; }`,
-      ),
-    );
+  const { hrefs, fileFonts } = splitFonts(styles);
+  const faces = fileFonts.flatMap((font) =>
+    getFontFiles(font, resolveUrl).map(
+      ({ href, weight, style }) =>
+        `@font-face { font-family: "${font.family}"; src: url("${href}"); font-weight: ${weight}; ` +
+        `font-style: ${style}; font-display: swap; }`,
+    ),
+  );
 
   return { hrefs, css: faces.join("\n") };
 }
@@ -190,18 +197,12 @@ export function setupThemeStyles(toAssetUrl: AssetUrlResolverType): void {
   let faces: FontFace[] = [];
 
   function applyFonts(styles: IThemeStyles | undefined, assetsBaseUrl: string | undefined): void {
-    const fonts = getFonts(styles);
+    const { hrefs, fileFonts } = splitFonts(styles);
 
-    replaceStylesheetLinks(
-      THEME_FONTS_ATTRIBUTE,
-      fonts.filter((font) => font.source === "google").map(getGoogleFontsUrl),
-      FONT_LOAD_WARNING,
-    );
+    replaceStylesheetLinks(THEME_FONTS_ATTRIBUTE, hrefs, FONT_LOAD_WARNING);
 
     faces.forEach((face) => document.fonts.delete(face));
-    faces = fonts
-      .filter((font) => font.source === "file")
-      .flatMap((font) => createFontFaces(font, (url) => toAssetUrl(url, assetsBaseUrl)));
+    faces = fileFonts.flatMap((font) => createFontFaces(font, (url) => toAssetUrl(url, assetsBaseUrl)));
     faces.forEach((face) => document.fonts.add(face));
   }
 

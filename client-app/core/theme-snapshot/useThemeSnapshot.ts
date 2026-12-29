@@ -93,7 +93,7 @@ function _useThemeSnapshot() {
     rejectedCssUrl.value = cssUrl;
   }
 
-  const hasNoTheme = computed(() => isNull.value && !draft.value);
+  const hasNoTheme = computed(() => isNull.value && (!draft.value || !!draft.value.isLookOnly));
 
   /** Off for a store without a theme too: its storefront looks as without Site Builder. */
   function isThemeApplied(): boolean {

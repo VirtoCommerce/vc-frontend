@@ -24,8 +24,20 @@ describe("readThemeDesign", () => {
     );
   });
 
+  it.each(["classic", "acme-dark"])("takes the bundled design %s", (name) => {
+    expect(readThemeDesign({ name, css: null })).toEqual({ name, fonts: [] });
+  });
+
+  it.each(["sb-test", "sb-test-draft", "acme--dark", ""])("ignores a design without CSS named '%s'", (name) => {
+    const warn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+
+    expect(readThemeDesign({ name })).toBeUndefined();
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ["another origin without a scheme", "//evil.example/api/site-builder/theme/css/abc.css"],
+    ["another origin behind a tab the URL parser drops", "/\t/evil.example/api/site-builder/theme/css/abc.css"],
     ["an absolute URL", "https://evil.example/api/site-builder/theme/css/abc.css"],
     ["another path", "/other/abc.css"],
     ["a step out of the endpoint", "/api/site-builder/theme/css/../abc.css"],

@@ -1,17 +1,15 @@
 import { isRecord } from "@/core/utilities/common";
-import { isThemeName } from "@/core/utilities/design/theme-folder";
+import { isBundledDesignName } from "@/core/utilities/design/theme-folder";
 import type { IThemeBuiltInDesign } from "./types";
 
 /**
- * A bundled design picked by name: a name that is not a theme's own, no CSS (a `null` one too, as a backend may
- * write it). Whether the name is bundled is the switch's call.
+ * A bundled design picked by name, with no CSS (a `null` one too, as a backend may write it). Whether the storefront
+ * has a design of that name is the switch's call.
  */
 export function toBuiltInDesign(value: unknown): IThemeBuiltInDesign | undefined {
   if (
     !isRecord(value) ||
-    typeof value.name !== "string" ||
-    value.name === "" ||
-    isThemeName(value.name) ||
+    !isBundledDesignName(value.name) ||
     (value.css ?? undefined) !== undefined ||
     (value.cssUrl ?? undefined) !== undefined
   ) {

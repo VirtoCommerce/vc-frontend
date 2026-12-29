@@ -246,7 +246,7 @@ export interface IThemeView {
   brand: IThemeBrand;
   palette?: IThemePalette;
   styles?: IThemeStyles;
-  /** Once an own design's CSS shows, `palette` is left out and `styles` are the design's; a bundled one keeps them. */
+  /** Once an own design's CSS shows, `palette` and `styles` are the design's; a bundled one keeps the theme's. */
   design?: IThemeViewDesign | IThemeBuiltInDesign;
   customSections: Record<string, ICustomSectionDefinition>;
   /** The published snapshot's; while it names none, the draft's, so a draft cannot widen where images come from. */

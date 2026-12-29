@@ -76,6 +76,8 @@ describe("startThemeSnapshot", () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     delete (window as unknown as Record<string, unknown>)[THEME_SNAPSHOT_GLOBAL];
+    useThemeSnapshot().setDraft(undefined);
+    window.history.replaceState(null, "", "/");
   });
 
   it("sends nothing without site_builder_enabled", () => {
@@ -101,17 +103,24 @@ describe("startThemeSnapshot", () => {
 
   it("has the look the designer signed a link to in place once settled, over the published one", async () => {
     window.history.replaceState(null, "", "/designer-preview?themePreview=link");
-    mockFetch({ design: { name: "soft" } });
+    let answerPreview!: (response: unknown) => void;
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise((resolve) => (answerPreview = resolve))));
     leaveBootRequest(Promise.resolve(snapshotResponse()));
+    const context = { storeId: STORE_ID, cultureName: "en-US" };
+    const onSettled = vi.fn();
 
     const boot = startThemeSnapshot({ domain: "localhost" });
-    boot?.prepare({ storeId: STORE_ID, cultureName: "en-US" });
-    await boot?.settle({ storeId: STORE_ID, cultureName: "en-US" });
+    boot?.prepare(context);
+    const settled = boot?.settle(context).then(onSettled);
+    await flushRequests();
+    expect(useThemeSnapshot().published.value?.publication).toBe(3);
+    expect(onSettled).not.toHaveBeenCalled();
+
+    answerPreview({ ok: true, json: () => Promise.resolve({ design: { name: "soft" } }) });
+    await settled;
 
     expect(useThemeSnapshot().theme.value?.design?.name).toBe("soft");
     expect(useThemeSnapshot().published.value?.publication).toBe(3);
-    useThemeSnapshot().setDraft(undefined);
-    window.history.replaceState(null, "", "/");
   });
 
   it("waits one limit, not two, when neither the signed link nor the snapshot answers", async () => {
@@ -124,13 +133,13 @@ describe("startThemeSnapshot", () => {
 
     const boot = startThemeSnapshot({ domain: "localhost" });
     boot?.prepare(context);
-    void boot?.settle(context).then(onSettled);
-    window.history.replaceState(null, "", "/");
+    const settled = boot?.settle(context).then(onSettled);
     await vi.advanceTimersByTimeAsync(THEME_SNAPSHOT_REFETCH_TIMEOUT_MS - 1);
     expect(onSettled).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
     expect(onSettled).toHaveBeenCalledOnce();
+    await settled;
   });
 
   it("keeps what the response says is at the permalink the inline script asked for", async () => {

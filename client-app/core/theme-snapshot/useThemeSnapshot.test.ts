@@ -47,6 +47,17 @@ describe("useThemeSnapshot", () => {
 
       expect(hasNoTheme.value).toBe(false);
     });
+
+    it("stays true for the look of a signed preview link, which shows all the same", async () => {
+      const { hasNoTheme, theme, setPublished, setDraft } = await loadThemeSnapshot();
+      const look = { palette: { light: { color_primary_500: "#look" } }, styles: { shadow: "none" } } as const;
+      setPublished(null);
+
+      setDraft({ ...look, design: { name: "soft", fonts: [] }, isLookOnly: true });
+
+      expect(hasNoTheme.value).toBe(true);
+      expect(theme.value).toMatchObject({ ...look, design: { name: "soft" } });
+    });
   });
 
   describe("a fork's boot that keeps a late snapshot for the next navigation", () => {

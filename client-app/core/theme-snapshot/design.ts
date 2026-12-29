@@ -146,7 +146,13 @@ export function setupThemeDesign(bundledDesign: string, hasWhiteLabelingPreset: 
   async function apply(design: ThemeDesignType | undefined): Promise<void> {
     if (isSameDesign(design, wanted)) {
       // Nothing to load: only the preset or the styles changed, and they follow the shown design.
-      if (design && !isBuiltInDesign(design) && toRaw(shownDesign.value) === wanted) {
+      if (
+        design &&
+        wanted &&
+        !isBuiltInDesign(design) &&
+        !isBuiltInDesign(wanted) &&
+        toRaw(shownDesign.value) === wanted
+      ) {
         wanted = design;
         setShownDesign(design);
       }

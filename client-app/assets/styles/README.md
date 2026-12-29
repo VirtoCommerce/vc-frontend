@@ -463,8 +463,8 @@ component (in that component's task) over a block file when several designs will
 A theme published in Site Builder may bring a design, which outranks the `design` setting. The theme snapshot names it
 in `design`:
 
-- An own design is kept in Site Builder instead of the repository, under a name that starts with `sb-`. Do not give a
-  bundled design's folder that prefix, or the two names can meet. The snapshot gives its CSS as a path of Site
+- An own design is kept in Site Builder instead of the repository, under a name that starts with `sb-`, which
+  `yarn check:designs` refuses for a bundled design's folder. The snapshot gives its CSS as a path of Site
   Builder's endpoint on the storefront's own origin (`/api/site-builder/theme/css/…`). It comes with its own fonts and
   palette, in place of the bundled design and its preset; a white labeling preset still wins.
 - A bundled design is `{ "name": "<bundled design>", "fonts": [] }`, with no `css` or `cssUrl`. The storefront loads
