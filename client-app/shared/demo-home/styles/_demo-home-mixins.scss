@@ -1,0 +1,25 @@
+// The demo home's looks that several of its blocks share, each value written once. Mixins only: a rule here would
+// be emitted once per consumer. A design's files cannot load this file: they write their own values.
+
+// The small capitals line above a title.
+@mixin demo-home-eyebrow {
+  @apply text-xs font-bold uppercase leading-tight tracking-[0.0625rem] text-[--link-color];
+}
+
+// A section's title, set through the kit typography's tokens.
+@mixin demo-home-title {
+  --vc-typography-font-size: 1.625rem;
+  --vc-typography-line-height: 1.8125rem;
+  --vc-typography-letter-spacing: 0;
+
+  @media (width >= theme("screens.lg")) {
+    --vc-typography-font-size: 1.875rem;
+    --vc-typography-line-height: 2.25rem;
+  }
+}
+
+// The dark ink surface (the quote, a card, a tile; the ink plate sets the same colours as its widget's). Each block's
+// dark file restates it.
+@mixin demo-home-ink {
+  @apply border-secondary-900 bg-secondary-900 text-additional-50;
+}

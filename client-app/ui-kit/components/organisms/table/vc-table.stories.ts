@@ -1,5 +1,6 @@
 import { computed, ref, watch } from "vue";
 import { VcBadge, VcCheckbox } from "@/ui-kit/components/atoms";
+import { VcActionMenu, VcChip, VcItemCard, VcMenuItem } from "@/ui-kit/components/molecules";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import { VcTable, VcTableColumn, VcWidget } from "..";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
@@ -22,6 +23,7 @@ interface IVcTableStoryArgs {
   skeletonRows?: number;
   bordered?: boolean;
   mobileBordered?: boolean;
+  mobileCards?: boolean;
   scrollable?: boolean;
   selectionMode?: VcTableSelectionModeType;
   selection?: VcTableSelectionKeyType[];
@@ -44,6 +46,10 @@ const meta: Meta<IVcTableStoryArgs> = {
     mobileBordered: {
       control: { type: "boolean" },
       description: "Show border around the mobile table",
+    },
+    mobileCards: {
+      control: { type: "boolean" },
+      type: { name: "boolean", required: false },
     },
     scrollable: {
       control: { type: "boolean" },
@@ -490,6 +496,71 @@ export const InWidget: StoryType = {
       description: {
         story: "A table inside a widget keeps the widget's padding and its own border.",
       },
+    },
+  },
+};
+
+// 4d. MobileCards
+const MOBILE_CARDS = (tableProps: string) => `<VcWidget title="Members" seamless-below="lg">
+  <VcTable ${tableProps} mobile-breakpoint="lg" mobile-cards bordered>
+    <template #mobile-item="{ item }">
+      <VcItemCard
+        :title="item.name"
+        to="/some/link"
+        :description="item.email"
+        :meta="[{ icon: 'shield-check', hiddenLabel: 'Role', text: item.role }]"
+      >
+        <template #actions>
+          <VcActionMenu :aria-label="\`Actions for \${item.name}\`">
+            <VcMenuItem color="secondary">Edit</VcMenuItem>
+            <VcMenuItem color="danger">Delete</VcMenuItem>
+          </VcActionMenu>
+        </template>
+
+        <template #status>
+          <VcChip :color="item.status === 'Active' ? 'success' : 'neutral'" variant="outline" size="sm" rounded>
+            {{ item.status }}
+          </VcChip>
+        </template>
+      </VcItemCard>
+    </template>
+
+    <VcTableColumn id="name" title="Name" row-header v-slot="{ item }">{{ item.name }}</VcTableColumn>
+    <VcTableColumn id="email" title="Email" v-slot="{ item }">{{ item.email }}</VcTableColumn>
+    <VcTableColumn id="role" title="Role" v-slot="{ item }">{{ item.role }}</VcTableColumn>
+    <VcTableColumn id="status" title="Status" v-slot="{ item }">{{ item.status }}</VcTableColumn>
+  </VcTable>
+</VcWidget>`;
+
+const mobileCardsRender = (args: IVcTableStoryArgs) => ({
+  components: { VcActionMenu, VcChip, VcItemCard, VcMenuItem, VcTable, VcTableColumn, VcWidget },
+  setup: () => ({ args }),
+  template: MOBILE_CARDS(':items="args.items" :loading="args.loading" :skeleton-rows="args.skeletonRows"'),
+});
+
+export const MobileCards: StoryType = {
+  args: { items: sampleItems },
+  render: mobileCardsRender,
+  parameters: {
+    controls: { exclude: ["mobileCards"] },
+    docs: {
+      description: {
+        story:
+          'Below `lg` the table turns into cards and the widget around them loses its plate. Three settings go together: `mobile-breakpoint="lg"` and `mobile-cards` on the table, `seamless-below="lg"` on the widget.',
+      },
+      source: { code: MOBILE_CARDS(':items="members"') },
+    },
+  },
+};
+
+export const MobileCardsLoading: StoryType = {
+  args: { items: [], loading: true, skeletonRows: 3 },
+  render: mobileCardsRender,
+  parameters: {
+    controls: { exclude: ["mobileCards"] },
+    docs: {
+      description: { story: "The skeleton takes the shape of the cards below `lg`." },
+      source: { code: MOBILE_CARDS(':items="members" :loading="loading" :skeleton-rows="3"') },
     },
   },
 };
