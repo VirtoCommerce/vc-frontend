@@ -70,6 +70,7 @@
       "unavailable_date": "Эта дата недоступна"
     },
     "labels": {
+      "actions": "Действия",
       "not_available": "Н/Д",
       "price_per_item": "Цена за единицу",
       "product": "Продукт",

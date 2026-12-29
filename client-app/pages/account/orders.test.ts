@@ -59,4 +59,25 @@ describe("orders page view", () => {
 
     expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(true);
   });
+
+  it("keeps the items view when another tab opens the orders", async () => {
+    const wrapper = openPage({});
+    const key = "orders-view-user-1";
+
+    localStorage.setItem(key, "orders");
+    window.dispatchEvent(
+      new StorageEvent("storage", { key, oldValue: "items", newValue: "orders", storageArea: localStorage }),
+    );
+    await nextTick();
+
+    expect(wrapper.findComponent({ name: "PurchasedProducts" }).exists()).toBe(true);
+  });
+
+  it("remembers the view for the next visit", async () => {
+    const wrapper = openPage({ status: "Completed" });
+    await nextTick();
+    wrapper.unmount();
+
+    expect(localStorage.getItem("orders-view-user-1")).toBe("orders");
+  });
 });

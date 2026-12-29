@@ -38,7 +38,10 @@ const route = useRoute();
 
 usePageHead({ title: computed(() => t("pages.account.orders.meta.title")) });
 
-const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders");
+// The last view is remembered for the next visit; another open tab does not switch this one.
+const view = useLocalStorage<OrdersViewType>(`orders-view-${user.value.id}`, "orders", {
+  listenToStorageChanges: false,
+});
 
 // A link with the orders list opens the orders, whichever view was the last one; Back can bring it to the open page.
 watch(
