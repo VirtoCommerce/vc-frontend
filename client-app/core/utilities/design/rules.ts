@@ -108,10 +108,11 @@ export function blockOf(className: string): string | undefined {
 /** `null` when a selector's last compound has a class of a component's block, otherwise why not. */
 function checkLastCompound(
   selector: string,
-  compound: selectorParser.Node[],
+  compounds: selectorParser.Node[][],
   blocks: ReadonlySet<string>,
 ): string | null {
-  const isStyled = compound.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
+  const last = compounds.at(-1) ?? [];
+  const isStyled = last.some((node) => node.type === "class" && blocks.has(blockOf(node.value) ?? ""));
 
   return isStyled ? null : `"${selector}" styles no block: its last compound has no class of a component's block`;
 }
@@ -148,14 +149,16 @@ function prefixKind(
 }
 
 function splitCompounds(selector: string): selectorParser.Node[][] {
-  const compounds: selectorParser.Node[][] = [[]];
+  let last: selectorParser.Node[] = [];
+  const compounds = [last];
 
   selectorParser((root) => {
     root.first.each((node) => {
       if (node.type === "combinator") {
-        compounds.push([]);
+        last = [];
+        compounds.push(last);
       } else {
-        compounds.at(-1)!.push(node);
+        last.push(node);
       }
     });
   }).processSync(selector);
@@ -200,7 +203,7 @@ export function checkStyledBlock(selector: string, blocks: ReadonlySet<string>):
 
   return matchesClass
     ? `"${selector}" matches [class] by presence, prefix or substring; name the class`
-    : checkLastCompound(selector, splitCompounds(selector).at(-1)!, blocks);
+    : checkLastCompound(selector, splitCompounds(selector), blocks);
 }
 
 /** The design's or the preset's html alone (`html[data-design="<name>"]`, `html.dark[data-preset="<name>"]`). */
@@ -275,7 +278,7 @@ export function checkPresetSelector(selector: string, preset: string, blocks: Re
     return `"${selector}": html, .dark, [data-preset] and [data-design] belong to the prefix only`;
   }
 
-  return checkLastCompound(selector, below.at(-1)!, blocks);
+  return checkLastCompound(selector, below, blocks);
 }
 
 /** The selector below the prefix; `keepCombinator` keeps a child or sibling combinator the file wrote first. */
@@ -312,7 +315,7 @@ export function hasCompoundBeforePrefix(selector: string, design: string): boole
 /** Sass keeps an escape in an interpolated property name, `#{"--x-c\\6f lor"}`; the browser reads `--x-color`. */
 export function unescapeIdent(name: string): string {
   return name.replaceAll(/\\([0-9a-f]{1,6})\s?|\\(.)/gi, (_match, hex: string | undefined, char: string | undefined) =>
-    hex ? codePoint(Number.parseInt(hex, 16)) : char!,
+    hex ? codePoint(Number.parseInt(hex, 16)) : (char ?? ""),
   );
 }
 
@@ -366,7 +369,7 @@ function setsColor(prop: string, value: string): boolean {
 /**
  * `null` when every colour in a value comes from preset variables: `var()` of a preset key (`--color-*`), a name in
  * `semantics` (a `_colors.scss` semantic, in a design also an app block's own token that the design sets in the
- * block's own file, `ownTokens`), a public `--vc-*` token or Tailwind's `--tw-*`, `color-mix()` or a relative colour
+ * block's own file), a public `--vc-*` token or Tailwind's `--tw-*`, `color-mix()` or a relative colour
  * of these, the keywords (`transparent` only where it is no origin) and a colour function or hex with alpha 0 that
  * is no origin; otherwise why not: the first foreign variable or literal.
  */
@@ -455,7 +458,7 @@ interface IColorPlace {
   isPreset?: boolean;
   /** No private variable at all, colour or not: in a preset stylesheet and a design's `_tokens.scss`. */
   noPrivate?: boolean;
-  /** In an app block's own file, that block (`ownBlockOf`): its own tokens are no private variables. */
+  /** The app block whose own file is checked: its own tokens are no private variables. */
   ownBlock?: string;
   /** In `_tokens.scss`, the blocks whose own tokens it may set, but for a colour (`--app-header-transition`). */
   tokenBlocks?: ReadonlySet<string>;
