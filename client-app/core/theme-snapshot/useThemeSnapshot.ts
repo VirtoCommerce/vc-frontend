@@ -48,7 +48,7 @@ function _useThemeSnapshot() {
       footer: parts?.footer ?? snapshot?.footer,
       brand: parts?.brand ?? snapshot?.brand ?? {},
       // An own design brings its own preset and styles, once its CSS is shown; a bundled one keeps the theme's.
-      palette: shownDesign.value ? undefined : palette,
+      palette: shownDesign.value ? shownDesign.value.preset : palette,
       styles: shownDesign.value ? shownDesign.value.styles : styles,
       design,
       customSections: parts?.customSections ?? snapshot?.customSections ?? {},

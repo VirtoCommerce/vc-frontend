@@ -99,6 +99,18 @@ describe("useThemeSnapshot", () => {
       setDraft({ palette: null });
       expect(theme.value?.palette).toBeUndefined();
     });
+
+    it("takes the shown own design's preset, and the theme's palette again once it is gone", async () => {
+      const { theme, setPublished, setShownDesign } = await loadThemeSnapshot();
+      const preset = { light: { color_primary_500: "#ocean" } };
+      setPublished({ ...THEME, snapshot: { ...THEME.snapshot, palette: PUBLISHED_PALETTE } });
+
+      setShownDesign({ name: "sb-ocean", fonts: [], preset });
+      expect(theme.value?.palette).toEqual(preset);
+
+      setShownDesign(undefined);
+      expect(theme.value?.palette).toEqual(PUBLISHED_PALETTE);
+    });
   });
 
   describe("theme styles", () => {
