@@ -1,7 +1,10 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, h, nextTick, ref, useTemplateRef } from "vue";
+import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import SecurityPage from "./security.vue";
+import type { Component } from "vue";
+import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
 
 type SignInMethodFixtureType = {
   name: string;
@@ -41,9 +44,12 @@ vi.mock("@/core/composables/useThemeContext", () => ({
   useThemeContext: () => ({ themeContext: ref({ storeSettings: { authenticationTypes: ["Passkey"] } }) }),
 }));
 
-vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", () => ({
-  useExtensionRegistry: () => ({ getContribution: () => ({}) }),
-}));
+vi.mock("@/shared/common/composables/extensionRegistry/useExtensionRegistry", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/shared/common/composables/extensionRegistry/useExtensionRegistry")>();
+
+  return { useExtensionRegistry: () => ({ ...original.useExtensionRegistry(), getContribution: () => ({}) }) };
+});
 
 vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: mocks.openModal }) }));
 
@@ -94,7 +100,7 @@ beforeEach(() => {
   Object.values(mocks).forEach((mock) => mock.mockReset());
 });
 
-function mountPage() {
+function mountPage(stubs: Record<string, Component | boolean> = {}) {
   return mount(SecurityPage, {
     attachTo: document.body,
     global: {
@@ -109,6 +115,7 @@ function mountPage() {
         VcWidget: { template: "<section><slot name='append' /><slot /></section>" },
         VcIcon: true,
         VcButton: VcButtonStub,
+        ...stubs,
       },
     },
   });
@@ -125,6 +132,21 @@ function createPasskeyMethod(overrides: Partial<SignInMethodFixtureType> = {}): 
     ...overrides,
   };
 }
+
+describe("security page — plugin widgets", () => {
+  it("renders a widget registered for the page", () => {
+    const { register, unregister } = useExtensionRegistry();
+    onTestFinished(() => unregister("accountSecurity", "test-widget"));
+    signInMethods.value = [];
+    register("accountSecurity", "test-widget", {
+      component: { template: `<div data-test-id="plugin-widget" />` },
+    });
+
+    const wrapper = mountPage({ ExtensionPoint: false, ExtensionPointList });
+
+    expect(wrapper.find("[data-test-id='plugin-widget']").exists()).toBe(true);
+  });
+});
 
 describe("security page — key action buttons", () => {
   beforeEach(() => {
