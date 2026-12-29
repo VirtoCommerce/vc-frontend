@@ -1,3 +1,5 @@
+import { decodeCssHex } from "@/core/utilities/css-escape";
+
 // CSS Syntax 3 tokens, read as Site Builder's `CssTokenizer` reads a theme's CSS, so that the preview refuses what
 // the server refuses.
 
@@ -39,7 +41,6 @@ export const BOM = "\uFEFF";
 
 const REPLACEMENT = "\uFFFD";
 const MAX_ESCAPE_HEX_DIGITS = 6;
-const MAX_CODE_POINT = 0x10ffff;
 /** With the `u` flag, only a surrogate without its pair, which UTF-8 cannot hold. */
 const LONE_SURROGATE_REGEX = /\p{Surrogate}/u;
 const PREPROCESS_REGEX = /\r\n?|\f|\0/g;
@@ -379,15 +380,13 @@ class CssReader {
       this.position++;
     }
 
-    const codePoint = Number.parseInt(this.text.slice(start, this.position), 16);
+    const hex = this.text.slice(start, this.position);
 
     if (isWhitespace(this.peek(0))) {
       this.position++;
     }
 
-    const isSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
-
-    return codePoint === 0 || codePoint > MAX_CODE_POINT || isSurrogate ? REPLACEMENT : String.fromCodePoint(codePoint);
+    return decodeCssHex(hex);
   }
 
   private startsNumber(offset: number): boolean {

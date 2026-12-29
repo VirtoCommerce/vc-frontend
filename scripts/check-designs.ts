@@ -17,6 +17,7 @@ import {
   dropShadowSteps,
   hasCompoundBeforePrefix,
   isCustomProperty,
+  layerOfFile,
   mediaProblem,
   ownBlockOf,
   readColorSemantics,
@@ -95,7 +96,7 @@ const LAYOUT = new Map([
 ]);
 const DESIGN_ATTRIBUTE = /data-design\s*=\s*["']?([\w-]+)/g;
 const COLORS_FILE = "client-app/assets/styles/_colors.scss";
-const PRESET_LAYER = "@layer vc.preset";
+const PRESET_LAYER = `@layer ${layerOfFile("preset", "app")}`;
 const LOAD_CSS = /load-css\(\s*(?:\$url\s*:\s*)?["']([^"']+)["']/g;
 
 /** At-rules a design file may emit; any other one, `@layer` or `@keyframes`, ships CSS out of its place. */
@@ -307,7 +308,7 @@ function shippedNodes(
 }
 
 function layerOf(kind: FileKindType, layer: OwnerType): string {
-  return kind === "tokens" ? "@layer theme" : `@layer vc.design.${layer}`;
+  return `@layer ${layerOfFile(kind, layer)}`;
 }
 
 function placeOf({ kind, layer: sublayer }: ICheckedFileType, design: string): string {

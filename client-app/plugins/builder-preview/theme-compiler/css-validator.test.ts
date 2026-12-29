@@ -13,6 +13,11 @@ function rule(declarations: string): string {
   return inLayer(`${HTML} .a { ${declarations} }`);
 }
 
+/** A rule below a layer and `depth - 1` conditional rules. */
+function nested(depth: number): string {
+  return inLayer(`${"@media print { ".repeat(depth - 1)}${HTML} { margin: 0 }${" }".repeat(depth - 1)}`);
+}
+
 function rulesOf(css: string): string[] {
   return [...new Set(validateThemeCss(css, "sb-test", ASSETS).map((error) => error.rule))];
 }
@@ -23,16 +28,24 @@ describe("validateThemeCss", () => {
     [
       "layer",
       "@media, @supports and @container",
-      inLayer(`@media print { @supports (gap: 0) { ${HTML} { gap: 0 } } }`),
+      inLayer(`@media print { @supports (gap: 0) { @container (width > 1px) { ${HTML} { gap: 0 } } } }`),
     ],
+    [
+      "layer",
+      "a named container's min-width",
+      inLayer(`@container category-products (min-width: 72rem) { ${HTML} .a { --category-products-columns: 5 } }`),
+    ],
+    ["layer", "an unnamed container's width range", inLayer(`@container (width < 56rem) { ${HTML} .a { gap: 0 } }`)],
     ["layer", "@keyframes outside a layer", "@keyframes a { from { opacity: 0 } 50%, to { opacity: 1 } }"],
     ["selector", "the theme's html", inLayer(`${HTML}, html.dark[data-design=sb-test] .a > .b { margin: 0 }`)],
     ["selector", "a preset's html", inLayer('html[data-preset="sb-test"] { --vc-a: 1px }', "vc.preset")],
     ["forbidden", "scroll-behavior", rule("scroll-behavior: smooth")],
     ["syntax", "flat rules", rule("margin: 0; padding: 0")],
     ["syntax", "@charset first", `@charset "utf-8";${rule("margin: 0")}`],
+    ["syntax", "rules nested 16 deep", nested(16)],
     ["size", "1 MiB", `/*${"a".repeat(1024 * 1024 - 4)}*/`],
     ["escapes", "an escaped brace in a selector", inLayer(`${HTML} .a\\{b { margin: 0 }`)],
+    ["escapes", "an escape that stands for no character", rule(String.raw`content: "\0 \d83d \110000"`)],
     ["escapes", "an escaped url name with a file of the library", rule(`background: u\\72l("${ASSETS}a.png")`)],
     ["BOM", "a byte order mark", `\uFEFF${rule("margin: 0")}`],
     ["CRLF", "Windows line breaks", inLayer(`\r\n${HTML} .a {\r\n margin: 0;\r\n padding: 0 }`)],
@@ -73,6 +86,7 @@ describe("validateThemeCss", () => {
     ["syntax", "an unclosed string", rule('content: "a\n')],
     ["syntax", "a brace that closes no block", "}"],
     ["syntax", "@charset after a rule", `${rule("margin: 0")}@charset "utf-8";`],
+    ["syntax", "rules nested 17 deep", nested(17)],
     ["size", "more than 1 MiB", `/*${"a".repeat(1024 * 1024 - 3)}*/`],
     ["size", "half of a surrogate pair", `/* ${LONE_SURROGATE} */`],
     ["url", "another host", rule('background: url("https://evil.example.com/a.png")')],

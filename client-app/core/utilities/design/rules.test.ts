@@ -73,4 +73,16 @@ describe("declarationProblem", () => {
 
     expect(check).toThrow();
   });
+
+  it("reads a colour token's name with its escapes", () => {
+    const rule = postcss.rule({
+      selector: 'html[data-preset="mercury"]',
+      nodes: [postcss.decl({ prop: String.raw`--vc-x-c\6f lor`, value: "var(--link-color)" })],
+    });
+    const place = { kind: "preset", name: "mercury" } as const;
+
+    expect(
+      declarationProblem(rule.first as Declaration, place, new Set(), new Set(["--link-color"]), new Set()),
+    ).toBeUndefined();
+  });
 });
