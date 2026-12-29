@@ -2,21 +2,23 @@ import postcss from "postcss";
 import colorsSource from "@/assets/styles/_colors.scss?raw";
 import { Logger } from "@/core/utilities";
 import {
+  blockNameProblem,
   checkFileSelector,
   checkPresetSelector,
   checkTokensSelector,
   declarationProblem,
   dropShadowSteps,
-  isOwnToken,
   mediaProblem,
+  ownBlockOf,
   readColorSemantics,
+  readOwnTokens,
   stripPrefix,
-  unescapeIdent,
 } from "@/core/utilities/design/rules";
 import { APP_LAYER, getThemeFiles, KIT_LAYER, PRESET_LAYER, THEME_LAYER } from "@/core/utilities/design/theme-folder";
 import { validateThemeCss } from "./css-validator";
 import { getDropShadows } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
+import type { FileKindType } from "@/core/utilities/design/rules";
 import type { IThemeFiles } from "@/core/utilities/design/theme-folder";
 import type { AnyNode, AtRule, Root, Rule } from "postcss";
 
@@ -41,12 +43,14 @@ export type LocateType = (node: AnyNode) => { file: string; line: number };
 type ReportType = (node: AnyNode | undefined, rule: string, message: string) => void;
 
 interface IPlace {
-  kind: "tokens" | "blocks" | "dark" | "preset";
+  kind: FileKindType | "preset";
   file: string;
   block: string;
   /** Every component's block, and the file's own even where no component defines it: `blockHints` reports that. */
   blocks: ReadonlySet<string>;
   layer: string;
+  /** The app block whose own tokens the file sets. */
+  ownBlock?: string;
 }
 
 export interface IThemeCssContext {
@@ -101,7 +105,7 @@ function isKeyframeStep(rule: Rule): boolean {
 function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
   const block = file.slice(file.lastIndexOf("/") + 1, -".scss".length);
   const blocks = BLOCKS.has(block) ? BLOCKS : new Set([...BLOCKS, block]);
-  const blockLayer = KIT_BLOCKS.has(block) ? KIT_LAYER : APP_LAYER;
+  const owner = KIT_BLOCKS.has(block) ? "kit" : "app";
 
   if (file === files.tokens) {
     return { kind: "tokens", file, block, blocks: BLOCKS, layer: THEME_LAYER };
@@ -112,7 +116,10 @@ function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
   }
 
   if (file.startsWith(files.blocks) || file.startsWith(files.dark)) {
-    return { kind: file.startsWith(files.dark) ? "dark" : "blocks", file, block, blocks, layer: blockLayer };
+    const kind = file.startsWith(files.dark) ? "dark" : "blocks";
+    const layer = owner === "kit" ? KIT_LAYER : APP_LAYER;
+
+    return { kind, file, block, blocks, layer, ownBlock: ownBlockOf(kind, owner, block) };
   }
 
   return undefined;
@@ -162,39 +169,16 @@ function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType)
   }
 }
 
-/** The app block whose own tokens a file sets: a block or dark file's in `vc.design.app`. */
-function ownBlockOf({ layer, block }: IPlace): string | undefined {
-  return layer === APP_LAYER ? block : undefined;
-}
-
-/** The app blocks' own tokens the theme sets, each in its block's file; semantics for its other design files. */
-function ownTokens(root: Root, placeOfNode: (node: AnyNode) => IPlace | undefined): Set<string> {
-  const names = new Set<string>();
-
-  root.walkDecls((node) => {
-    const at = placeOfNode(node);
-    const name = unescapeIdent(node.prop);
-
-    if (at && isOwnToken(name, ownBlockOf(at))) {
-      names.add(name);
-    }
-  });
-
-  return names;
-}
-
 /** A block or dark file named after no component's block. */
 function blockHints(paths: string[], files: IThemeFiles): IThemeViolation[] {
   return paths
     .map((path) => placeOf(path, files))
     .filter((place): place is IPlace => !!place && place.kind !== "tokens" && place.kind !== "preset")
-    .filter(({ block }) => !BLOCKS.has(block))
-    .map(({ file, block }) => ({
-      file,
-      line: 0,
-      rule: `${HINT}block`,
-      message: `.${block} is not a block of any component`,
-    }));
+    .flatMap(({ file, block }) => {
+      const message = blockNameProblem(block, BLOCKS);
+
+      return message ? [{ file, line: 0, rule: `${HINT}block`, message }] : [];
+    });
 }
 
 /**
@@ -205,7 +189,7 @@ function checkStyle(root: Root, { theme, paths, locate }: IThemeCssContext, repo
   const files = getThemeFiles(theme);
   const places = new Map(paths.map((path) => [path, placeOf(path, files)]));
   const place = (node: AnyNode) => places.get(locate(node).file);
-  const reads = new Set([...SEMANTICS, ...ownTokens(root, place)]);
+  const reads = new Set([...SEMANTICS, ...readOwnTokens(root, (node) => place(node)?.ownBlock)]);
 
   root.walkRules((rule) => {
     const at = place(rule);
@@ -223,7 +207,7 @@ function checkStyle(root: Root, { theme, paths, locate }: IThemeCssContext, repo
     }
 
     const semantics = at.kind === "preset" ? SEMANTICS : reads;
-    const declarationPlace = { kind: at.kind, name: theme, ownBlock: ownBlockOf(at) };
+    const declarationPlace = { kind: at.kind, name: theme, ownBlock: at.ownBlock };
     const problem = problemOf(() => declarationProblem(node, declarationPlace, BLOCKS, semantics, DROPS));
 
     if (problem) {

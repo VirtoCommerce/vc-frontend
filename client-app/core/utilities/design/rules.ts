@@ -315,7 +315,7 @@ export function hasCompoundBeforePrefix(selector: string, design: string): boole
 }
 
 /** Sass keeps an escape in an interpolated property name, `#{"--x-c\\6f lor"}`; the browser reads `--x-color`. */
-export function unescapeIdent(name: string): string {
+function unescapeIdent(name: string): string {
   return name.replaceAll(/\\([0-9a-f]{1,6})\s?|\\(.)/gi, (_match, hex: string | undefined, char: string | undefined) =>
     hex ? codePoint(Number.parseInt(hex, 16)) : (char ?? ""),
   );
@@ -413,7 +413,7 @@ export function checkColorValue(value: string, semantics: ReadonlySet<string>): 
 }
 
 /** An app block's own token, `--<block>-…`, in its block's own file (`blocks/<block>.scss`, `dark/<block>.scss`). */
-export function isOwnToken(name: string, block: string | undefined): boolean {
+function isOwnToken(name: string, block: string | undefined): boolean {
   return block !== undefined && name.startsWith(`--${block}-`);
 }
 
