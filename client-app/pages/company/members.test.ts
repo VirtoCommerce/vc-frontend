@@ -3,12 +3,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import { PlatformPermissions, XApiPermissions } from "@/core/enums";
 import Members from "./members.vue";
+import type { FacetItemType } from "@/core/types";
 import type { ExtendedContactType } from "@/shared/company";
 
 const mocks = await vi.hoisted(async () => {
   const { defineComponent, h, ref } = await import("vue");
 
+  const filtersOptions = {
+    props: { facets: Array, open: Boolean, appliedCount: Number, dirty: Boolean, loading: Boolean },
+    emits: ["update:facets", "update:open", "apply", "reset", "hide"],
+    setup: () => () => h("div"),
+  };
+
   return {
+    isMobile: ref(false),
+    selectableFacets: ref<FacetItemType[]>([]),
+    appliedFacets: ref<FacetItemType[]>([]),
+    numberOfFacetsApplied: ref(0),
+    calls: [] as string[],
+    DesktopFilters: defineComponent(filtersOptions),
+    MobileFilters: defineComponent({ ...filtersOptions }),
+    Chips: defineComponent({
+      props: { facets: Array },
+      emits: { remove: () => true, reset: () => true },
+      setup: () => () => h("div"),
+    }),
     contacts: ref<ExtendedContactType[]>([]),
     permissions: ref<string[]>([]),
     openModal: vi.fn(),
@@ -54,6 +73,11 @@ const mocks = await vi.hoisted(async () => {
   };
 });
 
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vueuse/core")>()),
+  useBreakpoints: () => ({ smaller: () => mocks.isMobile }),
+}));
+
 vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn(), resolve: () => ({ path: "/confirm" }) }) }));
 
 vi.mock("@/core/composables", () => ({
@@ -75,8 +99,6 @@ vi.mock("@/shared/account", async () => {
   };
 });
 
-vi.mock("@/shared/common", () => ({ FacetItem: mocks.Empty }));
-
 vi.mock("@/shared/company", async () => {
   const { ref } = await import("vue");
   return {
@@ -84,7 +106,10 @@ vi.mock("@/shared/company", async () => {
     InviteMemberModal: mocks.Empty,
     MemberCard: mocks.Card,
     MemberStatus: mocks.Empty,
+    MembersDesktopFilters: mocks.DesktopFilters,
     MembersDropdownMenu: mocks.Menu,
+    MembersFilterChips: mocks.Chips,
+    MembersMobileFilters: mocks.MobileFilters,
     translateRoleName: vi.fn(),
     useOrganizationContacts: () => ({
       loading: ref(false),
@@ -96,7 +121,10 @@ vi.mock("@/shared/company", async () => {
       roleIds: ref([]),
       statuses: ref([]),
       contacts: mocks.contacts,
-      fetchContacts: vi.fn(),
+      fetchContacts: () => {
+        mocks.calls.push("fetch");
+        return new Promise(() => {});
+      },
       resendInvite: mocks.resendInvite,
       removeMemberFromOrganization: mocks.removeMember,
     }),
@@ -112,10 +140,14 @@ vi.mock("@/shared/company/composables/useOrganizationContactsFilterFacets", asyn
   const { ref } = await import("vue");
   return {
     useOrganizationContactsFilterFacets: () => ({
-      selectableFacets: ref([]),
-      appliedFacets: ref([]),
+      selectableFacets: mocks.selectableFacets,
+      appliedFacets: mocks.appliedFacets,
       isFacetsDirty: ref(false),
-      numberOfFacetsApplied: ref(0),
+      numberOfFacetsApplied: mocks.numberOfFacetsApplied,
+      applyFacets: () => mocks.calls.push("applyFacets"),
+      resetFacets: () => mocks.calls.push("resetFacets"),
+      resetFacetItem: (item: object) => mocks.calls.push(`resetFacetItem ${JSON.stringify(item)}`),
+      resetSelectableToAppliedFacets: () => mocks.calls.push("restoreSelection"),
     }),
   };
 });
@@ -154,8 +186,6 @@ function mountPage() {
         VcButton: true,
         VcInput: true,
         VcEmptyView: true,
-        VcPopupSidebar: true,
-        VcIcon: true,
       },
     },
   });
@@ -174,6 +204,11 @@ beforeEach(() => {
   mocks.openModal.mockReturnValue(vi.fn());
   mocks.permissions.value = [XApiPermissions.CanEditOrganization];
   mocks.contacts.value = [contact("ann")];
+  mocks.isMobile.value = false;
+  mocks.selectableFacets.value = [];
+  mocks.appliedFacets.value = [];
+  mocks.numberOfFacetsApplied.value = 0;
+  mocks.calls.length = 0;
 });
 
 describe("company members page: mobile cards", () => {
@@ -292,5 +327,100 @@ describe("company members page: mobile cards", () => {
     await flushPromises();
 
     expect(mocks.resendInvite).toHaveBeenCalledExactlyOnceWith({ memberId: "ann", urlSuffix: "/confirm" });
+  });
+});
+
+describe("company members page: filters", () => {
+  function mountFilters(isMobile = false) {
+    mocks.isMobile.value = isMobile;
+    const { wrapper } = mountPage();
+    mocks.calls.length = 0;
+
+    return {
+      wrapper,
+      desktop: () => wrapper.findComponent(mocks.DesktopFilters),
+      mobile: () => wrapper.findComponent(mocks.MobileFilters),
+      current: () => wrapper.findComponent(isMobile ? mocks.MobileFilters : mocks.DesktopFilters),
+    };
+  }
+
+  it("keeps the filters open when the width crosses lg, both ways", async () => {
+    const { desktop, mobile } = mountFilters();
+
+    desktop().vm.$emit("update:open", true);
+    mocks.isMobile.value = true;
+    await flushPromises();
+    expect(desktop().exists()).toBe(false);
+    expect(mobile().props("open")).toBe(true);
+
+    mocks.isMobile.value = false;
+    await flushPromises();
+    expect(mobile().exists()).toBe(false);
+    expect(desktop().props("open")).toBe(true);
+    expect(mocks.calls).toEqual([]);
+  });
+
+  it.each([false, true])(
+    "restores the applied selection on hide, not on a plain close (mobile: %s)",
+    async (isMobile) => {
+      const { current } = mountFilters(isMobile);
+
+      current().vm.$emit("update:open", true);
+      await flushPromises();
+      current().vm.$emit("update:open", false);
+      await flushPromises();
+      expect(current().props("open")).toBe(false);
+      expect(mocks.calls).toEqual([]);
+
+      current().vm.$emit("update:open", true);
+      await flushPromises();
+      current().vm.$emit("hide");
+      await flushPromises();
+      expect(current().props("open")).toBe(false);
+      expect(mocks.calls).toEqual(["restoreSelection"]);
+    },
+  );
+
+  it.each([
+    ["apply", false, "applyFacets"],
+    ["apply", true, "applyFacets"],
+    ["reset", false, "resetFacets"],
+    ["reset", true, "resetFacets"],
+  ])("on %s (mobile: %s) starts the request before the panel restores the selection", (event, isMobile, first) => {
+    const { current } = mountFilters(isMobile);
+
+    current().vm.$emit(event);
+    current().vm.$emit("hide");
+
+    expect(mocks.calls).toEqual([first, "fetch", "restoreSelection"]);
+  });
+
+  it.each([false, true])("takes the selection of the filters (mobile: %s)", (isMobile) => {
+    const facets: FacetItemType[] = [{ label: "Role", paramName: "roleId", type: "terms", values: [] }];
+
+    mountFilters(isMobile).current().vm.$emit("update:facets", facets);
+
+    expect(mocks.selectableFacets.value).toEqual(facets);
+  });
+
+  it("shows the chips of the applied facets, and removes one or all", async () => {
+    const value = { label: "Buyer", value: "buyer", selected: true };
+    const facet: FacetItemType = { label: "Role", paramName: "roleId", type: "terms", values: [value] };
+    const { wrapper } = mountFilters();
+    const chips = () => wrapper.findComponent(mocks.Chips);
+
+    expect(chips().exists()).toBe(false);
+
+    mocks.appliedFacets.value = [facet];
+    mocks.numberOfFacetsApplied.value = 1;
+    await flushPromises();
+    expect(chips().props("facets")).toEqual([facet]);
+
+    chips().vm.$emit("remove", facet, value);
+    expect(mocks.calls).toEqual(['resetFacetItem {"paramName":"roleId","value":"buyer"}', "fetch"]);
+
+    mocks.calls.length = 0;
+    chips().vm.$emit("reset");
+    expect(mocks.calls).toEqual(["resetFacets", "fetch"]);
   });
 });

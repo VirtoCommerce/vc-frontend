@@ -18,139 +18,30 @@
       </VcButton>
     </div>
 
-    <!-- Mobile filters sidebar -->
-    <VcPopupSidebar :is-visible="isMobile && filtersVisible" @hide="hideFilters">
-      <div class="space-y-3.5">
-        <FacetItem v-for="(_, index) in selectableFacets" :key="index" v-model="selectableFacets[index]" />
-      </div>
-
-      <template #footer>
-        <VcButton
-          :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-          class="me-auto"
-          variant="outline"
-          color="secondary"
-          size="sm"
-          icon="reset"
-          :title="$t('common.buttons.reset')"
-          @click="
-            resetFilters();
-            hideFilters();
-          "
-        />
-
-        <VcButton
-          :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-          variant="outline"
-          size="sm"
-          min-width="6.25rem"
-          @click="hideFilters"
-        >
-          {{ $t("common.buttons.cancel") }}
-        </VcButton>
-
-        <VcButton
-          :disabled="!isFacetsDirty"
-          size="sm"
-          min-width="6.25rem"
-          @click="
-            applyFilters();
-            hideFilters();
-          "
-        >
-          {{ $t("common.buttons.apply") }}
-        </VcButton>
-      </template>
-    </VcPopupSidebar>
-
     <div class="flex flex-row items-center gap-x-2 lg:flex-row-reverse lg:gap-x-5">
-      <div class="relative">
-        <VcButton
-          ref="filtersButtonElement"
-          :disabled="contactsLoading"
-          :icon="isMobile"
-          :variant="isMobile ? 'solid' : 'outline'"
-          :min-width="numberOfFacetsApplied ? '4.25rem' : null"
-          @click="filtersVisible = !filtersVisible"
-        >
-          <VcIcon v-if="isMobile" name="filter" />
+      <MembersMobileFilters
+        v-if="isMobile"
+        v-model:facets="selectableFacets"
+        v-model:open="filtersVisible"
+        :applied-count="numberOfFacetsApplied"
+        :dirty="isFacetsDirty"
+        :loading="contactsLoading"
+        @apply="applyFilters"
+        @reset="resetFilters"
+        @hide="hideFilters"
+      />
 
-          <span v-else>{{ $t("common.buttons.filters") }}</span>
-
-          <template #append>
-            <transition :name="isMobile ? 'fade' : 'slide-fade-right'">
-              <VcBadge
-                v-if="numberOfFacetsApplied"
-                :color="contactsLoading ? 'neutral' : 'primary'"
-                :variant="isMobile ? 'outline' : 'solid'"
-                class="ms-1.5"
-                rounded
-              >
-                {{ numberOfFacetsApplied }}
-              </VcBadge>
-            </transition>
-          </template>
-        </VcButton>
-
-        <!-- Desktop filters dropdown -->
-        <div
-          v-if="filtersVisible && !isMobile"
-          ref="filtersDropdownElement"
-          class="absolute right-0 z-[1] mt-2 w-[27.5rem]"
-        >
-          <VcDialog dividers size="xs">
-            <VcDialogHeader @close="hideFilters">
-              {{ $t("pages.company.members.filters") }}
-            </VcDialogHeader>
-
-            <VcDialogContent>
-              <div class="flex gap-5">
-                <FacetItem
-                  v-for="(_, index) in selectableFacets"
-                  :key="index"
-                  v-model="selectableFacets[index]"
-                  class="w-0 grow"
-                />
-              </div>
-            </VcDialogContent>
-
-            <VcDialogFooter>
-              <VcButton
-                :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-                color="secondary"
-                variant="outline"
-                min-width="6.25rem"
-                @click="
-                  resetFilters();
-                  hideFilters();
-                "
-              >
-                {{ $t("common.buttons.reset") }}
-              </VcButton>
-
-              <VcButton
-                :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-                variant="outline"
-                min-width="6.25rem"
-                @click="hideFilters()"
-              >
-                {{ $t("common.buttons.cancel") }}
-              </VcButton>
-
-              <VcButton
-                :disabled="!isFacetsDirty"
-                min-width="6.25rem"
-                @click="
-                  applyFilters();
-                  hideFilters();
-                "
-              >
-                {{ $t("common.buttons.apply") }}
-              </VcButton>
-            </VcDialogFooter>
-          </VcDialog>
-        </div>
-      </div>
+      <MembersDesktopFilters
+        v-else
+        v-model:facets="selectableFacets"
+        v-model:open="filtersVisible"
+        :applied-count="numberOfFacetsApplied"
+        :dirty="isFacetsDirty"
+        :loading="contactsLoading"
+        @apply="applyFilters"
+        @reset="resetFilters"
+        @hide="hideFilters"
+      />
 
       <div class="flex grow">
         <VcInput
@@ -176,28 +67,12 @@
       </div>
     </div>
 
-    <!-- Filters chips -->
-    <div v-if="numberOfFacetsApplied" class="hidden flex-wrap gap-x-3 gap-y-2 lg:flex">
-      <template v-for="facet in appliedFacets">
-        <template v-for="facetValue in facet.values">
-          <VcChip
-            v-if="facetValue.selected"
-            :key="facet.paramName + facetValue.value"
-            color="secondary"
-            closable
-            @close="resetFilterItem(facet, facetValue)"
-          >
-            {{ facetValue.label }}
-          </VcChip>
-        </template>
-      </template>
-
-      <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
-        <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-        <VcIcon name="reset" />
-      </VcChip>
-    </div>
+    <MembersFilterChips
+      v-if="numberOfFacetsApplied"
+      :facets="appliedFacets"
+      @remove="resetFilterItem"
+      @reset="resetFilters"
+    />
 
     <!-- Empty view -->
     <VcEmptyView
@@ -320,8 +195,8 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, onClickOutside, useBreakpoints } from "@vueuse/core";
-import { computed, onMounted, ref, shallowRef } from "vue";
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useErrorsTranslator, usePageHead } from "@/core/composables";
@@ -330,13 +205,15 @@ import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { PlatformPermissions, XApiPermissions } from "@/core/enums";
 import { getFilterExpressionFromFacets } from "@/core/utilities";
 import { useUser } from "@/shared/account";
-import { FacetItem } from "@/shared/common";
 import {
   EditCustomerRoleModal,
   InviteMemberModal,
   MemberCard,
   MemberStatus,
+  MembersDesktopFilters,
   MembersDropdownMenu,
+  MembersFilterChips,
+  MembersMobileFilters,
   translateRoleName,
   useOrganizationContacts,
 } from "@/shared/company";
@@ -405,8 +282,6 @@ const { continue_shopping_link } = getModuleSettings({
 
 const localKeyword = ref("");
 const filtersVisible = ref(false);
-const filtersButtonElement = shallowRef<HTMLElement | null>(null);
-const filtersDropdownElement = shallowRef<HTMLElement | null>(null);
 
 const userCanEditOrganization = computed<boolean>(() => checkPermissions(XApiPermissions.CanEditOrganization));
 const userCanLoginOnBehalf = computed<boolean>(() => checkPermissions(PlatformPermissions.CanImpersonate));
@@ -719,14 +594,6 @@ function openEditCustomerRoleModal(contact: ExtendedContactType): void {
     },
   });
 }
-
-onClickOutside(
-  filtersDropdownElement,
-  () => {
-    filtersVisible.value = false;
-  },
-  { ignore: [filtersButtonElement] },
-);
 
 onMounted(() => {
   void fetchContacts();
