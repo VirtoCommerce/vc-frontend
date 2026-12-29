@@ -5743,6 +5743,9 @@ declare const ROUTES: {
     readonly SAVED_FOR_LATER: {
         readonly NAME: "SavedForLater";
     };
+    readonly ORDERS: {
+        readonly NAME: "Orders";
+    };
     readonly ORDER_DETAILS: {
         readonly NAME: "OrderDetails";
     };
