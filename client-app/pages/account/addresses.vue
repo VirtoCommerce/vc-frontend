@@ -7,9 +7,9 @@
       </VcTypography>
 
       <VcButton v-if="addresses.length" size="sm" variant="outline" @click="openAddOrUpdateAddressModal()">
-        <span class="addresses__add-short">{{ $t("common.buttons.add_new") }}</span>
+        <span class="addresses__add-label addresses__add-label--short">{{ $t("common.buttons.add_new") }}</span>
 
-        <span class="addresses__add-full">{{ $t("common.buttons.add_new_address") }}</span>
+        <span class="addresses__add-label addresses__add-label--full">{{ $t("common.buttons.add_new_address") }}</span>
       </VcButton>
     </div>
 
@@ -221,10 +221,7 @@ function removeAddress(address: MemberAddressFieldsFragment): void {
           single: true,
         });
 
-        /**
-         * If you were on the last page, and after deleting the product
-         * the number of pages has decreased, go to the previous page
-         */
+        // Deleting the only address of the last page: go to the previous one.
         if (previousPagesCount > 1 && previousPagesCount === page.value && previousPagesCount > pages.value) {
           page.value -= 1;
         }
@@ -248,15 +245,17 @@ onMounted(async () => {
     @apply flex items-center justify-between;
   }
 
-  &__add-short {
-    @media (width >= theme("screens.sm")) {
-      @apply hidden;
+  &__add-label {
+    &--short {
+      @media (width >= theme("screens.sm")) {
+        @apply hidden;
+      }
     }
-  }
 
-  &__add-full {
-    @media (width < theme("screens.sm")) {
-      @apply hidden;
+    &--full {
+      @media (width < theme("screens.sm")) {
+        @apply hidden;
+      }
     }
   }
 

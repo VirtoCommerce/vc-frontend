@@ -12,7 +12,7 @@
       </div>
 
       <VcFilePicker
-        :disabled="saving || uploading || disabled || fileOptions.unavailable"
+        :disabled="isSaving || isUploading || disabled || fileOptions.unavailable"
         :files="files"
         class="company-logo-editor__picker"
         v-bind="fileOptions"
@@ -28,13 +28,13 @@
               />
             </div>
 
-            <VcButton icon="edit" :loading="uploading" @click="openFilePicker" />
+            <VcButton icon="edit" :loading="isUploading" @click="openFilePicker" />
 
             <VcButton
               v-if="whiteLabelingLogoUrl !== newLogoUrl"
               icon="save-v2"
               class="company-logo-editor__action"
-              :loading="saving"
+              :loading="isSaving"
               @click="saveLogo"
             />
 
@@ -43,7 +43,7 @@
               icon="delete-thin"
               class="company-logo-editor__action"
               :disabled="!isOrganizationLogoUploaded"
-              :loading="saving"
+              :loading="isSaving"
               @click="openDeleteLogoModal"
             />
           </div>
@@ -80,7 +80,7 @@ import { useOrganizationLogo } from "../composables/useOrganizationLogo";
 
 interface IProps {
   organizationId: string;
-  /** Blocks picking a file. */
+  /** Disables the file picker. */
   disabled?: boolean;
 }
 
@@ -102,13 +102,17 @@ const {
 } = useFiles(DEFAULT_COMPANY_FILES_SCOPE);
 const { whiteLabelingLogoUrl, fetchWhiteLabelingSettings, isOrganizationLogoUploaded } = useWhiteLabeling();
 const newLogoUrl = ref(isOrganizationLogoUploaded.value ? whiteLabelingLogoUrl.value : "");
-const { loading: saving, updateLogo } = useOrganizationLogo();
+const { loading: isSaving, updateLogo } = useOrganizationLogo();
 const { openModal, closeModal } = useModal();
 const notifications = useNotifications();
 
-const uploading = computed(() => files.value.some(isUploadingFile));
+const isUploading = computed(() => files.value.some(isUploadingFile));
 
 async function saveLogo(): Promise<void> {
+  if (!props.organizationId) {
+    return;
+  }
+
   await updateLogo(props.organizationId, newLogoUrl.value);
   await fetchWhiteLabelingSettings();
 
@@ -130,6 +134,10 @@ function openDeleteLogoModal() {
       title: t("shared.company.delete_logo_modal.title"),
       text: t("shared.company.delete_logo_modal.message"),
       onConfirm() {
+        if (!props.organizationId) {
+          return;
+        }
+
         void deleteLogo();
         closeModal();
       },

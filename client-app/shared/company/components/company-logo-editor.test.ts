@@ -4,8 +4,6 @@ import { createI18n } from "vue-i18n";
 import enMessages from "@/ui-kit/locales/en.json";
 import CompanyLogoEditor from "./company-logo-editor.vue";
 
-// Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
-// own top-level bindings exist.
 const mocks = await vi.hoisted(async () => {
   const { computed, defineComponent, h, ref } = await import("vue");
   const files = ref<FileType[]>([]);
@@ -21,8 +19,9 @@ const mocks = await vi.hoisted(async () => {
     savedLogoUrl: ref(""),
     logoUploaded: ref(false),
     fetchWhiteLabelingSettings: vi.fn(),
-    saving: ref(false),
+    isSaving: ref(false),
     updateLogo: vi.fn(),
+    notify: vi.fn(),
     openModal: vi.fn(),
     closeModal: vi.fn(),
     FilePicker: defineComponent({
@@ -77,12 +76,14 @@ vi.mock("@/shared/files", () => ({
 }));
 
 vi.mock("../composables/useOrganizationLogo", () => ({
-  useOrganizationLogo: () => ({ loading: mocks.saving, updateLogo: mocks.updateLogo }),
+  useOrganizationLogo: () => ({ loading: mocks.isSaving, updateLogo: mocks.updateLogo }),
 }));
 vi.mock("@/shared/modal", () => ({
   useModal: () => ({ openModal: mocks.openModal, closeModal: mocks.closeModal }),
 }));
-vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn(), warning: vi.fn() }) }));
+vi.mock("@/shared/notification", () => ({
+  useNotifications: () => ({ success: mocks.notify, warning: mocks.notify }),
+}));
 vi.mock("@/ui-kit/components", () => ({ VcConfirmationModal: mocks.Modal }));
 
 const SLOT = { template: "<div><slot /></div>" };
@@ -133,7 +134,7 @@ beforeEach(() => {
   mocks.files.value = [];
   mocks.savedLogoUrl.value = "";
   mocks.logoUploaded.value = false;
-  mocks.saving.value = false;
+  mocks.isSaving.value = false;
   mocks.fileOptions.value = { allowedExtensions: [], maxFileSize: 0, maxFileCount: 0, unavailable: false };
   vi.resetAllMocks();
 });
@@ -168,11 +169,11 @@ describe("CompanyLogoEditor", () => {
   it("disables the logo picker while the logo is being saved, and on demand", async () => {
     const { wrapper, picker } = await mountEditor();
 
-    mocks.saving.value = true;
+    mocks.isSaving.value = true;
     await flushPromises();
     expect(picker().props("disabled")).toBe(true);
 
-    mocks.saving.value = false;
+    mocks.isSaving.value = false;
     await wrapper.setProps({ disabled: true });
     expect(picker().props("disabled")).toBe(true);
   });
@@ -247,5 +248,67 @@ describe("CompanyLogoEditor", () => {
     await flushPromises();
 
     expect(button("delete-thin")!.props("disabled")).toBe(true);
+  });
+
+  it("shows on the edit button that a logo is uploading, on the save button that it is being saved", async () => {
+    const { picker, button } = await mountEditor();
+    uploadAs({ status: "uploaded", id: "f-1", url: "/logo.png" });
+    picker().vm.$emit("addFiles", [newFile("logo.png")]);
+    await flushPromises();
+    const loading = () => ["edit", "save-v2"].map((icon) => button(icon)!.props("loading"));
+
+    expect(loading()).toEqual([false, false]);
+
+    mocks.files.value = [{ ...newFile("b.png"), status: "uploading" }];
+    await flushPromises();
+    expect(loading()).toEqual([true, false]);
+
+    mocks.files.value = [];
+    mocks.isSaving.value = true;
+    await flushPromises();
+    expect(loading()).toEqual([false, true]);
+  });
+
+  it("shows on the delete button that the logo is being deleted", async () => {
+    mocks.savedLogoUrl.value = "/saved.png";
+    mocks.logoUploaded.value = true;
+    const { button } = await mountEditor();
+    expect(button("delete-thin")!.props("loading")).toBe(false);
+
+    mocks.isSaving.value = true;
+    await flushPromises();
+    expect(button("delete-thin")!.props("loading")).toBe(true);
+  });
+
+  it("does not save a logo after the session has lost the organization", async () => {
+    const { wrapper, picker, button } = await mountEditor();
+    uploadAs({ status: "uploaded", id: "f-1", url: "/logo.png" });
+    picker().vm.$emit("addFiles", [newFile("logo.png")]);
+    await flushPromises();
+
+    await wrapper.setProps({ organizationId: "" });
+    button("save-v2")!.vm.$emit("click");
+    await flushPromises();
+
+    expect(mocks.updateLogo).not.toHaveBeenCalled();
+    expect(mocks.notify).not.toHaveBeenCalled();
+    expect(mocks.files.value).toHaveLength(1);
+  });
+
+  it("does not delete the logo, nor close the dialog, after the session has lost the organization", async () => {
+    mocks.savedLogoUrl.value = "/saved.png";
+    mocks.logoUploaded.value = true;
+    const { wrapper, preview, button } = await mountEditor();
+
+    button("delete-thin")!.vm.$emit("click");
+    await wrapper.setProps({ organizationId: "" });
+    mocks.openModal.mock.lastCall![0].props.onConfirm();
+    await flushPromises();
+
+    expect(mocks.closeModal).not.toHaveBeenCalled();
+    expect(mocks.removeFiles).not.toHaveBeenCalled();
+    expect(mocks.updateLogo).not.toHaveBeenCalled();
+    expect(mocks.notify).not.toHaveBeenCalled();
+    expect(preview().exists()).toBe(true);
   });
 });

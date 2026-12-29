@@ -6,9 +6,13 @@
       </VcTypography>
 
       <VcButton v-if="editable" size="sm" variant="outline" @click="openAddOrUpdateCompanyAddressModal()">
-        <span class="company-addresses__add-short">{{ $t("pages.company.info.buttons.add_new_address_mobile") }}</span>
+        <span class="company-addresses__add-label company-addresses__add-label--short">{{
+          $t("pages.company.info.buttons.add_new_address_mobile")
+        }}</span>
 
-        <span class="company-addresses__add-full">{{ $t("pages.company.info.buttons.add_new_address") }}</span>
+        <span class="company-addresses__add-label company-addresses__add-label--full">{{
+          $t("pages.company.info.buttons.add_new_address")
+        }}</span>
       </VcButton>
     </div>
 
@@ -173,7 +177,7 @@ const columns = computed<VcTableColumnType[]>(() => {
     {
       id: "isFavorite",
       sortable: false,
-      classes: "company-addresses__favorite-column",
+      classes: "company-addresses__column company-addresses__column--favorite",
     },
     {
       id: "line1",
@@ -183,13 +187,13 @@ const columns = computed<VcTableColumnType[]>(() => {
     {
       id: "countryName",
       title: t("pages.company.info.labels.country"),
-      classes: "company-addresses__country-column",
+      classes: "company-addresses__column company-addresses__column--country",
     },
     {
       id: "postalCode",
       title: t("pages.company.info.labels.zip"),
       align: "center",
-      classes: "company-addresses__zip-column",
+      classes: "company-addresses__column company-addresses__column--zip",
     },
     {
       id: "description",
@@ -200,7 +204,7 @@ const columns = computed<VcTableColumnType[]>(() => {
       id: "isDefault",
       title: t("pages.company.info.labels.default"),
       align: "center",
-      classes: "company-addresses__default-column",
+      classes: "company-addresses__column company-addresses__column--default",
     },
   ];
 
@@ -209,7 +213,7 @@ const columns = computed<VcTableColumnType[]>(() => {
       id: "id",
       title: t("pages.company.info.labels.actions"),
       align: "center",
-      classes: "company-addresses__actions-column",
+      classes: "company-addresses__column company-addresses__column--actions",
     });
   }
 
@@ -244,6 +248,10 @@ function openDeleteAddressModal(address: MemberAddressType): void {
       text: t("common.messages.confirm_delete_address"),
 
       async onConfirm() {
+        if (!props.organizationId) {
+          return;
+        }
+
         const previousPagesCount = pages.value;
 
         await removeAddresses([address]);
@@ -254,10 +262,7 @@ function openDeleteAddressModal(address: MemberAddressType): void {
           single: true,
         });
 
-        /**
-         * If you were on the last page, and after deleting the product
-         * the number of pages has decreased, go to the previous page
-         */
+        // Deleting the only address of the last page: go to the previous one.
         if (previousPagesCount > 1 && previousPagesCount === page.value && previousPagesCount > pages.value) {
           page.value -= 1;
         }
@@ -275,6 +280,10 @@ function openAddOrUpdateCompanyAddressModal(address?: MemberAddressType): void {
       address,
       loading,
       async onResult(updatedAddress: MemberAddressType): Promise<void> {
+        if (!props.organizationId) {
+          return;
+        }
+
         updatedAddress.addressType = AddressType.BillingAndShipping;
 
         await addOrUpdateAddresses([updatedAddress]);
@@ -308,33 +317,37 @@ async function toggleFavoriteAddress(isFavoriteAddress: boolean, addressId?: str
     @apply mb-4 flex items-center justify-between gap-3;
   }
 
-  &__add-short {
-    @media (width >= theme("screens.sm")) {
-      @apply hidden;
+  &__add-label {
+    &--short {
+      @media (width >= theme("screens.sm")) {
+        @apply hidden;
+      }
+    }
+
+    &--full {
+      @media (width < theme("screens.sm")) {
+        @apply hidden;
+      }
     }
   }
 
-  &__add-full {
-    @media (width < theme("screens.sm")) {
-      @apply hidden;
+  &__column {
+    &--favorite {
+      @apply w-14;
     }
-  }
 
-  &__favorite-column {
-    @apply w-14;
-  }
+    &--country {
+      @apply w-32;
+    }
 
-  &__country-column {
-    @apply w-32;
-  }
+    &--zip,
+    &--default {
+      @apply w-28;
+    }
 
-  &__zip-column,
-  &__default-column {
-    @apply w-28;
-  }
-
-  &__actions-column {
-    @apply w-20;
+    &--actions {
+      @apply w-20;
+    }
   }
 
   &__row {

@@ -5,8 +5,6 @@ import { AddressType } from "@/core/enums";
 import CompanyAddresses from "./company-addresses.vue";
 import type { MemberAddressType } from "@/core/api/graphql/types";
 
-// Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
-// own top-level bindings exist.
 const mocks = await vi.hoisted(async () => {
   const { defineComponent, h, ref } = await import("vue");
   const cardProps = { address: { type: Object, required: true } } as const;
@@ -20,6 +18,9 @@ const mocks = await vi.hoisted(async () => {
     useAddresses: vi.fn(),
     addToFavorite: vi.fn(),
     removeFromFavorite: vi.fn(),
+    updateMemberAddresses: vi.fn(),
+    deleteMemberAddresses: vi.fn(),
+    notify: vi.fn(),
     openModal: vi.fn(),
     closeModal: vi.fn(),
     addOrUpdateAddresses: vi.fn(),
@@ -68,29 +69,47 @@ const mocks = await vi.hoisted(async () => {
   };
 });
 
-vi.mock("../composables/useCurrentOrganizationAddresses", () => ({
-  useCurrentOrganizationAddresses: (organizationId: () => string, itemsPerPage: number) => {
-    mocks.useAddresses(organizationId(), itemsPerPage);
+vi.mock("../composables/useCurrentOrganizationAddresses", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../composables/useCurrentOrganizationAddresses")>();
 
-    return {
-      addresses: mocks.addresses,
-      sort: mocks.sort,
-      page: mocks.page,
-      pages: mocks.pages,
-      removeAddresses: mocks.removeAddresses,
-      addOrUpdateAddresses: mocks.addOrUpdateAddresses,
-      addAddressToFavorite: mocks.addToFavorite,
-      removeAddressFromFavorite: mocks.removeFromFavorite,
-      loading: mocks.loading,
-    };
-  },
+  return {
+    useCurrentOrganizationAddresses: (organizationId: () => string, itemsPerPage: number) => {
+      const { addOrUpdateAddresses, removeAddresses } = original.useCurrentOrganizationAddresses(organizationId);
+
+      mocks.useAddresses(organizationId(), itemsPerPage);
+      mocks.addOrUpdateAddresses.mockImplementation(addOrUpdateAddresses);
+      mocks.removeAddresses.mockImplementation(removeAddresses);
+
+      return {
+        addresses: mocks.addresses,
+        sort: mocks.sort,
+        page: mocks.page,
+        pages: mocks.pages,
+        removeAddresses: mocks.removeAddresses,
+        addOrUpdateAddresses: mocks.addOrUpdateAddresses,
+        addAddressToFavorite: mocks.addToFavorite,
+        removeAddressFromFavorite: mocks.removeFromFavorite,
+        loading: mocks.loading,
+      };
+    },
+  };
+});
+
+vi.mock("@/core/api/graphql/account", () => ({
+  addAddressToFavorites: vi.fn(),
+  deleteMemberAddresses: mocks.deleteMemberAddresses,
+  removeAddressFromFavorites: vi.fn(),
+  updateMemberAddresses: mocks.updateMemberAddresses,
 }));
-
+vi.mock("@/core/api/graphql/organization", async () => {
+  const { ref } = await import("vue");
+  return { useGetCurrentOrganizationAddressesQuery: () => ({ result: ref(), loading: ref(false) }) };
+});
 vi.mock("@/shared/account/components/address-dropdown-menu.vue", () => ({ default: mocks.Menu }));
 vi.mock("./add-or-update-company-address-modal.vue", () => ({ default: mocks.Modal }));
 vi.mock("./company-address-card.vue", () => ({ default: mocks.Card }));
 vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: mocks.openModal }) }));
-vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn() }) }));
+vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: mocks.notify }) }));
 
 const i18n = createI18n({
   legacy: false,
@@ -278,7 +297,7 @@ describe("CompanyAddresses", () => {
     mocks.addresses.value = [plain];
     mocks.page.value = 2;
     mocks.pages.value = 2;
-    mocks.removeAddresses.mockImplementation(() => {
+    mocks.deleteMemberAddresses.mockImplementation(() => {
       mocks.pages.value = 1;
     });
 
@@ -313,4 +332,30 @@ describe("CompanyAddresses", () => {
     expect(mocks.sort.value).toEqual({ column: "line1", direction: "asc" });
     expect(mocks.page.value).toBe(1);
   });
+
+  it.each([
+    ["edit", "onResult", mocks.updateMemberAddresses],
+    ["delete", "onConfirm", mocks.deleteMemberAddresses],
+  ])(
+    "sends no %s and keeps the dialog open after the session has lost the organization",
+    async (event, done, request) => {
+      mocks.addresses.value = [plain];
+      const { wrapper, menus } = mountAddresses();
+
+      menus()[0].vm.$emit(event);
+      const { props } = mocks.openModal.mock.lastCall![0];
+
+      await wrapper.setProps({ organizationId: "" });
+      await props[done]({ ...plain });
+      expect(request).not.toHaveBeenCalled();
+      expect(mocks.notify).not.toHaveBeenCalled();
+      expect(mocks.closeModal).not.toHaveBeenCalled();
+
+      await wrapper.setProps({ organizationId: "org-1" });
+      await props[done]({ ...plain });
+      expect(request).toHaveBeenCalledOnce();
+      expect(mocks.notify).toHaveBeenCalledOnce();
+      expect(mocks.closeModal).toHaveBeenCalledOnce();
+    },
+  );
 });

@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
 import MembersFilterChips from "./members-filter-chips.vue";
 import type { FacetItemType } from "@/core/types";
@@ -31,6 +31,8 @@ function mountChips() {
 
   return { wrapper, chips: () => wrapper.findAllComponents(ChipStub) };
 }
+
+enableAutoUnmount(afterEach);
 
 describe("MembersFilterChips", () => {
   it("shows a closable chip per selected value, then the reset chip", () => {

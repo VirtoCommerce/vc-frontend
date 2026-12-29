@@ -25,8 +25,7 @@
     </div>
 
     <div class="members__toolbar">
-      <MembersMobileFilters
-        v-if="isMobile"
+      <MembersFilters
         v-model:facets="selectableFacets"
         v-model:open="filtersVisible"
         :applied-count="numberOfFacetsApplied"
@@ -34,19 +33,7 @@
         :loading="contactsLoading"
         @apply="applyFilters"
         @reset="resetFilters"
-        @hide="hideFilters"
-      />
-
-      <MembersDesktopFilters
-        v-else
-        v-model:facets="selectableFacets"
-        v-model:open="filtersVisible"
-        :applied-count="numberOfFacetsApplied"
-        :dirty="isFacetsDirty"
-        :loading="contactsLoading"
-        @apply="applyFilters"
-        @reset="resetFilters"
-        @hide="hideFilters"
+        @hide="resetSelectableToAppliedFacets"
       />
 
       <div class="members__search">
@@ -204,7 +191,6 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -219,10 +205,9 @@ import {
   InviteMemberModal,
   MemberCard,
   MemberStatus,
-  MembersDesktopFilters,
   MembersDropdownMenu,
   MembersFilterChips,
-  MembersMobileFilters,
+  MembersFilters,
   translateRoleName,
   useOrganizationContacts,
 } from "@/shared/company";
@@ -279,11 +264,8 @@ const {
 const { roles: assignableRoles, loading: assignableRolesLoading } = useAssignableCompanyRoles(organization.value!.id);
 const { openModal } = useModal();
 const router = useRouter();
-const breakpoints = useBreakpoints(breakpointsTailwind);
 const notifications = useNotifications();
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
-
-const isMobile = breakpoints.smaller("lg");
 
 const { continue_shopping_link } = getModuleSettings({
   [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
@@ -412,11 +394,6 @@ function resetFiltersWithKeyword() {
   localKeyword.value = "";
   keyword.value = "";
   void resetFilters();
-}
-
-function hideFilters() {
-  filtersVisible.value = false;
-  resetSelectableToAppliedFacets();
 }
 
 function openInviteModal() {

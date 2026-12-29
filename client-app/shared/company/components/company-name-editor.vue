@@ -2,7 +2,7 @@
   <VcWidget class="company-name-editor" size="lg">
     <VcInput
       v-model="companyName"
-      :disabled="!editable || saving || loading"
+      :disabled="!editable || isSaving || loading"
       :error="!!errors[0]"
       :message="errors[0]"
       :label="$t('pages.company.info.labels.company_name')"
@@ -13,7 +13,7 @@
       <template v-if="editable" #append>
         <VcButton
           :disabled="!meta.valid || !meta.dirty"
-          :loading="saving || loading"
+          :loading="isSaving || loading"
           class="company-name-editor__save"
           icon="save-v2"
           @click="save"
@@ -41,7 +41,7 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { loading: saving, updateOrganization } = useOrganization();
+const { loading: isSaving, updateOrganization } = useOrganization();
 
 const {
   meta,
