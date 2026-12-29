@@ -1,11 +1,28 @@
+// Where a row takes its compact look on a phone. A copy of the card's condition: keep it as in
+// ui-kit/styles/_product-card-compact.scss.
+@mixin compact-row {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
+
 // Soft's loading row is the row's flat plate, with the card's corners, on a neutral-100 hairline at every width, with
-// a pill for the button and, from containers.lg, an 80px photo. It draws no maker line.
+// a pill for the button and, from containers.lg, an 80px photo. It draws a maker line in the compact row only.
 .product-skeleton-list {
   // The loaded row's add-to-cart widths (blocks/product-card.scss): the wide row's cell, and under containers.4xl the
   // larger one the cell takes up to and the smaller one it takes no less than.
   $cart-width: 10.5rem;
   $cart-min-width: 9.375rem;
   $cart-max-width: 13.75rem;
+  $compact: "";
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
 
   &__wrapper {
     @apply gap-x-3 rounded-[var(--vc-product-card-radius,var(--vc-radius))] border border-neutral-100 px-4 py-3 shadow-none outline-0;
@@ -34,6 +51,16 @@
     @container (min-width: theme("containers.4xl")) {
       grid-template-columns: min-content 1fr 7rem 8.75rem $cart-width auto;
     }
+
+    // The compact row's layout is the app's in both designs: here and below, what soft sets for its own rows goes back
+    // to it.
+    #{$compact} & {
+      @include compact-row {
+        grid-template: revert-layer;
+        column-gap: revert-layer;
+        padding: revert-layer;
+      }
+    }
   }
 
   &__image {
@@ -42,11 +69,27 @@
     @container (width < theme("containers.lg")) {
       @apply hidden;
     }
+
+    #{$compact} & {
+      @include compact-row {
+        display: revert-layer;
+        width: revert-layer;
+        height: revert-layer;
+      }
+    }
   }
 
   &__maker,
   &__quantity {
     @apply hidden;
+  }
+
+  &__maker {
+    #{$compact} & {
+      @include compact-row {
+        display: revert-layer;
+      }
+    }
   }
 
   &__stock {
@@ -59,11 +102,24 @@
     @container (width < theme("containers.4xl")) {
       @apply mt-2.5 flex-row self-center;
     }
+
+    #{$compact} & {
+      @include compact-row {
+        margin-top: revert-layer;
+      }
+    }
   }
 
   &__actions {
     @container (width < theme("containers.4xl")) {
       @apply mt-2.5 w-auto self-center;
+    }
+
+    #{$compact} & {
+      @include compact-row {
+        margin-top: revert-layer;
+        align-self: revert-layer;
+      }
     }
   }
 
@@ -72,6 +128,14 @@
 
     @container (width < theme("containers.4xl")) {
       @apply mt-2.5 w-[#{$cart-max-width}] min-w-[#{$cart-min-width}] max-w-full;
+    }
+
+    #{$compact} & {
+      @include compact-row {
+        width: revert-layer;
+        min-width: revert-layer;
+        margin-top: revert-layer;
+      }
     }
   }
 

@@ -3,21 +3,22 @@
     data-test-id="add-to-list-button"
     color="danger"
     :icon-size="iconSize"
-    :active="localWishlistStatus"
+    :active="isInWishlist"
     :disabled="!isAuthenticated"
     :aria-label="ariaLabel"
-    :aria-pressed="isAuthenticated ? localWishlistStatus : undefined"
+    :aria-pressed="isAuthenticated ? isInWishlist : undefined"
     :tooltip-text="ariaLabel"
     @click="openAddToListModal"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useUser } from "@/shared/account/composables";
 import { dataChangedEvent, TabsType, useBroadcast } from "@/shared/broadcast";
 import { useModal } from "@/shared/modal";
+import { useWishlistStatus } from "@/shared/wishlists/composables/useWishlistStatus";
 import AddToWishlistsModal from "./add-to-wishlists-modal.vue";
 import type { Product } from "@/core/api/graphql/types";
 
@@ -33,26 +34,14 @@ const { openModal } = useModal();
 const { isAuthenticated } = useUser();
 const broadcast = useBroadcast();
 
-const localWishlistStatus = ref(false);
-
-watch(
-  () => props.product.inWishlist,
-  (newValue) => {
-    if (!props.product.isConfigurable) {
-      localWishlistStatus.value = newValue;
-    }
-  },
-  { immediate: true },
-);
+const isInWishlist = useWishlistStatus(() => props.product);
 
 const ariaLabel = computed<string>(() => {
   if (!isAuthenticated.value) {
     return t("common.messages.wishlists_available_for_authorized");
   }
 
-  return localWishlistStatus.value
-    ? t("pages.catalog.in_the_list_tooltip")
-    : t("pages.catalog.add_to_wishlist_tooltip");
+  return isInWishlist.value ? t("pages.catalog.in_the_list_tooltip") : t("pages.catalog.add_to_wishlist_tooltip");
 });
 
 function openAddToListModal() {
@@ -65,7 +54,7 @@ function openAddToListModal() {
     props: {
       product: props.product,
       onResult: (inWishLists: boolean) => {
-        localWishlistStatus.value = inWishLists;
+        isInWishlist.value = inWishLists;
 
         void broadcast.emit(dataChangedEvent, TabsType.ALL);
       },

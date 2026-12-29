@@ -1,5 +1,5 @@
-import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount, shallowMount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, ref } from "vue";
 import { setGlobals } from "@/core/globals";
 import { getItem, vTrackItem } from "@/core/plugins/dom-analytics/registry";
@@ -7,8 +7,10 @@ import { createI18n } from "@/i18n";
 import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import { uiKit } from "@/ui-kit";
-import { VcProductVendor, VcProperty } from "@/ui-kit/components";
+import { VcProductActionsButton, VcProductVendor, VcProperty } from "@/ui-kit/components";
+import { Logger } from "@/ui-kit/utilities/logger";
 import enMessages from "../../../../locales/en.json";
+import BadgesWrapper from "./badges-wrapper.vue";
 import ProductCard from "./product-card.vue";
 import ProductEyebrow from "./product-eyebrow.vue";
 import PurchasedBeforeBadge from "./purchased-before-badge.vue";
@@ -426,6 +428,17 @@ describe("product card structure", () => {
     });
   });
 
+  it("lets the photo's badges wrap in the list row only", () => {
+    function photoBadgesClasses(viewMode: "grid" | "list"): string[] {
+      return mountStructure(createSimpleProduct(), viewMode, { BadgesWrapper: false })
+        .getComponent(BadgesWrapper)
+        .classes();
+    }
+
+    expect(photoBadgesClasses("list")).toContain("badges-wrapper--mobile-view--compact");
+    expect(photoBadgesClasses("grid")).not.toContain("badges-wrapper--mobile-view--compact");
+  });
+
   describe("options badge", () => {
     function badgeText(wrapper: VueWrapper): string | undefined {
       const badge = wrapper.findComponent({ name: "VcBadge" });
@@ -534,6 +547,99 @@ describe("product card structure", () => {
           .findComponent({ name: "CountInCart" })
           .exists(),
       ).toBe(false);
+    });
+  });
+
+  describe("⋮ menu of the list row", () => {
+    const CompareAction = defineComponent({
+      name: "CompareAction",
+      components: { VcProductActionsButton },
+      props: { product: { type: Object, required: true } },
+      template: "<VcProductActionsButton aria-label='Compare' data-test-id='compare-button' />",
+    });
+
+    afterEach(() => {
+      useExtensionRegistry().unregister("productActions", "compare");
+    });
+
+    // Not shallowMount(): VcPopover updates endlessly inside its stubs.
+    function mountWithMenu(viewMode: "grid" | "list") {
+      const i18n = createI18n("en", "USD");
+      i18n.global.setLocaleMessage("en", enMessages);
+      setGlobals({ i18n });
+
+      return mount(ProductCard, {
+        props: { product: createSimpleProduct(), viewMode },
+        attachTo: document.body,
+        global: {
+          plugins: [i18n, uiKit],
+          directives: { trackItem: vTrackItem },
+          components: { ExtensionPoint, ExtensionPointList },
+          mocks: { $cfg: themeSettings, $canRenderExtensionPoint: () => false },
+          stubs: {
+            RouterLink: true,
+            VcIcon: true,
+            VcProductImage: true,
+            VcProductTitle: true,
+            VcProductPrice: true,
+            ProductEyebrow: true,
+            ProductStock: true,
+            AddToCartSimple: true,
+          },
+        },
+      });
+    }
+
+    // Not nextTick(): Vue drops an event that comes in the millisecond its listener was attached.
+    async function flush(): Promise<void> {
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
+
+    async function openMenu(): Promise<HTMLElement> {
+      const wrapper = mountWithMenu("list");
+      await flush();
+      wrapper.getComponent({ name: "VcActionMenu" }).get<HTMLElement>("[aria-haspopup]").element.click();
+      await flush();
+
+      return document.querySelector<HTMLElement>('[role="menu"]')!;
+    }
+
+    it("holds Add to list and a registered action", async () => {
+      useExtensionRegistry().register("productActions", "compare", { component: CompareAction });
+
+      const menu = await openMenu();
+
+      expect(menu.querySelector('[data-test-id="add-to-list-button"] [role="menuitem"]')).not.toBeNull();
+      expect(menu.querySelector('[data-test-id="compare-button"] [role="menuitem"]')).not.toBeNull();
+    });
+
+    it("leaves out an action whose condition refuses the product", async () => {
+      useExtensionRegistry().register("productActions", "compare", {
+        component: CompareAction,
+        condition: (product) => !!product.hasVariations,
+      });
+
+      const menu = await openMenu();
+
+      expect(menu.querySelector('[data-test-id="add-to-list-button"]')).not.toBeNull();
+      expect(menu.querySelector('[data-test-id="compare-button"]')).toBeNull();
+    });
+
+    it("draws an action with its own button, and warns the developer that it is not a menu item", async () => {
+      const warn = vi.spyOn(Logger, "warn").mockImplementation(() => {});
+      onTestFinished(() => warn.mockRestore());
+      useExtensionRegistry().register("productActions", "compare", {
+        component: defineComponent({ template: "<button type='button' data-test-id='own-button'>Compare</button>" }),
+      });
+
+      const menu = await openMenu();
+
+      expect(menu.querySelector('[data-test-id="own-button"]')).not.toBeNull();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("is not a menu item"));
+    });
+
+    it("is not in the grid", () => {
+      expect(mountWithMenu("grid").findComponent({ name: "VcActionMenu" }).exists()).toBe(false);
     });
   });
 

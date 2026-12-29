@@ -3,6 +3,8 @@
     v-track-item="product"
     data-vc-track="product-card"
     :view-mode="viewMode"
+    mobile-view="compact"
+    :name="product.name"
     :data-product-sku="product.code"
     border
     ref="productCard"
@@ -20,7 +22,7 @@
         :to="link"
         hide-pagination-from="lg"
       >
-        <BadgesWrapper>
+        <BadgesWrapper :mobile-view="viewMode === 'list' ? 'compact' : 'default'">
           <PurchasedBeforeBadge v-if="product.isPurchased" :size="badgeSize" square />
 
           <DiscountBadge v-if="product.price" static :price="product.price" :size="badgeSize" />

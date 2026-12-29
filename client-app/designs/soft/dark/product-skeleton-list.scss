@@ -1,6 +1,34 @@
+// Where a row takes its compact look on a phone. A copy of the card's condition: keep it as in
+// ui-kit/styles/_product-card-compact.scss.
+@mixin compact-row {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
+
 // Dark: the loading row takes the product card's tinted plate and faint edge, so nothing jumps when the row comes.
 .product-skeleton-list {
+  $compact: "";
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
+
   &__wrapper {
     @apply border-neutral-950/10 bg-[--vc-product-card-bg-color];
+  }
+
+  // The compact row's two lines.
+  &__wrapper::before,
+  &__stock {
+    #{$compact} & {
+      @include compact-row {
+        @apply border-neutral-950/10;
+      }
+    }
   }
 }

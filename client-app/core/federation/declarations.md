@@ -69,6 +69,21 @@ Every field is optional. `definePluginManifest({})` declares nothing.
 A `reserve` slot with no host markup of its own to keep is sized by the host: `productCard/card-button` holds a
 button's height, `productActions/<name>` one icon button.
 
+On a phone the catalog list shows the `productActions` of a product as rows of its ⋮ menu. Build the action from
+`VcProductActionsButton`, which is a menu row there with its label as the text, and change the label with the state: a
+row has no `aria-pressed`.
+
+Each action mounts a second time when that menu first opens, and both copies stay mounted after it closes. Keep the
+action's state outside the component, by product id, and do not fetch or send analytics in `onMounted`.
+
+```vue
+<!-- label: isInList ? t("compare.remove") : t("compare.add") -->
+<VcProductActionsButton icon="compare" :active="isInList" :tooltip-text="label" @click="toggle" />
+```
+
+A plain `<button>` still shows in the menu, but the keyboard cannot reach it. A host that runs a dev build warns about it
+in the console; a production host does not.
+
 Not declarable, because nothing about them shows before the code runs: locales, Apollo cache policies, wishlist
 sharing scopes, product configuration sources, anything the plugin keeps to itself.
 
