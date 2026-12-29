@@ -191,10 +191,10 @@ request when the product may have been in it.
   tabs, sign-ins, campaigns, a withdrawn consent, two stores, two operators.
 - **In a browser**, the production build against a local platform 3.1116.0 on SQL Server: sessions across tabs, campaigns,
   sign-in and sign-out, a sign-in on behalf, a pause, cart changes, a reorder and a list with a refused product, a bulk
-  order, the saved for later.
+  order, the saved for later; the session on an order of a signed-in buyer, of a guest and on a customer's behalf, with
+  the header on no other request; a checkout with the events refused or the tracker's chunk missing.
 - **Only by tests:** products paid in points, a reorder from the list of orders and from the purchased products, the bulk
-  order dialog, the SKU mission, quick clicks on a stepper, two operators, two stores, `resetTracking()`, the session
-  on an order.
+  order dialog, the SKU mission, quick clicks on a stepper, two operators, two stores, `resetTracking()`.
 
 ## Limits
 
