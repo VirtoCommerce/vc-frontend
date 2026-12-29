@@ -134,7 +134,9 @@ describe("VcLineItems default look", () => {
     return wrapper
       .getComponent(VcLineItem)
       .html()
-      .replace(/\s*<!--[^>]*-->/g, "");
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("<!--"))
+      .join("\n");
   }
 
   it.each([false, true])("keeps the markup of a full row when readonly is %s", (readonly) => {
@@ -149,8 +151,7 @@ describe("VcLineItems default look", () => {
     };
 
     expect(getMarkup(readonly, props, rowSlots)).toMatchInlineSnapshot(`
-      "
-      <div class="vc-line-item vc-line-item--removable vc-line-item--selected">
+      "<div class="vc-line-item vc-line-item--removable vc-line-item--selected">
         <div class="vc-line-item__before"><i>before-content</i></div>
         <div class="vc-line-item__main">
           <vc-checkbox-stub modelvalue="true" class="vc-line-item__checkbox" aria-label="ui_kit.accessibility.select_item:Fanta Mango Soda 6x330ml" test-id="vc-line-item-checkbox"></vc-checkbox-stub>
@@ -187,8 +188,7 @@ describe("VcLineItems default look", () => {
 
   it.each([false, true])("keeps the markup of a bare row when readonly is %s", (readonly) => {
     expect(getMarkup(readonly, { items: [items[0]] })).toMatchInlineSnapshot(`
-      "
-      <div class="vc-line-item">
+      "<div class="vc-line-item">
         <div class="vc-line-item__before"></div>
         <div class="vc-line-item__main">
           <div class="vc-line-item__img-container">
