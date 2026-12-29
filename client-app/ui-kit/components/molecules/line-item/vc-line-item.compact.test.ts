@@ -120,6 +120,10 @@ function getModifiers(wrapper: VueWrapper) {
     .map((name) => name.replace("vc-line-item--", ""));
 }
 
+function getCompactProperties(wrapper: VueWrapper) {
+  return wrapper.getComponent(VcProductProperties).findAllComponents(VcProperty);
+}
+
 function getSpoken(element: Element) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const texts: string[] = [];
@@ -263,24 +267,38 @@ describe("VcLineItem compact price and properties", () => {
 
   const PROPERTIES = { withProperties: true, properties: [{ name: "size", label: "Size", value: "M6" }] };
   const VENDOR = { vendor: { name: "Acme" } };
+  const SIZE = { label: "Size", value: "M6" };
+  const ACME = { label: "Vendor", value: "Acme" };
 
   it.each([
-    { title: "the properties", row: PROPERTIES, expected: ["Size"] },
-    { title: "the vendor", row: { ...PRICED, ...VENDOR }, expected: ["Vendor"] },
+    { title: "the properties", row: PROPERTIES, expected: [SIZE] },
+    { title: "the vendor", row: { ...PRICED, ...VENDOR }, expected: [ACME] },
     {
       title: "the vendor alone when the properties are off",
       row: { ...PROPERTIES, withProperties: false, ...PRICED, ...VENDOR },
-      expected: ["Vendor"],
+      expected: [ACME],
     },
-    { title: "the properties and the vendor", row: { ...PROPERTIES, ...VENDOR }, expected: ["Size", "Vendor"] },
+    { title: "the properties and the vendor", row: { ...PROPERTIES, ...VENDOR }, expected: [SIZE, ACME] },
   ])("groups $title", ({ row, expected }) => {
     const { wrapper } = mountRow({ row });
 
     expect(
-      wrapper
-        .getComponent(VcProductProperties)
-        .findAllComponents(VcProperty)
-        .map((property) => property.props("label")),
+      getCompactProperties(wrapper).map((property) => ({
+        label: property.get(".vc-property__label").text(),
+        value: property.get(".vc-property__value").text(),
+      })),
+    ).toEqual(expected);
+  });
+
+  it.each([
+    { title: "mutes", state: { deleted: true }, expected: [true, true] },
+    { title: "mutes", state: { disabled: true }, expected: [true, true] },
+    { title: "does not mute", state: {}, expected: [false, false] },
+  ])("$title the properties and the vendor of a row with $state", ({ state, expected }) => {
+    const { wrapper } = mountRow({ row: { ...PROPERTIES, ...VENDOR, ...state } });
+
+    expect(
+      getCompactProperties(wrapper).map((property) => property.classes().includes("vc-property--disabled")),
     ).toEqual(expected);
   });
 

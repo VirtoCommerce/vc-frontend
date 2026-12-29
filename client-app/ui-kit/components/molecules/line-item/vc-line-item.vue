@@ -88,8 +88,7 @@
           <VcLineItemProperties
             :properties="withProperties ? properties : []"
             :vendor="vendor"
-            :disabled="disabled"
-            :deleted="deleted"
+            :disabled="disabled || deleted"
           />
         </VcProductProperties>
 

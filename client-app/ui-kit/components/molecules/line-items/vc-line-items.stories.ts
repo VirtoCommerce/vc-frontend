@@ -369,6 +369,37 @@ export const CompactDeleted: StoryType = {
 export const CompactDisabled: StoryType = {
   ...Compact,
   args: { ...getCompactArgs(), disabled: true },
+  parameters: getCompactParameters({
+    description: "The slots don't follow the list's `disabled`: disable what you put in them yourself.",
+    code: `<VcLineItems
+  :items="items"
+  mobile-view="compact"
+  disabled
+  with-image
+  with-properties
+  with-price
+  with-total
+  removable
+>
+  <template #default="{ item }">
+    <VcQuantityStepper v-model="item.quantity" :name="item.name" disabled />
+  </template>
+
+  <template #after-image>
+    <div class="hidden lg:block">
+      <VcButton icon="bookmark" size="xs" variant="ghost" aria-label="Save for later" disabled />
+    </div>
+  </template>
+
+  <template #after-title>
+    <VcButton size="xs" variant="outline" disabled>Save for later</VcButton>
+  </template>
+
+  <template #menu>
+    <VcMenuItem disabled>Save for later</VcMenuItem>
+  </template>
+</VcLineItems>`,
+  }),
 };
 
 export const CompactOwnRowsWithoutImage: StoryType = {
