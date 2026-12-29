@@ -70,6 +70,7 @@
       "unavailable_date": "Tämä päivämäärä ei ole saatavilla"
     },
     "labels": {
+      "actions": "Toiminnot",
       "not_available": "Ei saatavilla",
       "price_per_item": "Hinta per tuote",
       "product": "Tuote",

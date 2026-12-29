@@ -1,0 +1,18 @@
+.vc-item-card-meta {
+  @apply flex w-max max-w-full items-start gap-1;
+
+  &__icon {
+    --vc-icon-size: 0.875rem;
+    --vc-icon-color: var(--color-neutral-500);
+
+    @apply flex-none;
+  }
+
+  &__text {
+    @apply [word-break:break-word];
+  }
+
+  &__label {
+    @apply sr-only;
+  }
+}

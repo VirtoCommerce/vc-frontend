@@ -1,18 +1,14 @@
 .category-products {
   &__list {
-    // Two columns until containers.3xl, not 2xl: soft's cards keep wider in a tablet's listing. The later steps are
-    // restated, as this layer outranks the component's.
+    // Soft keeps the component's column steps and adds 5 cards per row from containers.6xl and 6 from
+    // containers.7xl, whatever the store's desktop column setting.
     &--grid {
-      @container category-products (min-width: theme("containers.2xl")) {
-        --category-products-columns: 2;
+      @container category-products (min-width: theme("containers.6xl")) {
+        --category-products-columns: 5;
       }
 
-      @container category-products (min-width: theme("containers.3xl")) {
-        --category-products-columns: var(--columnsAmountTablet);
-      }
-
-      @container category-products (min-width: theme("containers.4xl")) {
-        --category-products-columns: var(--columnsAmountDesktop);
+      @container category-products (min-width: theme("containers.7xl")) {
+        --category-products-columns: 6;
       }
     }
 

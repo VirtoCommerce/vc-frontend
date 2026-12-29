@@ -70,6 +70,7 @@
       "unavailable_date": "この日付は利用できません"
     },
     "labels": {
+      "actions": "操作",
       "not_available": "N/A",
       "price_per_item": "単価",
       "product": "商品",

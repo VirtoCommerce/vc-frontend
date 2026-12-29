@@ -34,6 +34,9 @@ query GetOrganizationContacts(
         securityAccounts {
           id
           email
+          userType
+          isAdministrator
+          lockedState
           roles {
             id
             name

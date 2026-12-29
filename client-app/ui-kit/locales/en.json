@@ -70,6 +70,7 @@
       "unavailable_date": "This date is unavailable"
     },
     "labels": {
+      "actions": "Actions",
       "not_available": "N/A",
       "price_per_item": "Price per item",
       "product": "Product",
