@@ -21,7 +21,6 @@
         :disabled="!isValidBankCard || disabled"
         :loading="loading"
         :hide-button="hidePaymentButton"
-        class="payment-processing-authorize-net__actions"
         @pay="() => sendPaymentData()"
       />
     </div>
@@ -309,14 +308,6 @@ watch(bankCardData, () => (bankCardErrors.value = {}));
 
     @media (width >= theme("screens.md")) {
       @apply text-start;
-    }
-  }
-
-  &__actions {
-    @apply mt-6;
-
-    @media (width >= theme("screens.xl")) {
-      @apply mt-8;
     }
   }
 }

@@ -4,14 +4,20 @@
       v-if="!roles.length && !loading"
       color="warning"
       size="sm"
-      variant="solid-light"
+      variant="soft"
       class="edit-customer-role-modal__alert"
     >
       {{ $t("common.messages.no_company_roles_available") }}
     </VcAlert>
 
     <div class="edit-customer-role-modal__roles">
-      <CustomerRoleOption v-for="role in roles" :key="role.id" v-model="selectedRoleId" :role="role" />
+      <CustomerRoleOption
+        v-for="role in roles"
+        :key="role.id"
+        v-model="selectedRoleId"
+        :role="role"
+        :name="radioGroupName"
+      />
     </div>
 
     <template #actions="{ close }">
@@ -33,6 +39,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useComponentId } from "@/ui-kit/composables";
 import CustomerRoleOption from "./customer-role-option.vue";
 import type { ExtendedRoleType } from "@/core/types";
 
@@ -49,6 +56,8 @@ interface IProps {
   roles: ExtendedRoleType[];
   loading: boolean;
 }
+
+const radioGroupName = useComponentId("edit-customer-role");
 
 const _selectedRoleId = ref<string>();
 const selectedRoleId = computed({

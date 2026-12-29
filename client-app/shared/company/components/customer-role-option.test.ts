@@ -17,7 +17,7 @@ describe("CustomerRoleOption", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const wrapper = mount(CustomerRoleOption, {
-      props: { role },
+      props: { role, name: "roles" },
       global: { components: { VcRadioButton }, stubs: { VcInputDetails: true } },
     });
 
@@ -27,7 +27,7 @@ describe("CustomerRoleOption", () => {
 
   it("picks its role when the radio button is chosen", async () => {
     const wrapper = mount(CustomerRoleOption, {
-      props: { role },
+      props: { role, name: "roles" },
       global: { components: { VcRadioButton }, stubs: { VcInputDetails: true } },
     });
 

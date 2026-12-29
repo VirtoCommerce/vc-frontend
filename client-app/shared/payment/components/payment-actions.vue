@@ -35,10 +35,14 @@ defineProps<IProps>();
 
 <style lang="scss">
 .payment-actions {
-  @apply flex flex-col items-center gap-x-6 gap-y-4;
+  @apply mt-6 flex flex-col items-center gap-x-6 gap-y-4;
 
   @media (width >= theme("screens.md")) {
     @apply flex-row;
+  }
+
+  @media (width >= theme("screens.xl")) {
+    @apply mt-8;
   }
 
   &__button {

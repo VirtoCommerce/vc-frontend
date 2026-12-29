@@ -57,12 +57,7 @@
       </HostedCardForm>
     </div>
 
-    <PaymentActions
-      :disabled="!isValidBankCard"
-      :loading="loading"
-      class="payment-processing-datatrans-secure-fields__actions"
-      @pay="sendPaymentData"
-    />
+    <PaymentActions :disabled="!isValidBankCard" :loading="loading" @pay="sendPaymentData" />
   </div>
 </template>
 
@@ -441,15 +436,3 @@ function removeScript() {
 
 onUnmounted(removeScript);
 </script>
-
-<style lang="scss">
-.payment-processing-datatrans-secure-fields {
-  &__actions {
-    @apply mt-6;
-
-    @media (width >= theme("screens.xl")) {
-      @apply mt-8;
-    }
-  }
-}
-</style>

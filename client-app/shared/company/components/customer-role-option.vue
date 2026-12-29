@@ -1,7 +1,7 @@
 <template>
   <div class="customer-role-option">
     <div class="customer-role-option__radio">
-      <VcRadioButton v-model="model" :value="role.id" :aria-label="role.name" />
+      <VcRadioButton v-model="model" :name="name" :value="role.id" :aria-label="role.name" />
     </div>
 
     <div class="customer-role-option__info">
@@ -19,6 +19,8 @@ import type { ExtendedRoleType } from "@/core/types";
 
 interface IProps {
   role: ExtendedRoleType;
+  /** Radio group name, shared by every option of one dialog. */
+  name: string;
 }
 
 defineProps<IProps>();

@@ -6,13 +6,7 @@
     dividers
     class="invite-member-modal"
   >
-    <VcAlert
-      v-if="commonErrors.length"
-      color="danger"
-      size="sm"
-      variant="solid-light"
-      class="invite-member-modal__alert"
-    >
+    <VcAlert v-if="commonErrors.length" color="danger" size="sm" variant="soft" class="invite-member-modal__alert">
       <p v-for="error in commonErrors" :key="error">{{ error }}</p>
     </VcAlert>
 
@@ -20,7 +14,7 @@
       v-if="!roles.length && !rolesLoading"
       color="warning"
       size="sm"
-      variant="solid-light"
+      variant="soft"
       class="invite-member-modal__alert"
     >
       {{ $t("common.messages.no_company_roles_available") }}

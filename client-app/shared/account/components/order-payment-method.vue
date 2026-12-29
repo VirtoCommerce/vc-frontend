@@ -9,7 +9,7 @@
         <div class="order-payment-method__row">
           <div class="order-payment-method__method">
             <template v-if="paymentMethod">
-              <VcImage :src="paymentMethod.logoUrl" class="order-payment-method__logo" lazy />
+              <VcImage :src="paymentMethod.logoUrl" alt="" class="order-payment-method__logo" lazy />
 
               <span>{{ paymentMethod.name }}</span>
             </template>
@@ -17,6 +17,7 @@
             <template v-else>
               <VcImage
                 src="select-payment.svg"
+                alt=""
                 class="order-payment-method__logo order-payment-method__logo--placeholder"
                 lazy
               />

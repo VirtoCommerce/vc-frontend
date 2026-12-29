@@ -57,7 +57,6 @@
         :disabled="disabled || hasInvalid"
         :loading="loading"
         :hide-button="hidePaymentButton"
-        class="mt-6 xl:mt-8"
         @pay="() => payWithNewCreditCard()"
       />
     </div>

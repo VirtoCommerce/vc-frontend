@@ -1,6 +1,6 @@
 <template>
   <div ref="root" class="payment-method-option" tabindex="-1">
-    <VcImage :src="method.logoUrl" class="payment-method-option__logo" lazy />
+    <VcImage :src="method.logoUrl" alt="" class="payment-method-option__logo" lazy />
 
     <div :id="nameId" class="payment-method-option__name">
       {{ method.name }}

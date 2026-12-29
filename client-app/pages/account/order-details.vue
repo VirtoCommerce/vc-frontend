@@ -29,7 +29,7 @@
     </div>
 
     <VcLayout sidebar-position="right" sticky>
-      <VcWidget id="line-items-widget" size="lg" class="order-details__line-items">
+      <VcWidget id="line-items-widget" size="lg">
         <!-- Items grouped by Vendor -->
         <div v-if="$cfg.line_items_group_by_vendor_enabled" class="order-details__groups">
           <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">

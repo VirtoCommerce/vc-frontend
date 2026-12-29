@@ -8,7 +8,7 @@
     <div v-if="order.status" class="order-data__status">
       <span class="order-data__label"> {{ $t("common.labels.status") }}: </span>
 
-      <OrderStatus size="sm" :status="order.status" :display-value="order.statusDisplayValue" />
+      <OrderStatus :status="order.status" :display-value="order.statusDisplayValue" />
     </div>
 
     <VcAlert
@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { OrderStatusCode } from "@/core/constants/order-status";
+import { useOrderView } from "../composables/useOrderView";
 import OrderStatus from "./order-status.vue";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 
@@ -35,9 +35,9 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const cancelReasonColor = computed(() =>
-  String(props.order.status).toLowerCase() === String(OrderStatusCode.CANCELLED).toLowerCase() ? "danger" : "warning",
-);
+const { isCancelled } = useOrderView(() => props.order);
+
+const cancelReasonColor = computed(() => (isCancelled.value ? "danger" : "warning"));
 </script>
 
 <style lang="scss">

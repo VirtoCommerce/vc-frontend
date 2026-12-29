@@ -55,7 +55,6 @@
       :disabled="!isValidBankCard"
       :loading="loading"
       :hide-button="hidePaymentButton"
-      class="payment-processing-cyber-source__actions"
       @pay="() => sendPaymentData()"
     />
   </div>
@@ -417,15 +416,3 @@ onUnmounted(() => {
   setCardDataInvalid();
 });
 </script>
-
-<style lang="scss">
-.payment-processing-cyber-source {
-  &__actions {
-    @apply mt-6;
-
-    @media (width >= theme("screens.xl")) {
-      @apply mt-8;
-    }
-  }
-}
-</style>
