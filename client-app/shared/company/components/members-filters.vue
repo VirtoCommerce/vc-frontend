@@ -7,6 +7,7 @@
       :variant="isMobile ? 'solid' : 'outline'"
       :min-width="appliedCount ? '4.25rem' : undefined"
       :aria-label="triggerLabel"
+      :aria-expanded="open"
       @click="open = !open"
     >
       <VcIcon v-if="isMobile" name="filter" />
@@ -103,10 +104,11 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, onClickOutside, useBreakpoints } from "@vueuse/core";
+import { onClickOutside, useBreakpoints } from "@vueuse/core";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { FacetItem } from "@/shared/common";
+import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { FacetItemType } from "@/core/types";
 import type { ComponentPublicInstance } from "vue";
 
@@ -132,7 +134,7 @@ const facets = defineModel<FacetItemType[]>("facets", { required: true });
 const open = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
-const breakpoints = useBreakpoints(breakpointsTailwind);
+const breakpoints = useBreakpoints(BREAKPOINTS);
 
 const isMobile = breakpoints.smaller("lg");
 
@@ -197,7 +199,7 @@ onClickOutside(
     }
 
     &--stack {
-      @apply space-y-3.5;
+      @apply flex flex-col gap-y-3.5;
     }
   }
 

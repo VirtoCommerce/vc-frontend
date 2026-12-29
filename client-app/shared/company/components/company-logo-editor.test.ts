@@ -186,7 +186,7 @@ describe("CompanyLogoEditor", () => {
     expect(wrapper.findComponent(mocks.Alert).props("color")).toBe("warning");
   });
 
-  it("keeps working when the picked logo is not uploaded, and shows the error", async () => {
+  it("keeps working when the picked logo is not uploaded, and announces the error", async () => {
     const { wrapper, picker, preview, errorHandler } = await mountEditor();
 
     uploadAs({ status: "error", errorMessage: "Too big" });
@@ -196,6 +196,7 @@ describe("CompanyLogoEditor", () => {
     expect(errorHandler).not.toHaveBeenCalled();
     expect(preview().exists()).toBe(false);
     expect(wrapper.findComponent(mocks.Alert).text()).toBe("Too big");
+    expect(wrapper.findComponent(mocks.Alert).attributes("role")).toBe("alert");
   });
 
   it("shows the preview of an uploaded logo and saves it", async () => {
@@ -248,6 +249,21 @@ describe("CompanyLogoEditor", () => {
     await flushPromises();
 
     expect(button("delete-thin")!.props("disabled")).toBe(true);
+  });
+
+  it("names the icon-only buttons", async () => {
+    mocks.savedLogoUrl.value = "/saved.png";
+    mocks.logoUploaded.value = true;
+    const { picker, button } = await mountEditor();
+    const name = (icon: string) => button(icon)!.attributes("aria-label");
+
+    expect(name("edit")).toBe("common.buttons.edit");
+    expect(name("delete-thin")).toBe("common.buttons.delete");
+
+    uploadAs({ status: "uploaded", id: "f-1", url: "/logo.png" });
+    picker().vm.$emit("addFiles", [newFile("logo.png")]);
+    await flushPromises();
+    expect(name("save-v2")).toBe("common.buttons.save");
   });
 
   it("shows on the edit button that a logo is uploading, on the save button that it is being saved", async () => {

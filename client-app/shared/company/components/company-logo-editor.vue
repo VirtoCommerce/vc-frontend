@@ -28,11 +28,17 @@
               />
             </div>
 
-            <VcButton icon="edit" :loading="isUploading" @click="openFilePicker" />
+            <VcButton
+              icon="edit"
+              :aria-label="$t('common.buttons.edit')"
+              :loading="isUploading"
+              @click="openFilePicker"
+            />
 
             <VcButton
               v-if="whiteLabelingLogoUrl !== newLogoUrl"
               icon="save-v2"
+              :aria-label="$t('common.buttons.save')"
               class="company-logo-editor__action"
               :loading="isSaving"
               @click="saveLogo"
@@ -41,6 +47,7 @@
             <VcButton
               v-else
               icon="delete-thin"
+              :aria-label="$t('common.buttons.delete')"
               class="company-logo-editor__action"
               :disabled="!isOrganizationLogoUploaded"
               :loading="isSaving"
@@ -56,7 +63,7 @@
     </div>
 
     <div class="company-logo-editor__alert">
-      <VcAlert v-if="hasFailedFiles" color="danger" variant="solid-light" size="sm" icon>
+      <VcAlert v-if="hasFailedFiles" color="danger" variant="solid-light" size="sm" icon role="alert">
         {{ files[0].errorMessage }}
       </VcAlert>
 

@@ -122,18 +122,18 @@
         >
           <template #desktop-body>
             <tr v-for="contact in contacts" :key="contact.id" class="members__row">
-              <td class="members__cell members__cell--name" :title="contact.fullName">
+              <td class="members__cell members__cell--text members__cell--name" :title="contact.fullName">
                 {{ contact.fullName }}
               </td>
 
               <td
-                class="members__cell members__cell--roles"
+                class="members__cell members__cell--text members__cell--roles"
                 :title="contact.extended.roles.map((r) => r.name).join(', ')"
               >
                 {{ contact.extended.roles.map((r) => r.name).join(", ") }}
               </td>
 
-              <td class="members__cell members__cell--email" :title="contact.extended.emails[0]">
+              <td class="members__cell members__cell--text members__cell--email" :title="contact.extended.emails[0]">
                 {{ contact.extended.emails[0] }}
               </td>
 
@@ -649,16 +649,20 @@ onMounted(() => {
   }
 
   &__cell {
+    &--text {
+      @apply truncate px-4 py-2.5;
+    }
+
     &--name {
-      @apply w-40 max-w-40 truncate px-4 py-2.5;
+      @apply w-40 max-w-40;
     }
 
     &--roles {
-      @apply max-w-52 truncate px-4 py-2.5;
+      @apply max-w-52;
     }
 
     &--email {
-      @apply w-1/4 max-w-52 truncate px-4 py-2.5;
+      @apply w-1/4 max-w-52;
     }
 
     &--status {

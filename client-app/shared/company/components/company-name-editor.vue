@@ -16,6 +16,7 @@
           :loading="isSaving || loading"
           class="company-name-editor__save"
           icon="save-v2"
+          :aria-label="$t('common.buttons.save')"
           @click="save"
         />
       </template>

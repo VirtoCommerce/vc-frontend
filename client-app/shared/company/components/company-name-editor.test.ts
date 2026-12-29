@@ -73,6 +73,12 @@ describe("CompanyNameEditor", () => {
     expect(mocks.updateOrganization).toHaveBeenCalledExactlyOnceWith({ id: "org-1", name: "Acme Inc" });
   });
 
+  it("names the icon-only save button", async () => {
+    const { save } = await mountEditor();
+
+    expect(save().attributes("aria-label")).toBe("common.buttons.save");
+  });
+
   it("offers to save a changed and valid name only", async () => {
     const { input, save, type } = await mountEditor();
     expect(save().props("disabled")).toBe(true);

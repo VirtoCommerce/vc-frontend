@@ -122,6 +122,14 @@ describe.each([
     expect(wrapper.emitted("hide")).toBeUndefined();
   });
 
+  it("tells on the trigger whether the panel is open", async () => {
+    const { wrapper, trigger } = mountFilters({ open: false });
+    expect(trigger().attributes("aria-expanded")).toBe("false");
+
+    await wrapper.setProps({ open: true });
+    expect(trigger().attributes("aria-expanded")).toBe("true");
+  });
+
   it("closes and asks to drop the selection with the panel's close button", () => {
     const { wrapper, sidebar, dropdownHeader } = mountFilters();
 
