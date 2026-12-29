@@ -1,12 +1,12 @@
 <template>
-  <VcWidget size="lg">
-    <div class="flex flex-col gap-4 xs:flex-row">
-      <div class="grow">
+  <VcWidget class="company-logo-editor" size="lg">
+    <div class="company-logo-editor__body">
+      <div class="company-logo-editor__info">
         <VcLabel>
           {{ $t("pages.company.info.labels.company_logo") }}
         </VcLabel>
 
-        <div v-if="!fileOptions.unavailable" class="mt-2 text-xxs text-neutral">
+        <div v-if="!fileOptions.unavailable" class="company-logo-editor__requirements">
           {{ fileRequirements(fileOptions.allowedExtensions, fileOptions.maxFileSize, fileOptions.maxFileCount) }}
         </div>
       </div>
@@ -14,17 +14,17 @@
       <VcFilePicker
         :disabled="saving || uploading || disabled || fileOptions.unavailable"
         :files="files"
-        class="xs:w-6/12 xs:flex-none"
+        class="company-logo-editor__picker"
         v-bind="fileOptions"
         @add-files="onAddFiles"
       >
         <template v-if="newLogoUrl" #custom="{ openFilePicker }">
-          <div class="flex items-center gap-3">
-            <div class="flex h-17 grow items-center justify-center rounded-[--vc-radius] border p-2 xs:max-w-56">
+          <div class="company-logo-editor__logo">
+            <div class="company-logo-editor__preview">
               <VcImage
                 :alt="$t('pages.company.info.labels.company_logo')"
                 :src="newLogoUrl"
-                class="max-h-full max-w-full"
+                class="company-logo-editor__image"
               />
             </div>
 
@@ -33,7 +33,7 @@
             <VcButton
               v-if="whiteLabelingLogoUrl !== newLogoUrl"
               icon="save-v2"
-              class="flex-none"
+              class="company-logo-editor__action"
               :loading="saving"
               @click="saveLogo"
             />
@@ -41,7 +41,7 @@
             <VcButton
               v-else
               icon="delete-thin"
-              class="flex-none"
+              class="company-logo-editor__action"
               :disabled="!isOrganizationLogoUploaded"
               :loading="saving"
               @click="openDeleteLogoModal"
@@ -55,7 +55,7 @@
       </VcFilePicker>
     </div>
 
-    <div class="mt-1.5 empty:hidden">
+    <div class="company-logo-editor__alert">
       <VcAlert v-if="hasFailedFiles" color="danger" variant="solid-light" size="sm" icon>
         {{ files[0].errorMessage }}
       </VcAlert>
@@ -165,3 +165,53 @@ watchEffect(async () => {
   fileOptions.value.maxFileCount = 1;
 });
 </script>
+
+<style lang="scss">
+.company-logo-editor {
+  &__body {
+    @apply flex flex-col gap-4;
+
+    @media (width >= theme("screens.xs")) {
+      @apply flex-row;
+    }
+  }
+
+  &__info {
+    @apply grow;
+  }
+
+  &__requirements {
+    @apply mt-2 text-xxs text-neutral;
+  }
+
+  &__picker {
+    @media (width >= theme("screens.xs")) {
+      @apply w-6/12 flex-none;
+    }
+  }
+
+  &__logo {
+    @apply flex items-center gap-3;
+  }
+
+  &__preview {
+    @apply flex h-17 grow items-center justify-center rounded-[--vc-radius] border p-2;
+
+    @media (width >= theme("screens.xs")) {
+      @apply max-w-56;
+    }
+  }
+
+  &__image {
+    @apply max-h-full max-w-full;
+  }
+
+  &__action {
+    @apply flex-none;
+  }
+
+  &__alert {
+    @apply mt-1.5 empty:hidden;
+  }
+}
+</style>

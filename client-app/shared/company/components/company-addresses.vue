@@ -1,14 +1,14 @@
 <template>
-  <VcWidget size="lg">
-    <div v-if="addresses.length || loading" class="mb-4 flex flex-row items-center justify-between gap-3">
+  <VcWidget class="company-addresses" size="lg">
+    <div v-if="addresses.length || loading" class="company-addresses__header">
       <VcTypography tag="h2" variant="h3">
         {{ $t("pages.company.info.content_header") }}
       </VcTypography>
 
       <VcButton v-if="editable" size="sm" variant="outline" @click="openAddOrUpdateCompanyAddressModal()">
-        <span class="sm:hidden">{{ $t("pages.company.info.buttons.add_new_address_mobile") }}</span>
+        <span class="company-addresses__add-short">{{ $t("pages.company.info.buttons.add_new_address_mobile") }}</span>
 
-        <span class="hidden sm:inline">{{ $t("pages.company.info.buttons.add_new_address") }}</span>
+        <span class="company-addresses__add-full">{{ $t("pages.company.info.buttons.add_new_address") }}</span>
       </VcButton>
     </div>
 
@@ -58,22 +58,18 @@
         </template>
 
         <template #desktop-body>
-          <tr v-for="address in addresses" :key="address.id" class="even:bg-neutral-50">
-            <td class="px-4 py-3 text-center">
+          <tr v-for="address in addresses" :key="address.id" class="company-addresses__row">
+            <td class="company-addresses__cell company-addresses__cell--favorite">
               <VcTooltip placement="bottom-start" width="max-content">
                 <template #trigger>
-                  <VcIcon
-                    :class="[
-                      'cursor-pointer',
-                      {
-                        'text-neutral-400': !address.isFavorite,
-                        'text-primary': address.isFavorite,
-                      },
-                    ]"
-                    name="whishlist"
-                    size="md"
-                    @click="toggleFavoriteAddress(address.isFavorite, address.id)"
-                  />
+                  <span class="company-addresses__favorite">
+                    <VcIcon
+                      :color="address.isFavorite ? 'primary' : '--color-neutral-400'"
+                      name="whishlist"
+                      size="md"
+                      @click="toggleFavoriteAddress(address.isFavorite, address.id)"
+                    />
+                  </span>
                 </template>
 
                 <template #content>
@@ -86,7 +82,7 @@
               </VcTooltip>
             </td>
 
-            <td class="px-5 py-3">
+            <td class="company-addresses__cell">
               <span>{{ address.line1 }}</span>
 
               <template v-if="address.city">, {{ address.city }}</template>
@@ -94,30 +90,33 @@
               <template v-if="address.regionName">, {{ address.regionName }}</template>
             </td>
 
-            <td class="px-5 py-3">
+            <td class="company-addresses__cell">
               {{ address.countryName }}
             </td>
 
-            <td class="px-5 py-3 text-center">
+            <td class="company-addresses__cell company-addresses__cell--center">
               {{ address.postalCode }}
             </td>
 
-            <td class="px-5 py-3">
+            <td class="company-addresses__cell">
               {{ address.description }}
             </td>
 
-            <td :class="{ 'text-right': !editable }" class="px-5 py-3 text-center">
+            <td
+              class="company-addresses__cell"
+              :class="{ 'company-addresses__cell--center': editable, 'company-addresses__cell--end': !editable }"
+            >
               <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="outline-dark">
                 <VcIcon name="apply" />
                 {{ $t("pages.company.info.labels.default") }}
               </VcChip>
             </td>
 
-            <td v-if="editable" class="px-5 py-3 text-center">
+            <td v-if="editable" class="company-addresses__cell company-addresses__cell--center">
               <AddressDropdownMenu
                 :address="address"
                 :aria-label="getMenuLabel(address)"
-                class="inline-block"
+                class="company-addresses__menu"
                 @delete="openDeleteAddressModal(address)"
                 @edit="openAddOrUpdateCompanyAddressModal(address)"
                 @toggle-favorite="toggleFavoriteAddress(address.isFavorite, address.id)"
@@ -174,7 +173,7 @@ const columns = computed<VcTableColumnType[]>(() => {
     {
       id: "isFavorite",
       sortable: false,
-      classes: "w-14",
+      classes: "company-addresses__favorite-column",
     },
     {
       id: "line1",
@@ -184,12 +183,13 @@ const columns = computed<VcTableColumnType[]>(() => {
     {
       id: "countryName",
       title: t("pages.company.info.labels.country"),
-      classes: "w-32",
+      classes: "company-addresses__country-column",
     },
     {
       id: "postalCode",
       title: t("pages.company.info.labels.zip"),
-      classes: "w-28 text-center",
+      align: "center",
+      classes: "company-addresses__zip-column",
     },
     {
       id: "description",
@@ -199,7 +199,8 @@ const columns = computed<VcTableColumnType[]>(() => {
     {
       id: "isDefault",
       title: t("pages.company.info.labels.default"),
-      classes: "w-28 text-center",
+      align: "center",
+      classes: "company-addresses__default-column",
     },
   ];
 
@@ -207,7 +208,8 @@ const columns = computed<VcTableColumnType[]>(() => {
     result.push({
       id: "id",
       title: t("pages.company.info.labels.actions"),
-      classes: "w-20 text-center",
+      align: "center",
+      classes: "company-addresses__actions-column",
     });
   }
 
@@ -299,3 +301,71 @@ async function toggleFavoriteAddress(isFavoriteAddress: boolean, addressId?: str
   }
 }
 </script>
+
+<style lang="scss">
+.company-addresses {
+  &__header {
+    @apply mb-4 flex items-center justify-between gap-3;
+  }
+
+  &__add-short {
+    @media (width >= theme("screens.sm")) {
+      @apply hidden;
+    }
+  }
+
+  &__add-full {
+    @media (width < theme("screens.sm")) {
+      @apply hidden;
+    }
+  }
+
+  &__favorite-column {
+    @apply w-14;
+  }
+
+  &__country-column {
+    @apply w-32;
+  }
+
+  &__zip-column,
+  &__default-column {
+    @apply w-28;
+  }
+
+  &__actions-column {
+    @apply w-20;
+  }
+
+  &__row {
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__cell {
+    @apply px-5 py-3;
+
+    &--favorite {
+      @apply px-4 text-center;
+    }
+
+    &--center {
+      @apply text-center;
+    }
+
+    &--end {
+      @apply text-end;
+    }
+  }
+
+  // The icon inherits the cursor.
+  &__favorite {
+    @apply cursor-pointer;
+  }
+
+  &__menu {
+    @apply inline-block;
+  }
+}
+</style>

@@ -60,7 +60,7 @@ const mocks = await vi.hoisted(async () => {
     }),
     Button: defineComponent({ emits: { click: () => true }, setup: () => () => h("div") }),
     Icon: defineComponent({
-      props: { name: String },
+      props: { name: String, color: String },
       emits: { click: () => true },
       setup: () => () => h("i"),
     }),
@@ -193,9 +193,10 @@ describe("CompanyAddresses", () => {
 
   it("shows the table, not the empty view, while the addresses are loading", () => {
     mocks.loading.value = true;
-    const { wrapper, table } = mountAddresses();
+    const { wrapper, table, add } = mountAddresses();
 
     expect(table().props("loading")).toBe(true);
+    expect(add()).toHaveLength(1);
     expect(wrapper.findComponent(mocks.EmptyView).exists()).toBe(false);
   });
 
@@ -255,6 +256,8 @@ describe("CompanyAddresses", () => {
     const icons = mountAddresses()
       .wrapper.findAllComponents(mocks.Icon)
       .filter((icon) => icon.props("name") === "whishlist");
+
+    expect(icons.map((icon) => icon.props("color"))).toEqual(["--color-neutral-400", "primary"]);
 
     icons.forEach((icon) => icon.vm.$emit("click"));
     await flushPromises();

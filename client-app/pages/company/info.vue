@@ -1,13 +1,13 @@
 <template>
-  <div>
+  <div class="info">
     <VcTypography tag="h1">
       {{ $t("pages.company.info.title") }}
     </VcTypography>
 
-    <div class="space-y-5">
-      <div class="flex flex-col gap-5 lg:flex-row">
+    <div class="info__content">
+      <div class="info__details">
         <CompanyNameEditor
-          class="grow"
+          class="info__name"
           :organization-id="organizationId"
           :name="organization?.name"
           :editable="canEditOrganization"
@@ -16,7 +16,7 @@
 
         <CompanyLogoEditor
           v-if="canEditOrganization"
-          class="lg:w-7/12"
+          class="info__logo"
           :organization-id="organizationId"
           :disabled="loadingUser"
         />
@@ -50,3 +50,29 @@ const { loading: loadingUser, organization, checkPermissions } = useUser();
 const organizationId = computed(() => organization.value?.id ?? "");
 const canEditOrganization = computed(() => checkPermissions(XApiPermissions.CanEditOrganization));
 </script>
+
+<style lang="scss">
+.info {
+  &__content {
+    @apply space-y-5;
+  }
+
+  &__details {
+    @apply flex flex-col gap-5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row;
+    }
+  }
+
+  &__name {
+    @apply grow;
+  }
+
+  &__logo {
+    @media (width >= theme("screens.lg")) {
+      @apply w-7/12;
+    }
+  }
+}
+</style>

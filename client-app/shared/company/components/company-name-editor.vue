@@ -1,5 +1,5 @@
 <template>
-  <VcWidget size="lg">
+  <VcWidget class="company-name-editor" size="lg">
     <VcInput
       v-model="companyName"
       :disabled="!editable || saving || loading"
@@ -14,7 +14,7 @@
         <VcButton
           :disabled="!meta.valid || !meta.dirty"
           :loading="saving || loading"
-          class="flex-none"
+          class="company-name-editor__save"
           icon="save-v2"
           @click="save"
         />
@@ -68,3 +68,11 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style lang="scss">
+.company-name-editor {
+  &__save {
+    @apply flex-none;
+  }
+}
+</style>

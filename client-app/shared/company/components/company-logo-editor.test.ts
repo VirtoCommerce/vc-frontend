@@ -19,6 +19,7 @@ const mocks = await vi.hoisted(async () => {
     uploadFiles: vi.fn(),
     removeFiles: vi.fn(),
     savedLogoUrl: ref(""),
+    logoUploaded: ref(false),
     fetchWhiteLabelingSettings: vi.fn(),
     saving: ref(false),
     updateLogo: vi.fn(),
@@ -53,16 +54,13 @@ const mocks = await vi.hoisted(async () => {
   };
 });
 
-vi.mock("@/core/composables", async () => {
-  const { computed } = await import("vue");
-  return {
-    useWhiteLabeling: () => ({
-      whiteLabelingLogoUrl: mocks.savedLogoUrl,
-      fetchWhiteLabelingSettings: mocks.fetchWhiteLabelingSettings,
-      isOrganizationLogoUploaded: computed(() => !!mocks.savedLogoUrl.value),
-    }),
-  };
-});
+vi.mock("@/core/composables", () => ({
+  useWhiteLabeling: () => ({
+    whiteLabelingLogoUrl: mocks.savedLogoUrl,
+    fetchWhiteLabelingSettings: mocks.fetchWhiteLabelingSettings,
+    isOrganizationLogoUploaded: mocks.logoUploaded,
+  }),
+}));
 
 vi.mock("@/shared/files", () => ({
   useFiles: () => ({
@@ -134,6 +132,7 @@ enableAutoUnmount(afterEach);
 beforeEach(() => {
   mocks.files.value = [];
   mocks.savedLogoUrl.value = "";
+  mocks.logoUploaded.value = false;
   mocks.saving.value = false;
   mocks.fileOptions.value = { allowedExtensions: [], maxFileSize: 0, maxFileCount: 0, unavailable: false };
   vi.resetAllMocks();
@@ -218,6 +217,7 @@ describe("CompanyLogoEditor", () => {
 
   it("deletes the saved logo after a confirmation", async () => {
     mocks.savedLogoUrl.value = "/saved.png";
+    mocks.logoUploaded.value = true;
     const { preview, button } = await mountEditor();
 
     expect(preview().attributes("src")).toBe("/saved.png");
@@ -235,5 +235,17 @@ describe("CompanyLogoEditor", () => {
     expect(mocks.updateLogo).toHaveBeenCalledExactlyOnceWith("org-1", "");
     expect(mocks.fetchWhiteLabelingSettings).toHaveBeenCalledOnce();
     expect(preview().exists()).toBe(false);
+  });
+
+  it("does not start from a logo that the organization did not upload, and does not let delete it", async () => {
+    mocks.savedLogoUrl.value = "/default.png";
+    const { picker, preview, button } = await mountEditor();
+    expect(preview().exists()).toBe(false);
+
+    uploadAs({ status: "uploaded", id: "f-1", url: "/default.png" });
+    picker().vm.$emit("addFiles", [newFile("logo.png")]);
+    await flushPromises();
+
+    expect(button("delete-thin")!.props("disabled")).toBe(true);
   });
 });
