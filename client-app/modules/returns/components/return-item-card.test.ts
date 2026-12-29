@@ -7,7 +7,12 @@ import ReturnItemCard from "./return-item-card.vue";
 
 const i18n = createI18n({ legacy: false, locale: "en", messages: { en: messages } });
 
-const file = { name: "photo.jpg", url: "/photo.jpg", size: 1, status: "attached" } as IAttachedFile;
+const files = ["photo.jpg", "invoice.pdf"].map((name): IAttachedFile => ({
+  name,
+  url: `/${name}`,
+  size: 1,
+  status: "attached",
+}));
 
 const item = {
   name: "Drill",
@@ -33,14 +38,22 @@ function metaTexts(wrapper: ReturnType<typeof mountCard>) {
   return wrapper
     .getComponent(VcItemCard)
     .props("meta")!
+    .filter(({ text }) => text)
     .map(({ text }) => text);
 }
 
 describe("ReturnItemCard", () => {
+  it("shows the product name as text that wraps, with no tooltip in its place", () => {
+    const title = mountCard({ name: "Cordless drill" }).get('[data-test-id="item-card-custom-title"]');
+
+    expect(title.text()).toBe("Cordless drill");
+    expect(title.find("[title]").exists()).toBe(false);
+  });
+
   it("shows no approved number and no status until the line is decided", () => {
     const wrapper = mountCard();
 
-    expect(metaTexts(wrapper)).toEqual(["Requested: 3", "Approved: —"]);
+    expect(metaTexts(wrapper)).toEqual(["Requested: 3"]);
     expect(wrapper.findComponent(VcChip).exists()).toBe(false);
   });
 
@@ -70,12 +83,21 @@ describe("ReturnItemCard", () => {
     expect(text).toContain("Used");
   });
 
+  it("has no notes block for a line without a comment, a reason and files", () => {
+    const notes = (overrides = {}) => mountCard(overrides).find('[data-test-id="item-card-content"]').exists();
+
+    expect(notes()).toBe(false);
+    expect(notes({ reasonComment: "Broken" })).toBe(true);
+    expect(notes({ rejectReason: "Used" })).toBe(true);
+    expect(notes({ files })).toBe(true);
+  });
+
   it("asks to download the chosen file", async () => {
-    const wrapper = mountCard({ files: [file] });
+    const wrapper = mountCard({ files });
 
-    await wrapper.get("vc-file-stub").trigger("download");
+    await wrapper.findAll("vc-file-stub")[1].trigger("download");
 
-    expect(wrapper.emitted("download")).toEqual([[file]]);
+    expect(wrapper.emitted("download")).toEqual([[files[1]]]);
   });
 
   it("shows the photo only when the line has one", () => {

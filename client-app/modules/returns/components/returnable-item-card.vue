@@ -6,11 +6,7 @@
 
     <!-- Not the card's `disabled`: it would dim the reason too, and the buyer has to read it. -->
     <template #title>
-      <span
-        class="returnable-item-card__title"
-        :class="{ 'returnable-item-card__title--muted': !item.isReturnable }"
-        data-test-id="returnable-item-title"
-      >
+      <span class="returnable-item-card__title" :class="{ 'returnable-item-card__title--muted': !item.isReturnable }">
         {{ item.name }}
       </span>
     </template>

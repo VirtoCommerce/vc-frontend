@@ -49,7 +49,16 @@ vi.mock("@/modules/returns/composables/useReturns", async () => {
           number: "RMA-2",
           status: "Approved",
           statusDisplayValue: "Accepted",
-          availableActions: [{ name: "edit", isAvailable: false }],
+          availableActions: [
+            { name: "edit", isAvailable: false },
+            { name: "cancel", isAvailable: true },
+          ],
+        },
+        {
+          ...item,
+          id: "r-3",
+          number: "RMA-3",
+          availableActions: [],
         },
       ]),
       keyword: ref(""),
@@ -108,6 +117,7 @@ describe("Returns on phones", () => {
     expect(links.map((link) => [link.text(), link.props("to")])).toEqual([
       ["RMA-1", { name: "EditReturn", params: { returnId: "r-1" } }],
       ["RMA-2", { name: "Return", params: { returnId: "r-2" } }],
+      ["RMA-3", { name: "Return", params: { returnId: "r-3" } }],
     ]);
   });
 
@@ -121,7 +131,7 @@ describe("Returns on phones", () => {
     expect(metaTexts()).toEqual(["Ann Lee", units]);
   });
 
-  it("colours the status by its code and lets a long one wrap", () => {
+  it("colours the status by its code, lets a long one wrap and shows no chip without one", () => {
     const chips = createComponent().findAllComponents(VcChip);
 
     expect(chips.map((chip) => [chip.text(), chip.props("color"), chip.props("nowrap")])).toEqual([

@@ -34,6 +34,13 @@ function mountCard(overrides: Partial<ReturnableItemType> = {}) {
 }
 
 describe("ReturnableItemCard", () => {
+  it("shows the product name as text that wraps, with no tooltip in its place", () => {
+    const title = mountCard({ name: "Cordless drill" }).get('[data-test-id="item-card-custom-title"]');
+
+    expect(title.text()).toBe("Cordless drill");
+    expect(title.find("[title]").exists()).toBe(false);
+  });
+
   it("shows the ordered and the returnable quantity with their captions", () => {
     const meta = mountCard({ orderedQuantity: 1500, returnableQuantity: 1200 }).getComponent(VcItemCard).props("meta")!;
 

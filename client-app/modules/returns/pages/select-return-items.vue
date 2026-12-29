@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="select-return-items">
     <BackButtonInHeader v-if="isMobile" @click="$router.back()" />
 
     <VcBreadcrumbs :items="breadcrumbs" class="hidden lg:block" />
@@ -28,7 +28,7 @@
 
       <VcWidget size="lg">
         <template #default-container>
-          <div class="flex items-center justify-between border-b border-neutral-200 p-5">
+          <div class="flex items-center justify-between border-b border-neutral-200 p-[--inset]">
             <VcCheckbox :model-value="allSelected" :disabled="!returnableItems.length" @change="toggleAll">
               {{ $t("returns.select_items.select_all") }}
             </VcCheckbox>
@@ -102,7 +102,7 @@
             </VcTableColumn>
           </VcTable>
 
-          <div class="flex items-center justify-between p-5">
+          <div class="flex items-center justify-between p-[--inset]">
             <span class="text-sm text-neutral-600">
               {{
                 $t("returns.select_items.selected_summary", {
@@ -189,9 +189,12 @@ async function onContinue(): Promise<void> {
 
 <style lang="scss">
 .select-return-items {
+  // One side edge for the rows above and below the lines and for the cards between them.
+  --inset: theme("padding.5");
+
   &__lines {
     @media (width < theme("screens.lg")) {
-      @apply m-4;
+      @apply mx-[--inset] my-4;
     }
   }
 }

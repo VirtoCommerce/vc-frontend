@@ -221,7 +221,10 @@ const isMobile = breakpoints.smaller("lg");
 .return-details {
   &__items {
     @media (width < theme("screens.lg")) {
-      @apply m-4;
+      @apply my-4;
+
+      // The widget's own side padding and its default, so the cards line up with the title.
+      margin-inline: var(--vc-widget-padding-x, theme("padding.4"));
     }
   }
 }
