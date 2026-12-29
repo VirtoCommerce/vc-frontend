@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
-import { VcLineItem } from "@/ui-kit/components/molecules";
+import { VcLineItem, VcLineItems } from "@/ui-kit/components/molecules";
 import AcceptedGifts from "./accepted-gifts.vue";
 
 vi.mock("@/core/composables", async (importOriginal) => ({
@@ -12,15 +12,13 @@ vi.mock("@/core/composables", async (importOriginal) => ({
 
 const createWrapper = createWrapperFactory(mount, AcceptedGifts, {
   global: {
-    components: { VcLineItem },
+    mocks: { $t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`, $n: String },
+    components: { VcLineItems, VcLineItem },
     stubs: {
       VcWidget: { template: "<div><slot /></div>" },
-      VcLineItems: {
-        name: "VcLineItems",
-        props: { mobileView: String, readonly: Boolean },
-        template: "<div><slot name='line-items' /></div>",
-      },
-      VcLineItem: true,
+      VcAddToCart: true,
+      VcImage: true,
+      VcProductTitle: true,
     },
   },
 });
@@ -29,10 +27,6 @@ describe("AcceptedGifts", () => {
   it("shows each gift's quantity as text in a compact card", () => {
     const wrapper = createWrapper({ props: { items: [{ id: "gift-1", name: "Mug", quantity: 2 }] as never } });
 
-    expect(wrapper.getComponent({ name: "VcLineItems" }).props()).toMatchObject({
-      mobileView: "compact",
-      readonly: true,
-    });
-    expect(wrapper.getComponent({ name: "VcLineItem" }).props("quantity")).toBe(2);
+    expect(wrapper.get('[data-test-id="line-item-unit-price"]').text()).toBe("ui_kit.labels.quantity_value 2");
   });
 });

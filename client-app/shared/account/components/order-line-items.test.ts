@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
+import { VcLineItem, VcLineItems } from "@/ui-kit/components/molecules";
 import OrderLineItems from "./order-line-items.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
@@ -12,21 +13,21 @@ vi.mock("@/core/composables", async (importOriginal) => ({
 
 const createWrapper = createWrapperFactory(mount, OrderLineItems, {
   global: {
+    mocks: { $t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`, $n: String },
+    components: { VcLineItems, VcLineItem },
     stubs: {
-      VcLineItems: {
-        name: "VcLineItems",
-        props: { items: Array, mobileView: String, readonly: Boolean },
-        template: "<div />",
-      },
+      VcAddToCart: true,
+      VcImage: true,
+      VcProductTitle: true,
     },
   },
 });
 
 describe("OrderLineItems", () => {
   it("shows each line's quantity as text in a compact card", () => {
-    const items = [{ id: "line-1", name: "Bolt", quantity: 3 } as OrderLineItemType];
-    const list = createWrapper({ props: { items } }).getComponent({ name: "VcLineItems" });
+    const items = [{ id: "line-1", name: "Bolt", quantity: 3, product: { id: "product-1" } } as OrderLineItemType];
+    const wrapper = createWrapper({ props: { items } });
 
-    expect(list.props()).toMatchObject({ mobileView: "compact", readonly: true, items: [{ quantity: 3 }] });
+    expect(wrapper.get('[data-test-id="line-item-unit-price"]').text()).toBe("ui_kit.labels.quantity_value 3");
   });
 });

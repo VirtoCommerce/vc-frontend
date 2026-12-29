@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
+import { EXTENSION_NAMES } from "@/shared/common/constants";
 import CountInCart from "../count-in-cart.vue";
 import InStock from "../in-stock.vue";
 import VariationsDefault from "./variations-default.vue";
@@ -31,7 +32,11 @@ const createWrapper = createWrapperFactory(mount, VariationsDefault, {
           <div v-if="$slots.status" data-test-id="status"><slot name="status" /></div>
         </div>`,
       },
-      ExtensionPoint: true,
+      ExtensionPoint: {
+        name: "ExtensionPoint",
+        props: ["name", "category", "product"],
+        template: "<div />",
+      },
       AddToCartSimple: true,
       InStock: true,
       CountInCart: true,
@@ -76,7 +81,13 @@ describe("VariationsDefault", () => {
     canRenderExtensionPoint.mockReturnValue(true);
 
     const wrapper = mountVariations();
+    const control = wrapper.get('[data-test-id="control"]');
 
+    expect(control.getComponent({ name: "ExtensionPoint" }).props()).toEqual({
+      name: EXTENSION_NAMES.productPage.variationItemButton,
+      category: "productPage",
+      product: variation,
+    });
     expect(wrapper.findComponent(AddToCartSimple).exists()).toBe(false);
     expect(wrapper.find('[data-test-id="status"]').exists()).toBe(false);
   });
