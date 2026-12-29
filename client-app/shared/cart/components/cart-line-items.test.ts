@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
 import { VcInputDetails } from "@/ui-kit/components/atoms";
@@ -8,10 +8,18 @@ import { VcQuantityStepper } from "@/ui-kit/components/organisms";
 import CartLineItems from "./cart-line-items.vue";
 import type { LineItemType, ValidationErrorType } from "@/core/api/graphql/types";
 
+const mocks = await vi.hoisted(async () => {
+  const { ref: createRef } = await import("vue");
+
+  return { isAuthenticated: createRef(true) };
+});
+
 vi.mock("@/core/composables", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/composables")>()),
   useBrowserTarget: () => ({ browserTarget: ref("_self") }),
 }));
+
+vi.mock("@/shared/account", () => ({ useUser: () => ({ isAuthenticated: mocks.isAuthenticated }) }));
 
 const createWrapper = createWrapperFactory(mount, CartLineItems, {
   global: {
@@ -19,9 +27,16 @@ const createWrapper = createWrapperFactory(mount, CartLineItems, {
     mocks: { $cfg: { product_quantity_control: "stepper" } },
     stubs: {
       VcLineItems: {
-        props: ["items"],
-        template: `<div><div v-for="item in items" :key="item.id"><slot :item="item" /><slot name="after-content" :item="item" /></div></div>`,
+        name: "VcLineItems",
+        props: ["items", "mobileView"],
+        template: `<div><div v-for="item in items" :key="item.id">
+          <slot :item="item" />
+          <div data-test-id="status"><slot name="status" :item="item" /></div>
+          <div data-test-id="menu"><slot name="menu" :item="item" /></div>
+          <slot name="after-content" :item="item" />
+        </div></div>`,
       },
+      VcMenuItem: { props: ["disabled"], template: "<button :disabled='disabled'><slot /></button>" },
       VcAlert: { template: "<div class='alert'><slot /></div>" },
       VcAddToCart: true,
       VcLabel: true,
@@ -94,5 +109,62 @@ describe("CartLineItems quantity errors", () => {
 
     expect(input.attributes("aria-invalid")).toBeUndefined();
     expect(input.attributes("aria-describedby")).toBeUndefined();
+  });
+});
+
+describe("CartLineItems compact card", () => {
+  const MENU_ITEM = '[data-test-id="save-for-later-menu-item"]';
+
+  type PropsType = InstanceType<typeof CartLineItems>["$props"];
+
+  function mountItem(overrides: Partial<LineItemType> = {}, props: Partial<PropsType> = {}) {
+    return createWrapper({ props: { items: [{ ...item, ...overrides }], ...props } });
+  }
+
+  beforeEach(() => {
+    mocks.isAuthenticated.value = true;
+  });
+
+  it("is on", () => {
+    expect(mountItem().getComponent({ name: "VcLineItems" }).props("mobileView")).toBe("compact");
+  });
+
+  it("saves the line for later from its menu", async () => {
+    const wrapper = mountItem();
+
+    await wrapper.get(MENU_ITEM).trigger("click");
+
+    expect(wrapper.emitted("saveForLater")).toEqual([[["line-1"]]]);
+  });
+
+  it("disables Save for later with the list", () => {
+    expect(mountItem({}, { disabled: true }).get(MENU_ITEM).attributes("disabled")).toBeDefined();
+  });
+
+  it("offers no Save for later to a guest", () => {
+    mocks.isAuthenticated.value = false;
+
+    expect(mountItem().find(MENU_ITEM).exists()).toBe(false);
+  });
+
+  it("offers no Save for later where the cart hides it", () => {
+    expect(
+      mountItem({}, { hideControls: ["save-for-later"] })
+        .find(MENU_ITEM)
+        .exists(),
+    ).toBe(false);
+  });
+
+  it("offers no Save for later for a deleted product", () => {
+    expect(mountItem({ product: undefined }).find(MENU_ITEM).exists()).toBe(false);
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("puts the stock in the status when isInStock is %s", (isInStock, count) => {
+    const product = { ...item.product, availabilityData: { isInStock } } as LineItemType["product"];
+
+    expect(mountItem({ product }).get('[data-test-id="status"]').findAll("in-stock-stub")).toHaveLength(count);
   });
 });

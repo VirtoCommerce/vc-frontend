@@ -1,5 +1,7 @@
 <template>
   <VcLineItems
+    class="cart-line-items"
+    mobile-view="compact"
     :items="preparedLineItems"
     :shared-selected-item-ids="sharedSelectedItemIds"
     :disabled="disabled"
@@ -18,7 +20,7 @@
     @link-click="handleLinkClick($event)"
   >
     <template #titles>
-      <div class="text-center">
+      <div class="cart-line-items__quantity-title">
         {{ $t("common.labels.quantity") }}
       </div>
     </template>
@@ -43,15 +45,27 @@
         :aria="getQuantityAria(item.id)"
         @update:model-value="$emit('change:itemQuantity', { itemId: item.id, quantity: $event })"
       />
+    </template>
 
-      <div v-if="item.availabilityData?.isInStock" class="mt-2 text-center">
-        <InStock
-          :is-in-stock="item.availabilityData?.isInStock"
-          :is-available="!item.deleted"
-          :quantity="item.availabilityData?.availableQuantity"
-          :is-digital="item.productType === ProductType.Digital"
-        />
-      </div>
+    <template #status="{ item }">
+      <InStock
+        v-if="item.availabilityData?.isInStock"
+        :is-in-stock="item.availabilityData?.isInStock"
+        :is-available="!item.deleted"
+        :quantity="item.availabilityData?.availableQuantity"
+        :is-digital="item.productType === ProductType.Digital"
+      />
+    </template>
+
+    <template #menu="{ item }">
+      <VcMenuItem
+        v-if="isAuthenticated && !hideControls?.includes('save-for-later') && !item.deleted"
+        :disabled="disabled"
+        data-test-id="save-for-later-menu-item"
+        @click="$emit('saveForLater', [item.id])"
+      >
+        {{ $t("pages.cart.save_for_later") }}
+      </VcMenuItem>
     </template>
 
     <template #after-content="{ item }">
@@ -63,11 +77,7 @@
         :route="item.route"
       />
 
-      <div
-        v-if="localizedItemsErrors[item.id]"
-        :id="getErrorsId(item.id)"
-        class="flex flex-col gap-1 [&:not(:first-child)]:mt-2"
-      >
+      <div v-if="localizedItemsErrors[item.id]" :id="getErrorsId(item.id)" class="cart-line-items__errors">
         <VcAlert
           v-for="(validationError, index) in localizedItemsErrors[item.id]"
           :key="index"
@@ -83,6 +93,7 @@
 
     <template #after-image="{ item }">
       <CartItemActions
+        class="cart-line-items__image-actions"
         icons
         :saveable-for-later="!hideControls?.includes('save-for-later')"
         :disabled="disabled"
@@ -107,6 +118,7 @@ import { computed, toRef, watchEffect } from "vue";
 import { useBrowserTarget, useErrorsTranslator } from "@/core/composables";
 import { ProductType } from "@/core/enums";
 import { prepareLineItems } from "@/core/utilities";
+import { useUser } from "@/shared/account";
 import { InStock } from "@/shared/catalog";
 import { ConfigurationItems } from "@/shared/common";
 import { useComponentId } from "@/ui-kit/composables";
@@ -147,6 +159,7 @@ const props = withDefaults(defineProps<IProps>(), {
 const validationErrors = toRef(props, "validationErrors");
 
 const { browserTarget } = useBrowserTarget();
+const { isAuthenticated } = useUser();
 
 const { localizedItemsErrors, setErrors } = useErrorsTranslator<ValidationErrorType>("validation_error");
 
@@ -196,3 +209,26 @@ const handleLinkClick = (item: PreparedLineItemType) => {
   emit("linkClick", lineItem);
 };
 </script>
+
+<style lang="scss">
+.cart-line-items {
+  &__quantity-title {
+    @apply text-center;
+  }
+
+  &__errors {
+    @apply flex flex-col gap-1;
+
+    &:not(:first-child) {
+      @apply mt-2;
+    }
+  }
+
+  // On a phone the card's menu has the same actions.
+  &__image-actions {
+    @media (width < theme("screens.lg")) {
+      @apply hidden;
+    }
+  }
+}
+</style>

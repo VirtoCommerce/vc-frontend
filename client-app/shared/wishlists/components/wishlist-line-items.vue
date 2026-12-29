@@ -1,6 +1,7 @@
 <template>
   <VcLineItems
     class="wishlist-line-items"
+    mobile-view="compact"
     :items="items"
     :removable="editable"
     with-image
@@ -41,63 +42,63 @@
           <ProductEyebrow v-if="item.product" :product="item.product" />
         </template>
 
-        <div
-          v-if="(editable || addableToCart) && !item.deleted"
-          ref="itemDefaultSlot"
-          :style="{ width: itemDefaultSlotWidth }"
-        >
-          <VcProductButton
-            v-if="item.isConfigurable"
-            no-wrap
-            :to="navigatable ? item.route : undefined"
-            :button-text="$t('pages.catalog.customize_button')"
-            icon="cube-transparent"
-            :target="browserTarget"
-          />
-
-          <VcProductButton
-            v-else-if="item.hasVariations"
-            :to="navigatable ? item.route : undefined"
-            :target="browserTarget"
-            :button-text="$t('pages.catalog.variations_button', getVariationsCount(item))"
-          />
-
-          <VcAddToCart
-            v-else
-            class="wishlist-line-items__add-to-cart"
-            :model-value="item.quantity"
-            :min-quantity="item.minQuantity"
-            :max-quantity="item.maxQuantity"
-            :pack-size="item.packSize"
-            :available-quantity="item.inStockQuantity"
-            :count-in-cart="item.countInCart"
-            :disabled="addToCartDisabled(item) || pendingItems[item.id]"
-            :is-active="item.availabilityData?.isActive"
-            :is-available="item.availabilityData?.isAvailable"
-            :is-buyable="item.availabilityData?.isBuyable"
-            :is-in-stock="item.availabilityData?.isInStock"
-            :loading="pendingItems[item.id]"
-            :message="
-              !item.availabilityData?.isAvailable || !item.availabilityData?.isBuyable
-                ? $t('validation_error.CART_PRODUCT_UNAVAILABLE')
-                : undefined
-            "
-            data-test-id="add-to-cart-component"
-            @update:model-value="changeItemQuantity(item, $event)"
-            @update:cart-item-quantity="changeCartItemQuantity(item, $event)"
-            @update:validation="setValidationStatus(item, $event)"
-          >
-            <InStock
-              show-low-stock
-              :is-in-stock="item.availabilityData?.isInStock"
-              :is-available="!item.deleted"
-              :quantity="item.availabilityData?.availableQuantity"
-              :is-digital="item.productType === ProductType.Digital"
+        <template v-if="hasControl(item)" #default>
+          <div ref="itemDefaultSlot" class="wishlist-line-items__control" :style="{ width: itemDefaultSlotWidth }">
+            <VcProductButton
+              v-if="item.isConfigurable"
+              no-wrap
+              :to="navigatable ? item.route : undefined"
+              :button-text="$t('pages.catalog.customize_button')"
+              icon="cube-transparent"
+              :target="browserTarget"
             />
 
-            <CountInCart :product-id="item.productId" />
-          </VcAddToCart>
-        </div>
+            <VcProductButton
+              v-else-if="item.hasVariations"
+              :to="navigatable ? item.route : undefined"
+              :target="browserTarget"
+              :button-text="$t('pages.catalog.variations_button', getVariationsCount(item))"
+            />
+
+            <VcAddToCart
+              v-else
+              class="wishlist-line-items__add-to-cart"
+              :model-value="item.quantity"
+              :min-quantity="item.minQuantity"
+              :max-quantity="item.maxQuantity"
+              :pack-size="item.packSize"
+              :available-quantity="item.inStockQuantity"
+              :count-in-cart="item.countInCart"
+              :disabled="addToCartDisabled(item) || pendingItems[item.id]"
+              :is-active="item.availabilityData?.isActive"
+              :is-available="item.availabilityData?.isAvailable"
+              :is-buyable="item.availabilityData?.isBuyable"
+              :is-in-stock="item.availabilityData?.isInStock"
+              :loading="pendingItems[item.id]"
+              :message="
+                !item.availabilityData?.isAvailable || !item.availabilityData?.isBuyable
+                  ? $t('validation_error.CART_PRODUCT_UNAVAILABLE')
+                  : undefined
+              "
+              data-test-id="add-to-cart-component"
+              @update:model-value="changeItemQuantity(item, $event)"
+              @update:cart-item-quantity="changeCartItemQuantity(item, $event)"
+              @update:validation="setValidationStatus(item, $event)"
+            />
+          </div>
+        </template>
+
+        <template v-if="hasControl(item) && !item.isConfigurable && !item.hasVariations" #status>
+          <InStock
+            show-low-stock
+            :is-in-stock="item.availabilityData?.isInStock"
+            :is-available="!item.deleted"
+            :quantity="item.availabilityData?.availableQuantity"
+            :is-digital="item.productType === ProductType.Digital"
+          />
+
+          <CountInCart :product-id="item.productId" />
+        </template>
 
         <template #after>
           <VcAlert v-if="item.deleted" color="danger" size="sm" variant="outline-dark" icon>
@@ -173,6 +174,10 @@ const rowProperties = computed(() =>
   Object.fromEntries(props.items.map((item) => [item.id, getLineItemPropertiesWithoutMaker(item.product)])),
 );
 
+function hasControl(item: PreparedLineItemType): boolean {
+  return (props.editable || props.addableToCart) && !item.deleted;
+}
+
 function addToCartDisabled(item: PreparedLineItemType) {
   if (item.actualPrice?.amount === 0 || item.listPrice?.amount === 0) {
     return true;
@@ -226,6 +231,11 @@ function setValidationStatus(
 
 <style lang="scss">
 .wishlist-line-items {
+  // Not re-measured on resize: caps a width taken on a wider screen, e.g. the same phone in landscape.
+  &__control {
+    @apply max-w-full;
+  }
+
   &__add-to-cart {
     @apply w-full;
   }

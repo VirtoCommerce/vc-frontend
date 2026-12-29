@@ -65,7 +65,11 @@ function mountWithPrices() {
     global: {
       mocks: { $cfg: { product_quantity_control: "stepper" } },
       stubs: {
-        VcLineItems: { template: "<div><slot name='line-items' /></div>" },
+        VcLineItems: {
+          name: "VcLineItems",
+          props: ["mobileView"],
+          template: "<div><slot name='line-items' /></div>",
+        },
         VcLineItem: true,
       },
       components: { VcLineItem },
@@ -99,5 +103,14 @@ describe("QuoteLineItems price per item", () => {
       : lineItem.props("listPrice");
 
     expect(shownPrice.amount * 2).toBe((lineItem.props("total") as MoneyType).amount);
+  });
+});
+
+describe("QuoteLineItems compact card", () => {
+  it("gets the requested quantity, for a readonly quote to show it with the price", () => {
+    const wrapper = mountWithPrices();
+
+    expect(wrapper.getComponent({ name: "VcLineItems" }).props("mobileView")).toBe("compact");
+    expect(wrapper.getComponent({ name: "VcLineItem" }).props("quantity")).toBe(2);
   });
 });

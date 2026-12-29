@@ -1,0 +1,16 @@
+// Dark: the compact line item's faint borders (dark/vc-line-item.scss), so nothing jumps when the row comes.
+.wishlist-product-item-skeleton {
+  @media (width < theme("screens.lg")) {
+    @apply border-neutral-950/10;
+
+    &::before {
+      @apply border-neutral-950/10;
+    }
+  }
+
+  &__product {
+    @media (width < theme("screens.lg")) {
+      @apply border-neutral-950/10;
+    }
+  }
+}

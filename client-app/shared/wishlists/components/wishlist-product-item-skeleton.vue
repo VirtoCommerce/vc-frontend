@@ -33,17 +33,14 @@
 </template>
 
 <style lang="scss">
-// Under lg the loading row is a card like the loaded line item there: the photo, and beside it the name, the price and
-// the add-to-cart one under another. From lg it is a row of the list's table.
+// Mirrors the loaded line item: a card under lg, a row of the list's table from lg.
 .wishlist-product-item-skeleton {
   @media (width < theme("screens.lg")) {
-    @apply grid gap-3 p-3 rounded-[--vc-radius] border shadow-md bg-additional-50;
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 p-3.5 rounded-[--vc-radius] border border-neutral-200 bg-additional-50;
 
-    grid-template-columns: min-content 1fr;
-    grid-template-areas:
-      "image name"
-      "image price"
-      "image add-to-cart";
+    &::before {
+      @apply content-[''] order-1 basis-full mt-1 mb-0.5 border-t border-dashed border-neutral-200;
+    }
   }
 
   @media (width >= theme("screens.lg")) {
@@ -51,40 +48,30 @@
   }
 
   &__product {
-    @apply contents;
+    @apply flex w-full gap-3 pb-3 mb-1 border-b border-neutral-200;
 
     @media (width >= theme("screens.lg")) {
-      @apply flex grow items-center;
+      @apply w-auto grow items-center gap-0 pb-0 mb-0 border-b-0;
     }
   }
 
   &__image {
-    grid-area: image;
-
-    @apply size-16 border border-neutral-100 bg-neutral-100;
+    @apply shrink-0 size-14 border border-neutral-100 bg-neutral-100;
 
     @media (width >= theme("screens.lg")) {
-      @apply me-4;
+      @apply shrink size-16 me-4;
     }
   }
 
   &__name {
-    grid-area: name;
-
-    @apply flex flex-col gap-1.5;
-
-    @media (width >= theme("screens.lg")) {
-      @apply grow;
-    }
+    @apply flex grow flex-col gap-1.5;
   }
 
   &__price {
-    grid-area: price;
-
-    @apply flex flex-col items-start gap-1.5;
+    @apply flex flex-col grow basis-0 items-start gap-1.5;
 
     @media (width >= theme("screens.lg")) {
-      @apply w-32 shrink-0;
+      @apply w-32 grow-0 shrink-0 basis-auto;
     }
   }
 
@@ -101,17 +88,19 @@
   }
 
   &__add-to-cart {
-    grid-area: add-to-cart;
-
-    @apply flex flex-col justify-center gap-4;
+    @apply contents;
 
     @media (width >= theme("screens.lg")) {
-      @apply w-48 shrink-0;
+      @apply flex w-48 shrink-0 flex-col justify-center gap-4;
     }
   }
 
   &__quantity {
     @apply flex;
+
+    @media (width < theme("screens.lg")) {
+      @apply w-48;
+    }
   }
 
   &__input {
@@ -124,6 +113,10 @@
 
   &__stock {
     @apply h-5 w-2/5 bg-neutral-100;
+
+    @media (width < theme("screens.lg")) {
+      @apply order-2;
+    }
   }
 
   &__actions {

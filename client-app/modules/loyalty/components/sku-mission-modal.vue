@@ -26,6 +26,7 @@
       <!-- Products -->
       <VcLineItems
         class="sku-mission-modal__items"
+        mobile-view="compact"
         :items="lineItems"
         :browser-target="browserTarget"
         with-image
@@ -34,7 +35,7 @@
         with-total
       >
         <template v-if="!isMissionCompleted" #titles>
-          <div class="text-center">
+          <div class="sku-mission-modal__quantity-title">
             {{ $t("common.labels.quantity") }}
           </div>
         </template>
@@ -70,17 +71,19 @@
             size="sm"
             @update:model-value="setQuantity(item.id, $event)"
             @update:validation="setValidation(item.id, $event)"
-          >
-            <div class="sku-mission-modal__badges">
-              <InStock
-                :is-in-stock="rowsById[item.id].isInStock"
-                :is-available="rowsById[item.id].isAvailable"
-                :quantity="rowsById[item.id].availableQuantity"
-              />
+          />
+        </template>
 
-              <CountInCart :product-id="item.id" :currency="rowsById[item.id].price?.actual.currency.code" />
-            </div>
-          </QuantityControl>
+        <template v-if="!isMissionCompleted" #status="{ item }">
+          <div class="sku-mission-modal__badges">
+            <InStock
+              :is-in-stock="rowsById[item.id].isInStock"
+              :is-available="rowsById[item.id].isAvailable"
+              :quantity="rowsById[item.id].availableQuantity"
+            />
+
+            <CountInCart :product-id="item.id" :currency="rowsById[item.id].price?.actual.currency.code" />
+          </div>
         </template>
       </VcLineItems>
 
@@ -118,7 +121,7 @@
     <template #actions="{ close }">
       <div class="sku-mission-modal__actions">
         <span class="sku-mission-modal__reward" :class="{ 'sku-mission-modal__reward--met': missionCompleted }">
-          <VcIcon name="star" size="xs" variant="solid" class="text-warning" />
+          <VcIcon name="star" size="xs" variant="solid" color="warning" />
 
           {{
             missionCompleted
@@ -331,6 +334,10 @@ async function addProductsToCart(close: () => void) {
     @apply text-sm text-neutral-600;
   }
 
+  &__quantity-title {
+    @apply text-center;
+  }
+
   &__target {
     @apply mt-2;
   }
@@ -339,8 +346,9 @@ async function addProductsToCart(close: () => void) {
     @apply block;
   }
 
+  // The row lays the chips out.
   &__badges {
-    @apply mt-2 flex gap-1.5;
+    @apply contents;
   }
 
   &__stepper {

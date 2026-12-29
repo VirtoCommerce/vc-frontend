@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent } from "vue";
 import { setGlobals } from "@/core/globals";
 import { createWrapperFactory } from "@/core/utilities/tests";
-import { InStock } from "@/shared/catalog";
+import { CountInCart, InStock } from "@/shared/catalog";
 import Subscriptions from "./subscriptions.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
@@ -11,7 +11,7 @@ import type { I18n } from "@/i18n";
 import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
 import WishlistProductsSkeleton from "@/shared/wishlists/components/wishlist-products-skeleton.vue";
 
-const state = vi.hoisted(() => ({ fetching: false }));
+const state = vi.hoisted(() => ({ fetching: false, subscribed: false, inStock: true }));
 
 const product = vi.hoisted(
   () =>
@@ -50,6 +50,7 @@ vi.mock("@/core/utilities", async (importOriginal) => ({
     name: item.name,
     product: item,
     availabilityData: item.availabilityData,
+    productId: item.id,
   }),
 }));
 
@@ -60,7 +61,7 @@ vi.mock("@/shared/cart", async () => {
 
   return {
     useShortCart: () => ({ loading: vueRef(false), cart: vueRef({ items: [] }) }),
-    AddToCart: { template: "<div><slot /></div>" },
+    AddToCart: { name: "AddToCart", template: "<div><slot /></div>" },
   };
 });
 
@@ -69,14 +70,21 @@ vi.mock("@/shared/catalog", async () => {
 
   return {
     InStock: { name: "InStock", props: { showLowStock: Boolean }, template: "<span />" },
-    CountInCart: { template: "<span />" },
-    useProducts: () => ({ fetchProducts: vi.fn(), products: vueRef([product]), fetchingProducts: vueRef(false) }),
+    CountInCart: { name: "CountInCart", template: "<span />" },
+    useProducts: () => ({
+      fetchProducts: vi.fn(),
+      products: vueRef([{ ...product, availabilityData: { ...product.availabilityData, isInStock: state.inStock } }]),
+      fetchingProducts: vueRef(false),
+    }),
   };
 });
 
 vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn() }) }));
 
-vi.mock("../components", () => ({ DeactivateBackInStockSubscriptionModal: {}, BackInStockNotifyButton: {} }));
+vi.mock("../components", () => ({
+  DeactivateBackInStockSubscriptionModal: {},
+  BackInStockNotifyButton: { name: "BackInStockNotifyButton", template: "<button />" },
+}));
 
 vi.mock("../composables", async () => {
   const { ref: vueRef } = await import("vue");
@@ -87,7 +95,7 @@ vi.mock("../composables", async () => {
       fetching: vueRef(state.fetching),
       subscriptions: vueRef([{ productId: "product-1" }]),
       pagination: vueRef({ page: 1, pages: 1, itemsPerPage: 10, totalCount: 1 }),
-      isProductSubscriptionActive: () => false,
+      isProductSubscriptionActive: () => state.subscribed,
     }),
   };
 });
@@ -96,12 +104,17 @@ enableAutoUnmount(afterEach);
 
 const VcLineItemsStub = defineComponent({
   name: "VcLineItems",
-  props: { items: { type: Array<PreparedLineItemType>, required: true } },
+
+  props: {
+    items: { type: Array<PreparedLineItemType>, required: true },
+    mobileView: { type: String, default: undefined },
+  },
 
   template: `<div>
     <div v-for="item in items" :key="item.id">
       <slot name="eyebrow" :item="item" />
-      <slot :item="item" />
+      <div data-test-id="control"><slot :item="item" /></div>
+      <div data-test-id="status"><slot name="status" :item="item" /></div>
     </div>
   </div>`,
 });
@@ -132,6 +145,8 @@ describe("Back-in-stock subscriptions page", () => {
 
   beforeEach(() => {
     state.fetching = false;
+    state.subscribed = false;
+    state.inStock = true;
   });
 
   it("loads with the skeleton of its rows", async () => {
@@ -159,5 +174,34 @@ describe("Back-in-stock subscriptions page", () => {
     const wrapper = await mountPage();
 
     expect(wrapper.getComponent(InStock).props("showLowStock")).toBe(true);
+  });
+
+  it("shows compact cards on a phone", async () => {
+    expect((await mountPage()).getComponent(VcLineItemsStub).props("mobileView")).toBe("compact");
+  });
+
+  it("puts the stock and the cart count in the status, not under the control", async () => {
+    const wrapper = await mountPage();
+    const control = wrapper.get('[data-test-id="control"]');
+    const status = wrapper.get('[data-test-id="status"]');
+
+    expect(control.findComponent({ name: "AddToCart" }).exists()).toBe(true);
+    expect(control.findComponent(InStock).exists()).toBe(false);
+    expect(status.findComponent(InStock).exists()).toBe(true);
+    expect(status.findComponent(CountInCart).exists()).toBe(true);
+  });
+
+  it.each([
+    ["is out of stock", { inStock: false }],
+    ["still has an active subscription", { subscribed: true }],
+  ])("shows the notify button and no status when the product %s", async (_, overrides) => {
+    Object.assign(state, overrides);
+
+    const wrapper = await mountPage();
+    const control = wrapper.get('[data-test-id="control"]');
+
+    expect(control.findComponent({ name: "BackInStockNotifyButton" }).exists()).toBe(true);
+    expect(control.findComponent({ name: "AddToCart" }).exists()).toBe(false);
+    expect(wrapper.get('[data-test-id="status"]').element.childElementCount).toBe(0);
   });
 });

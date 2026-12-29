@@ -20,7 +20,7 @@ defineProps<IProps>();
   @apply flex flex-col;
 
   @media (width < theme("screens.lg")) {
-    @apply gap-4;
+    @apply gap-3;
   }
 
   @media (width >= theme("screens.lg")) {

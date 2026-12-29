@@ -1,12 +1,13 @@
 <template>
   <VcWidget :title="$t('shared.cart.gifts_section.title')" prepend-icon="gift" size="lg">
-    <VcLineItems :with-header="false">
+    <VcLineItems mobile-view="compact" :with-header="false" readonly>
       <template #line-items>
         <VcLineItem
           v-for="gift in gifts"
           :key="gift.id"
           :name="gift.name"
           :image-url="gift.imageUrl"
+          :quantity="gift.quantity"
           :disabled="disabled"
           :selected="gift.isAddedInCart"
           :browser-target="browserTarget"

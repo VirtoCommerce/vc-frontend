@@ -107,23 +107,24 @@ function setAvailableProduct(): void {
   };
 }
 
-function mountModal() {
+function mountModal(order = createOrder()) {
   return mount(OrderReorderModal, {
-    props: { order: createOrder() },
+    props: { order },
     global: {
       stubs: {
         VcModal: { template: '<div><slot /><slot name="actions" :close="() => {}" /></div>' },
         VcAlert: { name: "VcAlert", props: ["color"], template: "<div><slot /></div>" },
         VcCheckbox: true,
         VcLineItems: {
-          props: ["withSubtotal"],
+          name: "VcLineItems",
+          props: ["withSubtotal", "mobileView"],
           template:
             '<div><slot name="line-items" /><span v-if="withSubtotal" data-test-id="subtotal">subtotal</span></div>',
         },
         VcLineItem: {
           props: ["total"],
           template:
-            '<div><slot /><span v-if="total" data-test-id="line-total">{{ total.formattedAmount }}</span><slot name="after" /></div>',
+            '<div><slot /><div data-test-id="status"><slot name="status" /></div><span v-if="total" data-test-id="line-total">{{ total.formattedAmount }}</span><slot name="after" /></div>',
         },
         VcLoaderOverlay: true,
         VcButton: { props: ["disabled"], template: '<button :disabled="disabled"><slot /></button>' },
@@ -154,6 +155,27 @@ describe("OrderReorderModal", () => {
     expect(wrapper.get("input").attributes("aria-label")).toBe(
       'pages.account.orders.reorder.quantity_label{"name":"Steel bolt"}',
     );
+  });
+
+  it("shows the stock in the row's status, once", async () => {
+    const wrapper = mountModal();
+    await nextTick();
+
+    expect(wrapper.findAllComponents({ name: "InStock" })).toHaveLength(1);
+    expect(wrapper.get('[data-test-id="status"]').findComponent({ name: "InStock" }).exists()).toBe(true);
+  });
+
+  it("shows the available and the unavailable lines as compact cards on a phone", async () => {
+    const order = createOrder();
+    order.items.push({ ...order.items[0], id: "l2", productId: "p2", name: "Gone" });
+
+    const wrapper = mountModal(order);
+    await nextTick();
+
+    expect(wrapper.findAllComponents({ name: "VcLineItems" }).map((list) => list.props("mobileView"))).toEqual([
+      "compact",
+      "compact",
+    ]);
   });
 
   it("keeps the lines and the Add button when only the prices fail to load", async () => {
