@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import { createWrapperFactory } from "@/ui-kit/test-mocks/wrapper-factory";
@@ -6,6 +6,11 @@ import VcMenuItem from "./vc-menu-item.vue";
 import VcCheckbox from "@/ui-kit/components/atoms/checkbox/vc-checkbox.vue";
 
 const createWrapper = createWrapperFactory(mount, VcMenuItem);
+
+const LINK_MOUNT_OPTIONS = {
+  slots: { default: "Item" },
+  global: { stubs: { VcIcon: true, "router-link": RouterLinkStub } },
+};
 
 function inner(wrapper: ReturnType<typeof createWrapper>) {
   return wrapper.get(".vc-menu-item__inner");
@@ -77,4 +82,30 @@ describe("VcMenuItem as an interactive parent", () => {
       expect(wrapper.find('input[type="checkbox"]').exists()).toBe(rendersInput);
     },
   );
+});
+
+describe("VcMenuItem link rel", () => {
+  it("adds rel to an external link opened in a new tab", () => {
+    const wrapper = createWrapper({
+      ...LINK_MOUNT_OPTIONS,
+      props: { externalLink: "https://example.com", target: "_blank" },
+    });
+
+    expect(wrapper.find("a").attributes("rel")).toBe("noopener noreferrer");
+  });
+
+  it("adds rel to a router link opened in a new tab", () => {
+    const wrapper = createWrapper({ ...LINK_MOUNT_OPTIONS, props: { to: "/orders/1", target: "_blank" } });
+
+    expect(wrapper.findComponent(RouterLinkStub).attributes("rel")).toBe("noopener noreferrer");
+  });
+
+  it("does not add rel to a link opened in the same tab", () => {
+    const wrapper = createWrapper({
+      ...LINK_MOUNT_OPTIONS,
+      props: { externalLink: "https://example.com", target: "_self" },
+    });
+
+    expect(wrapper.find("a").attributes("rel")).toBeUndefined();
+  });
 });
