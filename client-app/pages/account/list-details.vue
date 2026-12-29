@@ -145,7 +145,7 @@ import { getProductListIndex, prepareLineItem, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useUser } from "@/shared/account/composables";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
-import { useShortCart, getItemsForAddBulkItemsToCartResultsModal } from "@/shared/cart";
+import { useShortCart, getItemsForAddBulkItemsToCartResultsModal, isAddedToCart } from "@/shared/cart";
 import { SaveChangesModal } from "@/shared/common";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
@@ -162,6 +162,7 @@ import type {
   InputUpdateWishlistLineItemType,
   LineItemType,
   Product,
+  ShortCartFragment,
 } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
@@ -277,9 +278,11 @@ async function addAllListItemsToCart(): Promise<void> {
   }
 
   const newCartItems = wishlistItems.value.map(({ productId, quantity }) => ({ productId, quantity }));
-  await addItemsToCart(newCartItems);
+  const previousCart = cart.value;
+  const updatedCart = await addItemsToCart(newCartItems);
 
   const products = wishlistItems.value
+    .filter((item) => isAddedToCart(updatedCart, item.productId, previousCart))
     .map((item) => item.product)
     .filter((product): product is NonNullable<typeof product> => !!product);
 
@@ -288,7 +291,7 @@ async function addAllListItemsToCart(): Promise<void> {
     void pushHistoricalEvent({ eventType: "addToCart", productIds: products.map((product) => product.id) });
   }
 
-  showResultModal(wishlistItems.value);
+  showResultModal(wishlistItems.value, previousCart);
 }
 
 async function updateItems() {
@@ -325,12 +328,12 @@ async function openSaveChangesModal(): Promise<boolean> {
   });
 }
 
-function showResultModal(items: LineItemType[]) {
+function showResultModal(items: LineItemType[], previousCart?: ShortCartFragment) {
   openModal({
     component: AddBulkItemsToCartResultsModal,
     props: {
       listName: list.value?.name,
-      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!),
+      items: getItemsForAddBulkItemsToCartResultsModal(items, cart.value!, previousCart),
     },
   });
 }
@@ -360,9 +363,12 @@ async function addOrUpdateCartItem(item: PreparedLineItemType, quantity: number)
         await changeItemQuantity(itemInCart.id, quantity);
       }
     } else {
-      await addToCart(lineItem.product.id, quantity);
-      trackAddItemToCart(lineItem.product, quantity);
-      void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      const updatedCart = await addToCart(lineItem.product.id, quantity);
+
+      if (isAddedToCart(updatedCart, lineItem.product.id)) {
+        trackAddItemToCart(lineItem.product, quantity);
+        void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      }
     }
   } finally {
     pendingItems.value[lineItem.id] = false;

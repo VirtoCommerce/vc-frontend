@@ -66,7 +66,7 @@ import { useI18n } from "vue-i18n";
 import { useHistoricalEvents, useThemeContext, useBrowserTarget } from "@/core/composables";
 import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
 import { getProductRoute } from "@/core/utilities";
-import { useShortCart } from "@/shared/cart";
+import { isAddedToCart, useShortCart } from "@/shared/cart";
 import { getVariationsCount } from "@/shared/catalog/utilities/variations";
 import type { Product } from "@/core/api/graphql/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
@@ -135,9 +135,12 @@ async function changeCartItemQuantity(qty: number) {
       await changeItemQuantityBatched(cartLineItem.value.id, qty);
     }
   } else {
-    await addToCart(product.value.id, qty);
-    trackAddItemToCart(product.value, qty, { source_block: "recently-browsed" });
-    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+    const updatedCart = await addToCart(product.value.id, qty);
+
+    if (isAddedToCart(updatedCart, product.value.id)) {
+      trackAddItemToCart(product.value, qty, { source_block: "recently-browsed" });
+      void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+    }
   }
 }
 

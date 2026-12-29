@@ -44,8 +44,10 @@ import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
 const props = defineProps<IProps>();
 
+type ProductType = Product | VariationType;
+
 interface IProps {
-  product: Product | VariationType;
+  product: ProductType;
   reservedSpace?: boolean;
 }
 
@@ -60,6 +62,10 @@ const { analytics } = useAnalytics();
 const loading = ref(false);
 const errorMessage = ref<string | undefined>();
 
+// Quick changes share one request and its answer, and `cart` already shows them. So what an answer changed is told by
+// the line of the answer before, and only the first of the changes is compared with `cart`.
+let unanswered: { productId: string; calls: number; line?: ShortLineItemFragment } | undefined;
+
 const notAvailableMessage = computed(() => {
   if (!product.value.availabilityData?.isBuyable || !product.value.availabilityData?.isAvailable) {
     return t("validation_error.CART_PRODUCT_UNAVAILABLE");
@@ -70,7 +76,7 @@ const notAvailableMessage = computed(() => {
 const defaultMinQuantity = computed(() => (themeContext.value.settings.product_quantity_control === "button" ? 1 : 0));
 const disabled = computed(() => loading.value || !product.value.availabilityData?.isAvailable);
 const disabledStepper = computed(() => !product.value.availabilityData?.isAvailable);
-const countInCart = computed(() => getLineItem(cart.value?.items)?.quantity || 0);
+const countInCart = computed(() => getLineItem(cart.value?.items, product.value)?.quantity || 0);
 const minQty = computed(() => product.value.minQuantity || defaultMinQuantity.value);
 const maxQty = computed(() =>
   Math.min(
@@ -101,39 +107,70 @@ async function onChange() {
   loading.value = true;
 
   try {
-    await updateOrAddToCart(product.value.id, enteredQuantity.value);
+    await updateOrAddToCart(product.value, enteredQuantity.value);
   } finally {
     loading.value = false;
   }
 }
 
-async function updateOrAddToCart(productId: string, qty?: number) {
+async function updateOrAddToCart(changedProduct: ProductType, qty?: number) {
   if (qty === undefined) {
     return;
   }
 
-  const lineItem = getLineItem(cart.value?.items);
-
-  try {
-    await updateItemCartQuantity(productId, qty, product.value.price.currency);
-  } catch (e) {
-    Logger.error("Error updating item quantity in add to cart simple component", e);
+  if (unanswered?.productId !== changedProduct.id) {
+    unanswered = { productId: changedProduct.id, calls: 0, line: getLineItem(cart.value?.items, changedProduct) };
   }
 
-  if (lineItem) {
-    // Update
-    analytics("updateCartItem", lineItem?.sku, qty, lineItem?.quantity);
-  } else {
-    // Add
-    trackAddItemToCart(product.value, qty);
-    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+  const current = unanswered;
+  current.calls++;
+
+  try {
+    const result = await updateItemCartQuantity(changedProduct.id, qty, changedProduct.price.currency);
+    const updatedCart = result?.data?.updateCartQuantity;
+
+    if (updatedCart) {
+      const line = getLineItem(updatedCart.items, changedProduct);
+      trackChange(changedProduct, line, current.line);
+      current.line = line;
+    }
+  } catch (e) {
+    Logger.error("Error updating item quantity in add to cart simple component", e);
+  } finally {
+    current.calls--;
+
+    if (!current.calls && unanswered === current) {
+      unanswered = undefined;
+    }
   }
 }
 
-function getLineItem(items?: ShortLineItemFragment[]): ShortLineItemFragment | undefined {
-  return items?.find(
-    (item) => item.productId === product.value.id && item.currencyCode === product.value.price.currency,
-  );
+/** By the cart's answers: it can refuse a quantity without an error. */
+function trackChange(
+  changedProduct: ProductType,
+  line: ShortLineItemFragment | undefined,
+  previousLine: ShortLineItemFragment | undefined,
+): void {
+  const quantity = line?.quantity ?? 0;
+  const previousQuantity = previousLine?.quantity ?? 0;
+
+  if (quantity === previousQuantity) {
+    return;
+  }
+
+  if (previousLine) {
+    analytics("updateCartItem", previousLine.sku, quantity, previousQuantity);
+  } else {
+    trackAddItemToCart(changedProduct, quantity);
+    void pushHistoricalEvent({ eventType: "addToCart", productId: changedProduct.id });
+  }
+}
+
+function getLineItem(
+  items: ShortLineItemFragment[] | undefined,
+  { id, price }: ProductType,
+): ShortLineItemFragment | undefined {
+  return items?.find((item) => item.productId === id && item.currencyCode === price.currency);
 }
 
 function onValidationUpdate(validation: { isValid: true } | { isValid: false; errorMessage: string }) {

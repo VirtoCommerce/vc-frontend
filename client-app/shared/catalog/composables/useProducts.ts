@@ -440,7 +440,7 @@ export function useProducts(
 
       // Only the latest request replaces the shared state; an older one still answers its own caller.
       if (request !== latestRequest) {
-        return { items, totalCount };
+        return { items, totalCount, isSuperseded: true };
       }
 
       products.value = items;
@@ -469,7 +469,7 @@ export function useProducts(
         };
       }
 
-      return { items, totalCount };
+      return { items, totalCount, isSuperseded: false };
     } catch (e) {
       Logger.error(`useProducts.${fetchProducts.name}`, e);
 
@@ -499,7 +499,7 @@ export function useProducts(
 
       // A page of the list an earlier fetchProducts loaded must not be added to a newer one.
       if (request !== latestRequest) {
-        return { items, totalCount };
+        return { items, totalCount, isSuperseded: true };
       }
 
       const page = searchParams.page;
@@ -527,7 +527,7 @@ export function useProducts(
       addPageHistory(page);
 
       // Only the page this call added; `products` holds every page loaded so far.
-      return { items, totalCount };
+      return { items, totalCount, isSuperseded: false };
     } catch (e) {
       Logger.error(`useProducts.${fetchMoreProducts.name}`, e);
       throw e;

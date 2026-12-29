@@ -81,7 +81,7 @@ import { useModuleSettings } from "@/core/composables/useModuleSettings";
 import { PAGE_LIMIT } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { getProductListIndex, prepareLineItem } from "@/core/utilities";
-import { useShortCart } from "@/shared/cart";
+import { isAddedToCart, useShortCart } from "@/shared/cart";
 import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import {
   useWishlists,
@@ -174,10 +174,13 @@ async function addOrUpdateCartItem(item: PreparedLineItemType, quantity: number)
         await changeItemQuantity(itemInCart.id, quantity);
       }
     } else {
-      await addToCart(lineItem.product.id, quantity);
+      const updatedCart = await addToCart(lineItem.product.id, quantity);
+
       // Only a genuine add is a conversion; a quantity change on an existing line is not.
-      trackAddItemToCart(lineItem.product, quantity);
-      void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      if (isAddedToCart(updatedCart, lineItem.product.id)) {
+        trackAddItemToCart(lineItem.product, quantity);
+        void pushHistoricalEvent({ eventType: "addToCart", productId: lineItem.product.id });
+      }
     }
   } finally {
     pendingItems.value[lineItem.id] = false;

@@ -63,6 +63,7 @@ import { useConfigurableLineItemId, useConfigurableProduct } from "@/shared/cata
 import { useNotifications } from "@/shared/notification";
 import { AddToCartModeType } from "@/ui-kit/enums";
 import { DEFAULT_DEBOUNCE_IN_MS } from "../constants";
+import { isAddedToCart } from "../utils";
 import type { Product, ShortLineItemFragment, VariationType, ValidationErrorType } from "@/core/api/graphql/types";
 import QuantityControl from "@/shared/common/components/quantity-control.vue";
 
@@ -192,7 +193,8 @@ async function onConfigurableSubmit() {
 
     // TODO: Workaround - comparing cart items before/after to find the newly added lineItemId.
     // Replace once backend provides the lineItemId directly (new mutation or updated response).
-    const existingItemIds = new Set(cart.value?.items?.map((item) => item.id));
+    const previousCart = cart.value;
+    const existingItemIds = new Set(previousCart?.items?.map((item) => item.id));
     const updatedCart = await addToCart(product.value.id, minQty.value, selectedConfigurationInput.value);
     const validationMessages = getConfigurableValidationErrors(updatedCart);
     if (validationMessages.length) {
@@ -202,17 +204,19 @@ async function onConfigurableSubmit() {
 
     // configuredLineItem reflects the latest price preview from CreateConfiguredLineItem mutation.
     // ShortLineItemFragment in the cart response does not include price data.
-    trackAddItemToCart(product.value, minQty.value, {
-      configuredPrice: configuredLineItem.value
-        ? {
-            list: configuredLineItem.value.listPrice?.amount ?? 0,
-            actual: configuredLineItem.value.salePrice?.amount ?? 0,
-          }
-        : undefined,
-    });
-    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+    if (isAddedToCart(updatedCart, product.value.id, previousCart)) {
+      trackAddItemToCart(product.value, minQty.value, {
+        configuredPrice: configuredLineItem.value
+          ? {
+              list: configuredLineItem.value.listPrice?.amount ?? 0,
+              actual: configuredLineItem.value.salePrice?.amount ?? 0,
+            }
+          : undefined,
+      });
+      void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+      markConfigurationAsSaved();
+    }
 
-    markConfigurationAsSaved();
     const newItem = updatedCart?.items?.find(
       (item) => item.productId === product.value.id && !existingItemIds.has(item.id),
     );
@@ -257,8 +261,10 @@ async function updateOrAddToCart(lineItem: ShortLineItemFragment | undefined, mo
   const quantity = enteredQuantity.value || minQty.value;
   const updatedCart = await addToCart(product.value.id, quantity);
 
-  trackAddItemToCart(product.value, quantity);
-  void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+  if (isAddedToCart(updatedCart, product.value.id)) {
+    trackAddItemToCart(product.value, quantity);
+    void pushHistoricalEvent({ eventType: "addToCart", productId: product.value.id });
+  }
 
   return updatedCart;
 }

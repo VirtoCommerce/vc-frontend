@@ -163,6 +163,7 @@ export function useShortCart() {
 
   const { mutate: _addBulkItemsToCart, loading: addBulkItemsToCartLoading } = useMutation(AddBulkItemsCartDocument);
   async function addBulkItemsToCart(items: InputNewBulkItemType[]): Promise<OutputBulkItemType[]> {
+    const previousQuantities = new Map(cart.value?.items.map(({ id, quantity }) => [id, quantity]));
     const result = await _addBulkItemsToCart(
       {
         command: { cartItems: items, ...commonVariables },
@@ -190,7 +191,9 @@ export function useShortCart() {
 
     const errorSkus = new Set(result?.data?.addBulkItemsCart?.errors?.map((error) => error.objectId) ?? []);
 
+    // By the lines that grew: the error for a configurable product without its options names no SKU.
     const successfulItemsToTrack = result?.data?.addBulkItemsCart?.cart?.items
+      ?.filter((item) => item.quantity > (previousQuantities.get(item.id) ?? 0))
       ?.map((item) => ({
         ...item,
         quantity: itemsQuantityMap.get(item.sku) ?? 0,
