@@ -219,7 +219,10 @@ defineSlots<{
   default?: (props: { item: T }) => unknown;
   /** Content under a row, e.g. validation messages. */
   "after-content"?: (props: { item: T }) => unknown;
-  /** Content under the image in a row up to `containers.2xl` wide. */
+  /**
+   * Content under the image in a row up to `containers.2xl` wide. The compact card hides it when the `menu` slot is
+   * passed, even if that slot renders nothing.
+   */
   "after-image"?: (props: { item: T }) => unknown;
   /** Content under the name in a row wider than `containers.2xl`. */
   "after-title"?: (props: { item: T }) => unknown;
@@ -227,8 +230,8 @@ defineSlots<{
   eyebrow?: (props: { item: T }) => unknown;
   /**
    * `VcMenuItem` rows for the compact card's ⋮ menu, above "Remove". Other layouts don't show them, so repeat each
-   * action in `after-title` for a wide list and, from `lg` up, in `after-image` for a narrow one. They don't follow the
-   * list's `disabled`: disable them yourself. With `#line-items`, pass the slot to the rows.
+   * action in `after-title` for a wide list and in `after-image` for a narrow one. They don't follow the list's
+   * `disabled`: disable them yourself. With `#line-items`, pass the slot to the rows.
    */
   menu?: (props: { item: T }) => unknown;
   /**

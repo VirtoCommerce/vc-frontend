@@ -278,7 +278,10 @@ const slots = defineSlots<{
   default?: () => unknown;
   /** Content under the row, e.g. validation messages. */
   after?: () => unknown;
-  /** Content under the image in a row up to `containers.2xl` wide. */
+  /**
+   * Content under the image in a row up to `containers.2xl` wide. The compact card hides it when the `menu` slot is
+   * passed, even if that slot renders nothing.
+   */
   "after-image"?: () => unknown;
   /** Content under the name in a row wider than `containers.2xl`. */
   "after-title"?: () => unknown;
@@ -346,6 +349,8 @@ function getCompactModifiers() {
     "vc-line-item--readonly": isQuantityShown.value,
     "vc-line-item--mobile-row-empty": !hasFirstLine && !hasSecondLine,
     "vc-line-item--with-meta": hasFirstLine && hasSecondLine,
+    // By the slot, not its content: a row whose menu is empty must not get the actions back under the image.
+    "vc-line-item--with-menu": !!slots.menu,
   };
 }
 

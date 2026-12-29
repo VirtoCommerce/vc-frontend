@@ -365,6 +365,40 @@ describe("VcLineItem compact menu", () => {
   });
 });
 
+describe("VcLineItem image actions", () => {
+  const AFTER_IMAGE = '<template #after-image><button data-test-id="image-action">Save</button></template>';
+
+  it("marks a compact row with a menu, so its card hides the image actions", () => {
+    const { wrapper } = mountRow({ slots: AFTER_IMAGE + MENU });
+
+    expect(getModifiers(wrapper)).toContain("with-menu");
+  });
+
+  it("keeps the mark when the menu's content is off", async () => {
+    const { state, wrapper } = mountRow({ slots: AFTER_IMAGE + MENU });
+
+    state.menu = false;
+    await nextTick();
+
+    expect(getModifiers(wrapper)).toContain("with-menu");
+  });
+
+  it("leaves the image actions of a compact row without a menu", () => {
+    const { wrapper } = mountRow({ row: { removable: true }, slots: AFTER_IMAGE });
+
+    expect(getModifiers(wrapper)).toContain("mobile-view--compact");
+    expect(getModifiers(wrapper)).not.toContain("with-menu");
+    expect(find(wrapper, "image-action").exists()).toBe(true);
+  });
+
+  it("leaves the image actions of a row that is not compact", () => {
+    const { wrapper } = mountRow({ list: { mobileView: "default" }, slots: AFTER_IMAGE + MENU });
+
+    expect(getModifiers(wrapper)).toEqual([]);
+    expect(find(wrapper, "image-action").exists()).toBe(true);
+  });
+});
+
 describe("VcLineItem status", () => {
   it.each(["default", "compact"])("shows the status in a list with mobileView %s", async (mobileView) => {
     const { state, wrapper } = mountRow({ list: { mobileView }, slots: CONTROL + STATUS });

@@ -240,7 +240,7 @@ export const Compact: StoryType = {
   args: getCompactArgs(),
   parameters: getCompactParameters({
     description:
-      "Other layouts don't show the `menu` slot, so repeat its actions in `after-title` for a wide list and, from `lg` up, in `after-image` for a narrow one.",
+      "Other layouts don't show the `menu` slot, so repeat its actions in `after-title` for a wide list and in `after-image` for a narrow one: the compact card hides `after-image` when there is a `menu`.",
     code: `<VcLineItems
   :items="items"
   mobile-view="compact"
@@ -249,15 +249,14 @@ export const Compact: StoryType = {
   with-price
   with-total
   removable
+  @remove:items="remove"
 >
   <template #default="{ item }">
     <VcQuantityStepper v-model="item.quantity" :name="item.name" />
   </template>
 
   <template #after-image="{ item }">
-    <div class="hidden lg:block">
-      <VcButton icon="bookmark" size="xs" variant="ghost" aria-label="Save for later" @click="saveForLater(item)" />
-    </div>
+    <VcButton icon="bookmark" size="xs" variant="ghost" aria-label="Save for later" @click="saveForLater(item)" />
   </template>
 
   <template #after-title="{ item }">
@@ -275,7 +274,7 @@ export const Compact: StoryType = {
       ${QUANTITY_SLOT}
 
       <template #after-image>
-        <div class="mt-1 hidden text-center lg:block">
+        <div class="mt-1 text-center">
           <VcButton
             icon="bookmark"
             size="xs"
@@ -327,6 +326,7 @@ export const CompactSelectableWithStatus: StoryType = {
   with-total
   removable
   @select:items="select"
+  @remove:items="remove"
 >
   <template #default="{ item }">
     <VcQuantityStepper v-model="item.quantity" :name="item.name" />
@@ -380,15 +380,14 @@ export const CompactDisabled: StoryType = {
   with-price
   with-total
   removable
+  @remove:items="remove"
 >
   <template #default="{ item }">
     <VcQuantityStepper v-model="item.quantity" :name="item.name" disabled />
   </template>
 
   <template #after-image>
-    <div class="hidden lg:block">
-      <VcButton icon="bookmark" size="xs" variant="ghost" aria-label="Save for later" disabled />
-    </div>
+    <VcButton icon="bookmark" size="xs" variant="ghost" aria-label="Save for later" disabled />
   </template>
 
   <template #after-title>
@@ -412,6 +411,7 @@ export const CompactOwnRowsWithoutImage: StoryType = {
   selectable
   :shared-selected-item-ids="selectedIds"
   @select:items="select"
+  @remove:items="remove"
 >
   <template #line-items>
     <VcLineItem
@@ -432,6 +432,7 @@ export const CompactOwnRowsWithoutImage: StoryType = {
       with-price
       with-total
       @select="select({ itemIds: [item.id], selected: $event })"
+      @remove="remove([item.id])"
     >
       <VcQuantityStepper v-model="item.quantity" :name="item.name" />
     </VcLineItem>
