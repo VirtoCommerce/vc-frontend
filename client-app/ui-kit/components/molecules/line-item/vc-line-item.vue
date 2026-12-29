@@ -141,9 +141,11 @@
           >
             <template v-if="hasUnitPrice">
               <template v-if="isQuantityShown">
-                <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.quantity_value", { quantity }) }}</span>
+                <span class="vc-line-item__spoken-text">{{
+                  $t("ui_kit.labels.quantity_value", { quantity: $n(quantity ?? 0) })
+                }}</span>
 
-                <span class="vc-line-item__quantity" aria-hidden="true">{{ quantity }} ×</span>
+                <span class="vc-line-item__quantity" aria-hidden="true">{{ $n(quantity ?? 0) }} ×</span>
               </template>
 
               <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.price_per_item") }}</span>
@@ -157,7 +159,7 @@
             </template>
 
             <span v-else class="vc-line-item__quantity">
-              {{ $t("ui_kit.labels.quantity_value", { quantity }) }}
+              {{ $t("ui_kit.labels.quantity_value", { quantity: $n(quantity ?? 0) }) }}
             </span>
           </div>
 

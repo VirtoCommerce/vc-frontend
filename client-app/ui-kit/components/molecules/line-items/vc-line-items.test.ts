@@ -23,6 +23,7 @@ const global = {
   },
   mocks: {
     $t: (key: string, params?: { name?: string }) => (params?.name ? `${key}:${params.name}` : key),
+    $n: String,
   },
 };
 

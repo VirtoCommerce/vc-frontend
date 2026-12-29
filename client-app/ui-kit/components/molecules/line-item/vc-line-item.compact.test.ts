@@ -162,6 +162,16 @@ describe("VcLineItem quantity in a compact list", () => {
     expect(find(wrapper, "line-item-unit-price").text()).toBe("Quantity: 2");
   });
 
+  it("formats the quantity for the locale, with a price and without one", () => {
+    const priced = mountRow({ list: { readonly: true }, row: { ...PRICED, quantity: 1000 }, slots: CONTROL });
+    const unpriced = mountRow({ list: { readonly: true }, row: { quantity: 1000 }, slots: CONTROL });
+    const unitPrice = find(priced.wrapper, "line-item-unit-price");
+
+    expect(getSpoken(unitPrice.element)).toContain("Quantity: 1,000");
+    expect(unitPrice.get("[aria-hidden='true']").text()).toBe("1,000 ×");
+    expect(find(unpriced.wrapper, "line-item-unit-price").text()).toBe("Quantity: 1,000");
+  });
+
   it("shows a zero quantity", () => {
     const { wrapper } = mountRow({ list: { readonly: true }, row: { quantity: 0 }, slots: CONTROL });
 
