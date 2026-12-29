@@ -71,4 +71,5 @@ export const EXTENSION_CATEGORIES = {
   pageBuilderSection: "pageBuilderSection",
   accountSecurity: "accountSecurity",
   companyInfo: "companyInfo",
+  addCardForm: "addCardForm",
 } as const satisfies { [C in ExtensionCategoryType]: C };

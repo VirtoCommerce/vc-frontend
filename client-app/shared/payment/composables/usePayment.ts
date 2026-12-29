@@ -7,6 +7,9 @@ type PaymentProcessorType = ((order: CustomerOrderType) => Promise<AuthorizePaym
 function _usePaymentFactory() {
   const paymentProcessorInternal = ref<PaymentProcessorType>(null);
   const isValidCardData = ref(false);
+  // The saved card chosen in the cart's payment form: if paying from the cart fails, the payment page offers it again
+  // instead of the default card.
+  const selectedSavedCardId = ref<string>();
   const isCanFinalizePayment = computed(() => {
     return isValidCardData.value && paymentProcessorInternal.value !== null;
   });
@@ -23,6 +26,23 @@ function _usePaymentFactory() {
     paymentProcessorInternal.value = paymentProcessor;
   };
 
+  /**
+   * Clears the processor and the card validity, but only while the given processor is still the registered one: by the
+   * time a form unmounts, the form that replaced it may already have registered its own.
+   */
+  const unregisterPaymentProcessor = (paymentProcessor: NonNullable<PaymentProcessorType>) => {
+    if (paymentProcessorInternal.value !== paymentProcessor) {
+      return;
+    }
+
+    paymentProcessorInternal.value = null;
+    isValidCardData.value = false;
+  };
+
+  const setSelectedSavedCard = (id: string | undefined) => {
+    selectedSavedCardId.value = id;
+  };
+
   const finalizePayment = async (order: CustomerOrderType) => {
     return paymentProcessorInternal.value?.(order);
   };
@@ -33,7 +53,10 @@ function _usePaymentFactory() {
     setCardDataInvalid,
     isCanFinalizePayment,
     registerPaymentProcessor,
+    unregisterPaymentProcessor,
     finalizePayment,
+    selectedSavedCardId: readonly(selectedSavedCardId),
+    setSelectedSavedCard,
   };
 }
 
