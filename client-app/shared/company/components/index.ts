@@ -1,5 +1,8 @@
 export { default as AddOrUpdateCompanyAddressModal } from "./add-or-update-company-address-modal.vue";
 export { default as CompanyAddressCard } from "./company-address-card.vue";
+export { default as CompanyAddresses } from "./company-addresses.vue";
+export { default as CompanyLogoEditor } from "./company-logo-editor.vue";
+export { default as CompanyNameEditor } from "./company-name-editor.vue";
 export { default as EditCustomerRoleModal } from "./edit-customer-role-modal.vue";
 export { default as InviteMemberModal } from "./invite-member-modal/invite-member-modal.vue";
 export { default as MemberCard } from "./member-card.vue";

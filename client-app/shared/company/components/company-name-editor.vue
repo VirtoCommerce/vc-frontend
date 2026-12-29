@@ -1,0 +1,70 @@
+<template>
+  <VcWidget size="lg">
+    <VcInput
+      v-model="companyName"
+      :disabled="!editable || saving || loading"
+      :error="!!errors[0]"
+      :message="errors[0]"
+      :label="$t('pages.company.info.labels.company_name')"
+      autocomplete="off"
+      maxlength="64"
+      name="organization-name"
+    >
+      <template v-if="editable" #append>
+        <VcButton
+          :disabled="!meta.valid || !meta.dirty"
+          :loading="saving || loading"
+          class="flex-none"
+          icon="save-v2"
+          @click="save"
+        />
+      </template>
+    </VcInput>
+  </VcWidget>
+</template>
+
+<script setup lang="ts">
+import { toTypedSchema } from "@vee-validate/yup";
+import { useField } from "vee-validate";
+import { watch } from "vue";
+import { string } from "yup";
+import { useOrganization } from "../composables/useOrganization";
+
+interface IProps {
+  organizationId: string;
+  name?: string;
+  /** Lets the user change the name; without it the field is read-only and has no save button. */
+  editable?: boolean;
+  /** The organization is being loaded. */
+  loading?: boolean;
+}
+
+const props = defineProps<IProps>();
+
+const { loading: saving, updateOrganization } = useOrganization();
+
+const {
+  meta,
+  errors,
+  value: companyName,
+  resetField,
+} = useField<string>("organizationName", toTypedSchema(string().trim().required().max(64)));
+
+async function save(): Promise<void> {
+  await updateOrganization({
+    id: props.organizationId,
+    name: companyName.value.trim(),
+  });
+}
+
+// The organization is gone when the session expires: the field keeps its text until the redirect.
+watch(
+  () => props.name,
+  (name) => {
+    if (name) {
+      resetField({ value: name });
+    }
+  },
+  { immediate: true },
+);
+</script>
