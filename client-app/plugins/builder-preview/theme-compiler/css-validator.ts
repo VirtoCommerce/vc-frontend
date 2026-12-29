@@ -1,4 +1,4 @@
-import { THEME_LAYERS } from "@/core/utilities/design/theme-folder";
+import { PRESET_LAYER, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
 import { IMAGE_FUNCTIONS, isDynamicFunction } from "@/shared/static-content/custom-sections/css-values";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { BOM, isUtf8Text, tokenizeCss } from "./css-tokens";
@@ -16,7 +16,6 @@ export interface IThemeCssError {
 const MAX_CSS_BYTES = 1024 * 1024;
 const MAX_DEPTH = 16;
 const MAX_MESSAGE_VALUE_LENGTH = 80;
-const PRESET_LAYER = "vc.preset";
 const FORBIDDEN_TEXT_REGEX = /(?<![\w-])(?:expression\(|behavior:|-moz-binding|javascript:)/gi;
 const CONTROL_REGEX = /\p{Cc}/u;
 const DATA_IMAGE_REGEX = /^data:image\/(?:svg\+xml|png|webp|gif|jpeg)[;,]/i;

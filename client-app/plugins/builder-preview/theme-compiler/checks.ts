@@ -12,7 +12,7 @@ import {
   stripPrefix,
   unescapeIdent,
 } from "@/core/utilities/design/rules";
-import { getThemeFiles } from "@/core/utilities/design/theme-folder";
+import { APP_LAYER, getThemeFiles, KIT_LAYER, PRESET_LAYER, THEME_LAYER } from "@/core/utilities/design/theme-folder";
 import { validateThemeCss } from "./css-validator";
 import { getDropShadows } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
@@ -100,14 +100,14 @@ function isKeyframeStep(rule: Rule): boolean {
 function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
   const block = file.slice(file.lastIndexOf("/") + 1, -".scss".length);
   const blocks = BLOCKS.has(block) ? BLOCKS : new Set([...BLOCKS, block]);
-  const blockLayer = KIT_BLOCKS.has(block) ? "vc.design.kit" : "vc.design.app";
+  const blockLayer = KIT_BLOCKS.has(block) ? KIT_LAYER : APP_LAYER;
 
   if (file === files.tokens) {
-    return { kind: "tokens", file, block, blocks: BLOCKS, layer: "theme" };
+    return { kind: "tokens", file, block, blocks: BLOCKS, layer: THEME_LAYER };
   }
 
   if (file === files.presetStyles) {
-    return { kind: "preset", file, block, blocks: BLOCKS, layer: "vc.preset" };
+    return { kind: "preset", file, block, blocks: BLOCKS, layer: PRESET_LAYER };
   }
 
   if (file.startsWith(files.blocks) || file.startsWith(files.dark)) {
@@ -162,7 +162,7 @@ function ruleHints(rule: Rule, place: IPlace, theme: string, report: ReportType)
 
 /** The app block whose own tokens a file sets: a block or dark file's in `vc.design.app`. */
 function ownBlockOf({ layer, block }: IPlace): string | undefined {
-  return layer === "vc.design.app" ? block : undefined;
+  return layer === APP_LAYER ? block : undefined;
 }
 
 /** The app blocks' own tokens the theme sets, each in its block's file; semantics for its other design files. */
