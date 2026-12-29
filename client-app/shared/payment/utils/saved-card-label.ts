@@ -1,5 +1,5 @@
 import { Logger } from "@/core/utilities";
-import type { GraphQLFormattedError } from "graphql";
+import type { AddSavedPaymentMethodMutation } from "@/core/api/graphql/types";
 
 /**
  * How a saved card is named to the customer: brand and last 4 digits, never more of the number.
@@ -35,50 +35,35 @@ const SAVED_CARD_ERROR_KEYS: Record<string, string> = {
 const DEFAULT_RETRY_AFTER_SECONDS = 120;
 
 /**
- * The text shown for a failed saved-card operation. The server's own message (e.g. "This card pays for 2
- * subscriptions.") is not translated, so it only goes to the log; a known error code (the bank declined the card, or
- * the same card must wait before it is checked again) gets its translated text when `t` is given, any other error the
- * translated fallback.
+ * The text shown when removing a card or making it the default failed. The server's own message (e.g. "This card pays
+ * for 2 subscriptions.") is not translated, so it only goes to the log.
  */
-export function savedCardErrorMessage(error: unknown, fallback: string, t?: TranslateType): string {
+export function savedCardErrorMessage(error: unknown, fallback: string): string {
   Logger.error("saved-cards", error);
 
-  const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<GraphQLFormattedError> } | null)?.graphQLErrors;
-  const known = graphQLErrors?.find(
-    ({ extensions }) => typeof extensions?.code === "string" && extensions.code in SAVED_CARD_ERROR_KEYS,
-  );
-  if (!t || !known) {
+  return fallback;
+}
+
+type AddCardResultType = NonNullable<AddSavedPaymentMethodMutation["addSavedPaymentMethod"]>;
+
+/**
+ * The text shown when a card was not added. The server's own message is not translated, so it only goes to the log; a
+ * known error code (the bank declined the card, or the same card must wait before it is checked again) gets its
+ * translated text, any other the translated fallback.
+ */
+export function addCardErrorMessage(
+  result: Pick<AddCardResultType, "errorCode" | "errorMessage" | "retryAfterSeconds"> | undefined,
+  fallback: string,
+  t: TranslateType,
+): string {
+  Logger.error("saved-cards.add", result?.errorCode, result?.errorMessage);
+
+  const key = result?.errorCode ? SAVED_CARD_ERROR_KEYS[result.errorCode] : undefined;
+  if (!key) {
     return fallback;
   }
 
-  const data = known.extensions?.data as { retryAfterSeconds?: unknown } | undefined;
-  const seconds = Number(data?.retryAfterSeconds);
-  const minutes = Math.max(
-    1,
-    Math.ceil((Number.isFinite(seconds) && seconds > 0 ? seconds : DEFAULT_RETRY_AFTER_SECONDS) / 60),
-  );
+  const minutes = Math.max(1, Math.ceil((result?.retryAfterSeconds || DEFAULT_RETRY_AFTER_SECONDS) / 60));
 
-  return t(SAVED_CARD_ERROR_KEYS[known.extensions!.code as string], { minutes });
-}
-
-/**
- * When the bank must confirm a card before it is saved (3-D Secure): where the customer confirms it, and what a payment
- * method's in-page confirmation step needs, as the server sent them with a failed add. Undefined for any other error.
- */
-export function savedCardConfirmation(
-  error: unknown,
-): { recoveryUrl?: string; publicParameters?: Record<string, string> } | undefined {
-  const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<GraphQLFormattedError> } | null)?.graphQLErrors;
-  const confirmation = graphQLErrors?.find(({ extensions }) => extensions?.code === "AUTHENTICATION_REQUIRED");
-  if (!confirmation) {
-    return undefined;
-  }
-
-  const data = confirmation.extensions?.data as
-    { recoveryUrl?: unknown; publicParameters?: Record<string, string> } | undefined;
-
-  return {
-    recoveryUrl: typeof data?.recoveryUrl === "string" ? data.recoveryUrl : undefined,
-    publicParameters: data?.publicParameters,
-  };
+  return t(key, { minutes });
 }

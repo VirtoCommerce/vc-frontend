@@ -2,6 +2,18 @@
 
 mutation AddSavedPaymentMethod($command: InputAddSavedPaymentMethod!) {
   addSavedPaymentMethod(command: $command) {
-    ...savedPaymentMethodFields
+    isSuccess
+    errorCode
+    errorMessage
+    retryAfterSeconds
+    requiresAction
+    actionRedirectUrl
+    publicParameters {
+      key
+      value
+    }
+    savedPaymentMethod {
+      ...savedPaymentMethodFields
+    }
   }
 }

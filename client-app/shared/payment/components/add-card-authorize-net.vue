@@ -99,7 +99,7 @@ import { Logger } from "@/core/utilities";
 import { useCustomerAddresses } from "@/shared/account/composables";
 import { useAuthorizeNet } from "@/shared/payment/composables/useAuthorizeNet";
 import { mapAcceptJsErrors } from "../utils/accept-js-errors";
-import { savedCardErrorMessage as errorMessage } from "../utils/saved-card-label";
+import { addCardErrorMessage } from "../utils/saved-card-label";
 import type { GetCardPaymentMethodsQuery } from "@/core/api/graphql/types";
 import type { BankCardErrorsType, BankCardType } from "@/shared/payment";
 import BankCardForm from "@/shared/payment/components/bank-card-form.vue";
@@ -222,7 +222,7 @@ async function addCard() {
       .trim()
       .split(/\s+/);
 
-    await addSavedPaymentMethod({
+    const result = await addSavedPaymentMethod({
       storeId: globals.storeId ?? "",
       paymentMethodCode: props.method.paymentMethodCode,
       setDefault: props.setDefault,
@@ -239,12 +239,18 @@ async function addCard() {
       ],
     });
 
+    // The bank can refuse the card, or ask to confirm it first: then no card is saved.
+    if (!result?.isSuccess) {
+      addError.value = addCardErrorMessage(result, t("shared.payment.saved_cards.error"), t);
+      return;
+    }
+
     card.value = { cardholderName: "", number: "", month: "", year: "", securityCode: "" };
     cardFormKey.value++;
     emit("added");
   } catch (e) {
     Logger.error("add-card-authorize-net.addCard", e);
-    addError.value = errorMessage(e, t("shared.payment.saved_cards.error"), t);
+    addError.value = t("shared.payment.saved_cards.error");
   } finally {
     adding.value = false;
   }

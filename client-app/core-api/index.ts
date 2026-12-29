@@ -274,7 +274,7 @@ export { STATUS_ORDERS_FACET_NAME } from "@/core/constants/orders";
 // components are frozen: their props and events are contract.
 export { useSavedPaymentMethods } from "@/shared/payment/composables/useSavedPaymentMethods";
 export { useCardSavingRequirement } from "@/shared/payment/composables/useCardSavingRequirement";
-export { savedCardConfirmation, savedCardExpiry, savedCardLabel } from "@/shared/payment/utils/saved-card-label";
+export { savedCardExpiry, savedCardLabel } from "@/shared/payment/utils/saved-card-label";
 export { addSavedPaymentMethod } from "@/core/api/graphql/payment/mutations/addSavedPaymentMethod";
 export { authorizePayment } from "@/core/api/graphql/payment/mutations/authorizePayment";
 export { initializePayment } from "@/core/api/graphql/payment/mutations/initializePayment";
