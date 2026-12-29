@@ -1,6 +1,7 @@
 import { watch } from "vue";
 import { getThemeVariableName, toPaletteVariable } from "@/core/plugins/config.plugin";
 import { replaceStylesheetLinks } from "@/core/utilities/design";
+import { THEME_FONTS_PREFIX } from "@/core/utilities/design/theme-folder";
 import { Logger } from "@/core/utilities/logger";
 import { BOX_SHADOWS } from "@/ui-kit/constants";
 import { THEME_SNAPSHOT_LOG_SCOPE } from "./query";
@@ -12,7 +13,7 @@ import type { IThemeFileFont, IThemeGoogleFont, IThemeStyles, ThemeFontType } fr
 type AssetUrlResolverType = (url: string, assetsBaseUrl: string | undefined) => string | undefined;
 
 const THEME_STYLES_ID = "vc-theme-styles";
-const GOOGLE_FONTS_URL = "https://fonts.googleapis.com/css2";
+const GOOGLE_FONTS_URL = `${THEME_FONTS_PREFIX}css2`;
 const FAMILY_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9 ]{0,62}[A-Za-z0-9])?$/;
 const DEFAULT_FONT_WEIGHT = 400;
 const FONT_LOAD_WARNING = `${THEME_SNAPSHOT_LOG_SCOPE} Failed to load the theme font`;
