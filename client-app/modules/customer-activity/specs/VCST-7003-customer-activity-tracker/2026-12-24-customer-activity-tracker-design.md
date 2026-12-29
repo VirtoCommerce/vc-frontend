@@ -24,6 +24,7 @@ Google Analytics stays as it is, next to the new tracker.
 
 - Page views, searches and their result counts, product views, cart changes, the start of checkout.
 - Sessions, campaigns and an id for signed-out visitors.
+- The session of a visit on the creation of the order it ends in.
 - Two extension points for a store: extra events and gates (consent). A way to forget a visitor.
 - Corrections of what the storefront reports to every tracker (see [Shared flows](#shared-flows-corrected-at-the-source)).
 
@@ -50,7 +51,9 @@ Google Analytics stays as it is, next to the new tracker.
 | 8   | A closed gate means nothing collected, nothing sent, nothing written to the browser                                       | `gates.ts`                                                  |
 | 9   | A withdrawn consent leaves nothing in the browser's storage and nothing waiting to be sent                                | `reset.ts`                                                  |
 | 10  | A sum or a quantity that is not known is left out, never sent as 0                                                        | `events.ts`, `items.ts`                                     |
-| 11  | A failure of analytics is never seen by the visitor: no toast, no error page, no blocked navigation                       | `api/graphql/mutations/pushCustomerActivityEvents/index.ts` |
+| 11  | A failure of analytics is never seen by the visitor: no toast, no error page, no blocked navigation, no order refused     | `api/graphql/mutations/pushCustomerActivityEvents/index.ts` |
+| 12  | An order placed from the cart names the session it is made in, when an event of that moment would be collected            | `order-session.ts`                                          |
+| 13  | An order never waits for its header or fails by it: another origin gets one only when listed as allowing it               | `order-session.ts`, core's `operation-headers.ts`           |
 
 ### Flow
 
@@ -62,10 +65,12 @@ Google Analytics stays as it is, next to the new tracker.
 4. The queue sends a batch a second later, or at once with `keepalive` as the page is hidden. A failed request is offered
    once more.
 5. The backend checks the user and the organization against the token, adds the member and the operator, and stores the batch.
+6. The request that creates an order from the cart carries the session id in a header. The backend puts it on the
+   `order_created` event it records in that request.
 
 ### Contract with the backend
 
-One mutation, `pushCustomerActivityEvents`, on `/graphql`:
+One mutation, `pushCustomerActivityEvents`, and one header, both on `/graphql`:
 
 ```graphql
 input InputPushCustomerActivityEventsType {
@@ -86,12 +91,19 @@ input InputCustomerActivityEventType {
 }
 ```
 
+`X-Customer-Activity-Session: <session id>` goes with `createOrderFromCart` and with no other operation. It has one value,
+a UUID; the backend takes 1 to 64 characters. The backend puts it into the `SessionId` of the `order_created` event it
+records in that request, and only when the user of the request is the order's buyer and no operator is signed in on the
+buyer's behalf. Every other event of the order is
+joined by `StoreId` and `OrderId`. No header means no session: collection was off, a gate was closed, or the endpoint is
+on an origin that is not allowed.
+
 Public store settings: `CustomerActivity.Enabled` (`false`), `CustomerActivity.CollectAnonymous` (`false`),
 `CustomerActivity.SessionTimeoutMinutes` (`30`).
 
 ### Public surface
 
-- `init(router, { extraEvents, gates })`, called in `app-runner.ts`.
+- `init(router, { extraEvents, gates, sessionHeaderOrigins })`, called in `app-runner.ts`.
 - `resetTracking()` from `@/modules/customer-activity`: for a consent refused or withdrawn. The gate is closed first.
 - Browser storage, all of it local storage: `vc-customer-activity-session`, `…-session-start` and `…-anonymous-id`, each
   with `:<store id>` at the end.
@@ -109,6 +121,10 @@ The starting point for how to record a visit was GA4: its readers know the model
 | Options are passed in `app-runner.ts`, not registered by other code     | One visible place that says what is collected. A federated plugin cannot add events in this version.                                                                                                                   |
 | Sign-ins, orders and payments come from the server                      | The browser cannot see a failed sign-in's reason, a sign-in on someone's behalf or a payment. Those names are refused from a browser.                                                                                  |
 | `timeoutLink` passes the caller's `fetchOptions` on                     | It dropped everything but the signal, and `keepalive` has to reach `fetch`.                                                                                                                                            |
+| The session goes with an order as a header, not in the mutation         | The schema of orders stays as it is, and a store without the module sends nothing.                                                                                                                                     |
+| The header is added by an Apollo link the tracker registers with        | Core names neither the module nor its header, as with a mutation a module has queued. The existing interceptors see only a URL and a serialized body: they would have to parse every request to find an order.         |
+| Only the creation of an order names its session                         | It links what the buyer did to the order. Who pays or changes the order later may be somebody else, in a visit of their own, so those events are joined by the store id and the order id.                              |
+| Another origin gets the session header only when a deployment lists it  | A browser does not send a request with a header the other origin does not allow, and this request is the order.                                                                                                        |
 
 ### Sessions and identity
 
@@ -118,7 +134,8 @@ The starting point for how to record a visit was GA4: its readers know the model
 | A sign-out, an expired sign-in, another user or organization start a new session | Several buyers share a computer, and one user buys for several organizations. Their visits are not one.                                                             | Only a pause ends a session |
 | An operator on a customer's behalf has a session of their own, one per operator  | What an operator does must not count as the customer's, nor one operator's work as another's. The operator's user name is only compared in the browser, never sent. | No such notion              |
 | A guest who signs in keeps the session                                           | It is the way from the first visit to the account, and the campaign belongs to it.                                                                                  | The same                    |
-| Signed-out visitors get an id of the tracker's own (`ca_` and a UUID)            | The theme's guest id can be an account's id after a sign-in expired. The price: a guest's browsing does not join the guest's order.                                 | Its own client id           |
+| Placing an order counts as activity                                              | The platform records an event of that moment, so the session goes on, or a new one starts, as with an event from the browser.                                       | The same, by `purchase`     |
+| Signed-out visitors get an id of the tracker's own (`ca_` and a UUID)            | The theme's guest id can be an account's id after a sign-in expired. A guest's browsing joins the guest's order by the session instead.                             | Its own client id           |
 | That id is reset at a sign-in and a sign-out                                     | The next person at the computer is not the previous guest.                                                                                                          | Keeps the id                |
 | Session and guest id are kept per store                                          | Two stores on one origin share the storage, and a visit is one store's.                                                                                             | The session is per property |
 | A later campaign does not start a session, it sends one `campaign_details`       | The visit keeps how it began, and the second campaign is not lost.                                                                                                  | The same                    |
@@ -160,7 +177,10 @@ request when the product may have been in it.
 
 ## Compatibility
 
-- Without the backend module the tracker is not loaded, so the theme can be deployed first.
+- Without the backend module the tracker is not loaded, so the theme can be deployed first. A backend module that does not
+  know the header yet ignores it.
+- The theme calls `/graphql` on its own origin. A fork that calls another origin sends orders without the header until it
+  lists that origin in `sessionHeaderOrigins`, and that origin has to allow the header first: see the README.
 - The backend module needs platform 3.1076.28 or later on the stable line, 3.1112.0 or later on the edge line.
 - No change of styles, locale keys, routes, the `@vc-frontend/core` facade or dependencies.
 - What a fork has to merge by hand is listed in the pull request, under "Breaking changes".
@@ -173,17 +193,21 @@ request when the product may have been in it.
   sign-in and sign-out, a sign-in on behalf, a pause, cart changes, a reorder and a list with a refused product, a bulk
   order, the saved for later.
 - **Only by tests:** products paid in points, a reorder from the list of orders and from the purchased products, the bulk
-  order dialog, the SKU mission, quick clicks on a stepper, two operators, two stores, `resetTracking()`.
+  order dialog, the SKU mission, quick clicks on a stepper, two operators, two stores, `resetTracking()`, the session
+  on an order.
 
 ## Limits
 
 - A request that leaves after another tab changed the token, and before this page knows, can record a customer's event as
   the operator's, or the other way round. Only the server can close this gap; it would take one more optional field on the event.
+  An order that leaves then names the session of the visitor before.
 - A tab that still shows a visitor who is gone records nothing until it learns who is there.
 - `begin_checkout` fires at every opening of the cart page when the checkout is on it, which is the theme's default. It is
   no sign of intent by itself.
 - Lists of saved, for-later and recently viewed products do not ask for the currency of a price, so a product added from one
   of them counts as in the page's currency.
+- Of an order's events only `order_created` has a session. Payments, cancellations and later changes are joined through
+  the order. An order placed by the approval of a quote has none.
 - `resetTracking()` cannot call back a request already on its way, nor empty the queue of another tab: that one relies on
   its own gate.
 
@@ -196,8 +220,9 @@ and its modules, not tried yet:
 
 - The cart module publishes `CartChangedEvent` after a save, with the cart before and after. The backend module records
   orders from such an event already.
-- The browser still has to say what only it knows: the session, the guest id and the page, as a header on cart requests. No
-  header would mean nothing recorded, which keeps consent working and leaves out imports and API calls.
+- The browser still has to say what only it knows: the session, the guest id and the page. The creation of an order sends
+  the session as a header already, and cart requests could send all three. No header would mean nothing recorded, which
+  keeps consent working and leaves out imports and API calls.
 - Not a visitor's action, though the cart changes: the bought lines removed after an order, a guest's cart merged at sign-in,
   gifts. Wishlists and the saved for later are carts too.
 - `updateCartQuantity` does not load prices, so a new line may have none at the moment of the save.

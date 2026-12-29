@@ -786,6 +786,53 @@ describe("useActivityQueue", () => {
     });
   });
 
+  describe("an event the platform records itself", () => {
+    it("has the session of the visitor's own events, which is started for it when there is none", async () => {
+      const { capture, joinSession } = createQueue();
+
+      expect(joinSession()).toBe("session-1");
+
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      capture("search", { search_term: "bolt" });
+      expect(joinSession()).toBe("session-1");
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(sentCommands().map(({ sessionId }) => sessionId)).toEqual(["session-1", "session-1"]);
+      expect(sentNames()).toEqual(["session_start", "search"]);
+    });
+
+    it("has a session also when `session_start` is not collected, and sends none", async () => {
+      const { joinSession } = createQueue({ collectedEvents: new Set(["search"]) });
+
+      expect(joinSession()).toBe("session-1");
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+
+      expect(hoisted.pushMock).not.toHaveBeenCalled();
+    });
+
+    it("has none while a gate is closed, and leaves the session alone", () => {
+      const continueSession = vi.fn();
+      const { joinSession } = createQueue({
+        isCollecting: () => false,
+        visitSession: { ...buildVisitSession(), continueSession },
+      });
+
+      expect(joinSession()).toBeUndefined();
+      expect(continueSession).not.toHaveBeenCalled();
+    });
+
+    it("has none for a signed-out visitor unless the store collects them", () => {
+      isAuthenticated.value = false;
+      const { joinSession } = createQueue();
+
+      expect(joinSession()).toBeUndefined();
+
+      isGuestCollected = true;
+
+      expect(joinSession()).toBe("session-1");
+    });
+  });
+
   it("drops a signed-out visitor's event unless the store collects them", async () => {
     isAuthenticated.value = false;
     startSessionOf("guest");

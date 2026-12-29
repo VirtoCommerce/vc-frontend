@@ -154,6 +154,20 @@ export function useActivityQueue({
     }
   }
 
+  /**
+   * The id of the session an event of this moment has, for an event the platform records itself. It counts as activity,
+   * as that event would: the session goes on, or a new one starts. None when nothing would be collected.
+   */
+  function joinSession(): string | undefined {
+    const owner = isCollecting() ? settleOwner(readMoment()) : undefined;
+
+    if (owner) {
+      recordSessionStart(owner);
+    }
+
+    return owner?.session.id;
+  }
+
   function isCollected(eventName: string): boolean {
     return collectedEvents.has(eventName) && isCollecting();
   }
@@ -351,5 +365,5 @@ export function useActivityQueue({
     queue = [];
   }
 
-  return { capture, reserve, ensureSessionStarted, flush, clear };
+  return { capture, reserve, ensureSessionStarted, joinSession, flush, clear };
 }

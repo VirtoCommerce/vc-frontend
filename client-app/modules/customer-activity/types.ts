@@ -36,4 +36,6 @@ export type ItemMappersType = {
 export type InitOptionsType = {
   extraEvents?: (mappers: ItemMappersType) => ExtraEventsType;
   gates?: readonly CollectionGateType[];
+  /** Origins besides the storefront's own that allow the session header in CORS, for a GraphQL endpoint on one of them. */
+  sessionHeaderOrigins?: readonly string[];
 };

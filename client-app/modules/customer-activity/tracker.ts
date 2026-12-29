@@ -10,6 +10,7 @@ import { createAnalyticsEvents } from "./events";
 import { createCollectionGate } from "./gates";
 import { getCustomerIdentity, getIdentityKey } from "./identity";
 import { readMoment } from "./moment";
+import { sendSessionWithOrders } from "./order-session";
 import { trackPageViews } from "./page-views";
 import { onTrackingReset } from "./reset";
 import { createVisitSession } from "./session";
@@ -23,7 +24,7 @@ export function startTracker(
   router: Router,
   landingLocation: string,
   takeOver: TakeOverType,
-  { extraEvents, gates }: InitOptionsType = {},
+  { extraEvents, gates, sessionHeaderOrigins }: InitOptionsType = {},
 ): void {
   const { isEnabled } = useModuleSettings(MODULE_ID);
   const acceptedEvents = acceptExtraEvents(extraEvents);
@@ -32,7 +33,7 @@ export function startTracker(
     getTimeoutMs: getSessionTimeoutMs,
     isGuestCollected: () => isEnabled(COLLECT_ANONYMOUS_KEY),
   });
-  const { capture, reserve, ensureSessionStarted, flush, clear } = useActivityQueue({
+  const { capture, reserve, ensureSessionStarted, joinSession, flush, clear } = useActivityQueue({
     collectedEvents: new Set([...COLLECTED_EVENTS, ...Object.keys(acceptedEvents)]),
     isCollecting,
     readMoment: () => readMoment(router.currentRoute.value),
@@ -87,6 +88,7 @@ export function startTracker(
   );
 
   earlyActions.forEach(replay);
+  sendSessionWithOrders(joinSession, sessionHeaderOrigins);
 
   function flushOnPageHide(): void {
     sendPendingPageView();

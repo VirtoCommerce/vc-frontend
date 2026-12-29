@@ -121,9 +121,10 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   what the operator did signed out is not taken for the customer's. The user's own session and that of each operator on
   their behalf are separate ones.
 - The pause is counted from the last collected event of any tab: moving the mouse or scrolling does not end it, nor does
-  an event that is dropped, except those of a signed-out visitor in a store that does not collect them (see below).
-  There is no timer: the pause is noticed at the next event or page load. A gap that is longer than the timeout the
-  other way, after the computer's clock was set back, ends the session too.
+  an event that is dropped, except those of a signed-out visitor in a store that does not collect them (see below). An
+  order that names its session counts as an event: see [Orders](#orders). There is no timer: the pause is noticed at the
+  next event or page load. A gap that is longer than the timeout the other way, after the computer's clock was set back,
+  ends the session too.
 - A tab can go on showing a visitor who is not there any more: another tab signed somebody in, or found a sign-in
   expired. Such a tab records nothing until it learns who is there, by a reload or by the storefront's own refresh of
   the user. It knows by the session: at a page load and at every change of its user a tab ends a session that is not
@@ -161,6 +162,32 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
   goes again with the next event of the session, and when a page is left before the answer comes, the next page sends it
   again. Its event id is made of the session id, so one that did arrive is stored once.
 
+## Orders
+
+The platform records orders and payments itself, from what it saved, and cannot see the visit that led to an order. So
+the storefront names it: the request that creates an order from the cart, the `CreateOrderFromCart` mutation, carries the
+session id in the header `X-Customer-Activity-Session` ([`order-session.ts`](./order-session.ts)). The platform puts it
+on the `order_created` event, provided that the user of the request is the order's buyer and no operator is signed in
+on the buyer's behalf.
+
+- No other request carries it. Payments, cancellations and later changes of an order have the store id and the order id,
+  and join the visit through `order_created`. An order placed by the approval of a quote has no session.
+- The header is there only when an event of that moment would be collected, under the same rules: the store has the
+  module on, the tracker's chunk is loaded, every gate is open, the visitor is signed in or the store collects
+  signed-out ones, and the tab does not show somebody who left. The GraphQL endpoint has to be on the storefront's own
+  origin, as it is in the theme, or on one the deployment allows: see
+  [`sessionHeaderOrigins`](#sessionheaderorigins). Otherwise the order is placed without the header, and its
+  `order_created` has no session.
+- The order never waits for the tracker, nor fails with it. The session is read in the browser as the request is handed
+  over to be sent, and a failure to read it leaves the header out. If the request then waits for a new token, what
+  changes meanwhile does not change its header.
+- The value is the session an event of that moment has. After a pause longer than the timeout that is a new one, which
+  begins with the order and has a `session_start` of its own.
+- Only the session id is sent: no guest id, no page. A guest's order joins the guest's browsing through it, as the events
+  of the session carry the guest's `anonymousId`. On the order's own events, that field is the platform's guest id.
+- A fork that sends `createOrderFromCart` under an operation name of its own adds the name to `ORDER_OPERATIONS`.
+- A proxy or a CDN that passes on only the headers it knows has to know this one, or the session is lost on the way.
+
 ## Identity and delivery
 
 - The user, their member (the contact), the organization and the operator are **not** sent as identity: the backend
@@ -185,9 +212,8 @@ of its own that lasts no longer than the page. It goes on or ends as follows:
 - The module looks after that id while it runs. In a store with the module off, or on a page where its chunk did not
   load, a sign-in and a sign-out pass unnoticed, and the guest after them has the id of the guest before.
 - The guest id of the theme (local storage `user-id`), which the platform puts on a guest's cart and order, is not
-  sent: after a sign-in that expired it is the id of the account last signed in on this browser. So in this version a
-  guest's browsing does **not** join the guest's order. The link returns once the theme stops reusing an account's id
-  for a guest, or through a cart id.
+  sent: after a sign-in that expired it is the id of the account last signed in on this browser. So a guest's browsing
+  joins the guest's order by the session, not by that id: see [Orders](#orders).
 - The tracker is a chunk of its own, loaded only for a store with the module on. What happens before it is there — bus
   events and page views — is recorded from the start ([`early-actions.ts`](./early-actions.ts)), up to 50 actions, and
   handed over with its own time, page and visitor. The gates are asked both then and at the hand-over. When the chunk
@@ -278,7 +304,8 @@ The rules follow GA4 where it has one. Where the numbers of the two differ, it i
 - A whole list added to the cart carries no `value`, nor does a reorder from the page of an order.
 - A jump to an anchor of a page is no page view. GA4 is documented to send one for any change of the browser's history.
 - `begin_checkout` can fire when the cart is opened: see [Events](#events).
-- A guest's browsing does not join the guest's order: see [Identity and delivery](#identity-and-delivery).
+- An order is recorded by the platform, and one placed from the cart joins the visit by its session id: see
+  [Orders](#orders). GA4 is told of a purchase by the browser.
 
 ## Two mappings
 
@@ -298,9 +325,10 @@ sum it does not know, and counts a line at the price it is sold for.
 
 ## Extending: `init` options
 
-`init(router, options)` takes what to collect besides the module's own events, and when to collect nothing.
-`app-runner.ts` calls it, so the options are passed there, by the product or by a fork that edits that call. The extra
-events are taken when the tracker starts, after the first navigation. The gates are asked from `init` on.
+`init(router, options)` takes what to collect besides the module's own events, when to collect nothing, and which other
+origins may be sent the session of an order. `app-runner.ts` calls it, so the options are passed there, by the product or
+by a fork that edits that call. The extra events are taken when the tracker starts, after the first navigation. The gates
+are asked from `init` on.
 
 ```ts
 initCustomerActivity(router, {
@@ -343,9 +371,10 @@ under the limit: no other property is shortened.
 ### `gates`
 
 While any gate returns `false`, nothing is queued or sent: an event is dropped when it happens, and what was queued
-before the gate closed is dropped when it would leave, a retry included. A request already on its way is not called
-back. A gate is asked for every event and before every request, so a plain function works as well as one that reads
-reactive state, neither needs a reload, and a gate that throws counts as closed.
+before the gate closed is dropped when it would leave, a retry included. An order placed meanwhile does not name its
+session. A request already on its way is not called back. A gate is asked for every event and before every request, so a
+plain function works as well as one that reads reactive state, neither needs a reload, and a gate that throws counts as
+closed.
 
 The first page view happens during the first navigation, soon after `init` and before the tracker's chunk is there. A
 gate that throws or answers `false` until something else has loaded, a consent script for one, costs that page view and
@@ -355,3 +384,25 @@ brought to such a session goes with that event too, as a `campaign_details` of i
 
 What stays in the browser's storage while a gate is closed, and how a fork removes it on a refusal with
 `resetTracking()`, is under [Browser storage](#browser-storage).
+
+### `sessionHeaderOrigins`
+
+The origins, besides the storefront's own, that may be sent `X-Customer-Activity-Session` with an order (see
+[Orders](#orders)). None by default. The theme needs none: it calls `/graphql` on its own origin.
+
+It is for a fork whose `HTTP_ENDPOINT_URL` ([`consts.ts`](../../core/api/graphql/consts.ts)) is on another origin:
+
+```ts
+initCustomerActivity(router, { sessionHeaderOrigins: ["https://api.example.com"] });
+```
+
+A browser asks another origin which headers it allows (a CORS preflight), and when one is missing it does not send the
+request at all: the order would not be placed. So an origin that is not listed gets the order without the header, and that
+`order_created` has no session. **List an origin only once it allows the header.** Its answer to the preflight has to name
+`X-Customer-Activity-Session` in `Access-Control-Allow-Headers`, in addition to the headers the storefront sends with its
+requests already: `Authorization`, `Content-Type`, `apollographql-client-name`, and `X-GraphQL-Operation-Type` while
+`graphql_operation_marking_enabled` is on in the theme's settings, as well as any a fork has added.
+
+Origins are compared, that is scheme, host and port, so a path in an entry is ignored, and there are no wildcards. An
+endpoint or an entry that cannot be parsed allows nothing. The endpoint looked at is `HTTP_ENDPOINT_URL`: a fork that
+changes the address of requests in another place, such as the `uri` of the Apollo link, goes unnoticed here.

@@ -1,19 +1,36 @@
+import { ApolloLink, Observable, execute } from "@apollo/client/core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
+import {
+  AddItemDocument,
+  AuthorizePaymentDocument,
+  CreateOrderFromCartDocument,
+  GetFullCartDocument,
+  InitializePaymentDocument,
+} from "@/core/api/graphql/types";
+import { ApproveQuoteRequestDocument } from "@/modules/quotes/api/graphql/types";
+import { PushCustomerActivityEventsDocument } from "./api/graphql/types";
 import { ANONYMOUS_ID_STORAGE_KEY, COLLECT_ANONYMOUS_KEY, ENABLED_KEY, FLUSH_DELAY_MS } from "./constants";
+import { SESSION_HEADER } from "./order-session";
 import { readStored, writeStored } from "./storage";
 import type { InputPushCustomerActivityEventsType } from "./api/graphql/types";
 import type { InitOptionsType } from "./types";
 import type { CartType, Product } from "@/core/api/graphql/types";
 import type { useAnalytics } from "@/core/composables/useAnalytics";
+import type { DocumentNode } from "graphql";
 import type { Router } from "vue-router";
 
 /** The module as a page runs it: `init`, the bus, the router, the queue and the session. Only the network is not real. */
 
 type VisitorType = { userId: string; organizationId: string; operatorId?: string } | undefined;
 
-type TabType = { bus: ReturnType<typeof useAnalytics>; router: Router; visitor: ReturnType<typeof createVisitor> };
+type TabType = {
+  bus: ReturnType<typeof useAnalytics>;
+  router: Router;
+  visitor: ReturnType<typeof createVisitor>;
+  headersLink: ApolloLink;
+};
 
 type SentEventType = {
   id: string;
@@ -39,6 +56,7 @@ const hoisted = vi.hoisted(() => ({
   pushMock: vi.fn(),
   queryMock: vi.fn(),
   settings: new Map<string, unknown>(),
+  endpoint: "",
   globals: { storeId: "store-1", userId: "", currencyCode: "USD" },
   visitor: {},
 }));
@@ -49,6 +67,13 @@ vi.mock("./api/graphql/mutations/pushCustomerActivityEvents", () => ({
 
 vi.mock("@/core/api/graphql/client", () => ({
   apolloClient: { query: hoisted.queryMock },
+}));
+
+vi.mock("@/core/api/graphql/consts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/api/graphql/consts")>()),
+  get HTTP_ENDPOINT_URL() {
+    return hoisted.endpoint;
+  },
 }));
 
 vi.mock("@/core/constants", async (importOriginal) => ({
@@ -126,7 +151,8 @@ async function land(path: string, visitor: VisitorType, options?: InitOptionsTyp
   hoisted.globals.userId = visitor?.userId ?? "guest-1";
   const router = buildRouter(path);
   const { useAnalytics } = await import("@/core/composables/useAnalytics");
-  switchTo({ bus: useAnalytics(), router, visitor: createVisitor(visitor) });
+  const { operationHeadersLink } = await import("@/core/api/graphql/config/links/operation-headers");
+  switchTo({ bus: useAnalytics(), router, visitor: createVisitor(visitor), headersLink: operationHeadersLink });
   const { init } = await import("./index");
   init(router, options);
   await router.push(path);
@@ -195,6 +221,23 @@ function sentSearches(): Record<string, SentEventType> {
   return Object.fromEntries(sent("search").map((event) => [event.properties.search_term, event]));
 }
 
+/** The headers a GraphQL request of the tab in front leaves with, but for those every request has. */
+function request(query: DocumentNode): Record<string, string> {
+  let headers: Record<string, string> | undefined;
+  const network = new ApolloLink((operation) => {
+    headers = operation.getContext().headers as typeof headers;
+    return Observable.of({ data: {} });
+  });
+  execute(ApolloLink.from([tab.headersLink, network]), { query }).subscribe({});
+
+  return headers ?? {};
+}
+
+/** The session the platform puts the new order in. */
+function placeOrder(): string | undefined {
+  return new Headers(request(CreateOrderFromCartDocument)).get(SESSION_HEADER) ?? undefined;
+}
+
 function setNavigationType(type: NavigationTimingType): void {
   vi.stubGlobal("performance", { now: () => Date.now(), getEntriesByType: () => [{ type }] });
 }
@@ -244,6 +287,7 @@ beforeEach(() => {
   hoisted.settings.clear();
   hoisted.settings.set(ENABLED_KEY, true);
   hoisted.settings.set(COLLECT_ANONYMOUS_KEY, true);
+  hoisted.endpoint = "/graphql";
   setNavigationType("navigate");
 
   for (const target of [window, document]) {
@@ -1257,5 +1301,147 @@ describe("a later campaign", () => {
     await search("bolt");
 
     expect(sent("search")[0].context).toMatchObject({ utm_source: "partner", utm_medium: "banner" });
+  });
+});
+
+describe("an order", () => {
+  it("names the session of the visit, and nothing else of it", async () => {
+    await load("/cart", undefined);
+    await search("bolt");
+
+    const headers = request(CreateOrderFromCartDocument);
+
+    expect(headers).toEqual({ [SESSION_HEADER.toLowerCase()]: sent("search")[0].sessionId });
+  });
+
+  it.each([
+    ["a query", GetFullCartDocument],
+    ["a change of the cart", AddItemDocument],
+    ["the preparation of a payment", InitializePaymentDocument],
+    ["the authorization of a payment", AuthorizePaymentDocument],
+    ["the approval of a quote", ApproveQuoteRequestDocument],
+    ["the tracker's own request", PushCustomerActivityEventsDocument],
+  ])("is alone in naming it: not %s", async (_case, operation) => {
+    await load("/cart", ALICE);
+
+    expect(request(operation)).toEqual({});
+  });
+
+  it("keeps the visit alive, as an event does", async () => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    pass(TIMEOUT_MS - MINUTE_MS);
+    const session = placeOrder();
+    pass(TIMEOUT_MS - MINUTE_MS);
+    await search("nut");
+
+    expect(sent("search").map(({ sessionId }) => sessionId)).toEqual([session, session]);
+  });
+
+  it("starts the next visit after a pause", async () => {
+    await load("/cart", ALICE);
+    await search("bolt");
+    pass(TIMEOUT_MS + MINUTE_MS);
+    const session = placeOrder();
+    await search("nut");
+
+    const searches = sentSearches();
+    expect(session).not.toBe(searches.bolt.sessionId);
+    expect(session).toBe(searches.nut.sessionId);
+    expect(sent("session_start").map(({ sessionId }) => sessionId)).toEqual([searches.bolt.sessionId, session]);
+  });
+
+  it("names the session of who is there now", async () => {
+    await load("/cart", ALICE);
+    const first = placeOrder();
+    setVisitor(BOB);
+    const second = placeOrder();
+    await search("nut");
+
+    expect(second).not.toBe(first);
+    expect(second).toBe(sent("search")[0].sessionId);
+  });
+
+  it("names it to another origin only when the options allow that origin", async () => {
+    hoisted.endpoint = "https://api.example.com/graphql";
+    await load("/cart", ALICE);
+
+    expect(placeOrder()).toBeUndefined();
+
+    await load("/cart", ALICE, { sessionHeaderOrigins: ["https://api.example.com"] });
+
+    expect(placeOrder()).toBeDefined();
+  });
+
+  it("goes out in a browser that keeps nothing, with the session of the page", async () => {
+    for (const method of ["getItem", "setItem", "removeItem"] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+    }
+    await load("/cart", ALICE);
+    await search("bolt");
+
+    expect(placeOrder()).toBe(sent("search")[0].sessionId);
+  });
+
+  it("goes out without a session when a gate fails", async () => {
+    await load("/cart", ALICE, {
+      gates: [
+        () => {
+          throw new Error("broken");
+        },
+      ],
+    });
+
+    expect(request(CreateOrderFromCartDocument)).toEqual({});
+  });
+
+  it("names none in a store with the module off", async () => {
+    hoisted.settings.set(ENABLED_KEY, false);
+    await load("/cart", ALICE);
+
+    expect(request(CreateOrderFromCartDocument)).toEqual({});
+  });
+
+  it("names none before the tracker is there", async () => {
+    await land("/cart", ALICE);
+
+    expect(placeOrder()).toBeUndefined();
+
+    await startTracker();
+
+    expect(placeOrder()).toBeDefined();
+  });
+
+  it("names none while a gate is closed, and stores nothing", async () => {
+    let isOpen = false;
+    await load("/cart", ALICE, { gates: [() => isOpen] });
+
+    expect(placeOrder()).toBeUndefined();
+    expect(storedKeys()).toEqual([]);
+
+    isOpen = true;
+
+    expect(placeOrder()).toBeDefined();
+  });
+
+  it("names none for a signed-out visitor in a store that does not collect them", async () => {
+    hoisted.settings.set(COLLECT_ANONYMOUS_KEY, false);
+    await load("/cart", undefined);
+
+    expect(placeOrder()).toBeUndefined();
+
+    setVisitor(ALICE);
+
+    expect(placeOrder()).toBeDefined();
+  });
+
+  it("names none in a tab that still shows a visitor who left", async () => {
+    const stale = await openTab("/cart", ALICE);
+    await openTab("/cart", BOB);
+    switchTo(stale);
+
+    expect(placeOrder()).toBeUndefined();
   });
 });
