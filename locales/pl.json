@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Akcje",
+      "actions_for": "Akcje: {name}",
       "notifications": "Powiadomienia",
       "user_name": "Nazwa użytkownika",
       "password": "Hasło",
@@ -355,6 +356,7 @@
           "switching_back": "Powrót…",
           "no_results": "Nie znaleziono wyników",
           "organization_locked_tooltip": "Ta organizacja jest zablokowana. Skontaktuj się z administratorem, aby uzyskać dostęp.",
+          "organization_switch_refused": "Nie możesz przełączyć się na organizację {organizationName}",
           "search_organizations": "Szukaj organizacji",
           "dark_mode": {
             "system": "Motyw: automatyczny",
@@ -553,6 +555,10 @@
           "user_is_temporary_locked_out": "Twoje konto zostało tymczasowo zablokowane. Proszę spróbować ponownie później",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Twój dostęp do tej organizacji został zablokowany. Skontaktuj się z administratorem organizacji",
+          "invalid_organization_id": "Nie możesz przełączyć się na tę organizację",
+          "user_invitation_pending_in_organization": "Twoje zaproszenie do tej organizacji nie zostało jeszcze przyjęte",
+          "user_is_rejected_in_organization": "Twój dostęp do tej organizacji został odrzucony. Skontaktuj się z administratorem organizacji",
+          "user_is_removed_from_organization": "Twój dostęp do tej organizacji został usunięty",
           "user_cannot_login_in_store": "Dostęp zabroniony. Nie możesz się zalogować do bieżącego sklepu",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Nie znaleziono użytkownika. Proszę upewnić się, że wprowadziłeś poprawne informacje",

@@ -297,6 +297,20 @@ export type {
 } from "@/shared/reporting";
 export { STATUS_ORDERS_FACET_NAME } from "@/core/constants/orders";
 
+// Saved cards: the shopper's stored payment methods and the card form, so a payment method that saves cards (a
+// plugin's own, or one a plugin needs a saved card for) lists, labels and adds them the way the host's pages do.
+// `useCardSavingRequirement` says whether the checkout's card must be saved and with which consent. The two
+// components are frozen: their props and events are contract.
+export { useSavedPaymentMethods } from "@/shared/payment/composables/useSavedPaymentMethods";
+export { useCardSavingRequirement } from "@/shared/payment/composables/useCardSavingRequirement";
+export { savedCardExpiry, savedCardLabel } from "@/shared/payment/utils/saved-card-label";
+export { addSavedPaymentMethod } from "@/core/api/graphql/payment/mutations/addSavedPaymentMethod";
+export { authorizePayment } from "@/core/api/graphql/payment/mutations/authorizePayment";
+export { initializePayment } from "@/core/api/graphql/payment/mutations/initializePayment";
+export { default as BankCardForm } from "@/shared/payment/components/bank-card-form.vue";
+export { default as SavedCardPicker } from "@/shared/payment/components/saved-card-picker.vue";
+export type { BankCardType } from "@/shared/payment/types";
+
 // The promotion coupon card of the host's "Promotion coupons" page, so a plugin lists coupons the way the
 // host does. Props and the `after-description` slot are contract.
 export { default as CouponItem } from "@/shared/account/components/coupon-item.vue";

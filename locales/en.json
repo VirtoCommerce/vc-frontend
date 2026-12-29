@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Actions",
+      "actions_for": "Actions for {name}",
       "notifications": "Notifications",
       "user_name": "Username",
       "password": "Password",
@@ -355,6 +356,7 @@
           "switching_back": "Switching back…",
           "no_results": "No results found",
           "organization_locked_tooltip": "This organization is locked. Contact your administrator for access.",
+          "organization_switch_refused": "You cannot switch to {organizationName}",
           "search_organizations": "Search organizations",
           "dark_mode": {
             "system": "Theme: auto",
@@ -553,6 +555,10 @@
           "user_is_temporary_locked_out": "Your account has been temporarily locked. Please try again later.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Your access to this organization has been blocked. Please contact your organization administrator",
+          "invalid_organization_id": "You cannot switch to this organization",
+          "user_invitation_pending_in_organization": "Your invitation to this organization has not been accepted yet",
+          "user_is_rejected_in_organization": "Your access to this organization has been rejected. Please contact your organization administrator",
+          "user_is_removed_from_organization": "Your access to this organization has been removed",
           "user_cannot_login_in_store": "Access denied. You cannot sign in to the current store",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "User not found. Ensure you've entered the correct information",

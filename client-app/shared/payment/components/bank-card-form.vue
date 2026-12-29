@@ -12,7 +12,7 @@
       :disabled="disabled"
       placeholder="1111 1111 1111 1111"
       name="cardNumber"
-      autocomplete="cc-number"
+      :autocomplete="CARD_AUTOCOMPLETE.number"
       :aria="{ inputmode: 'numeric' }"
       minlength="12"
       maxlength="19"
@@ -29,7 +29,7 @@
       :readonly="readonly"
       :disabled="disabled"
       name="cardholderName"
-      autocomplete="cc-name"
+      :autocomplete="CARD_AUTOCOMPLETE.cardholderName"
       required
       test-id-input="card-holder-input"
       @input="input"
@@ -46,7 +46,7 @@
         :readonly="readonly"
         :disabled="disabled"
         name="expirationDate"
-        autocomplete="cc-exp"
+        :autocomplete="CARD_AUTOCOMPLETE.expirationDate"
         :aria="{ inputmode: 'numeric' }"
         minlength="7"
         maxlength="7"
@@ -67,7 +67,7 @@
         type="password"
         :placeholder="securityCodePlaceholder"
         name="securityCode"
-        autocomplete="cc-csc"
+        :autocomplete="CARD_AUTOCOMPLETE.securityCode"
         :aria="{ inputmode: 'numeric' }"
         :minlength="securityCodeLength"
         :maxlength="securityCodeLength"
@@ -127,6 +127,14 @@ const initialValues: BankCardType = {
   year: initialModel?.year ?? "",
   securityCode: initialModel?.securityCode ?? "",
 };
+
+// The autofill field names of the card details (HTML autocomplete cc-*), passed to VcInput's own input.
+const CARD_AUTOCOMPLETE = {
+  number: "cc-number",
+  cardholderName: "cc-name",
+  expirationDate: "cc-exp",
+  securityCode: "cc-csc",
+} as const;
 
 const cardMaskOptions = { mask: "#### #### #### #### ###" };
 const dateMaskOptions = { mask: "## / ##" };

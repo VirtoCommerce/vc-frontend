@@ -38,6 +38,9 @@ export const ROUTES = {
   SAVED_FOR_LATER: {
     NAME: "SavedForLater",
   },
+  ORDERS: {
+    NAME: "Orders",
+  },
   ORDER_DETAILS: {
     NAME: "OrderDetails",
   },

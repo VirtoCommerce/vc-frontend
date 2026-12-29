@@ -65,4 +65,5 @@ export const initialExtensionRegistry: ExtensionRegistryStateType = {
   pageBuilderSection: {},
   accountSecurity: {},
   companyInfo: {},
+  addCardForm: {},
 };

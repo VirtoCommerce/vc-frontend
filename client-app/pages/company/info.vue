@@ -144,82 +144,24 @@
             :sort="sort"
             bordered
             mobile-breakpoint="lg"
+            mobile-cards
             @header-click="applySorting"
             @page-changed="onPageChange"
           >
             <template #mobile-item="{ item }">
-              <div class="relative mb-3 flex items-start rounded-[--vc-radius] border px-3.5 py-4 last:mb-0">
-                <div class="grow space-y-2.5 pe-2">
-                  <div>
-                    <div class="mb-1 flex gap-1 empty:hidden">
-                      <VcBadge v-if="item.isDefault" color="info" rounded size="sm" variant="outline-dark">
-                        <VcIcon name="apply" />
-
-                        <span>{{ $t("pages.company.info.labels.default") }}</span>
-                      </VcBadge>
-
-                      <VcBadge v-if="item.isFavorite" rounded size="sm" variant="outline-dark">
-                        <VcIcon name="whishlist" />
-
-                        <span>{{ $t("pages.company.info.labels.favorite") }}</span>
-                      </VcBadge>
-                    </div>
-
-                    <div class="mb-0.5 flex items-center gap-1 text-xs text-neutral">
-                      {{ $t("pages.company.info.labels.address") }}
-                    </div>
-
-                    <div class="text-sm font-bold text-neutral-950">
-                      <span>{{ item.line1 }}</span>
-
-                      <template v-if="item.city">, {{ item.city }}</template>
-
-                      <template v-if="item.regionName">, {{ item.regionName }}</template>
-                    </div>
-                  </div>
-
-                  <div v-if="item.description">
-                    <div class="mb-0.5 text-xs text-neutral">
-                      {{ $t("pages.company.info.labels.description") }}
-                    </div>
-
-                    <div class="text-sm text-neutral-950">
-                      {{ item.description }}
-                    </div>
-                  </div>
-
-                  <div class="flex">
-                    <div class="w-1/2 pe-2">
-                      <div class="mb-0.5 text-xs text-neutral">
-                        {{ $t("pages.company.info.labels.zip") }}
-                      </div>
-
-                      <div class="text-sm text-neutral-950">
-                        {{ item.postalCode }}
-                      </div>
-                    </div>
-
-                    <div class="w-1/2 ps-2">
-                      <div class="mb-0.5 text-xs text-neutral">
-                        {{ $t("pages.company.info.labels.country") }}
-                      </div>
-
-                      <div class="text-sm text-neutral-950">
-                        {{ item.countryName }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <AddressDropdownMenu
-                  v-if="canEditOrganization"
-                  :address="item"
-                  placement="left-start"
-                  @delete="openDeleteAddressModal(item)"
-                  @edit="openAddOrUpdateCompanyAddressModal(item)"
-                  @toggle-favorite="toggleFavoriteAddress(item.isFavorite, item.id)"
-                />
-              </div>
+              <CompanyAddressCard :address="item">
+                <template #actions>
+                  <AddressDropdownMenu
+                    v-if="canEditOrganization"
+                    :address="item"
+                    :aria-label="getMenuLabel(item)"
+                    compact
+                    @delete="openDeleteAddressModal(item)"
+                    @edit="openAddOrUpdateCompanyAddressModal(item)"
+                    @toggle-favorite="toggleFavoriteAddress(item.isFavorite, item.id)"
+                  />
+                </template>
+              </CompanyAddressCard>
             </template>
 
             <template #desktop-body>
@@ -281,6 +223,7 @@
                 <td v-if="canEditOrganization" class="px-5 py-3 text-center">
                   <AddressDropdownMenu
                     :address="address"
+                    :aria-label="getMenuLabel(address)"
                     class="inline-block"
                     @delete="openDeleteAddressModal(address)"
                     @edit="openAddOrUpdateCompanyAddressModal(address)"
@@ -304,10 +247,12 @@ import { useI18n } from "vue-i18n";
 import { string } from "yup";
 import { usePageHead, useWhiteLabeling } from "@/core/composables";
 import { AddressType, XApiPermissions } from "@/core/enums";
+import { toCSV } from "@/core/utilities";
 import { AddressDropdownMenu, useUser } from "@/shared/account";
 import { EXTENSION_CATEGORIES } from "@/shared/common/constants/extensionPointsNames";
 import {
   AddOrUpdateCompanyAddressModal,
+  CompanyAddressCard,
   useCurrentOrganizationAddresses,
   useOrganization,
   useOrganizationLogo,
@@ -420,6 +365,10 @@ const columns = computed<VcTableColumnType[]>(() => {
 });
 
 const uploadingOrganizationLogo = computed(() => files.value.some(isUploadingFile));
+
+function getMenuLabel(address: MemberAddressType): string {
+  return t("common.labels.actions_for", { name: toCSV([address.line1, address.line2, address.city]) });
+}
 
 function onPageChange(newPage: number): void {
   window.scroll({ top: 0, behavior: "smooth" });

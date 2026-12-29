@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Acciones",
+      "actions_for": "Acciones para {name}",
       "notifications": "Notificaciones",
       "user_name": "Nombre de usuario",
       "password": "Contraseña",
@@ -355,6 +356,7 @@
           "switching_back": "Volviendo…",
           "no_results": "No se encontraron resultados",
           "organization_locked_tooltip": "Esta organización está bloqueada. Contacta a tu administrador para obtener acceso.",
+          "organization_switch_refused": "No puede cambiar a la organización {organizationName}",
           "search_organizations": "Buscar organizaciones",
           "dark_mode": {
             "system": "Tema: automático",
@@ -553,6 +555,10 @@
           "user_is_temporary_locked_out": "Tu cuenta ha sido bloqueada temporalmente. Por favor, inténtalo de nuevo después de un tiempo",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Su acceso a esta organización ha sido bloqueado. Póngase en contacto con el administrador de su organización",
+          "invalid_organization_id": "No puede cambiar a esta organización",
+          "user_invitation_pending_in_organization": "Su invitación a esta organización aún no ha sido aceptada",
+          "user_is_rejected_in_organization": "Su acceso a esta organización ha sido rechazado. Póngase en contacto con el administrador de su organización",
+          "user_is_removed_from_organization": "Su acceso a esta organización ha sido eliminado",
           "user_cannot_login_in_store": "Acceso denegado. No puedes iniciar sesión en la tienda actual",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Usuario no encontrado. Por favor, asegúrate de haber introducido la información correcta",
