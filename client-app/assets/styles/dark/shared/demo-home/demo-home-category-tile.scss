@@ -1,0 +1,31 @@
+// No shadow in dark, as on the plate: the light theme's shadow turns into a pale glow.
+.demo-home-category-tile {
+  $ink: "";
+
+  &:hover {
+    @apply shadow-none;
+  }
+
+  // One step up from the light theme's: in some dark presets neutral-100 is the plate's own colour.
+  &--taupe {
+    @apply bg-neutral-200;
+  }
+
+  // The ink surface on the page's own ground: no palette step is darker than the plate in every dark preset.
+  &--ink {
+    $ink: &;
+
+    @apply bg-[--body-bg-color] text-neutral-950;
+  }
+
+  // The picture's plate stays light, as in the light theme: the light end of the dark ramp.
+  &__frame {
+    @apply bg-neutral-950 shadow-none;
+  }
+
+  &__eyebrow {
+    #{$ink} & {
+      @apply text-primary-700;
+    }
+  }
+}

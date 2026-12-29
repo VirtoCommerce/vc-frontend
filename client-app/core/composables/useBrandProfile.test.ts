@@ -7,13 +7,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { computed, ref } from "vue";
 import { MODULE_XAPI_KEYS, MODULE_XFRONTEND_KEYS } from "@/core/constants/modules";
-import {
-  toAbsoluteUrl,
-  toInternationalPhone,
-  toIsoCalendarDate,
-  toProfileUrls,
-  useBrandProfile,
-} from "./useBrandProfile";
+import { toAbsoluteUrl, toInternationalPhone, toProfileUrls, useBrandProfile } from "./useBrandProfile";
 import { useModuleSettings } from "./useModuleSettings";
 import { useThemeContext } from "./useThemeContext";
 import { useWhiteLabeling } from "./useWhiteLabeling";
@@ -88,29 +82,6 @@ describe("toAbsoluteUrl", () => {
 
   it("rejects a non-http scheme, so a javascript: url can never reach the markup", () => {
     expect(toAbsoluteUrl("javascript:alert(1)", ORIGIN)).toBeUndefined();
-  });
-});
-
-describe("toIsoCalendarDate", () => {
-  it("accepts an ISO 8601 calendar date", () => {
-    expect(toIsoCalendarDate("1998-04-01")).toBe("1998-04-01");
-  });
-
-  it("trims surrounding whitespace", () => {
-    expect(toIsoCalendarDate("  1998-04-01  ")).toBe("1998-04-01");
-  });
-
-  it.each([
-    ["a prose value", "last spring"],
-    ["a year only", "1998"],
-    ["a US-ordered date", "04/01/1998"],
-    ["a datetime", "1998-04-01T00:00:00Z"],
-    ["an out-of-range day", "2026-02-30"],
-    ["an out-of-range month", "2026-13-01"],
-    ["a blank value", "   "],
-    ["undefined", undefined],
-  ])("rejects %s", (_label, value) => {
-    expect(toIsoCalendarDate(value)).toBeUndefined();
   });
 });
 

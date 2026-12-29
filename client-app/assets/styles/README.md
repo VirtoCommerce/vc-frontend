@@ -95,7 +95,7 @@ How to verify:
 | `base.tw` | all of `preflight.scss`: `@tailwind base`, its `@layer base {}` rules (incl. the typography roles and the focus ring), the number-input and `::-ms-reveal` rules |
 | `plugins-vendor` | reserved, empty: third-party CSS bundled by a plugin |
 | `vc.vendor` | swiper (`ui-kit/styles/_swiper.scss`, from `ui-kit/styles/index.scss`), nouislider (`ui-kit/.../slider/nouislider.layer.css`) |
-| `vc.kit` | ui-kit SFC styles (automatic, see below), `ui-kit/styles/_popover-host.scss` (`#popover-host`, which the `uiKit` plugin adds to `body`), `ui-kit/styles/_dark-kit.scss`, both from `ui-kit/styles/index.scss` |
+| `vc.kit` | ui-kit SFC styles (automatic, see below), `ui-kit/styles/_popover-host.scss` (`#popover-host`, which the `uiKit` plugin adds to `body`), `ui-kit/styles/_focus-zone.scss` (`[data-vc-focus-zone]`, which `showFocusZone()` sets on its target), `ui-kit/styles/_dark-kit.scss`, all from `ui-kit/styles/index.scss` |
 | `vc.app` | app SFC styles (automatic), `_helpers.scss`, `_deprecated.scss`, `vendors/_builder-io.scss`, `html { scroll-padding-top }`, `_dark-app.scss` |
 | `vc.design.kit` | a design's kit block files: `client-app/designs/<name>/blocks/vc-*.scss` and `dark/`, wired by the design's `index.scss` |
 | `vc.design.app` | a design's app block files: `client-app/designs/<name>/blocks/` and `dark/`, wired by the design's `index.scss`; beats `vc.design.kit`, so an app block on a kit component's root beats that component's block in any load order |
@@ -255,7 +255,8 @@ A token an element sets on itself (`--vc-button-radius` on `.vc-input` and `.vc-
 overridden on that element's block, not on `html`: in the design's `blocks/<block>.scss`
 (`vc-input.scss`, `vc-date-range-input.scss`), or on that block in `_custom.scss`. Tooltips and
 dropdown menus set `--vc-popover-radius` on their popover the same way; set `--vc-tooltip-radius`
-and `--vc-dropdown-menu-radius` instead, on `html` as usual.
+and `--vc-dropdown-menu-radius` instead, on `html` as usual. `VcActionMenu` passes its radius to its
+popover as a prop, so it does not follow `--vc-popover-radius` either: set `--vc-action-menu-radius`.
 Soft's organization switcher and preferences menu set `--vc-popover-padding` and
 `--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way (the preferences
 menu's padding in both designs), and their panels subtract both from the card's size (20rem × 50vh; 38.75rem,
@@ -303,8 +304,9 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `.product-card__price`. Its stock chip (`designs/soft/blocks/in-stock.scss`) sets `--vc-chip-tonal-success-text`,
 `-warning-text` and `-danger-text` on `.in-stock`. Soft's kit blocks set `--vc-property-font-size`,
 `--vc-property-label-color` and `--vc-property-value-color` on `.vc-product-properties`, `--vc-icon-size` on
-`.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`, and
-`--vc-button-icon-size` on `.vc-quantity-stepper`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
+`.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`,
+`--vc-button-icon-size` on `.vc-quantity-stepper`, and `--vc-icon-stroke` on `.vc-quantity-stepper__decrement` and
+`.vc-quantity-stepper__increment`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
 `none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
 `.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, its `dark/vc-product-card.scss` also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
@@ -315,7 +317,10 @@ are the theme's steps, which soft reshapes on the card: `--vc-shadow-lg-<n>` on 
 (`.vc-product-card--border.vc-product-card--view-mode--grid:hover`), `--vc-shadow-md-<n>` and, on hover,
 `--vc-shadow-lg-<n>` on a list row (`.vc-product-card--border.vc-product-card--view-mode--list`), and in dark also
 `--vc-shadow-inner-1` on a grid card. The frosted actions pill draws its rim from `--vc-shadow-default-<n>` on
-`.vc-product-actions--background`. Set them on the same selectors, restating dark.
+`.vc-product-actions--background`. Set them on the same selectors, restating dark. In light, the two parts of the grid
+card's hover shadow are `--vc-card-hover-shadow-1` and `--vc-card-hover-shadow-2`, set on `html[data-design="soft"]`; a
+linked VcItemCard's `--vc-item-card-hover-shadow` reads the same two, so set them there to change both cards. Dark reads
+neither.
 
 VcVariantPicker with `type="card"` reads `--vc-variant-picker-card-padding`, the space between the
 card's edge and its content (classic: `0.375rem` top and bottom, a side padding that grows with the
@@ -331,7 +336,8 @@ front of every selector.
 
 The rules for block files:
 
-- A block file restyles only its own block (its block and its elements and modifiers).
+- A block file may restyle any component, not only its own block: `blocks/product-card.scss` may reach the kit's
+  `.vc-input__input` inside the card. Each selector still ends on a class of a component's block.
 - Its rules win over the component in every state, so write each state that should look different
   too (hover, disabled, active, modifiers).
 - Dark values go in `dark/<block>.scss`; they win over the component's dark styles.
@@ -439,9 +445,9 @@ The store logo, `AppLogo` (`shared/layout/components/app-logo/`), picks its imag
 logo for dark backgrounds where that colour is dark (OKLab lightness below 0.6), the main logo elsewhere, in print and
 in a browser without style queries. It reads the colour from `--app-logo-bg-color`, which each surface sets on the
 element that paints behind the logo: `.bottom-header` and `.minimal-header` (`--header-bottom-bg-color`),
-`.secure-header` (`additional-50`) and `.app-footer__top` (`--footer-top-bg-color`). A design that paints the bottom
-header or the footer top in another colour sets that surface's own token in its block file, as soft does for its header
-glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
+`.secure-header` (`additional-50`), `.app-footer__top` (`--footer-top-bg-color`) and `.mobile-menu`
+(`--mobile-menu-bg-color`). A design that paints the bottom header or the footer top in another colour sets that
+surface's own token in its block file, as soft does for its header glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
 `.app-footer__top`. The colour stated is the surface's opaque colour, even where it is painted see-through: the logo reads its lightness and ignores alpha, so `transparent` or a faint dark wash reads as dark. A preset, a Site Builder palette or a token that recolours a surface needs nothing: the logo follows the
 colour. A fork that repaints a surface with a rule of its own states the new colour beside it in `_custom.scss`:
 `.app-footer__top { background-color: …; --app-logo-bg-color: …; }`. To force one image on a surface, set
@@ -492,7 +498,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   preset's default, so a block that sets the same token on its own element (an app block, a design's
   block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
-- Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
+- Soft's organizations, preferences and account panels, its action menus (`VcActionMenu`, through
+  `--vc-action-menu-bg-color`) and its item cards (`VcItemCard`, through `--vc-item-card-bg-color`)
+  paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
@@ -503,9 +511,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   - `--vc-plate-padding-x` (1.5rem, from `lg` 2rem), the side padding: the footer plates and the section plates read
     it, and soft's `--vc-widget-padding-x` is `var(--vc-plate-padding-x)`.
   - `--vc-plate-padding-y` (1.5rem, from `sm` 1.75rem, from `lg` 2.25rem, from `2xl` 2.5rem), the top and bottom
-    padding of the section plates only: home's features and CTA, and each block that draws a plate in a page builder
-    group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced group, nor in Builder.io
-    content). Widgets and the header and footer plates do not read it.
+    padding of the section plates only: home's features and CTA, the demo home's plates, and each block that draws a
+    plate in a page builder group on the frame (`designs/soft/blocks/`; not in a product or category page's spaced
+    group, nor in Builder.io content). Widgets and the header and footer plates do not read it.
   - Set `--vc-widget-*` to change widgets only, `--vc-plate-*` to change every plate, widgets included (padding-y:
     the section plates only).
 - Soft's desktop header plate is glass over the canvas, tinted with the header colour `--header-bottom-bg-color`
@@ -551,6 +559,19 @@ too and replaces the dark value: restate the dark value in the same file on that
 The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
 the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
 `__text`, `__description`, `__buttons`, `__hint`.
+
+### VcItemCard colour tokens
+
+Each falls back in the component (`theme` holds only the dark values, on `html.dark` in `_ui-kit-tokens.scss`), so a
+preset sets them on its `html` and a design on its `html[data-design]`. As above, a hover token set without `.dark`
+replaces the dark value too: restate it with `.dark` added, as soft does.
+
+| Token | What it changes | Light | Dark |
+| --- | --- | --- | --- |
+| `--vc-item-card-bg-color` | The card | `--color-additional-50` | The same |
+| `--vc-item-card-border-color` | Its outline | `--color-neutral-200` | The same |
+| `--vc-item-card-divider-color` | The line above its footer | `--color-neutral-200` | The same |
+| `--vc-item-card-hover-border-color` | The outline of a linked card under the pointer or keyboard focus | The border colour | `--color-neutral-300` |
 
 ### Drawing colour tokens
 
@@ -685,6 +706,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-heading-font-style` | Italic or upright bare `h1`–`h6` | `inherit` |
 | `--vc-heading-text-transform` | The letter case of bare `h1`–`h6` | `inherit` |
 | `--vc-heading-letter-spacing` | The letter spacing of bare `h1`–`h6` | `inherit` |
+| `--vc-action-menu-radius` | VcActionMenu panel corners | `var(--vc-radius)` |
 | `--vc-alert-radius` | VcAlert corners | `var(--vc-radius)` |
 | `--vc-badge-radius` | VcBadge corners | `var(--vc-radius)` |
 | `--vc-button-radius` | VcButton corners. VcInput and VcDateRangeInput set it on themselves for their buttons (see [Two ways a design changes the look](#two-ways-a-design-changes-the-look)) | `var(--vc-radius)` |
@@ -699,13 +721,15 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-input-label-font-size` | Field caption font size: VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set it as `--vc-label-font-size` on their VcLabel | Not set: the label's own size |
 | `--vc-input-label-line-height` | Field caption line height, as `--vc-label-line-height`, beside `--vc-input-label-font-size` | Not set: the label's own line height |
 | `--vc-input-radius` | VcInput and VcDateRangeInput corners | `var(--vc-radius)` |
+| `--vc-item-card-hover-shadow` | VcItemCard shadow while a linked card is hovered or its link has keyboard focus | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)`; none in dark mode |
+| `--vc-item-card-radius` | VcItemCard corners | `var(--vc-radius)` |
 | `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
 | `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
 | `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header and footer plates | Not set: classic reads it nowhere |
-| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
+| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover; VcActionMenu does not read it | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
 | `--vc-product-price-font-size` | VcProductPrice font size | `var(--vc-font-size-base)`; its size modifiers set their own |
@@ -747,6 +771,9 @@ thickness of VcScrollbar's bars where the browser draws `::-webkit-scrollbar` (C
 its thin bar, and iOS/iPadOS Safari draws overlay bars although it passes `@supports selector(::-webkit-scrollbar)`.
 Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads it to centre its bar in the card's
 end padding.
+
+Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`.
 
 ### Where a design's value goes
 
@@ -911,8 +938,7 @@ so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no desi
 | A block or dark file names no `html` and no `[data-design]` | `html .footer-links` |
 | A block or dark file names no `.dark`: it is on `<html>`, so below the design's `html` it never matches; dark rules go in `dark/<block>.scss`, where `index.scss` adds `.dark` | `.dark .footer-links`, `.dark &` |
 | No `@apply` variant that styles an ancestor or sibling (`group-*`, `peer-*`): it puts a selector before `html[data-design]` and never matches; write the rule out | `@apply group-hover:underline`, `@apply peer-checked:underline` |
-| Every rule of a block or dark file styles its block: its last compound has `.<block>`, `.<block>__*` or `.<block>--*` | `.footer-links a`, `.footer-links > *` |
-| It names no other block outside `:not()`; `[class="…"]` and `[class~="…"]` count as classes | `.footer-links:has(.vc-button)` in `footer-links.scss` |
+| Every rule of a block or dark file styles a component's block, its own or another one: its last compound has a class of a component's block | `.footer-links a`, `.footer-links > *` |
 | It matches no `[class]` by presence, prefix or substring | `[class]`, `[class^="x"]`, `[class*="x"]` |
 | A design file loads only `.scss` files of its own folder and `sass:` modules | `@use "@/ui-kit/styles/focus-ring"`, `@use "../../x"`, a path that matches several files |
 | Its CSS holds no at-rule but `@media`, `@supports`, `@container` and `@starting-style` (and, in `index.scss`, the top-level `@layer` blocks) | `@keyframes`, `@layer`, `@import`, `@scope`, `@property` |
@@ -936,7 +962,7 @@ Preset stylesheets (`client-app/ui-kit/presets/<name>.scss`, then `client-app/as
 
 `check:designs` knows only host components' blocks, in designs and presets alike. A removed, renamed or
 remote block fails as a block file's name, and when a selector's last compound is left with no class of a
-host block (in a design, of the file's own block); next to or above such a class it passes.
+host block; next to or above such a class it passes.
 
 Vue transition classes (`*-enter-from`, `*-enter-active`, `*-enter-to`, the same for `leave`, and
 `*-move`) and state classes (`is-*`, `has-*`) are not blocks, so a block file may use them on its own

@@ -1,4 +1,5 @@
 export { default as VcActionInput } from "./action-input/vc-action-input.vue";
+export { default as VcActionMenu } from "./action-menu/vc-action-menu.vue";
 export { default as VcAlert } from "./alert/vc-alert.vue";
 export { default as VcButton } from "./button/vc-button.vue";
 export { default as VcButtonSeeMoreLess } from "./button-see-more-less/vc-button-see-more-less.vue";
@@ -26,6 +27,7 @@ export { default as VcFile } from "./file/vc-file.vue";
 export { default as VcFilePicker } from "./file-picker/vc-file-picker.vue";
 export { default as VcFileUploader } from "./file-uploader/vc-file-uploader.vue";
 export { default as VcInput } from "./input/vc-input.vue";
+export { default as VcItemCard } from "./item-card/vc-item-card.vue";
 /** @deprecated Use VcProductPrice instead */
 export { default as VcItemPriceCatalog } from "./item-price-catalog/vc-item-price-catalog.vue";
 export { default as VcLineItem } from "./line-item/vc-line-item.vue";

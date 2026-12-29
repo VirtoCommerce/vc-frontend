@@ -1,0 +1,11 @@
+// The demo home's plates take the soft widget's look from the kit, and the plate's own padding.
+.demo-home-plate {
+  &--ink {
+    --vc-widget-bg-color: var(--color-neutral-950);
+    --vc-widget-border-color: var(--color-neutral-950);
+  }
+
+  &__content {
+    @apply gap-y-8 px-[--vc-plate-padding-x] py-[--vc-plate-padding-y];
+  }
+}

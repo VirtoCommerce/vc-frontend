@@ -1,9 +1,9 @@
 <template>
-  <div :class="['w-20 rounded-sm px-2.5 py-0.5 text-center md:hidden', memberStatus.styles]">
+  <VcChip v-if="chip" class="member-status" :color="memberStatus.color" variant="outline" size="sm" rounded>
     {{ $t(memberStatus.label) }}
-  </div>
+  </VcChip>
 
-  <VcTooltip class="hidden md:inline-block" width="max-content">
+  <VcTooltip v-else class="member-status member-status--icon" width="max-content">
     <template #trigger>
       <VcImage width="20" height="20" :src="memberStatus.icon" :alt="$t(memberStatus.label)" />
     </template>
@@ -20,39 +20,49 @@ import { ContactStatus } from "../types";
 
 interface IProps {
   status?: string;
+  /** A text chip for a mobile card. Without it: an icon with a tooltip. */
+  chip?: boolean;
+}
+
+interface IMemberStatus {
+  icon: string;
+  label: string;
+  color: VcChipColorType;
 }
 
 const props = defineProps<IProps>();
 
-const memberStatus = computed(() => {
-  switch (props.status) {
-    case ContactStatus.Approved:
-      return {
-        icon: "status-active.svg",
-        label: "pages.company.members.statuses.active",
-        styles: "bg-success text-additional-50",
-      };
+const INACTIVE: IMemberStatus = {
+  icon: "status-inactive.svg",
+  label: "pages.company.members.statuses.inactive",
+  color: "neutral",
+};
 
-    case ContactStatus.Invited:
-      return {
-        icon: "status-invited.svg",
-        label: "pages.company.members.statuses.invited",
-        styles: "bg-info text-additional-50",
-      };
+const STATUSES: Record<string, IMemberStatus | undefined> = {
+  [ContactStatus.Approved]: {
+    icon: "status-active.svg",
+    label: "pages.company.members.statuses.active",
+    color: "success",
+  },
+  [ContactStatus.Invited]: {
+    icon: "status-invited.svg",
+    label: "pages.company.members.statuses.invited",
+    color: "info",
+  },
+  [ContactStatus.Locked]: {
+    icon: "status-blocked.svg",
+    label: "pages.company.members.statuses.blocked",
+    color: "danger",
+  },
+};
 
-    case ContactStatus.Locked:
-      return {
-        icon: "status-blocked.svg",
-        label: "pages.company.members.statuses.blocked",
-        styles: "bg-danger text-additional-50",
-      };
-
-    default:
-      return {
-        icon: "status-inactive.svg",
-        label: "pages.company.members.statuses.inactive",
-        styles: "border border-current text-neutral",
-      };
-  }
-});
+const memberStatus = computed(() => STATUSES[props.status ?? ""] ?? INACTIVE);
 </script>
+
+<style lang="scss">
+.member-status {
+  &--icon {
+    @apply inline-block;
+  }
+}
+</style>

@@ -564,3 +564,20 @@ export const Seamless: StoryType = {
     },
   },
 };
+
+const SEAMLESS_BELOW = `<VcWidget title="Orders" size="lg" seamless-below="lg">
+  Below \`lg\` only the title and this text stay; from \`lg\` up the plate is back.
+</VcWidget>`;
+
+export const SeamlessBelowBreakpoint: StoryType = {
+  render: renderWidget(SEAMLESS_BELOW),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`seamlessBelow` is `seamless` below a breakpoint, for content that brings its own cards on a phone, such as a VcTable with `mobile-cards`.",
+      },
+      source: { code: SEAMLESS_BELOW },
+    },
+  },
+};
