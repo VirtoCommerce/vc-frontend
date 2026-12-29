@@ -356,6 +356,7 @@
           "switching_back": "Byter tillbaka…",
           "no_results": "Inga resultat hittades",
           "organization_locked_tooltip": "Den här organisationen är låst. Kontakta din administratör för åtkomst.",
+          "organization_switch_refused": "Du kan inte byta till organisationen {organizationName}",
           "search_organizations": "Sök organisationer",
           "dark_mode": {
             "system": "Tema: automatiskt",
@@ -552,6 +553,10 @@
           "user_is_temporary_locked_out": "Ditt konto har tillfälligt låsts. Vänligen försök igen senare.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Din åtkomst till den här organisationen har blockerats. Kontakta din organisationsadministratör",
+          "invalid_organization_id": "Du kan inte byta till den här organisationen",
+          "user_invitation_pending_in_organization": "Din inbjudan till den här organisationen har inte accepterats än",
+          "user_is_rejected_in_organization": "Din åtkomst till den här organisationen har avvisats. Kontakta din organisationsadministratör",
+          "user_is_removed_from_organization": "Din åtkomst till den här organisationen har tagits bort",
           "user_cannot_login_in_store": "Åtkomst nekad. Du kan inte logga in i den aktuella butiken",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Användaren hittades inte. Kontrollera att du har angett korrekt information",

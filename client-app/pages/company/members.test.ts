@@ -217,6 +217,32 @@ describe("company members page: mobile cards", () => {
     expect(menuOf(1).exists()).toBe(false);
   });
 
+  it.each<[string[], Partial<ExtendedContactType>, boolean]>([
+    [
+      [XApiPermissions.CanEditOrganization, PlatformPermissions.CanImpersonate],
+      { statusInOrganization: "Approved" },
+      true,
+    ],
+    [
+      [XApiPermissions.CanEditOrganization, PlatformPermissions.CanImpersonate],
+      { statusInOrganization: "Invited" },
+      false,
+    ],
+    [[XApiPermissions.CanEditOrganization], { statusInOrganization: "Approved" }, false],
+  ])(
+    "offers login on behalf, in the card and in the table row, with permissions %j to a member %j: %s",
+    (permissions, overrides, expectedCanLogin) => {
+      mocks.permissions.value = permissions;
+      mocks.contacts.value = [
+        contact("ann", { securityAccounts: [{ id: "acc" }], ...overrides } as Partial<ExtendedContactType>),
+      ];
+      const menus = mountPage().wrapper.findAllComponents(mocks.Menu);
+
+      expect(menus.map((menu) => menu.props("compact"))).toEqual([true, false]);
+      expect(menus.map((menu) => menu.props("canLoginOnBehalf"))).toEqual([expectedCanLogin, expectedCanLogin]);
+    },
+  );
+
   it.each([
     ["edit", [], { component: mocks.EditRole }],
     ["remove", [], { props: expect.objectContaining({ title: "shared.company.delete_member_modal.title" }) }],

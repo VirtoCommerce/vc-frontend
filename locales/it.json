@@ -356,6 +356,7 @@
           "switching_back": "Ritorno in corso…",
           "no_results": "Nessun risultato trovato",
           "organization_locked_tooltip": "Questa organizzazione è bloccata. Contatta il tuo amministratore per ottenere l'accesso.",
+          "organization_switch_refused": "Non puoi passare all'organizzazione {organizationName}",
           "search_organizations": "Cerca organizzazioni",
           "dark_mode": {
             "system": "Tema: automatico",
@@ -552,6 +553,10 @@
           "user_is_temporary_locked_out": "Il tuo account è stato temporaneamente bloccato. Riprova dopo un po'",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Il tuo accesso a questa organizzazione è stato bloccato. Contatta l'amministratore della tua organizzazione",
+          "invalid_organization_id": "Non puoi passare a questa organizzazione",
+          "user_invitation_pending_in_organization": "Il tuo invito a questa organizzazione non è ancora stato accettato",
+          "user_is_rejected_in_organization": "Il tuo accesso a questa organizzazione è stato rifiutato. Contatta l'amministratore della tua organizzazione",
+          "user_is_removed_from_organization": "Il tuo accesso a questa organizzazione è stato rimosso",
           "user_cannot_login_in_store": "Accesso negato. Non puoi accedere al negozio corrente",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Utente non trovato. Assicurati di aver inserito le informazioni corrette",
