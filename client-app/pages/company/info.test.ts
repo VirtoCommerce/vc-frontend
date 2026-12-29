@@ -21,7 +21,7 @@ const mocks = await vi.hoisted(async () => {
       setup: () => () => h("div"),
     }),
     LogoEditor: defineComponent({
-      props: { organizationId: String, disabled: Boolean },
+      props: { organizationId: String, loading: Boolean },
       setup: () => () => h("div"),
     }),
     Addresses: defineComponent({
@@ -41,11 +41,9 @@ vi.mock("@/shared/account", () => ({
   }),
 }));
 
-vi.mock("@/shared/company", () => ({
-  CompanyAddresses: mocks.Addresses,
-  CompanyLogoEditor: mocks.LogoEditor,
-  CompanyNameEditor: mocks.NameEditor,
-}));
+vi.mock("@/shared/company/components/company-addresses.vue", () => ({ default: mocks.Addresses }));
+vi.mock("@/shared/company/components/company-logo-editor.vue", () => ({ default: mocks.LogoEditor }));
+vi.mock("@/shared/company/components/company-name-editor.vue", () => ({ default: mocks.NameEditor }));
 
 const i18n = createI18n({ legacy: false, locale: "en", messages: { en: {} }, missingWarn: false, fallbackWarn: false });
 
@@ -95,7 +93,7 @@ describe("company info page", () => {
     const { nameEditor, logoEditor, addresses } = mountPage();
 
     expect(nameEditor().props()).toEqual({ organizationId: "org-1", name: "Acme", editable: true, loading: false });
-    expect(logoEditor().props()).toEqual({ organizationId: "org-1", disabled: false });
+    expect(logoEditor().props()).toEqual({ organizationId: "org-1", loading: false });
     expect(addresses().props()).toEqual({ organizationId: "org-1", editable: true });
   });
 
@@ -115,17 +113,30 @@ describe("company info page", () => {
     await nextTick();
 
     expect(nameEditor().props("loading")).toBe(true);
-    expect(logoEditor().props("disabled")).toBe(true);
+    expect(logoEditor().props("loading")).toBe(true);
   });
 
-  it("does not throw when the organization becomes null", async () => {
-    const { errorHandler, nameEditor, addresses } = mountPage();
+  it("removes its blocks when the organization is gone, and leaves them the last id", async () => {
+    const { errorHandler, nameEditor, logoEditor, addresses } = mountPage();
+    const blocks = [nameEditor().vm, logoEditor().vm, addresses().vm];
 
     mocks.organization.value = null;
     await nextTick();
 
     expect(errorHandler).not.toHaveBeenCalled();
-    expect(nameEditor().props("name")).toBeUndefined();
-    expect(addresses().exists()).toBe(true);
+    expect([nameEditor(), logoEditor(), addresses()].map((block) => block.exists())).toEqual([false, false, false]);
+    expect(blocks.map((block) => block.$props.organizationId)).toEqual(["org-1", "org-1", "org-1"]);
+  });
+
+  it("keeps its blocks mounted when the user is loaded again", async () => {
+    const { nameEditor, logoEditor, addresses } = mountPage();
+    const blocks = () => [nameEditor().vm, logoEditor().vm, addresses().vm];
+    const before = blocks();
+
+    mocks.organization.value = { id: "org-1", name: "Acme Inc" };
+    await nextTick();
+
+    expect(nameEditor().props("name")).toBe("Acme Inc");
+    blocks().forEach((block, index) => expect(block).toBe(before[index]));
   });
 });

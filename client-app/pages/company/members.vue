@@ -33,7 +33,7 @@
         :loading="contactsLoading"
         @apply="applyFilters"
         @reset="resetFilters"
-        @hide="resetSelectableToAppliedFacets"
+        @cancel="resetSelectableToAppliedFacets"
       />
 
       <div class="members__search">
@@ -62,7 +62,7 @@
 
     <MembersFilterChips
       v-if="numberOfFacetsApplied"
-      :facets="appliedFacets"
+      :applied-facets="appliedFacets"
       @remove="resetFilterItem"
       @reset="resetFilters"
     />
@@ -206,8 +206,6 @@ import {
   MemberCard,
   MemberStatus,
   MembersDropdownMenu,
-  MembersFilterChips,
-  MembersFilters,
   translateRoleName,
   useOrganizationContacts,
 } from "@/shared/company";
@@ -220,6 +218,8 @@ import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
 import type { FacetItemType, FacetValueItemType, ISortInfo } from "@/core/types";
 import type { ExtendedContactType } from "@/shared/company";
 import type { INotification } from "@/shared/notification";
+import MembersFilterChips from "@/shared/company/components/members-filter-chips.vue";
+import MembersFilters from "@/shared/company/components/members-filters.vue";
 
 const { t, te } = useI18n();
 const { translate: translateIdentityError } = useErrorsTranslator<IdentityErrorInfoType>("identity_error");

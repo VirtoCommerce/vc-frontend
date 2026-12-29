@@ -119,7 +119,7 @@ describe.each([
     expect(sidebar().props("isVisible")).toBe(open && isMobile);
     await trigger().trigger("click");
     expect(wrapper.emitted("update:open")).toEqual([[expected]]);
-    expect(wrapper.emitted("hide")).toBeUndefined();
+    expect(wrapper.emitted("cancel")).toBeUndefined();
   });
 
   it("tells on the trigger whether the panel is open", async () => {
@@ -140,7 +140,7 @@ describe.each([
     }
 
     expect(wrapper.emitted("update:open")).toEqual([[false]]);
-    expect(wrapper.emitted("hide")).toHaveLength(1);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
     expect(wrapper.emitted("apply")).toBeUndefined();
     expect(wrapper.emitted("reset")).toBeUndefined();
   });
@@ -151,23 +151,23 @@ describe.each([
     await cancel().trigger("click");
 
     expect(wrapper.emitted("update:open")).toEqual([[false]]);
-    expect(wrapper.emitted("hide")).toHaveLength(1);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
     expect(wrapper.emitted("apply")).toBeUndefined();
     expect(wrapper.emitted("reset")).toBeUndefined();
   });
 
-  it.each(["apply", "reset"] as const)("emits %s before hide, and closes", async (action) => {
-    const calls: string[] = [];
-    const filters = mountFilters({
-      onApply: () => calls.push("apply"),
-      onReset: () => calls.push("reset"),
-      onHide: () => calls.push("hide"),
-    });
+  it.each([
+    ["apply", "reset"],
+    ["reset", "apply"],
+  ] as const)("emits %s and closes, without cancel", async (action, other) => {
+    const filters = mountFilters();
 
     await filters[action]().trigger("click");
 
-    expect(calls).toEqual([action, "hide"]);
+    expect(filters.wrapper.emitted(action)).toHaveLength(1);
     expect(filters.wrapper.emitted("update:open")).toEqual([[false]]);
+    expect(filters.wrapper.emitted("cancel")).toBeUndefined();
+    expect(filters.wrapper.emitted(other)).toBeUndefined();
   });
 
   it.each([
@@ -212,7 +212,7 @@ describe("MembersFilters: outside click", () => {
     press(document.body);
 
     expect(wrapper.emitted("update:open")).toEqual([[false]]);
-    expect(wrapper.emitted("hide")).toBeUndefined();
+    expect(wrapper.emitted("cancel")).toBeUndefined();
     expect(wrapper.emitted("update:facets")).toBeUndefined();
   });
 
@@ -258,7 +258,7 @@ describe("MembersFilters: width", () => {
     expect(sidebar().props("isVisible")).toBe(false);
     expect(document.activeElement).toBe(element);
     expect(wrapper.emitted()).not.toHaveProperty("update:open");
-    expect(wrapper.emitted()).not.toHaveProperty("hide");
+    expect(wrapper.emitted()).not.toHaveProperty("cancel");
   });
 
   it("has a text trigger on desktop, named by its content", () => {

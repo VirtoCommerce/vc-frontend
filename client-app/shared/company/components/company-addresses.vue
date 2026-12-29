@@ -144,6 +144,7 @@ import type { ISortInfo } from "@/core/types";
 import AddressDropdownMenu from "@/shared/account/components/address-dropdown-menu.vue";
 
 interface IProps {
+  /** Must be the current organization: the list is always read for the current one. */
   organizationId: string;
   /** Lets the user add, change and delete the addresses. */
   editable?: boolean;
@@ -244,10 +245,6 @@ function openDeleteAddressModal(address: MemberAddressType): void {
       text: t("common.messages.confirm_delete_address"),
 
       async onConfirm() {
-        if (!props.organizationId) {
-          return;
-        }
-
         const previousPagesCount = pages.value;
 
         await removeAddresses([address]);
@@ -276,10 +273,6 @@ function openAddOrUpdateCompanyAddressModal(address?: MemberAddressType): void {
       address,
       loading,
       async onResult(updatedAddress: MemberAddressType): Promise<void> {
-        if (!props.organizationId) {
-          return;
-        }
-
         updatedAddress.addressType = AddressType.BillingAndShipping;
 
         await addOrUpdateAddresses([updatedAddress]);

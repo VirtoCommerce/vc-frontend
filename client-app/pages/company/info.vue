@@ -4,12 +4,12 @@
       {{ $t("pages.company.info.title") }}
     </VcTypography>
 
-    <div class="info__content">
+    <div v-if="organization" class="info__content">
       <div class="info__details">
         <CompanyNameEditor
           class="info__name"
-          :organization-id="organizationId"
-          :name="organization?.name"
+          :organization-id="organization.id"
+          :name="organization.name"
           :editable="canEditOrganization"
           :loading="loadingUser"
         />
@@ -17,14 +17,14 @@
         <CompanyLogoEditor
           v-if="canEditOrganization"
           class="info__logo"
-          :organization-id="organizationId"
-          :disabled="loadingUser"
+          :organization-id="organization.id"
+          :loading="loadingUser"
         />
       </div>
 
       <ExtensionPointList :category="EXTENSION_CATEGORIES.companyInfo" />
 
-      <CompanyAddresses :organization-id="organizationId" :editable="canEditOrganization" />
+      <CompanyAddresses :organization-id="organization.id" :editable="canEditOrganization" />
     </div>
   </div>
 </template>
@@ -36,7 +36,9 @@ import { usePageHead } from "@/core/composables";
 import { XApiPermissions } from "@/core/enums";
 import { useUser } from "@/shared/account";
 import { EXTENSION_CATEGORIES } from "@/shared/common/constants/extensionPointsNames";
-import { CompanyAddresses, CompanyLogoEditor, CompanyNameEditor } from "@/shared/company";
+import CompanyAddresses from "@/shared/company/components/company-addresses.vue";
+import CompanyLogoEditor from "@/shared/company/components/company-logo-editor.vue";
+import CompanyNameEditor from "@/shared/company/components/company-name-editor.vue";
 
 const { t } = useI18n();
 
@@ -46,8 +48,6 @@ usePageHead({
 
 const { loading: loadingUser, organization, checkPermissions } = useUser();
 
-// Only members of an organization can open the page, but the organization is gone when the session expires.
-const organizationId = computed(() => organization.value?.id ?? "");
 const canEditOrganization = computed(() => checkPermissions(XApiPermissions.CanEditOrganization));
 </script>
 

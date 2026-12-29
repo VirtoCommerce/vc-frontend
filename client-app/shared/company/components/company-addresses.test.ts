@@ -357,29 +357,40 @@ describe("CompanyAddresses", () => {
     expect(mocks.page.value).toBe(1);
   });
 
-  it.each([
+  describe.each([
     ["edit", "onResult", mocks.updateMemberAddresses],
     ["delete", "onConfirm", mocks.deleteMemberAddresses],
-  ])(
-    "sends no %s and keeps the dialog open after the session has lost the organization",
-    async (event, done, request) => {
+  ])("%s dialog confirmed after the session has lost the organization", (event, done, request) => {
+    function openAndLoseOrganization() {
       mocks.addresses.value = [plain];
       const { wrapper, menus } = mountAddresses();
-
       menus()[0].vm.$emit(event);
       const { props } = mocks.openModal.mock.lastCall![0];
 
-      await wrapper.setProps({ organizationId: "" });
-      await props[done]({ ...plain });
-      expect(request).not.toHaveBeenCalled();
-      expect(mocks.notify).not.toHaveBeenCalled();
-      expect(mocks.closeModal).not.toHaveBeenCalled();
+      wrapper.unmount();
 
-      await wrapper.setProps({ organizationId: "org-1" });
-      await props[done]({ ...plain });
+      return { confirm: () => props[done]({ ...plain }) };
+    }
+
+    it("sends the request with the id of the organization", async () => {
+      const { confirm } = openAndLoseOrganization();
+
+      await confirm();
+
       expect(request).toHaveBeenCalledOnce();
+      expect(request.mock.lastCall).toContain("org-1");
       expect(mocks.notify).toHaveBeenCalledOnce();
       expect(mocks.closeModal).toHaveBeenCalledOnce();
-    },
-  );
+    });
+
+    it("tells no success when the request is refused", async () => {
+      request.mockRejectedValue(new Error("Unauthorized"));
+      const { confirm } = openAndLoseOrganization();
+
+      await expect(confirm()).rejects.toThrow("Unauthorized");
+
+      expect(mocks.notify).not.toHaveBeenCalled();
+      expect(mocks.closeModal).not.toHaveBeenCalled();
+    });
+  });
 });

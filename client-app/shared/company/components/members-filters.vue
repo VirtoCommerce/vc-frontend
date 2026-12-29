@@ -31,7 +31,7 @@
 
     <div v-if="open && !isMobile" ref="dropdownElement" class="members-filters__dropdown">
       <VcDialog dividers size="xs">
-        <VcDialogHeader @close="hide">
+        <VcDialogHeader @close="cancel">
           {{ $t("pages.company.members.filters") }}
         </VcDialogHeader>
 
@@ -58,7 +58,7 @@
             {{ $t("common.buttons.reset") }}
           </VcButton>
 
-          <VcButton :disabled="!appliedCount && !dirty" variant="outline" min-width="6.25rem" @click="hide">
+          <VcButton :disabled="!appliedCount && !dirty" variant="outline" min-width="6.25rem" @click="cancel">
             {{ $t("common.buttons.cancel") }}
           </VcButton>
 
@@ -69,7 +69,7 @@
       </VcDialog>
     </div>
 
-    <VcPopupSidebar :is-visible="open && isMobile" @hide="hide">
+    <VcPopupSidebar :is-visible="open && isMobile" @hide="cancel">
       <div class="members-filters__facets members-filters__facets--stack">
         <FacetItem
           v-for="(facet, index) in facets"
@@ -91,7 +91,7 @@
           @click="reset"
         />
 
-        <VcButton :disabled="!appliedCount && !dirty" variant="outline" size="sm" min-width="6.25rem" @click="hide">
+        <VcButton :disabled="!appliedCount && !dirty" variant="outline" size="sm" min-width="6.25rem" @click="cancel">
           {{ $t("common.buttons.cancel") }}
         </VcButton>
 
@@ -116,7 +116,7 @@ interface IEmits {
   (event: "apply"): void;
   (event: "reset"): void;
   /** The selection that is not applied is to be dropped. */
-  (event: "hide"): void;
+  (event: "cancel"): void;
 }
 
 interface IProps {
@@ -156,22 +156,22 @@ function updateFacet(index: number, facet: FacetItemType): void {
   facets.value = facets.value.map((item, itemIndex) => (itemIndex === index ? facet : item));
 }
 
-function hide(): void {
-  emit("hide");
+function cancel(): void {
+  emit("cancel");
   open.value = false;
 }
 
 function apply(): void {
   emit("apply");
-  hide();
+  open.value = false;
 }
 
 function reset(): void {
   emit("reset");
-  hide();
+  open.value = false;
 }
 
-// Closes without `hide`, so the selected facets stay for the next opening.
+// Closes without `cancel`, so the selected facets stay for the next opening.
 onClickOutside(
   dropdownElement,
   () => {

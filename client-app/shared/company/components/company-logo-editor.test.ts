@@ -92,7 +92,7 @@ function newFile(name: string): INewFile {
   return { name, size: 1, contentType: "image/png", status: "new", progress: 0, file: new File([], name) };
 }
 
-async function mountEditor(props: { disabled?: boolean } = {}) {
+async function mountEditor(props: { loading?: boolean } = {}) {
   const errorHandler = vi.fn();
   const i18n = createI18n({ locale: "en", legacy: false, messages: { en: enMessages }, missingWarn: false });
 
@@ -166,7 +166,7 @@ describe("CompanyLogoEditor", () => {
     expect(picker().props("disabled")).toBe(true);
   });
 
-  it("disables the logo picker while the logo is being saved, and on demand", async () => {
+  it("disables the logo picker while the logo is being saved and while the organization is loading", async () => {
     const { wrapper, picker } = await mountEditor();
 
     mocks.isSaving.value = true;
@@ -174,7 +174,7 @@ describe("CompanyLogoEditor", () => {
     expect(picker().props("disabled")).toBe(true);
 
     mocks.isSaving.value = false;
-    await wrapper.setProps({ disabled: true });
+    await wrapper.setProps({ loading: true });
     expect(picker().props("disabled")).toBe(true);
   });
 
@@ -296,35 +296,33 @@ describe("CompanyLogoEditor", () => {
     expect(button("delete-thin")!.props("loading")).toBe(true);
   });
 
-  it("does not save a logo after the session has lost the organization", async () => {
-    const { wrapper, picker, button } = await mountEditor();
+  it("shows on every button that the organization is loading", async () => {
+    mocks.savedLogoUrl.value = "/saved.png";
+    mocks.logoUploaded.value = true;
+    const { wrapper, picker, button } = await mountEditor({ loading: true });
+    const loading = (...icons: string[]) => icons.map((icon) => button(icon)!.props("loading"));
+    expect(loading("edit", "delete-thin")).toEqual([true, true]);
+
     uploadAs({ status: "uploaded", id: "f-1", url: "/logo.png" });
     picker().vm.$emit("addFiles", [newFile("logo.png")]);
     await flushPromises();
+    expect(loading("edit", "save-v2")).toEqual([true, true]);
 
-    await wrapper.setProps({ organizationId: "" });
-    button("save-v2")!.vm.$emit("click");
-    await flushPromises();
-
-    expect(mocks.updateLogo).not.toHaveBeenCalled();
-    expect(mocks.notify).not.toHaveBeenCalled();
-    expect(mocks.files.value).toHaveLength(1);
+    await wrapper.setProps({ loading: false });
+    expect(loading("edit", "save-v2")).toEqual([false, false]);
   });
 
-  it("does not delete the logo, nor close the dialog, after the session has lost the organization", async () => {
+  it("deletes the logo of its organization when the dialog is confirmed after the editor is gone", async () => {
     mocks.savedLogoUrl.value = "/saved.png";
     mocks.logoUploaded.value = true;
-    const { wrapper, preview, button } = await mountEditor();
+    const { wrapper, button } = await mountEditor();
 
     button("delete-thin")!.vm.$emit("click");
-    await wrapper.setProps({ organizationId: "" });
+    wrapper.unmount();
     mocks.openModal.mock.lastCall![0].props.onConfirm();
     await flushPromises();
 
-    expect(mocks.closeModal).not.toHaveBeenCalled();
-    expect(mocks.removeFiles).not.toHaveBeenCalled();
-    expect(mocks.updateLogo).not.toHaveBeenCalled();
-    expect(mocks.notify).not.toHaveBeenCalled();
-    expect(preview().exists()).toBe(true);
+    expect(mocks.updateLogo).toHaveBeenCalledExactlyOnceWith("org-1", "");
+    expect(mocks.notify).toHaveBeenCalledOnce();
   });
 });

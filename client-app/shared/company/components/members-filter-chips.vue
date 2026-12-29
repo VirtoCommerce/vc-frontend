@@ -1,6 +1,6 @@
 <template>
   <div class="members-filter-chips">
-    <template v-for="facet in facets">
+    <template v-for="facet in appliedFacets">
       <template v-for="facetValue in facet.values">
         <VcChip
           v-if="facetValue.selected"
@@ -32,7 +32,7 @@ interface IEmits {
 }
 
 interface IProps {
-  facets: FacetItemType[];
+  appliedFacets: FacetItemType[];
 }
 
 defineEmits<IEmits>();

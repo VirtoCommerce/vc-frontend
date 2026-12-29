@@ -25,7 +25,7 @@ const facets: FacetItemType[] = [
 
 function mountChips() {
   const wrapper = mount(MembersFilterChips, {
-    props: { facets },
+    props: { appliedFacets: facets },
     global: {
       mocks: { $t: (key: string, params?: { value: string }) => (params ? `${key} ${params.value}` : key) },
       stubs: { VcChip: ChipStub, VcIcon: true },

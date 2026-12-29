@@ -12,7 +12,7 @@
       </div>
 
       <VcFilePicker
-        :disabled="isSaving || isUploading || disabled || fileOptions.unavailable"
+        :disabled="isSaving || isUploading || loading || fileOptions.unavailable"
         :files="files"
         class="company-logo-editor__picker"
         v-bind="fileOptions"
@@ -31,7 +31,7 @@
             <VcButton
               icon="edit"
               :aria-label="$t('common.buttons.edit')"
-              :loading="isUploading"
+              :loading="isUploading || loading"
               @click="openFilePicker"
             />
 
@@ -40,7 +40,7 @@
               icon="save-v2"
               :aria-label="$t('pages.company.info.buttons.save_logo')"
               class="company-logo-editor__action"
-              :loading="isSaving"
+              :loading="isSaving || loading"
               @click="saveLogo"
             />
 
@@ -50,7 +50,7 @@
               :aria-label="$t('common.buttons.delete')"
               class="company-logo-editor__action"
               :disabled="!isOrganizationLogoUploaded"
-              :loading="isSaving"
+              :loading="isSaving || loading"
               @click="openDeleteLogoModal"
             />
           </div>
@@ -86,9 +86,10 @@ import { fileRequirements, isUploadingFile } from "@/ui-kit/utilities";
 import { useOrganizationLogo } from "../composables/useOrganizationLogo";
 
 interface IProps {
+  /** Must be the current organization: the logo shown is always the current one's. */
   organizationId: string;
-  /** Disables the file picker. */
-  disabled?: boolean;
+  /** The organization is being loaded. */
+  loading?: boolean;
 }
 
 const props = defineProps<IProps>();
@@ -116,10 +117,6 @@ const notifications = useNotifications();
 const isUploading = computed(() => files.value.some(isUploadingFile));
 
 async function saveLogo(): Promise<void> {
-  if (!props.organizationId) {
-    return;
-  }
-
   await updateLogo(props.organizationId, newLogoUrl.value);
   await fetchWhiteLabelingSettings();
 
@@ -141,10 +138,6 @@ function openDeleteLogoModal() {
       title: t("shared.company.delete_logo_modal.title"),
       text: t("shared.company.delete_logo_modal.message"),
       onConfirm() {
-        if (!props.organizationId) {
-          return;
-        }
-
         void deleteLogo();
         closeModal();
       },

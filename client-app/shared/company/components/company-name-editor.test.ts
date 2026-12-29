@@ -115,7 +115,7 @@ describe("CompanyNameEditor", () => {
     expect(state()).toEqual([true, true]);
   });
 
-  it("takes the new name of the organization, and keeps the text when the organization is gone", async () => {
+  it("takes the new name of the organization, and keeps the text when it comes without a name", async () => {
     const { wrapper, input, save, type } = await mountEditor();
 
     await type("Acme Inc");
@@ -126,15 +126,5 @@ describe("CompanyNameEditor", () => {
     await wrapper.setProps({ name: undefined });
     await flushPromises();
     expect(input().props("modelValue")).toBe("Acme Inc");
-  });
-
-  it("does not save the name after the session has lost the organization", async () => {
-    const { wrapper, save, type } = await mountEditor();
-
-    await type("Acme Inc");
-    await wrapper.setProps({ organizationId: "" });
-    save().vm.$emit("click");
-
-    expect(mocks.updateOrganization).not.toHaveBeenCalled();
   });
 });

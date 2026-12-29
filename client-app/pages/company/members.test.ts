@@ -18,11 +18,19 @@ const mocks = await vi.hoisted(async () => {
     calls: [] as string[],
     Filters: defineComponent({
       props: { facets: Array, open: Boolean, appliedCount: Number, dirty: Boolean, loading: Boolean },
-      emits: ["update:facets", "update:open", "apply", "reset", "hide"],
+
+      emits: {
+        "update:facets": (facets: FacetItemType[]) => Array.isArray(facets),
+        "update:open": (open: boolean) => typeof open === "boolean",
+        apply: () => true,
+        reset: () => true,
+        cancel: () => true,
+      },
+
       setup: () => () => h("div"),
     }),
     Chips: defineComponent({
-      props: { facets: Array },
+      props: { appliedFacets: Array },
       emits: { remove: () => true, reset: () => true },
       setup: () => () => h("div"),
     }),
@@ -100,8 +108,6 @@ vi.mock("@/shared/company", async () => {
     MemberCard: mocks.Card,
     MemberStatus: mocks.Empty,
     MembersDropdownMenu: mocks.Menu,
-    MembersFilterChips: mocks.Chips,
-    MembersFilters: mocks.Filters,
     translateRoleName: vi.fn(),
     useOrganizationContacts: () => ({
       loading: mocks.contactsLoading,
@@ -122,6 +128,9 @@ vi.mock("@/shared/company", async () => {
     }),
   };
 });
+
+vi.mock("@/shared/company/components/members-filter-chips.vue", () => ({ default: mocks.Chips }));
+vi.mock("@/shared/company/components/members-filters.vue", () => ({ default: mocks.Filters }));
 
 vi.mock("@/shared/company/composables/useAssignableCompanyRoles", async () => {
   const { ref } = await import("vue");
@@ -345,7 +354,7 @@ describe("company members page: filters", () => {
     expect(filters().props()).toMatchObject({ appliedCount: 2, dirty: true, loading: true });
   });
 
-  it("restores the applied selection on hide, not on a plain close", async () => {
+  it("restores the applied selection on cancel, not on a plain close", async () => {
     const { filters } = mountFilters();
 
     filters().vm.$emit("update:open", true);
@@ -357,20 +366,19 @@ describe("company members page: filters", () => {
     expect(filters().props("open")).toBe(false);
     expect(mocks.calls).toEqual([]);
 
-    filters().vm.$emit("hide");
+    filters().vm.$emit("cancel");
     expect(mocks.calls).toEqual(["restoreSelection"]);
   });
 
   it.each([
     ["apply", "applyFacets"],
     ["reset", "resetFacets"],
-  ])("on %s starts the request before the selection is restored", (event, first) => {
+  ])("on %s changes the applied selection, then requests the members", (event, first) => {
     const { filters } = mountFilters();
 
     filters().vm.$emit(event);
-    filters().vm.$emit("hide");
 
-    expect(mocks.calls).toEqual([first, "fetch", "restoreSelection"]);
+    expect(mocks.calls).toEqual([first, "fetch"]);
   });
 
   it("exchanges the selection with the filters", async () => {
@@ -395,7 +403,7 @@ describe("company members page: filters", () => {
     mocks.appliedFacets.value = [facet];
     mocks.numberOfFacetsApplied.value = 1;
     await flushPromises();
-    expect(chips().props("facets")).toEqual([facet]);
+    expect(chips().props("appliedFacets")).toEqual([facet]);
 
     chips().vm.$emit("remove", facet, value);
     expect(mocks.calls).toEqual(['resetFacetItem {"paramName":"roleId","value":"buyer"}', "fetch"]);
