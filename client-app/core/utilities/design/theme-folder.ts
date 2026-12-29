@@ -1,7 +1,9 @@
 // A theme made in Site Builder: its name, its files and where its CSS may go.
 
 const THEME_NAME = /^sb-[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const THEME_NAME_MAX_LENGTH = 40;
+const BUNDLED_DESIGN_NAME = /^(?!sb-)[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Of a theme and of a bundled design. */
+export const DESIGN_NAME_MAX_LENGTH = 40;
 /** Site Builder's storage marks a draft by it in a file's name. */
 export const DRAFT_MARKER = "-draft";
 const GOOGLE_FONTS_HOST = "fonts.googleapis.com";
@@ -30,16 +32,21 @@ export interface IThemeFiles {
 }
 
 /**
- * `sb-` and lowercase words joined by `-`, without `-draft`. A bundled design's folder must not start with `sb-`, so
- * that no theme takes its name; no check enforces it in a fork.
+ * `sb-` and lowercase words joined by `-`, without `-draft`. No bundled design's name starts with `sb-`, so that no
+ * theme takes it: `yarn check:designs` checks the folders with `isBundledDesignName`.
  */
 export function isThemeName(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    value.length <= THEME_NAME_MAX_LENGTH &&
+    value.length <= DESIGN_NAME_MAX_LENGTH &&
     THEME_NAME.test(value) &&
     !value.includes(DRAFT_MARKER)
   );
+}
+
+/** `classic` or a folder of `client-app/designs/`, by Site Builder's rule: it refuses a catalog with any other name. */
+export function isBundledDesignName(value: unknown): value is string {
+  return typeof value === "string" && value.length <= DESIGN_NAME_MAX_LENGTH && BUNDLED_DESIGN_NAME.test(value);
 }
 
 /** A stylesheet URL a theme's `design.json` may list, as Site Builder admits it. */

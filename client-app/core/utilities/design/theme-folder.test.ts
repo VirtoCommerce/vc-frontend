@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isThemeFontUrl, isThemeName } from "./theme-folder";
+import { isBundledDesignName, isThemeFontUrl, isThemeName } from "./theme-folder";
 
 const FONT_PATH = "css2?family=Inter:wght@400;700&display=swap";
 
@@ -19,6 +19,30 @@ describe("isThemeName", () => {
     ["no string", undefined],
   ])("refuses %s", (_case, name) => {
     expect(isThemeName(name)).toBe(false);
+  });
+});
+
+describe("isBundledDesignName", () => {
+  it.each(["classic", "soft", "acme-dark", "2brand", "sb", "sbrand", "acme-draft", "a".repeat(40)])(
+    "takes %s",
+    (name) => {
+      expect(isBundledDesignName(name)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["a theme's prefix", "sb-dark"],
+    ["two hyphens in a row", "acme--dark"],
+    ["a hyphen at its end", "acme-"],
+    ["a hyphen at its start", "-acme"],
+    ["upper case", "Acme"],
+    ["an underscore", "acme_dark"],
+    ["41 characters", "a".repeat(41)],
+    ["a line break at its end", "acme\n"],
+    ["an empty name", ""],
+    ["no string", undefined],
+  ])("refuses %s", (_case, name) => {
+    expect(isBundledDesignName(name)).toBe(false);
   });
 });
 

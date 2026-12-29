@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkBlockSelector,
   checkColorValue,
@@ -271,6 +271,21 @@ describe("check-designs", () => {
 
       expect([...blocks].sort((a, b) => a.localeCompare(b))).toEqual(["variations-default", "vc-a", "vc-c", "x"]);
     });
+
+    it("reports a file it cannot parse and reads the rest, or throws without a listener", () => {
+      const sources = [
+        { file: "broken.scss", css: ".vc-a {" },
+        { file: "b.scss", css: ".vc-b { margin: 0; }" },
+      ];
+      const onParseError = vi.fn();
+
+      expect([...definedBlocks(sources, onParseError)]).toEqual(["vc-b"]);
+      expect(onParseError).toHaveBeenCalledExactlyOnceWith(
+        "broken.scss",
+        expect.objectContaining({ name: "CssSyntaxError" }),
+      );
+      expect(() => definedBlocks(sources)).toThrow("Unclosed block");
+    });
   });
 
   describe("checkDesigns", () => {
@@ -491,14 +506,26 @@ ${kitLayer}${layer("app")}`;
       expect(result).toEqual({ errors: [], designCount: 1, fileCount: 2 });
     });
 
-    it.each(["classic", "My-Brand", "2brand"])("rejects the folder name %s", async (name) => {
-      const errors = await check({ [`${name}/_tokens.scss`]: `html[data-design="${name}"] { --vc-radius: 1rem; }` });
+    it.each(["classic", "My-Brand", "sb-dark", "acme--dark", "acme-", "a".repeat(41)])(
+      "rejects the folder name %s",
+      async (name) => {
+        const errors = await check({ [`${name}/_tokens.scss`]: `html[data-design="${name}"] { --vc-radius: 1rem; }` });
 
-      expect(errors).toContainEqual(
-        expect.stringContaining(
-          'a design folder is named in lower case (a-z, 0-9, -), starts with a letter and is not "classic"',
-        ),
-      );
+        expect(errors).toContainEqual(
+          expect.stringContaining(
+            'joined by single hyphens, at most 40 characters; it does not start with "sb-" and is not "classic"',
+          ),
+        );
+      },
+    );
+
+    it("takes a folder name that starts with a digit", async () => {
+      const errors = await check({
+        "2brand/index.scss": wiring("2brand", ["_tokens.scss"]),
+        "2brand/_tokens.scss": 'html[data-design="2brand"] { --vc-radius: 1rem; }',
+      });
+
+      expect(errors).toEqual([]);
     });
 
     it("reports a folder without index.scss", async () => {
@@ -564,6 +591,14 @@ ${kitLayer}${layer("app")}`;
       [`${SOFT} { margin: 0; }`, "margin: _tokens.scss sets custom properties only"],
     ])("rejects %s in _tokens.scss", async (tokens, message) => {
       expect(await check({ "soft/_tokens.scss": tokens })).toEqual([expect.stringContaining(message)]);
+    });
+
+    it("reports every other property of _tokens.scss, several on one line too", async () => {
+      expect(await check({ "soft/_tokens.scss": `${SOFT} { --vc-x-bg: red; margin: 0; padding: 0; }` })).toEqual([
+        expect.stringContaining("--vc-x-bg: red is a named colour"),
+        expect.stringContaining("margin: _tokens.scss sets custom properties only"),
+        expect.stringContaining("padding: _tokens.scss sets custom properties only"),
+      ]);
     });
 
     const COLOR = "colours come only from preset variables";

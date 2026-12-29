@@ -936,15 +936,16 @@ yarn check:css-important              # no !important in client-app/ and index.h
 
 `scripts/check-designs.ts` compiles every `.scss` file of each design with Sass and Tailwind, as the
 build does, and checks the CSS it emits, so nesting, `$x: &` captures and `@apply` are read as they
-ship. A problem is reported at the source line that wrote it, except a file `index.scss` loads out
-of its place: that is reported once, at the file's `meta.load-css` line in `index.scss`. A missing
+ship. The rules themselves are in `client-app/core/utilities/design/rules.ts`. A problem is reported at
+the source line that wrote it, except a file `index.scss` loads out of its place: that is reported
+once, at the file's `meta.load-css` line in `index.scss`. A missing
 `client-app/designs/`, `client-app/ui-kit/presets/` or `client-app/assets/presets/` folder fails the check, and
 so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no design. The tests are in
 `scripts/check-designs.test.ts`.
 
 | Rule | Rejected |
 | --- | --- |
-| The folder name is lower case (`a-z`, `0-9`, `-`), starts with a letter and is not `classic` | `My-Brand`, `2brand`, `classic` |
+| The folder name is lowercase words (`a-z`, `0-9`) joined by single hyphens, at most 40 characters, does not start with `sb-` and is not `classic` | `My-Brand`, `acme--dark`, `sb-dark`, `classic` |
 | The folder holds only what the [tree](#designs) shows; dotfiles (`.DS_Store`, `.gitkeep`) are ignored | `extra.scss`, a `notes/` folder |
 | `blocks/` and `dark/` hold `.scss` files directly, each named after a block of a component | `blocks/layout/footer-links.scss`, `blocks/notes.md`, `blocks/nothing.scss` |
 | A ui-kit block's files (`blocks/vc-*.scss`, `dark/vc-*.scss`) are loaded in `vc.design.kit`, every other block's in `vc.design.app` | `blocks/vc-widget` loaded in `@layer vc.design.app` |
