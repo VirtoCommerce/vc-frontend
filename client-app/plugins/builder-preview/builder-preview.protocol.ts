@@ -104,7 +104,7 @@ export interface ISceneKitData {
   css: string;
   /** Stylesheets the frame must link: other origins' ones, and Google font stylesheets that could not be read. */
   cssHrefs?: string[];
-  /** A bundled design's CSS, under `html[data-design="<name>"]`; `""` for the classic design. */
+  /** A bundled design's CSS, under `html[data-design="<name>"]`; the classic design has only its fonts, if any. */
   designs: Record<string, string>;
   /** A bundled design's font stylesheets that could not be put in its CSS, for the frame to link. */
   designFonts: Record<string, string[]>;

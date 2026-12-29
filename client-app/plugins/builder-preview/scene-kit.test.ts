@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp, ref } from "vue";
+import { createApp, h, ref } from "vue";
 import { createI18n } from "vue-i18n";
 import { createMemoryHistory, createRouter } from "vue-router";
 import * as uiKit from "@/ui-kit/components";
@@ -10,11 +10,14 @@ vi.mock("@/core/composables/useWhiteLabeling", () => ({
   useWhiteLabeling: () => ({ logoUrl: ref("/logo.svg"), darkLogoUrl: ref() }),
 }));
 
+// Vitest reads a stylesheet as an empty string.
+vi.mock("@/designs/soft/index.scss?inline", () => ({ default: 'html[data-design="soft"] .soft-rule { color: red; }' }));
+
 const INTER = "https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap";
 const LORA = "https://fonts.googleapis.com/css2?family=Lora";
 
 function createStorefront(): App {
-  const app = createApp({ render: () => null });
+  const app = createApp({ setup: () => () => null });
   app.use(createI18n({ legacy: false, locale: "en", messages: { en: {} }, missingWarn: false, fallbackWarn: false }));
   app.use(createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] }));
   app.config.globalProperties.$context = { storeName: "Store" } as never;
@@ -53,6 +56,23 @@ describe("answerDesignGallery", () => {
     );
   }
 
+  it("writes the look's preset, and its dark palette under the dark theme", async () => {
+    await answerDesignGallery(
+      createStorefront(),
+      {
+        type: "sceneLook",
+        id: "scene-1",
+        preset: { color_primary_500: "#f00" },
+        darkPreset: { color_primary_500: "#0f0" },
+      },
+      post,
+    );
+
+    const { css } = post.mock.calls[0][1];
+    expect(css).toMatch(/:root:not\(\.dark\)\s*\{[^}]*--color-primary-500: #f00/);
+    expect(css).toMatch(/html\.dark\s*\{[^}]*--color-primary-500: #0f0/);
+  });
+
   it("puts the styles' and the own design's fonts in the look's CSS, Google's only", async () => {
     await askLook([LORA, `${LORA}\\`, "https://fonts.test/other.css"]);
 
@@ -89,6 +109,37 @@ describe("answerDesignGallery", () => {
     expect(parts).toEqual([1, 2, 3]);
     expect(find("logo")?.querySelector("img")?.getAttribute("src")).toMatch(/^http.*\/logo\.svg$/);
     expect(find("widget")).not.toBeNull();
+  });
+
+  it("sends a bundled design's CSS apart from the storefront's, without the look shown here", async () => {
+    const sheets = [
+      { css: ".storefront { color: red; }" },
+      { css: ".theme-look { color: red; }", id: "vc-theme-variables" },
+      { css: 'html[data-design="soft"] .design-chunk { color: red; }' },
+    ].map(({ css, id = "" }) => Object.assign(document.createElement("style"), { textContent: css, id }));
+    document.head.append(...sheets);
+
+    await answerDesignGallery(createStorefront(), { type: "sceneKit" }, post);
+    sheets.forEach((sheet) => sheet.remove());
+
+    const { css, designs } = post.mock.calls[0][1];
+    expect(designs.classic).toBe("");
+    expect(designs.soft).toContain('html[data-design="soft"] .soft-rule');
+    expect(css).toContain(".storefront");
+    expect(css).not.toContain(".theme-look");
+    expect(css).not.toContain(".design-chunk");
+  });
+
+  it("sends the scene's markup without scripts and event attributes", async () => {
+    const app = createStorefront();
+    app.component("VcWidget", () => h("div", { id: "widget", "^onclick": "run()" }, [h("script", "run()")]));
+
+    await answerDesignGallery(app, { type: "sceneKit" }, post);
+
+    const { html } = post.mock.calls[0][1];
+    expect(html).toContain('id="widget"');
+    expect(html).not.toContain("onclick");
+    expect(html).not.toContain("<script");
   });
 
   it("embeds the font files Cloudflare serves from the storefront's own address, without CORS headers", async () => {

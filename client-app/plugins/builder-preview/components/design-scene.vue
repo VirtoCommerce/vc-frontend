@@ -41,19 +41,19 @@
             <div class="design-scene__total">
               <span>{{ $t("common.labels.subtotal") }}</span>
 
-              <span>{{ $n(LIST_PRICE * QUANTITY, "currency") }}</span>
+              <VcPriceDisplay :value="subtotal" />
             </div>
 
             <div class="design-scene__total">
               <span>{{ $t("common.labels.discount") }}</span>
 
-              <span>{{ $n((ACTUAL_PRICE - LIST_PRICE) * QUANTITY, "currency") }}</span>
+              <VcPriceDisplay :value="discount" />
             </div>
 
             <div class="design-scene__total design-scene__total--main">
               <span>{{ $t("common.labels.total") }}</span>
 
-              <span>{{ $n(ACTUAL_PRICE * QUANTITY, "currency") }}</span>
+              <VcPriceDisplay :value="total" />
             </div>
           </div>
 
@@ -94,8 +94,15 @@ const links = computed<ExtendedMenuLinkType[]>(() => [
 ]);
 const cartLink = computed<ExtendedMenuLinkType>(() => ({ id: "cart", title: t("common.links.cart"), icon: "cart-2" }));
 const productName = computed(() => t("ui_kit.labels.product"));
-const actualPrice = computed(() => ({ amount: ACTUAL_PRICE, formattedAmount: n(ACTUAL_PRICE, "currency") }));
-const listPrice = computed(() => ({ amount: LIST_PRICE, formattedAmount: n(LIST_PRICE, "currency") }));
+const actualPrice = computed(() => toMoney(ACTUAL_PRICE));
+const listPrice = computed(() => toMoney(LIST_PRICE));
+const subtotal = computed(() => toMoney(LIST_PRICE * QUANTITY));
+const discount = computed(() => toMoney((ACTUAL_PRICE - LIST_PRICE) * QUANTITY));
+const total = computed(() => toMoney(ACTUAL_PRICE * QUANTITY));
+
+function toMoney(amount: number) {
+  return { amount, formattedAmount: n(amount, "currency") };
+}
 </script>
 
 <style lang="scss">
@@ -103,7 +110,7 @@ const listPrice = computed(() => ({ amount: LIST_PRICE, formattedAmount: n(LIST_
 .design-scene {
   --app-logo-bg-color: var(--header-bottom-bg-color);
 
-  @apply flex min-h-[calc(20rem/0.75)] w-[40rem] flex-col bg-[var(--vc-frame-bg-color,var(--body-bg-color))] [zoom:0.75];
+  @apply flex min-h-[427px] w-[40rem] flex-col bg-[var(--vc-frame-bg-color,var(--body-bg-color))] [zoom:0.75];
 
   &__header {
     @apply flex items-center gap-5 bg-[--header-bottom-bg-color] px-5 py-2 text-[--header-bottom-text-color];
