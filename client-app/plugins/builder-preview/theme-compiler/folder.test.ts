@@ -3,6 +3,8 @@ import { checkThemeFolder, hashSources } from "./folder";
 
 const LIGHT = "assets/presets/sb-test.json";
 const INDEX = "designs/sb-test/index.scss";
+const CONFIG = "designs/sb-test/design.json";
+const STYLES = "designs/sb-test/styles.json";
 const FILES = { [LIGHT]: "{}", "assets/presets/sb-test.dark.json": "{}", [INDEX]: "" };
 
 function check(files: Record<string, string>, theme = "sb-test") {
@@ -14,10 +16,10 @@ function rulesOf(files: Record<string, string>) {
 }
 
 describe("hashSources", () => {
-  it("hashes path and content, each closed by a NUL, in the order of the paths", async () => {
-    // printf 'a.scss\0b\0b.json\0{}\0' | shasum -a 256
-    expect(await hashSources({ "b.json": "{}", "a.scss": "b" })).toBe(
-      "0ae24b2346eaf90e33d2e6b798de4ba6b55f44b824fdfe09d1dac3c773da656b",
+  it("hashes path and content, each closed by a NUL, in the UTF-16 order of the paths", async () => {
+    // printf 'a.scss\0b\0a_b.scss\0c\0b.json\0{}\0' | shasum -a 256; by locale, `a_b.scss` goes first
+    expect(await hashSources({ "a_b.scss": "c", "b.json": "{}", "a.scss": "b" })).toBe(
+      "e718498652b26c99e35c05aad4b0a9f0e7623fbc5678cd9ebd1eaa349fb17737",
     );
   });
 });
@@ -80,5 +82,29 @@ describe("checkThemeFolder", () => {
 
     expect(violations).toEqual([expect.objectContaining({ file: LIGHT, rule: "preset" })]);
     expect(folder.preset.light).toEqual({});
+  });
+
+  it("keeps the fonts of Google Fonts and refuses the others", () => {
+    const font = "https://fonts.googleapis.com/css2?family=Lato";
+    const fonts = [font, "https://fonts.example.com/css2?family=Lato"];
+    const { violations, folder } = check({ [CONFIG]: JSON.stringify({ fonts }) });
+
+    expect(violations).toEqual([expect.objectContaining({ file: CONFIG, rule: "font" })]);
+    expect(folder.fonts).toEqual([font]);
+  });
+
+  it("refuses fonts that are no list", () => {
+    expect(rulesOf({ [CONFIG]: '{ "fonts": "Lato" }' })).toEqual([[CONFIG, "config"]]);
+  });
+
+  it("gives the styles as they are", () => {
+    const { violations, folder } = check({ [STYLES]: '{ "shadow": "none" }' });
+
+    expect(violations).toEqual([]);
+    expect(folder.styles).toEqual({ shadow: "none" });
+  });
+
+  it("refuses styles that are no object", () => {
+    expect(rulesOf({ [STYLES]: "[]" })).toEqual([[STYLES, "styles"]]);
   });
 });

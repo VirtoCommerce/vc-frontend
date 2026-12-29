@@ -37,7 +37,12 @@ describe("compileTheme", () => {
 
   it.each([
     ["a theme that writes no CSS", "sb-test", { [INDEX]: "" }, true],
-    ["a name that is no theme's", "soft", { [INDEX]: "" }, false],
+    [
+      "a name that is no theme's",
+      "soft",
+      { "designs/soft/index.scss": "@layer vc.design.kit { .vc-widget { margin: 0; } }" },
+      false,
+    ],
     ["a theme without index.scss", "sb-test", {}, false],
   ])("answers empty CSS and no error for %s", async (_case, theme, files, isSafe) => {
     const build = await compileTheme(theme, { ...PRESETS, ...files }, undefined);
@@ -56,12 +61,30 @@ describe("compileTheme", () => {
     expect(violations).toEqual([{ file: INDEX, line: 0, rule: "css", message: "the theme writes no CSS" }]);
   });
 
-  it("finds a theme that does not compile unsafe, and says why", async () => {
-    expect(await compileTheme("sb-test", themeOf(".vc-widget {"), undefined)).toMatchObject({
-      css: "",
-      isSafe: false,
-      error: expect.any(String),
-    });
+  it.each([
+    ["Sass cannot read", ".vc-widget {\n  margin: 0;", 2, "expected end of rule."],
+    [
+      "applies an unknown class",
+      ".vc-widget {\n  @apply no-such-class;\n}",
+      2,
+      "The `no-such-class` class does not exist. If `no-such-class` is a custom class, make sure it is defined within a `@layer` directive.",
+    ],
+    [
+      "writes @tailwind",
+      ".vc-widget {\n  margin: 0;\n}\n\n@tailwind utilities;",
+      5,
+      "@tailwind is not allowed in a theme: the storefront ships Tailwind's layers itself",
+    ],
+  ])("finds a theme that %s unsafe, and says where and why", async (_case, widget, line, message) => {
+    const { css, isSafe, error, violations } = await compileTheme(
+      "sb-test",
+      { ...PRESETS, ...themeOf(widget) },
+      undefined,
+    );
+
+    expect({ css, isSafe }).toEqual({ css: "", isSafe: false });
+    expect(violations).toEqual([{ file: WIDGET, line, rule: "compile", message }]);
+    expect(error).toBe(violations[0].message);
   });
 
   it("reads no autoprefixer setting from `process.env`, which the browser lacks", async () => {
@@ -110,18 +133,68 @@ describe("compileTheme", () => {
     ]);
   });
 
-  it("names a violation's own file and line", async () => {
-    const { violations } = await compileTheme(
+  it("names a violation's own file and line, and finds the theme unsafe", async () => {
+    const { css, isSafe, violations } = await compileTheme(
       "sb-test",
       themeOf('.vc-widget {\n  background: url("https://example.com/a.png");\n}'),
       undefined,
     );
 
     expect(violations).toContainEqual(expect.objectContaining({ file: WIDGET, line: 2, rule: "url" }));
+    expect(css).toContain("example.com");
+    expect(isSafe).toBe(false);
   });
 
   it("lets a block file restyle another component's block", async () => {
     const { hints } = await compileTheme("sb-test", themeOf(".vc-button {\n  margin: 0;\n}"), undefined);
+
+    expect(hints).toEqual([]);
+  });
+
+  it("takes the container queries of the soft design, named and unnamed", async () => {
+    const files = {
+      ...PRESETS,
+      [INDEX]: `@use "sass:meta";
+@layer vc.design.app {
+  html[data-design="sb-test"] {
+    @include meta.load-css("blocks/category-products");
+    @include meta.load-css("blocks/product-skeleton-list");
+  }
+}`,
+      "designs/sb-test/blocks/category-products.scss": `.category-products {
+  &__list {
+    &--grid {
+      @container category-products (min-width: theme("containers.6xl")) {
+        --category-products-columns: 5;
+      }
+    }
+  }
+}`,
+      "designs/sb-test/blocks/product-skeleton-list.scss": `.product-skeleton-list {
+  &__wrapper {
+    @container (width < theme("containers.4xl")) {
+      grid-template-columns: min-content minmax(0, 1fr) auto auto;
+    }
+  }
+}`,
+    };
+
+    const build = await compileTheme("sb-test", files, undefined);
+
+    expect(build).toMatchObject({ violations: [], hints: [], isSafe: true });
+    expect(build.css).toMatch(/@container category-products \(min-width: ?72rem\)/);
+    expect(build.css).toMatch(/@container \(width ?< ?56rem\)/);
+  });
+
+  it("takes a block's file written as a Sass partial", async () => {
+    const { hints } = await compileTheme(
+      "sb-test",
+      {
+        [INDEX]: themeOf("")[INDEX].replace("vc-widget", "vc-button"),
+        "designs/sb-test/blocks/_vc-button.scss": ".vc-button {\n  margin: 0;\n}",
+      },
+      undefined,
+    );
 
     expect(hints).toEqual([]);
   });

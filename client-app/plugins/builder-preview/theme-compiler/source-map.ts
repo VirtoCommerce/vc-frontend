@@ -79,8 +79,11 @@ export function createSourceLookup(map: ISourceMap): (line: number, column: numb
     }
 
     const segment = [...segments].reverse().find((candidate) => candidate.column <= column - 1) ?? segments[0];
-    const source = map.sources[segment.source];
 
-    return source === undefined ? undefined : { source, line: segment.line + 1 };
+    if (map.sources[segment.source] === undefined) {
+      return undefined;
+    }
+
+    return { source: map.sources[segment.source], line: segment.line + 1 };
   };
 }
