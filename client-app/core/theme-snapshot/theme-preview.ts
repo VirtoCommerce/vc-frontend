@@ -1,6 +1,6 @@
 import { useDarkMode } from "@/core/composables/useDarkMode";
 import { isRecord, Logger, toNonEmptyString, withTimeout } from "@/core/utilities";
-import { readDraftDesign } from "./built-in-design";
+import { readDraftDesign } from "./bundled-design";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_PREVIEW_PARAMS,
@@ -9,7 +9,7 @@ import {
 } from "./query";
 import { readDesignParts, readPreset } from "./request";
 import { useThemeSnapshot } from "./useThemeSnapshot";
-import type { IThemePalette, IThemeViewDesign } from "./types";
+import type { IThemeOwnViewDesign, IThemePalette } from "./types";
 
 /**
  * Shows the look the designer signed a link to, drafts included. Never throws: without a valid link the published look
@@ -54,7 +54,7 @@ function showThemePreview(value: unknown): void {
     throw new Error("The theme preview response is not an object");
   }
 
-  const { setBuiltDesign, setDraft } = useThemeSnapshot();
+  const { setOwnDesign, setDraft } = useThemeSnapshot();
   // The platform may leave a `null` part out of its answer.
   const draft = {
     isLookOnly: true,
@@ -65,7 +65,7 @@ function showThemePreview(value: unknown): void {
   const bundledDesign = readDraftDesign(value.design ?? null);
 
   if (bundledDesign === undefined) {
-    setBuiltDesign(readOwnDesign(value.design));
+    setOwnDesign(readOwnDesign(value.design));
     setDraft(draft);
   } else {
     setDraft({ ...draft, design: bundledDesign });
@@ -83,7 +83,7 @@ function readPalette(value: unknown): IThemePalette | null {
   return isRecord(value) && isRecord(value.dark) ? palette : { light: palette.light };
 }
 
-function readOwnDesign(value: unknown): IThemeViewDesign {
+function readOwnDesign(value: unknown): IThemeOwnViewDesign {
   const parts = readDesignParts(value);
 
   if (!parts || !isRecord(value) || typeof value.css !== "string") {

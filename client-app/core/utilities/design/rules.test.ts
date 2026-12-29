@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
-import { declarationProblem, mediaProblem, readColorSemantics } from "./rules";
+import { blankScssComments, declarationProblem, mediaProblem, readColorSemantics } from "./rules";
 import type { AtRule, Declaration } from "postcss";
 
 const { isPrintOnly } = createRequire(import.meta.url)("../../../../postcss.sfc-layers.cjs") as {
@@ -36,9 +36,23 @@ describe("readColorSemantics", () => {
       ":root {\n  // --a-color: red;\n  /*\n  --b-color: red;\n  */\n  --c-color: tan; // --d-color: red;\n}",
       ["--c-color"],
     ],
+    [
+      "the ones after a // in a url() or a string",
+      `:root {\n  --img: url(https://x/y.png);\n  --a-color: red;\n  --text: "//";\n  --b-color: blue; // it's\n  --c-color: tan;\n}`,
+      ["--img", "--a-color", "--text", "--b-color", "--c-color"],
+    ],
+    ["none in a selector", ".b--open:hover {\n  color: red;\n}", []],
     ["none that is only read", ":root {\n  --a-color: var(\n    --b-color, var(--c-color));\n}", ["--a-color"]],
   ])("finds %s", (_case, scss, names) => {
     expect([...readColorSemantics(scss)]).toEqual(names);
+  });
+});
+
+describe("blankScssComments", () => {
+  it("keeps every line and column, a string and a url()", () => {
+    expect(blankScssComments(`a /* b\nc */ "/* d */" // e\nurl(//f) 'g//h'`)).toBe(
+      `a     \n     "/* d */"     \nurl(//f) 'g//h'`,
+    );
   });
 });
 
@@ -58,5 +72,17 @@ describe("declarationProblem", () => {
       );
 
     expect(check).toThrow();
+  });
+
+  it("reads a colour token's name with its escapes", () => {
+    const rule = postcss.rule({
+      selector: 'html[data-preset="mercury"]',
+      nodes: [postcss.decl({ prop: String.raw`--vc-x-c\6f lor`, value: "var(--link-color)" })],
+    });
+    const place = { kind: "preset", name: "mercury" } as const;
+
+    expect(
+      declarationProblem(rule.first as Declaration, place, new Set(), new Set(["--link-color"]), new Set()),
+    ).toBeUndefined();
   });
 });

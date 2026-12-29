@@ -13,7 +13,7 @@ import {
 } from "@/core/theme-snapshot";
 import { Logger } from "@/core/utilities";
 import {
-  BUILT_IN_DESIGNS,
+  BUNDLED_DESIGNS,
   byDesignName,
   CLASSIC_DESIGN,
   DESIGN_FONTS_ATTRIBUTE,
@@ -303,7 +303,7 @@ async function getDesigns(text: string, signal: AbortSignal): Promise<Pick<IScen
   const designFonts: ISceneKitData["designFonts"] = {};
 
   await Promise.all(
-    BUILT_IN_DESIGNS.map(async (name) => {
+    BUNDLED_DESIGNS.map(async (name) => {
       const hrefs = getDesignFonts(name).map((href) => toAbsoluteUrl(href, document.baseURI));
       const [css, fonts] = await Promise.all([
         embedFontFiles(designs[name] ?? "", text, signal),

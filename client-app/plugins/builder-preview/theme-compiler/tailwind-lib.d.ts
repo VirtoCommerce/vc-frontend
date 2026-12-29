@@ -3,10 +3,12 @@
 declare module "tailwindcss/lib/lib/normalizeTailwindDirectives.js" {
   import type { Root } from "postcss";
 
-  export default function normalizeTailwindDirectives(root: Root): {
+  function normalizeTailwindDirectives(root: Root): {
     tailwindDirectives: Set<string>;
     applyDirectives: Set<unknown>;
   };
+
+  export = normalizeTailwindDirectives;
 }
 
 declare module "tailwindcss/lib/lib/setupContextUtils.js" {
@@ -18,41 +20,55 @@ declare module "tailwindcss/lib/lib/setupContextUtils.js" {
 declare module "tailwindcss/lib/lib/partitionApplyAtRules.js" {
   import type { Root } from "postcss";
 
-  export default function partitionApplyAtRules(): (root: Root) => void;
+  function partitionApplyAtRules(): (root: Root) => void;
+
+  export = partitionApplyAtRules;
 }
 
 declare module "tailwindcss/lib/lib/expandApplyAtRules.js" {
   import type { Root } from "postcss";
 
-  export default function expandApplyAtRules(context: object): (root: Root) => void;
+  function expandApplyAtRules(context: object): (root: Root) => void;
+
+  export = expandApplyAtRules;
 }
 
 declare module "tailwindcss/lib/lib/evaluateTailwindFunctions.js" {
   import type { Root } from "postcss";
 
-  export default function evaluateTailwindFunctions(context: object): (root: Root) => void;
+  function evaluateTailwindFunctions(context: object): (root: Root) => void;
+
+  export = evaluateTailwindFunctions;
 }
 
 declare module "tailwindcss/lib/lib/substituteScreenAtRules.js" {
   import type { Root } from "postcss";
 
-  export default function substituteScreenAtRules(context: object): (root: Root) => void;
+  function substituteScreenAtRules(context: object): (root: Root) => void;
+
+  export = substituteScreenAtRules;
 }
 
 declare module "tailwindcss/lib/lib/resolveDefaultsAtRules.js" {
   import type { Root } from "postcss";
 
-  export default function resolveDefaultsAtRules(context: object): (root: Root) => void;
+  function resolveDefaultsAtRules(context: object): (root: Root) => void;
+
+  export = resolveDefaultsAtRules;
 }
 
 declare module "tailwindcss/lib/lib/collapseAdjacentRules.js" {
   import type { Root } from "postcss";
 
-  export default function collapseAdjacentRules(): (root: Root) => void;
+  function collapseAdjacentRules(): (root: Root) => void;
+
+  export = collapseAdjacentRules;
 }
 
 declare module "tailwindcss/lib/lib/collapseDuplicateDeclarations.js" {
   import type { Root } from "postcss";
 
-  export default function collapseDuplicateDeclarations(): (root: Root) => void;
+  function collapseDuplicateDeclarations(): (root: Root) => void;
+
+  export = collapseDuplicateDeclarations;
 }

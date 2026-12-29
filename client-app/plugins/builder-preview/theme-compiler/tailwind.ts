@@ -34,11 +34,10 @@ export function getDropShadows(): Record<string, string | string[]> {
  * own styles. A theme writes no utilities of its own, so the context is made once and kept.
  */
 export function applyTailwind(root: Root): void {
-  const { tailwindDirectives } = normalizeTailwindDirectives(root);
-
-  if (tailwindDirectives.size) {
-    throw new Error("@tailwind is not allowed in a theme: the storefront ships Tailwind's layers itself");
-  }
+  normalizeTailwindDirectives(root);
+  root.walkAtRules("tailwind", (node) => {
+    throw node.error("@tailwind is not allowed in a theme: the storefront ships Tailwind's layers itself");
+  });
 
   context ??= createContext(config, [], postcss.root());
 

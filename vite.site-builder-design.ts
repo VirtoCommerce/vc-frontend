@@ -134,34 +134,41 @@ export function designFactsDefine(): Record<string, string> {
   };
 }
 
-/** The queries autoprefixer reads in the storefront's own build, from `.browserslistrc` or `package.json`. */
+/**
+ * The browsers of `.browserslistrc` or `package.json`, as autoprefixer finds them in the storefront's own build. Not
+ * the queries: browserslist's browser build cannot read `extends`, `supports` and those by country.
+ */
 export function collectBrowsers(root: string = ROOT): string[] {
-  // A config of one query in `package.json` comes as a string.
-  return [browserslist.loadConfig({ path: root }) ?? browserslist.defaults].flat();
+  return browserslist(undefined, { path: root });
 }
 
 /** The top-level keys of the app's Tailwind config that the theme compiler's own config follows; of `theme`, only `extend`. */
 const MIRRORED_TAILWIND_KEYS = new Set(["presets", "content", "safelist", "theme"]);
 
-/**
- * tw-elements' plugin, whose classes no design applies, and ui-kit's preset, the one the theme compiler uses. As text:
- * `loadConfig` loads its own copies.
- */
-const KNOWN_TAILWIND_PRESETS = new Set(
-  [{ plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] }, uiKitPreset].map((preset) =>
-    JSON.stringify(preset),
-  ),
-);
+/** tw-elements' plugin, whose classes no design applies; nothing when a fork has removed the package. */
+function loadTwElementsPresets(): unknown[] {
+  try {
+    return [{ plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] }];
+  } catch {
+    return [];
+  }
+}
+
+/** With ui-kit's preset, the one the theme compiler uses. As text: `loadConfig` loads its own copies. */
+function readKnownTailwindPresets(): Set<string> {
+  return new Set([...loadTwElementsPresets(), uiKitPreset].map((preset) => JSON.stringify(preset)));
+}
 
 /** Warns when the Tailwind config has a preset other than the known ones; the build goes on. */
 export function warnOfExtraPresets(presets: unknown[] = []): void {
-  const extra = presets.filter((preset) => !KNOWN_TAILWIND_PRESETS.has(JSON.stringify(preset)));
+  const known = readKnownTailwindPresets();
+  const extra = presets.filter((preset) => !known.has(JSON.stringify(preset)));
 
   if (extra.length) {
     console.warn(
       `tailwind.config.ts sets presets the Site Builder theme compiler does not follow (${extra.length}), so a ` +
         "theme's preview can differ from the storefront. To match, add them in " +
-        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts and to KNOWN_TAILWIND_PRESETS in " +
+        "client-app/plugins/builder-preview/theme-compiler/tailwind.ts and to readKnownTailwindPresets in " +
         "vite.site-builder-design.ts.",
     );
   }
@@ -228,7 +235,8 @@ export function collectThemeBlocks(root = ROOT): ReturnType<typeof collectBlocks
 export function themeFactsDefine(): Record<string, string> {
   const extend = readTailwindExtend();
   const { blocks, kitBlocks } = collectThemeBlocks();
-  const sorted = (names: Set<string>) => [...names].sort((a, b) => a.localeCompare(b));
+  const { compare } = new Intl.Collator();
+  const sorted = (names: Set<string>) => [...names].sort(compare);
   const browsers = collectBrowsers();
   const facts = { tailwindExtend: extend, blocks: sorted(blocks), kitBlocks: sorted(kitBlocks), browsers };
 

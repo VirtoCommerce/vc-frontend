@@ -1,3 +1,4 @@
+import { truncate } from "@/core/utilities";
 import { PRESET_LAYER, THEME_LAYERS } from "@/core/utilities/design/theme-folder";
 import { IMAGE_FUNCTIONS, isDynamicFunction } from "@/shared/static-content/custom-sections/css-values";
 import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
@@ -40,10 +41,6 @@ type RuleNameType = (typeof RULE)[keyof typeof RULE];
 interface IOpenBlock {
   close: CssTokenKindType;
   isImage: boolean;
-}
-
-function shorten(value: string): string {
-  return value.length > MAX_MESSAGE_VALUE_LENGTH ? `${value.slice(0, MAX_MESSAGE_VALUE_LENGTH)}…` : value;
 }
 
 function isWhitespaceToken(token: ICssToken): boolean {
@@ -210,7 +207,7 @@ function checkValues(tokens: ICssToken[], assetsBaseUrl: string | undefined, err
   const open: IOpenBlock[] = [];
   const checkUrl = (url: string, offset: number) => {
     if (!isAllowedUrl(url, assetsBaseUrl)) {
-      const message = `"${shorten(url)}" is neither a file of the asset library nor a data:image/ URL of svg+xml, png, webp, gif or jpeg`;
+      const message = `"${truncate(url, MAX_MESSAGE_VALUE_LENGTH)}" is neither a file of the asset library nor a data:image/ URL of svg+xml, png, webp, gif or jpeg`;
 
       errors.push({ offset, rule: RULE.url, message });
     }
@@ -564,7 +561,7 @@ class ThemeCssParser {
 
     for (const item of split(prelude, ",")) {
       if (!this.startsWithThemeCompound(item, attribute)) {
-        const text = shorten(item.map(textOf).join("").trim());
+        const text = truncate(item.map(textOf).join("").trim(), MAX_MESSAGE_VALUE_LENGTH);
         const root = `html[${attribute}="${this.theme}"]`;
         const message = `"${text}" does not start with ${root} (html.dark[${attribute}="${this.theme}"] for dark)`;
 

@@ -8,6 +8,7 @@ import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
 import resolveConfig from "tailwindcss/resolveConfig.js";
 import {
+  blankScssComments,
   blockNameProblem,
   checkFileSelector,
   checkPresetSelector,
@@ -16,12 +17,14 @@ import {
   dropShadowSteps,
   hasCompoundBeforePrefix,
   isCustomProperty,
+  layerOfFile,
   mediaProblem,
   ownBlockOf,
   readColorSemantics,
   readOwnTokens,
   stripPrefix,
 } from "../client-app/core/utilities/design/rules.js";
+import { DESIGN_NAME_MAX_LENGTH, isBundledDesignName } from "../client-app/core/utilities/design/theme-folder.js";
 import { collectBlocks } from "./design-blocks.js";
 import type { FileKindType, IDeclarationPlace, OwnerType } from "../client-app/core/utilities/design/rules.js";
 import type { Dirent } from "node:fs";
@@ -83,7 +86,6 @@ interface IDesignFiles {
 
 type ReportType = (node: ChildNode, message: string) => void;
 
-const DESIGN_NAME = /^[a-z][a-z0-9-]*$/;
 const CLASSIC = "classic";
 const LAYOUT = new Map([
   ["design.ts", "file"],
@@ -94,7 +96,7 @@ const LAYOUT = new Map([
 ]);
 const DESIGN_ATTRIBUTE = /data-design\s*=\s*["']?([\w-]+)/g;
 const COLORS_FILE = "client-app/assets/styles/_colors.scss";
-const PRESET_LAYER = "@layer vc.preset";
+const PRESET_LAYER = `@layer ${layerOfFile("preset", "app")}`;
 const LOAD_CSS = /load-css\(\s*(?:\$url\s*:\s*)?["']([^"']+)["']/g;
 
 /** At-rules a design file may emit; any other one, `@layer` or `@keyframes`, ships CSS out of its place. */
@@ -306,7 +308,7 @@ function shippedNodes(
 }
 
 function layerOf(kind: FileKindType, layer: OwnerType): string {
-  return kind === "tokens" ? "@layer theme" : `@layer vc.design.${layer}`;
+  return `@layer ${layerOfFile(kind, layer)}`;
 }
 
 function placeOf({ kind, layer: sublayer }: ICheckedFileType, design: string): string {
@@ -418,7 +420,9 @@ function checkCompiledFile(
     } else if (node.type === "decl") {
       const problem = declarationProblem(node, place, blocks, semantics, DROP_SHADOW_STEPS);
 
-      if (problem) {
+      if (problem && kind === "tokens" && !isCustomProperty(node.prop)) {
+        report(node, `${node.prop}: ${problem}`);
+      } else if (problem) {
         reportColor(node, problem);
       }
     }
@@ -433,13 +437,6 @@ function isIndexAtRule(atRule: AtRule): boolean {
   );
 }
 
-/** `index.scss` without its comments, each replaced by spaces, so a commented-out load is no load and lines stay put. */
-function uncommented(file: string): string {
-  return readFileSync(file, "utf-8").replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (comment) =>
-    comment.replaceAll(/[^\n]/g, " "),
-  );
-}
-
 /** The 1-based line of `index` in `text`. */
 function lineAt(text: string, index = 0): number {
   return text.slice(0, index).split("\n").length;
@@ -447,7 +444,8 @@ function lineAt(text: string, index = 0): number {
 
 /** Where `index.scss` loads `ref`, found in its text as `checkDesignName` finds `data-design`. */
 function loadLine(indexFile: string, ref: string): string {
-  const text = uncommented(indexFile);
+  // A commented-out load is no load.
+  const text = blankScssComments(readFileSync(indexFile, "utf-8"));
   const match = [...text.matchAll(LOAD_CSS)].find((load) => load[1].replace(/\.scss$/, "") === ref);
 
   return match ? `${indexFile}:${lineAt(text, match.index)}` : indexFile;
@@ -585,9 +583,9 @@ async function checkFolder(dir: string, options: IDesignCheckOptions, errors: st
   const { blocks, kitBlocks, semantics } = options;
   const design = path.basename(dir);
 
-  if (!DESIGN_NAME.test(design) || design === CLASSIC) {
+  if (!isBundledDesignName(design) || design === CLASSIC) {
     errors.push(
-      `${dir}  a design folder is named in lower case (a-z, 0-9, -), starts with a letter and is not "${CLASSIC}"`,
+      `${dir}  a design folder's name is lowercase words (a-z, 0-9) joined by single hyphens, at most ${DESIGN_NAME_MAX_LENGTH} characters; it does not start with "sb-" and is not "${CLASSIC}"`,
     );
   }
 

@@ -1,4 +1,6 @@
 import selectorParser from "postcss-selector-parser";
+import { decodeCssHex } from "../css-escape.js";
+import { APP_LAYER, KIT_LAYER, PRESET_LAYER, THEME_LAYER } from "./theme-folder.js";
 import type { Declaration, Root } from "postcss";
 
 // The design rules scripts/check-designs.ts and the Site Builder theme compiler share; the compiler runs in the
@@ -12,7 +14,6 @@ export type OwnerType = "kit" | "app";
 const OS_COLOR_SCHEME = /prefers-color-scheme/i;
 /** The same as in postcss.sfc-layers.cjs, by which the build moves print rules to vc.print. */
 const PRINT_QUERY = /^\s*(?:only\s+)?print\b/i;
-const SCSS_COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
 /** A custom property where a declaration may start, so a name inside `var()` is none. */
 const CUSTOM_DECLARATION = /(?<=^|[;{}])\s*(--[\w-]+)\s*:/g;
 
@@ -77,6 +78,8 @@ const PRESET_VARIABLE = /^--(?:color|vc|tw)-/;
 const PUBLIC_VARIABLE = /^--(?:vc|tw)-/;
 const COLOR_RULE = "colours come only from preset variables";
 const QUOTED_OR_URL = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|url\([^)]*\)/gi;
+/** A string or a `url()` matches first, so a `//` inside one starts no comment. */
+const TEXT_OR_SCSS_COMMENT = new RegExp(String.raw`(${QUOTED_OR_URL.source})|/\*[\s\S]*?\*/|//[^\n]*`, "gi");
 const VAR_REFERENCE = /var\(\s*(--[^\s,)]+)/gi;
 const COLOR_FUNCTION = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/i;
 const COLOR_FUNCTION_CALL = /(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/gi;
@@ -317,15 +320,8 @@ export function hasCompoundBeforePrefix(selector: string, design: string): boole
 /** Sass keeps an escape in an interpolated property name, `#{"--x-c\\6f lor"}`; the browser reads `--x-color`. */
 function unescapeIdent(name: string): string {
   return name.replaceAll(/\\([0-9a-f]{1,6})\s?|\\(.)/gi, (_match, hex: string | undefined, char: string | undefined) =>
-    hex ? codePoint(Number.parseInt(hex, 16)) : (char ?? ""),
+    hex ? decodeCssHex(hex) : (char ?? ""),
   );
-}
-
-/** As CSS reads an escape: zero, a surrogate or a value past U+10FFFF is U+FFFD. */
-function codePoint(value: number): string {
-  const isReadable = value !== 0 && (value < 0xd800 || value > 0xdfff) && value <= 0x10ffff;
-
-  return String.fromCodePoint(isReadable ? value : 0xfffd);
 }
 
 export function isCustomProperty(prop: string): boolean {
@@ -415,6 +411,19 @@ export function checkColorValue(value: string, semantics: ReadonlySet<string>): 
 /** An app block's own token, `--<block>-…`, in its block's own file (`blocks/<block>.scss`, `dark/<block>.scss`). */
 function isOwnToken(name: string, block: string | undefined): boolean {
   return block !== undefined && name.startsWith(`--${block}-`);
+}
+
+/** The cascade layer a file's rules go in. */
+export function layerOfFile(kind: FileKindType | "preset", owner: OwnerType): string {
+  if (kind === "tokens") {
+    return THEME_LAYER;
+  }
+
+  if (kind === "preset") {
+    return PRESET_LAYER;
+  }
+
+  return owner === "kit" ? KIT_LAYER : APP_LAYER;
 }
 
 /**
@@ -540,9 +549,16 @@ export function dropShadowSteps(dropShadow: Record<string, string | string[]>): 
   return new Set(Object.values(dropShadow).map((step) => `drop-shadow(${[step].flat().join(") drop-shadow(")})`));
 }
 
+/** `scss` without its comments, each replaced by spaces, so every line and column stays put. */
+export function blankScssComments(scss: string): string {
+  return scss.replaceAll(TEXT_OR_SCSS_COMMENT, (match: string, text?: string) =>
+    text === undefined ? match.replaceAll(/[^\n]/g, " ") : match,
+  );
+}
+
 /** The semantic colours `_colors.scss` derives from the preset's keys, `--link-color` and the like. */
 export function readColorSemantics(colorsScss: string): Set<string> {
-  const declarations = colorsScss.replaceAll(SCSS_COMMENT, " ").matchAll(CUSTOM_DECLARATION);
+  const declarations = blankScssComments(colorsScss).matchAll(CUSTOM_DECLARATION);
 
   return new Set([...declarations].map(([, name]) => name));
 }

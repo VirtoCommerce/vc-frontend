@@ -6,10 +6,12 @@ import {
   DESIGN_NAMES,
   getDesign,
   getDesignFonts,
+  loadDesignChunk,
   loadDesignFonts,
   loadDesignStyles,
   loadPresetStyles,
   mergeStyles,
+  replaceStylesheetLinks,
   resolveDesign,
   setDesignAttribute,
   setPresetAttribute,
@@ -206,6 +208,50 @@ describe("design", () => {
       link.dispatchEvent(new Event("error"));
 
       expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), link.href);
+    });
+  });
+
+  describe("replaceStylesheetLinks", () => {
+    const replace = (hrefs: string[], onSettled?: (isLoaded: boolean) => void) =>
+      replaceStylesheetLinks("data-design-fonts", hrefs, "Failed.", onSettled);
+
+    it.each([
+      ["load", true],
+      ["error", false],
+    ])("settles once on %s: %s", (event, isLoaded) => {
+      const onSettled = vi.fn();
+
+      replace(["https://f/a.css"], onSettled);
+      expect(onSettled).not.toHaveBeenCalled();
+
+      fontLinks()[0].dispatchEvent(new Event(event));
+      expect(onSettled).toHaveBeenCalledExactlyOnceWith(isLoaded);
+
+      replace([]);
+      expect(onSettled).toHaveBeenCalledOnce();
+    });
+
+    it("settles with false a link replaced before it loads or fails", () => {
+      const onSettled = vi.fn();
+
+      replace(["https://f/a.css"], onSettled);
+      replace(["https://f/b.css"]);
+
+      expect(onSettled).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe("loadDesignChunk", () => {
+    it.each([
+      ["true for classic", "classic", true],
+      ["true for a design without styles", "ghost", true],
+      ["true once the styles load", "soft", true],
+      ["false when they fail to load", "broken", false],
+    ])("resolves to %s", async (_case, name, isLoaded) => {
+      const fail = vi.fn(async () => Promise.reject(new Error("offline")));
+      const styles = { classic: fail, soft: vi.fn(async () => ({})), broken: fail };
+
+      await expect(loadDesignChunk(name, styles)).resolves.toBe(isLoaded);
     });
   });
 

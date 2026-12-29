@@ -147,7 +147,7 @@ interface IPreviewV2Options {
 
 export function createPreviewV2(options: IPreviewV2Options) {
   const { router, body, blocker, post } = options;
-  const { setDraft, published, setPublished, setBuiltDesign, theme: renderedTheme } = useThemeSnapshot();
+  const { setDraft, published, setPublished, setOwnDesign, theme: renderedTheme } = useThemeSnapshot();
   const { setOpenTemplate, lastResolution, setLastResolution } = useThemeTemplates();
   const { staticPagePreview, staticPagePreviewSubject } = useStaticPage();
   const { setColorModeOverride } = useDarkMode();
@@ -449,7 +449,7 @@ export function createPreviewV2(options: IPreviewV2Options) {
       }
 
       if (isSafe) {
-        setBuiltDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset, styles: folder.styles });
+        setOwnDesign({ name: theme, css, fonts: folder.fonts, preset: folder.preset, styles: folder.styles });
       }
 
       data = { theme, css, sourcesHash, builtWith, violations, hints, ...(error === undefined ? {} : { error }) };

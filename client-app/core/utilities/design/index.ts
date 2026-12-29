@@ -98,7 +98,7 @@ const DESIGN_CONFIGS: Record<string, IDesignConfig> = byDesignName(
 export const DESIGN_NAMES: readonly string[] = Object.keys(DESIGN_STYLES);
 
 /** Every design the storefront ships, classic first. */
-export const BUILT_IN_DESIGNS: readonly string[] = [CLASSIC_DESIGN, ...DESIGN_NAMES];
+export const BUNDLED_DESIGNS: readonly string[] = [CLASSIC_DESIGN, ...DESIGN_NAMES];
 
 export function resolveDesign(value: unknown, known: readonly string[] = DESIGN_NAMES): string {
   return typeof value === "string" && known.includes(value) ? value : CLASSIC_DESIGN;

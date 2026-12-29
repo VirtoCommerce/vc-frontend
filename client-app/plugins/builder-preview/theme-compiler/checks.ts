@@ -8,13 +8,14 @@ import {
   checkTokensSelector,
   declarationProblem,
   dropShadowSteps,
+  layerOfFile,
   mediaProblem,
   ownBlockOf,
   readColorSemantics,
   readOwnTokens,
   stripPrefix,
 } from "@/core/utilities/design/rules";
-import { APP_LAYER, getThemeFiles, KIT_LAYER, PRESET_LAYER, THEME_LAYER } from "@/core/utilities/design/theme-folder";
+import { getThemeFiles } from "@/core/utilities/design/theme-folder";
 import { validateThemeCss } from "./css-validator";
 import { getDropShadows } from "./tailwind";
 import type { IThemeViolation } from "../builder-preview.protocol";
@@ -103,23 +104,23 @@ function isKeyframeStep(rule: Rule): boolean {
 }
 
 function placeOf(file: string, files: IThemeFiles): IPlace | undefined {
-  const block = file.slice(file.lastIndexOf("/") + 1, -".scss".length);
+  // A Sass partial, `_vc-button.scss`, holds the same block.
+  const block = file.slice(file.lastIndexOf("/") + 1, -".scss".length).replace(/^_/, "");
   const blocks = BLOCKS.has(block) ? BLOCKS : new Set([...BLOCKS, block]);
   const owner = KIT_BLOCKS.has(block) ? "kit" : "app";
 
   if (file === files.tokens) {
-    return { kind: "tokens", file, block, blocks: BLOCKS, layer: THEME_LAYER };
+    return { kind: "tokens", file, block, blocks: BLOCKS, layer: layerOfFile("tokens", owner) };
   }
 
   if (file === files.presetStyles) {
-    return { kind: "preset", file, block, blocks: BLOCKS, layer: PRESET_LAYER };
+    return { kind: "preset", file, block, blocks: BLOCKS, layer: layerOfFile("preset", owner) };
   }
 
   if (file.startsWith(files.blocks) || file.startsWith(files.dark)) {
     const kind = file.startsWith(files.dark) ? "dark" : "blocks";
-    const layer = owner === "kit" ? KIT_LAYER : APP_LAYER;
 
-    return { kind, file, block, blocks, layer, ownBlock: ownBlockOf(kind, owner, block) };
+    return { kind, file, block, blocks, layer: layerOfFile(kind, owner), ownBlock: ownBlockOf(kind, owner, block) };
   }
 
   return undefined;

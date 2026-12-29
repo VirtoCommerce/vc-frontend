@@ -857,12 +857,12 @@ describe("buildTheme", () => {
 
   beforeEach(() => {
     compileTheme.mockReset();
-    useThemeSnapshot().setBuiltDesign(undefined);
+    useThemeSnapshot().setOwnDesign(undefined);
     publishTheme();
   });
 
   afterEach(() => {
-    useThemeSnapshot().setBuiltDesign(undefined);
+    useThemeSnapshot().setOwnDesign(undefined);
     vi.restoreAllMocks();
   });
 
