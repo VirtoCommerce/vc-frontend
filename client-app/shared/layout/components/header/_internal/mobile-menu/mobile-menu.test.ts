@@ -1,15 +1,21 @@
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { convertToExtendedMenuLink } from "@/core/utilities/menu";
 import MobileMenu from "./mobile-menu.vue";
 import type { MenuLinkType } from "@/core/api/graphql/types";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import DefaultMenu from "@/shared/layout/components/header/_internal/mobile-menu/menus/default-menu.vue";
+import VcImage from "@/ui-kit/components/atoms/image/vc-image.vue";
 
 const state = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return { openedItem: ref<unknown>() };
+});
+
+const whiteLabeling = await vi.hoisted(async () => {
+  const { ref } = await import("vue");
+  return { logoUrl: ref<string>(), darkLogoUrl: ref<string>() };
 });
 
 vi.mock("vue-i18n", async (importOriginal) => ({
@@ -18,6 +24,7 @@ vi.mock("vue-i18n", async (importOriginal) => ({
 }));
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ mobilePreSelectedMenuItem: state.openedItem }),
+  useWhiteLabeling: () => whiteLabeling,
 }));
 vi.mock("@/core/composables/useLanguages", () => ({ useLanguages: () => ({ supportedLanguages: [] }) }));
 vi.mock("@/shared/account", async () => {
@@ -33,6 +40,11 @@ vi.mock("@/shared/account", async () => {
 });
 
 enableAutoUnmount(afterEach);
+
+beforeEach(() => {
+  whiteLabeling.logoUrl.value = undefined;
+  whiteLabeling.darkLogoUrl.value = undefined;
+});
 
 /** As the API returns a link list: the highest priority first. */
 const toLinkList = (...titles: string[]): MenuLinkType[] =>
@@ -149,5 +161,33 @@ describe("MobileMenu", () => {
     await nextTick();
 
     expect(document.activeElement).toBe(wrapper.element);
+  });
+
+  it("shows a guest the store's white-labeling logos, never the theme logo", async () => {
+    const THEME_LOGO = "https://cdn.example.com/theme-inverted.svg";
+    const STORE_LOGOS = ["https://cdn.example.com/store.svg", "https://cdn.example.com/store-white.svg"];
+    state.openedItem.value = undefined;
+    [whiteLabeling.logoUrl.value, whiteLabeling.darkLogoUrl.value] = STORE_LOGOS;
+
+    // The logo renders its own images; the rest of the menu stays stubbed.
+    const wrapper = shallowMount(MobileMenu, {
+      global: {
+        mocks: {
+          $t: (key: string) => key,
+          $cfg: { logo_inverted_image: THEME_LOGO },
+          $context: { storeName: "Store" },
+        },
+        stubs: { VcIcon: true, RouterLink: true, AppLogo: false, VcImage },
+      },
+    });
+    await nextTick();
+
+    const sources = wrapper
+      .get('[data-test-id="mobile-menu-brand"]')
+      .findAll("img")
+      .map((img) => img.attributes("src"));
+
+    expect(sources).toEqual(STORE_LOGOS);
+    expect(sources).not.toContain(THEME_LOGO);
   });
 });
