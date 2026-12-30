@@ -1,16 +1,8 @@
 // Dark: the compact line item's faint borders (dark/vc-line-item.scss), so nothing jumps when the row comes.
 .wishlist-product-item-skeleton {
-  // Here and below, a copy of the kit's condition: keep it as in ui-kit/styles/_line-item-compact.scss.
-  @media screen and (width < theme("screens.lg")) {
-    @container (width <= theme("containers.2xl")) {
-      @apply border-neutral-950/10;
-
-      &::before {
-        @apply border-neutral-950/10;
-      }
-    }
-  }
-
+  // A copy of the kit's condition: keep it as in ui-kit/styles/_line-item-compact.scss.
+  &,
+  &::before,
   &__product {
     @media screen and (width < theme("screens.lg")) {
       @container (width <= theme("containers.2xl")) {

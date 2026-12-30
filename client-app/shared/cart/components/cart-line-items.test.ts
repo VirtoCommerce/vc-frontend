@@ -177,7 +177,11 @@ describe("CartLineItems compact card", () => {
   });
 
   it("offers no Save for later for a deleted product", () => {
-    expect(mountItem({ product: undefined }).find(MENU_ITEM).exists()).toBe(false);
+    const wrapper = mountItem({ product: undefined });
+    const actions = wrapper.findAllComponents({ name: "CartItemActions" });
+
+    expect(wrapper.find(MENU_ITEM).exists()).toBe(false);
+    expect(actions.map((action) => action.props("saveableForLater"))).toEqual([false, false]);
   });
 
   it.each([

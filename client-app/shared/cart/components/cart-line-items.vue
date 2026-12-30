@@ -59,7 +59,7 @@
 
     <template #menu="{ item }">
       <VcMenuItem
-        v-if="canSaveForLater && !item.deleted"
+        v-if="canSaveItemForLater(item)"
         :disabled="disabled"
         data-test-id="save-for-later-menu-item"
         @click="$emit('saveForLater', [item.id])"
@@ -94,7 +94,7 @@
     <template #after-image="{ item }">
       <CartItemActions
         icons
-        :saveable-for-later="canSaveForLater"
+        :saveable-for-later="canSaveItemForLater(item)"
         :disabled="disabled"
         data-test-id="cart-item-actions-after-image"
         @save-for-later="$emit('saveForLater', [item.id])"
@@ -103,7 +103,7 @@
 
     <template #after-title="{ item }">
       <CartItemActions
-        :saveable-for-later="canSaveForLater"
+        :saveable-for-later="canSaveItemForLater(item)"
         :disabled="disabled"
         data-test-id="cart-item-actions-after-title"
         @save-for-later="$emit('saveForLater', [item.id])"
@@ -163,6 +163,10 @@ const { isAuthenticated } = useUser();
 const canSaveForLater = computed(() => isAuthenticated.value && !props.hideControls?.includes("save-for-later"));
 
 const { localizedItemsErrors, setErrors } = useErrorsTranslator<ValidationErrorType>("validation_error");
+
+function canSaveItemForLater(item: PreparedLineItemType): boolean {
+  return canSaveForLater.value && !item.deleted;
+}
 
 function withLineItemId(route: RouteLocationRaw, lineItemId: string): RouteLocationRaw {
   if (typeof route === "string") {

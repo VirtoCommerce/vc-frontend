@@ -232,18 +232,21 @@ describe("VcLineItem quantity in a compact list", () => {
 });
 
 describe("VcLineItem compact price and properties", () => {
-  it.each([false, true])("shows the wide row's price when showPlacedPrice is %s", (showPlacedPrice) => {
-    const { wrapper } = mountRow({ row: { ...PRICED, actualPrice: ACTUAL_PRICE, showPlacedPrice } });
-    const [compact, , wide] = wrapper.findAllComponents(VcProductPrice).sort((a, b) => {
-      return Number(b.props("singleLine")) - Number(a.props("singleLine"));
-    });
+  it.each([
+    { layout: "compact card", place: ".vc-line-item__unit-price", showPlacedPrice: false, actualPrice: LIST_PRICE },
+    { layout: "compact card", place: ".vc-line-item__unit-price", showPlacedPrice: true, actualPrice: ACTUAL_PRICE },
+    { layout: "wide row", place: ".vc-line-item__price", showPlacedPrice: false, actualPrice: LIST_PRICE },
+    { layout: "wide row", place: ".vc-line-item__price", showPlacedPrice: true, actualPrice: ACTUAL_PRICE },
+  ])(
+    "shows $actualPrice.formattedAmount in the $layout when showPlacedPrice is $showPlacedPrice",
+    ({ place, showPlacedPrice, actualPrice }) => {
+      const { wrapper } = mountRow({ row: { ...PRICED, actualPrice: ACTUAL_PRICE, showPlacedPrice } });
+      const price = wrapper.get(place).getComponent(VcProductPrice);
 
-    expect(compact.props("singleLine")).toBe(true);
-    expect([compact.props("listPrice"), compact.props("actualPrice")]).toEqual([
-      wide.props("listPrice"),
-      wide.props("actualPrice"),
-    ]);
-  });
+      expect(price.props("listPrice")).toEqual(LIST_PRICE);
+      expect(price.props("actualPrice")).toEqual(actualPrice);
+    },
+  );
 
   it("shows a placed price that has no list price", () => {
     const { wrapper } = mountRow({ row: { withPrice: true, showPlacedPrice: true, actualPrice: ACTUAL_PRICE } });
@@ -441,27 +444,37 @@ describe("VcLineItem lower part of the compact card", () => {
     { title: "a total alone", row: TOTALED, slots: "", expected: [] },
     { title: "a price and a total", row: { ...PRICED, ...TOTALED }, slots: "", expected: ["with-meta"] },
     { title: "a control and a status", row: {}, slots: CONTROL + STATUS, expected: ["with-meta"] },
-    { title: "a deleted item with a control", row: { deleted: true }, slots: CONTROL, expected: ["mobile-row-empty"] },
-    { title: "a deleted item with a total", row: { deleted: true, ...TOTALED }, slots: CONTROL, expected: [] },
+    {
+      title: "a deleted item with a control",
+      row: { deleted: true },
+      slots: CONTROL,
+      expected: ["total-first", "mobile-row-empty"],
+    },
+    {
+      title: "a deleted item with a total",
+      row: { deleted: true, ...TOTALED },
+      slots: CONTROL,
+      expected: ["total-first"],
+    },
     {
       title: "a deleted item with a total and a status",
       row: { deleted: true, ...TOTALED },
       slots: CONTROL + STATUS,
-      expected: ["with-meta"],
+      expected: ["total-first", "with-meta"],
     },
     {
       title: "a readonly row with a total",
       list: { readonly: true },
       row: { ...PRICED, ...TOTALED, quantity: 2 },
       slots: CONTROL,
-      expected: ["with-quantity"],
+      expected: ["with-quantity", "total-first"],
     },
     {
       title: "a readonly row with a total and a status",
       list: { readonly: true },
       row: { ...PRICED, ...TOTALED, quantity: 2 },
       slots: CONTROL + STATUS,
-      expected: ["with-quantity", "with-meta"],
+      expected: ["with-quantity", "total-first", "with-meta"],
     },
   ])("marks the lines for $title", ({ list, row, slots, expected }) => {
     const { wrapper } = mountRow({ list, row, slots });

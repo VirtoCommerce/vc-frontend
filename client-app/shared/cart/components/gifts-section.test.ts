@@ -11,9 +11,17 @@ vi.mock("@/core/composables", async (importOriginal) => ({
   useBrowserTarget: () => ({ browserTarget: ref("_self") }),
 }));
 
+vi.mock("vue-i18n", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("vue-i18n")>()),
+  useI18n: () => ({
+    t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`,
+    n: String,
+  }),
+}));
+
 const createWrapper = createWrapperFactory(mount, GiftsSection, {
   global: {
-    mocks: { $t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`, $n: String },
+    mocks: { $t: (key: string) => key },
     components: { VcLineItems, VcLineItem, VcCheckbox },
     stubs: {
       VcWidget: { template: "<div><slot /></div>" },

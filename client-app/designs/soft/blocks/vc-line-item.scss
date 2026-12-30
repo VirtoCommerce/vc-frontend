@@ -27,21 +27,16 @@
     @apply gap-2 uppercase leading-[1.125rem] tracking-[0.06em] text-neutral-600;
   }
 
-  // Soft shows VcProductProperties through this token, over the kit's `hidden`.
+  // Soft shows VcProductProperties through the first token, over the kit's `hidden`. The second one keeps the chips
+  // inside the narrow card (vc-property.scss).
   &__compact-properties {
     --vc-product-properties-display: none;
+    --vc-property-chip-display: grid;
 
     #{$compact} & {
       @include line-item-compact {
         --vc-product-properties-display: flex;
       }
-    }
-
-    // In a chip too long for the narrow card, the name and the value get half each, and what one leaves free goes to
-    // the other. A text that still does not fit ends with an ellipsis. A direct rule, not a token of VcProperty: only
-    // this card lays the chip out so, and a fork's unlayered class overrides it anyway.
-    .vc-property--grouped {
-      @apply grid grid-cols-[repeat(2,minmax(0,max-content))];
     }
   }
 }

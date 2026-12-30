@@ -6,6 +6,14 @@ import { VcLineItem, VcLineItems } from "@/ui-kit/components/molecules";
 import OrderLineItems from "./order-line-items.vue";
 import type { OrderLineItemType } from "@/core/api/graphql/types";
 
+vi.mock("vue-i18n", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("vue-i18n")>()),
+  useI18n: () => ({
+    t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`,
+    n: String,
+  }),
+}));
+
 vi.mock("@/core/composables", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/composables")>()),
   useBrowserTarget: () => ({ browserTarget: ref("_self") }),
@@ -13,7 +21,7 @@ vi.mock("@/core/composables", async (importOriginal) => ({
 
 const createWrapper = createWrapperFactory(mount, OrderLineItems, {
   global: {
-    mocks: { $t: (key: string, params?: { quantity?: string }) => `${key} ${params?.quantity ?? ""}`, $n: String },
+    mocks: { $t: (key: string) => key },
     components: { VcLineItems, VcLineItem },
     stubs: {
       VcAddToCart: true,

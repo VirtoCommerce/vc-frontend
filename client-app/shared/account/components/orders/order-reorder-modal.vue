@@ -100,7 +100,6 @@
 
               <template #status>
                 <InStock
-                  class="order-reorder-modal__stock"
                   show-low-stock
                   :is-in-stock="item.line.product?.availabilityData.isInStock"
                   :quantity="item.line.product?.availabilityData.availableQuantity"

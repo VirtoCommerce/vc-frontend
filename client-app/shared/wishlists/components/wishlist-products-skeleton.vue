@@ -24,7 +24,7 @@ defineProps<IProps>();
   @apply @container;
 
   &__container {
-    @apply flex flex-col rounded border bg-additional-50 shadow-sm;
+    @apply flex flex-col rounded-[--vc-radius] border bg-additional-50 shadow-sm;
 
     @include line-item-compact {
       @apply gap-3 rounded-none border-0 bg-transparent shadow-none;
