@@ -171,13 +171,13 @@ describe("VcLineItems default look", () => {
               <vc-property-stub class="vc-line-item__property-price" label="ui_kit.labels.price_per_item" disabled="false"></vc-property-stub>
             </div>
             <div class="vc-line-item__price">
-              <vc-product-price-stub list-price="[object Object]" actual-price="[object Object]" disabled="false" align="end"></vc-product-price-stub>
+              <vc-product-price-stub listprice="[object Object]" actualprice="[object Object]" disabled="false" align="end"></vc-product-price-stub>
             </div>
             <div class="vc-line-item__mobile-row">
               <div class="vc-line-item__slot">
                 <div><i>default</i></div>
               </div>
-              <vc-product-price-stub class="vc-line-item__total" actual-price="[object Object]" align="end" disabled="false" truncate=""></vc-product-price-stub>
+              <vc-product-price-stub class="vc-line-item__total" actualprice="[object Object]" align="end" disabled="false" truncate=""></vc-product-price-stub>
             </div>
             <vc-button-stub aria-label="ui_kit.buttons.remove_from_cart" class="vc-line-item__remove-button" color="neutral" size="sm" variant="ghost" icon="delete-thin" data-test-id="remove-item-button" disabled="false"></vc-button-stub>
           </div>
