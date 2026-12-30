@@ -128,6 +128,15 @@ export type ExtensionCategoryMapType = {
   accountSecurity: ExtensionEntryType<Record<string, unknown>, never, () => boolean>;
   /** Widgets on Company › Info, between the company name and the addresses. */
   companyInfo: ExtensionEntryType<Record<string, unknown>, never, () => boolean>;
+  /**
+   * The add-card form on the account's payment methods page (`pages/account/payment-methods.vue`), per payment method that
+   * can save cards; registered under the payment method's code. The component emits `added` when the card is saved.
+   */
+  addCardForm: ExtensionEntryType<
+    { paymentMethodCode: string; setDefault: boolean },
+    never,
+    (paymentMethodCode: string) => boolean
+  >;
 };
 
 /** The parameter a category's `condition` accepts. */

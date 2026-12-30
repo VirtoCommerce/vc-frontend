@@ -1,0 +1,11 @@
+query GetCardPaymentMethods($storeId: String!, $cultureName: String) {
+  cardPaymentMethods(storeId: $storeId, cultureName: $cultureName) {
+    paymentMethodCode
+    name
+    logoUrl
+    publicParameters {
+      key
+      value
+    }
+  }
+}

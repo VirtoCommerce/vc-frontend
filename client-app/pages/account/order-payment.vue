@@ -42,7 +42,7 @@
                 :order="order"
                 :disabled="loading"
                 @success="success = true"
-                @fail="failure = true"
+                @fail="onCardPaymentFailed"
               />
 
               <PaymentProcessingCyberSource
@@ -97,7 +97,7 @@ import { useUserOrder } from "@/shared/account";
 import { OrderSummary, SelectPaymentMethodModal } from "@/shared/checkout";
 import { ContactAdministratorLink } from "@/shared/common";
 import { useModal } from "@/shared/modal";
-import { PaymentActionType, PaymentProcessingManual, PaymentProcessingRedirection } from "@/shared/payment";
+import { PaymentActionType, PaymentProcessingManual, PaymentProcessingRedirection, usePayment } from "@/shared/payment";
 import type { MemberAddressType, OrderPaymentMethodType, PaymentInType } from "@/core/api/graphql/types";
 import type { Optional } from "utility-types";
 import AddOrUpdateAddressModal from "@/shared/account/components/add-or-update-address-modal.vue";
@@ -116,12 +116,14 @@ interface IProps {
 
 const success = ref(false);
 const failure = ref(false);
+const refusedCard = ref<string>();
 const changeAddressLoading = ref(false);
 const changeMethodLoading = ref(false);
 
 const { t } = useI18n();
-const { loading, order, fetchShortOrder, fetchFullOrder, addOrUpdatePayment } = useUserOrder();
+const { loading, order, fetchShortOrder, fetchFullOrder, clearOrder, addOrUpdatePayment } = useUserOrder();
 const { openModal, closeModal } = useModal();
+const { selectedSavedCardId } = usePayment();
 const router = useRouter();
 
 usePageHead({
@@ -152,9 +154,18 @@ const payment = computed<PaymentInType | undefined>(() => order.value?.inPayment
 const paymentMethodType = computed<number | undefined>(() => payment.value?.paymentMethod?.paymentMethodType);
 const paymentMethodCode = computed<string | undefined>(() => payment.value?.paymentMethod?.code);
 
+function onCardPaymentFailed() {
+  // Read before the failure view replaces the form, which clears the choice.
+  refusedCard.value = selectedSavedCardId.value;
+  failure.value = true;
+}
+
 function tryAgain() {
   const url = new URL(globalThis.location.href);
   url.search = "";
+  if (refusedCard.value) {
+    url.searchParams.set("card", refusedCard.value);
+  }
   globalThis.history.replaceState({}, document.title, url.toString());
   location.reload();
 }
@@ -222,6 +233,8 @@ watch(success, async (value) => {
 
 watchEffect(async () => {
   if (props.orderId !== order.value?.id) {
+    // The order is shared between pages: without this the payment form would open for the one viewed before.
+    clearOrder();
     await fetchFullOrder({ id: props.orderId });
   } else if (order.value?.inPayments?.[0]?.isApproved) {
     // If the order is paid

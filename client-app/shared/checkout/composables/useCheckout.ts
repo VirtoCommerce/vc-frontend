@@ -141,7 +141,7 @@ export function _useCheckout(cartId?: string) {
 
   const { themeContext } = useThemeContext();
   const { pushHistoricalEvent } = useHistoricalEvents();
-  const { finalizePayment } = usePayment();
+  const { finalizePayment, selectedSavedCardId } = usePayment();
 
   const deliveryAddress = computed(() => shipment.value?.deliveryAddress);
   const isShippingMethodBopis = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
@@ -533,6 +533,9 @@ export function _useCheckout(cartId?: string) {
 
   async function completePlacedOrder(order: CustomerOrderType): Promise<void> {
     let orderPayed = false;
+    let paymentRefused = false;
+    // Read the saved card the buyer chose before the cart is refetched: the emptied cart closes the payment form, which clears the choice.
+    const chosenSavedCardId = selectedSavedCardId.value;
 
     try {
       // Only run the registered cart payment processor when the selected method actually
@@ -542,6 +545,8 @@ export function _useCheckout(cartId?: string) {
       // order that should not be paid from the cart.
       const result = canPayFromCart.value ? await finalizePayment(order) : undefined;
       orderPayed = result?.isSuccess ?? false;
+      // `null`: the form ran but got no payment, e.g. Accept.js rejected the card. `undefined`: no form paid here.
+      paymentRefused = result !== undefined && !orderPayed;
     } catch (e) {
       Logger.error(`${useCheckout.name}.${createOrderFromCart.name}.paymentProcessor`, e);
       placedOrder.value = null;
@@ -573,7 +578,20 @@ export function _useCheckout(cartId?: string) {
       analytics("purchase", order);
     }
 
-    await router.replace({ name: canPayNow.value && !orderPayed ? "CheckoutPayment" : "CheckoutCompleted" });
+    if (canPayNow.value && !orderPayed) {
+      // Keep the saved card the buyer chose in the cart: the payment page would otherwise select the default card. A
+      // refused payment is said there too, since the cart's payment form, which got the refusal, is gone.
+      const query = {
+        ...(chosenSavedCardId ? { card: chosenSavedCardId } : {}),
+        ...(paymentRefused ? { refused: "1" } : {}),
+      };
+      await router.replace({
+        name: "CheckoutPayment",
+        query: Object.keys(query).length ? query : undefined,
+      });
+    } else {
+      await router.replace({ name: "CheckoutCompleted" });
+    }
   }
 
   async function createOrderFromCart(): Promise<CustomerOrderType | null> {
