@@ -68,6 +68,15 @@ function applyFilters() {
   appliedFilterData.value = { ...filterData.value };
 }
 
+function copyFilterData(data: OrdersFilterDataType): OrdersFilterDataType {
+  return {
+    statuses: [...data.statuses],
+    customerNames: [...(data.customerNames ?? [])],
+    startDate: data.startDate,
+    endDate: data.endDate,
+  };
+}
+
 function resetFilterData() {
   filterData.value = { statuses: [], customerNames: [], startDate: undefined, endDate: undefined };
   appliedFilterData.value = { ...filterData.value };
@@ -215,11 +224,21 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     );
   });
 
-  function resetFilters() {
-    resetFilterData();
+  function selectCustomDateRange(startDate?: string, endDate?: string): void {
     selectedDateFilterType.value = dateFilterTypes.value[0];
-    selectedDateFilterType.value.startDate = undefined;
-    selectedDateFilterType.value.endDate = undefined;
+    selectedDateFilterType.value.startDate = startDate;
+    selectedDateFilterType.value.endDate = endDate;
+  }
+
+  // Sets both the popover draft and the applied filters.
+  function restoreFilters(data: OrdersFilterDataType): void {
+    filterData.value = copyFilterData(data);
+    appliedFilterData.value = copyFilterData(data);
+    selectCustomDateRange(data.startDate, data.endDate);
+  }
+
+  function resetFilters() {
+    restoreFilters({ statuses: [], customerNames: [] });
   }
 
   // A status chip applies at once, and the filters popover picks the change up as its own starting point.
@@ -255,9 +274,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     filterData.value = { ...appliedFilterData.value };
 
     if (item.fieldName === "startDate" || item.fieldName === "endDate") {
-      selectedDateFilterType.value = dateFilterTypes.value[0];
-      selectedDateFilterType.value.startDate = appliedFilterData.value?.startDate;
-      selectedDateFilterType.value.endDate = appliedFilterData.value?.endDate;
+      selectCustomDateRange(appliedFilterData.value.startDate, appliedFilterData.value.endDate);
     }
   }
 
@@ -273,6 +290,7 @@ export function useUserOrdersFilter(orderScope?: MaybeRef<OrderScopeType>) {
     applyFilters,
     resetFilters,
     resetFilterData,
+    restoreFilters,
     removeFilterChipsItem,
     toggleStatusFilter,
     setFacetsLocalization,

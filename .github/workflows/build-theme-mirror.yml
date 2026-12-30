@@ -51,7 +51,7 @@ jobs:
           esac
 
       - name: Set up Node 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
@@ -103,7 +103,7 @@ jobs:
       # environment, whatever blobSAS says. Set here only, so install never sees it.
       - name: Publish to Blob
         id: blobRelease
-        uses: VirtoCommerce/.github/actions/publish-blob-release@v3.1000.14
+        uses: VirtoCommerce/.github/actions/publish-blob-release@v3.1000.15
         env:
           BLOB_SAS: ${{ secrets.BLOB_TOKEN }}
         with:

@@ -255,7 +255,8 @@ A token an element sets on itself (`--vc-button-radius` on `.vc-input` and `.vc-
 overridden on that element's block, not on `html`: in the design's `blocks/<block>.scss`
 (`vc-input.scss`, `vc-date-range-input.scss`), or on that block in `_custom.scss`. Tooltips and
 dropdown menus set `--vc-popover-radius` on their popover the same way; set `--vc-tooltip-radius`
-and `--vc-dropdown-menu-radius` instead, on `html` as usual.
+and `--vc-dropdown-menu-radius` instead, on `html` as usual. `VcActionMenu` passes its radius to its
+popover as a prop, so it does not follow `--vc-popover-radius` either: set `--vc-action-menu-radius`.
 Soft's organization switcher and preferences menu set `--vc-popover-padding` and
 `--vc-popover-border-width` on `.organization-switcher` and `.preferences-menu` the same way (the preferences
 menu's padding in both designs), and their panels subtract both from the card's size (20rem × 50vh; 38.75rem,
@@ -316,7 +317,10 @@ are the theme's steps, which soft reshapes on the card: `--vc-shadow-lg-<n>` on 
 (`.vc-product-card--border.vc-product-card--view-mode--grid:hover`), `--vc-shadow-md-<n>` and, on hover,
 `--vc-shadow-lg-<n>` on a list row (`.vc-product-card--border.vc-product-card--view-mode--list`), and in dark also
 `--vc-shadow-inner-1` on a grid card. The frosted actions pill draws its rim from `--vc-shadow-default-<n>` on
-`.vc-product-actions--background`. Set them on the same selectors, restating dark.
+`.vc-product-actions--background`. Set them on the same selectors, restating dark. In light, the two parts of the grid
+card's hover shadow are `--vc-card-hover-shadow-1` and `--vc-card-hover-shadow-2`, set on `html[data-design="soft"]`; a
+linked VcItemCard's `--vc-item-card-hover-shadow` reads the same two, so set them there to change both cards. Dark reads
+neither.
 
 VcVariantPicker with `type="card"` reads `--vc-variant-picker-card-padding`, the space between the
 card's edge and its content (classic: `0.375rem` top and bottom, a side padding that grows with the
@@ -441,9 +445,9 @@ The store logo, `AppLogo` (`shared/layout/components/app-logo/`), picks its imag
 logo for dark backgrounds where that colour is dark (OKLab lightness below 0.6), the main logo elsewhere, in print and
 in a browser without style queries. It reads the colour from `--app-logo-bg-color`, which each surface sets on the
 element that paints behind the logo: `.bottom-header` and `.minimal-header` (`--header-bottom-bg-color`),
-`.secure-header` (`additional-50`) and `.app-footer__top` (`--footer-top-bg-color`). A design that paints the bottom
-header or the footer top in another colour sets that surface's own token in its block file, as soft does for its header
-glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
+`.secure-header` (`additional-50`), `.app-footer__top` (`--footer-top-bg-color`) and `.mobile-menu`
+(`--mobile-menu-bg-color`). A design that paints the bottom header or the footer top in another colour sets that
+surface's own token in its block file, as soft does for its header glass and its dark footer plate: `--bottom-header-logo-bg-color` on `.bottom-header`, `--app-footer-logo-bg-color` on
 `.app-footer__top`. The colour stated is the surface's opaque colour, even where it is painted see-through: the logo reads its lightness and ignores alpha, so `transparent` or a faint dark wash reads as dark. A preset, a Site Builder palette or a token that recolours a surface needs nothing: the logo follows the
 colour. A fork that repaints a surface with a rule of its own states the new colour beside it in `_custom.scss`:
 `.app-footer__top { background-color: …; --app-logo-bg-color: …; }`. To force one image on a surface, set
@@ -494,7 +498,9 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   preset's default, so a block that sets the same token on its own element (an app block, a design's
   block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
-- Soft's organizations, preferences and account panels paint with `--vc-plate-bg-color` (`additional-50` when unset), not
+- Soft's organizations, preferences and account panels, its action menus (`VcActionMenu`, through
+  `--vc-action-menu-bg-color`) and its item cards (`VcItemCard`, through `--vc-item-card-bg-color`)
+  paint with `--vc-plate-bg-color` (`additional-50` when unset), not
   `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
   `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
   `additional-50`.
@@ -553,6 +559,19 @@ too and replaces the dark value: restate the dark value in the same file on that
 The block's elements, for a rule a token does not cover: `__inner` (the padding and the size steps; the root is only
 the `auto` container), `__media`, `__plate` (the medallion), `__icon`, `__picture` (the drawing), `__content`,
 `__text`, `__description`, `__buttons`, `__hint`.
+
+### VcItemCard colour tokens
+
+Each falls back in the component (`theme` holds only the dark values, on `html.dark` in `_ui-kit-tokens.scss`), so a
+preset sets them on its `html` and a design on its `html[data-design]`. As above, a hover token set without `.dark`
+replaces the dark value too: restate it with `.dark` added, as soft does.
+
+| Token | What it changes | Light | Dark |
+| --- | --- | --- | --- |
+| `--vc-item-card-bg-color` | The card | `--color-additional-50` | The same |
+| `--vc-item-card-border-color` | Its outline | `--color-neutral-200` | The same |
+| `--vc-item-card-divider-color` | The line above its footer | `--color-neutral-200` | The same |
+| `--vc-item-card-hover-border-color` | The outline of a linked card under the pointer or keyboard focus | The border colour | `--color-neutral-300` |
 
 ### Drawing colour tokens
 
@@ -687,6 +706,7 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-heading-font-style` | Italic or upright bare `h1`–`h6` | `inherit` |
 | `--vc-heading-text-transform` | The letter case of bare `h1`–`h6` | `inherit` |
 | `--vc-heading-letter-spacing` | The letter spacing of bare `h1`–`h6` | `inherit` |
+| `--vc-action-menu-radius` | VcActionMenu panel corners | `var(--vc-radius)` |
 | `--vc-alert-radius` | VcAlert corners | `var(--vc-radius)` |
 | `--vc-badge-radius` | VcBadge corners | `var(--vc-radius)` |
 | `--vc-button-radius` | VcButton corners. VcInput and VcDateRangeInput set it on themselves for their buttons (see [Two ways a design changes the look](#two-ways-a-design-changes-the-look)) | `var(--vc-radius)` |
@@ -701,13 +721,17 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-input-label-font-size` | Field caption font size: VcInput, VcSelect, VcTextarea, VcDateRangeInput and VcDateRangePicker set it as `--vc-label-font-size` on their VcLabel | Not set: the label's own size |
 | `--vc-input-label-line-height` | Field caption line height, as `--vc-label-line-height`, beside `--vc-input-label-font-size` | Not set: the label's own line height |
 | `--vc-input-radius` | VcInput and VcDateRangeInput corners | `var(--vc-radius)` |
+| `--vc-item-card-hover-shadow` | VcItemCard shadow while a linked card is hovered or its link has keyboard focus | The `shadow-md` parts: `var(--vc-shadow-md-1), var(--vc-shadow-md-2)`; none in dark mode |
+| `--vc-item-card-radius` | VcItemCard corners | `var(--vc-radius)` |
 | `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
 | `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
+| `--vc-markdown-render-font-size` | VcMarkdownRender text size. `h1`–`h5` and tables keep their own sizes; `pre` stays at 85% of this one | `1rem` |
+| `--vc-markdown-render-line-height` | VcMarkdownRender text line height. `h1`–`h5`, tables and `pre` keep their own | `1.5` |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
 | `--vc-plate-radius` | Plate corners: soft's VcWidget, through `--vc-widget-radius`, and soft's header and footer plates | Not set: classic reads it nowhere |
-| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover | `var(--vc-radius)` |
+| `--vc-popover-radius` | VcPopover corners. VcTooltip and VcDropdownMenu set it on their popover; VcActionMenu does not read it | `var(--vc-radius)` |
 | `--vc-product-card-radius` | VcProductCard corners | `var(--vc-radius)` |
 | `--vc-product-image-radius` | VcProductImage corners | `var(--vc-radius)` |
 | `--vc-product-price-font-size` | VcProductPrice font size | `var(--vc-font-size-base)`; its size modifiers set their own |
@@ -749,6 +773,10 @@ thickness of VcScrollbar's bars where the browser draws `::-webkit-scrollbar` (C
 its thin bar, and iOS/iPadOS Safari draws overlay bars although it passes `@supports selector(::-webkit-scrollbar)`.
 Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads it to centre its bar in the card's
 end padding.
+
+Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`
+and of the notifications, lists and coupons pages.
 
 ### Where a design's value goes
 

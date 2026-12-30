@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Aktionen",
+      "actions_for": "Aktionen für {name}",
       "notifications": "Benachrichtigungen",
       "user_name": "Benutzername",
       "password": "Passwort",
@@ -355,6 +356,7 @@
           "switching_back": "Wechsle zurück…",
           "no_results": "Keine Ergebnisse gefunden",
           "organization_locked_tooltip": "Diese Organisation ist gesperrt. Wenden Sie sich für Zugriff an Ihren Administrator.",
+          "organization_switch_refused": "Sie können nicht zur Organisation {organizationName} wechseln",
           "search_organizations": "Organisationen suchen",
           "dark_mode": {
             "system": "Design: automatisch",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Ihr Konto wurde vorübergehend gesperrt. Bitte versuchen Sie es später erneut",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Ihr Zugriff auf diese Organisation wurde gesperrt. Bitte wenden Sie sich an Ihren Organisationsadministrator",
+          "invalid_organization_id": "Sie können nicht zu dieser Organisation wechseln",
+          "user_invitation_pending_in_organization": "Ihre Einladung zu dieser Organisation wurde noch nicht angenommen",
+          "user_is_rejected_in_organization": "Ihr Zugriff auf diese Organisation wurde abgelehnt. Bitte wenden Sie sich an Ihren Organisationsadministrator",
+          "user_is_removed_from_organization": "Ihr Zugriff auf diese Organisation wurde entfernt",
           "user_cannot_login_in_store": "Zugriff verweigert. Sie können sich nicht im aktuellen Geschäft anmelden",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Benutzer nicht gefunden. Bitte stellen Sie sicher, dass Sie die richtigen Informationen eingegeben haben",
@@ -663,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Läuft ab",
+        "expires_on": "Läuft am {date} ab",
         "click_to_copy": "Zum Kopieren anklicken",
         "clipboard_success": "Gutschein erfolgreich kopiert",
         "tap_to_copy": "Zum Kopieren tippen"
@@ -1185,7 +1192,8 @@
         "remove_list_button": "Liste entfernen",
         "make_private_button": "Privat machen",
         "share_button": "Teilen",
-        "last_modified_label": "Zuletzt geändert: {date}"
+        "last_modified_label": "Zuletzt geändert: {date}",
+        "items_count": "Keine Artikel | {n} Artikel | {n} Artikel"
       },
       "list_details": {
         "add_all_to_cart_button": "Alles in den Warenkorb",

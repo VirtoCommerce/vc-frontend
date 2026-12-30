@@ -51,7 +51,7 @@ const ButtonStub = defineComponent({
   template: `<button type="button" @click="$emit('click', $event)"><slot /></button>`,
 });
 
-const TOGGLE = '[data-test-id="order-CO-1-items-button"]';
+const TOGGLE = '[data-test-id="order-CO-1-items-icon-button"]';
 
 function lineItem(id: string, name: string, sku: string, quantity = 1, isGift = false): OrderLineItemType {
   return { id, name, sku, quantity, isGift, imageUrl: "", placedPrice: { amount: 1 } } as unknown as OrderLineItemType;
@@ -75,7 +75,7 @@ function createOrder(overrides: Partial<CustomerOrderType> = {}): CustomerOrderT
 
 function mountRow(props: Partial<InstanceType<typeof OrdersListRow>["$props"]> = {}, tooltip = TooltipStub) {
   return mount(OrdersListRow, {
-    props: { order: createOrder(), orderScope: "private", card: true, ...props },
+    props: { order: createOrder(), orderScope: "private", ...props },
     global: {
       stubs: {
         VcTooltip: tooltip,
@@ -120,7 +120,7 @@ describe("OrdersListRow", () => {
   });
 
   it("opens the order on a click anywhere in the row", async () => {
-    const wrapper = mountRow({ card: false });
+    const wrapper = mountRow();
 
     await wrapper.find("td").trigger("click");
 
@@ -128,22 +128,13 @@ describe("OrdersListRow", () => {
   });
 
   it("leaves a button to itself when its handler replaces the clicked icon", () => {
-    const wrapper = mountRow({ card: false });
-    const button = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]').element;
+    const wrapper = mountRow();
+    const button = wrapper.find(TOGGLE).element;
     const icon = document.createElement("span");
 
     button.append(icon);
     button.addEventListener("click", () => icon.remove());
     icon.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-
-    expect(goToOrderDetails).not.toHaveBeenCalled();
-  });
-
-  it("leaves clicks inside the opened lines of a card to the lines", async () => {
-    const wrapper = mountRow();
-
-    await wrapper.find(TOGGLE).trigger("click");
-    await wrapper.findComponent(OrderLinesPreview).trigger("click");
 
     expect(goToOrderDetails).not.toHaveBeenCalled();
   });
@@ -221,7 +212,7 @@ describe("OrdersListRow", () => {
     });
     const wrapper = mountRow({ order });
 
-    expect(wrapper.text()).toContain('pages.account.orders.quick_list.items{"n":"1"}');
+    expect(wrapper.find(TOGGLE).attributes("aria-label")).toBe('pages.account.orders.quick_list.items{"n":"1"}');
     expect(wrapper.text()).toContain('pages.account.orders.quick_list.units{"n":"2"}');
     expect(wrapper.findComponent(OrderThumbnails).props("items")).toHaveLength(1);
     expect((await expand(wrapper)).props("items").map((item: OrderLineItemType) => item.id)).toEqual(["1"]);
@@ -244,8 +235,8 @@ describe("OrdersListRow", () => {
   });
 
   it("names the square row button by its item count and opens the lines in a row of their own", async () => {
-    const wrapper = mountRow({ card: false });
-    const iconButton = wrapper.find('[data-test-id="order-CO-1-items-icon-button"]');
+    const wrapper = mountRow();
+    const iconButton = wrapper.find(TOGGLE);
 
     expect(iconButton.attributes("aria-label")).toBe('pages.account.orders.quick_list.items{"n":"2"}');
 
@@ -256,12 +247,10 @@ describe("OrdersListRow", () => {
     expect(iconButton.attributes("aria-expanded")).toBe("true");
   });
 
-  it.each([true, false])("passes the keyword to the opened lines (card: %s)", async (card) => {
-    const wrapper = mountRow({ card, keyword: "bolt" });
+  it("passes the keyword to the opened lines", async () => {
+    const preview = await expand(mountRow({ keyword: "bolt" }));
 
-    await wrapper.find(card ? TOGGLE : '[data-test-id="order-CO-1-items-icon-button"]').trigger("click");
-
-    expect(wrapper.findComponent(OrderLinesPreview).props("keyword")).toBe("bolt");
+    expect(preview.props("keyword")).toBe("bolt");
   });
 
   it("turns the quick view off on phones", () => {
@@ -302,15 +291,13 @@ describe("OrdersListRow", () => {
     expect(wrapper.text()).not.toContain("more_items");
   });
 
-  it("opens the reorder popup for the order from the row and from the card", async () => {
-    for (const card of [false, true]) {
-      openModal.mockClear();
+  it("opens the reorder popup for the order", async () => {
+    openModal.mockClear();
 
-      await mountRow({ card }).find('[data-test-id="order-CO-1-reorder-button"]').trigger("click");
+    await mountRow().find('[data-test-id="order-CO-1-reorder-button"]').trigger("click");
 
-      expect(openModal).toHaveBeenCalledWith(
-        expect.objectContaining({ props: { order: expect.objectContaining({ number: "CO-1" }) } }),
-      );
-    }
+    expect(openModal).toHaveBeenCalledWith(
+      expect.objectContaining({ props: { order: expect.objectContaining({ number: "CO-1" }) } }),
+    );
   });
 });

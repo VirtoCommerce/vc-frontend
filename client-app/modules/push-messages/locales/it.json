@@ -16,6 +16,7 @@
     "show_unread_only": "Mostra solo non letti",
     "mark_as_read": "Segna come letto",
     "mark_as_unread": "Segna come non letto",
+    "unread": "Non letto",
     "empty_states": {
       "caught_up": {
         "title": "Sei in pari",

@@ -184,7 +184,7 @@ async function selectOrganization(organizationId: string): Promise<void> {
 
   contactOrganizationId.value = organizationId;
 
-  const succeeded = await trySwitch(organizationId);
+  const succeeded = await trySwitch(organizationId, target?.name);
 
   if (!succeeded) {
     contactOrganizationId.value = user.value?.contact?.organizationId;

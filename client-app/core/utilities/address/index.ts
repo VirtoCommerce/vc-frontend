@@ -1,4 +1,5 @@
 import { cloneDeep as clone, isEqual, pick } from "lodash-es";
+import { toCSV } from "../common";
 import type { AnyAddressType } from "../../types";
 import type { InputMemberAddressType, MemberAddressType } from "@/core/api/graphql/types";
 
@@ -17,6 +18,35 @@ export function toInputAddress(address: AnyAddressType): InputMemberAddressType 
 export function getAddressName(address: AnyAddressType): string {
   const { countryCode, regionName, city, line1 } = address;
   return [countryCode, regionName, city, line1].filter(Boolean).join(", ");
+}
+
+/** The person of the address, or the address's own name without one. */
+export function getAddressRecipient(address: Pick<MemberAddressType, "firstName" | "lastName" | "name">): string {
+  return toCSV([address.firstName, address.lastName], " ") || address.name || "";
+}
+
+/** The recipient, or the organization without one. */
+export function getAddressee(
+  address: Pick<MemberAddressType, "firstName" | "lastName" | "name" | "organization">,
+): string {
+  return getAddressRecipient(address) || address.organization || "";
+}
+
+/**
+ * Splits an address for a card whose title may be cut: the title is the city and the region, the lines are the rest.
+ * Without them the street, then the country, becomes the title. No part is repeated and no line is empty.
+ */
+export function splitAddress(
+  address: Pick<MemberAddressType, "line1" | "line2" | "city" | "regionName" | "postalCode">,
+  country?: string | null,
+): { title: string; lines: string[] } {
+  const [title = "", ...lines] = [
+    toCSV([address.city, address.regionName]),
+    toCSV([address.line1, address.line2]),
+    toCSV([country, address.postalCode]),
+  ].filter(Boolean);
+
+  return { title, lines };
 }
 
 export function stringifyAddress(address?: AnyAddressType | null): string {

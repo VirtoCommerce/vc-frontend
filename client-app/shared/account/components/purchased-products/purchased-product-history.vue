@@ -27,7 +27,7 @@
           :title="$t('pages.account.orders.quick_list.order_label')"
           row-header
         >
-          <VcLink :to="getOrderRoute(item)" :target="linkTarget" :rel="linkRel">{{ item.orderNumber }}</VcLink>
+          <VcLink :to="getOrderRoute(item.orderId)" :target="linkTarget" :rel="linkRel">{{ item.orderNumber }}</VcLink>
         </VcTableColumn>
 
         <VcTableColumn id="orderDate" v-slot="{ item }" :title="$t('pages.account.orders.date_label')" width="8rem">
@@ -68,7 +68,7 @@
           >
             <VcLink
               class="purchased-product-history__number"
-              :to="getOrderRoute(item)"
+              :to="getOrderRoute(item.orderId)"
               :target="linkTarget"
               :rel="linkRel"
             >
@@ -113,15 +113,13 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useBrowserTarget } from "@/core/composables";
-import { BrowserTargetType } from "@/core/enums";
-import { ROUTES } from "@/router/routes/constants";
 import { useComponentId } from "@/ui-kit/composables";
+import { getLinkRel } from "@/ui-kit/utilities";
+import { getOrderRoute, useOrderLinkTarget } from "../../composables/useOrderLink";
 import { usePurchasedProductOrdersByScope } from "../../composables/usePurchasedProductsByScope";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
 import type { PurchasedProductOrderFragment } from "@/core/api/graphql/types";
-import type { RouteLocationRaw } from "vue-router";
 
 interface IEmits {
   (event: "showOrders"): void;
@@ -135,8 +133,6 @@ interface IProps {
 const emit = defineEmits<IEmits>();
 
 const props = defineProps<IProps>();
-
-const { browserTarget } = useBrowserTarget();
 
 const titleId = useComponentId("purchased-product-history-title");
 
@@ -152,12 +148,8 @@ const rows = computed(() => orders.value.map((order, index) => ({ ...order, id: 
 
 const ordersCount = computed(() => new Set(orders.value.map((order) => order.orderId)).size);
 
-const linkTarget = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "_blank" : undefined));
-const linkRel = computed(() => (browserTarget.value === BrowserTargetType.BLANK ? "noopener noreferrer" : undefined));
-
-function getOrderRoute(order: PurchasedProductOrderFragment): RouteLocationRaw {
-  return { name: ROUTES.ORDER_DETAILS.NAME, params: { orderId: order.orderId } };
-}
+const linkTarget = useOrderLinkTarget();
+const linkRel = computed(() => getLinkRel(linkTarget.value));
 
 function getRowClass(order: PurchasedProductOrderFragment): Record<string, boolean> {
   return { "purchased-product-history__row--cancelled": order.isCancelled };

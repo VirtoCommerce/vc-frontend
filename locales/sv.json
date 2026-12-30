@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Åtgärder",
+      "actions_for": "Åtgärder för {name}",
       "notifications": "Meddelanden",
       "user_name": "Användarnamn",
       "password": "Lösenord",
@@ -355,6 +356,7 @@
           "switching_back": "Byter tillbaka…",
           "no_results": "Inga resultat hittades",
           "organization_locked_tooltip": "Den här organisationen är låst. Kontakta din administratör för åtkomst.",
+          "organization_switch_refused": "Du kan inte byta till organisationen {organizationName}",
           "search_organizations": "Sök organisationer",
           "dark_mode": {
             "system": "Tema: automatiskt",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Ditt konto har tillfälligt låsts. Vänligen försök igen senare.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Din åtkomst till den här organisationen har blockerats. Kontakta din organisationsadministratör",
+          "invalid_organization_id": "Du kan inte byta till den här organisationen",
+          "user_invitation_pending_in_organization": "Din inbjudan till den här organisationen har inte accepterats än",
+          "user_is_rejected_in_organization": "Din åtkomst till den här organisationen har avvisats. Kontakta din organisationsadministratör",
+          "user_is_removed_from_organization": "Din åtkomst till den här organisationen har tagits bort",
           "user_cannot_login_in_store": "Åtkomst nekad. Du kan inte logga in i den aktuella butiken",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Användaren hittades inte. Kontrollera att du har angett korrekt information",
@@ -663,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Går ut",
+        "expires_on": "Går ut {date}",
         "click_to_copy": "Klicka för att kopiera",
         "clipboard_success": "Kupong kopierad",
         "tap_to_copy": "Tryck för att kopiera"
@@ -1185,7 +1192,8 @@
         "remove_list_button": "Ta bort lista",
         "make_private_button": "Gör privat",
         "share_button": "Dela",
-        "last_modified_label": "Senast ändrad: {date}"
+        "last_modified_label": "Senast ändrad: {date}",
+        "items_count": "Inga artiklar | {n} artikel | {n} artiklar"
       },
       "list_details": {
         "add_all_to_cart_button": "Lägg till alla i kundvagn",

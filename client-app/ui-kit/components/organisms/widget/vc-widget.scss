@@ -3,6 +3,17 @@
   $collapsible: "";
   $collapsed: "";
 
+  @mixin seamless {
+    --p-x: 0;
+    --border-width: 0;
+    --bg-color: transparent;
+    --radius: 0;
+    --inner-radius: 0;
+    --body-radius: 0;
+
+    @apply divide-none shadow-none;
+  }
+
   --p-x: var(--vc-widget-padding-x, theme("padding.4"));
   --border-width: var(--vc-widget-border-width, 1px);
   --border-color: var(--vc-widget-border-color, theme("colors.neutral.200"));
@@ -104,18 +115,24 @@
   }
 
   &--seamless {
-    --p-x: 0;
-    --border-width: 0;
-    --bg-color: transparent;
-    --radius: 0;
-    --inner-radius: 0;
-    --body-radius: 0;
-
-    @apply divide-none shadow-none;
+    @include seamless;
 
     @media (width < theme("screens.md")) {
       .vc-container & {
         @apply mx-0;
+      }
+    }
+  }
+
+  // One modifier per name of BREAKPOINTS (`seamlessBelow`); vc-widget.test.ts holds the list to it.
+  @each $breakpoint in "xs", "sm", "md", "lg", "xl", "2xl" {
+    &--seamless-below--#{$breakpoint} {
+      @media (width < theme("screens.#{$breakpoint}")) {
+        @include seamless;
+
+        .vc-container & {
+          @apply mx-0;
+        }
       }
     }
   }
