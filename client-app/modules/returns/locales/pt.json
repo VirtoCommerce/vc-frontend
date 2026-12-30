@@ -57,6 +57,8 @@
         "returnable": "Devolvível",
         "quantity": "Quantidade"
       },
+      "ordered_count": "Pedido: {count}",
+      "returnable_count": "Devolvível: {count}",
       "quantity_for": "Quantidade a devolver de {name}",
       "continue": "Continuar",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "Data",
         "status": "Estado",
         "quantity": "Qtd."
-      }
+      },
+      "units": "Nenhuma unidade | {n} unidade | {n} unidades"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "Motivo do cancelamento",
     "reject_reason": "Motivo da recusa",
     "cancel_button": "Cancelar devolução",
+    "requested_count": "Solicitado: {count}",
+    "approved_count": "Aprovado: {count}",
     "columns": {
       "requested": "Solicitado",
       "approved": "Aprovado"

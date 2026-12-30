@@ -16,6 +16,7 @@
     "show_unread_only": "Mostrar solo no leídos",
     "mark_as_read": "Marcar como leído",
     "mark_as_unread": "Marcar como no leído",
+    "unread": "No leído",
     "empty_states": {
       "caught_up": {
         "title": "Estás al día",

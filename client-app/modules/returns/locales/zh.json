@@ -57,6 +57,8 @@
         "returnable": "可退数量",
         "quantity": "退货数量"
       },
+      "ordered_count": "已订购：{count}",
+      "returnable_count": "可退数量：{count}",
       "quantity_for": "{name} 的退货数量",
       "continue": "继续",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "日期",
         "status": "状态",
         "quantity": "数量"
-      }
+      },
+      "units": "无数量 | {n} 件 | {n} 件"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "取消原因",
     "reject_reason": "拒绝原因",
     "cancel_button": "取消退货",
+    "requested_count": "申请数量：{count}",
+    "approved_count": "批准数量：{count}",
     "columns": {
       "requested": "申请数量",
       "approved": "批准数量"

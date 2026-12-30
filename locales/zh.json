@@ -670,6 +670,7 @@
       },
       "promotion_coupons": {
         "expires": "到期",
+        "expires_on": "{date} 到期",
         "click_to_copy": "点击复制",
         "clipboard_success": "优惠券已复制",
         "tap_to_copy": "点击复制"
@@ -1192,7 +1193,8 @@
         "remove_list_button": "删除列表",
         "make_private_button": "设为私人",
         "share_button": "分享",
-        "last_modified_label": "最后修改：{date}"
+        "last_modified_label": "最后修改：{date}",
+        "items_count": "无商品 | {n} 件商品 | {n} 件商品"
       },
       "list_details": {
         "add_all_to_cart_button": "全部加入购物车",
@@ -1959,7 +1961,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "添加新"
+          "add_new_address_mobile": "添加新",
+          "save_logo": "保存公司标志"
         },
         "empty_states": {
           "no_addresses": {
@@ -1986,6 +1989,7 @@
           "invite_members": "邀请成员",
           "invite": "邀请",
           "reset_search": "重置搜索",
+          "remove_filter": "移除过滤器：{value}",
           "edit_role": "编辑角色",
           "login_on_behalf": "代表登录",
           "block_user": "封锁用户",

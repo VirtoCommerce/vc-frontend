@@ -670,6 +670,7 @@
       },
       "promotion_coupons": {
         "expires": "有効期限",
+        "expires_on": "有効期限: {date}",
         "click_to_copy": "コピーするにはクリック",
         "clipboard_success": "クーポンをコピーしました",
         "tap_to_copy": "タップしてコピー"
@@ -1192,7 +1193,8 @@
         "remove_list_button": "リストを削除",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "商品なし | {n} 点 | {n} 点"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
@@ -1959,7 +1961,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "新規追加"
+          "add_new_address_mobile": "新規追加",
+          "save_logo": "会社ロゴを保存"
         },
         "empty_states": {
           "no_addresses": {
@@ -1986,6 +1989,7 @@
           "invite_members": "メンバーを招待",
           "invite": "招待",
           "reset_search": "検索をリセット",
+          "remove_filter": "フィルターを削除: {value}",
           "edit_role": "役割を編集",
           "login_on_behalf": "代理ログイン",
           "block_user": "ユーザーをブロック",

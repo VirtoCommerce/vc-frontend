@@ -84,6 +84,18 @@ describe("VcItemCard link", () => {
     },
   );
 
+  it.each([
+    ["a route", { to: ROUTE }, "a"],
+    ["an external address", { externalLink: "https://example.com/1" }, "a"],
+    ["no link", {}, "span"],
+  ])("gives the full text of a cut title with %s", (_, linkProps, tag) => {
+    const title = mountCard({ props: { title: "PurchaseOrder_2026_12_01", ...linkProps } }).get("[title]");
+
+    expect(title.element.localName).toBe(tag);
+    expect(title.attributes("title")).toBe("PurchaseOrder_2026_12_01");
+    expect(title.text()).toBe("PurchaseOrder_2026_12_01");
+  });
+
   it("replaces the title and its link with #title", () => {
     const wrapper = mountCard({ props: { title: "CO-1", to: ROUTE }, slots: { title: "Custom" } });
 

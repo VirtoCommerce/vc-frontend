@@ -17,6 +17,7 @@ const meta: Meta<typeof VcItemCard> = {
           "One item of a list: an order, an address, a member. For products use `VcProductCard` or `VcLineItem`.",
           "",
           "- With `to` or `externalLink` the whole card is a link named by its title. Only `#actions` and the default slot lie above that link, so controls work there; `#prepend`, `#description`, `#value` and `#status` lie under it, so keep controls and tooltips out of them.",
+          "- `title` takes one line and is cut with an ellipsis; the full text is in the native tooltip. Touch screens have no tooltip: when the card has no link to open, keep a long text in `description`, or in `#title`, which wraps.",
           "- `@click` on a card without a link works with a mouse only. To open something, use `to`, or put a button in `#title`.",
           "- The card has no expand control and no selection control of its own.",
           "- `disabled` dims the card and drops its link; disable the controls in your slots yourself. The dimming is visual only: give the reason as text too, for example in `#status`.",
