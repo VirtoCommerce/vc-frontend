@@ -670,6 +670,7 @@
       },
       "promotion_coupons": {
         "expires": "Går ut",
+        "expires_on": "Går ut {date}",
         "click_to_copy": "Klicka för att kopiera",
         "clipboard_success": "Kupong kopierad",
         "tap_to_copy": "Tryck för att kopiera"
@@ -1192,7 +1193,8 @@
         "remove_list_button": "Ta bort lista",
         "make_private_button": "Gör privat",
         "share_button": "Dela",
-        "last_modified_label": "Senast ändrad: {date}"
+        "last_modified_label": "Senast ändrad: {date}",
+        "items_count": "Inga artiklar | {n} artikel | {n} artiklar"
       },
       "list_details": {
         "add_all_to_cart_button": "Lägg till alla i kundvagn",
@@ -1959,7 +1961,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Lägg till ny"
+          "add_new_address_mobile": "Lägg till ny",
+          "save_logo": "Spara företagslogotyp"
         },
         "empty_states": {
           "no_addresses": {
@@ -1986,6 +1989,7 @@
           "invite_members": "Bjud in medlemmar",
           "invite": "Bjud in",
           "reset_search": "Återställ sökning",
+          "remove_filter": "Ta bort filter: {value}",
           "edit_role": "Redigera roll",
           "login_on_behalf": "Logga in å andras vägnar",
           "block_user": "Blockera användare",

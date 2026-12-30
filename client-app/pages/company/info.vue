@@ -1,527 +1,78 @@
 <template>
-  <div>
+  <div class="info">
     <VcTypography tag="h1">
       {{ $t("pages.company.info.title") }}
     </VcTypography>
 
-    <div class="space-y-5">
-      <div class="flex flex-col gap-5 lg:flex-row">
-        <!-- Company name block -->
-        <VcWidget size="lg" class="grow">
-          <VcInput
-            v-model="organizationName"
-            :disabled="!canEditOrganization || loadingOrganization || loadingUser"
-            :error="!!errors[0]"
-            :message="errors[0]"
-            :label="$t('pages.company.info.labels.company_name')"
-            autocomplete="off"
-            maxlength="64"
-            name="organization-name"
-          >
-            <template v-if="canEditOrganization" #append>
-              <VcButton
-                :disabled="!meta.valid || !meta.dirty"
-                :loading="loadingOrganization || loadingUser"
-                class="flex-none"
-                icon="save-v2"
-                @click="saveOrganizationName"
-              />
-            </template>
-          </VcInput>
-        </VcWidget>
+    <div v-if="organization" class="info__content">
+      <div class="info__details">
+        <CompanyNameEditor
+          class="info__name"
+          :organization-id="organization.id"
+          :name="organization.name"
+          :editable="canEditOrganization"
+          :loading="loadingUser"
+        />
 
-        <VcWidget v-if="canEditOrganization" size="lg" class="lg:w-7/12">
-          <div class="flex flex-col gap-4 xs:flex-row">
-            <div class="grow">
-              <VcLabel>
-                {{ $t("pages.company.info.labels.company_logo") }}
-              </VcLabel>
-
-              <div v-if="!fileOptions.unavailable" class="mt-2 text-xxs text-neutral">
-                {{ fileRequirements(fileOptions.allowedExtensions, fileOptions.maxFileSize, fileOptions.maxFileCount) }}
-              </div>
-            </div>
-
-            <VcFilePicker
-              :disabled="loadingOrganizationLogo || uploadingOrganizationLogo || loadingUser || fileOptions.unavailable"
-              :files="files"
-              class="xs:w-6/12 xs:flex-none"
-              v-bind="fileOptions"
-              @add-files="onAddFiles"
-            >
-              <template v-if="newLogoUrl" #custom="{ openFilePicker }">
-                <div class="flex items-center gap-3">
-                  <div class="flex h-17 grow items-center justify-center rounded-[--vc-radius] border p-2 xs:max-w-56">
-                    <VcImage
-                      :alt="$t('pages.company.info.labels.company_logo')"
-                      :src="newLogoUrl"
-                      class="max-h-full max-w-full"
-                    />
-                  </div>
-
-                  <VcButton icon="edit" :loading="uploadingOrganizationLogo" @click="openFilePicker" />
-
-                  <VcButton
-                    v-if="whiteLabelingLogoUrl !== newLogoUrl"
-                    icon="save-v2"
-                    class="flex-none"
-                    :loading="loadingOrganizationLogo"
-                    @click="saveOrganizationLogo"
-                  />
-
-                  <VcButton
-                    v-else
-                    icon="delete-thin"
-                    class="flex-none"
-                    :disabled="!isOrganizationLogoUploaded"
-                    :loading="loadingOrganizationLogo"
-                    @click="openDeleteLogoModal"
-                  />
-                </div>
-              </template>
-
-              <VcButton v-if="!newLogoUrl" color="secondary" size="xs" tag="span">
-                {{ $t("ui_kit.file_uploader.browse") }}
-              </VcButton>
-            </VcFilePicker>
-          </div>
-
-          <div class="mt-1.5 empty:hidden">
-            <VcAlert v-if="hasFailedFiles" color="danger" variant="solid-light" size="sm" icon>
-              {{ files[0].errorMessage }}
-            </VcAlert>
-
-            <VcAlert v-else-if="fileOptions.unavailable" color="warning" variant="soft" size="sm" icon>
-              {{ $t("ui_kit.file_uploader.errors.unavailable") }}
-            </VcAlert>
-          </div>
-        </VcWidget>
+        <CompanyLogoEditor
+          v-if="canEditOrganization"
+          class="info__logo"
+          :organization-id="organization.id"
+          :loading="loadingUser"
+        />
       </div>
 
       <ExtensionPointList :category="EXTENSION_CATEGORIES.companyInfo" />
 
-      <!-- Content block -->
-      <VcWidget size="lg">
-        <div v-if="addresses.length || loadingAddresses" class="mb-4 flex flex-row items-center justify-between gap-3">
-          <VcTypography tag="h2" variant="h3">
-            {{ $t("pages.company.info.content_header") }}
-          </VcTypography>
-
-          <VcButton
-            v-if="canEditOrganization"
-            size="sm"
-            variant="outline"
-            @click="openAddOrUpdateCompanyAddressModal()"
-          >
-            <span class="sm:hidden">{{ $t("pages.company.info.buttons.add_new_address_mobile") }}</span>
-
-            <span class="hidden sm:inline">{{ $t("pages.company.info.buttons.add_new_address") }}</span>
-          </VcButton>
-        </div>
-
-        <VcEmptyView
-          v-if="!addresses.length && !loadingAddresses"
-          icon="addresses"
-          size="md"
-          :text="$t('pages.company.info.empty_states.no_addresses.title')"
-          :description="$t('pages.company.info.empty_states.no_addresses.description')"
-        >
-          <template v-if="canEditOrganization" #button>
-            <VcButton prepend-icon="plus" @click="openAddOrUpdateCompanyAddressModal()">
-              {{ $t("pages.company.info.buttons.add_new_address") }}
-            </VcButton>
-          </template>
-        </VcEmptyView>
-
-        <div v-else>
-          <VcTable
-            :columns="columns"
-            :description="$t('pages.company.info.meta.table_description')"
-            :items="addresses"
-            :loading="loadingAddresses"
-            :page="page"
-            :pages="pages"
-            :sort="sort"
-            bordered
-            mobile-breakpoint="lg"
-            mobile-cards
-            @header-click="applySorting"
-            @page-changed="onPageChange"
-          >
-            <template #mobile-item="{ item }">
-              <CompanyAddressCard :address="item">
-                <template #actions>
-                  <AddressDropdownMenu
-                    v-if="canEditOrganization"
-                    :address="item"
-                    :aria-label="getMenuLabel(item)"
-                    compact
-                    @delete="openDeleteAddressModal(item)"
-                    @edit="openAddOrUpdateCompanyAddressModal(item)"
-                    @toggle-favorite="toggleFavoriteAddress(item.isFavorite, item.id)"
-                  />
-                </template>
-              </CompanyAddressCard>
-            </template>
-
-            <template #desktop-body>
-              <tr v-for="address in addresses" :key="address.id" class="even:bg-neutral-50">
-                <td class="px-4 py-3 text-center">
-                  <VcTooltip placement="bottom-start" width="max-content">
-                    <template #trigger>
-                      <VcIcon
-                        :class="[
-                          'cursor-pointer',
-                          {
-                            'text-neutral-400': !address.isFavorite,
-                            'text-primary': address.isFavorite,
-                          },
-                        ]"
-                        name="whishlist"
-                        size="md"
-                        @click="toggleFavoriteAddress(address.isFavorite, address.id)"
-                      />
-                    </template>
-
-                    <template #content>
-                      {{
-                        address.isFavorite
-                          ? $t("pages.company.info.remove_from_favorites")
-                          : $t("pages.company.info.add_to_favorites")
-                      }}
-                    </template>
-                  </VcTooltip>
-                </td>
-
-                <td class="px-5 py-3">
-                  <span>{{ address.line1 }}</span>
-
-                  <template v-if="address.city">, {{ address.city }}</template>
-
-                  <template v-if="address.regionName">, {{ address.regionName }}</template>
-                </td>
-
-                <td class="px-5 py-3">
-                  {{ address.countryName }}
-                </td>
-
-                <td class="px-5 py-3 text-center">
-                  {{ address.postalCode }}
-                </td>
-
-                <td class="px-5 py-3">
-                  {{ address.description }}
-                </td>
-
-                <td :class="{ 'text-right': !canEditOrganization }" class="px-5 py-3 text-center">
-                  <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="outline-dark">
-                    <VcIcon name="apply" />
-                    {{ $t("pages.company.info.labels.default") }}
-                  </VcChip>
-                </td>
-
-                <td v-if="canEditOrganization" class="px-5 py-3 text-center">
-                  <AddressDropdownMenu
-                    :address="address"
-                    :aria-label="getMenuLabel(address)"
-                    class="inline-block"
-                    @delete="openDeleteAddressModal(address)"
-                    @edit="openAddOrUpdateCompanyAddressModal(address)"
-                    @toggle-favorite="toggleFavoriteAddress(address.isFavorite, address.id)"
-                  />
-                </td>
-              </tr>
-            </template>
-          </VcTable>
-        </div>
-      </VcWidget>
+      <CompanyAddresses :organization-id="organization.id" :editable="canEditOrganization" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { toTypedSchema } from "@vee-validate/yup";
-import { useField } from "vee-validate";
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { string } from "yup";
-import { usePageHead, useWhiteLabeling } from "@/core/composables";
-import { AddressType, XApiPermissions } from "@/core/enums";
-import { toCSV } from "@/core/utilities";
-import { AddressDropdownMenu, useUser } from "@/shared/account";
+import { usePageHead } from "@/core/composables";
+import { XApiPermissions } from "@/core/enums";
+import { useUser } from "@/shared/account";
 import { EXTENSION_CATEGORIES } from "@/shared/common/constants/extensionPointsNames";
-import {
-  AddOrUpdateCompanyAddressModal,
-  CompanyAddressCard,
-  useCurrentOrganizationAddresses,
-  useOrganization,
-  useOrganizationLogo,
-} from "@/shared/company";
-import { useFiles } from "@/shared/files";
-import { useModal } from "@/shared/modal";
-import { useNotifications } from "@/shared/notification";
-import { VcConfirmationModal } from "@/ui-kit/components";
-import { fileRequirements, isUploadingFile } from "@/ui-kit/utilities";
-import type { MemberAddressType } from "@/core/api/graphql/types";
-import type { ISortInfo } from "@/core/types";
-
-const ITEMS_PER_PAGE = 10;
+import CompanyAddresses from "@/shared/company/components/company-addresses.vue";
+import CompanyLogoEditor from "@/shared/company/components/company-logo-editor.vue";
+import CompanyNameEditor from "@/shared/company/components/company-name-editor.vue";
 
 const { t } = useI18n();
-
-const DEFAULT_COMPANY_FILES_SCOPE = "organization-logos";
-const {
-  files,
-  uploadedFiles,
-  addFiles,
-  validateFiles,
-  uploadFiles,
-  removeFiles,
-  fetchOptions: fetchFileOptions,
-  options: fileOptions,
-  hasFailedFiles,
-} = useFiles(DEFAULT_COMPANY_FILES_SCOPE);
-const { whiteLabelingLogoUrl, fetchWhiteLabelingSettings, isOrganizationLogoUploaded } = useWhiteLabeling();
-const newLogoUrl = ref(isOrganizationLogoUploaded.value ? whiteLabelingLogoUrl.value : "");
 
 usePageHead({
   title: t("pages.company.info.meta.title"),
 });
 
-/**
- * This page is accessible only to members of the organization,
- * so the organization must exist.
- */
 const { loading: loadingUser, organization, checkPermissions } = useUser();
-const { loading: loadingOrganization, updateOrganization } = useOrganization();
-const { loading: loadingOrganizationLogo, updateLogo } = useOrganizationLogo();
-const {
-  addresses,
-  sort,
-  page,
-  pages,
-  removeAddresses,
-  addOrUpdateAddresses,
-  addAddressToFavorite,
-  removeAddressFromFavorite,
-  loading: loadingAddresses,
-} = useCurrentOrganizationAddresses(() => organization.value!.id, ITEMS_PER_PAGE);
-const { openModal, closeModal } = useModal();
-const notifications = useNotifications();
 
-const {
-  meta,
-  errors,
-  value: organizationName,
-  resetField: resetOrganizationField,
-} = useField<string>("organizationName", toTypedSchema(string().trim().required().max(64)));
-
-const organizationId = computed<string>(() => organization.value!.id);
-const canEditOrganization = computed<boolean>(() => checkPermissions(XApiPermissions.CanEditOrganization));
-
-const columns = computed<VcTableColumnType[]>(() => {
-  const result: VcTableColumnType[] = [
-    {
-      id: "isFavorite",
-      sortable: false,
-      classes: "w-14",
-    },
-    {
-      id: "line1",
-      title: t("pages.company.info.labels.address"),
-      sortable: true,
-    },
-    {
-      id: "countryName",
-      title: t("pages.company.info.labels.country"),
-      classes: "w-32",
-    },
-    {
-      id: "postalCode",
-      title: t("pages.company.info.labels.zip"),
-      classes: "w-28 text-center",
-    },
-    {
-      id: "description",
-      title: t("pages.company.info.labels.description"),
-      sortable: true,
-    },
-    {
-      id: "isDefault",
-      title: t("pages.company.info.labels.default"),
-      classes: "w-28 text-center",
-    },
-  ];
-
-  if (canEditOrganization.value) {
-    result.push({
-      id: "id",
-      title: t("pages.company.info.labels.actions"),
-      classes: "w-20 text-center",
-    });
-  }
-
-  return result;
-});
-
-const uploadingOrganizationLogo = computed(() => files.value.some(isUploadingFile));
-
-function getMenuLabel(address: MemberAddressType): string {
-  return t("common.labels.actions_for", { name: toCSV([address.line1, address.line2, address.city]) });
-}
-
-function onPageChange(newPage: number): void {
-  window.scroll({ top: 0, behavior: "smooth" });
-  page.value = newPage;
-}
-
-function applySorting(sortInfo: ISortInfo): void {
-  sort.value = sortInfo;
-  page.value = 1;
-}
-
-async function saveOrganizationName(): Promise<void> {
-  await updateOrganization({
-    id: organizationId.value,
-    name: organizationName.value.trim(),
-  });
-}
-
-function openDeleteAddressModal(address: MemberAddressType): void {
-  if (address.isDefault) {
-    return;
-  }
-
-  const closeDeleteAddressModal = openModal({
-    component: "VcConfirmationModal",
-    props: {
-      variant: "danger",
-      loading: loadingAddresses,
-      title: t("common.titles.delete_address"),
-      text: t("common.messages.confirm_delete_address"),
-
-      async onConfirm() {
-        const previousPagesCount = pages.value;
-
-        await removeAddresses([address]);
-
-        notifications.success({
-          text: t("common.messages.address_deletion_successful"),
-          duration: 10000,
-          single: true,
-        });
-
-        /**
-         * If you were on the last page, and after deleting the product
-         * the number of pages has decreased, go to the previous page
-         */
-        if (previousPagesCount > 1 && previousPagesCount === page.value && previousPagesCount > pages.value) {
-          page.value -= 1;
-        }
-
-        closeDeleteAddressModal();
-      },
-    },
-  });
-}
-
-function openAddOrUpdateCompanyAddressModal(address?: MemberAddressType): void {
-  const closeAddOrUpdateAddressModal = openModal({
-    component: AddOrUpdateCompanyAddressModal,
-    props: {
-      address,
-      loading: loadingAddresses,
-      async onResult(updatedAddress: MemberAddressType): Promise<void> {
-        updatedAddress.addressType = AddressType.BillingAndShipping;
-
-        await addOrUpdateAddresses([updatedAddress]);
-
-        notifications.success({
-          text: t("pages.company.info.address_saved_successful_message"),
-          duration: 10000,
-          single: true,
-        });
-
-        closeAddOrUpdateAddressModal();
-      },
-    },
-  });
-}
-
-async function saveOrganizationLogo(): Promise<void> {
-  await updateLogo(organizationId.value, newLogoUrl.value);
-  await fetchWhiteLabelingSettings();
-
-  notifications.success({
-    text: t("common.messages.logo_changed"),
-    duration: 10000,
-    single: true,
-  });
-
-  files.value.length = 0;
-}
-
-function openDeleteLogoModal() {
-  openModal({
-    component: VcConfirmationModal,
-    props: {
-      variant: "danger",
-      icon: "delete-2",
-      title: t("shared.company.delete_logo_modal.title"),
-      text: t("shared.company.delete_logo_modal.message"),
-      onConfirm() {
-        void onRemoveFiles();
-        closeModal();
-      },
-    },
-  });
-}
-
-async function onAddFiles(items: INewFile[]) {
-  files.value.length = 0;
-  addFiles(items);
-  validateFiles();
-  await uploadFiles();
-  newLogoUrl.value = uploadedFiles.value[0]?.url ?? newLogoUrl.value;
-}
-
-async function onRemoveFiles() {
-  void removeFiles(files.value);
-  await updateLogo(organizationId.value, "");
-  await fetchWhiteLabelingSettings();
-
-  notifications.warning({
-    text: t("common.messages.logo_deleted"),
-    duration: 10000,
-    single: true,
-  });
-
-  files.value.length = 0;
-  newLogoUrl.value = "";
-}
-
-async function toggleFavoriteAddress(isFavoriteAddress: boolean, addressId?: string) {
-  if (addressId) {
-    if (isFavoriteAddress) {
-      await removeAddressFromFavorite(addressId);
-    } else {
-      await addAddressToFavorite(addressId);
-    }
-  }
-}
-
-watch(
-  () => organization.value?.name,
-  (name) => {
-    if (name) {
-      resetOrganizationField({ value: name });
-    }
-  },
-  { immediate: true },
-);
-
-watchEffect(async () => {
-  await fetchFileOptions();
-  fileOptions.value.maxFileCount = 1;
-});
+const canEditOrganization = computed(() => checkPermissions(XApiPermissions.CanEditOrganization));
 </script>
+
+<style lang="scss">
+.info {
+  &__content {
+    @apply space-y-5;
+  }
+
+  &__details {
+    @apply flex flex-col gap-5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row;
+    }
+  }
+
+  &__name {
+    @apply grow;
+  }
+
+  &__logo {
+    @media (width >= theme("screens.lg")) {
+      @apply w-7/12;
+    }
+  }
+}
+</style>

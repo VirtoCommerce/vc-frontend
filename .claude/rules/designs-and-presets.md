@@ -21,10 +21,11 @@ what follows; the rest is review-only.
    token on the preset root, `html[data-preset="<preset>"]` (dark: `html.dark[data-preset="<preset>"]`): it is
    inherited, so a block that sets the same token on its own element wins. It targets a block or BEM part only for
    a part with no token.
-3. A design's `blocks/<block>.scss` and `dark/<block>.scss` style only their own BEM block (block, elements,
-   modifiers), and restate every state that should look different (hover, disabled, modifiers). A design lives
-   whole in `client-app/designs/<design>/`: `_tokens.scss`, and every block's files, a ui-kit block's (`vc-*.scss`)
-   and an app block's alike, in `{blocks,dark}/`. ui-kit holds only the base look, never a design.
+3. A design's `blocks/<block>.scss` and `dark/<block>.scss` may restyle any component, not only their own block:
+   `blocks/product-card.scss` may reach the kit's `.vc-input__input` inside the card. Each selector still ends on a
+   class of a component's block. Restate every state that should look different (hover, disabled, modifiers).
+   A design lives whole in `client-app/designs/<design>/`: `_tokens.scss`, and every block's files, a ui-kit block's
+   (`vc-*.scss`) and an app block's alike, in `{blocks,dark}/`. ui-kit holds only the base look, never a design.
 4. **Layers in the design's `index.scss`:** kit blocks (components in `client-app/ui-kit/`) in `@layer vc.design.kit`, app blocks in `@layer vc.design.app`,
    which wins, so an app block on a kit component's root (`footer-links` on a `VcWidget`) beats the kit block
    whichever file loads first.

@@ -1,162 +1,45 @@
 <template>
-  <div>
+  <div class="members">
     <!-- Title block -->
-    <div class="flex items-center justify-between gap-3">
-      <VcTypography class="[word-break:break-word]" tag="h1">
-        {{ $t("pages.company.members.title") }}
-      </VcTypography>
+    <div class="members__header">
+      <div class="members__title">
+        <VcTypography tag="h1">
+          {{ $t("pages.company.members.title") }}
+        </VcTypography>
+      </div>
 
       <VcButton
         v-if="$can($permissions.xApi.CanInviteUsers)"
         variant="outline"
-        class="flex-none"
+        class="members__invite"
         @click="openInviteModal"
       >
-        <span class="md:hidden">{{ $t("pages.company.members.buttons.invite") }}</span>
+        <span class="members__invite-label members__invite-label--short">
+          {{ $t("pages.company.members.buttons.invite") }}
+        </span>
 
-        <span class="hidden md:inline">{{ $t("pages.company.members.buttons.invite_members") }}</span>
+        <span class="members__invite-label members__invite-label--full">
+          {{ $t("pages.company.members.buttons.invite_members") }}
+        </span>
       </VcButton>
     </div>
 
-    <!-- Mobile filters sidebar -->
-    <VcPopupSidebar :is-visible="isMobile && filtersVisible" @hide="hideFilters">
-      <div class="space-y-3.5">
-        <FacetItem v-for="(_, index) in selectableFacets" :key="index" v-model="selectableFacets[index]" />
-      </div>
+    <div class="members__toolbar">
+      <MembersFilters
+        v-model:facets="selectableFacets"
+        :applied-count="numberOfFacetsApplied"
+        :dirty="isFacetsDirty"
+        :loading="contactsLoading"
+        @apply="applyFilters"
+        @reset="resetFilters"
+        @cancel="resetSelectableToAppliedFacets"
+      />
 
-      <template #footer>
-        <VcButton
-          :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-          class="me-auto"
-          variant="outline"
-          color="secondary"
-          size="sm"
-          icon="reset"
-          :title="$t('common.buttons.reset')"
-          @click="
-            resetFilters();
-            hideFilters();
-          "
-        />
-
-        <VcButton
-          :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-          variant="outline"
-          size="sm"
-          min-width="6.25rem"
-          @click="hideFilters"
-        >
-          {{ $t("common.buttons.cancel") }}
-        </VcButton>
-
-        <VcButton
-          :disabled="!isFacetsDirty"
-          size="sm"
-          min-width="6.25rem"
-          @click="
-            applyFilters();
-            hideFilters();
-          "
-        >
-          {{ $t("common.buttons.apply") }}
-        </VcButton>
-      </template>
-    </VcPopupSidebar>
-
-    <div class="flex flex-row items-center gap-x-2 lg:flex-row-reverse lg:gap-x-5">
-      <div class="relative">
-        <VcButton
-          ref="filtersButtonElement"
-          :disabled="contactsLoading"
-          :icon="isMobile"
-          :variant="isMobile ? 'solid' : 'outline'"
-          :min-width="numberOfFacetsApplied ? '4.25rem' : null"
-          @click="filtersVisible = !filtersVisible"
-        >
-          <VcIcon v-if="isMobile" name="filter" />
-
-          <span v-else>{{ $t("common.buttons.filters") }}</span>
-
-          <template #append>
-            <transition :name="isMobile ? 'fade' : 'slide-fade-right'">
-              <VcBadge
-                v-if="numberOfFacetsApplied"
-                :color="contactsLoading ? 'neutral' : 'primary'"
-                :variant="isMobile ? 'outline' : 'solid'"
-                class="ms-1.5"
-                rounded
-              >
-                {{ numberOfFacetsApplied }}
-              </VcBadge>
-            </transition>
-          </template>
-        </VcButton>
-
-        <!-- Desktop filters dropdown -->
-        <div
-          v-if="filtersVisible && !isMobile"
-          ref="filtersDropdownElement"
-          class="absolute right-0 z-[1] mt-2 w-[27.5rem]"
-        >
-          <VcDialog dividers size="xs">
-            <VcDialogHeader @close="hideFilters">
-              {{ $t("pages.company.members.filters") }}
-            </VcDialogHeader>
-
-            <VcDialogContent>
-              <div class="flex gap-5">
-                <FacetItem
-                  v-for="(_, index) in selectableFacets"
-                  :key="index"
-                  v-model="selectableFacets[index]"
-                  class="w-0 grow"
-                />
-              </div>
-            </VcDialogContent>
-
-            <VcDialogFooter>
-              <VcButton
-                :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-                color="secondary"
-                variant="outline"
-                min-width="6.25rem"
-                @click="
-                  resetFilters();
-                  hideFilters();
-                "
-              >
-                {{ $t("common.buttons.reset") }}
-              </VcButton>
-
-              <VcButton
-                :disabled="!numberOfFacetsApplied && !isFacetsDirty"
-                variant="outline"
-                min-width="6.25rem"
-                @click="hideFilters()"
-              >
-                {{ $t("common.buttons.cancel") }}
-              </VcButton>
-
-              <VcButton
-                :disabled="!isFacetsDirty"
-                min-width="6.25rem"
-                @click="
-                  applyFilters();
-                  hideFilters();
-                "
-              >
-                {{ $t("common.buttons.apply") }}
-              </VcButton>
-            </VcDialogFooter>
-          </VcDialog>
-        </div>
-      </div>
-
-      <div class="flex grow">
+      <div class="members__search">
         <VcInput
           v-model="localKeyword"
           maxlength="64"
-          class="w-full"
+          class="members__search-input"
           :disabled="contactsLoading"
           :placeholder="$t('pages.company.members.search_placeholder')"
           clearable
@@ -176,28 +59,12 @@
       </div>
     </div>
 
-    <!-- Filters chips -->
-    <div v-if="numberOfFacetsApplied" class="hidden flex-wrap gap-x-3 gap-y-2 lg:flex">
-      <template v-for="facet in appliedFacets">
-        <template v-for="facetValue in facet.values">
-          <VcChip
-            v-if="facetValue.selected"
-            :key="facet.paramName + facetValue.value"
-            color="secondary"
-            closable
-            @close="resetFilterItem(facet, facetValue)"
-          >
-            {{ facetValue.label }}
-          </VcChip>
-        </template>
-      </template>
-
-      <VcChip color="secondary" variant="outline" clickable @click="resetFilters">
-        <span>{{ $t("common.buttons.reset_filters") }}</span>
-
-        <VcIcon name="reset" />
-      </VcChip>
-    </div>
+    <MembersFilterChips
+      v-if="numberOfFacetsApplied"
+      :applied-facets="appliedFacets"
+      @remove="resetFilterItem"
+      @reset="resetFilters"
+    />
 
     <!-- Empty view -->
     <VcEmptyView
@@ -253,31 +120,34 @@
           @page-changed="changePage"
         >
           <template #desktop-body>
-            <tr v-for="contact in contacts" :key="contact.id" class="even:bg-neutral-50">
-              <td class="w-40 max-w-40 truncate px-4 py-2.5" :title="contact.fullName">
+            <tr v-for="contact in contacts" :key="contact.id" class="members__row">
+              <td class="members__cell members__cell--text members__cell--name" :title="contact.fullName">
                 {{ contact.fullName }}
               </td>
 
-              <td class="max-w-52 truncate px-4 py-2.5" :title="contact.extended.roles.map((r) => r.name).join(', ')">
+              <td
+                class="members__cell members__cell--text members__cell--roles"
+                :title="contact.extended.roles.map((r) => r.name).join(', ')"
+              >
                 {{ contact.extended.roles.map((r) => r.name).join(", ") }}
               </td>
 
-              <td class="w-1/4 max-w-52 truncate px-4 py-2.5" :title="contact.extended.emails[0]">
+              <td class="members__cell members__cell--text members__cell--email" :title="contact.extended.emails[0]">
                 {{ contact.extended.emails[0] }}
               </td>
 
-              <td class="px-4 py-3 text-center">
+              <td class="members__cell members__cell--status">
                 <MemberStatus :status="getDisplayStatus(contact)" />
               </td>
 
-              <td v-if="canManageMembers" class="px-5 text-right">
+              <td v-if="canManageMembers" class="members__cell members__cell--actions">
                 <MembersDropdownMenu
                   v-if="canShowDropdownFor(contact)"
                   :contact-status="getDisplayStatus(contact)"
                   :can-edit-organization="userCanEditOrganization"
                   :can-login-on-behalf="canLoginOnBehalfOf(contact)"
                   :aria-label="getMenuLabel(contact)"
-                  class="inline-block"
+                  class="members__menu"
                   @edit="openEditCustomerRoleModal(contact)"
                   @remove="openDeleteModal(contact)"
                   @lock-or-unlock="openLockOrUnlockModal(contact, $event)"
@@ -320,8 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, onClickOutside } from "@vueuse/core";
-import { computed, onMounted, ref, shallowRef } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useErrorsTranslator, usePageHead } from "@/core/composables";
@@ -330,7 +199,6 @@ import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { PlatformPermissions, XApiPermissions } from "@/core/enums";
 import { getFilterExpressionFromFacets } from "@/core/utilities";
 import { useUser } from "@/shared/account";
-import { FacetItem } from "@/shared/common";
 import {
   EditCustomerRoleModal,
   InviteMemberModal,
@@ -345,11 +213,12 @@ import { useOrganizationContactsFilterFacets } from "@/shared/company/composable
 import { canBeImpersonated, getDisplayStatus, isInvitedContact } from "@/shared/company/utils";
 import { useModal } from "@/shared/modal";
 import { useNotifications } from "@/shared/notification";
-import { useBreakpoints } from "@/ui-kit/composables";
 import type { IdentityErrorInfoType } from "@/core/api/graphql/types";
 import type { FacetItemType, FacetValueItemType, ISortInfo } from "@/core/types";
 import type { ExtendedContactType } from "@/shared/company";
 import type { INotification } from "@/shared/notification";
+import MembersFilterChips from "@/shared/company/components/members-filter-chips.vue";
+import MembersFilters from "@/shared/company/components/members-filters.vue";
 
 const { t, te } = useI18n();
 const { translate: translateIdentityError } = useErrorsTranslator<IdentityErrorInfoType>("identity_error");
@@ -394,20 +263,14 @@ const {
 const { roles: assignableRoles, loading: assignableRolesLoading } = useAssignableCompanyRoles(organization.value!.id);
 const { openModal } = useModal();
 const router = useRouter();
-const breakpoints = useBreakpoints(breakpointsTailwind);
 const notifications = useNotifications();
 const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
-
-const isMobile = breakpoints.smaller("lg");
 
 const { continue_shopping_link } = getModuleSettings({
   [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
 });
 
 const localKeyword = ref("");
-const filtersVisible = ref(false);
-const filtersButtonElement = shallowRef<HTMLElement | null>(null);
-const filtersDropdownElement = shallowRef<HTMLElement | null>(null);
 
 const userCanEditOrganization = computed<boolean>(() => checkPermissions(XApiPermissions.CanEditOrganization));
 const userCanLoginOnBehalf = computed<boolean>(() => checkPermissions(PlatformPermissions.CanImpersonate));
@@ -450,7 +313,7 @@ const columns = computed<VcTableColumnType[]>(() => {
       id: "status",
       title: t("pages.company.members.content_header.active"),
       align: "center",
-      classes: "w-24",
+      classes: "members__column members__column--status",
     },
   ];
 
@@ -458,7 +321,7 @@ const columns = computed<VcTableColumnType[]>(() => {
     // Add action column
     result.push({
       id: "actions",
-      classes: "w-20",
+      classes: "members__column members__column--actions",
     });
   }
 
@@ -529,11 +392,6 @@ function resetFiltersWithKeyword() {
   localKeyword.value = "";
   keyword.value = "";
   void resetFilters();
-}
-
-function hideFilters() {
-  filtersVisible.value = false;
-  resetSelectableToAppliedFacets();
 }
 
 function openInviteModal() {
@@ -721,15 +579,101 @@ function openEditCustomerRoleModal(contact: ExtendedContactType): void {
   });
 }
 
-onClickOutside(
-  filtersDropdownElement,
-  () => {
-    filtersVisible.value = false;
-  },
-  { ignore: [filtersButtonElement] },
-);
-
 onMounted(() => {
   void fetchContacts();
 });
 </script>
+
+<style lang="scss">
+.members {
+  &__header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  &__title {
+    word-break: break-word;
+  }
+
+  &__invite {
+    @apply flex-none;
+  }
+
+  &__invite-label {
+    &--short {
+      @media (width >= theme("screens.md")) {
+        @apply hidden;
+      }
+    }
+
+    &--full {
+      @apply hidden;
+
+      @media (width >= theme("screens.md")) {
+        @apply inline;
+      }
+    }
+  }
+
+  &__toolbar {
+    @apply flex items-center gap-x-2;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row-reverse gap-x-5;
+    }
+  }
+
+  &__search {
+    @apply flex grow;
+  }
+
+  &__search-input {
+    @apply w-full;
+  }
+
+  &__column {
+    &--status {
+      @apply w-24;
+    }
+
+    &--actions {
+      @apply w-20;
+    }
+  }
+
+  &__row {
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__cell {
+    &--text {
+      @apply truncate px-4 py-2.5;
+    }
+
+    &--name {
+      @apply w-40 max-w-40;
+    }
+
+    &--roles {
+      @apply max-w-52;
+    }
+
+    &--email {
+      @apply w-1/4 max-w-52;
+    }
+
+    &--status {
+      @apply px-4 py-3 text-center;
+    }
+
+    &--actions {
+      @apply px-5 text-end;
+    }
+  }
+
+  &__menu {
+    @apply inline-block;
+  }
+}
+</style>

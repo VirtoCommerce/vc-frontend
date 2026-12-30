@@ -10,6 +10,7 @@
     :bordered="bordered"
     :skeleton-rows="skeletonRows"
     mobile-breakpoint="lg"
+    mobile-cards
     class="orders-table"
     @header-click="emit('headerClick', $event)"
     @page-changed="emit('pageChanged', $event)"
@@ -19,13 +20,17 @@
       <OrderCard :item="item" :order-scope="orderScope" />
     </template>
 
+    <template #mobile-skeleton>
+      <ItemCardSkeleton :rows="skeletonRows" value status />
+    </template>
+
     <!-- Desktop columns -->
     <VcTableColumn id="number" v-slot="{ item }" :title="$t('pages.account.orders.order_number_label')" sortable>
       {{ item.number }}
     </VcTableColumn>
 
     <VcTableColumn
-      v-if="orderScope === 'private'"
+      v-if="!isBuyerShownInOrders(orderScope)"
       id="purchaseOrder"
       v-slot="{ item }"
       :title="$t('pages.account.orders.purchase_number_label')"
@@ -34,7 +39,7 @@
     </VcTableColumn>
 
     <VcTableColumn
-      v-if="orderScope === 'organization'"
+      v-else
       id="buyerName"
       v-slot="{ item }"
       :title="$t('pages.account.orders.buyer_name_label')"
@@ -89,11 +94,13 @@
 
 <script setup lang="ts">
 import { getDisplayTotals } from "@/core/utilities";
+import { isBuyerShownInOrders } from "../../utils";
 import OrderCard from "../order-card.vue";
 import OrderStatus from "../order-status.vue";
 import type { OrderScopeType } from "../../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 import type { ISortInfo } from "@/core/types";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
 
 interface IProps {
   loading: boolean;

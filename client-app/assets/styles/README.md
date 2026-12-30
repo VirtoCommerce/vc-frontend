@@ -725,6 +725,8 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-item-card-radius` | VcItemCard corners | `var(--vc-radius)` |
 | `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
 | `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
+| `--vc-markdown-render-font-size` | VcMarkdownRender text size. `h1`–`h5` and tables keep their own sizes; `pre` stays at 85% of this one | `1rem` |
+| `--vc-markdown-render-line-height` | VcMarkdownRender text line height. `h1`–`h5`, tables and `pre` keep their own | `1.5` |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
@@ -773,7 +775,8 @@ Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads 
 end padding.
 
 Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
-`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`.
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`
+and of the notifications, lists and coupons pages.
 
 ### Where a design's value goes
 

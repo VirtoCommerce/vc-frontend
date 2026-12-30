@@ -27,7 +27,7 @@
     @apply opacity-60;
   }
 
-  // The controls stay centred in the first row; a title of several lines grows into the second one.
+  // The controls stay centred in the first row; a `#title` of several lines grows into the second one.
   &__head {
     @apply grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-center;
   }
@@ -43,7 +43,8 @@
   &__title {
     $title: &;
 
-    @apply col-start-2 row-span-2 row-start-1 font-bold text-neutral-950 [word-break:break-word];
+    // Not positioned: it cuts its own text, and would cut the link and the ring around the card too.
+    @apply col-start-2 row-start-1 truncate font-bold text-neutral-950;
 
     #{$link} & {
       @apply text-[--link-color] no-underline;

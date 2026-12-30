@@ -670,6 +670,7 @@
       },
       "promotion_coupons": {
         "expires": "Expire",
+        "expires_on": "Expire le {date}",
         "click_to_copy": "Cliquez pour copier",
         "clipboard_success": "Coupon copié avec succès",
         "tap_to_copy": "Appuyez pour copier"
@@ -1192,7 +1193,8 @@
         "remove_list_button": "Supprimer la liste",
         "make_private_button": "Rendre privé",
         "share_button": "Partager",
-        "last_modified_label": "Dernière modification : {date}"
+        "last_modified_label": "Dernière modification : {date}",
+        "items_count": "Aucun article | {n} article | {n} articles"
       },
       "list_details": {
         "add_all_to_cart_button": "Tout ajouter au panier",
@@ -1959,7 +1961,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Ajouter nouveau"
+          "add_new_address_mobile": "Ajouter nouveau",
+          "save_logo": "Enregistrer le logo de l'entreprise"
         },
         "empty_states": {
           "no_addresses": {
@@ -1986,6 +1989,7 @@
           "invite_members": "Inviter des membres",
           "invite": "Inviter",
           "reset_search": "Réinitialiser la recherche",
+          "remove_filter": "Supprimer le filtre : {value}",
           "edit_role": "Modifier le rôle",
           "login_on_behalf": "Se connecter au nom de",
           "block_user": "Bloquer l'utilisateur",

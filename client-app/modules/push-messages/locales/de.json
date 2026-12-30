@@ -16,6 +16,7 @@
     "show_unread_only": "Nur ungelesene anzeigen",
     "mark_as_read": "Als gelesen markieren",
     "mark_as_unread": "Als ungelesen markieren",
+    "unread": "Ungelesen",
     "empty_states": {
       "caught_up": {
         "title": "Sie sind auf dem neuesten Stand",

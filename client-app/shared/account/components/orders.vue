@@ -122,7 +122,7 @@
         @sort="applySorting"
       />
 
-      <VcWidget size="lg">
+      <VcWidget size="lg" seamless-below="xl">
         <template #default-container>
           <OrdersList
             :columns="columns"
