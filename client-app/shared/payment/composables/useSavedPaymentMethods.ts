@@ -1,8 +1,13 @@
 import { createSharedComposable } from "@vueuse/core";
-import { computed, ref } from "vue";
+import { computed, readonly, ref } from "vue";
 import { getSavedPaymentMethods, removeSavedPaymentMethod, setDefaultSavedPaymentMethod } from "@/core/api/graphql";
 import { Logger } from "@/core/utilities";
 import type { SavedPaymentMethodFieldsFragment } from "@/core/api/graphql/types";
+
+interface IFetchOptions {
+  /** For a caller that shows `failed` itself (the account's payment methods page), so a failed load is not also toasted. */
+  suppressErrorNotifications?: boolean;
+}
 
 /** The signed-in customer's saved cards (x-cart), shared by the card forms and the account's payment methods page. */
 function _useSavedPaymentMethods() {
@@ -16,11 +21,8 @@ function _useSavedPaymentMethods() {
   const activeMethods = computed(() => methods.value.filter((x) => x.status === "Active" && !x.isExpired));
   const defaultMethod = computed(() => activeMethods.value.find((x) => x.isDefault) ?? activeMethods.value[0]);
 
-  /**
-   * `suppressErrorNotifications`: for a caller that shows `failed` itself (the account's payment methods page), so a
-   * failed load is not also toasted. The card forms at checkout show no load error and keep the global toast.
-   */
-  async function fetch(options: { suppressErrorNotifications?: boolean } = {}): Promise<void> {
+  /** The card forms at checkout show no load error, so they keep the global toast. */
+  async function fetch(options: IFetchOptions = {}): Promise<void> {
     loading.value = true;
     failed.value = false;
     try {
@@ -39,23 +41,25 @@ function _useSavedPaymentMethods() {
     return activeMethods.value.filter((x) => x.paymentMethodCode === paymentMethodCode);
   }
 
-  async function remove(id: string): Promise<void> {
+  /** `options` are for the reload that follows; a failed removal is thrown. */
+  async function remove(id: string, options?: IFetchOptions): Promise<void> {
     await removeSavedPaymentMethod({ id });
-    await fetch();
+    await fetch(options);
   }
 
-  async function setDefault(id: string): Promise<void> {
+  /** `options` are for the reload that follows; a failed change is thrown. */
+  async function setDefault(id: string, options?: IFetchOptions): Promise<void> {
     await setDefaultSavedPaymentMethod({ id });
-    await fetch();
+    await fetch(options);
   }
 
   return {
-    methods,
+    methods: readonly(methods),
     activeMethods,
     defaultMethod,
-    loading,
-    loaded,
-    failed,
+    loading: readonly(loading),
+    loaded: readonly(loaded),
+    failed: readonly(failed),
     fetch,
     methodsFor,
     remove,

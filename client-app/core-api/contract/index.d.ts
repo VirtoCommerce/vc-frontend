@@ -7330,32 +7330,36 @@ declare function useReportingData<TStatistics extends ReportingStatisticsType>(p
  */
 declare function useReportingPlan(period: MaybeRefOrGetter<ReportingPeriodType>): vue.ComputedRef<ReportingPlanType>;
 
+interface IFetchOptions {
+    /** For a caller that shows `failed` itself (the account's payment methods page), so a failed load is not also toasted. */
+    suppressErrorNotifications?: boolean;
+}
 declare function useSavedPaymentMethods(): {
-    methods: vue.Ref<{
-        id: string;
-        paymentMethodCode: string;
-        brand?: string | undefined;
-        last4?: string | undefined;
-        expirationMonth?: number | undefined;
-        expirationYear?: number | undefined;
-        cardholderName?: string | undefined;
-        status: string;
-        isDefault: boolean;
-        isExpired: boolean;
-        createdDate: any;
-    }[], SavedPaymentMethodFieldsFragment[] | {
-        id: string;
-        paymentMethodCode: string;
-        brand?: string | undefined;
-        last4?: string | undefined;
-        expirationMonth?: number | undefined;
-        expirationYear?: number | undefined;
-        cardholderName?: string | undefined;
-        status: string;
-        isDefault: boolean;
-        isExpired: boolean;
-        createdDate: any;
-    }[]>;
+    methods: Readonly<vue.Ref<readonly {
+        readonly id: string;
+        readonly paymentMethodCode: string;
+        readonly brand?: string | undefined;
+        readonly last4?: string | undefined;
+        readonly expirationMonth?: number | undefined;
+        readonly expirationYear?: number | undefined;
+        readonly cardholderName?: string | undefined;
+        readonly status: string;
+        readonly isDefault: boolean;
+        readonly isExpired: boolean;
+        readonly createdDate: any;
+    }[], readonly {
+        readonly id: string;
+        readonly paymentMethodCode: string;
+        readonly brand?: string | undefined;
+        readonly last4?: string | undefined;
+        readonly expirationMonth?: number | undefined;
+        readonly expirationYear?: number | undefined;
+        readonly cardholderName?: string | undefined;
+        readonly status: string;
+        readonly isDefault: boolean;
+        readonly isExpired: boolean;
+        readonly createdDate: any;
+    }[]>>;
     activeMethods: vue.ComputedRef<{
         id: string;
         paymentMethodCode: string;
@@ -7382,15 +7386,13 @@ declare function useSavedPaymentMethods(): {
         isExpired: boolean;
         createdDate: any;
     }>;
-    loading: vue.Ref<boolean, boolean>;
-    loaded: vue.Ref<boolean, boolean>;
-    failed: vue.Ref<boolean, boolean>;
-    fetch: (options?: {
-        suppressErrorNotifications?: boolean;
-    }) => Promise<void>;
+    loading: Readonly<vue.Ref<boolean, boolean>>;
+    loaded: Readonly<vue.Ref<boolean, boolean>>;
+    failed: Readonly<vue.Ref<boolean, boolean>>;
+    fetch: (options?: IFetchOptions) => Promise<void>;
     methodsFor: (paymentMethodCode: string) => SavedPaymentMethodFieldsFragment[];
-    remove: (id: string) => Promise<void>;
-    setDefault: (id: string) => Promise<void>;
+    remove: (id: string, options?: IFetchOptions) => Promise<void>;
+    setDefault: (id: string, options?: IFetchOptions) => Promise<void>;
 };
 
 interface ICardSavingRequirement {
