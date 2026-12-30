@@ -1,5 +1,5 @@
 <template>
-  <VcModal :title="title" hide-actions is-mobile-fullscreen>
+  <VcModal :title="title" hide-actions is-mobile-fullscreen class="add-or-update-company-address-modal">
     <template #default="{ close }">
       <AddressForm
         :model-value="address"
@@ -10,12 +10,25 @@
         @save="saveAddress"
       >
         <template #append="{ dirty, valid }">
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-2 *:max-xs:flex-1">
-            <VcButton min-width="8rem" :disabled="loading" color="secondary" variant="outline" @click="close">
+          <div class="add-or-update-company-address-modal__actions">
+            <VcButton
+              min-width="8rem"
+              :disabled="loading"
+              color="secondary"
+              variant="outline"
+              class="add-or-update-company-address-modal__action"
+              @click="close"
+            >
               {{ $t("common.buttons.cancel") }}
             </VcButton>
 
-            <VcButton min-width="8rem" :disabled="!valid || !dirty" :loading="loading" type="submit">
+            <VcButton
+              min-width="8rem"
+              :disabled="!valid || !dirty"
+              :loading="loading"
+              type="submit"
+              class="add-or-update-company-address-modal__action"
+            >
               {{ $t("common.buttons.save") }}
             </VcButton>
           </div>
@@ -64,3 +77,17 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style lang="scss">
+.add-or-update-company-address-modal {
+  &__actions {
+    @apply flex flex-wrap items-center justify-between gap-4 pt-2;
+  }
+
+  &__action {
+    @media (width < theme("screens.xs")) {
+      @apply flex-1;
+    }
+  }
+}
+</style>

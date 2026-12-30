@@ -9,8 +9,9 @@
     is-mobile-fullscreen
     test-id="add-or-update-wishlist-modal"
     :is-persistent="saving"
+    class="add-or-update-wishlist-modal"
   >
-    <div class="space-y-4">
+    <div class="add-or-update-wishlist-modal__fields">
       <VcInput
         v-model="name"
         test-id-input="wishlist-name-input"
@@ -52,7 +53,7 @@
         data-test-id="wishlist-settings-save-button"
         :loading="saving"
         :disabled="!canSave || saving"
-        class="ms-auto"
+        class="add-or-update-wishlist-modal__save"
         @click="save(close)"
       >
         {{
@@ -162,3 +163,15 @@ async function save(closeHandle: () => void): Promise<void> {
   }
 }
 </script>
+
+<style lang="scss">
+.add-or-update-wishlist-modal {
+  &__fields {
+    @apply space-y-4;
+  }
+
+  &__save {
+    @apply ms-auto;
+  }
+}
+</style>

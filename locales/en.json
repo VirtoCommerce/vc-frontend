@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Organization invitations",
         "accept_button": "Accept",
+        "accept_button_label": "Accept the invitation from {name}",
         "reject_button": "Decline",
+        "reject_button_label": "Decline the invitation from {name}",
         "invite_accepted": "Invitation accepted",
         "invite_rejected": "Invitation declined",
         "action_failed": "Something went wrong. Please try again"
@@ -1066,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Selected",
         "title": "Select payment method"
       },
       "select_address_modal": {

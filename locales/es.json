@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Invitaciones de la organización",
         "accept_button": "Aceptar",
+        "accept_button_label": "Aceptar la invitación de {name}",
         "reject_button": "Rechazar",
+        "reject_button_label": "Rechazar la invitación de {name}",
         "invite_accepted": "Invitación aceptada",
         "invite_rejected": "Invitación rechazada",
         "action_failed": "Algo salió mal. Por favor, inténtalo de nuevo"
@@ -1066,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Seleccionado",
         "title": "Seleccionar método de pago"
       },
       "select_address_modal": {

@@ -6957,6 +6957,7 @@ declare function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undef
     orderItemsGroupedByVendor: vue.ComputedRef<VendorGroupType<OrderLineItemType>[]>;
     deliveryAddress: vue.ComputedRef<OrderAddressType | undefined>;
     pickupLocation: vue.ComputedRef<PickupLocationType | undefined>;
+    isPickup: vue.ComputedRef<boolean>;
     billingAddress: vue.ComputedRef<OrderAddressType | undefined>;
     shipment: vue.ComputedRef<OrderShipmentType | undefined>;
     payment: vue.ComputedRef<PaymentInType | undefined>;
