@@ -160,6 +160,11 @@ onMounted(() => {
     // Flat on paper, a design's plate too: a design file holds no print rule.
     @media print {
       @apply flex-row rounded-none bg-additional-50 px-0 text-additional-950 shadow-none;
+
+      // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) ends with its own totals and notes.
+      [data-print-document] & {
+        @apply hidden;
+      }
     }
   }
 

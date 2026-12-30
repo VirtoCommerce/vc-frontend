@@ -136,7 +136,7 @@
       "properties": "Свойства",
       "price_per_item": "Цена за единицу",
       "created": "Создано",
-      "purchase_order_number": "Номер заказа",
+      "purchase_order_number": "Номер заказа на закупку",
       "promotion_code": "Промокод",
       "secure_checkout": "Безопасная оплата",
       "creates": "Создает",
@@ -1411,6 +1411,38 @@
           "title": "Не удалось загрузить отчёт",
           "description": "Проверьте подключение и попробуйте снова."
         }
+      }
+    },
+    "print_document": {
+      "bill_to": "Плательщик",
+      "ship_to": "Получатель",
+      "shipping_and_payment": "Доставка и оплата",
+      "ship_via": "Способ доставки",
+      "payment": "Оплата",
+      "index": "№",
+      "item": "Товар",
+      "unit_price": "Цена за ед.",
+      "quantity": "Кол-во",
+      "amount": "Сумма",
+      "sales_tax": "Налог с продаж",
+      "calculated_at_checkout": "Рассчитывается при оформлении",
+      "printed": "Напечатано {date}",
+      "document": "{title} № {number}",
+      "detail": "{label}: {value}",
+      "order": {
+        "title": "Подтверждение заказа",
+        "number": "Заказ №",
+        "date": "Дата заказа",
+        "total": "Итого ({currency})",
+        "cancel_reason": "Причина отмены"
+      },
+      "cart": {
+        "title": "Расчёт корзины",
+        "prepared": "Подготовлено",
+        "items": "Позиций",
+        "currency": "Валюта",
+        "total": "Предварительный итог ({currency})",
+        "note": "Это не счёт. Наличие, доставка, налог и скидки окончательно определяются при оформлении заказа."
       }
     }
   },

@@ -16,6 +16,7 @@ vi.mock("@/core/composables", () => ({ useBreadcrumbs: vi.fn(), usePageHead: vi.
 vi.mock("@/shared/account", async () => ({
   useUserOrder: (await import("@/shared/account/composables/useUserOrder")).useUserOrder,
   OrderLineItems: { name: "OrderLineItems", template: "<div />" },
+  OrderPrintDocument: { name: "OrderPrintDocument", template: "<div />" },
 }));
 vi.mock("@/shared/cart", () => ({ useShortCart: () => ({}), getItemsForAddBulkItemsToCartResultsModal: vi.fn() }));
 vi.mock("@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue", () => ({ default: {} }));

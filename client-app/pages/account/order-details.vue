@@ -1,119 +1,124 @@
 <template>
   <div v-if="order" class="order-details">
-    <BackButtonInHeader v-if="isMobile" @click="$router.push({ name: 'Orders' })" />
+    <OrderPrintDocument :order="order" />
 
-    <VcBreadcrumbs :items="breadcrumbs" class="order-details__breadcrumbs" />
+    <!-- On paper the order prints as the document above -->
+    <div class="order-details__screen">
+      <BackButtonInHeader v-if="isMobile" @click="$router.push({ name: 'Orders' })" />
 
-    <!-- Title block -->
-    <div class="order-details__header">
-      <VcTypography tag="h1">
-        {{ $t("pages.account.order_details.title", [order?.number]) }}
-      </VcTypography>
+      <VcBreadcrumbs :items="breadcrumbs" class="order-details__breadcrumbs" />
 
-      <div class="order-details__actions">
-        <VcButton variant="outline" prepend-icon="printer" @click="print()">
-          {{ $t("common.buttons.print_order") }}
-        </VcButton>
+      <!-- Title block -->
+      <div class="order-details__header">
+        <VcTypography tag="h1">
+          {{ $t("pages.account.order_details.title", [order?.number]) }}
+        </VcTypography>
 
-        <ExtensionPoint
-          v-if="$canRenderExtensionPoint('orderDetails', EXTENSION_NAMES.orderDetails.actions, order)"
-          :name="EXTENSION_NAMES.orderDetails.actions"
-          category="orderDetails"
-          :order="order"
-        />
+        <div class="order-details__actions">
+          <VcButton variant="outline" prepend-icon="printer" @click="print()">
+            {{ $t("common.buttons.print_order") }}
+          </VcButton>
 
-        <VcButton v-if="showReorderButton" :loading="loadingAddItemsToCart" @click="reorderItems">
-          {{ $t("common.buttons.reorder_all") }}
-        </VcButton>
+          <ExtensionPoint
+            v-if="$canRenderExtensionPoint('orderDetails', EXTENSION_NAMES.orderDetails.actions, order)"
+            :name="EXTENSION_NAMES.orderDetails.actions"
+            category="orderDetails"
+            :order="order"
+          />
+
+          <VcButton v-if="showReorderButton" :loading="loadingAddItemsToCart" @click="reorderItems">
+            {{ $t("common.buttons.reorder_all") }}
+          </VcButton>
+        </div>
       </div>
-    </div>
 
-    <VcLayout sidebar-position="right" sticky>
-      <VcWidget id="line-items-widget" size="lg">
-        <!-- Items grouped by Vendor -->
-        <div v-if="$cfg.line_items_group_by_vendor_enabled" class="order-details__groups">
-          <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
-            <div v-if="group.items.length" class="order-details__group">
-              <!-- Vendor -->
-              <VendorHeading :vendor="group.vendor" />
+      <VcLayout sidebar-position="right" sticky>
+        <VcWidget id="line-items-widget" size="lg">
+          <!-- Items grouped by Vendor -->
+          <div v-if="$cfg.line_items_group_by_vendor_enabled" class="order-details__groups">
+            <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
+              <div v-if="group.items.length" class="order-details__group">
+                <!-- Vendor -->
+                <VendorHeading :vendor="group.vendor" />
 
-              <OrderLineItems :items="group.items" />
+                <OrderLineItems :items="group.items" />
+              </div>
+            </template>
+          </div>
+
+          <!-- Items not grouped by Vendor -->
+          <OrderLineItems v-else :items="mainCurrencyOrderItems" />
+
+          <!-- Items in other currencies (always flat, never grouped by vendor) -->
+          <template v-for="group in otherCurrencyOrderItemGroups" :key="group.currencyCode">
+            <div v-if="group.items.length" class="order-details__currency-group">
+              <h4 class="order-details__currency-title">
+                {{ $t("common.labels.products_in_currency", { currency: group.currencyCode }) }}
+              </h4>
+
+              <OrderLineItems :items="group.items" :subtotal-currency-code="group.currencyCode" />
             </div>
           </template>
-        </div>
-
-        <!-- Items not grouped by Vendor -->
-        <OrderLineItems v-else :items="mainCurrencyOrderItems" />
-
-        <!-- Items in other currencies (always flat, never grouped by vendor) -->
-        <template v-for="group in otherCurrencyOrderItemGroups" :key="group.currencyCode">
-          <div v-if="group.items.length" class="order-details__currency-group">
-            <h4 class="order-details__currency-title">
-              {{ $t("common.labels.products_in_currency", { currency: group.currencyCode }) }}
-            </h4>
-
-            <OrderLineItems :items="group.items" :subtotal-currency-code="group.currencyCode" />
-          </div>
-        </template>
-      </VcWidget>
-
-      <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="order-details__gifts" />
-
-      <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="order-details__comment" />
-
-      <template #sidebar>
-        <!-- Order Data Widget -->
-        <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-details__data">
-          <OrderData :order="order" />
         </VcWidget>
 
-        <div class="order-details__widgets">
-          <!-- Order summary -->
-          <OrderSummary :cart="order" :no-shipping="allItemsAreDigital" class="order-details__summary">
-            <template #footer>
-              <VcButton
-                v-if="showPaymentButton"
-                class="order-details__pay-button"
-                full-width
-                @click="$router.push({ name: 'OrderPayment', params: { orderId } })"
-              >
-                {{ $t("common.buttons.pay_now") }}
-              </VcButton>
-            </template>
-          </OrderSummary>
+        <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="order-details__gifts" />
 
-          <!-- Billing Address Widget -->
-          <VcWidget v-if="billingAddress" :title="$t('common.titles.billing_address')">
-            <AddressInfo :address="billingAddress" />
+        <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="order-details__comment" />
+
+        <template #sidebar>
+          <!-- Order Data Widget -->
+          <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-details__data">
+            <OrderData :order="order" />
           </VcWidget>
 
-          <!-- Shipping Method Card -->
-          <VcWidget v-if="!allItemsAreDigital && shipment" :title="$t('common.titles.shipping_method')">
-            <OrderMethodInfo :name="shipmentMethodName" :logo-url="shipment.shippingMethod?.logoUrl">
-              ({{ shipment.price?.formattedAmount }})
-            </OrderMethodInfo>
-          </VcWidget>
-
-          <!-- Shipping Address Card -->
-          <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
-            <AddressInfo :address="deliveryAddress">
-              <template v-if="isPickup && pickupLocation" #actions>
-                <div class="order-details__pickup-actions">
-                  <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
-                    {{ $t("pages.account.order_details.bopis.point_info") }}
-                  </VcButton>
-                </div>
+          <div class="order-details__widgets">
+            <!-- Order summary -->
+            <OrderSummary :cart="order" :no-shipping="allItemsAreDigital">
+              <template #footer>
+                <VcButton
+                  v-if="showPaymentButton"
+                  class="order-details__pay-button"
+                  full-width
+                  @click="$router.push({ name: 'OrderPayment', params: { orderId } })"
+                >
+                  {{ $t("common.buttons.pay_now") }}
+                </VcButton>
               </template>
-            </AddressInfo>
-          </VcWidget>
+            </OrderSummary>
 
-          <!-- Payment Method section -->
-          <VcWidget v-if="payment?.paymentMethod" :title="$t('common.titles.payment_method')">
-            <OrderMethodInfo :name="paymentMethodName" :logo-url="payment.paymentMethod.logoUrl" />
-          </VcWidget>
-        </div>
-      </template>
-    </VcLayout>
+            <!-- Billing Address Widget -->
+            <VcWidget v-if="billingAddress" :title="$t('common.titles.billing_address')">
+              <AddressInfo :address="billingAddress" />
+            </VcWidget>
+
+            <!-- Shipping Method Card -->
+            <VcWidget v-if="!allItemsAreDigital && shipment" :title="$t('common.titles.shipping_method')">
+              <OrderMethodInfo :name="shipmentMethodName" :logo-url="shipment.shippingMethod?.logoUrl">
+                ({{ shipment.price?.formattedAmount }})
+              </OrderMethodInfo>
+            </VcWidget>
+
+            <!-- Shipping Address Card -->
+            <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
+              <AddressInfo :address="deliveryAddress">
+                <template v-if="isPickup && pickupLocation" #actions>
+                  <div class="order-details__pickup-actions">
+                    <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
+                      {{ $t("pages.account.order_details.bopis.point_info") }}
+                    </VcButton>
+                  </div>
+                </template>
+              </AddressInfo>
+            </VcWidget>
+
+            <!-- Payment Method section -->
+            <VcWidget v-if="payment?.paymentMethod" :title="$t('common.titles.payment_method')">
+              <OrderMethodInfo :name="paymentMethodName" :logo-url="payment.paymentMethod.logoUrl" />
+            </VcWidget>
+          </div>
+        </template>
+      </VcLayout>
+    </div>
   </div>
 
   <VcLoaderOverlay v-else no-bg />
@@ -125,7 +130,7 @@ import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
 import { OrderStatusCode } from "@/core/constants/order-status";
-import { useUserOrder, OrderLineItems } from "@/shared/account";
+import { useUserOrder, OrderLineItems, OrderPrintDocument } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
 import { AddressInfo, VendorHeading } from "@/shared/common";
@@ -236,6 +241,12 @@ watchEffect(() => {
 
 <style lang="scss">
 .order-details {
+  &__screen {
+    @media print {
+      @apply hidden;
+    }
+  }
+
   &__breadcrumbs {
     @apply hidden;
 
@@ -254,10 +265,6 @@ watchEffect(() => {
 
   &__actions {
     @apply flex flex-wrap gap-3;
-
-    @media print {
-      @apply hidden;
-    }
   }
 
   &__groups {
@@ -293,29 +300,12 @@ watchEffect(() => {
     @apply space-y-5;
   }
 
-  &__summary {
-    @media print {
-      @apply break-after-page;
-    }
-  }
-
   &__pay-button {
     @apply mt-4;
   }
 
   &__pickup-actions {
     @apply flex items-center justify-between gap-2.5 pt-1;
-  }
-}
-</style>
-
-<style scoped lang="scss">
-@media print {
-  #order-data-widget,
-  #line-items-widget {
-    :deep(.vc-widget__header-container) {
-      @apply hidden;
-    }
   }
 }
 </style>

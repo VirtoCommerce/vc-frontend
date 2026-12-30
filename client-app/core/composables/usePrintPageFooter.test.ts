@@ -44,6 +44,15 @@ describe("usePrintPageFooter", () => {
     );
   });
 
+  it("puts a document's own text in place of the store name", () => {
+    mockStoreName("Acme Supply");
+    usePrintPageFooter(() => "Acme Supply · Order confirmation CO-1");
+
+    const [style] = lastStyleGetter()();
+
+    expect(style.textContent).toContain('@bottom-left { content: "Acme Supply · Order confirmation CO-1"; }');
+  });
+
   it("leaves the left box empty without a store name", () => {
     mockStoreName("  ");
     usePrintPageFooter();

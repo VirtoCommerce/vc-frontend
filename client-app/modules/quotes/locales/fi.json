@@ -76,6 +76,14 @@
     "error": {
       "approve": "Tarjousta ei voida hyväksyä",
       "decline": "Tarjousta ei voida hylätä"
+    },
+    "print": {
+      "title": "Tarjous",
+      "number": "Tarjousnro",
+      "date": "Tarjouspäivä",
+      "valid_until": "Voimassa asti",
+      "total": "Tarjous yhteensä ({currency})",
+      "note": "Tarjotut hinnat edellyttävät, että myyjä hyväksyy tilauksen. Tämä tarjous ei ole lasku."
     }
   }
 }
