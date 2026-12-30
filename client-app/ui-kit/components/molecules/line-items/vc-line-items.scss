@@ -1,7 +1,17 @@
+@use "@/ui-kit/styles/line-item-compact" as *;
+
 .vc-line-items {
+  $compact: "";
+
   --subtotal-color: var(--vc-line-items-subtotal-color, theme("colors.neutral.900"));
 
   @apply @container;
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
 
   &__container {
     @container (width > theme("containers.2xl")) {
@@ -75,6 +85,12 @@
 
       &:last-child {
         @apply rounded-b-[inherit];
+      }
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply gap-3;
       }
     }
   }

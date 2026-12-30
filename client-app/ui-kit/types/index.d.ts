@@ -167,5 +167,6 @@ declare global {
     listTotal?: VcMoneyType;
     showPlacedPrice?: boolean;
     deleted?: boolean;
+    quantity?: number;
   };
 }

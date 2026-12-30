@@ -11,6 +11,7 @@
       "deny": "Nekt",
       "filters": "Filtre",
       "ok": "OK",
+      "remove": "Fjern",
       "remove_all": "Fjern alle",
       "remove_from_cart": "Fjern fra handlekurven",
       "remove_selected": "Fjern valgte",
@@ -40,7 +41,8 @@
       "nav_up": "Opp",
       "nav_down": "Ned",
       "select_item": "Velg {name}",
-      "select_all_items": "Velg alle varer"
+      "select_all_items": "Velg alle varer",
+      "item_actions": "Handlinger for {name}"
     },
     "calendar": {
       "aria_label": "Kalender",
@@ -76,6 +78,7 @@
       "product": "Produkt",
       "product_quantity": "Produktantall",
       "properties": "Egenskaper",
+      "quantity_value": "Antall: {quantity}",
       "subtotal": "Delsum",
       "toggle_vendor_select": "Veksle leverandørvalg",
       "total": "Totalt",

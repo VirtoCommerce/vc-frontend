@@ -1,5 +1,5 @@
 <template>
-  <div class="vc-line-items">
+  <div :class="['vc-line-items', { 'vc-line-items--mobile-view--compact': mobileView === 'compact' }]">
     <div class="vc-line-items__container">
       <!-- table header -->
       <div v-if="withHeader" class="vc-line-items__head">
@@ -69,6 +69,7 @@
             :selected="selectable && selectedItemIds?.includes(item.id)"
             :browser-target="browserTarget"
             :show-placed-price="item.showPlacedPrice"
+            :quantity="item.quantity"
             :data-product-sku="item.sku"
             @select="($event) => selectSingleItem(item.id, $event)"
             @remove="() => removeSingleItem(item.id)"
@@ -98,6 +99,14 @@
 
             <template #eyebrow>
               <slot name="eyebrow" v-bind="{ item }" />
+            </template>
+
+            <template v-if="$slots.menu" #menu>
+              <slot name="menu" v-bind="{ item }" />
+            </template>
+
+            <template v-if="$slots.status" #status>
+              <slot name="status" v-bind="{ item }" />
             </template>
           </VcLineItem>
         </slot>
@@ -148,8 +157,11 @@
 </template>
 
 <script setup lang="ts" generic="T extends VcLineItemType">
+import { useResizeObserver } from "@vueuse/core";
 import { intersection, map, sumBy } from "lodash-es";
-import { computed, ref, watchEffect } from "vue";
+import { computed, provide, ref, toRef, watchEffect } from "vue";
+import { vcLineItemContextKey } from "@/ui-kit/components/molecules/line-item/vc-line-item-context";
+import { createWarnOnce } from "@/ui-kit/utilities";
 
 export interface IEmits<T extends VcLineItemType> {
   (event: "remove:items", value: string[]): void;
@@ -158,7 +170,16 @@ export interface IEmits<T extends VcLineItemType> {
 }
 
 export interface IProps<T extends VcLineItemType> {
+  /**
+   * How the rows look when the screen is below `lg` and the list is at most 672px wide: `compact` draws them as compact
+   * cards. Rows written in `#line-items` follow it too.
+   */
+  mobileView?: VcLineItemsMobileViewType;
   disabled?: boolean;
+  /**
+   * Compact cards show the quantity with the price (`2 × $10.00`) in place of the default slot. Every other layout
+   * still shows the default slot: make your control readonly yourself. Selecting and removing still work.
+   */
   readonly?: boolean;
   removable?: boolean;
   items?: T[];
@@ -178,9 +199,54 @@ export interface IProps<T extends VcLineItemType> {
 const emit = defineEmits<IEmits<T>>();
 
 const props = withDefaults(defineProps<IProps<T>>(), {
+  mobileView: "default",
   items: () => [],
   withHeader: true,
   browserTarget: "_blank",
+});
+
+defineSlots<{
+  /** The title of the default slot's column, in the header. */
+  titles?: () => unknown;
+  /** `VcLineItem` rows of your own, in place of the ones made from `items`. Fill the slots of the rows themselves. */
+  "line-items"?: () => unknown;
+  /** Content above a row, e.g. a notice about the item. */
+  "before-content"?: (props: { item: T }) => unknown;
+  /**
+   * A row's controls, e.g. an add-to-cart or a quantity input. The compact card keeps their line even in a row where
+   * the content is off.
+   */
+  default?: (props: { item: T }) => unknown;
+  /** Content under a row, e.g. validation messages. */
+  "after-content"?: (props: { item: T }) => unknown;
+  /**
+   * Content under the image in a row up to `containers.2xl` wide. The compact card hides it when the `menu` slot is
+   * passed, even if that slot renders nothing.
+   */
+  "after-image"?: (props: { item: T }) => unknown;
+  /** Content under the name in a row wider than `containers.2xl`. */
+  "after-title"?: (props: { item: T }) => unknown;
+  /** The short line above the product name: the vendor or the brand, and short badges beside it. */
+  eyebrow?: (props: { item: T }) => unknown;
+  /**
+   * `VcMenuItem` rows for the compact card's ⋮ menu, above "Remove". Other layouts don't show them, so repeat each
+   * action in `after-title` for a wide list and in `after-image` for a narrow one. They don't follow the list's
+   * `disabled`: disable them yourself. With `#line-items`, pass the slot to the rows.
+   */
+  menu?: (props: { item: T }) => unknown;
+  /**
+   * Chips about the item, such as its stock: under the control, or on the last line of the compact card. Other layouts
+   * hide them in a deleted row. With `#line-items`, pass the slot to the rows.
+   */
+  status?: (props: { item: T }) => unknown;
+  /** Content between the rows and the footer. */
+  "after-items"?: () => unknown;
+}>();
+
+provide(vcLineItemContextKey, {
+  mobileView: toRef(() => props.mobileView),
+  readonly: toRef(() => props.readonly),
+  warnOnce: createWarnOnce(),
 });
 
 const slotElements = ref<HTMLElement[]>([]);
@@ -231,9 +297,20 @@ function removeAllItems() {
   emit("remove:items", itemIds.value);
 }
 
-watchEffect(() => {
-  slotWidth.value = slotElements.value[0] ? `${slotElements.value[0].clientWidth}px` : "";
-});
+function measureSlot(): void {
+  const slot = slotElements.value[0];
+
+  if (!slot) {
+    slotWidth.value = "";
+  } else if (slot.clientWidth > 0) {
+    slotWidth.value = `${slot.clientWidth}px`;
+  }
+}
+
+watchEffect(measureSlot);
+
+// A compact readonly card hides the control, so its width comes only when the list grows into a table.
+useResizeObserver(() => slotElements.value[0], measureSlot);
 </script>
 
 <style lang="scss" src="./vc-line-items.scss"></style>

@@ -163,6 +163,68 @@ describe("VcActionMenu", () => {
     });
   });
 
+  describe("a trigger that stops being displayed", () => {
+    const observers = new Map<Element, () => void>();
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(private readonly callback: () => void) {}
+
+          observe(element: Element) {
+            observers.set(element, this.callback);
+          }
+
+          unobserve = vi.fn();
+          disconnect = vi.fn();
+        },
+      );
+    });
+
+    afterEach(() => {
+      observers.clear();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    // jsdom has no layout: a displayed element has a box, a `display: none` one has none.
+    async function setDisplayed(wrapper: WrapperType, displayed: boolean) {
+      const root = wrapper.getComponent(VcActionMenu).element as HTMLElement;
+      vi.spyOn(root, "getClientRects").mockReturnValue((displayed ? [new DOMRect()] : []) as unknown as DOMRectList);
+      observers.get(root)!();
+      await flush();
+    }
+
+    it("closes the menu, which opens again once the trigger is back", async () => {
+      const wrapper = mountMenu();
+      await open(wrapper);
+
+      await setDisplayed(wrapper, false);
+
+      expect(isOpen(wrapper)).toBe(false);
+      expect(menu()).toBeNull();
+
+      await setDisplayed(wrapper, true);
+
+      expect(isOpen(wrapper)).toBe(false);
+
+      await open(wrapper);
+
+      expect(isOpen(wrapper)).toBe(true);
+      expect(document.activeElement).toBe(item("edit"));
+    });
+
+    it("stays open when the trigger only changes its size", async () => {
+      const wrapper = mountMenu();
+      await open(wrapper);
+
+      await setDisplayed(wrapper, true);
+
+      expect(isOpen(wrapper)).toBe(true);
+    });
+  });
+
   it.each([
     ["", "bottom-end"],
     ['placement="top-start"', "top-start"],
