@@ -1210,7 +1210,6 @@
         "billing_hint": "保存卡时银行会进行核验。",
         "address": "街道地址",
         "city": "城市",
-        "state": "州/省",
         "zip": "邮政编码",
         "form_unavailable": "目前无法保存卡。请稍后再试。",
         "error": "出现问题。请重试。",

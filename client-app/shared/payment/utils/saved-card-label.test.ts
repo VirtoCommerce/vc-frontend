@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Logger } from "@/core/utilities";
-import { addCardErrorMessage, savedCardErrorMessage, savedCardExpiry, savedCardLabel } from "./saved-card-label";
+import { addCardErrorMessage, savedCardExpiry, savedCardLabel } from "./saved-card-label";
 
 vi.mock("@/core/utilities", () => ({ Logger: { error: vi.fn() } }));
 
@@ -20,15 +20,6 @@ describe("savedCardExpiry", () => {
     expect(savedCardExpiry(12, 2027)).toBe("12/2027");
     expect(savedCardExpiry(null, null)).toBeUndefined();
     expect(savedCardExpiry(12, undefined)).toBeUndefined();
-  });
-});
-
-describe("savedCardErrorMessage", () => {
-  it("shows the translated fallback and keeps the server's message for the log", () => {
-    const error = { graphQLErrors: [{ message: "This card pays for 2 subscriptions." }] };
-
-    expect(savedCardErrorMessage(error, "Etwas ist schiefgelaufen.")).toBe("Etwas ist schiefgelaufen.");
-    expect(Logger.error).toHaveBeenCalledWith("saved-cards", error);
   });
 });
 

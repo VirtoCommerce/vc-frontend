@@ -11,6 +11,7 @@ import { useCardSavingRequirement } from "../composables/useCardSavingRequiremen
 import { usePayment } from "../composables/usePayment";
 import PaymentProcessingAuthorizeNet from "./payment-processing-authorize-net.vue";
 import type { CartType, CustomerOrderType, PaymentType } from "@/core/api/graphql/types";
+import type { PropType } from "vue";
 import "@testing-library/jest-dom/vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -42,17 +43,13 @@ vi.mock("../composables/useSavedPaymentMethods", () => ({
   useSavedPaymentMethods: () => ({ fetch: vi.fn().mockResolvedValue(undefined), methodsFor: () => mocks.savedCards }),
 }));
 
-// Accept.js: loads at once and tokenizes any card into the same nonce.
+// Accept.js: loads at once and exchanges any card for the same nonce.
 vi.mock("@/shared/payment/composables/useAuthorizeNet", async () => {
   const graphql = await import("@/core/api/graphql");
   return {
     useAuthorizeNet: () => ({
       loadAcceptJS: mocks.loadAcceptJS,
-      dispatchData: (_data: unknown, handler: (response: unknown) => void) =>
-        handler({
-          messages: { resultCode: "Ok", message: [] },
-          opaqueData: { dataDescriptor: "COMMON.ACCEPT.INAPP.PAYMENT", dataValue: "nonce" },
-        }),
+      tokenize: () => Promise.resolve({ dataDescriptor: "COMMON.ACCEPT.INAPP.PAYMENT", dataValue: "nonce" }),
       sendOpaqueData: (payload: {
         orderId: string;
         paymentId: string;
@@ -101,6 +98,29 @@ const VcCheckboxStub = defineComponent({
   },
 });
 
+const SavedCardPickerStub = defineComponent({
+  name: "SavedCardPicker",
+
+  props: {
+    modelValue: { type: String, required: true },
+    newCardValue: { type: String, required: true },
+    methods: { type: Array as PropType<{ id: string }[]>, required: true },
+  },
+
+  emits: { "update:modelValue": (value: string) => typeof value === "string" },
+
+  setup(props, { emit }) {
+    return () =>
+      [...props.methods.map(({ id }) => id), props.newCardValue].map((id) =>
+        h(
+          "button",
+          { type: "button", "aria-pressed": props.modelValue === id, onClick: () => emit("update:modelValue", id) },
+          id,
+        ),
+      );
+  },
+});
+
 const cart = { id: "cart-1" } as CartType;
 const payment = { id: "payment-1" } as PaymentType;
 const order = { id: "order-1", shoppingCartId: "cart-1", inPayments: [{ id: "order-payment-1" }] } as CustomerOrderType;
@@ -113,7 +133,7 @@ function renderForm(props: { cart?: CartType; payment?: PaymentType; order?: Cus
         BankCardForm: BankCardFormStub,
         CardLabels: true,
         PaymentPolicies: true,
-        SavedCardPicker: true,
+        SavedCardPicker: SavedCardPickerStub,
         VcCheckbox: VcCheckboxStub,
         VcButton: true,
         VcLoaderWithText: true,
@@ -154,7 +174,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
   // Single-page checkout: the card form is shown first, the subscription terms are accepted below it afterwards.
   it("follows a card-saving requirement given after the form is shown", async () => {
     const { container, findByText, queryByText } = renderForm();
-    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card"]');
+    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card-input"]');
 
     await waitFor(() => expect(checkbox()).not.toBeNull());
     expect(checkbox()).not.toBeChecked();
@@ -183,7 +203,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
   it("shows the save-card checkbox ticked and disabled while a requirement covers the paid order", async () => {
     cardSaving.require("consent-1", "cart-1");
     const { container, findByText } = renderForm({ order });
-    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card"]');
+    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card-input"]');
 
     await waitFor(() => expect(checkbox()).not.toBeNull());
     expect(checkbox()).toBeChecked();
@@ -195,7 +215,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
   it("saves the card of an order the server requires it for, without a requirement from the checkout", async () => {
     vi.mocked(getOrderCardSavingRequired).mockResolvedValue(true);
     const { container, findByText } = renderForm({ order });
-    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card"]');
+    const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card-input"]');
 
     await waitFor(() => expect(checkbox()).not.toBeNull());
     expect(getOrderCardSavingRequired).toHaveBeenCalledWith("order-1");
@@ -212,7 +232,9 @@ describe("PaymentProcessingAuthorizeNet", () => {
   it("does not ask the server about a cart: the checkout gives a cart's requirement", async () => {
     const { container } = renderForm();
 
-    await waitFor(() => expect(container.querySelector('[data-test-id="authorize-net-save-card"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(container.querySelector('[data-test-id="authorize-net-save-card-input"]')).not.toBeNull(),
+    );
     expect(getOrderCardSavingRequired).not.toHaveBeenCalled();
   });
 
@@ -220,7 +242,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
     cardSaving.require("consent-1", "cart-2");
     const first = renderForm();
     await waitFor(() =>
-      expect(first.container.querySelector('[data-test-id="authorize-net-save-card"]')).not.toBeNull(),
+      expect(first.container.querySelector('[data-test-id="authorize-net-save-card-input"]')).not.toBeNull(),
     );
 
     await usePayment().finalizePayment(order);
@@ -230,7 +252,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
     cardSaving.require("consent-1", cart.id);
     const second = renderForm();
     await waitFor(() =>
-      expect(second.container.querySelector('[data-test-id="authorize-net-save-card"]')).not.toBeNull(),
+      expect(second.container.querySelector('[data-test-id="authorize-net-save-card-input"]')).not.toBeNull(),
     );
 
     await usePayment().finalizePayment(order);
@@ -239,7 +261,9 @@ describe("PaymentProcessingAuthorizeNet", () => {
 
   it("asks nothing and sends no consent when no requirement applies", async () => {
     const { container } = renderForm();
-    await waitFor(() => expect(container.querySelector('[data-test-id="authorize-net-save-card"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(container.querySelector('[data-test-id="authorize-net-save-card-input"]')).not.toBeNull(),
+    );
 
     await usePayment().finalizePayment(order);
 
@@ -305,13 +329,27 @@ describe("PaymentProcessingAuthorizeNet", () => {
     });
   });
 
-  it("shares the saved card chosen in the cart, so the payment page keeps it after a refused payment", async () => {
+  it.each(["card-chosen", "new"])("shares the choice of %s over the default card until the form closes", async (id) => {
     mocks.savedCards = [{ id: "card-default", isDefault: true }, { id: "card-chosen" }];
 
-    const { unmount } = renderForm();
+    const { unmount, findByRole } = renderForm();
     await waitFor(() => expect(usePayment().selectedSavedCardId.value).toBe("card-default"));
+
+    (await findByRole("button", { name: id })).click();
+    await waitFor(() => expect(usePayment().selectedSavedCardId.value).toBe(id));
 
     unmount();
     expect(usePayment().selectedSavedCardId.value).toBeUndefined();
+  });
+
+  it("opens with a new card when the buyer had chosen one, and keeps sharing that choice", async () => {
+    mocks.savedCards = [{ id: "card-default", isDefault: true }];
+    window.history.replaceState({}, "", "?card=new");
+
+    const { findByRole } = renderForm({ order });
+
+    expect(await findByRole("button", { name: "new", pressed: true })).toBeInTheDocument();
+    expect(usePayment().selectedSavedCardId.value).toBe("new");
+    window.history.replaceState({}, "", window.location.pathname);
   });
 });

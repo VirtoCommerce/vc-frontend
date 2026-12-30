@@ -1210,7 +1210,6 @@
         "billing_hint": "Your bank checks it when the card is saved.",
         "address": "Street address",
         "city": "City",
-        "state": "State",
         "zip": "ZIP code",
         "form_unavailable": "Cards can't be saved right now. Please try again later.",
         "error": "Something went wrong. Please try again.",

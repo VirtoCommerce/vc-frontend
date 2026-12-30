@@ -1210,7 +1210,6 @@
         "billing_hint": "Ihre Bank prüft sie beim Speichern der Karte.",
         "address": "Straße und Hausnummer",
         "city": "Ort",
-        "state": "Bundesland",
         "zip": "Postleitzahl",
         "form_unavailable": "Karten können derzeit nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
         "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",

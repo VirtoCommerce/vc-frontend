@@ -1210,7 +1210,6 @@
         "billing_hint": "O seu banco verifica-a quando o cartão é guardado.",
         "address": "Morada",
         "city": "Cidade",
-        "state": "Estado",
         "zip": "Código postal",
         "form_unavailable": "Não é possível guardar cartões neste momento. Tente novamente mais tarde.",
         "error": "Algo correu mal. Tente novamente.",

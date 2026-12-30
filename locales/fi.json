@@ -1210,7 +1210,6 @@
         "billing_hint": "Pankkisi tarkistaa sen, kun kortti tallennetaan.",
         "address": "Katuosoite",
         "city": "Kaupunki",
-        "state": "Osavaltio",
         "zip": "Postinumero",
         "form_unavailable": "Kortteja ei voi tallentaa juuri nyt. Yritä myöhemmin uudelleen.",
         "error": "Jokin meni vikaan. Yritä uudelleen.",

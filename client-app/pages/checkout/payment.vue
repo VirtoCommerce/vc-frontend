@@ -18,9 +18,9 @@
             size="sm"
             variant="soft"
             icon
-            data-test-id="payment-refused"
+            :title="$t('pages.payment_result.subtitle.failed', [placedOrder.number])"
+            data-test-id="payment-refused-section"
           >
-            {{ $t("pages.payment_result.subtitle.failed", [placedOrder.number]) }}.
             {{ $t("pages.payment_result.text.failed") }}
           </VcAlert>
 
@@ -73,7 +73,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { OrderSummary, useCheckout } from "@/shared/checkout";
-import { PaymentActionType, PaymentProcessingRedirection } from "@/shared/payment";
+import { PaymentActionType, PaymentProcessingRedirection, usePayment } from "@/shared/payment";
 import type { PaymentInType } from "@/core/api/graphql/types";
 import PaymentProcessingAuthorizeNet from "@/shared/payment/components/payment-processing-authorize-net.vue";
 import PaymentProcessingCyberSource from "@/shared/payment/components/payment-processing-cyber-source.vue";
@@ -82,6 +82,7 @@ import PaymentProcessingDatatrans from "@/shared/payment/components/payment-proc
 const router = useRouter();
 const route = useRoute();
 const { placedOrder, allOrderItemsAreDigital } = useCheckout();
+const { selectedSavedCardId } = usePayment();
 
 const payment = computed<PaymentInType | undefined>(() => placedOrder.value!.inPayments[0]);
 const paymentMethodType = computed<number | undefined>(() => payment.value?.paymentMethod?.paymentMethodType);
@@ -93,6 +94,7 @@ async function onPaymentResult(success: boolean) {
   await router.replace({
     name: "CheckoutPaymentResult",
     params: { status: success ? "success" : "failure" },
+    query: !success && selectedSavedCardId.value ? { card: selectedSavedCardId.value } : undefined,
   });
 }
 </script>

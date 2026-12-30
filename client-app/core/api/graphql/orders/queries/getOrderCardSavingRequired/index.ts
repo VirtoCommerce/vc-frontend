@@ -1,6 +1,7 @@
 import { gql } from "graphql-tag";
 import { SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT } from "@/core/api/graphql/consts";
 import { globals } from "@/core/globals";
+import { Logger } from "@/core/utilities";
 import { graphqlClient } from "../../../client";
 
 /**
@@ -34,7 +35,8 @@ export async function getOrderCardSavingRequired(orderId: string): Promise<boole
     });
 
     return data?.order?.cardSavingRequired === true;
-  } catch {
+  } catch (e) {
+    Logger.warn(getOrderCardSavingRequired.name, e);
     return false;
   }
 }

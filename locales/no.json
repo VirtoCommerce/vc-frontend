@@ -1210,7 +1210,6 @@
         "billing_hint": "Banken din sjekker den når kortet lagres.",
         "address": "Gateadresse",
         "city": "By",
-        "state": "Delstat",
         "zip": "Postnummer",
         "form_unavailable": "Kort kan ikke lagres akkurat nå. Prøv igjen senere.",
         "error": "Noe gikk galt. Prøv igjen.",

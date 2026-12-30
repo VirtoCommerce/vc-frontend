@@ -1210,7 +1210,6 @@
         "billing_hint": "Bank sprawdza go podczas zapisywania karty.",
         "address": "Ulica i numer",
         "city": "Miasto",
-        "state": "Województwo",
         "zip": "Kod pocztowy",
         "form_unavailable": "Obecnie nie można zapisywać kart. Spróbuj ponownie później.",
         "error": "Coś poszło nie tak. Spróbuj ponownie.",

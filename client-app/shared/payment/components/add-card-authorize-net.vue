@@ -1,6 +1,6 @@
 <template>
   <div class="add-card-authorize-net">
-    <VcAlert v-if="initError" color="danger" size="sm" variant="soft" icon>{{ initError }}</VcAlert>
+    <VcAlert v-if="initError" color="danger" size="sm" variant="soft" icon role="alert">{{ initError }}</VcAlert>
 
     <VcLoaderWithText v-else-if="!initialized" />
 
@@ -31,7 +31,7 @@
           @blur="billingTouched.address = true"
           autocomplete="address-line1"
           :disabled="adding"
-          test-id="authorize-net-billing-address"
+          test-id-input="authorize-net-billing-address-input"
         />
 
         <VcInput
@@ -39,15 +39,15 @@
           :label="$t('shared.payment.saved_cards.city')"
           autocomplete="address-level2"
           :disabled="adding"
-          test-id="authorize-net-billing-city"
+          test-id-input="authorize-net-billing-city-input"
         />
 
         <VcInput
           v-model="billing.state"
-          :label="$t('shared.payment.saved_cards.state')"
+          :label="$t('common.labels.region')"
           autocomplete="address-level1"
           :disabled="adding"
-          test-id="authorize-net-billing-state"
+          test-id-input="authorize-net-billing-state-input"
         />
 
         <VcInput
@@ -59,7 +59,7 @@
           @blur="billingTouched.zip = true"
           autocomplete="postal-code"
           :disabled="adding"
-          test-id="authorize-net-billing-zip"
+          test-id-input="authorize-net-billing-zip-input"
         />
       </fieldset>
 
@@ -81,7 +81,7 @@
         type="submit"
         :disabled="!canAdd"
         :loading="adding"
-        data-test-id="saved-card-add"
+        data-test-id="saved-card-add-button"
       >
         {{ $t("shared.payment.saved_cards.add") }}
       </VcButton>
@@ -135,7 +135,7 @@ function parameter(key: string): string {
 }
 
 const scriptURL = computed(() => parameter("acceptJsPath"));
-const { loadAcceptJS, dispatchData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
+const { loadAcceptJS, tokenize } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
 
 // The bank checks the street and ZIP code when the card is saved: an empty one is marked once the buyer leaves it.
 const billingTouched = reactive({ address: false, zip: false });
@@ -146,37 +146,14 @@ const billingErrors = computed(() => ({
 
 const canAdd = computed(() => cardValid.value && !!billing.address.trim() && !!billing.zip.trim() && !adding.value);
 
-function tokenize(): Promise<Accept.OpaqueData | null> {
-  const { month, year, number: cardNumber, securityCode: cardCode, cardholderName: fullName } = card.value;
-
-  return new Promise((resolve, reject) => {
-    try {
-      dispatchData(
-        {
-          authData: { apiLoginID: parameter("apiLogin"), clientKey: parameter("clientKey") },
-          cardData: { cardNumber, month, year, cardCode, fullName },
-        },
-        (response: Accept.Response) => {
-          if (response.messages.resultCode === "Error") {
-            // Field errors go on their fields; Accept.js's English text is logged, never shown.
-            const { fieldErrors, otherErrors } = mapAcceptJsErrors(response.messages.message, t);
-            cardErrors.value = fieldErrors;
-            if (otherErrors.length) {
-              addError.value = t("shared.payment.saved_cards.error");
-            }
-            response.messages.message.forEach(({ code, text }) =>
-              Logger.error(`add-card-authorize-net.tokenize[${code}]`, text),
-            );
-            resolve(null);
-          } else {
-            resolve(response.opaqueData ?? null);
-          }
-        },
-      );
-    } catch (e) {
-      reject(e instanceof Error ? e : new Error("Authorize.Net dispatchData failed"));
-    }
-  });
+/** Field errors go on their fields; Accept.js's English text is logged, never shown. */
+function showCardErrors(messages: Accept.Message[]) {
+  const { fieldErrors, otherErrors } = mapAcceptJsErrors(messages, t);
+  cardErrors.value = fieldErrors;
+  if (otherErrors.length) {
+    addError.value = t("shared.payment.saved_cards.error");
+  }
+  messages.forEach(({ code, text }) => Logger.error(`add-card-authorize-net.tokenize[${code}]`, text));
 }
 
 /**
@@ -213,7 +190,11 @@ async function addCard() {
   addError.value = undefined;
 
   try {
-    const opaqueData = await tokenize();
+    const opaqueData = await tokenize(
+      card.value,
+      { apiLoginID: parameter("apiLogin"), clientKey: parameter("clientKey") },
+      showCardErrors,
+    );
     if (!opaqueData) {
       return;
     }

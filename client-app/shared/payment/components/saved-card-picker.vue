@@ -1,5 +1,11 @@
 <template>
-  <div v-if="methods.length" class="saved-card-picker" data-test-id="saved-card-picker">
+  <div
+    v-if="methods.length"
+    class="saved-card-picker"
+    role="radiogroup"
+    :aria-label="$t('shared.payment.saved_cards.pay_with')"
+    data-test-id="saved-card-picker-section"
+  >
     <VcLabel>{{ $t("shared.payment.saved_cards.pay_with") }}</VcLabel>
 
     <div
@@ -15,7 +21,7 @@
         :disabled="disabled"
         size="sm"
         class="saved-card-picker__radio"
-        :data-test-id="`saved-card-option-${method.last4}`"
+        :test-id-input="`saved-card-${method.id}-option`"
       >
         <span class="saved-card-picker__content">
           <VcIcon name="credit-card" size="sm" />
@@ -44,7 +50,7 @@
         :disabled="disabled"
         size="sm"
         class="saved-card-picker__radio"
-        data-test-id="saved-card-option-new"
+        test-id-input="saved-card-new-option"
       >
         <span class="saved-card-picker__content">
           <VcIcon name="plus" size="sm" />

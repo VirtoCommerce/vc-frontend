@@ -1,6 +1,11 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCardPaymentMethods, getSavedPaymentMethods } from "@/core/api/graphql";
+import {
+  getCardPaymentMethods,
+  getSavedPaymentMethods,
+  removeSavedPaymentMethod,
+  setDefaultSavedPaymentMethod,
+} from "@/core/api/graphql";
 import PaymentMethodsPage from "./payment-methods.vue";
 
 vi.mock("@/core/api/graphql", () => ({
@@ -17,6 +22,10 @@ vi.mock("@/core/composables", () => ({ usePageHead: vi.fn() }));
 vi.mock("@/core/utilities", () => ({ Logger: { error: vi.fn(), warn: vi.fn() } }));
 
 vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ success: vi.fn(), error: vi.fn() }) }));
+
+const modal = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn() }));
+
+vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: modal.open }) }));
 
 const registry = vi.hoisted(() => ({ registered: { value: [] as string[] } }));
 
@@ -36,16 +45,18 @@ enableAutoUnmount(afterEach);
 
 function mountPage() {
   return mount(PaymentMethodsPage, {
+    attachTo: document.body,
     global: {
       mocks: { $t: (key: string) => key },
       stubs: {
         VcTypography: { template: "<h1><slot /></h1>" },
         VcWidget: { template: "<section><slot name='default-container' /><slot /></section>" },
         VcAlert: { template: "<div role='alert'><slot /><slot name='actions' /></div>" },
-        VcButton: { template: "<button type='button'><slot /></button>" },
+        VcButton: { props: ["disabled"], template: "<button type='button' :disabled='disabled'><slot /></button>" },
+        VcIcon: true,
+        VcBadge: true,
         VcEmptyView: { props: ["text"], template: "<p>{{ text }}</p>" },
         VcLoaderOverlay: true,
-        VcConfirmationModal: true,
         VcCheckbox: true,
         VcRadioButton: true,
         ExtensionPoint: { name: "ExtensionPoint", props: ["category", "name"], template: "<div />" },
@@ -57,6 +68,7 @@ function mountPage() {
 describe("payment methods page", () => {
   beforeEach(() => {
     vi.mocked(getCardPaymentMethods).mockResolvedValue([]);
+    modal.open.mockReturnValue(modal.close);
   });
 
   afterEach(() => {
@@ -89,20 +101,20 @@ describe("payment methods page", () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.find('[data-test-id="payment-methods-load-error"]').text()).toContain(
+    expect(wrapper.find('[data-test-id="payment-methods-load-error-section"]').text()).toContain(
       "shared.payment.saved_cards.load_failed",
     );
     expect(wrapper.text()).not.toContain("shared.payment.saved_cards.empty");
 
     vi.mocked(getSavedPaymentMethods).mockResolvedValue([]);
-    await wrapper.find('[data-test-id="payment-methods-retry"]').trigger("click");
+    await wrapper.find('[data-test-id="payment-methods-retry-button"]').trigger("click");
     await flushPromises();
 
     expect(getSavedPaymentMethods).toHaveBeenCalledTimes(2);
     // The page shows the failure itself, so no global toast on top of it.
     expect(getSavedPaymentMethods).toHaveBeenNthCalledWith(1, { suppressErrorNotifications: true });
     expect(getSavedPaymentMethods).toHaveBeenNthCalledWith(2, { suppressErrorNotifications: true });
-    expect(wrapper.find('[data-test-id="payment-methods-load-error"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test-id="payment-methods-load-error-section"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("shared.payment.saved_cards.empty");
   });
 
@@ -113,15 +125,70 @@ describe("payment methods page", () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.find('[data-test-id="payment-methods-forms-error"]').text()).toContain(
+    expect(wrapper.find('[data-test-id="payment-methods-forms-error-section"]').text()).toContain(
       "shared.payment.saved_cards.forms_load_failed",
     );
 
-    await wrapper.find('[data-test-id="payment-methods-forms-retry"]').trigger("click");
+    await wrapper.find('[data-test-id="payment-methods-forms-retry-button"]').trigger("click");
     await flushPromises();
 
     expect(getCardPaymentMethods).toHaveBeenCalledTimes(2);
     expect(getCardPaymentMethods).toHaveBeenNthCalledWith(1, { suppressErrorNotifications: true });
     expect(getCardPaymentMethods).toHaveBeenNthCalledWith(2, { suppressErrorNotifications: true });
+  });
+
+  describe("card actions", () => {
+    const cards = [
+      { id: "card-1", last4: "1111", status: "Active", isDefault: true },
+      { id: "card-2", last4: "2222", status: "Active" },
+      { id: "card-3", last4: "3333", status: "Active" },
+    ] as Awaited<ReturnType<typeof getSavedPaymentMethods>>;
+
+    it("blocks the actions of every card while one is being made the default", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValue(cards);
+      let finish!: () => void;
+      vi.mocked(setDefaultSavedPaymentMethod).mockReturnValue(
+        new Promise((resolve) => (finish = () => resolve(true as never))),
+      );
+      const wrapper = mountPage();
+      await flushPromises();
+      const buttons = () =>
+        wrapper.findAll<HTMLButtonElement>('[data-test-id^="saved-card-"][data-test-id$="-button"]');
+      expect(buttons().some((x) => x.element.disabled)).toBe(false);
+
+      await wrapper.find('[data-test-id="saved-card-card-2-default-button"]').trigger("click");
+      expect(buttons().every((x) => x.element.disabled)).toBe(true);
+
+      finish();
+      await flushPromises();
+      expect(buttons().some((x) => x.element.disabled)).toBe(false);
+    });
+
+    it("removes the card its dialog was opened for, then closes that dialog", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValue(cards);
+      const wrapper = mountPage();
+      await flushPromises();
+
+      await wrapper.find('[data-test-id="saved-card-card-2-remove-button"]').trigger("click");
+      expect(removeSavedPaymentMethod).not.toHaveBeenCalled();
+      await modal.open.mock.calls[0][0].props.onConfirm();
+
+      expect(removeSavedPaymentMethod).toHaveBeenCalledWith({ id: "card-2" });
+      expect(modal.close).toHaveBeenCalledOnce();
+    });
+
+    it("moves focus to the heading when the button that had it is gone", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValueOnce(cards).mockResolvedValue([cards[0]]);
+      vi.mocked(setDefaultSavedPaymentMethod).mockResolvedValue(true as never);
+      const wrapper = mountPage();
+      await flushPromises();
+      const button = wrapper.find<HTMLButtonElement>('[data-test-id="saved-card-card-2-default-button"]');
+      button.element.focus();
+
+      await button.trigger("click");
+      await flushPromises();
+
+      expect(document.activeElement).toBe(wrapper.find("h1").element);
+    });
   });
 });

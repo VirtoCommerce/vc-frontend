@@ -1210,7 +1210,6 @@
         "billing_hint": "La tua banca lo verifica quando la carta viene salvata.",
         "address": "Indirizzo",
         "city": "Città",
-        "state": "Provincia",
         "zip": "CAP",
         "form_unavailable": "Al momento non è possibile salvare carte. Riprova più tardi.",
         "error": "Qualcosa è andato storto. Riprova.",

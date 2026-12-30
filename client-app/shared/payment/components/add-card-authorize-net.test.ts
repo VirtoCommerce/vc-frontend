@@ -14,11 +14,7 @@ vi.mock("@/shared/account/composables", () => ({
 vi.mock("@/shared/payment/composables/useAuthorizeNet", () => ({
   useAuthorizeNet: () => ({
     loadAcceptJS: () => Promise.resolve(),
-    dispatchData: (_: unknown, callback: (response: unknown) => void) =>
-      callback({
-        messages: { resultCode: "Ok", message: [] },
-        opaqueData: { dataDescriptor: "d", dataValue: "nonce" },
-      }),
+    tokenize: () => Promise.resolve({ dataDescriptor: "d", dataValue: "nonce" }),
   }),
 }));
 vi.mock("@/shared/payment/components/bank-card-form.vue", () => ({

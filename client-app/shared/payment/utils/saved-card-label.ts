@@ -34,16 +34,6 @@ const SAVED_CARD_ERROR_KEYS: Record<string, string> = {
 /** A default wait for the same card to be checked again, used when the server does not say how long to wait. */
 const DEFAULT_RETRY_AFTER_SECONDS = 120;
 
-/**
- * The text shown when removing a card or making it the default failed. The server's own message (e.g. "This card pays
- * for 2 subscriptions.") is not translated, so it only goes to the log.
- */
-export function savedCardErrorMessage(error: unknown, fallback: string): string {
-  Logger.error("saved-cards", error);
-
-  return fallback;
-}
-
 type AddCardResultType = NonNullable<AddSavedPaymentMethodMutation["addSavedPaymentMethod"]>;
 
 /**

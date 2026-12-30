@@ -33,7 +33,7 @@
           :model-value="saveCard || !!cardSavingRequirement"
           :disabled="!!cardSavingRequirement || loading"
           class="mt-4"
-          test-id="authorize-net-save-card"
+          test-id="authorize-net-save-card-input"
           @update:model-value="saveCard = $event"
         >
           {{ $t("shared.payment.saved_cards.save_card") }}
@@ -134,7 +134,7 @@ const clientKey = computed<string>(() => parameters.value.find(({ key }) => key 
 const { analytics } = useAnalytics();
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
-const { loadAcceptJS, dispatchData, sendOpaqueData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
+const { loadAcceptJS, tokenize, sendOpaqueData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
 const {
   registerPaymentProcessor,
   unregisterPaymentProcessor,
@@ -219,6 +219,12 @@ async function initSavedCards() {
   // A link to pay an order can name the card to use (e.g. a renewal the bank declined); otherwise the default card,
   // else the first one.
   const requested = new URLSearchParams(window.location.search).get("card");
+  if (requested === NEW_CARD) {
+    // Already selected, so the watcher that shares the choice does not run.
+    setSelectedSavedCard(NEW_CARD);
+    return;
+  }
+
   const cards = savedCards.value;
   const preferred = cards.find((x) => x.id === requested) ?? cards.find((x) => x.isDefault) ?? cards[0];
   if (preferred) {
@@ -346,32 +352,6 @@ async function payWithSavedCard(
   return result;
 }
 
-function tokenize(): Promise<Accept.OpaqueData | null> {
-  const { month, year, number: cardNumber, securityCode: cardCode, cardholderName: fullName } = bankCardData.value;
-  const cardData: Accept.CardData = { cardNumber, month, year, cardCode, fullName };
-  const authData: Accept.AuthData = { apiLoginID: apiLoginID.value, clientKey: clientKey.value };
-
-  return new Promise((resolve, reject) => {
-    try {
-      dispatchData({ authData, cardData }, (response: Accept.Response) => {
-        if (response.messages.resultCode === "Error") {
-          // Field-level validation errors are surfaced inline (no hard "fail") so the
-          // shopper can correct the card and retry without leaving the payment page.
-          showErrors(response.messages.message);
-          resolve(null);
-        } else if (response.opaqueData) {
-          resolve(response.opaqueData);
-        } else {
-          reject(new Error("Authorize.Net returned no opaque data"));
-        }
-      });
-    } catch (e) {
-      // dispatchData re-throws synchronous Accept.js failures (handler never fires).
-      reject(e instanceof Error ? e : new Error("Authorize.Net dispatchData failed"));
-    }
-  });
-}
-
 async function sendPaymentData(
   orderToPay: CustomerOrderType | null = null,
 ): Promise<AuthorizePaymentResultType | null> {
@@ -387,7 +367,11 @@ async function sendPaymentData(
       return await payWithSavedCard(order, !!orderToPay);
     }
 
-    const opaqueData = await tokenize();
+    const opaqueData = await tokenize(
+      bankCardData.value,
+      { apiLoginID: apiLoginID.value, clientKey: clientKey.value },
+      showErrors,
+    );
 
     // No opaque data means a field-level validation error was shown inline — let the
     // shopper fix the card and retry instead of emitting a hard failure.
@@ -426,8 +410,8 @@ onUnmounted(() => {
   }
 });
 
-// Shared with the checkout: when paying from the cart fails, the payment page opens with this card, not the default.
-watch(selectedCard, (id) => setSelectedSavedCard(id === NEW_CARD ? undefined : id));
+// Shared with the pages around this form: after a refused payment it opens again with this choice, not the default card.
+watch(selectedCard, setSelectedSavedCard);
 
 // Ready to pay only once the form is initialized and its processor registered: a preselected saved card must not
 // open Place order while Accept.js is still loading, or after the initialization failed.
