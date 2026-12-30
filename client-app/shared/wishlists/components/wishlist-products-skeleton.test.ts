@@ -14,11 +14,14 @@ describe("WishlistProductsSkeleton", () => {
     expect(wrapper.findAllComponents(WishlistProductItemSkeleton)).toHaveLength(5);
   });
 
-  it("stands every row in the list's own box, the one that lays the rows out", () => {
+  it("stands every row in one box inside the root, whose width the rows are measured against", () => {
     const wrapper = mount(WishlistProductsSkeleton, { props: { itemsCount: 2 } });
     const rows = wrapper.findAllComponents(WishlistProductItemSkeleton);
 
+    const box = wrapper.get(".wishlist-products-skeleton__container").element;
+
+    expect(box.parentElement).toBe(wrapper.element);
     expect(rows).toHaveLength(2);
-    expect(rows.every((row) => row.element.parentElement === wrapper.element)).toBe(true);
+    expect(rows.every((row) => row.element.parentElement === box)).toBe(true);
   });
 });

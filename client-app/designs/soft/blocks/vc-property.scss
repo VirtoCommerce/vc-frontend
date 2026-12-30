@@ -1,14 +1,15 @@
 // Soft draws a grouped property, one inside a parent that groups properties (VcProductProperties), as a chip: the name
 // beside its value, with no leader dots between them. Anywhere else (a line item outside its compact card, a page
 // section) it keeps the kit's name, dots and value. Name and value shrink together, so a long name leaves the value its
-// share; a compact line item shares the chip its own way (vc-line-item.scss).
+// share. With `--vc-property-chip-display: grid`, for a narrow place, a chip that is too long gives them half each, and
+// what one leaves free goes to the other.
 .vc-property {
   $chip: "";
 
   &--grouped {
     $chip: &;
 
-    @apply flex min-w-0 max-w-full items-baseline gap-1 rounded-[--vc-radius] border border-neutral-100 bg-neutral-100 px-2 py-0.5 leading-[1.45];
+    @apply [display:var(--vc-property-chip-display,flex)] grid-cols-[repeat(2,minmax(0,max-content))] min-w-0 max-w-full items-baseline gap-1 rounded-[--vc-radius] border border-neutral-100 bg-neutral-100 px-2 py-0.5 leading-[1.45];
   }
 
   &__label {

@@ -1,6 +1,8 @@
 <template>
   <div class="wishlist-products-skeleton">
-    <WishlistProductItemSkeleton v-for="i in itemsCount" :key="i" class="wishlist-products-skeleton__item" />
+    <div class="wishlist-products-skeleton__container">
+      <WishlistProductItemSkeleton v-for="i in itemsCount" :key="i" class="wishlist-products-skeleton__item" />
+    </div>
   </div>
 </template>
 
@@ -15,21 +17,25 @@ defineProps<IProps>();
 </script>
 
 <style lang="scss">
-// Under lg one loading card a line, as the loaded rows stand there. From lg the rows of the list's table.
+@use "@/ui-kit/styles/line-item-compact" as *;
+
+// The rows of the list's table in its box, or one loading card a line where the loaded rows are compact cards.
 .wishlist-products-skeleton {
-  @apply flex flex-col;
+  @apply @container;
 
-  @media (width < theme("screens.lg")) {
-    @apply gap-4;
-  }
+  &__container {
+    @apply flex flex-col rounded-[--vc-radius] border bg-additional-50 shadow-sm;
 
-  @media (width >= theme("screens.lg")) {
-    @apply rounded border bg-additional-50 shadow-sm;
+    @include line-item-compact {
+      @apply gap-3 rounded-none border-0 bg-transparent shadow-none;
+    }
   }
 
   &__item {
-    @media (width >= theme("screens.lg")) {
-      @apply even:bg-neutral-50;
+    @apply even:bg-neutral-50;
+
+    @include line-item-compact {
+      @apply even:bg-additional-50;
     }
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <VcLineItems :with-header="false" class="variations-default">
+  <VcLineItems mobile-view="compact" :with-header="false" class="variations-default">
     <template #line-items>
       <VcLineItem
         v-for="variation in variations"
@@ -27,21 +27,26 @@
           v-if="$canRenderExtensionPoint('productPage', EXTENSION_NAMES.productPage.variationItemButton, variation)"
         />
 
-        <AddToCartSimple v-else :product="variation">
+        <AddToCartSimple v-else :product="variation" />
+
+        <template
+          v-if="!$canRenderExtensionPoint('productPage', EXTENSION_NAMES.productPage.variationItemButton, variation)"
+          #status
+        >
           <InStock
             :is-in-stock="variation.availabilityData.isInStock"
             :quantity="variation.availabilityData.availableQuantity"
           />
 
           <CountInCart :product-id="variation.id" />
-        </AddToCartSimple>
+        </template>
       </VcLineItem>
 
       <VcPagination
         v-if="pagesCount > 1"
         v-model:page="pageNumber"
         :pages="pagesCount"
-        class="p-4"
+        class="variations-default__pagination"
         @update:page="changePage"
       />
     </template>
@@ -96,6 +101,10 @@ function changePage(page: number): void {
     &__slot {
       @apply lg:min-w-[10.625rem] lg:max-w-[10.625rem];
     }
+  }
+
+  &__pagination {
+    @apply p-4;
   }
 }
 </style>

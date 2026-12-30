@@ -1,5 +1,8 @@
 <template>
   <VcLineItems
+    class="order-line-items"
+    mobile-view="compact"
+    readonly
     :items="preparedLineItems"
     :browser-target="browserTarget"
     with-image
@@ -10,7 +13,7 @@
     :subtotal-currency-code="subtotalCurrencyCode"
   >
     <template #titles>
-      <div class="text-center">
+      <div class="order-line-items__quantity-title">
         {{ $t("common.labels.quantity") }}
       </div>
     </template>
@@ -52,3 +55,11 @@ const { browserTarget } = useBrowserTarget();
 
 const preparedLineItems = computed(() => prepareLineItems(props.items));
 </script>
+
+<style lang="scss">
+.order-line-items {
+  &__quantity-title {
+    @apply text-center;
+  }
+}
+</style>

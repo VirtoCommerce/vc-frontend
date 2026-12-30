@@ -1,0 +1,9 @@
+// The loading card is on the plate of soft's compact line item (blocks/vc-line-item.scss).
+.wishlist-product-item-skeleton {
+  // A copy of the kit's condition: keep it as in ui-kit/styles/_line-item-compact.scss.
+  @media screen and (width < theme("screens.lg")) {
+    @container (width <= theme("containers.2xl")) {
+      @apply bg-[--vc-plate-bg-color,var(--color-additional-50)];
+    }
+  }
+}

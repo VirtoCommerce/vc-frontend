@@ -60,18 +60,23 @@ function money(amount: number): MoneyType {
   return { amount, formattedAmount: `$${amount}` } as MoneyType;
 }
 
-function mountWithPrices() {
+function mountWithPrices(readonly = false) {
   return createWrapperFactory(mount, QuoteLineItems, {
     global: {
       mocks: { $cfg: { product_quantity_control: "stepper" } },
       stubs: {
-        VcLineItems: { template: "<div><slot name='line-items' /></div>" },
+        VcLineItems: {
+          name: "VcLineItems",
+          props: { mobileView: String, readonly: Boolean },
+          template: "<div><slot name='line-items' /></div>",
+        },
         VcLineItem: true,
       },
       components: { VcLineItem },
     },
   })({
     props: {
+      readonly,
       items: [
         {
           id: "quote-item-1",
@@ -99,5 +104,17 @@ describe("QuoteLineItems price per item", () => {
       : lineItem.props("listPrice");
 
     expect(shownPrice.amount * 2).toBe((lineItem.props("total") as MoneyType).amount);
+  });
+});
+
+describe("QuoteLineItems compact card", () => {
+  it("gets the requested quantity, for a readonly quote to show it with the price", () => {
+    const wrapper = mountWithPrices(true);
+
+    expect(wrapper.getComponent({ name: "VcLineItems" }).props()).toMatchObject({
+      mobileView: "compact",
+      readonly: true,
+    });
+    expect(wrapper.getComponent({ name: "VcLineItem" }).props("quantity")).toBe(2);
   });
 });

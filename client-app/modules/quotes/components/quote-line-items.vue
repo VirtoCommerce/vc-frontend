@@ -1,6 +1,7 @@
 <template>
   <VcLineItems
     class="quote-line-items"
+    mobile-view="compact"
     :items="normalizedItems"
     :removable="!readonly"
     :readonly="readonly"
@@ -12,7 +13,7 @@
     with-subtotal
   >
     <template #titles>
-      <div class="w-32 text-center">
+      <div class="quote-line-items__quantity-title">
         {{ $t("common.labels.quantity") }}
       </div>
     </template>
@@ -35,6 +36,7 @@
         :actual-price="item.selectedTierPrice?.price"
         :list-price="item.listPrice"
         :total="item.extendedPrice"
+        :quantity="item.selectedTierPrice?.quantity"
         with-image
         with-properties
         with-price
@@ -122,6 +124,10 @@ function getProperties(item: QuoteItemType) {
 
 <style lang="scss">
 .quote-line-items {
+  &__quantity-title {
+    @apply w-32 text-center;
+  }
+
   &__no-items {
     @apply p-3;
   }

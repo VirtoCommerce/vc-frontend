@@ -139,11 +139,9 @@
           >
             <template v-if="hasUnitPrice">
               <template v-if="isQuantityShown">
-                <span class="vc-line-item__spoken-text">{{
-                  $t("ui_kit.labels.quantity_value", { quantity: $n(quantity ?? 0) })
-                }}</span>
+                <span class="vc-line-item__spoken-text">{{ quantityLabel }}</span>
 
-                <span class="vc-line-item__quantity" aria-hidden="true">{{ $n(quantity ?? 0) }} ×</span>
+                <span class="vc-line-item__quantity" aria-hidden="true">{{ formattedQuantity }} ×</span>
               </template>
 
               <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.price_per_item") }}</span>
@@ -156,7 +154,7 @@
             </template>
 
             <span v-else class="vc-line-item__quantity">
-              {{ $t("ui_kit.labels.quantity_value", { quantity: $n(quantity ?? 0) }) }}
+              {{ quantityLabel }}
             </span>
           </div>
 
@@ -221,6 +219,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeMount, onBeforeUpdate, ref, watchEffect } from "vue";
+import { useI18n } from "vue-i18n";
 import { createWarnOnce, hasSlotContent } from "@/ui-kit/utilities";
 import { vcLineItemContextKey } from "./vc-line-item-context";
 import VcLineItemProperties from "./vc-line-item-properties.vue";
@@ -299,12 +298,16 @@ const slots = defineSlots<{
   status?: () => unknown;
 }>();
 
+const { n, t } = useI18n();
+
 const list = inject(vcLineItemContextKey, undefined);
 const warnOnce = list?.warnOnce ?? createWarnOnce();
 
 const isCompact = computed(() => list?.mobileView.value === "compact");
 const isReadonlyCard = computed(() => isCompact.value && !!list?.readonly.value && !props.deleted);
 const isQuantityShown = computed(() => isReadonlyCard.value && hasQuantity());
+const formattedQuantity = computed(() => n(props.quantity ?? 0));
+const quantityLabel = computed(() => t("ui_kit.labels.quantity_value", { quantity: formattedQuantity.value }));
 const hasUnitPrice = computed(
   () =>
     isCompact.value &&
@@ -342,8 +345,9 @@ function hasSlotWrappers(): boolean {
 
 /** Calls the slots, so only during render: a computed would not follow their content. */
 function getCompactModifiers() {
+  // No control in the row: the total takes its place.
   const isTotalOnFirstLine = isQuantityShown.value || props.deleted;
-  const hasControl = !props.deleted && !isQuantityShown.value && hasSlotContent(slots.default?.());
+  const hasControl = !isTotalOnFirstLine && hasSlotContent(slots.default?.());
   const hasFirstLine =
     hasUnitPrice.value || isQuantityShown.value || hasControl || (props.withTotal && isTotalOnFirstLine);
   const hasSecondLine = hasSlotContent(slots.status?.()) || (props.withTotal && !isTotalOnFirstLine);
@@ -351,6 +355,7 @@ function getCompactModifiers() {
   return {
     "vc-line-item--mobile-view--compact": true,
     "vc-line-item--with-quantity": isQuantityShown.value,
+    "vc-line-item--total-first": isTotalOnFirstLine,
     "vc-line-item--mobile-row-empty": !hasFirstLine && !hasSecondLine,
     "vc-line-item--with-meta": hasFirstLine && hasSecondLine,
     // By the slot, not its content: a row whose menu is empty must not get the actions back under the image.

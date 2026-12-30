@@ -33,58 +33,46 @@
 </template>
 
 <style lang="scss">
-// Under lg the loading row is a card like the loaded line item there: the photo, and beside it the name, the price and
-// the add-to-cart one under another. From lg it is a row of the list's table.
+@use "@/ui-kit/styles/line-item-compact" as *;
+
+// Mirrors the loaded line item: a row of the list's table, and a card where the compact line item is one. The width is
+// of the list around it, the container.
 .wishlist-product-item-skeleton {
-  @media (width < theme("screens.lg")) {
-    @apply grid gap-3 p-3 rounded-[--vc-radius] border shadow-md bg-additional-50;
+  @apply flex items-center gap-x-8 px-6 pb-5 pt-3;
 
-    grid-template-columns: min-content 1fr;
-    grid-template-areas:
-      "image name"
-      "image price"
-      "image add-to-cart";
-  }
+  @include line-item-compact {
+    @apply flex-wrap gap-x-3 gap-y-2 p-3.5 rounded-[--vc-radius] border border-neutral-200 bg-additional-50;
 
-  @media (width >= theme("screens.lg")) {
-    @apply flex items-center gap-x-8 px-6 pb-5 pt-3;
+    &::before {
+      @apply content-[''] order-1 basis-full mt-1 mb-0.5 border-t border-dashed border-neutral-200;
+    }
   }
 
   &__product {
-    @apply contents;
+    @apply flex grow items-center;
 
-    @media (width >= theme("screens.lg")) {
-      @apply flex grow items-center;
+    @include line-item-compact {
+      @apply w-full items-stretch gap-3 pb-3 mb-1 border-b border-neutral-200;
     }
   }
 
   &__image {
-    grid-area: image;
+    @apply size-16 me-4 border border-neutral-100 bg-neutral-100;
 
-    @apply size-16 border border-neutral-100 bg-neutral-100;
-
-    @media (width >= theme("screens.lg")) {
-      @apply me-4;
+    @include line-item-compact {
+      @apply shrink-0 size-14 me-0;
     }
   }
 
   &__name {
-    grid-area: name;
-
-    @apply flex flex-col gap-1.5;
-
-    @media (width >= theme("screens.lg")) {
-      @apply grow;
-    }
+    @apply flex grow flex-col gap-1.5;
   }
 
   &__price {
-    grid-area: price;
+    @apply flex flex-col w-32 shrink-0 items-start gap-1.5;
 
-    @apply flex flex-col items-start gap-1.5;
-
-    @media (width >= theme("screens.lg")) {
-      @apply w-32 shrink-0;
+    @include line-item-compact {
+      @apply w-auto grow shrink basis-0;
     }
   }
 
@@ -101,17 +89,19 @@
   }
 
   &__add-to-cart {
-    grid-area: add-to-cart;
+    @apply flex w-48 shrink-0 flex-col justify-center gap-4;
 
-    @apply flex flex-col justify-center gap-4;
-
-    @media (width >= theme("screens.lg")) {
-      @apply w-48 shrink-0;
+    @include line-item-compact {
+      @apply contents;
     }
   }
 
   &__quantity {
     @apply flex;
+
+    @include line-item-compact {
+      @apply w-48;
+    }
   }
 
   &__input {
@@ -124,13 +114,17 @@
 
   &__stock {
     @apply h-5 w-2/5 bg-neutral-100;
+
+    @include line-item-compact {
+      @apply order-2;
+    }
   }
 
   &__actions {
-    @apply hidden;
+    @apply block ms-auto shrink-0;
 
-    @media (width >= theme("screens.lg")) {
-      @apply block ms-auto shrink-0;
+    @include line-item-compact {
+      @apply hidden;
     }
   }
 

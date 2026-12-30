@@ -32,6 +32,7 @@
       <template v-else-if="subscriptionsProducts.length">
         <VcLineItems
           class="back-in-stock-subscriptions__list"
+          mobile-view="compact"
           :items="preparedLineItems"
           with-image
           with-properties
@@ -43,25 +44,25 @@
           </template>
 
           <template #default="{ item }">
-            <template
-              v-if="
-                item.product && !isProductSubscriptionActive(item.product.id) && item.product.availabilityData.isInStock
-              "
-            >
-              <AddToCart :product="item.product">
-                <InStock
-                  show-low-stock
-                  :is-in-stock="item.availabilityData?.isInStock"
-                  :is-available="!item.deleted"
-                  :quantity="item.availabilityData?.availableQuantity"
-                  :is-digital="item.productType === ProductType.Digital"
-                />
+            <template v-if="item.product">
+              <AddToCart v-if="canAddToCart(item.product)" :product="item.product" />
 
-                <CountInCart :product-id="item.productId" />
-              </AddToCart>
+              <BackInStockNotifyButton v-else :product="item.product" lazy />
             </template>
+          </template>
 
-            <BackInStockNotifyButton v-else-if="item.product" :product="item.product" lazy />
+          <template #status="{ item }">
+            <template v-if="item.product && canAddToCart(item.product)">
+              <InStock
+                show-low-stock
+                :is-in-stock="item.availabilityData?.isInStock"
+                :is-available="!item.deleted"
+                :quantity="item.availabilityData?.availableQuantity"
+                :is-digital="item.productType === ProductType.Digital"
+              />
+
+              <CountInCart :product-id="item.productId" />
+            </template>
           </template>
         </VcLineItems>
 
@@ -186,6 +187,10 @@ const fetchProductsAndSubscriptions = async () => {
     .map((subscription) => products.value.find((item) => item.id === subscription.productId))
     .filter((item): item is Product => item !== undefined);
 };
+
+function canAddToCart(product: Product): boolean {
+  return !isProductSubscriptionActive(product.id) && product.availabilityData.isInStock;
+}
 
 function applyKeyword(): void {
   keyword.value = keywordInput.value;

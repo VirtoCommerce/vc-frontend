@@ -9,6 +9,7 @@
   $disabled: "";
   $compact: "";
   $withQuantity: "";
+  $totalFirst: "";
   $mobileRowEmpty: "";
   $withMeta: "";
   $withMenu: "";
@@ -59,6 +60,10 @@
 
   &--with-quantity {
     $withQuantity: &;
+  }
+
+  &--total-first {
+    $totalFirst: &;
   }
 
   &--mobile-row-empty {
@@ -469,8 +474,7 @@
       }
     }
 
-    #{$withQuantity} &,
-    #{$deleted}#{$compact} & {
+    #{$totalFirst} & {
       @include line-item-compact {
         @apply hidden;
       }
@@ -501,8 +505,7 @@
       }
     }
 
-    #{$withQuantity} &,
-    #{$deleted}#{$compact} & {
+    #{$totalFirst} & {
       @include line-item-compact {
         @apply order-none;
       }

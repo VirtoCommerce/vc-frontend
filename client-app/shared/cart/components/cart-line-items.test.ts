@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import { createWrapperFactory } from "@/core/utilities/tests";
 import { VcInputDetails } from "@/ui-kit/components/atoms";
@@ -8,10 +8,18 @@ import { VcQuantityStepper } from "@/ui-kit/components/organisms";
 import CartLineItems from "./cart-line-items.vue";
 import type { LineItemType, ValidationErrorType } from "@/core/api/graphql/types";
 
+const mocks = await vi.hoisted(async () => {
+  const { ref: createRef } = await import("vue");
+
+  return { isAuthenticated: createRef(true) };
+});
+
 vi.mock("@/core/composables", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/core/composables")>()),
   useBrowserTarget: () => ({ browserTarget: ref("_self") }),
 }));
+
+vi.mock("@/shared/account", () => ({ useUser: () => ({ isAuthenticated: mocks.isAuthenticated }) }));
 
 const createWrapper = createWrapperFactory(mount, CartLineItems, {
   global: {
@@ -19,9 +27,18 @@ const createWrapper = createWrapperFactory(mount, CartLineItems, {
     mocks: { $cfg: { product_quantity_control: "stepper" } },
     stubs: {
       VcLineItems: {
-        props: ["items"],
-        template: `<div><div v-for="item in items" :key="item.id"><slot :item="item" /><slot name="after-content" :item="item" /></div></div>`,
+        name: "VcLineItems",
+        props: ["items", "mobileView"],
+        template: `<div><div v-for="item in items" :key="item.id">
+          <slot :item="item" />
+          <div data-test-id="status"><slot name="status" :item="item" /></div>
+          <div data-test-id="menu"><slot name="menu" :item="item" /></div>
+          <slot name="after-content" :item="item" />
+          <slot name="after-image" :item="item" />
+          <slot name="after-title" :item="item" />
+        </div></div>`,
       },
+      VcMenuItem: { props: ["disabled"], template: "<button :disabled='disabled'><slot /></button>" },
       VcAlert: { template: "<div class='alert'><slot /></div>" },
       VcAddToCart: true,
       VcLabel: true,
@@ -29,7 +46,7 @@ const createWrapper = createWrapperFactory(mount, CartLineItems, {
       VcTooltip: true,
       InStock: true,
       ConfigurationItems: true,
-      CartItemActions: true,
+      CartItemActions: { name: "CartItemActions", props: { saveableForLater: Boolean }, template: "<div />" },
     },
   },
 });
@@ -94,5 +111,85 @@ describe("CartLineItems quantity errors", () => {
 
     expect(input.attributes("aria-invalid")).toBeUndefined();
     expect(input.attributes("aria-describedby")).toBeUndefined();
+  });
+});
+
+describe("CartLineItems compact card", () => {
+  const MENU_ITEM = '[data-test-id="save-for-later-menu-item"]';
+
+  type PropsType = InstanceType<typeof CartLineItems>["$props"];
+
+  function mountItem(overrides: Partial<LineItemType> = {}, props: Partial<PropsType> = {}) {
+    return createWrapper({ props: { items: [{ ...item, ...overrides }], ...props } });
+  }
+
+  beforeEach(() => {
+    mocks.isAuthenticated.value = true;
+  });
+
+  it("is on", () => {
+    expect(mountItem().getComponent({ name: "VcLineItems" }).props("mobileView")).toBe("compact");
+  });
+
+  it("saves the line for later from its menu", async () => {
+    const wrapper = mountItem();
+
+    await wrapper.get(MENU_ITEM).trigger("click");
+
+    expect(wrapper.emitted("saveForLater")).toEqual([[["line-1"]]]);
+  });
+
+  it("disables Save for later with the list", () => {
+    expect(mountItem({}, { disabled: true }).get(MENU_ITEM).attributes("disabled")).toBeDefined();
+  });
+
+  it.each([
+    { title: "offers a signed-in buyer", isAuthenticated: true, count: 1 },
+    { title: "does not offer a guest", isAuthenticated: false, count: 0 },
+  ])("$title Save for later in the menu, under the image and under the name", ({ isAuthenticated, count }) => {
+    mocks.isAuthenticated.value = isAuthenticated;
+
+    const wrapper = createWrapper({ props: { items: [item] }, global: { stubs: { CartItemActions: false } } });
+    const places = [
+      MENU_ITEM,
+      '[data-test-id="cart-item-actions-after-image"] [data-test-id="save-for-later-button"]',
+      '[data-test-id="cart-item-actions-after-title"] [data-test-id="save-for-later-button"]',
+    ];
+
+    expect(places.map((place) => wrapper.findAll(place).length)).toEqual([count, count, count]);
+  });
+
+  it("offers no Save for later where the cart hides it", () => {
+    expect(
+      mountItem({}, { hideControls: ["save-for-later"] })
+        .find(MENU_ITEM)
+        .exists(),
+    ).toBe(false);
+  });
+
+  it.each([
+    [undefined, true],
+    [["save-for-later"], false],
+  ])("lets the wide list's actions save for later as the cart allows: hideControls %s", (hideControls, saveable) => {
+    const actions = mountItem({}, { hideControls }).findAllComponents({ name: "CartItemActions" });
+
+    expect(actions.map((action) => action.props("saveableForLater"))).toEqual([saveable, saveable]);
+  });
+
+  it("offers no Save for later for a deleted product", () => {
+    const wrapper = mountItem({ product: undefined });
+    const actions = wrapper.findAllComponents({ name: "CartItemActions" });
+
+    expect(wrapper.find(MENU_ITEM).exists()).toBe(false);
+    expect(actions.map((action) => action.props("saveableForLater"))).toEqual([false, false]);
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("puts the stock in the status when isInStock is %s", (isInStock, count) => {
+    const product = { ...item.product, availabilityData: { isInStock } } as LineItemType["product"];
+
+    expect(mountItem({ product }).get('[data-test-id="status"]').findAll("in-stock-stub")).toHaveLength(count);
   });
 });

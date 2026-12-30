@@ -37,6 +37,7 @@
         <VcLineItems
           v-if="availableLines.length"
           class="order-reorder-modal__lines"
+          mobile-view="compact"
           :items="availableItems"
           :shared-selected-item-ids="selectedIds"
           :disabled="changing"
@@ -95,15 +96,16 @@
                   @update:model-value="quantities[item.id] = $event"
                   @update:validation="setValidation(item.id, $event.isValid)"
                 />
+              </div>
 
+              <template #status>
                 <InStock
-                  class="order-reorder-modal__stock"
                   show-low-stock
                   :is-in-stock="item.line.product?.availabilityData.isInStock"
                   :quantity="item.line.product?.availabilityData.availableQuantity"
                   :is-digital="item.line.product?.productType === ProductType.Digital"
                 />
-              </div>
+              </template>
 
               <template v-if="item.priceChange && item.line.paidPrice" #after>
                 <div class="order-reorder-modal__price-change">
@@ -133,7 +135,7 @@
             }}
           </VcTypography>
 
-          <VcLineItems :items="unavailableItems" :with-header="false" with-image with-properties>
+          <VcLineItems mobile-view="compact" :items="unavailableItems" :with-header="false" with-image with-properties>
             <template #line-items>
               <VcLineItem
                 v-for="item in unavailableItems"
@@ -404,11 +406,7 @@ async function addToCart(close: () => void): Promise<void> {
 
   // Stretched: the stepper is a size container and has no width of its own.
   &__quantity {
-    @apply flex flex-col gap-2;
-  }
-
-  &__stock {
-    @apply self-center;
+    @apply flex flex-col;
   }
 
   &__price-change {

@@ -1,7 +1,7 @@
 <template>
   <div class="cart-item-actions">
     <VcButton
-      v-if="isAuthenticated && saveableForLater"
+      v-if="saveableForLater"
       class="cart-item-actions__button"
       color="secondary"
       size="xs"
@@ -20,8 +20,6 @@
 </template>
 
 <script setup lang="ts">
-import { useUser } from "@/shared/account";
-
 interface IEmits {
   (event: "saveForLater"): void;
 }
@@ -35,8 +33,6 @@ interface IProps {
 defineEmits<IEmits>();
 
 defineProps<IProps>();
-
-const { isAuthenticated } = useUser();
 </script>
 
 <style lang="scss">

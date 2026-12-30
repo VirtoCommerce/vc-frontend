@@ -8,6 +8,7 @@ import WishlistLineItems from "./wishlist-line-items.vue";
 import type { MoneyType, Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { I18n } from "@/i18n";
+import CountInCart from "@/shared/catalog/components/count-in-cart.vue";
 import InStock from "@/shared/catalog/components/in-stock.vue";
 import ProductEyebrow from "@/shared/catalog/components/product-eyebrow.vue";
 
@@ -75,23 +76,32 @@ describe("WishlistLineItems product parts", () => {
     availabilityData: { isActive: true, isAvailable: true, isBuyable: true, isInStock: true, availableQuantity: 3 },
   } as PreparedLineItemType;
 
-  function mountRows(items: PreparedLineItemType[]) {
+  function mountRows(items: PreparedLineItemType[], props: Record<string, unknown> = {}) {
     return createWrapperFactory(mount, WishlistLineItems, {
       global: {
         stubs: {
-          VcLineItems: { template: "<div><slot name='line-items' /></div>" },
+          VcLineItems: {
+            name: "VcLineItems",
+            props: ["mobileView"],
+            template: "<div><slot name='line-items' /></div>",
+          },
           VcLineItem: {
             name: "VcLineItem",
             props: ["properties"],
-            template: "<div><slot name='eyebrow' /><slot /></div>",
+            template: `<div>
+              <slot name="eyebrow" />
+              <div data-test-id="control"><slot /></div>
+              <div v-if="$slots.status" data-test-id="status"><slot name="status" /></div>
+            </div>`,
           },
           VcAddToCart: { template: "<div><slot /></div>" },
+          VcProductButton: true,
           InStock: true,
           CountInCart: true,
           ProductEyebrow: true,
         },
       },
-    })({ props: { items } });
+    })({ props: { items, ...props } });
   }
 
   it("shows the product's eyebrow over its name", () => {
@@ -123,5 +133,28 @@ describe("WishlistLineItems product parts", () => {
 
   it("flags a low stock", () => {
     expect(mountRows([item]).getComponent(InStock).props("showLowStock")).toBe(true);
+  });
+
+  it("shows compact cards on a phone", () => {
+    expect(mountRows([item]).getComponent({ name: "VcLineItems" }).props("mobileView")).toBe("compact");
+  });
+
+  it("puts the stock and the cart count in the status, not under the control", () => {
+    const wrapper = mountRows([item]);
+
+    expect(wrapper.get('[data-test-id="status"]').findComponent(InStock).exists()).toBe(true);
+    expect(wrapper.get('[data-test-id="status"]').findComponent(CountInCart).exists()).toBe(true);
+    expect(wrapper.get('[data-test-id="control"]').findComponent(InStock).exists()).toBe(false);
+  });
+
+  it.each([
+    ["a configurable product", { isConfigurable: true }, {}],
+    ["a product with variations", { hasVariations: true }, {}],
+    ["a deleted product", { deleted: true }, {}],
+    ["a list without add to cart", {}, { editable: false, addableToCart: false }],
+  ])("shows no status for %s", (_, overrides, props) => {
+    const wrapper = mountRows([{ ...item, ...overrides }], props);
+
+    expect(wrapper.find('[data-test-id="status"]').exists()).toBe(false);
   });
 });
