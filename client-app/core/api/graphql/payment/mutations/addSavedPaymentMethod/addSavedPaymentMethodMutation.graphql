@@ -1,0 +1,19 @@
+#import "../../fragments/savedPaymentMethodFields.graphql"
+
+mutation AddSavedPaymentMethod($command: InputAddSavedPaymentMethod!) {
+  addSavedPaymentMethod(command: $command) {
+    isSuccess
+    errorCode
+    errorMessage
+    retryAfterSeconds
+    requiresAction
+    actionRedirectUrl
+    publicParameters {
+      key
+      value
+    }
+    savedPaymentMethod {
+      ...savedPaymentMethodFields
+    }
+  }
+}

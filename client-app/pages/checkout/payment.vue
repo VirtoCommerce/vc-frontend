@@ -11,6 +11,19 @@
         </div>
 
         <div class="p-5 md:p-6">
+          <VcAlert
+            v-if="isRefused"
+            class="mb-5"
+            color="danger"
+            size="sm"
+            variant="soft"
+            icon
+            :title="$t('pages.payment_result.subtitle.failed', [placedOrder.number])"
+            data-test-id="payment-refused-section"
+          >
+            {{ $t("pages.payment_result.text.failed") }}
+          </VcAlert>
+
           <PaymentProcessingRedirection
             v-if="paymentMethodType === PaymentActionType.Redirection"
             :order="placedOrder"
@@ -58,25 +71,30 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { OrderSummary, useCheckout } from "@/shared/checkout";
-import { PaymentActionType, PaymentProcessingRedirection } from "@/shared/payment";
+import { PaymentActionType, PaymentProcessingRedirection, usePayment } from "@/shared/payment";
 import type { PaymentInType } from "@/core/api/graphql/types";
 import PaymentProcessingAuthorizeNet from "@/shared/payment/components/payment-processing-authorize-net.vue";
 import PaymentProcessingCyberSource from "@/shared/payment/components/payment-processing-cyber-source.vue";
 import PaymentProcessingDatatrans from "@/shared/payment/components/payment-processing-datatrans.vue";
 
 const router = useRouter();
+const route = useRoute();
 const { placedOrder, allOrderItemsAreDigital } = useCheckout();
+const { selectedSavedCardId } = usePayment();
 
 const payment = computed<PaymentInType | undefined>(() => placedOrder.value!.inPayments[0]);
 const paymentMethodType = computed<number | undefined>(() => payment.value?.paymentMethod?.paymentMethodType);
 const paymentTypeName = computed<string | undefined>(() => payment.value?.paymentMethod?.typeName);
+/** The cart's payment of this order was refused; the order waits for another try here. */
+const isRefused = computed(() => route.query.refused === "1");
 
 async function onPaymentResult(success: boolean) {
   await router.replace({
     name: "CheckoutPaymentResult",
     params: { status: success ? "success" : "failure" },
+    query: !success && selectedSavedCardId.value ? { card: selectedSavedCardId.value } : undefined,
   });
 }
 </script>

@@ -51,6 +51,7 @@ import { registerAccountDashboardBlocks } from "@/shared/account/dashboard-block
 import ProductBlocks from "@/shared/catalog/components/product";
 import { usePageLayout } from "@/shared/layout/composables/usePageLayout";
 import { useNotifications } from "@/shared/notification";
+import { initPaymentMethodsMenu } from "@/shared/payment/menu";
 import {
   productTemplateSections,
   registerCustomSections,
@@ -300,6 +301,7 @@ export default async () => {
   void initLoyalty(router, i18n);
   void initReturns(router, i18n);
   void initSkyflow(router, i18n);
+  void initPaymentMethodsMenu();
   void initPunchout(router, i18n);
 
   // Plugins
