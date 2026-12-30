@@ -1,9 +1,11 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createI18n } from "vue-i18n";
+import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import enMessages from "@/ui-kit/locales/en.json";
 import CompanyInfo from "./info.vue";
 import type { MemberAddressType } from "@/core/api/graphql/types";
+import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
 
 // Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
 // own top-level bindings exist.
@@ -150,6 +152,7 @@ function mountPage() {
     global: {
       plugins: [i18n],
       config: { errorHandler },
+      components: { ExtensionPointList },
       stubs: {
         VcFilePicker: mocks.FilePicker,
         VcWidget: SLOT,
@@ -183,6 +186,18 @@ beforeEach(() => {
 });
 
 describe("company info page", () => {
+  it("renders a widget registered for the page", () => {
+    const { register, unregister } = useExtensionRegistry();
+    onTestFinished(() => unregister("companyInfo", "test-widget"));
+    register("companyInfo", "test-widget", {
+      component: { template: `<div data-test-id="plugin-widget" />` },
+    });
+
+    const { wrapper } = mountPage();
+
+    expect(wrapper.find("[data-test-id='plugin-widget']").exists()).toBe(true);
+  });
+
   it("renders the logo requirements after the file options load, without an i18n error", async () => {
     mocks.fetchFileOptions.mockImplementation(async () => {
       await Promise.resolve();
