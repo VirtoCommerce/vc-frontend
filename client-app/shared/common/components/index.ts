@@ -7,4 +7,5 @@ export { default as ContactAdministratorLink } from "./contact-administrator-lin
 export { default as FacetItem } from "./facet-item.vue";
 export { default as FloatingBar } from "./floating-bar.vue";
 export { default as SaveChangesModal } from "./save-changes-modal.vue";
+export { default as VendorHeading } from "./vendor-heading.vue";
 export { default as VendorName } from "./vendor-name.vue";

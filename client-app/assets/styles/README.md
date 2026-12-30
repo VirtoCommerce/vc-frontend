@@ -307,7 +307,8 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`,
 `--vc-button-icon-size` on `.vc-quantity-stepper`, and `--vc-icon-stroke` on `.vc-quantity-stepper__decrement` and
 `.vc-quantity-stepper__increment`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
-`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
+`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`, and its
+`blocks/vc-line-item.scss` sets it on `.vc-line-item__compact-properties`: `none`, and `flex` in the compact card; soft's
 `.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, its `dark/vc-product-card.scss` also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
 (`designs/soft/dark/product-card.scss`) sets the grid title's `--vc-product-title-link-hover-color` on
@@ -500,11 +501,11 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
 - Soft's organizations, preferences and account panels, its action menus (`VcActionMenu`, through
-  `--vc-action-menu-bg-color`) and its item cards (`VcItemCard`, through `--vc-item-card-bg-color`)
-  paint with `--vc-plate-bg-color` (`additional-50` when unset), not
-  `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
-  `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
-  `additional-50`.
+  `--vc-action-menu-bg-color`), its item cards (`VcItemCard`, through `--vc-item-card-bg-color`) and its compact line
+  items (`VcLineItem` in a `VcLineItems` with `mobile-view="compact"`) paint with `--vc-plate-bg-color` (`additional-50`
+  when unset), not `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours
+  its plates sets only `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic
+  widgets keep `additional-50`.
 - Soft's plates take their shape from three more plate tokens, set in `designs/soft/_tokens.scss`:
   - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog, the
     footer plates and the home page's and page builder's section plates read it, and soft's `--vc-widget-radius` is

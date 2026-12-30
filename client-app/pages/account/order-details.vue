@@ -1,16 +1,16 @@
 <template>
-  <div v-if="order">
+  <div v-if="order" class="order-details">
     <BackButtonInHeader v-if="isMobile" @click="$router.push({ name: 'Orders' })" />
 
-    <VcBreadcrumbs :items="breadcrumbs" class="hidden lg:block" />
+    <VcBreadcrumbs :items="breadcrumbs" class="order-details__breadcrumbs" />
 
     <!-- Title block -->
-    <div class="flex flex-col gap-2.5 lg:flex-row lg:justify-between">
+    <div class="order-details__header">
       <VcTypography tag="h1">
         {{ $t("pages.account.order_details.title", [order?.number]) }}
       </VcTypography>
 
-      <div class="flex flex-wrap gap-3 print:hidden">
+      <div class="order-details__actions">
         <VcButton variant="outline" prepend-icon="printer" @click="print()">
           {{ $t("common.buttons.print_order") }}
         </VcButton>
@@ -29,22 +29,13 @@
     </div>
 
     <VcLayout sidebar-position="right" sticky>
-      <VcWidget id="line-items-widget" size="lg" class="print:break-inside-auto">
+      <VcWidget id="line-items-widget" size="lg">
         <!-- Items grouped by Vendor -->
-        <div v-if="$cfg.line_items_group_by_vendor_enabled" class="space-y-5 md:space-y-7">
+        <div v-if="$cfg.line_items_group_by_vendor_enabled" class="order-details__groups">
           <template v-for="(group, vendorId) in orderItemsGroupedByVendor" :key="vendorId">
-            <div v-if="group.items.length" class="space-y-3">
+            <div v-if="group.items.length" class="order-details__group">
               <!-- Vendor -->
-              <div class="flex max-w-full gap-2 max-xs:flex-col">
-                <VendorName :name="group.vendor?.name" class="min-w-0" />
-
-                <VcRating
-                  v-if="$cfg.vendor_rating_enabled && group.vendor?.rating"
-                  :review-count="group.vendor.rating.reviewCount"
-                  :value="group.vendor.rating.value"
-                  size="xs"
-                />
-              </div>
+              <VendorHeading :vendor="group.vendor" />
 
               <OrderLineItems :items="group.items" />
             </div>
@@ -56,8 +47,8 @@
 
         <!-- Items in other currencies (always flat, never grouped by vendor) -->
         <template v-for="group in otherCurrencyOrderItemGroups" :key="group.currencyCode">
-          <div v-if="group.items.length" class="mt-5 space-y-3">
-            <h4 class="text-lg font-black">
+          <div v-if="group.items.length" class="order-details__currency-group">
+            <h4 class="order-details__currency-title">
               {{ $t("common.labels.products_in_currency", { currency: group.currencyCode }) }}
             </h4>
 
@@ -66,52 +57,23 @@
         </template>
       </VcWidget>
 
-      <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="mt-5" />
+      <AcceptedGifts v-if="giftItems.length" :items="giftItems" class="order-details__gifts" />
 
-      <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="mt-5" />
+      <OrderCommentSection v-if="order.comment" :comment="order.comment" readonly class="order-details__comment" />
 
       <template #sidebar>
         <!-- Order Data Widget -->
-        <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-first mb-5">
-          <div class="flex flex-col gap-1.5 text-sm">
-            <div v-if="order.createdDate">
-              <span class="font-black"> {{ $t("common.labels.created") }}: </span>
-              {{ $d(order.createdDate) }}
-            </div>
-
-            <div v-if="order.status" class="flex items-center gap-2">
-              <span class="font-black"> {{ $t("common.labels.status") }}: </span>
-
-              <OrderStatus size="sm" :status="order.status" :display-value="order.statusDisplayValue" />
-            </div>
-
-            <VcAlert
-              v-if="order.cancelReason"
-              class="mt-2.5"
-              :color="
-                String(order.status).toLowerCase() === String(OrderStatusCode.CANCELLED).toLowerCase()
-                  ? 'danger'
-                  : 'warning'
-              "
-              icon="exclamation-circle"
-              variant="outline-dark"
-            >
-              {{ order.cancelReason }}
-            </VcAlert>
-          </div>
+        <VcWidget id="order-data-widget" :title="$t('common.titles.order_data')" class="order-details__data">
+          <OrderData :order="order" />
         </VcWidget>
 
-        <div class="space-y-5">
+        <div class="order-details__widgets">
           <!-- Order summary -->
-          <OrderSummary
-            :cart="order"
-            :no-shipping="allItemsAreDigital"
-            class="order-last print:order-none print:break-after-page"
-          >
+          <OrderSummary :cart="order" :no-shipping="allItemsAreDigital" class="order-details__summary">
             <template #footer>
               <VcButton
                 v-if="showPaymentButton"
-                class="mt-4"
+                class="order-details__pay-button"
                 full-width
                 @click="$router.push({ name: 'OrderPayment', params: { orderId } })"
               >
@@ -122,31 +84,21 @@
 
           <!-- Billing Address Widget -->
           <VcWidget v-if="billingAddress" :title="$t('common.titles.billing_address')">
-            <AddressInfo :address="billingAddress" class="text-base" />
+            <AddressInfo :address="billingAddress" />
           </VcWidget>
 
           <!-- Shipping Method Card -->
           <VcWidget v-if="!allItemsAreDigital && shipment" :title="$t('common.titles.shipping_method')">
-            <div class="flex items-center gap-4 text-base">
-              <VcImage
-                :alt="shipmentMethodName"
-                :src="shipment.shippingMethod?.logoUrl"
-                class="size-12 print:hidden"
-                lazy
-              />
-
-              <span class="min-w-0 break-words">
-                {{ shipmentMethodName }}
-                ({{ shipment.price?.formattedAmount }})
-              </span>
-            </div>
+            <OrderMethodInfo :name="shipmentMethodName" :logo-url="shipment.shippingMethod?.logoUrl">
+              ({{ shipment.price?.formattedAmount }})
+            </OrderMethodInfo>
           </VcWidget>
 
           <!-- Shipping Address Card -->
           <VcWidget v-if="!allItemsAreDigital && deliveryAddress" :title="shipToTitle">
-            <AddressInfo :address="deliveryAddress" class="text-base">
-              <template v-if="shipmentType === 'pick_up' && pickupLocation" #actions>
-                <div class="flex items-center justify-between gap-2.5 pt-1">
+            <AddressInfo :address="deliveryAddress">
+              <template v-if="isPickup && pickupLocation" #actions>
+                <div class="order-details__pickup-actions">
                   <VcButton size="xs" prepend-icon="information-circle" variant="outline" @click="openInfo">
                     {{ $t("pages.account.order_details.bopis.point_info") }}
                   </VcButton>
@@ -157,18 +109,7 @@
 
           <!-- Payment Method section -->
           <VcWidget v-if="payment?.paymentMethod" :title="$t('common.titles.payment_method')">
-            <div class="flex items-center gap-4 text-base">
-              <VcImage
-                :alt="paymentMethodName"
-                :src="payment.paymentMethod.logoUrl"
-                class="size-12 print:hidden"
-                lazy
-              />
-
-              <span class="min-w-0 break-words">
-                {{ paymentMethodName }}
-              </span>
-            </div>
+            <OrderMethodInfo :name="paymentMethodName" :logo-url="payment.paymentMethod.logoUrl" />
           </VcWidget>
         </div>
       </template>
@@ -183,20 +124,19 @@ import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
-import { OrderStatusCode } from "@/core/constants/order-status.ts";
-import { useUserOrder, OrderLineItems, OrderStatus } from "@/shared/account";
+import { OrderStatusCode } from "@/core/constants/order-status";
+import { useUserOrder, OrderLineItems } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
-import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis.ts";
-import { AddressInfo, VendorName } from "@/shared/common";
+import { AddressInfo, VendorHeading } from "@/shared/common";
 import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import { useBreakpoints } from "@/ui-kit/composables";
+import OrderData from "@/shared/account/components/order-data.vue";
+import OrderMethodInfo from "@/shared/account/components/order-method-info.vue";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
 import AddressInfoModal from "@/shared/common/components/address-info-modal.vue";
-
-type ShipmentType = "delivery" | "pick_up";
 
 interface IProps {
   orderId: string;
@@ -213,20 +153,20 @@ const {
   orderItemsGroupedByVendor,
   deliveryAddress,
   pickupLocation,
+  isPickup,
   billingAddress,
   shipment,
   payment,
   allItemsAreDigital,
+  shipmentMethodName,
+  paymentMethodName,
+  shipToTitle,
   fetchFullOrder,
   clearOrder,
 } = useUserOrder();
 const { cart, addItemsToCart } = useShortCart();
 const { openModal, closeModal } = useModal();
 const { t } = useI18n();
-
-const shipmentType = computed<ShipmentType>(() => {
-  return shipment.value?.shipmentMethodCode === BOPIS_CODE ? "pick_up" : "delivery";
-});
 
 usePageHead({
   title: computed(() => t("pages.account.order_details.meta.title", [order.value?.number])),
@@ -243,20 +183,9 @@ const isMobile = breakpoints.smaller("lg");
 const loadingAddItemsToCart = ref(false);
 
 const showPaymentButton = computed<boolean>(
-  () => !!order.value && (order.value.status === "New" || order.value.status === "Payment required"),
+  () => order.value?.status === OrderStatusCode.NEW || order.value?.status === OrderStatusCode.PAYMENT_REQUIRED,
 );
-const showReorderButton = computed<boolean>(() => !!order.value && order.value.status === "Completed");
-
-const shipmentMethodName = computed<string>(() =>
-  t(`common.methods.delivery_by_id.${shipment.value?.shipmentMethodCode}_${shipment.value?.shipmentMethodOption}`),
-);
-const paymentMethodName = computed(() => payment.value?.paymentMethod?.name);
-
-const shipToTitle = computed(() => {
-  return shipmentType.value === "delivery"
-    ? t("common.titles.shipping_address")
-    : t("pages.account.order_details.bopis.pickup_address");
-});
+const showReorderButton = computed<boolean>(() => order.value?.status === OrderStatusCode.COMPLETED);
 
 function openInfo() {
   openModal({
@@ -304,6 +233,81 @@ watchEffect(() => {
   void fetchFullOrder({ id: props.orderId });
 });
 </script>
+
+<style lang="scss">
+.order-details {
+  &__breadcrumbs {
+    @apply hidden;
+
+    @media (width >= theme("screens.lg")) {
+      @apply block;
+    }
+  }
+
+  &__header {
+    @apply flex flex-col gap-2.5;
+
+    @media (width >= theme("screens.lg")) {
+      @apply flex-row justify-between;
+    }
+  }
+
+  &__actions {
+    @apply flex flex-wrap gap-3;
+
+    @media print {
+      @apply hidden;
+    }
+  }
+
+  &__groups {
+    @apply space-y-5;
+
+    @media (width >= theme("screens.md")) {
+      @apply space-y-7;
+    }
+  }
+
+  &__group {
+    @apply space-y-3;
+  }
+
+  &__currency-group {
+    @apply mt-5 space-y-3;
+  }
+
+  &__currency-title {
+    @apply text-lg font-black;
+  }
+
+  &__gifts,
+  &__comment {
+    @apply mt-5;
+  }
+
+  &__data {
+    @apply order-first mb-5;
+  }
+
+  &__widgets {
+    @apply space-y-5;
+  }
+
+  &__summary {
+    @media print {
+      @apply break-after-page;
+    }
+  }
+
+  &__pay-button {
+    @apply mt-4;
+  }
+
+  &__pickup-actions {
+    @apply flex items-center justify-between gap-2.5 pt-1;
+  }
+}
+</style>
 
 <style scoped lang="scss">
 @media print {
