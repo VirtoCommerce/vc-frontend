@@ -28,11 +28,11 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints } from "@vueuse/core";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { extractNumberFromString } from "@/core/utilities";
 import { ProductCardRelated } from "@/shared/catalog";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { Product } from "@/core/api/graphql/types";
 

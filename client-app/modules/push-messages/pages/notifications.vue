@@ -77,11 +77,12 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, useLocalStorage } from "@vueuse/core";
+import { useLocalStorage } from "@vueuse/core";
 import { watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@/core/composables";
 import { PAGE_LIMIT } from "@/core/constants";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import PushMessageCard from "../components/push-message-card.vue";
 import PushMessage from "../components/push-message.vue";

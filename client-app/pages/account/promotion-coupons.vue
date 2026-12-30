@@ -40,8 +40,8 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints } from "@vueuse/core";
 import { CouponItem, usePromotionCoupons } from "@/shared/account";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import CouponItemSkeleton from "@/shared/account/components/coupon-item-skeleton.vue";
 import CouponMobileCard from "@/shared/account/components/coupon-mobile-card.vue";

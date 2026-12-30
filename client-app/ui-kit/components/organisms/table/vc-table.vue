@@ -327,7 +327,6 @@
 </template>
 
 <script setup lang="ts" generic="T extends VcTableItemType">
-import { useBreakpoints } from "@vueuse/core";
 import {
   computed,
   defineComponent,
@@ -345,7 +344,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { useComponentId } from "@/ui-kit/composables";
+import { useBreakpoints, useComponentId } from "@/ui-kit/composables";
 import { BREAKPOINTS, TABLE_SKELETON_ROWS_SIZE, TABLE_PAGE_LIMIT } from "@/ui-kit/constants";
 import { createWarnOnce } from "@/ui-kit/utilities";
 import VcTableColumn from "./vc-table-column.vue";

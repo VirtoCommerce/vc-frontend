@@ -53,13 +53,14 @@
 
 <script setup lang="ts">
 import { useSeoMeta } from "@unhead/vue";
-import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGetBrand } from "@/core/api/graphql/catalog";
 import { useBreadcrumbs, usePageTitle, useSeoKeywords } from "@/core/composables";
 import { useLanguages } from "@/core/composables/useLanguages";
 import { getFilterExpressionForBrand } from "@/core/utilities/search/facets";
+import { useBreakpoints } from "@/ui-kit/composables";
 import Category from "@/shared/catalog/components/category.vue";
 
 const props = defineProps<IProps>();

@@ -98,10 +98,11 @@
 </template>
 
 <script setup lang="ts">
-import { onClickOutside, useBreakpoints } from "@vueuse/core";
+import { onClickOutside } from "@vueuse/core";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { FacetItem } from "@/shared/common";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { FacetItemType } from "@/core/types";
 import type { ComponentPublicInstance } from "vue";

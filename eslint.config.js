@@ -307,6 +307,12 @@ export default defineConfigWithVueTs(
               message: "Please import useFetch from @/core/api/common instead",
             },
             {
+              name: "@vueuse/core",
+              importNames: ["useBreakpoints"],
+              message:
+                "Please import useBreakpoints from @/ui-kit/composables instead: it keeps the layout while printing",
+            },
+            {
               name: "@vueuse/integrations/useAxios",
               importNames: ["useAxios"],
               message: "Please import useAxios from @/core/api/common instead",

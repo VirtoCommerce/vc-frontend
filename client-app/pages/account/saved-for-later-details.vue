@@ -101,7 +101,7 @@
 </template>
 
 <script lang="ts" setup>
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { cloneDeep, isEqual, keyBy, pick } from "lodash-es";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -119,6 +119,7 @@ import { SaveChangesModal } from "@/shared/common";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import { DeleteWishlistProductModal, WishlistLineItems, WishlistProductsSkeleton } from "@/shared/wishlists";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type { LineItemType, Product } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";

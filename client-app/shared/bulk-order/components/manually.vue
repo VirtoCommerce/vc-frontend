@@ -62,10 +62,11 @@
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { ROUTES } from "@/router/routes/constants";
 import { maxQuantity, validateQuantity } from "@/shared/bulk-order/utils";
+import { useBreakpoints } from "@/ui-kit/composables";
 import type { InputNewBulkItemType } from "@/core/api/graphql/types";
 import type { Ref } from "vue";
 

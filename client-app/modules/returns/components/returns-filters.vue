@@ -97,8 +97,9 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
+import { breakpointsTailwind } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
+import { useBreakpoints } from "@/ui-kit/composables";
 import ReturnsFilterFields from "./returns-filter-fields.vue";
 import type { ReturnStatusOptionType, ReturnsFilterDataType } from "@/modules/returns/types";
 

@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { invoke, useBreakpoints } from "@vueuse/core";
+import { invoke } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead, useThemeContext } from "@/core/composables";
@@ -83,6 +83,7 @@ import {
   WishlistCardSkeleton,
   WishlistMobileCard,
 } from "@/shared/wishlists";
+import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import type { WishlistType } from "@/core/api/graphql/types";
 import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
