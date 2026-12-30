@@ -146,15 +146,15 @@ const {
 const { fetch: fetchSavedCards, methodsFor } = useSavedPaymentMethods();
 const cardSaving = useCardSavingRequirement();
 
-// For what this form pays: the requirement covers only the cart it was given for, or the order placed from it. Read
-// again whenever it changes: on single-page checkout the terms are accepted below this form, after it is shown.
-const { cart: paidCart, order: paidOrder } = toRefs(props);
-const readCardSavingRequirement = () => cardSaving.read({ cart: paidCart.value, order: paidOrder.value });
+// The requirement covers only the cart it was given for. Read again whenever it changes: on single-page checkout the
+// terms are accepted below this form, after it is shown.
+const { cart: paidCart } = toRefs(props);
+const readCardSavingRequirement = () => cardSaving.read({ cart: paidCart.value });
 const sessionCardSavingRequirement = shallowRef(readCardSavingRequirement());
 watch(cardSaving.revision, () => (sessionCardSavingRequirement.value = readCardSavingRequirement()), { flush: "sync" });
 
-// The server's own rule for an order: paying it saves the card whatever this form sends (e.g. the order has a
-// subscription), also when its payment page was opened in another tab, which has no requirement from the checkout.
+// An order has only the server's rule: paying it saves the card whatever this form sends (e.g. the order has a
+// subscription), and the server takes the consent from the order itself.
 const orderRequiresCardSaving = ref(false);
 const cardSavingRequirement = computed<ICardSavingRequirement | undefined>(
   () => sessionCardSavingRequirement.value ?? (orderRequiresCardSaving.value ? { requiredAt: 0 } : undefined),
@@ -285,7 +285,7 @@ function showErrors(messages: Accept.Message[]) {
   messages.forEach(({ code, text }) => Logger.error(`[Authorize.net][${code}]: ${text}`));
 }
 
-/** `usedRequirement`: the payment carried the card-saving requirement, which it fulfils once approved. */
+/** `usedRequirement`: the payment carried the checkout's card-saving requirement, which it fulfils once approved. */
 function onPaid(
   order: CustomerOrderType,
   result: AuthorizePaymentResultType,
@@ -325,7 +325,7 @@ async function pay(
     inPayments: [{ id: paymentId }],
   } = order;
 
-  const usedRequirement = canSaveCard.value && !!cardSavingRequirement.value;
+  const usedRequirement = canSaveCard.value && !!sessionCardSavingRequirement.value;
   const result = await sendOpaqueData({
     orderId,
     paymentId,

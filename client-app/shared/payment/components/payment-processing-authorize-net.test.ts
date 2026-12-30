@@ -200,20 +200,26 @@ describe("PaymentProcessingAuthorizeNet", () => {
     });
   });
 
-  it("shows the save-card checkbox ticked and disabled while a requirement covers the paid order", async () => {
-    cardSaving.require("consent-1", "cart-1");
-    const { container, findByText } = renderForm({ order });
+  it("lets the buyer choose for an order the server does not require it for, though its cart has a consent", async () => {
+    cardSaving.require("consent-of-another-order", "cart-1");
+    const { container, queryByText } = renderForm({ order });
     const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card-input"]');
 
     await waitFor(() => expect(checkbox()).not.toBeNull());
-    expect(checkbox()).toBeChecked();
-    expect(checkbox()).toBeDisabled();
-    expect(await findByText("shared.payment.saved_cards.save_card_required")).toBeInTheDocument();
+    expect(checkbox()).not.toBeChecked();
+    expect(checkbox()).toBeEnabled();
+    expect(queryByText("shared.payment.saved_cards.save_card_required")).toBeNull();
+
+    await usePayment().finalizePayment(order);
+
+    const [{ parameters }] = vi.mocked(authorizePayment).mock.calls[0];
+    expect(parameters).toContainEqual({ key: "storeForFutureUse", value: "false" });
+    expect(parameters?.some((x) => x.key === "consentId")).toBe(false);
   });
 
-  // VCST-6863: the order's payment page opened in another tab has no requirement from the checkout; the server's does.
-  it("saves the card of an order the server requires it for, without a requirement from the checkout", async () => {
+  it("saves the card of an order the server requires it for, and leaves its consent to the server", async () => {
     vi.mocked(getOrderCardSavingRequired).mockResolvedValue(true);
+    cardSaving.require("consent-of-another-order", "cart-1");
     const { container, findByText } = renderForm({ order });
     const checkbox = () => container.querySelector<HTMLInputElement>('[data-test-id="authorize-net-save-card-input"]');
 
@@ -227,6 +233,8 @@ describe("PaymentProcessingAuthorizeNet", () => {
 
     const [{ parameters }] = vi.mocked(authorizePayment).mock.calls[0];
     expect(parameters).toContainEqual({ key: "storeForFutureUse", value: "true" });
+    expect(parameters).toContainEqual({ key: "consentId", value: "" });
+    expect(cardSaving.read({ cart })?.consentId).toBe("consent-of-another-order");
   });
 
   it("does not ask the server about a cart: the checkout gives a cart's requirement", async () => {
