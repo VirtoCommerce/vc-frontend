@@ -70,14 +70,7 @@ void fetchSkyflowCards();
 
 <style lang="scss">
 .saved-credit-cards {
-  &__skeletons {
-    @apply flex flex-col divide-y;
-
-    @media (width >= theme("screens.lg")) {
-      @apply space-y-3 divide-none;
-    }
-  }
-
+  &__skeletons,
   &__cards {
     @apply space-y-3;
 

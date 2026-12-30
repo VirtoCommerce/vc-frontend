@@ -65,7 +65,7 @@ defineProps<IProps>();
   }
 
   &__actions {
-    @apply flex gap-2;
+    @apply flex shrink-0 gap-2;
   }
 }
 </style>

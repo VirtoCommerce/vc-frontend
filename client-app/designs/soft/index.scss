@@ -104,6 +104,21 @@
     @include meta.load-css("blocks/promo-text");
     @include meta.load-css("blocks/demo-product-list-block");
     @include meta.load-css("blocks/favorite-products");
+    @include meta.load-css("blocks/account-shell");
+    @include meta.load-css("blocks/account-navigation");
+    @include meta.load-css("blocks/account-navigation-item");
+    @include meta.load-css("blocks/security");
+    @include meta.load-css("blocks/sign-in-key-row");
+    @include meta.load-css("blocks/order-details");
+    @include meta.load-css("blocks/order-payment-method");
+    @include meta.load-css("blocks/order-payment-billing-address");
+    @include meta.load-css("blocks/wishlist-card");
+    @include meta.load-css("blocks/wishlist-card-skeleton");
+    @include meta.load-css("blocks/coupon-item");
+    @include meta.load-css("blocks/credit-card");
+    @include meta.load-css("blocks/credit-card-skeleton");
+    @include meta.load-css("blocks/recent-orders-widget");
+    @include meta.load-css("blocks/info");
   }
 
   html.dark[data-design="soft"] {
@@ -126,5 +141,6 @@
     @include meta.load-css("dark/demo-home-why-buy-card");
     @include meta.load-css("dark/demo-home-changes");
     @include meta.load-css("dark/demo-home-cta");
+    @include meta.load-css("dark/account-navigation-item");
   }
 }

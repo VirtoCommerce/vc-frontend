@@ -16,6 +16,7 @@
             <VcButton
               :ref="createKeyButtonRef(signInMethod.name)"
               prepend-icon="plus"
+              color="secondary"
               size="sm"
               :loading="toValue(extensionProps.creating)"
               :data-test-id="`${signInMethod.name}-create-key-button`"

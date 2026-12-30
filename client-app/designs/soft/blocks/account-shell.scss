@@ -1,0 +1,10 @@
+.account-shell {
+  --vc-layout-gap: var(--vc-frame-gap);
+
+  // A layout inside a page (the order, its payment) keeps its own gap.
+  &__content {
+    --vc-layout-gap: initial;
+
+    @apply gap-y-[--vc-frame-gap];
+  }
+}

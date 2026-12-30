@@ -20,7 +20,13 @@
           {{ $t("pages.company.info.content_header") }}
         </VcTypography>
 
-        <VcButton v-if="editable" size="sm" variant="outline" @click="openAddOrUpdateCompanyAddressModal()">
+        <VcButton
+          v-if="editable"
+          size="sm"
+          variant="outline"
+          prepend-icon="plus"
+          @click="openAddOrUpdateCompanyAddressModal()"
+        >
           <span class="company-addresses__add-label company-addresses__add-label--short">{{
             $t("pages.company.info.buttons.add_new_address_mobile")
           }}</span>

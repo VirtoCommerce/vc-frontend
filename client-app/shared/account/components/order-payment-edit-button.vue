@@ -51,6 +51,8 @@ const iconId = `${componentId}-icon`;
 
 <style lang="scss">
 .order-payment-edit-button {
+  @apply shrink-0;
+
   &__text {
     @media (width < theme("screens.md")) {
       @apply hidden;

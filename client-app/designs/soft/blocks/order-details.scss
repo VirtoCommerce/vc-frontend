@@ -1,0 +1,16 @@
+.order-details {
+  // The sidebar's cards.
+  &__data,
+  &__widgets {
+    --vc-widget-radius: theme("borderRadius.2xl");
+    --vc-widget-padding-x: theme("spacing.5");
+
+    .vc-widget__header {
+      @apply pb-2;
+    }
+
+    .vc-widget__slot {
+      @apply pt-2;
+    }
+  }
+}

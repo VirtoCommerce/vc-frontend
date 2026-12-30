@@ -1,0 +1,12 @@
+.sign-in-key-row {
+  @apply min-h-18;
+
+  @media (width < theme("screens.sm")) {
+    @apply items-start;
+  }
+
+  // The margin adds to the row's gap, so the buttons keep theirs.
+  &__icon {
+    @apply me-1 size-10 rounded-full bg-neutral-200 p-2 text-neutral-800;
+  }
+}

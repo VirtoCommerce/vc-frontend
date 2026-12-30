@@ -1,0 +1,15 @@
+.account-navigation {
+  --vc-widget-radius: theme("borderRadius.2xl");
+
+  .vc-widget__header {
+    @apply pb-2;
+  }
+
+  .vc-widget__title {
+    @apply text-lg;
+  }
+
+  &__container {
+    @apply px-2.5 pb-5 pt-2;
+  }
+}

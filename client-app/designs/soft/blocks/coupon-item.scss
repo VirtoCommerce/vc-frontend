@@ -1,0 +1,6 @@
+.coupon-item {
+  &__code-button {
+    // A one-line code still gets a pill; the cap keeps a wrapped code from turning into a tall oval.
+    @apply rounded-[min(var(--vc-button-radius),2rem)];
+  }
+}

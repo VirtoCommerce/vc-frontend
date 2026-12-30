@@ -1,0 +1,8 @@
+.order-payment-billing-address {
+  --vc-widget-radius: var(--vc-radius);
+  --vc-widget-padding-x: theme("spacing.6");
+
+  .vc-widget__slot {
+    @apply py-4;
+  }
+}
