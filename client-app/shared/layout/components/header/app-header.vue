@@ -27,26 +27,18 @@
         <MegaMenu v-if="isMegamenuShown" :stuck="isStuck" />
       </div>
     </template>
-
-    <!-- Outside the switch above: the logo prints whichever header the page shows -->
-    <div class="app-header__print">
-      <VcImage :src="logoUrl" :alt="$context.storeName" class="app-header__print-logo" />
-
-      <Created />
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useElementBounding, useCssVar } from "@vueuse/core";
 import { computed, onActivated, onDeactivated, ref, watch } from "vue";
-import { useNavigations, useWhiteLabeling, useThemeContext } from "@/core/composables";
+import { useNavigations, useThemeContext } from "@/core/composables";
 import { DESKTOP_MENU_MODES } from "@/core/constants";
 import { useUser } from "@/shared/account";
 import { useBreakpoints } from "@/ui-kit/composables";
 import { BREAKPOINTS } from "@/ui-kit/constants";
 import AnnouncementBar from "../announcement-bar/announcement-bar.vue";
-import Created from "../print/created.vue";
 import BottomHeader from "./_internal/bottom-header.vue";
 import MegaMenu from "./_internal/mega-menu.vue";
 import MobileHeader from "./_internal/mobile-header.vue";
@@ -55,7 +47,6 @@ import TopHeader from "./_internal/top-header.vue";
 const OFFSET_TOP = 20;
 
 const breakpoints = useBreakpoints(BREAKPOINTS);
-const { logoUrl } = useWhiteLabeling();
 const { themeContext } = useThemeContext();
 
 const stickyHeader = ref<HTMLElement | null>(null);
@@ -138,23 +129,6 @@ onDeactivated(() => {
     @media print {
       @apply hidden;
     }
-  }
-
-  &__print {
-    @apply hidden items-end justify-between border-b-2 border-primary pb-2.5 mb-5;
-
-    @media print {
-      @apply flex;
-
-      // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) prints the seller in its own head.
-      [data-print-document] & {
-        @apply hidden;
-      }
-    }
-  }
-
-  &__print-logo {
-    @apply h-9;
   }
 }
 </style>

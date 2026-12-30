@@ -12,10 +12,6 @@
 .secure-checkout-badge {
   @apply flex items-center gap-x-1.5 text-neutral;
 
-  @media print {
-    @apply border px-2;
-  }
-
   &__label {
     @apply text-sm font-bold;
 

@@ -32,6 +32,13 @@ vi.mock("@/shared/layout/components/header/app-header.vue", async () => {
   };
 });
 
+vi.mock("@/shared/layout/components/print/print-page-head.vue", async () => {
+  const vue = await import("vue");
+  return {
+    default: vue.defineComponent({ setup: () => () => vue.h("div", { class: "print-page-head" }) }),
+  };
+});
+
 vi.mock("@/shared/layout/components/footer/app-footer.vue", async () => {
   const vue = await import("vue");
   return {
@@ -161,6 +168,20 @@ describe("MainLayout page layouts", () => {
 
     expect(chrome(wrapper)).toEqual(expected);
     expect(pageMounted).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["full", true],
+    ["minimal", true],
+    ["blank", false],
+  ] as const)("puts the printed page head on every layout with a header: %s", async (layout, isPrinted) => {
+    const { setPageLayout, mountLayout } = await loadLayout();
+    setPageLayout(layout);
+
+    const wrapper = mountLayout();
+    await nextTick();
+
+    expect(wrapper.find(".print-page-head").exists()).toBe(isPrinted);
   });
 
   it.each([

@@ -24,6 +24,7 @@
   @include meta.load-css("print/atoms/vc-label");
   @include meta.load-css("print/atoms/vc-link");
   @include meta.load-css("print/atoms/vc-load-more");
+  @include meta.load-css("print/atoms/vc-markdown-render");
   @include meta.load-css("print/atoms/vc-radio-button");
   @include meta.load-css("print/atoms/vc-scroll-top-button");
   @include meta.load-css("print/atoms/vc-scrollbar");
@@ -44,6 +45,7 @@
   @include meta.load-css("print/molecules/vc-textarea");
   @include meta.load-css("print/molecules/vc-typography");
   @include meta.load-css("print/organisms/vc-add-to-cart");
+  @include meta.load-css("print/organisms/vc-carousel");
   @include meta.load-css("print/organisms/vc-pagination");
   @include meta.load-css("print/organisms/vc-product-button");
   @include meta.load-css("print/organisms/vc-product-card");

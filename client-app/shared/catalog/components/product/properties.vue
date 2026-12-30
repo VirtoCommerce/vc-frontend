@@ -23,7 +23,7 @@
         :key="index"
         size="xs"
         collapsible
-        :collapsed="collapsedStates[index]"
+        :collapsed="!isPrinting && collapsedStates[index]"
         :shadow="false"
         @toggle-collapse="($event) => (collapsedStates[index] = $event)"
       >
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { useEventListener } from "@vueuse/core";
 import { computed, ref, onMounted } from "vue";
 import { PropertyType, PropertyValueTypes } from "@/core/api/graphql/types";
 import { getPropertiesGroupedByName, getGroupedAndSortedProperties } from "@/core/utilities";
@@ -82,6 +83,15 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const collapsedStates = ref<boolean[]>([]);
+
+// Every group prints its rows, whichever ones are open on screen.
+const isPrinting = ref(false);
+useEventListener("beforeprint", () => {
+  isPrinting.value = true;
+});
+useEventListener("afterprint", () => {
+  isPrinting.value = false;
+});
 
 const properties = computed(() =>
   Object.values(getPropertiesGroupedByName(props.product.properties ?? [], PropertyType.Product)).filter(
@@ -129,16 +139,29 @@ onMounted(() => {
 
   &__prop {
     @apply flex items-stretch text-sm rounded even:bg-neutral-100;
+
+    // Hairline rows on paper: fills drop with background graphics off.
+    @media print {
+      @apply rounded-none even:bg-transparent border-b border-neutral-200 text-xs break-inside-avoid;
+    }
   }
 
   &__label {
     @apply flex-none w-32 py-2.5 ps-2 text-neutral-600 break-words;
+
+    @media print {
+      @apply py-1 ps-0;
+    }
   }
 
   &__value {
     @apply grow py-2.5 px-2 text-neutral-950;
 
     word-break: break-word;
+
+    @media print {
+      @apply py-1;
+    }
   }
 }
 </style>

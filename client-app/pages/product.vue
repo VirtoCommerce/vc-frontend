@@ -4,7 +4,7 @@
       ref="productComponentAnchor"
       v-track-item="product"
       data-vc-track="product-details"
-      class="print:min-w-[1024px] print:bg-transparent print:px-0 print:[zoom:0.7]"
+      class="print:bg-transparent print:px-0"
     >
       <FiltersPopupSidebar
         :is-exist-selected-facets="hasSelectedFacets"
@@ -100,7 +100,7 @@
             v-if="xPickupEnabled && pickupLocations?.length > 0 && product.availabilityData.isAvailable"
             :loading="pickupLocationsLoading"
             :product-id="productId"
-            class="mt-5 print:mt-0"
+            class="mt-5"
           />
         </template>
       </VcLayout>

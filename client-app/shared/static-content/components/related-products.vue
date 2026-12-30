@@ -73,6 +73,10 @@ const relatedProductsCarouselOptions: ICarouselOptions = {
 .related-products {
   &__slide {
     @apply h-full p-3;
+
+    @media print {
+      @apply p-0;
+    }
   }
 
   &__card {

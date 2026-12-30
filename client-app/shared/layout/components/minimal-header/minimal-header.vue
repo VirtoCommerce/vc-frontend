@@ -23,7 +23,7 @@ import AppLogo from "../app-logo/app-logo.vue";
   }
 
   @media print {
-    @apply shadow-none;
+    @apply hidden;
   }
 
   &__logo {

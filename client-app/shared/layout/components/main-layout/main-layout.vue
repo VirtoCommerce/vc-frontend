@@ -9,6 +9,8 @@
 
         <MinimalHeader v-else-if="chrome === 'minimal'" />
       </KeepAlive>
+
+      <PrintPageHead v-if="chrome === 'full' || chrome === 'minimal'" />
     </template>
 
     <slot />
@@ -28,6 +30,7 @@ import { usePageLayout } from "@/shared/layout/composables/usePageLayout";
 import AppFooter from "@/shared/layout/components/footer/app-footer.vue";
 import AppHeader from "@/shared/layout/components/header/app-header.vue";
 import MinimalHeader from "@/shared/layout/components/minimal-header/minimal-header.vue";
+import PrintPageHead from "@/shared/layout/components/print/print-page-head.vue";
 import SkipToLinks from "@/shared/layout/components/skip-to-links/skip-to-links.vue";
 
 const { pageLayout } = usePageLayout();

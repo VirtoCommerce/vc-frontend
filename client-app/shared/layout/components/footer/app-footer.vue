@@ -157,14 +157,9 @@ onMounted(() => {
       @apply flex-row px-6 py-5;
     }
 
-    // Flat on paper, a design's plate too: a design file holds no print rule.
+    // Every sheet ends with the running footer (store and page number) instead.
     @media print {
-      @apply flex-row rounded-none bg-additional-50 px-0 text-additional-950 shadow-none;
-
-      // A business document (`PRINT_DOCUMENT_ATTRIBUTE`) ends with its own totals and notes.
-      [data-print-document] & {
-        @apply hidden;
-      }
+      @apply hidden;
     }
   }
 
@@ -173,10 +168,6 @@ onMounted(() => {
 
     &:hover {
       @apply text-[--footer-bottom-link-hover-color];
-    }
-
-    @media print {
-      @apply text-additional-950;
     }
   }
 }

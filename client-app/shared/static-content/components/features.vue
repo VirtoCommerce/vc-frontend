@@ -1,5 +1,5 @@
 <template>
-  <div class="features-block" :class="model.background">
+  <div class="features-block" :class="[model.background, 'print:bg-transparent']">
     <div class="features-block__container">
       <VcTypography tag="h2" variant="h1" class="features-block__title">
         {{ model.title }}
@@ -63,9 +63,18 @@ const gridClass = computed(() => {
     @apply py-24;
   }
 
+  @media print {
+    @apply py-4 break-inside-avoid;
+  }
+
   // The background is a class name that comes from page builder content.
   &.bg-neutral-800 {
     @apply text-additional-50;
+
+    // The background does not print.
+    @media print {
+      @apply text-neutral-950;
+    }
   }
 
   &__container {
@@ -73,6 +82,10 @@ const gridClass = computed(() => {
 
     @media (width >= theme("screens.md")) {
       @apply px-12;
+    }
+
+    @media print {
+      @apply px-0;
     }
   }
 
@@ -93,9 +106,18 @@ const gridClass = computed(() => {
       @apply px-0;
     }
 
+    // The sheet is narrower than lg, so the desktop columns are set again for paper.
+    @media print {
+      @apply mt-6 gap-x-6 gap-y-6 px-0;
+    }
+
     @each $cols in 2, 3, 4, 5 {
       &--cols-#{$cols} {
         @media (width >= theme("screens.lg")) {
+          @apply grid-cols-#{$cols};
+        }
+
+        @media print {
           @apply grid-cols-#{$cols};
         }
       }
@@ -108,10 +130,18 @@ const gridClass = computed(() => {
 
   &__image {
     @apply mx-auto mb-9 h-24;
+
+    @media print {
+      @apply mb-3 h-16;
+    }
   }
 
   &__item-title {
     @apply mb-3 text-2xl font-bold uppercase;
+
+    @media print {
+      @apply mb-1 text-sm;
+    }
   }
 
   &__item-text {
