@@ -1,21 +1,5 @@
 <template>
   <VcWidget class="company-addresses" size="lg">
-    <div v-if="addresses.length || loading" class="company-addresses__header">
-      <VcTypography tag="h2" variant="h3">
-        {{ $t("pages.company.info.content_header") }}
-      </VcTypography>
-
-      <VcButton v-if="editable" size="sm" variant="outline" @click="openAddOrUpdateCompanyAddressModal()">
-        <span class="company-addresses__add-label company-addresses__add-label--short">{{
-          $t("pages.company.info.buttons.add_new_address_mobile")
-        }}</span>
-
-        <span class="company-addresses__add-label company-addresses__add-label--full">{{
-          $t("pages.company.info.buttons.add_new_address")
-        }}</span>
-      </VcButton>
-    </div>
-
     <VcEmptyView
       v-if="!addresses.length && !loading"
       icon="addresses"
@@ -30,7 +14,23 @@
       </template>
     </VcEmptyView>
 
-    <div v-else>
+    <template v-else>
+      <div class="company-addresses__header">
+        <VcTypography tag="h2" variant="h3">
+          {{ $t("pages.company.info.content_header") }}
+        </VcTypography>
+
+        <VcButton v-if="editable" size="sm" variant="outline" @click="openAddOrUpdateCompanyAddressModal()">
+          <span class="company-addresses__add-label company-addresses__add-label--short">{{
+            $t("pages.company.info.buttons.add_new_address_mobile")
+          }}</span>
+
+          <span class="company-addresses__add-label company-addresses__add-label--full">{{
+            $t("pages.company.info.buttons.add_new_address")
+          }}</span>
+        </VcButton>
+      </div>
+
       <VcTable
         :columns="columns"
         :description="$t('pages.company.info.meta.table_description')"
@@ -55,7 +55,7 @@
                 compact
                 @delete="openDeleteAddressModal(item)"
                 @edit="openAddOrUpdateCompanyAddressModal(item)"
-                @toggle-favorite="toggleFavoriteAddress(item.isFavorite, item.id)"
+                @toggle-favorite="toggleFavoriteAddress(item)"
               />
             </template>
           </CompanyAddressCard>
@@ -71,7 +71,7 @@
                       :color="address.isFavorite ? 'primary' : '--color-neutral-400'"
                       name="whishlist"
                       size="md"
-                      @click="toggleFavoriteAddress(address.isFavorite, address.id)"
+                      @click="toggleFavoriteAddress(address)"
                     />
                   </span>
                 </template>
@@ -106,8 +106,7 @@
               class="company-addresses__cell"
               :class="{ 'company-addresses__cell--center': editable, 'company-addresses__cell--end': !editable }"
             >
-              <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="tonal">
-                <VcIcon name="apply" />
+              <VcChip v-if="address.isDefault" color="info" rounded size="sm" variant="tonal" icon="apply">
                 {{ $t("pages.company.info.labels.default") }}
               </VcChip>
             </td>
@@ -119,13 +118,13 @@
                 class="company-addresses__menu"
                 @delete="openDeleteAddressModal(address)"
                 @edit="openAddOrUpdateCompanyAddressModal(address)"
-                @toggle-favorite="toggleFavoriteAddress(address.isFavorite, address.id)"
+                @toggle-favorite="toggleFavoriteAddress(address)"
               />
             </td>
           </tr>
         </template>
       </VcTable>
-    </div>
+    </template>
   </VcWidget>
 </template>
 
@@ -153,6 +152,7 @@ interface IProps {
 const props = defineProps<IProps>();
 
 const ITEMS_PER_PAGE = 10;
+const NOTIFICATION_DURATION_MS = 10000;
 
 const { t } = useI18n();
 const {
@@ -251,7 +251,7 @@ function openDeleteAddressModal(address: MemberAddressType): void {
 
         notifications.success({
           text: t("common.messages.address_deletion_successful"),
-          duration: 10000,
+          duration: NOTIFICATION_DURATION_MS,
           single: true,
         });
 
@@ -279,7 +279,7 @@ function openAddOrUpdateCompanyAddressModal(address?: MemberAddressType): void {
 
         notifications.success({
           text: t("pages.company.info.address_saved_successful_message"),
-          duration: 10000,
+          duration: NOTIFICATION_DURATION_MS,
           single: true,
         });
 
@@ -289,14 +289,12 @@ function openAddOrUpdateCompanyAddressModal(address?: MemberAddressType): void {
   });
 }
 
-async function toggleFavoriteAddress(isFavoriteAddress: boolean, addressId?: string) {
-  if (addressId) {
-    if (isFavoriteAddress) {
-      await removeAddressFromFavorite(addressId);
-    } else {
-      await addAddressToFavorite(addressId);
-    }
+async function toggleFavoriteAddress(address: MemberAddressType): Promise<void> {
+  if (!address.id) {
+    return;
   }
+
+  await (address.isFavorite ? removeAddressFromFavorite(address.id) : addAddressToFavorite(address.id));
 }
 </script>
 

@@ -27,7 +27,6 @@
     <div class="members__toolbar">
       <MembersFilters
         v-model:facets="selectableFacets"
-        v-model:open="filtersVisible"
         :applied-count="numberOfFacetsApplied"
         :dirty="isFacetsDirty"
         :loading="contactsLoading"
@@ -272,7 +271,6 @@ const { continue_shopping_link } = getModuleSettings({
 });
 
 const localKeyword = ref("");
-const filtersVisible = ref(false);
 
 const userCanEditOrganization = computed<boolean>(() => checkPermissions(XApiPermissions.CanEditOrganization));
 const userCanLoginOnBehalf = computed<boolean>(() => checkPermissions(PlatformPermissions.CanImpersonate));

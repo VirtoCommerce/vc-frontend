@@ -17,11 +17,10 @@ const mocks = await vi.hoisted(async () => {
     numberOfFacetsApplied: ref(0),
     calls: [] as string[],
     Filters: defineComponent({
-      props: { facets: Array, open: Boolean, appliedCount: Number, dirty: Boolean, loading: Boolean },
+      props: { facets: Array, appliedCount: Number, dirty: Boolean, loading: Boolean },
 
       emits: {
         "update:facets": (facets: FacetItemType[]) => Array.isArray(facets),
-        "update:open": (open: boolean) => typeof open === "boolean",
         apply: () => true,
         reset: () => true,
         cancel: () => true,
@@ -354,19 +353,11 @@ describe("company members page: filters", () => {
     expect(filters().props()).toMatchObject({ appliedCount: 2, dirty: true, loading: true });
   });
 
-  it("restores the applied selection on cancel, not on a plain close", async () => {
+  it("restores the applied selection on cancel", () => {
     const { filters } = mountFilters();
 
-    filters().vm.$emit("update:open", true);
-    await flushPromises();
-    expect(filters().props("open")).toBe(true);
-
-    filters().vm.$emit("update:open", false);
-    await flushPromises();
-    expect(filters().props("open")).toBe(false);
-    expect(mocks.calls).toEqual([]);
-
     filters().vm.$emit("cancel");
+
     expect(mocks.calls).toEqual(["restoreSelection"]);
   });
 

@@ -48,17 +48,11 @@
         </VcDialogContent>
 
         <VcDialogFooter>
-          <VcButton
-            :disabled="!appliedCount && !dirty"
-            color="secondary"
-            variant="outline"
-            min-width="6.25rem"
-            @click="reset"
-          >
+          <VcButton :disabled="!canReset" color="secondary" variant="outline" min-width="6.25rem" @click="reset">
             {{ $t("common.buttons.reset") }}
           </VcButton>
 
-          <VcButton :disabled="!appliedCount && !dirty" variant="outline" min-width="6.25rem" @click="cancel">
+          <VcButton :disabled="!canReset" variant="outline" min-width="6.25rem" @click="cancel">
             {{ $t("common.buttons.cancel") }}
           </VcButton>
 
@@ -81,7 +75,7 @@
 
       <template #footer>
         <VcButton
-          :disabled="!appliedCount && !dirty"
+          :disabled="!canReset"
           class="members-filters__reset"
           variant="outline"
           color="secondary"
@@ -91,7 +85,7 @@
           @click="reset"
         />
 
-        <VcButton :disabled="!appliedCount && !dirty" variant="outline" size="sm" min-width="6.25rem" @click="cancel">
+        <VcButton :disabled="!canReset" variant="outline" size="sm" min-width="6.25rem" @click="cancel">
           {{ $t("common.buttons.cancel") }}
         </VcButton>
 
@@ -151,6 +145,8 @@ const triggerLabel = computed<string | undefined>(() => {
 
   return props.appliedCount ? `${label} ${props.appliedCount}` : label;
 });
+
+const canReset = computed(() => props.appliedCount > 0 || props.dirty);
 
 function updateFacet(index: number, facet: FacetItemType): void {
   facets.value = facets.value.map((item, itemIndex) => (itemIndex === index ? facet : item));
