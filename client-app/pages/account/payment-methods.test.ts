@@ -200,8 +200,12 @@ describe("payment methods page", () => {
       );
     });
 
-    it("moves focus to the heading when the button that had it is gone", async () => {
-      vi.mocked(getSavedPaymentMethods).mockResolvedValueOnce(cards).mockResolvedValue([cards[0]]);
+    const section = (id: string) => `[data-test-id="saved-card-${id}-section"]`;
+
+    it("keeps focus on the card that became the default, whose pressed button is gone", async () => {
+      vi.mocked(getSavedPaymentMethods)
+        .mockResolvedValueOnce(cards)
+        .mockResolvedValue(cards.map((x) => ({ ...x, isDefault: x.id === "card-2" })));
       vi.mocked(setDefaultSavedPaymentMethod).mockResolvedValue(true as never);
       const wrapper = mountPage();
       await flushPromises();
@@ -211,7 +215,47 @@ describe("payment methods page", () => {
       await button.trigger("click");
       await flushPromises();
 
+      expect(document.activeElement).toBe(wrapper.find(section("card-2")).element);
+    });
+
+    it.each([
+      { removed: "card-2", focused: "card-3" },
+      { removed: "card-3", focused: "card-2" },
+    ])("moves focus to the card next to the removed $removed", async ({ removed, focused }) => {
+      vi.mocked(getSavedPaymentMethods)
+        .mockResolvedValueOnce(cards)
+        .mockResolvedValue(cards.filter((x) => x.id !== removed));
+      const wrapper = mountPage();
+      await flushPromises();
+
+      await wrapper.find(`[data-test-id="saved-card-${removed}-remove-button"]`).trigger("click");
+      await modal.open.mock.calls[0][0].props.onConfirm();
+
+      expect(document.activeElement).toBe(wrapper.find(section(focused)).element);
+    });
+
+    it("moves focus to the heading when the last card is removed", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValueOnce([cards[0]]).mockResolvedValue([]);
+      const wrapper = mountPage();
+      await flushPromises();
+
+      await wrapper.find('[data-test-id="saved-card-card-1-remove-button"]').trigger("click");
+      await modal.open.mock.calls[0][0].props.onConfirm();
+
       expect(document.activeElement).toBe(wrapper.find("h1").element);
+    });
+
+    it("leaves focus to the dialog when the removal fails", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValue(cards);
+      vi.mocked(removeSavedPaymentMethod).mockRejectedValueOnce(new Error("in use"));
+      const wrapper = mountPage();
+      await flushPromises();
+
+      await wrapper.find('[data-test-id="saved-card-card-2-remove-button"]').trigger("click");
+      await modal.open.mock.calls[0][0].props.onConfirm();
+
+      expect(modal.close).toHaveBeenCalledOnce();
+      expect(document.activeElement).toBe(document.body);
     });
   });
 
@@ -240,6 +284,25 @@ describe("payment methods page", () => {
       await flushPromises();
 
       expect(form.props("setDefault")).toBe(false);
+    });
+
+    it("moves focus to the new card only when the form lost it", async () => {
+      const { wrapper, form } = await mountWithForm();
+      const retained = document.createElement("button");
+      document.body.append(retained);
+      retained.focus();
+
+      form.vm.$emit("added");
+      await flushPromises();
+      expect(document.activeElement).toBe(retained);
+
+      retained.remove();
+      vi.mocked(getSavedPaymentMethods).mockResolvedValue([added, { ...added, id: "card-3" }] as Awaited<
+        ReturnType<typeof getSavedPaymentMethods>
+      >);
+      form.vm.$emit("added");
+      await flushPromises();
+      expect(document.activeElement).toBe(wrapper.find('[data-test-id="saved-card-card-3-section"]').element);
     });
   });
 });

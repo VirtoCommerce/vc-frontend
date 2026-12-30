@@ -38,6 +38,8 @@
           <SavedCard
             v-for="method in methods"
             :key="method.id"
+            ref="cardRefs"
+            tabindex="-1"
             :method="method"
             :provider-name="providerName(method.paymentMethodCode)"
             :making-default="busy === `default-${method.id}`"
@@ -154,6 +156,7 @@ const { openModal } = useModal();
 usePageHead({ title: computed(() => t("shared.payment.saved_cards.page_title")) });
 
 const heading = useTemplateRef<ComponentPublicInstance>("headingRef");
+const cards = useTemplateRef<InstanceType<typeof SavedCard>[]>("cardRefs");
 const busy = ref<string>();
 const setAsDefault = ref(false);
 const cardMethods = ref<GetCardPaymentMethodsQuery["cardPaymentMethods"]>([]);
@@ -197,13 +200,14 @@ async function loadCardMethods() {
   }
 }
 
-// A loading VcButton is disabled, so the browser moves focus off it, and the card a button belonged to can be gone.
-// Waiting for the next render lets the remove dialog return focus first.
-async function restoreLostFocus() {
-  await nextTick();
-  if (!document.activeElement || document.activeElement === document.body) {
-    (heading.value?.$el as HTMLElement | undefined)?.focus();
-  }
+/** Focuses the card, so a keyboard user goes on from the place of the action; the heading when there is no such card. */
+function focusCard(id: string | undefined) {
+  const target = cards.value?.find((x) => x.$props.method.id === id) ?? heading.value;
+  (target?.$el as HTMLElement | undefined)?.focus();
+}
+
+function isFocusLost(): boolean {
+  return !document.activeElement || document.activeElement === document.body;
 }
 
 async function onAdded() {
@@ -213,8 +217,15 @@ async function onAdded() {
     single: true,
     text: t("shared.payment.saved_cards.added"),
   });
+
+  const knownIds = new Set(methods.value.map((x) => x.id));
   await loadCards();
-  await restoreLostFocus();
+  await nextTick();
+
+  // The form starts over after a card is added, which removes the field the customer pressed Enter in.
+  if (isFocusLost()) {
+    focusCard(methods.value.find((x) => !knownIds.has(x.id))?.id);
+  }
 }
 
 async function makeDefault(id: string) {
@@ -231,7 +242,12 @@ async function makeDefault(id: string) {
   } finally {
     busy.value = undefined;
   }
-  await restoreLostFocus();
+
+  // The default card has no "Make default" button, so the pressed one is gone.
+  await nextTick();
+  if (isFocusLost()) {
+    focusCard(id);
+  }
 }
 
 function openRemoveModal(id: string) {
@@ -245,15 +261,21 @@ function openRemoveModal(id: string) {
       text: t("shared.payment.saved_cards.remove_text"),
 
       async onConfirm() {
-        await remove(id);
+        const index = methods.value.findIndex((x) => x.id === id);
+        const removed = await remove(id);
         closeRemoveModal();
-        await restoreLostFocus();
+
+        // The dialog returns focus to the button that opened it, which is gone with its card.
+        if (removed) {
+          await nextTick();
+          focusCard((methods.value[index] ?? methods.value[index - 1])?.id);
+        }
       },
     },
   });
 }
 
-async function remove(id: string) {
+async function remove(id: string): Promise<boolean> {
   busy.value = "remove";
   try {
     await removeMethod(id, OWN_LOAD_ERROR);
@@ -262,6 +284,7 @@ async function remove(id: string) {
       single: true,
       text: t("shared.payment.saved_cards.removed"),
     });
+    return true;
   } catch (e) {
     Logger.error("payment-methods.remove", e);
     notifications.error({
@@ -269,6 +292,7 @@ async function remove(id: string) {
       single: true,
       text: t("shared.payment.saved_cards.error"),
     });
+    return false;
   } finally {
     busy.value = undefined;
   }
