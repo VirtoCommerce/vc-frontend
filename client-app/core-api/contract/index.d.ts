@@ -7433,7 +7433,7 @@ declare function useCardSavingRequirement(): {
  * `fallbackBrand` is the translated word for a card whose brand is unknown, e.g. `t("shared.payment.saved_cards.card")`.
  */
 declare function savedCardLabel(brand: string | null | undefined, last4: string | null | undefined, fallbackBrand: string): string;
-/** The card's expiry as "MM/YY", or undefined when either part is missing. */
+/** The card's expiry as "M/YYYY", e.g. "5/2027", or undefined when either part is missing. */
 declare function savedCardExpiry(month: string | number | null | undefined, year: string | number | null | undefined): string | undefined;
 
 /**

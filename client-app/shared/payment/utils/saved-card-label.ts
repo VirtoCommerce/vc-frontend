@@ -13,7 +13,7 @@ export function savedCardLabel(
   return `${brand || fallbackBrand} •••• ${last4 ?? "????"}`;
 }
 
-/** The card's expiry as "MM/YY", or undefined when either part is missing. */
+/** The card's expiry as "M/YYYY", e.g. "5/2027", or undefined when either part is missing. */
 export function savedCardExpiry(
   month: string | number | null | undefined,
   year: string | number | null | undefined,

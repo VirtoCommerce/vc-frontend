@@ -18,6 +18,7 @@ describe("savedCardLabel", () => {
 describe("savedCardExpiry", () => {
   it("is month/year, or nothing when either is missing", () => {
     expect(savedCardExpiry(12, 2027)).toBe("12/2027");
+    expect(savedCardExpiry(5, 2027)).toBe("5/2027");
     expect(savedCardExpiry(null, null)).toBeUndefined();
     expect(savedCardExpiry(12, undefined)).toBeUndefined();
   });
