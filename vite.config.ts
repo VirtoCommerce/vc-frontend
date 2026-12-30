@@ -9,9 +9,9 @@ import { checker } from "vite-plugin-checker";
 import mkcert from "vite-plugin-mkcert";
 // Module Federation host config lives in vite.federation.ts.
 import { federatedHostPlugin, federatedAlias, federatedDefine, isFederatedHost } from "./vite.federation.js";
-import { designFactsDefine } from "./vite.site-builder-design.js";
+import { designFactsDefine, themeFactsDefine } from "./vite.site-builder-design.js";
 import { themeSnapshotPlugin } from "./vite.site-builder.js";
-import type { ProxyOptions, UserConfig, PluginOption } from "vite";
+import type { ProxyOptions, UserConfig, PluginOption, Rollup } from "vite";
 
 const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf-8")) as {
   version: string;
@@ -25,13 +25,40 @@ const graphql = graphqlImport.default ?? graphqlImport;
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.
 const DEFERRED_LIBS = ["skyflow-js", "barcode-detector", "marked", "nouislider", "sortablejs", "@module-federation"];
 
+const THEME_COMPILER_FOLDER = "/plugins/builder-preview/theme-compiler/";
+
+/**
+ * Whether the page reaches the library only through the preview's theme compiler, itself a lazy chunk: Sass, Tailwind,
+ * autoprefixer and whatever their next versions depend on.
+ */
+function isThemeCompilerLib(id: string, getModuleInfo: Rollup.GetModuleInfo): boolean {
+  const ids = new Set([id]);
+
+  // The set grows while it is walked, from importer to importer.
+  for (const current of ids) {
+    if (current.includes(THEME_COMPILER_FOLDER)) {
+      continue;
+    }
+
+    const info = getModuleInfo(current);
+
+    if (info?.isEntry) {
+      return false;
+    }
+
+    [...(info?.importers ?? []), ...(info?.dynamicImporters ?? [])].forEach((importer) => ids.add(importer));
+  }
+
+  return true;
+}
+
 // Everything else from node_modules goes to a single shared eager `vendor` chunk.
-function getVendorChunk(id = ""): string | undefined {
+function getVendorChunk(id: string, { getModuleInfo }: { getModuleInfo: Rollup.GetModuleInfo }): string | undefined {
   if (!id.includes("node_modules")) {
     return;
   }
   const isDeferredLib = DEFERRED_LIBS.some((lib) => id.includes(`/node_modules/${lib}/`));
-  if (isDeferredLib) {
+  if (isDeferredLib || isThemeCompilerLib(id, getModuleInfo)) {
     return;
   }
   return "vendor";
@@ -149,6 +176,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
       __VUE_I18N_LEGACY_API__: false,
       ...federatedDefine(),
       ...designFactsDefine(),
+      ...themeFactsDefine(),
     },
     build: {
       target: browserslistToEsbuild(),

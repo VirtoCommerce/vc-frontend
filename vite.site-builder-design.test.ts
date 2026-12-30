@@ -1,6 +1,10 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import loadConfig from "tailwindcss/loadConfig.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_DESIGN_ENTRIES,
   MAX_DESIGN_TEXT_LENGTH,
@@ -8,15 +12,159 @@ import {
   MAX_ICONS,
 } from "./client-app/shared/static-content/custom-sections/kit/limits.js";
 import { BREAKPOINTS } from "./client-app/ui-kit/constants/tailwind.js";
+import { uiKitPreset } from "./client-app/ui-kit/tailwind-preset.js";
 import { ICON_ALIASES } from "./client-app/ui-kit/utilities/icon-aliases.js";
+import { collectBlocks } from "./scripts/design-blocks.js";
 import {
+  collectBrowsers,
   collectDesignFacts,
   collectIconElements,
   collectIconNames,
   collectMaskNames,
+  collectThemeBlocks,
   designFactsDefine,
+  findFunctionKeys,
   readTokenFallbacks,
+  themeFactsDefine,
+  warnOfExtraPresets,
 } from "./vite.site-builder-design.js";
+
+vi.mock("node:module", { spy: true });
+vi.mock("tailwindcss/loadConfig.js", { spy: true });
+
+describe("findFunctionKeys", () => {
+  it("names each function, nested ones and those in a list included", () => {
+    const extend = {
+      colors: { brand: () => "red", plain: "blue" },
+      spacing: () => ({}),
+      fontFamily: { sans: ["Lato", () => "x"] },
+    };
+
+    expect(findFunctionKeys(extend, "theme.extend")).toEqual([
+      "theme.extend.colors.brand",
+      "theme.extend.spacing",
+      "theme.extend.fontFamily.sans.1",
+    ]);
+  });
+});
+
+describe("warnOfExtraPresets", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const twElementsPreset = { plugins: [createRequire(import.meta.url)("tw-elements/dist/plugin.cjs")] };
+
+  it.each([
+    ["not of the known ones", [twElementsPreset, uiKitPreset], 0],
+    ["of one added to them", [twElementsPreset, uiKitPreset, {}], 1],
+    ["of one in place of a known one", [{ plugins: [() => undefined] }, uiKitPreset], 1],
+  ])("warns %s", (_case, presets, warnings) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    warnOfExtraPresets(presets);
+
+    expect(warn).toHaveBeenCalledTimes(warnings);
+  });
+
+  it("works without tw-elements, which a fork may remove", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const load = vi.fn(() => {
+      throw new Error("Cannot find module");
+    });
+    vi.mocked(createRequire).mockReturnValueOnce(load as unknown as NodeJS.Require);
+
+    warnOfExtraPresets([uiKitPreset]);
+
+    expect(load).toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("reads the presets of the Tailwind config", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(loadConfig).mockReturnValueOnce({ content: [], presets: [{}] });
+
+    themeFactsDefine();
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("presets"));
+  });
+});
+
+describe("collectBrowsers", () => {
+  let root = "";
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "browsers-"));
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it.each([
+    [".browserslistrc", "chrome 118-120 # comment\n\nnot chrome 119\n", ["chrome 120", "chrome 118"]],
+    [
+      "package.json",
+      JSON.stringify({ browserslist: ["chrome 119-120", "ie 11"] }),
+      ["chrome 120", "chrome 119", "ie 11"],
+    ],
+    ["package.json", JSON.stringify({ browserslist: "chrome 119-120" }), ["chrome 120", "chrome 119"]],
+  ])("reads the browsers of %s", (file, text, browsers) => {
+    writeFileSync(path.join(root, file), text);
+
+    expect(collectBrowsers(root)).toEqual(browsers);
+  });
+
+  it("resolves a query by country, which the browser cannot", () => {
+    writeFileSync(path.join(root, ".browserslistrc"), "> 5% in US");
+
+    const browsers = collectBrowsers(root);
+
+    expect(browsers).not.toEqual([]);
+    expect(browsers.filter((browser) => !/^[a-z_]+ [\w.-]+$/.test(browser))).toEqual([]);
+  });
+});
+
+describe("collectThemeBlocks", () => {
+  let root = "";
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "theme-blocks-"));
+    mkdirSync(path.join(root, "client-app"));
+
+    const sources = {
+      "good.vue": '<style lang="scss">.good { margin: 0; }</style>',
+      "indented.vue": '<style lang="sass">\n.indented\n  color: red\n</style>',
+      "unfinished.scss": ".unfinished {",
+    };
+
+    for (const [file, text] of Object.entries(sources)) {
+      writeFileSync(path.join(root, "client-app", file), text);
+    }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("skips a file it cannot parse with one warning that names it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(collectThemeBlocks(root).blocks).toEqual(new Set(["good", "indented"]));
+    const messages = warn.mock.calls.map(([message]) => String(message));
+    messages.sort(new Intl.Collator().compare);
+
+    expect(messages).toEqual([
+      expect.stringContaining(`${path.join("client-app", "indented.vue")},`),
+      expect.stringContaining(`${path.join("client-app", "unfinished.scss")},`),
+    ]);
+  });
+
+  it("leaves the strict call of check-designs throwing", () => {
+    expect(() => collectBlocks(root)).toThrow(/indented\.vue|unfinished\.scss/);
+  });
+});
 
 describe("readTokenFallbacks", () => {
   it("reads each token's fallback, nested parentheses and commas included", () => {

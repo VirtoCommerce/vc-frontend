@@ -5,6 +5,14 @@ describe("decodeCssEscapes", () => {
   it("decodes hex and character escapes", () => {
     expect(decodeCssEscapes(String.raw`image-s\65 t( \(x\)`)).toBe("image-set( (x)");
   });
+
+  it.each(["0", "d83d", "110000"])("decodes %s, which is no character, to U+FFFD", (hex) => {
+    expect(decodeCssEscapes(`\\${hex} `)).toBe("\uFFFD");
+  });
+
+  it("decodes the last code point", () => {
+    expect(decodeCssEscapes(String.raw`\10ffff `)).toBe("\u{10FFFF}");
+  });
 });
 
 describe("isAllowedValue", () => {

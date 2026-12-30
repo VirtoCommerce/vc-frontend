@@ -1,4 +1,5 @@
 import { watch } from "vue";
+import { darkPresets, presets } from "@/assets/presets";
 import { useDarkMode } from "@/core/composables/useDarkMode";
 import { useThemeContext } from "@/core/composables/useThemeContext";
 import { writeThemeVariables } from "@/core/plugins/config.plugin";
@@ -7,7 +8,7 @@ import type { IThemePalette } from "./types";
 import type { IThemeConfigPreset } from "@/core/types";
 
 export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
-  const { theme } = useThemeSnapshot();
+  const { theme, shownDesign } = useThemeSnapshot();
   const { themeContext } = useThemeContext();
   const { setActivePreset } = useDarkMode();
   const presetPalette = { light: themeContext.value.preset, dark: themeContext.value.darkPreset };
@@ -17,11 +18,13 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
   }
 
   function applyPalette(palette: IThemePalette | undefined): void {
+    // An own design starts from the default preset, so the active one's optional colors must not reach it.
+    const base = shownDesign.value ? { light: presets.default, dark: darkPresets.default } : presetPalette;
     // Nothing checks that a palette has every token, and a storefront release can add one that older snapshots lack.
     const source = palette
       ? {
-          light: { ...presetPalette.light, ...palette.light } as IThemeConfigPreset,
-          dark: palette.dark ? ({ ...presetPalette.dark, ...palette.dark } as IThemeConfigPreset) : undefined,
+          light: { ...base.light, ...palette.light } as IThemeConfigPreset,
+          dark: palette.dark ? ({ ...base.dark, ...palette.dark } as IThemeConfigPreset) : undefined,
         }
       : presetPalette;
 
@@ -29,27 +32,27 @@ export function setupThemePalette(hasWhiteLabelingPreset: () => boolean): void {
     themeContext.value.darkPreset = source.dark;
   }
 
+  // The theme's palette or its own design's preset; white-labeling wins over both.
+  const getPalette = () => theme.value?.palette;
+
   if (!hasWhiteLabelingPreset()) {
-    applyPalette(theme.value?.palette);
+    applyPalette(getPalette());
   }
 
   activatePreset();
 
-  watch(
-    () => theme.value?.palette,
-    (palette) => {
-      if (hasWhiteLabelingPreset()) {
-        return;
-      }
+  watch(getPalette, (palette) => {
+    if (hasWhiteLabelingPreset()) {
+      return;
+    }
 
-      applyPalette(palette);
+    applyPalette(palette);
 
-      const { preset, darkPreset } = themeContext.value;
+    const { preset, darkPreset } = themeContext.value;
 
-      if (preset) {
-        writeThemeVariables(preset, darkPreset);
-        activatePreset();
-      }
-    },
-  );
+    if (preset) {
+      writeThemeVariables(preset, darkPreset);
+      activatePreset();
+    }
+  });
 }

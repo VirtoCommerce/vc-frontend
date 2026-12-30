@@ -1,3 +1,4 @@
+import { decodeCssHex } from "@/core/utilities/css-escape";
 import { toAssetUrl, trimAsciiWhitespace } from "./urls";
 
 interface IValueState {
@@ -14,7 +15,7 @@ type CssTokenType =
   | { type: "open" | "close" };
 
 /** Functions whose argument names what the browser loads. */
-const IMAGE_FUNCTIONS = new Set([
+export const IMAGE_FUNCTIONS: ReadonlySet<string> = new Set([
   "url",
   "image-set",
   "-webkit-image-set",
@@ -38,18 +39,12 @@ const URL_STOP_REGEX = /^["'(]$/;
 const DATA_IMAGE_REGEX = /^data:image\//i;
 const LINE_BREAK_REGEX = /\r\n?|\f/g;
 const NULL_REGEX = /\0/g;
-const MAX_CODE_POINT = 0x10ffff;
 
 /** `image-s\65t(` is `image-set(`: a value kept as written, as one holding `var()` is, still has its escapes. */
 export function decodeCssEscapes(text: string): string {
-  return text.replaceAll(ESCAPE_REGEX, (_, hex: string | undefined, character: string | undefined) => {
-    if (hex === undefined) {
-      return character ?? "";
-    }
-
-    const codePoint = Number.parseInt(hex, 16);
-    return codePoint > 0 && codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : "�";
-  });
+  return text.replaceAll(ESCAPE_REGEX, (_, hex: string | undefined, character: string | undefined) =>
+    hex === undefined ? (character ?? "") : decodeCssHex(hex),
+  );
 }
 
 /** An image the section may show: the asset library's, or an inline `data:image/`. */
@@ -119,7 +114,8 @@ function isAllowedToken(token: CssTokenType, state: IValueState, assetsBaseUrl: 
   }
 }
 
-function isDynamicFunction(name: string): boolean {
+/** Whether the function decides a value only when the page renders; a custom function, `--x()`, does too. */
+export function isDynamicFunction(name: string): boolean {
   return DYNAMIC_FUNCTIONS.has(name) || name.startsWith("--");
 }
 

@@ -1,4 +1,6 @@
-import { getLanguageCode, isRecord, Logger } from "@/core/utilities";
+import { getLanguageCode, isRecord, isStringRecord, Logger } from "@/core/utilities";
+import { isThemeFontUrl, isThemeName } from "@/core/utilities/design/theme-folder";
+import { toBundledDesign } from "./bundled-design";
 import {
   HTTP_ERROR_MESSAGE_PREFIX,
   THEME_SNAPSHOT_GLOBAL,
@@ -6,7 +8,16 @@ import {
   THEME_SNAPSHOT_OPERATION,
   THEME_SNAPSHOT_QUERY,
 } from "./query";
-import type { IPublishedTheme, IThemeMenu, IThemeSlug, IThemeSlugPage, IThemeSnapshot } from "./types";
+import type {
+  IPublishedTheme,
+  IThemeBundledDesign,
+  IThemeMenu,
+  IThemeOwnDesign,
+  IThemePalette,
+  IThemeSlug,
+  IThemeSlugPage,
+  IThemeSnapshot,
+} from "./types";
 
 export interface IThemeSnapshotVariables {
   domain?: string;
@@ -22,6 +33,11 @@ export interface IThemeSnapshotRequest {
 }
 
 const SUPPORTED_FORMAT = 1;
+
+/** Site Builder's endpoint for a published design's CSS, on the storefront's own origin. */
+const THEME_CSS_PATH = "/api/site-builder/theme/css/";
+/** A `\` or an encoded dot or slash: the URL parser or a proxy may read it as a path step. */
+const PATH_ESCAPE_REGEX = /\\|%(?:2e|2f|5c)/i;
 
 const REJECTED_REQUEST_MESSAGE = `${HTTP_ERROR_MESSAGE_PREFIX}400`;
 
@@ -54,7 +70,7 @@ export function requestThemeSnapshot(variables: IThemeSnapshotVariables): ITheme
   return { variables, response };
 }
 
-/** `null` means no usable theme: the store setting is off or the format is unsupported. Throws on a GraphQL error. */
+/** `null` means no usable theme: the backend knows no such store or the format is unsupported. Throws on a GraphQL error. */
 export function readThemeSnapshotResponse(
   body: unknown,
   requestedCultureName?: string,
@@ -136,6 +152,94 @@ function isSameLanguage(name: string | undefined, cultureName: string): boolean 
   return value === expected || (!value.includes("-") && getLanguageCode(expected) === value);
 }
 
+/** A path that starts with one `/` and, resolved against this origin, still names Site Builder's endpoint. */
+function toCssUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || PATH_ESCAPE_REGEX.test(value)) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+
+    return url.origin === window.location.origin && url.pathname.startsWith(THEME_CSS_PATH) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A design has both presets; the server leaves out, or writes as `null`, the one without colours. */
+export function readPreset(value: unknown): IThemePalette | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const light = value.light ?? {};
+  const dark = value.dark ?? {};
+
+  return isStringRecord(light) && isStringRecord(dark) ? { light, dark } : undefined;
+}
+
+/** An own design without its CSS, or `undefined` when its name or preset is not one this storefront reads. */
+export function readDesignParts(value: unknown): Omit<IThemeOwnDesign, "cssUrl"> | undefined {
+  if (!isRecord(value) || !isThemeName(value.name)) {
+    return undefined;
+  }
+
+  const preset = readPreset(value.preset);
+
+  if (!preset) {
+    return undefined;
+  }
+
+  return {
+    name: value.name,
+    fonts: Array.isArray(value.fonts) ? value.fonts.filter(isThemeFontUrl) : [],
+    preset,
+    // Applied as the theme's styles are: what is not a known font or token is skipped then.
+    ...(isRecord(value.styles) ? { styles: value.styles } : {}),
+  };
+}
+
+function toOwnDesign(value: unknown): IThemeOwnDesign | undefined {
+  const parts = readDesignParts(value);
+  const cssUrl = isRecord(value) ? toCssUrl(value.cssUrl) : undefined;
+
+  return parts && cssUrl ? { ...parts, cssUrl } : undefined;
+}
+
+/** Why a design that is neither a bundled nor an own one was ignored: its first wrong part. */
+function getDesignProblem(value: unknown): string {
+  if (!isRecord(value)) {
+    return "it is not an object";
+  }
+
+  if (!isThemeName(value.name)) {
+    return "its name is not valid: `sb-…` for an own design, a bundled design's name for one without CSS";
+  }
+
+  return readPreset(value.preset)
+    ? `its cssUrl is not a path under ${THEME_CSS_PATH}`
+    : "its preset is not an object of light and dark colors";
+}
+
+/** A snapshot's design, or `undefined` when it has none or one the storefront must not load. */
+export function readThemeDesign(value: unknown): IThemeOwnDesign | IThemeBundledDesign | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const design = toBundledDesign(value) ?? toOwnDesign(value);
+
+  if (!design) {
+    Logger.warn(
+      `${THEME_SNAPSHOT_LOG_SCOPE} Ignored the snapshot's design, so the bundled one shows: ${getDesignProblem(value)}`,
+      value,
+    );
+  }
+
+  return design;
+}
+
 function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {
   if (typeof content !== "string") {
     return undefined;
@@ -154,6 +258,7 @@ function parseSnapshotContent(content: unknown): IThemeSnapshot | undefined {
     return {
       ...(value as unknown as IThemeSnapshot),
       templates: isRecord(value.templates) ? (value.templates as IThemeSnapshot["templates"]) : {},
+      design: readThemeDesign(value.design),
     };
   } catch (error) {
     Logger.warn(`${THEME_SNAPSHOT_LOG_SCOPE} Ignored a snapshot that is not valid JSON`, error);

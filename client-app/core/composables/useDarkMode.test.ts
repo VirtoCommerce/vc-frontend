@@ -13,7 +13,23 @@ describe("useDarkMode", () => {
 
     expect(isDark.value).toBe(true);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(colorMode.value).toBe("light");
+    expect(colorMode.value).toBe("dark");
+    expect(localStorage.getItem("vc-color-mode")).toBe("light");
+  });
+
+  it("lets the visitor's choice replace an overriding scheme", async () => {
+    const { isDark, colorMode, setActivePreset, setColorModeOverride } = useDarkMode();
+    setActivePreset(true);
+    colorMode.value = "dark";
+    setColorModeOverride("dark");
+    await nextTick();
+    expect(localStorage.getItem("vc-color-mode")).toBe("dark");
+
+    colorMode.value = "light";
+    await nextTick();
+
+    expect(isDark.value).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("vc-color-mode")).toBe("light");
   });
 

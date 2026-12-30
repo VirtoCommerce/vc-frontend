@@ -6,7 +6,8 @@ component styles sit in low layers, design and print rules in higher ones, and a
 writes outside a layer beats all of them.
 
 The storefront ships two designs from one markup: `classic` (default) and `soft`. The `design`
-setting in `client-app/config/settings_data.json` picks one; `app-runner.ts` writes it to
+setting in `client-app/config/settings_data.json` picks one, unless a published
+[Site Builder theme](#site-builder-themes) brings its own; `app-runner.ts` writes it to
 `<html data-design="…">` before the app mounts, and `addPresetToThemeContext`
 (`core/composables/useThemeContext.ts`) writes the active colour preset's file name to
 `<html data-preset="…">`. The design switches styles only: markup and `Vc*` props never change,
@@ -193,7 +194,7 @@ client-app/designs/
 ui-kit holds only the base look, never a design: a design is one of the app's looks, and an app may have many.
 
 - The folder name is the design name: the value of `design` in `client-app/config/settings_data.json`,
-  read at build time.
+  read at build time. The design of a published [Site Builder theme](#site-builder-themes) outranks it.
 - Classic has no folder: it is the components' own styles and the token defaults. A design sets only
   what differs from classic.
 - The app finds designs by folder (`client-app/core/utilities/design/index.ts`); nothing lists their
@@ -391,6 +392,10 @@ offsets and its canvas, which VcFrame resets (`--vc-frame-main-min-height` still
    - every design: `:root { --vc-button-radius: 4px; }`
    - one design: `html[data-design="soft"] { --vc-button-radius: 4px; }`
    - one design in dark: `html.dark[data-design="soft"] { … }`
+
+   A [Site Builder theme](#site-builder-themes) may put another design on, and `html[data-design="soft"]` then stops
+   matching. What must hold in every design goes on `:root`, or on the block itself (`.app-footer { … }`) for a token
+   the theme's styles may set too.
 3. No token for it? Write the rule in `_custom.scss` under the design:
    `html[data-design="soft"] .account-navigation-item__title { text-transform: uppercase; }`.
    It wins over the component in every state, so add each state you need.
@@ -456,6 +461,95 @@ logo for dark backgrounds shows its main logo on every surface.
 
 For the core team, customising our own design = editing its folder; prefer adding a token to the
 component (in that component's task) over a block file when several designs will need the same knob.
+
+### Site Builder themes
+
+A theme published in Site Builder may bring a design, which outranks the `design` setting. The theme snapshot names it
+in `design`:
+
+- An own design is kept in Site Builder instead of the repository, under a name that starts with `sb-`, which
+  `yarn check:designs` refuses for a bundled design's folder. The snapshot gives its CSS as a path of Site
+  Builder's endpoint on the storefront's own origin (`/api/site-builder/theme/css/…`). It comes with its own fonts and
+  palette, in place of the bundled design and its preset; a white labeling preset still wins.
+- A bundled design is `{ "name": "<bundled design>", "fonts": [] }`, with no `css` or `cssUrl`. The storefront loads
+  that design's styles and fonts and keeps the active preset and the theme's palette and styles. A name that is not a
+  bundled design keeps the storefront's default, with a warning in development.
+
+The storefront waits up to 1.5 s for the snapshot and up to 1.5 s more for the design's styles before mounting. When
+either arrives later, the theme's design takes over then, on the same page; when the styles do not load, the bundled
+design stays.
+
+An own design has the format of a folder here:
+
+```text
+assets/presets/<theme>.json        # the light palette, as in client-app/ui-kit/presets/
+assets/presets/<theme>.dark.json   # the dark palette
+assets/presets/<theme>.scss        # optional preset styles, in @layer vc.preset
+designs/<theme>/index.scss         # the wiring, as above; ui-kit's and the app's blocks in one folder
+designs/<theme>/design.json        # { "fonts": [<Google Fonts stylesheet URL>, …] }
+designs/<theme>/styles.json        # optional: fonts, tokens and shadow (see below)
+designs/<theme>/_tokens.scss
+designs/<theme>/blocks/*.scss
+designs/<theme>/dark/*.scss
+```
+
+While the design shows, its `styles.json` replaces the theme's own styles; without the file those styles are dropped.
+
+- The designer preview builds it in the browser (`client-app/plugins/builder-preview/theme-compiler/`, a chunk
+  loaded only by the first `themeSources` message): Sass, Tailwind's `@apply` and functions with this
+  storefront's config, autoprefixer for its browserslist queries, ui-kit icons inlined. It shows the CSS at once
+  unless it breaks a rule Site Builder refuses CSS for, or nothing compiled; then the last safe build stays. A theme
+  whose sources compile to no CSS shows and is reported, because Site Builder refuses to save it. It answers the newest
+  `themeSources` with `themeBuilt`: the CSS, the sources' hash, the storefront version, the violations (what
+  Site Builder refuses, except the values in `styles.json`, which only the server checks) and the hints (the
+  [design rules](#checks), which it does not).
+- A theme's CSS keeps to the [layers](#the-order) and to its `html[data-design="<theme>"]` (or
+  `html[data-preset="<theme>"]` in `vc.preset`), and loads `url()`s only from the asset library or as an image
+  `data:` URI. Site Builder refuses a theme that does not; the preview reads the CSS with the same rules. A font from
+  the asset library goes in an `@font-face` of the design.
+- A theme is built against one storefront version (breakpoints and Tailwind are baked in): after an upgrade the
+  designer builds it again before it is published.
+- The designer's catalog lists what a theme may use (`theme`, next to `kit`): the layers and blocks;
+  `tokens`, only the base ones (fonts, headings, text sizes, line heights, weights, letter spacing, radii, shadows),
+  while a theme may also set the component tokens of the [token table](#token-table), such as `--vc-button-radius`, and
+  the [page frame](#page-frame)'s `--vc-frame-*`;
+  `designs`, the bundled designs (classic first, then each folder of `client-app/designs/` whose name passes
+  `yarn check:designs`); and `examples`, per listed design the folder `sb-example` an own design
+  starts from, with the storefront's default preset. Classic's is only its base font and radius on `_tokens.scss`.
+- The preview's `draft` message names a bundled design in the same `design`, where `null` picks the storefront's default.
+  It shows live.
+
+A fork that adds a preset to `tailwind.config.ts` adds it in two more places, or a theme's preview differs from the
+storefront: `client-app/plugins/builder-preview/theme-compiler/tailwind.ts`, which builds the preview's styles, and
+`readKnownTailwindPresets` in `vite.site-builder-design.ts`, which warns of a preset it does not know.
+
+While an own design shows, `html[data-design]` is its `sb-…` name, and so is `html[data-preset]` unless white labeling
+sets the preset. A fork's rules for a bundled design (`html[data-design="soft"]`) or for a preset
+(`html[data-preset="mercury"]`) do not match then: see [Customise a design](#customise-a-design).
+
+#### A theme does not show
+
+Check in this order. The storefront logs its `[theme-snapshot]` warnings in development only.
+
+1. **The switch.** `site_builder_enabled` is `true` in `client-app/config/settings_data.json`. It is read at build
+   time; without it the storefront does not ask for the snapshot.
+2. **The answer.** Find the `ThemeSnapshot` request to `/graphql`. No store setting turns themes off: `themeSnapshot`
+   is `null` for a store the backend does not know. Otherwise `content` is JSON with `"format": 1`. After a failed
+   request the storefront asks again on the next page, unless the backend refused the query itself.
+3. **The design in it.** `design` in `content` names the design; without it the bundled design stays,
+   under the theme's palette and styles. A design the storefront cannot read is ignored, and the warning says which part
+   is wrong.
+4. **`data-design` on `<html>`.** It is the design's name once the design shows. When a bundled design's name is not
+   there, the storefront has no such folder in `client-app/designs/`, or the folder's styles did not load.
+5. **The stylesheet of an own design.** `<link data-theme-design>` in `<head>` loads it. When it fails, the link is
+   removed, the bundled design stays, and the same address is not tried again until the page reloads: look for the
+   request under `/api/site-builder/theme/css/`.
+6. **White labeling.** Its preset wins over the theme's palette and an own design's preset, and `data-preset` stays its
+   name. The design and the theme's styles still apply.
+7. **The values.** `<style id="vc-theme-styles">` holds the tokens and the shadow; it is not there when none is set. It
+   looks empty in the page's markup, so read `document.getElementById("vc-theme-styles").sheet.cssRules[0].cssText`.
+   While an own design shows, they are that design's values, not the theme's. A token missing there is not in
+   `core/theme-snapshot/style-tokens.ts`, or is a font the styles do not list.
 
 ---
 
@@ -796,7 +890,8 @@ Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCar
   list to the designer, the server checks each value by its type, and `core/theme-snapshot/styles.ts` writes the values
   to `<style id="vc-theme-styles">`: unlayered, so they beat a design's tokens, and a token the component sets on its
   own element stays. They also beat a fork's `:root` values in `_custom.scss`: both are unlayered, and this element
-  comes later in the document. A fork's design-scoped values still win. See the Site Builder module's
+  comes later in the document. A fork's values on `html[data-design="<name>"]` still win, but only while that design
+  shows: another design the theme brings replaces `data-design`. See the Site Builder module's
   `docs/theme-styles.md`.
 
 ### Adding a token
@@ -918,15 +1013,16 @@ yarn check:css-important              # no !important in client-app/ and index.h
 
 `scripts/check-designs.ts` compiles every `.scss` file of each design with Sass and Tailwind, as the
 build does, and checks the CSS it emits, so nesting, `$x: &` captures and `@apply` are read as they
-ship. A problem is reported at the source line that wrote it, except a file `index.scss` loads out
-of its place: that is reported once, at the file's `meta.load-css` line in `index.scss`. A missing
+ship. The rules themselves are in `client-app/core/utilities/design/rules.ts`. A problem is reported at
+the source line that wrote it, except a file `index.scss` loads out of its place: that is reported
+once, at the file's `meta.load-css` line in `index.scss`. A missing
 `client-app/designs/`, `client-app/ui-kit/presets/` or `client-app/assets/presets/` folder fails the check, and
 so does any file under `client-app/ui-kit/styles/designs/`: ui-kit holds no design. The tests are in
 `scripts/check-designs.test.ts`.
 
 | Rule | Rejected |
 | --- | --- |
-| The folder name is lower case (`a-z`, `0-9`, `-`), starts with a letter and is not `classic` | `My-Brand`, `2brand`, `classic` |
+| The folder name is lowercase words (`a-z`, `0-9`) joined by single hyphens, at most 40 characters, does not start with `sb-` and is not `classic` | `My-Brand`, `acme--dark`, `sb-dark`, `classic` |
 | The folder holds only what the [tree](#designs) shows; dotfiles (`.DS_Store`, `.gitkeep`) are ignored | `extra.scss`, a `notes/` folder |
 | `blocks/` and `dark/` hold `.scss` files directly, each named after a block of a component | `blocks/layout/footer-links.scss`, `blocks/notes.md`, `blocks/nothing.scss` |
 | A ui-kit block's files (`blocks/vc-*.scss`, `dark/vc-*.scss`) are loaded in `vc.design.kit`, every other block's in `vc.design.app` | `blocks/vc-widget` loaded in `@layer vc.design.app` |
@@ -959,6 +1055,9 @@ Preset stylesheets (`client-app/ui-kit/presets/<name>.scss`, then `client-app/as
 | On the preset's `html` alone, only public `--vc-*` tokens | `color: var(--color-primary-500)`, `--color-primary-500: …` on `html[data-preset="mercury"]` |
 | Colours only, by the value rule above: a colour property (`border-color`) or a colour token; a shorthand (`border`, `outline`, `background`, `box-shadow`) and a shadow token set geometry too, so a preset sets none; set the shorthand's colour longhand instead (`border-color` for `border`; a shadow or filter has none) | `margin: 0`, `--vc-button-radius: 0`, `--vc-widget-shadow: …`, `border: 2px dashed var(--color-neutral-300)`, `color: #fff` |
 | No private variable | `--bg-color: var(--color-primary-500)` |
+
+The selector and colour rules live in `client-app/core/utilities/design/rules.ts`, which the preview's theme
+compiler shares ([Site Builder themes](#site-builder-themes)).
 
 `check:designs` knows only host components' blocks, in designs and presets alike. A removed, renamed or
 remote block fails as a block file's name, and when a selector's last compound is left with no class of a

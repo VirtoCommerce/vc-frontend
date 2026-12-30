@@ -21,6 +21,14 @@ function _useDarkMode() {
 
   const systemPrefersDark = useMediaQuery("(prefers-color-scheme: dark)");
   const colorModeOverride = ref<"light" | "dark">();
+  /** The mode in effect. A visitor's choice replaces the override. */
+  const colorMode = computed<ColorModeType>({
+    get: () => colorModeOverride.value ?? storedMode.value,
+    set: (mode) => {
+      colorModeOverride.value = undefined;
+      storedMode.value = mode;
+    },
+  });
   const isPresetKnown = ref(false);
   const hasDarkPreset = ref(false);
 
@@ -30,11 +38,10 @@ function _useDarkMode() {
     if (!isDarkModeAvailable.value) {
       return false;
     }
-    const mode = colorModeOverride.value ?? storedMode.value;
-    if (mode === "system") {
+    if (colorMode.value === "system") {
       return systemPrefersDark.value;
     }
-    return mode === "dark";
+    return colorMode.value === "dark";
   });
 
   // Sync html.dark class with isDark state, but only after preset is known.
@@ -70,12 +77,12 @@ function _useDarkMode() {
     // System dark:  system → light → dark → system
     // System light: system → dark → light → system
     const cycle: ColorModeType[] = systemPrefersDark.value ? ["system", "light", "dark"] : ["system", "dark", "light"];
-    const currentIndex = cycle.indexOf(storedMode.value);
-    storedMode.value = cycle[(currentIndex + 1) % cycle.length];
+    const currentIndex = cycle.indexOf(colorMode.value);
+    colorMode.value = cycle[(currentIndex + 1) % cycle.length];
   }
 
   const colorModeIcon = computed(() => {
-    switch (storedMode.value) {
+    switch (colorMode.value) {
       case "dark":
         return "moon";
       case "light":
@@ -88,7 +95,7 @@ function _useDarkMode() {
   return {
     isDark,
     isDarkModeAvailable,
-    colorMode: storedMode,
+    colorMode,
     colorModeIcon,
     setActivePreset,
     setColorModeOverride,

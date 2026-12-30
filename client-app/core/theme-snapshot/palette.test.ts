@@ -11,8 +11,14 @@ import type { EffectScope } from "vue";
 const setActivePreset = vi.hoisted(() => vi.fn());
 
 vi.mock("@/assets/presets", () => ({
-  presets: { coffee: { color_primary_50: "#coffee", color_primary_100: "#coffee" } },
-  darkPresets: { coffee: { color_primary_50: "#coffee-dark", color_primary_100: "#coffee-dark" } },
+  presets: {
+    default: { color_primary_50: "#default", color_primary_100: "#default" },
+    coffee: { color_primary_50: "#coffee", color_primary_100: "#coffee", color_link: "#coffee" },
+  },
+  darkPresets: {
+    default: { color_primary_50: "#default-dark", color_primary_100: "#default-dark" },
+    coffee: { color_primary_50: "#coffee-dark", color_primary_100: "#coffee-dark", color_link: "#coffee-dark" },
+  },
 }));
 vi.mock("@/core/composables/useDarkMode", () => ({ useDarkMode: () => ({ setActivePreset }) }));
 vi.mock("@/core/plugins/config.plugin", () => ({ writeThemeVariables: vi.fn() }));
@@ -29,6 +35,7 @@ describe("setupThemePalette", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     useThemeSnapshot().setPublished(null);
+    useThemeSnapshot().setShownDesign(undefined);
     setThemeContext({ id: "test-store", name: "Test Store", settings: {} } as unknown as StoreResponseType);
     await addPresetToThemeContext("coffee");
   });
@@ -84,6 +91,31 @@ describe("setupThemePalette", () => {
       expect.objectContaining({ color_primary_50: "#coffee-dark" }),
     );
     expect(setActivePreset).toHaveBeenLastCalledWith(true);
+  });
+
+  it("fills an own design's preset from the default one, so no color of the active preset shows", async () => {
+    publishTheme();
+    setup();
+
+    useThemeSnapshot().setShownDesign({
+      name: "sb-ocean",
+      fonts: [],
+      preset: { light: { color_primary_50: "#ocean" }, dark: {} },
+    });
+    await nextTick();
+
+    expect(writeThemeVariables).toHaveBeenLastCalledWith(
+      { color_primary_50: "#ocean", color_primary_100: "#default" },
+      { color_primary_50: "#default-dark", color_primary_100: "#default-dark" },
+    );
+
+    useThemeSnapshot().setShownDesign(undefined);
+    await nextTick();
+
+    expect(writeThemeVariables).toHaveBeenLastCalledWith(
+      expect.objectContaining({ color_primary_50: "#coffee", color_link: "#coffee" }),
+      expect.objectContaining({ color_link: "#coffee-dark" }),
+    );
   });
 
   it("leaves the preset that white-labeling chose", async () => {

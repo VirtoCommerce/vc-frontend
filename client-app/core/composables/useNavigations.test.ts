@@ -433,8 +433,7 @@ describe("useNavigations - theme header", () => {
     vi.mocked(getChildCategories).mockResolvedValue([{ title: "Printers" }] as never);
     await navigations.fetchCatalogMenu();
 
-    useThemeSnapshot().setLate(createTheme({}));
-    useThemeSnapshot().promoteLate();
+    useThemeSnapshot().setPublished(createTheme({}));
     await flushPromises();
     await publishSiteHeader({ catalog_menu: "Header-Categories" });
     await publishSiteHeader({});

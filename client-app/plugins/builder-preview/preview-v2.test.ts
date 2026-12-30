@@ -6,6 +6,8 @@ import { darkPresets, presets } from "@/assets/presets";
 import { useLanguages } from "@/core/composables/useLanguages";
 import { PREVIEW_PROTOCOL, useThemeSnapshot } from "@/core/theme-snapshot";
 import { publishTheme } from "@/core/theme-snapshot/published-theme.mock";
+import { Logger } from "@/core/utilities";
+import { isIgnoredChunkLoadFailure } from "@/core/utilities/optional-chunk";
 import { BUILT_IN_TEMPLATES, useTemplateResolution, useThemeTemplates } from "@/shared/static-content";
 import { isPreviewV2Message } from "./builder-preview.protocol";
 import { findEditableElement, findEditableTexts, InlineTextEditor } from "./inline-text-editor";
@@ -14,6 +16,7 @@ import { guardPreviewNavigation, installPageInputGuard } from "./utils";
 import type { IRenderMessage } from "./builder-preview.protocol";
 import type { PageBuilderSchemaType } from "./models/PageBuilderSchemaType";
 import type { PreviewV2Type } from "./preview-v2";
+import type { compileTheme as CompileThemeType, IThemeBuild } from "./theme-compiler";
 import type { IThemeDraft, IThemePageDocument } from "@/core/theme-snapshot";
 import type { ILanguage } from "@/core/types";
 import type { ICustomSectionKitCatalog } from "@/shared/static-content/custom-sections/kit/catalog";
@@ -22,12 +25,14 @@ import type { EffectScope } from "vue";
 
 const setColorModeOverride = vi.hoisted(() => vi.fn());
 const getMenu = vi.hoisted(() => vi.fn());
+const compileTheme = vi.hoisted(() => vi.fn<typeof CompileThemeType>());
 
 vi.mock("@/core/composables/useDarkMode", () => ({ useDarkMode: () => ({ setColorModeOverride }) }));
 vi.mock("@/core/composables/useLanguages", () => {
   const currentLanguage = ref({ cultureName: "en-US" });
   return { useLanguages: () => ({ currentLanguage, defaultStoreCulture: ref("en-US") }) };
 });
+vi.mock("./theme-compiler", () => ({ compileTheme }));
 vi.mock("@/core/api/graphql/common/queries/getMenu", () => ({ getMenu }));
 vi.mock("@/core/composables/useWhiteLabeling", async () => {
   const { computed } = await import("vue");
@@ -204,6 +209,16 @@ describe("preview protocol 2", () => {
     [{ type: "colorScheme", scheme: "dark" }, true],
     [{ type: "colorScheme", scheme: "sepia" }, false],
     [{ type: "draft", theme: {} }, true],
+    [{ type: "themeSources", theme: "sb-test", files: { "design.json": "{}" } }, true],
+    [{ type: "themeSources", files: {} }, false],
+    [{ type: "themeSources", theme: "sb-test", files: { "design.json": {} } }, false],
+    [{ type: "sceneLook", id: "sb-test", preset: { color_primary_500: "#fff" } }, true],
+    [{ type: "sceneLook", id: "a", preset: {}, darkPreset: {}, styles: {}, fonts: ["https://a.example.com"] }, true],
+    [{ type: "sceneLook", id: "", preset: {} }, false],
+    [{ type: "sceneLook", id: "sb-test" }, false],
+    [{ type: "sceneLook", id: "sb-test", preset: {}, darkPreset: { a: 1 } }, false],
+    [{ type: "sceneLook", id: "sb-test", preset: {}, styles: "none" }, false],
+    [{ type: "sceneLook", id: "sb-test", preset: {}, fonts: [1] }, false],
   ])("takes %j as a message: %s", (message, expected) => {
     expect(isPreviewV2Message({ source: "builder", ...message })).toBe(expected);
   });
@@ -828,5 +843,171 @@ describe("menus of the draft", () => {
     await flushPromises();
 
     expect(getMenu).not.toHaveBeenCalled();
+  });
+});
+
+describe("buildTheme", () => {
+  function buildOf(css: string, overrides: Partial<IThemeBuild> = {}): IThemeBuild {
+    const folder = { fonts: [], preset: { light: {} } } as unknown as IThemeBuild["folder"];
+
+    return { css, sourcesHash: css, violations: [], hints: [], folder, isSafe: true, ...overrides };
+  }
+
+  const shownCss = () => (useThemeSnapshot().theme.value?.design as { css?: string } | undefined)?.css;
+
+  beforeEach(() => {
+    compileTheme.mockReset();
+    useThemeSnapshot().setOwnDesign(undefined);
+    publishTheme();
+  });
+
+  afterEach(() => {
+    useThemeSnapshot().setOwnDesign(undefined);
+    vi.restoreAllMocks();
+  });
+
+  it("shows and answers only the newest of two builds when the older ends last", async () => {
+    const { preview, post } = createPreview();
+    let finishFirst: (build: IThemeBuild) => void = () => {};
+    compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)));
+    compileTheme.mockResolvedValueOnce(buildOf("second"));
+
+    const first = preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+    finishFirst(buildOf("first"));
+    await first;
+
+    expect(post.mock.calls).toEqual([["themeBuilt", expect.objectContaining({ css: "second" })]]);
+    expect(shownCss()).toBe("second");
+  });
+
+  it("shows and answers only the newest of two builds when the older ends first", async () => {
+    const { preview, post } = createPreview();
+    let finishSecond: (build: IThemeBuild) => void = () => {};
+    compileTheme.mockResolvedValueOnce(buildOf("first"));
+    compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishSecond = resolve)));
+
+    const first = preview.buildTheme("sb-test", {});
+    const second = preview.buildTheme("sb-test", {});
+    await first;
+
+    expect(post).not.toHaveBeenCalled();
+    expect(shownCss()).toBeUndefined();
+
+    finishSecond(buildOf("second"));
+    await second;
+
+    expect(post.mock.calls).toEqual([["themeBuilt", expect.objectContaining({ css: "second" })]]);
+    expect(shownCss()).toBe("second");
+  });
+
+  it("sends nothing for an overtaken build that fails", async () => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview, post } = createPreview();
+    let failFirst: (error: Error) => void = () => {};
+    compileTheme.mockReturnValueOnce(new Promise((_resolve, reject) => (failFirst = reject)));
+    compileTheme.mockResolvedValueOnce(buildOf("second"));
+
+    const first = preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+    failFirst(new Error("late"));
+    await first;
+
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the last safe build on the page when a newer one is unsafe, and still answers with the newer", async () => {
+    const { preview, post } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }));
+
+    await preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+
+    expect(post).toHaveBeenLastCalledWith("themeBuilt", expect.objectContaining({ css: "unsafe" }));
+    expect(shownCss()).toBe("safe");
+  });
+
+  it.each([
+    ["is unsafe", () => compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }))],
+    ["throws", () => compileTheme.mockRejectedValueOnce(new Error("no chunk"))],
+  ])("takes another design's build off the page when the opened design's build %s", async (_case, failBuild) => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    await preview.buildTheme("sb-first", {});
+    expect(shownCss()).toBe("safe");
+
+    failBuild();
+    await preview.buildTheme("sb-second", {});
+
+    expect(useThemeSnapshot().theme.value?.design).toBeUndefined();
+  });
+
+  it("takes the design of a preview link off the page when the opened design's build is unsafe", async () => {
+    const { preview } = createPreview();
+    const { folder } = buildOf("linked");
+    useThemeSnapshot().setOwnDesign({ name: "sb-linked", css: "linked", fonts: folder.fonts, preset: folder.preset });
+    expect(shownCss()).toBe("linked");
+    compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }));
+
+    await preview.buildTheme("sb-test", {});
+
+    expect(useThemeSnapshot().theme.value?.design).toBeUndefined();
+  });
+
+  it("keeps the last safe build on the page when a newer build of the design throws", async () => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockRejectedValueOnce(new Error("no chunk"));
+
+    await preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+
+    expect(shownCss()).toBe("safe");
+  });
+
+  it("keeps the shown design when an overtaken build of another one is unsafe", async () => {
+    const { preview } = createPreview();
+    let finishThird: (build: IThemeBuild) => void = () => {};
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockResolvedValueOnce(buildOf("unsafe", { isSafe: false }));
+    compileTheme.mockReturnValueOnce(new Promise((resolve) => (finishThird = resolve)));
+
+    await preview.buildTheme("sb-first", {});
+    const second = preview.buildTheme("sb-second", {});
+    const third = preview.buildTheme("sb-second", {});
+    await second;
+
+    expect(shownCss()).toBe("safe");
+
+    finishThird(buildOf("third"));
+    await third;
+
+    expect(shownCss()).toBe("third");
+  });
+
+  it("shows a safe build that writes no CSS in place of the last one", async () => {
+    const { preview } = createPreview();
+    compileTheme.mockResolvedValueOnce(buildOf("safe"));
+    compileTheme.mockResolvedValueOnce(buildOf(""));
+
+    await preview.buildTheme("sb-test", {});
+    await preview.buildTheme("sb-test", {});
+
+    expect(shownCss()).toBe("");
+  });
+
+  it("answers with `error` when the compiler's chunk fails to load, and leaves the page to no reload", async () => {
+    vi.spyOn(Logger, "error").mockImplementation(() => {});
+    const { preview, post } = createPreview();
+    const error = new TypeError("Failed to fetch dynamically imported module");
+    compileTheme.mockRejectedValueOnce(error);
+
+    await preview.buildTheme("sb-test", {});
+
+    expect(post).toHaveBeenCalledWith("themeBuilt", expect.objectContaining({ css: "", error: error.message }));
+    expect(isIgnoredChunkLoadFailure(error)).toBe(true);
   });
 });
