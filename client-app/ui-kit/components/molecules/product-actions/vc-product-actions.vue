@@ -18,8 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
-import { vcMenuListKey } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
+import { useIsInMenu } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
 
 interface IProps {
   direction?: "horizontal" | "vertical";
@@ -35,8 +34,7 @@ defineSlots<{
   default?: () => unknown;
 }>();
 
-const menuList = inject(vcMenuListKey, null);
-const isInMenu = computed(() => menuList?.listRole.value === "menu");
+const isInMenu = useIsInMenu();
 </script>
 
 <style lang="scss" src="./vc-product-actions.scss"></style>

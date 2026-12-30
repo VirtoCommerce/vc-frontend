@@ -1,15 +1,15 @@
 <template>
-  <VcMenuItem v-if="isInMenu" color="secondary" :active="active" :disabled="disabled || loading" @click="onClick">
+  <VcMenuItem v-if="isInMenu" color="secondary" :disabled="disabled || loading" @click="onClick">
     <template #prepend>
       <VcIcon :name="icon" aria-hidden="true" />
     </template>
 
-    {{ ariaLabel || tooltipText }}
+    {{ label }}
   </VcMenuItem>
 
   <button
     v-else
-    :aria-label="ariaLabel || tooltipText"
+    :aria-label="label"
     :aria-pressed="ariaPressed !== undefined ? ariaPressed : undefined"
     :aria-busy="loading || undefined"
     :title="tooltipText"
@@ -37,8 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, onUpdated } from "vue";
-import { vcMenuListKey } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
+import { computed, onMounted, onUpdated } from "vue";
+import { useIsInMenu } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
 import { createWarnOnce } from "@/ui-kit/utilities";
 import VcMenuItem from "../menu-item/vc-menu-item.vue";
 
@@ -53,6 +53,7 @@ interface IEmits {
 interface IProps {
   disabled?: boolean;
   loading?: boolean;
+  /** Not used in a menu. */
   active?: boolean;
   /** The active icon's colour. Not used in a menu. */
   color?: VcProductActionsButtonColorType;
@@ -75,8 +76,8 @@ const props = withDefaults(defineProps<IProps>(), {
   icon: "heart",
 });
 
-const menuList = inject(vcMenuListKey, null);
-const isInMenu = computed(() => menuList?.listRole.value === "menu");
+const isInMenu = useIsInMenu();
+const label = computed(() => props.ariaLabel || props.tooltipText);
 const warnOnce = createWarnOnce();
 
 const onClick = () => {
@@ -84,7 +85,7 @@ const onClick = () => {
 };
 
 function warnAboutText(): void {
-  if (isInMenu.value && !props.ariaLabel && !props.tooltipText) {
+  if (isInMenu.value && !label.value) {
     warnOnce("[VcProductActionsButton] In a menu the button is a row of text: set `aria-label` or `tooltip-text`.");
   }
 }

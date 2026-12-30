@@ -16,6 +16,7 @@
   $list: "";
   $withStatus: "";
   $listWithoutStatus: "";
+  $compact: "";
   $compactList: "";
 
   &--view-mode {
@@ -36,7 +37,13 @@
     $listWithoutStatus: &;
   }
 
-  &--view-mode--list.vc-product-card--mobile-view--compact {
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
+
+  &--view-mode--list#{$compact} {
     $compactList: &;
   }
 

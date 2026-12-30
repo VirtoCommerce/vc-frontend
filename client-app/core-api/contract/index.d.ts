@@ -1146,6 +1146,7 @@ type __VLS_WithSlots$b<T, S> = T & {
 interface IProps$s {
     disabled?: boolean;
     loading?: boolean;
+    /** Not used in a menu. */
     active?: boolean;
     /** The active icon's colour. Not used in a menu. */
     color?: VcProductActionsButtonColorType;

@@ -3,7 +3,7 @@
     v-track-item="product"
     data-vc-track="product-card"
     :view-mode="viewMode"
-    mobile-view="compact"
+    :mobile-view="mobileView"
     :name="product.name"
     :data-product-sku="product.code"
     border
@@ -22,7 +22,7 @@
         :to="link"
         hide-pagination-from="lg"
       >
-        <BadgesWrapper :mobile-view="viewMode === 'list' ? 'compact' : 'default'">
+        <BadgesWrapper :mobile-view="mobileView">
           <PurchasedBeforeBadge v-if="product.isPurchased" :size="badgeSize" square />
 
           <DiscountBadge v-if="product.price" static :price="product.price" :size="badgeSize" />
@@ -244,6 +244,8 @@ const properties = computed(() =>
     product.value,
   ).slice(0, 2),
 );
+
+const mobileView = computed(() => (props.viewMode === "list" ? "compact" : "default"));
 
 const badgeSize = computed(() => {
   return props.viewMode === "grid" ? "lg" : "md";

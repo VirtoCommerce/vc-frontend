@@ -34,7 +34,7 @@ const { openModal } = useModal();
 const { isAuthenticated } = useUser();
 const broadcast = useBroadcast();
 
-const isInWishlist = useWishlistStatus(() => props.product);
+const { isInWishlist, setInWishlist } = useWishlistStatus(() => props.product);
 
 const ariaLabel = computed<string>(() => {
   if (!isAuthenticated.value) {
@@ -54,7 +54,7 @@ function openAddToListModal() {
     props: {
       product: props.product,
       onResult: (inWishLists: boolean) => {
-        isInWishlist.value = inWishLists;
+        setInWishlist(inWishLists);
 
         void broadcast.emit(dataChangedEvent, TabsType.ALL);
       },

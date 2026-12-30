@@ -33,7 +33,7 @@ function getSyncedEntry(product: Product): IStatusEntry {
 
 /**
  * Whether the product is in a list of the user. Everything that shows the same product object shares one status, and it
- * outlives them: set it after a change and the others show it too, now or when they are mounted again.
+ * outlives them: call `setInWishlist` after a change and the others show it too, now or when they are mounted again.
  */
 export function useWishlistStatus(product: MaybeRefOrGetter<Product>) {
   const entry = shallowRef(getSyncedEntry(toValue(product)));
@@ -48,10 +48,11 @@ export function useWishlistStatus(product: MaybeRefOrGetter<Product>) {
     },
   );
 
-  return computed<boolean>({
-    get: () => entry.value.status.value,
-    set: (value) => {
-      entry.value.status.value = value;
-    },
-  });
+  const isInWishlist = computed(() => entry.value.status.value);
+
+  function setInWishlist(value: boolean): void {
+    entry.value.status.value = value;
+  }
+
+  return { isInWishlist, setInWishlist };
 }

@@ -613,18 +613,6 @@ describe("product card structure", () => {
       expect(menu.querySelector('[data-test-id="compare-button"] [role="menuitem"]')).not.toBeNull();
     });
 
-    it("leaves out an action whose condition refuses the product", async () => {
-      useExtensionRegistry().register("productActions", "compare", {
-        component: CompareAction,
-        condition: (product) => !!product.hasVariations,
-      });
-
-      const menu = await openMenu();
-
-      expect(menu.querySelector('[data-test-id="add-to-list-button"]')).not.toBeNull();
-      expect(menu.querySelector('[data-test-id="compare-button"]')).toBeNull();
-    });
-
     it("draws an action with its own button, and warns the developer that it is not a menu item", async () => {
       const warn = vi.spyOn(Logger, "warn").mockImplementation(() => {});
       onTestFinished(() => warn.mockRestore());

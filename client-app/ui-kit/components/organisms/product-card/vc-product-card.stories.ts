@@ -74,7 +74,7 @@ const chip1 = {
   color: "success",
   size: "sm",
   rounded: true,
-  variant: "outline-dark",
+  variant: "tonal",
   icon: "cube",
 };
 
@@ -82,7 +82,7 @@ const chip2 = {
   color: "secondary",
   size: "sm",
   rounded: true,
-  variant: "outline-dark",
+  variant: "tonal",
   icon: "cart",
 };
 
@@ -715,8 +715,8 @@ export const CompactListOnPhone: StoryType = {
   <VcAddToCart v-bind="product.availabilityData" />
 
   <template #status>
-    <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
-    <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
+    <VcChip color="success" size="sm" rounded variant="tonal" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="tonal" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>
 </VcProductCard>
         `,
