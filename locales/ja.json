@@ -623,7 +623,9 @@
       "pending_invites_widget": {
         "title": "組織への招待",
         "accept_button": "承諾",
+        "accept_button_label": "{name}からの招待を承諾",
         "reject_button": "拒否",
+        "reject_button_label": "{name}からの招待を拒否",
         "invite_accepted": "招待を承諾しました",
         "invite_rejected": "招待を拒否しました",
         "action_failed": "エラーが発生しました。もう一度お試しください"
@@ -1067,6 +1069,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "選択済み",
         "title": "支払い方法を選択"
       },
       "select_address_modal": {
