@@ -2,14 +2,13 @@
 @use "@/ui-kit/styles/line-item-compact" as *;
 
 .vc-line-item {
-  $self: &;
   $selected: "";
   $removable: "";
   $removed: "";
   $deleted: "";
   $disabled: "";
   $compact: "";
-  $readonly: "";
+  $withQuantity: "";
   $mobileRowEmpty: "";
   $withMeta: "";
   $withMenu: "";
@@ -58,8 +57,8 @@
     }
   }
 
-  &--readonly {
-    $readonly: &;
+  &--with-quantity {
+    $withQuantity: &;
   }
 
   &--mobile-row-empty {
@@ -127,7 +126,7 @@
 
         grid-area: check;
 
-        &:has(+ #{$self}__img-container) {
+        &--with-image {
           @apply mt-2.5;
         }
       }
@@ -470,7 +469,7 @@
       }
     }
 
-    #{$readonly} &,
+    #{$withQuantity} &,
     #{$deleted}#{$compact} & {
       @include line-item-compact {
         @apply hidden;
@@ -502,7 +501,7 @@
       }
     }
 
-    #{$readonly} &,
+    #{$withQuantity} &,
     #{$deleted}#{$compact} & {
       @include line-item-compact {
         @apply order-none;
@@ -519,7 +518,7 @@
       }
     }
 
-    #{$readonly} & {
+    #{$withQuantity} & {
       @include line-item-compact {
         @apply sr-only;
       }
@@ -549,7 +548,7 @@
       }
     }
 
-    #{$readonly} & {
+    #{$withQuantity} & {
       @include line-item-compact {
         --vc-product-price-font-size: theme(fontSize.base);
       }

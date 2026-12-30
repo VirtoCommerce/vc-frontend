@@ -156,7 +156,7 @@ describe("VcLineItem quantity in a compact list", () => {
 
     expect(unitPrice.get("[aria-hidden='true']").text()).toBe("2 ×");
     expect(getSpoken(unitPrice.element)).toEqual(["Quantity: 2", "Price per item", "$10.00"]);
-    expect(getModifiers(wrapper)).toContain("readonly");
+    expect(getModifiers(wrapper)).toContain("with-quantity");
   });
 
   it.each([false, true])("spells the quantity out when there is no price, withPrice %s", (withPrice) => {
@@ -186,7 +186,7 @@ describe("VcLineItem quantity in a compact list", () => {
 
     expect(find(wrapper, "line-item-unit-price").exists()).toBe(false);
     expect(find(wrapper, "control").exists()).toBe(true);
-    expect(getModifiers(wrapper)).not.toContain("readonly");
+    expect(getModifiers(wrapper)).not.toContain("with-quantity");
   });
 
   it("shows no quantity in an editable list", () => {
@@ -194,7 +194,7 @@ describe("VcLineItem quantity in a compact list", () => {
 
     expect(getSpoken(find(wrapper, "line-item-unit-price").element)).toEqual(["Price per item", "$10.00"]);
     expect(find(wrapper, "control").exists()).toBe(true);
-    expect(getModifiers(wrapper)).not.toContain("readonly");
+    expect(getModifiers(wrapper)).not.toContain("with-quantity");
   });
 
   it("shows no quantity or price for a deleted item", () => {
@@ -454,14 +454,14 @@ describe("VcLineItem lower part of the compact card", () => {
       list: { readonly: true },
       row: { ...PRICED, ...TOTALED, quantity: 2 },
       slots: CONTROL,
-      expected: ["readonly"],
+      expected: ["with-quantity"],
     },
     {
       title: "a readonly row with a total and a status",
       list: { readonly: true },
       row: { ...PRICED, ...TOTALED, quantity: 2 },
       slots: CONTROL + STATUS,
-      expected: ["readonly", "with-meta"],
+      expected: ["with-quantity", "with-meta"],
     },
   ])("marks the lines for $title", ({ list, row, slots, expected }) => {
     const { wrapper } = mountRow({ list, row, slots });

@@ -18,6 +18,7 @@ interface IProps {
   properties?: VcPropertyType[];
   vendor?: VcVendorType;
   disabled?: boolean;
+  /** Mutes the properties and leaves the vendor as it is: the look of a deleted row outside the compact card. */
   deleted?: boolean;
 }
 

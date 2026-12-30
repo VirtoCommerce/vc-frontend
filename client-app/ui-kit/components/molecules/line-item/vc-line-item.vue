@@ -21,7 +21,7 @@
       <VcCheckbox
         v-if="selectable"
         v-model="isSelected"
-        class="vc-line-item__checkbox"
+        :class="['vc-line-item__checkbox', { 'vc-line-item__checkbox--with-image': isCompact && hasImageContainer }]"
         :aria-label="$t('ui_kit.accessibility.select_item', { name })"
         test-id="vc-line-item-checkbox"
         @change="$emit('select', isSelected)"
@@ -125,8 +125,7 @@
 
         <div v-if="withPrice" class="vc-line-item__price">
           <VcProductPrice
-            :list-price="listPrice"
-            :actual-price="showPlacedPrice ? actualPrice : listPrice"
+            v-bind="unitPrice"
             :disabled="disabled"
             align="end"
           />
@@ -150,8 +149,7 @@
               <span class="vc-line-item__spoken-text">{{ $t("ui_kit.labels.price_per_item") }}</span>
 
               <VcProductPrice
-                :list-price="listPrice"
-                :actual-price="showPlacedPrice ? actualPrice : listPrice"
+                v-bind="unitPrice"
                 :disabled="disabled"
                 single-line
               />
@@ -183,8 +181,7 @@
 
             <VcProductPrice
               class="vc-line-item__total"
-              :list-price="showPlacedPrice ? total : listTotal"
-              :actual-price="total"
+              v-bind="totalPrice"
               align="end"
               :disabled="disabled"
               truncate
@@ -194,8 +191,7 @@
           <VcProductPrice
             v-else-if="withTotal"
             class="vc-line-item__total"
-            :list-price="showPlacedPrice ? total : listTotal"
-            :actual-price="total"
+            v-bind="totalPrice"
             align="end"
             :disabled="disabled"
             truncate
@@ -316,6 +312,14 @@ const hasUnitPrice = computed(
     !props.deleted &&
     !!(props.listPrice || (props.showPlacedPrice && props.actualPrice)),
 );
+const unitPrice = computed(() => ({
+  listPrice: props.listPrice,
+  actualPrice: props.showPlacedPrice ? props.actualPrice : props.listPrice,
+}));
+const totalPrice = computed(() => ({
+  listPrice: props.showPlacedPrice ? props.total : props.listTotal,
+  actualPrice: props.total,
+}));
 const hasCompactProperties = computed(
   () =>
     isCompact.value &&
@@ -346,7 +350,7 @@ function getCompactModifiers() {
 
   return {
     "vc-line-item--mobile-view--compact": true,
-    "vc-line-item--readonly": isQuantityShown.value,
+    "vc-line-item--with-quantity": isQuantityShown.value,
     "vc-line-item--mobile-row-empty": !hasFirstLine && !hasSecondLine,
     "vc-line-item--with-meta": hasFirstLine && hasSecondLine,
     // By the slot, not its content: a row whose menu is empty must not get the actions back under the image.
