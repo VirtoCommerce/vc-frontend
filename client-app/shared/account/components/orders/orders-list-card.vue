@@ -4,7 +4,7 @@
       <span class="orders-list-card__date">{{ $d(order.createdDate, "short") }}</span>
 
       <OrderItemsSummary
-        v-if="sortedItems.length"
+        v-if="sortedItems.length || matchedItems.length"
         :items="sortedItems"
         :matched-items="matchedItems"
         :keyword="keyword"
@@ -51,7 +51,7 @@
       </div>
 
       <div v-if="expanded" :id="linesId" class="orders-list-card__lines">
-        <OrderLinesPreview :items="sortedItems" />
+        <OrderLinesPreview :items="sortedItems" :keyword="keyword" />
       </div>
     </template>
 

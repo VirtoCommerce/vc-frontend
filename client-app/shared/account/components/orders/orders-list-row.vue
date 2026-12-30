@@ -25,7 +25,7 @@
 
               <span v-if="details" class="orders-list-row__details">{{ details }}</span>
 
-              <div v-if="sortedItems.length" class="orders-list-row__items">
+              <div v-if="sortedItems.length || matchedItems.length" class="orders-list-row__items">
                 <OrderItemsSummary :items="sortedItems" :matched-items="matchedItems" :keyword="keyword" />
               </div>
             </div>
@@ -37,14 +37,8 @@
 
               <OrderLinesPreview :items="quickViewItems" compact />
 
-              <span v-if="hiddenQuickViewCount" class="orders-list-row__quick-view-more">
-                {{
-                  $t(
-                    "pages.account.orders.quick_list.more_items",
-                    { n: $n(hiddenQuickViewCount) },
-                    hiddenQuickViewCount,
-                  )
-                }}
+              <span v-if="hiddenQuickViewItems.length" class="orders-list-row__quick-view-more">
+                {{ hiddenItemsAndUnits }}
               </span>
             </div>
           </template>
@@ -107,7 +101,7 @@
 
   <tr v-if="expanded" :id="linesId" class="orders-list-row__lines-row">
     <td class="orders-list-row__lines-cell" :colspan="TABLE_COLUMNS_COUNT">
-      <OrderLinesPreview :items="sortedItems" />
+      <OrderLinesPreview :items="sortedItems" :keyword="keyword" />
     </td>
   </tr>
 </template>
@@ -120,6 +114,7 @@ import { useComponentId } from "@/ui-kit/composables";
 import { getLinkRel } from "@/ui-kit/utilities";
 import { useOrderNavigation } from "../../composables/useOrderNavigation";
 import { useOrdersListItem } from "../../composables/useOrdersListItem";
+import { sumUnits } from "../../utils";
 import OrderStatus from "../order-status.vue";
 import OrderItemsSummary from "./order-items-summary.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
@@ -142,7 +137,7 @@ const MAX_QUICK_VIEW_ITEMS = 4;
 const TABLE_COLUMNS_COUNT = 4;
 const INTERACTIVE_SELECTOR = "a, button, input, label, [role='button']";
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 const { goToOrderDetails } = useOrderNavigation();
 const {
   matchedItems,
@@ -168,7 +163,7 @@ const linesId = useComponentId("orders-list-row-lines");
 const expanded = ref(false);
 
 const quickViewItems = computed(() => sortedItems.value.slice(0, MAX_QUICK_VIEW_ITEMS));
-const hiddenQuickViewCount = computed(() => sortedItems.value.length - quickViewItems.value.length);
+const hiddenQuickViewItems = computed(() => sortedItems.value.slice(MAX_QUICK_VIEW_ITEMS));
 
 const toggleIcon = computed(() => (expanded.value ? "chevron-up" : "chevron-down"));
 const linkRel = computed(() => getLinkRel(linkTarget.value));
@@ -176,6 +171,16 @@ const linkRel = computed(() => getLinkRel(linkTarget.value));
 const itemsAndUnits = computed(() =>
   t("pages.account.orders.quick_list.items_and_units", { items: itemsLabel.value, units: unitsLabel.value }),
 );
+
+const hiddenItemsAndUnits = computed(() => {
+  const count = hiddenQuickViewItems.value.length;
+  const hiddenUnits = sumUnits(hiddenQuickViewItems.value);
+
+  return t("pages.account.orders.quick_list.more_items_and_units", {
+    items: t("pages.account.orders.quick_list.more_items", { n: n(count) }, count),
+    units: t("pages.account.orders.quick_list.units", { n: n(hiddenUnits) }, hiddenUnits),
+  });
+});
 
 const details = computed(() =>
   toCSV([buyerName.value, purchaseOrder.value, invoice.value], t("pages.account.orders.quick_list.details_separator")),

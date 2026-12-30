@@ -22,6 +22,7 @@ function line(id: string, showPlacedPrice: boolean): OrderLineItemType {
   return {
     id,
     name: `Line ${id}`,
+    sku: `SKU-${id}`,
     imageUrl: null,
     quantity: 2,
     showPlacedPrice,
@@ -70,5 +71,28 @@ describe("OrderLinesPreview", () => {
     expect(table.props("hideDefaultHeader")).toBe(true);
     expect(table.props("bordered")).toBe(false);
     expect(wrapper.findAllComponents(ColumnStub).map((column) => column.props("id"))).toEqual(["name", "quantity"]);
+  });
+
+  it.each(["name column", "mobile-item"])("highlights the keyword in the names: %s", (place) => {
+    const wrapper = mount(OrderLinesPreview, {
+      props: { items: [line("a", true), line("b", false)], keyword: "line" },
+      global: {
+        stubs: {
+          VcTable: {
+            props: ["items"],
+            template:
+              place === "mobile-item"
+                ? `<div><slot v-for="item in items" name="mobile-item" :item="item" /></div>`
+                : `<div><slot /></div>`,
+          },
+          VcTableColumn: { template: `<div><slot v-for="item in $parent.items" :item="item" /></div>` },
+          VcImage: true,
+          VcPriceDisplay: true,
+        },
+        mocks: { $t: (key: string) => key, $n: (value: number) => String(value) },
+      },
+    });
+
+    expect(wrapper.findAll("mark").map((mark) => mark.text())).toEqual(["Line", "Line"]);
   });
 });

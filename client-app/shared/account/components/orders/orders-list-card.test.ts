@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
+import { VcBadge } from "@/ui-kit/components/atoms";
 import { VcButton, VcItemCard } from "@/ui-kit/components/molecules";
 import OrderStatus from "../order-status.vue";
 import OrderLinesPreview from "./order-lines-preview.vue";
@@ -30,6 +31,7 @@ const messages = {
         },
       },
     },
+    shared: { checkout: { accepted_gifts: { gift_label: "Gift" } } },
   },
 };
 const i18n = createI18n({ legacy: false, locale: "en", messages, missingWarn: false, fallbackWarn: false });
@@ -72,7 +74,7 @@ function mountCard(
     attachTo: document.body,
     global: {
       plugins: [i18n],
-      components: { VcItemCard, VcButton },
+      components: { VcItemCard, VcButton, VcBadge },
       stubs: {
         VcIcon: true,
         RouterLink: RouterLinkStub,
@@ -132,6 +134,17 @@ describe("OrdersListCard", () => {
     expect(text).not.toContain("Steel bolt");
   });
 
+  it("names a gift the keyword found, marked as a gift, even in an order with only gifts", () => {
+    const wrapper = mountCard(
+      { items: [lineItem("gift", "Free sample", 1, true)], matchedLineItemIds: ["gift"] },
+      { keyword: "sample" },
+    );
+
+    expect(wrapper.findComponent(VcBadge).text()).toBe("Gift");
+    expect(wrapper.text()).toContain("Free sample");
+    expect(wrapper.find(TOGGLE).exists()).toBe(false);
+  });
+
   it("shows the photos of the items under the card's link, the found ones first", () => {
     const wrapper = mountCard({ matchedLineItemIds: ["2"] });
     const photos = wrapper.findComponent(OrderThumbnails);
@@ -142,7 +155,7 @@ describe("OrdersListCard", () => {
   });
 
   it("opens and closes the lines, the found ones first", async () => {
-    const wrapper = mountCard({ matchedLineItemIds: ["2"] });
+    const wrapper = mountCard({ matchedLineItemIds: ["2"] }, { keyword: "eyebolt" });
     const toggle = wrapper.get(TOGGLE);
 
     expect(toggle.text()).toBe("2 items");
@@ -153,6 +166,7 @@ describe("OrdersListCard", () => {
 
     const preview = wrapper.findComponent(OrderLinesPreview);
     expect(preview.props("items").map((item) => item.id)).toEqual(["2", "1"]);
+    expect(preview.props("keyword")).toBe("eyebolt");
     expect(toggle.attributes("aria-expanded")).toBe("true");
     expect(document.getElementById(toggle.attributes("aria-controls")!)?.contains(preview.element)).toBe(true);
 

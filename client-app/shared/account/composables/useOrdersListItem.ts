@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 import { getDisplayTotals } from "@/core/utilities";
 import { useModal } from "@/shared/modal";
 import OrderReorderModal from "../components/orders/order-reorder-modal.vue";
-import { isBuyerShownInOrders } from "../utils";
+import { isBuyerShownInOrders, sumUnits } from "../utils";
 import { useOrderLink } from "./useOrderLink";
 import type { OrderScopeType } from "../types";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
@@ -18,13 +18,18 @@ export function useOrdersListItem(order: MaybeRefOrGetter<CustomerOrderType>, sc
   // Gifts are not what the customer ordered: order details lists them apart and reorder leaves them out.
   const items = computed(() => (toValue(order).items ?? []).filter((item) => !item.isGift));
   const matchedIds = computed(() => toValue(order).matchedLineItemIds ?? []);
-  const matchedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
+  const matchedOrderedItems = computed(() => items.value.filter((item) => matchedIds.value.includes(item.id)));
+  // Without the gift the order would not show why the search found it.
+  const matchedItems = computed(() => [
+    ...matchedOrderedItems.value,
+    ...(toValue(order).items ?? []).filter((item) => item.isGift && matchedIds.value.includes(item.id)),
+  ]);
   const sortedItems = computed(() => [
-    ...matchedItems.value,
+    ...matchedOrderedItems.value,
     ...items.value.filter((item) => !matchedIds.value.includes(item.id)),
   ]);
 
-  const units = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
+  const units = computed(() => sumUnits(items.value));
   const unitsLabel = computed(() => t("pages.account.orders.quick_list.units", { n: n(units.value) }, units.value));
   const itemsLabel = computed(() =>
     t("pages.account.orders.quick_list.items", { n: n(items.value.length) }, items.value.length),

@@ -28,6 +28,18 @@ const BadgeStub = defineComponent({
   template: `<span><slot /></span>`,
 });
 
+const ScrollbarStub = defineComponent({
+  name: "VcScrollbar",
+
+  props: {
+    tag: { type: String, default: "div" },
+    horizontal: { type: Boolean, default: false },
+    noBar: { type: Boolean, default: false },
+  },
+
+  template: `<component :is="tag"><slot /></component>`,
+});
+
 const ITEMS = [
   { value: "New", label: "New", count: 5 },
   { value: "Completed", label: "Completed", count: 12 },
@@ -39,13 +51,21 @@ function mountChips(selected: string[] = [], slots: Record<string, string> = {})
     props: { items: ITEMS, selected, legend: "Status", testIdPrefix: "order-status" },
     slots,
     global: {
-      stubs: { VcChip: ChipStub, VcBadge: BadgeStub },
+      stubs: { VcChip: ChipStub, VcBadge: BadgeStub, VcScrollbar: ScrollbarStub },
       mocks: { $t: (key: string) => key, $n: (value: number) => String(value) },
     },
   });
 }
 
 describe("OrdersFilterChips", () => {
+  it("is a named group that scrolls sideways without a bar", () => {
+    const wrapper = mountChips();
+
+    expect(wrapper.element.tagName).toBe("FIELDSET");
+    expect(wrapper.get("legend").text()).toBe("Status");
+    expect(wrapper.getComponent(ScrollbarStub).props()).toMatchObject({ horizontal: true, noBar: true });
+  });
+
   it("renders a chip with its count for every status", () => {
     const wrapper = mountChips();
 

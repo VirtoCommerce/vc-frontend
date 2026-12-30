@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { getDisplayTotals, getKeywordText, splitTextByKeyword } from "./index";
+import {
+  getDisplayTotals,
+  getKeywordText,
+  hasEveryKeywordWord,
+  shortenTextBeforeMatch,
+  splitTextByKeyword,
+} from "./index";
 import type { CustomerOrderType, MoneyType, OrderTotalType } from "@/core/api/graphql/types";
 
 function money(code: string, amount = 100): MoneyType {
@@ -123,5 +129,44 @@ describe("splitTextByKeyword with a quoted phrase", () => {
       { text: "AB 12 (x)", matched: true },
       { text: " steel", matched: false },
     ]);
+  });
+});
+
+describe("shortenTextBeforeMatch", () => {
+  function shorten(text: string, keyword: string): string {
+    return shortenTextBeforeMatch(splitTextByKeyword(text, keyword))
+      .map((segment) => (segment.matched ? `[${segment.text}]` : segment.text))
+      .join("");
+  }
+
+  it("cuts a long beginning at a word and keeps the match and what follows it", () => {
+    expect(shorten("Heavy duty stainless steel marine eyebolt M10", "eyebolt")).toBe("…steel marine [eyebolt] M10");
+  });
+
+  it("cuts inside a word when the match follows one long word", () => {
+    expect(shorten("ABCDEFGHIJKLMNOPQRSTUVWXYZ-10", "-10")).toBe("…KLMNOPQRSTUVWXYZ[-10]");
+  });
+
+  it.each([
+    { text: "Steel eyebolt", keyword: "eyebolt", expected: "Steel [eyebolt]" },
+    {
+      text: "Eyebolt of stainless steel for marine use",
+      keyword: "eyebolt",
+      expected: "[Eyebolt] of stainless steel for marine use",
+    },
+    { text: "Heavy duty stainless steel anchor", keyword: "eyebolt", expected: "Heavy duty stainless steel anchor" },
+  ])("leaves $text as it is for $keyword", ({ text, keyword, expected }) => {
+    expect(shorten(text, keyword)).toBe(expected);
+  });
+});
+
+describe("hasEveryKeywordWord", () => {
+  it.each([
+    { text: "Eyebolt M10", keyword: "m10 eyebolt", expected: true },
+    { text: "Eyebolt M10", keyword: "eyebolt EB-10", expected: false },
+    { text: "Eyebolt M10", keyword: '"eyebolt m10"', expected: true },
+    { text: "Eyebolt M10", keyword: '"m10 eyebolt"', expected: false },
+  ])("is $expected for $keyword in $text", ({ text, keyword, expected }) => {
+    expect(hasEveryKeywordWord(text, keyword)).toBe(expected);
   });
 });

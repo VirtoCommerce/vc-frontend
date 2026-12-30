@@ -10,16 +10,21 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { splitTextByKeyword } from "@/core/utilities";
+import { shortenTextBeforeMatch, splitTextByKeyword } from "@/core/utilities";
 
 interface IProps {
   text: string;
   keyword?: string;
+  clipped?: boolean;
 }
 
 const props = defineProps<IProps>();
 
-const segments = computed(() => splitTextByKeyword(props.text, props.keyword ?? ""));
+const segments = computed(() => {
+  const parts = splitTextByKeyword(props.text, props.keyword ?? "");
+
+  return props.clipped ? shortenTextBeforeMatch(parts) : parts;
+});
 </script>
 
 <style lang="scss">
