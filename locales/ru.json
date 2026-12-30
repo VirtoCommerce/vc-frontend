@@ -1960,7 +1960,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Добавить новый"
+          "add_new_address_mobile": "Добавить новый",
+          "save_logo": "Сохранить логотип компании"
         },
         "empty_states": {
           "no_addresses": {
@@ -1987,6 +1988,7 @@
           "invite_members": "Пригласить участников",
           "invite": "Пригласить",
           "reset_search": "Очистить поиск",
+          "remove_filter": "Убрать фильтр: {value}",
           "edit_role": "Редактировать роль",
           "login_on_behalf": "Войти от имени пользователя",
           "block_user": "Заблокировать пользователя",
