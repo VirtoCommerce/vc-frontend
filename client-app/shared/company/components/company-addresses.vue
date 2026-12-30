@@ -357,6 +357,10 @@ async function toggleFavoriteAddress(address: MemberAddressType): Promise<void> 
     &--end {
       @apply text-end;
     }
+
+    @media print {
+      @apply p-1.5;
+    }
   }
 
   // The icon inherits the cursor.

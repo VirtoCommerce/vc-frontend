@@ -1,0 +1,6 @@
+.vc-popover {
+  // The open body carries an inline `display`, which a layered rule cannot beat.
+  &__body {
+    @apply invisible;
+  }
+}

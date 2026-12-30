@@ -1,3 +1,71 @@
 .vc-chip {
-  @apply bg-transparent border-none p-0;
+  $colors: primary, secondary, success, info, neutral, warning, danger, accent;
+  $variants: solid, soft, outline, surface, ghost, tonal;
+
+  $closable: "";
+  $lg: "";
+
+  // Fills drop when background graphics are off: a status prints as outlined text in the outline variant's colours.
+  --bg-color: transparent;
+  --border-color: currentColor;
+
+  &--closable {
+    $closable: &;
+  }
+
+  &--size {
+    // One size down on paper: md takes sm's values, sm one step below.
+    &--sm {
+      --icon-size: 0.5rem;
+      --padding-x: 0.313rem;
+      --min-h: 1.125rem;
+
+      @apply gap-1 text-xxs/[0.75rem];
+    }
+
+    &--md {
+      --icon-size: 0.625rem;
+      --padding-x: 0.438rem;
+      --min-h: 1.5rem;
+
+      @apply gap-1.5 text-xs/[0.75rem];
+    }
+  }
+
+  @each $variant in $variants {
+    @each $color in $colors {
+      &--#{$variant}--#{$color} {
+        --text-color: var(--vc-chip-outline-#{$color}-text);
+        --vc-icon-color: var(--vc-chip-outline-#{$color}-icon);
+      }
+    }
+  }
+
+  &--disabled {
+    --text-color: theme("colors.neutral.600");
+  }
+
+  // Large chips (vendor, tags) print as plain small mute text.
+  &--size--lg {
+    $lg: &;
+
+    --text-color: theme("colors.neutral.600");
+    --min-h: 0;
+
+    @apply text-xs;
+  }
+
+  &__content {
+    #{$closable} & {
+      @apply pe-[--padding-x];
+    }
+
+    #{$lg} & {
+      @apply p-0 border-0;
+    }
+  }
+
+  &__close-button {
+    @apply hidden;
+  }
 }

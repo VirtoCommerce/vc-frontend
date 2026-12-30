@@ -275,6 +275,10 @@ onMounted(async () => {
     &--actions {
       @apply text-end;
     }
+
+    @media print {
+      @apply p-1.5;
+    }
   }
 
   &__menu {

@@ -1,0 +1,9 @@
+.vc-product-title {
+  --font-size: var(--vc-product-title-font-size, theme("fontSize.xs"));
+  // A link reads as plain text on paper, as VcLink does.
+  --link-color: var(--text-color);
+
+  &--fix-height {
+    @apply h-auto min-h-0;
+  }
+}

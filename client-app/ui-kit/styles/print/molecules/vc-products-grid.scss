@@ -1,0 +1,26 @@
+.vc-products-grid {
+  $short: "";
+  $full: "";
+
+  &--short {
+    $short: &;
+  }
+
+  &:not(#{$short}) {
+    $full: &;
+  }
+
+  &__wrapper {
+    @apply gap-3;
+
+    // The cards were cut to one row of the screen, and a sheet has fewer columns than the screen.
+    #{$short} & {
+      @apply grid-flow-col grid-cols-none auto-cols-[minmax(0,25%)];
+    }
+
+    // Four cards a row, as category-products.vue prints the category list.
+    #{$full} & {
+      --cols: 4;
+    }
+  }
+}

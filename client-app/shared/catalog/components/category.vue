@@ -1046,6 +1046,10 @@ onMounted(() => {
       @apply gap-x-6;
     }
 
+    @media print {
+      @apply hidden;
+    }
+
     // Pinned flush under the sticky app header, which publishes its height. It stays under the header's layer, so the
     // header's own overlays (the search panel) cover it.
     &--sticky {
@@ -1117,6 +1121,10 @@ onMounted(() => {
 
   &__products-bottom {
     @apply my-8 text-center;
+
+    @media print {
+      @apply hidden;
+    }
   }
 }
 </style>

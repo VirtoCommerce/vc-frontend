@@ -1,5 +1,5 @@
 <template>
-  <VcProductCard v-track-item="product" data-vc-track="product-card" :background="false">
+  <VcProductCard v-track-item="product" class="product-card-related" data-vc-track="product-card" :background="false">
     <template #media>
       <VcProductImage :img-src="product.imgSrc" :images="product.images" :alt="product.name" />
 
@@ -45,7 +45,7 @@
       :button-text="$t('pages.catalog.variations_button', variationsCount)"
     />
 
-    <AddToCartSimple v-else :product="product" reserved-space />
+    <AddToCartSimple v-else class="product-card-related__add-to-cart" :product="product" reserved-space />
   </VcProductCard>
 </template>
 
@@ -79,3 +79,13 @@ const variationsCount = computed(() => getVariationsCount(props.product));
 
 const { browserTarget } = useBrowserTarget();
 </script>
+
+<style lang="scss">
+.product-card-related {
+  &__add-to-cart {
+    @media print {
+      @apply hidden;
+    }
+  }
+}
+</style>

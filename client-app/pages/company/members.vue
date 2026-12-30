@@ -670,6 +670,10 @@ onMounted(() => {
     &--actions {
       @apply px-5 text-end;
     }
+
+    @media print {
+      @apply p-1.5;
+    }
   }
 
   &__menu {

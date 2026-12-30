@@ -1,0 +1,10 @@
+.vc-quantity-stepper {
+  // Zero is a product nobody chose yet, not a quantity to print.
+  &:has([aria-valuenow="0"]) {
+    @apply hidden;
+  }
+
+  &__badges {
+    @apply hidden;
+  }
+}

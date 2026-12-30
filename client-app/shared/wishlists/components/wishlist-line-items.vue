@@ -44,6 +44,7 @@
         <div
           v-if="(editable || addableToCart) && !item.deleted"
           ref="itemDefaultSlot"
+          class="wishlist-line-items__controls"
           :style="{ width: itemDefaultSlotWidth }"
         >
           <VcProductButton
@@ -226,6 +227,13 @@ function setValidationStatus(
 
 <style lang="scss">
 .wishlist-line-items {
+  // The width is measured on screen; on paper the line item's slot is narrower.
+  &__controls {
+    @media print {
+      @apply max-w-full;
+    }
+  }
+
   &__add-to-cart {
     @apply w-full;
   }

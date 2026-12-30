@@ -1,0 +1,6 @@
+// The quantity prints through its VcInput (cart and list rows); the buttons go with VcButton.
+.vc-add-to-cart {
+  &__badges {
+    @apply hidden;
+  }
+}

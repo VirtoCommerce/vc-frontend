@@ -1,0 +1,14 @@
+.vc-rating {
+  $interactive: "";
+
+  @apply hidden;
+
+  &--interactive {
+    $interactive: &;
+  }
+
+  // Read-only stars can be the only place that shows the score, as in a product review.
+  &--mode--full:not(#{$interactive}) {
+    @apply flex;
+  }
+}

@@ -1,3 +1,20 @@
 .vc-select-button {
-  @apply border-none;
+  $empty: "";
+
+  @apply min-h-0 border-none bg-transparent outline-none text-sm text-neutral-950;
+
+  &--empty {
+    $empty: &;
+  }
+
+  // A placeholder is a prompt to choose, not a value.
+  &__content {
+    #{$empty} & {
+      @apply hidden;
+    }
+  }
+
+  &__icon {
+    @apply hidden;
+  }
 }

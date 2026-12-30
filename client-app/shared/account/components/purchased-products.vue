@@ -237,7 +237,8 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "ordersCount", title: t("pages.account.orders.by_item.ordered_label"), sortable: true, width: "10rem" },
   { id: "lastOrderedDate", title: t("pages.account.orders.by_item.last_ordered"), sortable: true, width: "8.5rem" },
   { id: "price", title: t("pages.account.orders.by_item.price_label"), sortable: true, align: "right", width: "10rem" },
-  { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem" },
+  // The row prints without its actions, so the heading over them does not print either.
+  { id: "quantity", title: t("common.labels.quantity"), align: "right", width: "13rem", classes: "print:hidden" },
 ]);
 const pages = computed(() => Math.ceil((connection.value?.totalCount ?? 0) / PAGE_SIZE));
 const hasSearch = computed(() => !!keyword.value || quickFilter.value !== "all");
@@ -448,6 +449,10 @@ watch(orderScope, () => {
 
   &__list-controls {
     @apply mb-3 flex flex-wrap items-center justify-between gap-3;
+
+    @media print {
+      @apply hidden;
+    }
   }
 
   &__sort {

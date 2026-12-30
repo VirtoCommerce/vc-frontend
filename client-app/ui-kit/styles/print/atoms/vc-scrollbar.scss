@@ -1,0 +1,4 @@
+// Paper has no scrolling: a scroll area prints all of its content.
+.vc-scrollbar {
+  @apply overflow-visible;
+}

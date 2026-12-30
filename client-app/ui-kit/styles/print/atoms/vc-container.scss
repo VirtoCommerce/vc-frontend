@@ -1,3 +1,7 @@
 .vc-container {
-  @apply bg-[--collor-additional-50] p-0;
+  @apply bg-[--color-additional-50] p-0;
+
+  &__bg {
+    @apply hidden;
+  }
 }

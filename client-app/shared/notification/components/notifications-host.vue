@@ -59,6 +59,10 @@ const { stack, close } = useNotifications();
   -ms-overflow-style: none; /* for Edge */
   scrollbar-width: none; /* for Firefox */
 
+  @media print {
+    @apply hidden;
+  }
+
   &::-webkit-scrollbar {
     display: none; /* for Chrome, Safari, and Opera */
   }

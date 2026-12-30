@@ -214,7 +214,8 @@ const columns = computed<VcTableColumnType[]>(() => [
   { id: "number", title: t("pages.account.orders.quick_list.order_label"), sortable: true },
   { id: "createdDate", title: t("pages.account.orders.date_label"), sortable: true, width: "10rem" },
   { id: "total", title: t("pages.account.orders.total_label"), sortable: true, align: "right", width: "10rem" },
-  { id: "actions", width: "13rem", align: "right" },
+  // The row prints without its actions, so their column does not print either.
+  { id: "actions", width: "13rem", align: "right", classes: "print:hidden" },
 ]);
 
 const {
