@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="payment-processing-skyflow">
     <template v-if="skyflowCards?.length">
       <VcSelect
         :model-value="selectedSkyflowCard"
@@ -7,22 +7,27 @@
         :items="creditCards"
         size="auto"
         item-size="lg"
-        class="mb-4 lg:w-2/5"
+        class="payment-processing-skyflow__select"
         @change="selectSkyflowCard"
       >
         <template #placeholder>
-          <div class="flex items-center gap-3 p-3 text-sm">
-            <VcIcon class="text-neutral" name="credit-card" size="xl" />
+          <div class="payment-processing-skyflow__card">
+            <VcIcon class="payment-processing-skyflow__card-icon" name="credit-card" size="xl" />
 
             {{ $t("common.placeholders.select_credit_card") }}
           </div>
         </template>
 
         <template #selected="{ item }">
-          <div class="flex items-center gap-3 p-3 text-sm">
-            <VcIcon v-if="item.skyflowId.length" class="text-neutral" name="credit-card" size="xl" />
+          <div class="payment-processing-skyflow__card">
+            <VcIcon
+              v-if="item.skyflowId.length"
+              class="payment-processing-skyflow__card-icon"
+              name="credit-card"
+              size="xl"
+            />
 
-            <VcIcon v-else class="size-12 text-success" name="plus-circle-outlined" />
+            <VcIcon v-else class="payment-processing-skyflow__new-card-icon" name="plus-circle-outlined" size="xl" />
 
             {{ item.cardNumber }}
 
@@ -31,9 +36,14 @@
         </template>
 
         <template #item="{ item }">
-          <VcIcon v-if="item.skyflowId.length" class="text-neutral" name="credit-card" size="xl" />
+          <VcIcon
+            v-if="item.skyflowId.length"
+            class="payment-processing-skyflow__card-icon"
+            name="credit-card"
+            size="xl"
+          />
 
-          <VcIcon v-else class="size-12 text-success" name="plus-circle-outlined" />
+          <VcIcon v-else class="payment-processing-skyflow__new-card-icon" name="plus-circle-outlined" size="xl" />
 
           {{ item.cardNumber }}
 
@@ -44,10 +54,10 @@
 
     <VcLoaderWithText v-if="skyflowFormLoading" />
 
-    <div ref="skyflowContainer" class="-mx-1 w-full max-w-2xl bg-additional-50"></div>
+    <div ref="skyflowContainer" class="payment-processing-skyflow__form"></div>
 
     <div v-if="(addNewCardSelected || !skyflowCards?.length) && newCardFormInitialized">
-      <div class="mt-6 flex">
+      <div class="payment-processing-skyflow__save-card">
         <VcCheckbox v-model="saveCreditCard">
           {{ $t("common.labels.save_card_for_future_payments") }}
         </VcCheckbox>
@@ -62,12 +72,11 @@
     </div>
 
     <div v-else-if="selectedSkyflowCard && skyflowCards?.length && !addNewCardSelected">
-      <div class="mt-6 flex justify-center md:justify-start">
+      <div class="payment-processing-skyflow__actions">
         <VcButton
           v-if="!hidePaymentButton"
           :disabled="disabled || isSavedCardPayBtnDisabled"
           :loading="loading"
-          class="shrink"
           @click="() => payWithSavedCreditCard()"
         >
           {{ $t("shared.payment.bank_card_form.pay_now_button") }}
@@ -697,3 +706,43 @@ function objectToKeyValue(object: { [key: string]: string }): KeyValueType[] {
   }));
 }
 </script>
+
+<style lang="scss">
+.payment-processing-skyflow {
+  &__select {
+    @apply mb-4;
+
+    @media (width >= theme("screens.lg")) {
+      @apply w-2/5;
+    }
+  }
+
+  &__card {
+    @apply flex items-center gap-3 p-3 text-sm;
+  }
+
+  &__card-icon {
+    --vc-icon-color: theme("colors.neutral.DEFAULT");
+  }
+
+  &__new-card-icon {
+    --vc-icon-color: theme("colors.success.DEFAULT");
+  }
+
+  &__form {
+    @apply -mx-1 w-full max-w-2xl bg-additional-50;
+  }
+
+  &__save-card {
+    @apply mt-6 flex;
+  }
+
+  &__actions {
+    @apply mt-6 flex justify-center;
+
+    @media (width >= theme("screens.md")) {
+      @apply justify-start;
+    }
+  }
+}
+</style>
