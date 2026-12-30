@@ -669,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Истекает",
+        "expires_on": "Истекает {date}",
         "click_to_copy": "Нажмите, чтобы скопировать",
         "clipboard_success": "Купон успешно скопирован",
         "tap_to_copy": "Нажмите, чтобы скопировать"
@@ -1191,7 +1192,8 @@
         "remove_list_button": "Удалить список",
         "make_private_button": "Сделать приватным",
         "share_button": "Поделиться",
-        "last_modified_label": "Последнее изменение: {date}"
+        "last_modified_label": "Последнее изменение: {date}",
+        "items_count": "Нет товаров | {n} товар | {n} товара | {n} товаров"
       },
       "list_details": {
         "add_all_to_cart_button": "Добавить все в корзину",
@@ -1958,7 +1960,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Добавить новый"
+          "add_new_address_mobile": "Добавить новый",
+          "save_logo": "Сохранить логотип компании"
         },
         "empty_states": {
           "no_addresses": {
@@ -1985,6 +1988,7 @@
           "invite_members": "Пригласить участников",
           "invite": "Пригласить",
           "reset_search": "Очистить поиск",
+          "remove_filter": "Убрать фильтр: {value}",
           "edit_role": "Редактировать роль",
           "login_on_behalf": "Войти от имени пользователя",
           "block_user": "Заблокировать пользователя",

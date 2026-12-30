@@ -3,6 +3,7 @@ import path from "node:path";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createWrapperFactory } from "@/core/utilities/tests";
+import { VcChip, VcItemCard } from "@/ui-kit/components/molecules";
 import PointsHistory from "./points-history.vue";
 import type { LoyaltyOperationLog } from "../api/graphql/types";
 
@@ -41,8 +42,11 @@ vi.mock("../composables/useLoyaltyBalance", async () => {
 const createWrapper = createWrapperFactory(mount, PointsHistory, {
   global: {
     renderStubDefaultSlot: false,
+    mocks: { $n: (value: number, format: string) => `${format}:${value}` },
+    components: { VcChip, VcItemCard },
     stubs: {
       VcTypography: true,
+      VcIcon: true,
       VcWidget: { template: '<div><slot name="default-container" /></div>' },
       // Rendered rather than stubbed away: the assertion is about the text the Operation cell carries,
       // and both the desktop row and the mobile card read it from the same getOperation() helper.
@@ -69,7 +73,7 @@ const desktopOperations = (wrapper: ReturnType<typeof createWrapper>) =>
   wrapper.findAll("tbody.desktop tr").map((row) => row.findAll("td")[0].text());
 
 const mobileOperations = (wrapper: ReturnType<typeof createWrapper>) =>
-  wrapper.findAll(".mobile > div").map((card) => card.findAll("span")[1].text());
+  wrapper.findAllComponents({ name: "VcItemCard" }).map((card) => card.props("title").trim());
 
 beforeEach(() => {
   state.historyLogs.value = [];
@@ -103,6 +107,39 @@ describe("PointsHistory operation cell", () => {
     state.historyLogs.value = [log("1")];
 
     expect(desktopOperations(createWrapper())).toEqual([""]);
+  });
+});
+
+describe("PointsHistory phone card", () => {
+  it("names a row without an object by the column caption", () => {
+    state.historyLogs.value = [log("1")];
+
+    expect(mobileOperations(createWrapper())).toEqual(["loyalty.points-history.operation"]);
+  });
+
+  it("shows the formatted amount as the card's value", () => {
+    state.historyLogs.value = [log("1", { type: "Registration" })];
+
+    expect(createWrapper().getComponent({ name: "VcItemCard" }).props("value")).toBe("decimal:10");
+  });
+
+  it.each([
+    ["Earned", "success", "plus", "loyalty.points-history.earned"],
+    ["Redeemed", "warning", "minus", "loyalty.points-history.redeemed"],
+    ["Expired", "neutral", undefined, "Expired"],
+  ])("marks %s with its own chip", (operationType, color, icon, text) => {
+    state.historyLogs.value = [{ ...log("1", { type: "Registration" }), operationType }];
+
+    const chip = createWrapper().getComponent({ name: "VcChip" });
+
+    expect(chip.props()).toMatchObject({ color, icon, nowrap: false });
+    expect(chip.text()).toBe(text);
+  });
+
+  it("shows no chip for a row without an operation type", () => {
+    state.historyLogs.value = [{ ...log("1", { type: "Registration" }), operationType: "" }];
+
+    expect(createWrapper().findComponent({ name: "VcChip" }).exists()).toBe(false);
   });
 });
 

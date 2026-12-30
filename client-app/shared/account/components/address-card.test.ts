@@ -61,27 +61,28 @@ describe("AddressCard", () => {
   it.each([
     ["the address name", { firstName: "", lastName: undefined }, "Office"],
     ["the organization", { firstName: "", lastName: "", name: "" }, "Acme"],
-    ["the street", { firstName: "", lastName: "", name: "", organization: "" }, "Main st 1"],
   ])("without a recipient takes %s as the title", (_, overrides, expected) => {
     expect(mountCard(overrides).title()).toBe(expected);
   });
 
+  it.each(["Main st 1", "USA, Texas, Austin, Main st 1"])(
+    "keeps the whole street below the address name %s, which may be cut",
+    (name) => {
+      const { title, lines } = mountCard({ firstName: "", lastName: "", name });
+
+      expect(title()).toBe(name);
+      expect(lines()).toEqual(["Main st 1, Suite 5", "Austin, Texas, USA, 78701"]);
+    },
+  );
+
   it.each([
-    ["the street is the title", { name: "", organization: "" }, "Main st 1"],
-    ["the address name is the street", { name: "Main st 1" }, "Main st 1"],
-    ["the address name ends with it", { name: "USA, Texas, Austin, Main st 1" }, "USA, Texas, Austin, Main st 1"],
-  ])("shows only the rest of the street when %s", (_, overrides, expected) => {
-    const { title, lines } = mountCard({ firstName: "", lastName: "", ...overrides });
+    ["the city and the region", {}, "Austin, Texas", ["Main st 1, Suite 5", "USA, 78701"]],
+    ["the street without them", { city: "", regionName: "" }, "Main st 1, Suite 5", ["USA, 78701"]],
+  ])("without an addressee takes %s as the title, and does not repeat it", (_, overrides, expected, rest) => {
+    const { title, lines } = mountCard({ firstName: "", lastName: "", name: "", organization: "", ...overrides });
 
     expect(title()).toBe(expected);
-    expect(lines()).toEqual(["Suite 5", "Austin, Texas, USA, 78701"]);
-  });
-
-  it("keeps a street that only looks like the end of the title", () => {
-    const { title, lines } = mountCard({ firstName: "", lastName: "", name: "Office 5", line1: "5" });
-
-    expect(title()).toBe("Office 5");
-    expect(lines()[0]).toBe("5, Suite 5");
+    expect(lines()).toEqual(rest);
   });
 
   it("does not repeat an organization that became the title", () => {

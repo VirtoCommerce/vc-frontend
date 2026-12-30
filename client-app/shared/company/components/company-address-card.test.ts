@@ -33,20 +33,28 @@ function mountCard(overrides: Partial<MemberAddressType> = {}) {
   });
 }
 
-describe("CompanyAddressCard", () => {
-  it("shows the street, the locality, the description and the phone", () => {
-    const card = mountCard().findComponent(VcItemCard);
+const lines = (wrapper: ReturnType<typeof mountCard>) =>
+  wrapper.findAll('[data-test-id="item-card-context"] span').map((line) => line.text());
 
-    expect(card.props("title")).toBe("Main st 1, Suite 5");
-    expect(card.props("description")).toBe("Austin, Texas, United States, 78701");
+describe("CompanyAddressCard", () => {
+  it("shows the city and the region, the street, the country, the description and the phone", () => {
+    const wrapper = mountCard();
+    const card = wrapper.findComponent(VcItemCard);
+
+    expect(card.props("title")).toBe("Austin, Texas");
+    expect(lines(wrapper)).toEqual(["Main st 1, Suite 5", "United States, 78701"]);
     expect(card.props("meta")!.map((item) => item.text)).toEqual(["Back door", "+1 555"]);
   });
 
-  it("takes the locality as the title without a street, and does not repeat it", () => {
-    const card = mountCard({ line1: "", line2: undefined }).findComponent(VcItemCard);
+  it.each([
+    ["street", {}, "Main st 1, Suite 5", ["United States, 78701"]],
+    ["country", { line1: "", line2: undefined }, "United States, 78701", []],
+  ])("without a city and a region takes the %s as the title, and does not repeat it", (_, overrides, title, rest) => {
+    const wrapper = mountCard({ city: "", regionName: "", ...overrides });
 
-    expect(card.props("title")).toBe("Austin, Texas, United States, 78701");
-    expect(card.props("description")).toBeUndefined();
+    expect(wrapper.getComponent(VcItemCard).props("title")).toBe(title);
+    expect(lines(wrapper)).toEqual(rest);
+    expect(wrapper.find('[data-test-id="item-card-context"]').exists()).toBe(rest.length > 0);
   });
 
   it.each([
