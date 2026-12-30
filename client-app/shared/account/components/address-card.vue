@@ -1,13 +1,11 @@
 <template>
-  <VcItemCard class="address-card" :title="title" :meta="meta">
+  <VcItemCard class="address-card" :title="parts.title" :meta="meta">
     <template #actions>
       <slot name="actions" />
     </template>
 
     <template #description>
-      <span v-if="street" class="address-card__line">{{ street }}</span>
-
-      <span v-if="locality" class="address-card__line">{{ locality }}</span>
+      <span v-for="line in parts.lines" :key="line" class="address-card__line">{{ line }}</span>
     </template>
 
     <template #status>
@@ -21,7 +19,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { getAddressee, getAddressRecipient, toCSV } from "@/core/utilities";
+import { getAddressee, getAddressRecipient, splitAddress, toCSV } from "@/core/utilities";
 import type { MemberAddressFieldsFragment } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -38,19 +36,21 @@ defineSlots<{
 const { t } = useI18n();
 
 const recipient = computed(() => getAddressRecipient(props.address));
-const title = computed(() => getAddressee(props.address) || props.address.line1 || "");
 
-const street = computed(() => {
-  const { line1, line2 } = props.address;
+const parts = computed(() => {
+  const addressee = getAddressee(props.address);
+  const { line1, line2, city, regionName, countryCode, postalCode } = props.address;
 
-  // A generated address name ends with the street.
-  const isInTitle = line1 === title.value || title.value.endsWith(`, ${line1}`);
+  if (!addressee) {
+    return splitAddress(props.address, countryCode);
+  }
 
-  return toCSV([isInTitle ? undefined : line1, line2]);
+  // A generated address name repeats these lines, but the title may be cut.
+  return {
+    title: addressee,
+    lines: [toCSV([line1, line2]), toCSV([city, regionName, countryCode, postalCode])].filter(Boolean),
+  };
 });
-const locality = computed(() =>
-  toCSV([props.address.city, props.address.regionName, props.address.countryCode, props.address.postalCode]),
-);
 
 const meta = computed<VcItemCardMetaType[]>(() => [
   {

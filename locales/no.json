@@ -671,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "Utløper",
+        "expires_on": "Utløper {date}",
         "click_to_copy": "Klikk for å kopiere",
         "clipboard_success": "Kupong kopiert vellykket",
         "tap_to_copy": "Trykk for å kopiere"
@@ -1194,7 +1195,8 @@
         "remove_list_button": "Fjern liste",
         "make_private_button": "Gjør privat",
         "share_button": "Del",
-        "last_modified_label": "Sist endret: {date}"
+        "last_modified_label": "Sist endret: {date}",
+        "items_count": "Ingen varer | {n} vare | {n} varer"
       },
       "list_details": {
         "add_all_to_cart_button": "Legg alle i handlekurven",

@@ -16,6 +16,7 @@
     "show_unread_only": "Visa endast olästa",
     "mark_as_read": "Markera som läst",
     "mark_as_unread": "Markera som oläst",
+    "unread": "Oläst",
     "empty_states": {
       "caught_up": {
         "title": "Du är helt uppdaterad",

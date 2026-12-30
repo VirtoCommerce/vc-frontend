@@ -671,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "Vanhenee",
+        "expires_on": "Vanhenee {date}",
         "click_to_copy": "Kopioi napsauttamalla",
         "clipboard_success": "Kuponki kopioitu onnistuneesti",
         "tap_to_copy": "Napauta kopioidaksesi"
@@ -1194,7 +1195,8 @@
         "remove_list_button": "Poista lista",
         "make_private_button": "Tee yksityiseksi",
         "share_button": "Jaa",
-        "last_modified_label": "Viimeksi muokattu: {date}"
+        "last_modified_label": "Viimeksi muokattu: {date}",
+        "items_count": "Ei tuotteita | {n} tuote | {n} tuotetta"
       },
       "list_details": {
         "add_all_to_cart_button": "Lisää kaikki ostoskoriin",

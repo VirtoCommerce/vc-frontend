@@ -57,6 +57,8 @@
         "returnable": "Можно вернуть",
         "quantity": "Количество"
       },
+      "ordered_count": "Заказано: {count}",
+      "returnable_count": "Можно вернуть: {count}",
       "quantity_for": "Количество к возврату для «{name}»",
       "continue": "Продолжить",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "Дата",
         "status": "Статус",
         "quantity": "Кол-во"
-      }
+      },
+      "units": "Нет единиц | {n} единица | {n} единицы | {n} единиц"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "Причина отмены",
     "reject_reason": "Причина отклонения",
     "cancel_button": "Отменить возврат",
+    "requested_count": "Запрошено: {count}",
+    "approved_count": "Одобрено: {count}",
     "columns": {
       "requested": "Запрошено",
       "approved": "Одобрено"

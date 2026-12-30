@@ -1,8 +1,10 @@
 import { render, cleanup } from "@testing-library/vue";
+import { mount } from "@vue/test-utils";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 import { WishlistScopeType } from "@/core/api/graphql/types";
 import { createIntlPluralRule } from "@/i18n";
+import { VcChip } from "@/ui-kit/components/molecules";
 import { useWishlistSharingScopes } from "../composables/useWishlistSharingScopes";
 import WishlistStatus from "./wishlist-status.vue";
 import type { SharingSettingType } from "@/core/api/graphql/types";
@@ -35,8 +37,10 @@ const messages = {
   },
 };
 
+type SharingType = { scope: string; isOwner: boolean; targets?: { id: string }[] };
+
 // A contributed scope is absent from the generated enum, hence the cast.
-function renderStatus(sharingSetting: { scope: string; isOwner: boolean; targets?: { id: string }[] }) {
+function mountOptions(sharingSetting: SharingType, chip = false) {
   const i18n = createI18n({
     legacy: false,
     locale: "en",
@@ -44,14 +48,17 @@ function renderStatus(sharingSetting: { scope: string; isOwner: boolean; targets
     pluralRules: { en: createIntlPluralRule("en") },
   });
 
-  return render(WishlistStatus, {
-    props: { sharingSetting: { id: "k", ...sharingSetting } as unknown as SharingSettingType },
+  return {
+    props: { sharingSetting: { id: "k", ...sharingSetting } as unknown as SharingSettingType, chip },
     global: {
       plugins: [i18n],
+      components: { VcChip },
       stubs: { VcIcon: true },
     },
-  });
+  };
 }
+
+const renderStatus = (sharingSetting: SharingType) => render(WishlistStatus, mountOptions(sharingSetting));
 
 beforeAll(() => {
   useWishlistSharingScopes().registerSharingScope({
@@ -115,5 +122,15 @@ describe("WishlistStatus", () => {
     const status = renderStatus({ scope: WishlistScopeType.Organization, isOwner: false });
 
     expect(status.getByText("Shared")).toBeInTheDocument();
+  });
+
+  it.each([
+    [WishlistScopeType.Private, "Private", "neutral", "lock-closed"],
+    [WishlistScopeType.Organization, "Shared", "success", "users"],
+  ])("shows the scope %s as a chip on a mobile card", (scope, text, color, icon) => {
+    const chip = mount(WishlistStatus, mountOptions({ scope, isOwner: true }, true)).findComponent(VcChip);
+
+    expect(chip.text()).toBe(text);
+    expect(chip.props()).toMatchObject({ color, icon, nowrap: false });
   });
 });

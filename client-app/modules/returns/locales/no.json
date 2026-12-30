@@ -57,6 +57,8 @@
         "returnable": "Returnerbar",
         "quantity": "Antall"
       },
+      "ordered_count": "Bestilt: {count}",
+      "returnable_count": "Returnerbar: {count}",
       "quantity_for": "Returantall for {name}",
       "continue": "Fortsett",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "Dato",
         "status": "Status",
         "quantity": "Antall"
-      }
+      },
+      "units": "Ingen enheter | {n} enhet | {n} enheter"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "Årsak til kansellering",
     "reject_reason": "Årsak til avslag",
     "cancel_button": "Avbryt retur",
+    "requested_count": "Forespurt: {count}",
+    "approved_count": "Godkjent: {count}",
     "columns": {
       "requested": "Forespurt",
       "approved": "Godkjent"
