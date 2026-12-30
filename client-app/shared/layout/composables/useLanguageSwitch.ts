@@ -15,8 +15,11 @@ export function getCountryCode(language: ILanguage): string {
 }
 
 // Drops a region in ASCII brackets ("Deutsch (Deutschland)" → "Deutsch"); full-width ones stay: "中文（中国）".
-export function getLanguageName(language: ILanguage): string {
-  return language.nativeName.replace(/\([^()]*\)/g, "").trim();
+// The region stays when another of `languages` shares the language, so pt-BR and pt-PT keep apart.
+export function getLanguageName(language: ILanguage, languages: ILanguage[] = []): string {
+  const isShared = languages.filter((item) => item.twoLetterLanguageName === language.twoLetterLanguageName).length > 1;
+
+  return isShared ? language.nativeName : language.nativeName.replace(/\([^()]*\)/g, "").trim();
 }
 
 export function useLanguageSwitch() {
@@ -71,6 +74,6 @@ export function useLanguageSwitch() {
     supportedLanguages,
     selectLanguage,
     getCountryCode,
-    getLanguageName,
+    getLanguageName: (language: ILanguage) => getLanguageName(language, supportedLanguages.value),
   };
 }

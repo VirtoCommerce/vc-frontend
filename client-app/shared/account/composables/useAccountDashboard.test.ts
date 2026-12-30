@@ -46,7 +46,7 @@ vi.mock("vue-i18n", async (importOriginal) => ({
 
 type OrderStatisticsType = NonNullable<GetOrderStatisticsQuery["orderStatistics"]>;
 
-const LOCALE_FILE = /([a-z]{2})\.json$/;
+const LOCALE_FILE = /\/([a-z]{2}(?:-[A-Z]{2})?)\.json$/;
 const LOCALE_MESSAGES: Record<string, Record<string, LocaleMessageValue>> = Object.fromEntries(
   Object.entries(
     import.meta.glob<{ default: Record<string, LocaleMessageValue> }>("../../../../locales/*.json", { eager: true }),
@@ -134,9 +134,9 @@ describe("the account cards' figures", () => {
 });
 
 describe("the account cards in every locale", () => {
-  it("covers all 13 storefront languages", () => {
+  it("covers all 14 storefront languages", () => {
     expect(new Set(Object.keys(LOCALE_MESSAGES))).toEqual(
-      new Set(["de", "en", "es", "fi", "fr", "it", "ja", "no", "pl", "pt", "ru", "sv", "zh"]),
+      new Set(["de", "en", "es", "fi", "fr", "it", "ja", "no", "pl", "pt", "pt-BR", "ru", "sv", "zh"]),
     );
   });
 

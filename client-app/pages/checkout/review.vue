@@ -103,6 +103,8 @@
       </div>
     </VcWidget>
 
+    <ExtensionPointList category="checkoutReview" :condition-params="cart" :cart="cart" />
+
     <AcceptedGifts v-if="cart?.gifts?.length" :items="cart.gifts" class="mt-5" />
 
     <OrderCommentSection v-if="comment" :comment="comment" readonly class="mt-5" />
@@ -123,6 +125,8 @@
           </transition>
 
           <PlaceOrder data-test-id="place-order-button" class="mt-4" />
+
+          <PlaceOrderHints />
 
           <transition name="slide-fade-top" mode="out-in" appear>
             <VcAlert v-show="hasValidationErrors" color="warning" size="sm" variant="solid-light" class="mt-4" icon>
@@ -148,7 +152,14 @@
 import { computed } from "vue";
 import { OrderLineItems } from "@/shared/account";
 import { useCoupon, useFullCart } from "@/shared/cart";
-import { AcceptedGifts, OrderCommentSection, OrderSummary, PlaceOrder, useCheckout } from "@/shared/checkout";
+import {
+  AcceptedGifts,
+  OrderCommentSection,
+  OrderSummary,
+  PlaceOrder,
+  PlaceOrderHints,
+  useCheckout,
+} from "@/shared/checkout";
 import { AddressSelection, VendorHeading } from "@/shared/common";
 import LoyaltyValidationAlert from "@/shared/cart/components/loyalty-validation-alert.vue";
 

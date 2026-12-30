@@ -39,7 +39,8 @@ function mountCard(orderScope: OrderScopeType = "private", overrides: Partial<Cu
     global: {
       plugins: [i18n],
       components: { VcItemCard },
-      stubs: { VcIcon: true, RouterLink: RouterLinkStub, OrderStatus: true },
+      stubs: { VcIcon: true, RouterLink: RouterLinkStub, OrderStatus: true, ExtensionPoint: true },
+      mocks: { $canRenderExtensionPoint: () => false },
     },
   });
 }

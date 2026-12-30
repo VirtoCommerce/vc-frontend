@@ -14,7 +14,16 @@
     </template>
 
     <template #status>
-      <OrderStatus :status="item.status" :display-value="item.statusDisplayValue" wrap />
+      <span class="order-card__status">
+        <ExtensionPoint
+          v-if="$canRenderExtensionPoint('orderListItem', EXTENSION_NAMES.orderListItem.badge, item)"
+          :name="EXTENSION_NAMES.orderListItem.badge"
+          category="orderListItem"
+          :order="item"
+        />
+
+        <OrderStatus :status="item.status" :display-value="item.statusDisplayValue" wrap />
+      </span>
     </template>
   </VcItemCard>
 </template>
@@ -23,6 +32,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getDisplayTotals } from "@/core/utilities";
+import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import { useOrderLink } from "../composables/useOrderLink";
 import { isBuyerShownInOrders } from "../utils";
 import OrderStatus from "./order-status.vue";
@@ -58,6 +68,11 @@ const meta = computed<VcItemCardMetaType[]>(() => [
 
 <style lang="scss">
 .order-card {
+  &__status {
+    // The badge wraps before the status rather than squeezing it.
+    @apply flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5;
+  }
+
   &__total {
     @apply block;
   }
