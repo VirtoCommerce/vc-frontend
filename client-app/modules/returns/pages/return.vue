@@ -89,27 +89,13 @@
           <VcTable
             :items="items"
             :description="$t('return_details.table_description')"
+            class="return-details__items"
             hide-default-footer
             mobile-breakpoint="lg"
+            mobile-cards
           >
             <template #mobile-item="{ item }">
-              <div class="return-details__card">
-                <ReturnItemSummary :item="item" @download="onDownload" />
-
-                <div class="return-details__card-row">
-                  <span class="text-sm text-neutral-600">{{ $t("return_details.columns.requested") }}</span>
-
-                  <span>{{ item.quantity }}</span>
-                </div>
-
-                <div class="return-details__card-row">
-                  <span class="text-sm text-neutral-600">{{ $t("return_details.columns.approved") }}</span>
-
-                  <span v-if="!isDecided(item.itemState)" class="text-neutral-600">&mdash;</span>
-
-                  <span v-else>{{ item.approvedQuantity }}</span>
-                </div>
-              </div>
+              <ReturnItemCard :item="item" :decided="isDecided(item.itemState)" @download="onDownload" />
             </template>
 
             <VcTableColumn id="item" v-slot="{ item }" :title="$t('returns.select_items.columns.item')">
@@ -155,6 +141,7 @@ import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import { useBreakpoints } from "@/ui-kit/composables";
 import CancelReturnModal from "@/modules/returns/components/cancel-return-modal.vue";
+import ReturnItemCard from "@/modules/returns/components/return-item-card.vue";
 import ReturnItemSummary from "@/modules/returns/components/return-item-summary.vue";
 
 interface IProps {
@@ -233,12 +220,13 @@ const isMobile = breakpoints.smaller("lg");
 
 <style lang="scss">
 .return-details {
-  &__card {
-    @apply flex flex-col gap-1 border-b border-neutral-200 p-6;
-  }
+  &__items {
+    @media (width < theme("screens.lg")) {
+      @apply my-4;
 
-  &__card-row {
-    @apply mt-2 flex items-center justify-between gap-3;
+      // The widget's own side padding and its default, so the cards line up with the title.
+      margin-inline: var(--vc-widget-padding-x, theme("padding.4"));
+    }
   }
 }
 </style>

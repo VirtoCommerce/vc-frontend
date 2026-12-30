@@ -9,7 +9,7 @@
         </VcBadge>
       </VcTypography>
 
-      <VcDropdownMenu placement="bottom-end" width="max-content">
+      <VcActionMenu>
         <template #trigger="{ triggerProps }">
           <VcButton
             :aria-label="$t('common.buttons.toggle_dropdown')"
@@ -20,26 +20,14 @@
           />
         </template>
 
-        <template #content="{ close: closeMenu }">
-          <VcMenuItem
-            @click="
-              closeMenu();
-              markReadAll();
-            "
-          >
-            {{ $t("push_messages.options.make_all_as_read") }}
-          </VcMenuItem>
+        <VcMenuItem @click="markReadAll()">
+          {{ $t("push_messages.options.make_all_as_read") }}
+        </VcMenuItem>
 
-          <VcMenuItem
-            @click="
-              closeMenu();
-              markUnreadAll();
-            "
-          >
-            {{ $t("push_messages.options.make_all_as_unread") }}
-          </VcMenuItem>
-        </template>
-      </VcDropdownMenu>
+        <VcMenuItem @click="markUnreadAll()">
+          {{ $t("push_messages.options.make_all_as_unread") }}
+        </VcMenuItem>
+      </VcActionMenu>
     </div>
 
     <div class="mt-4 lg:mt-5">
@@ -48,7 +36,7 @@
       </VcSwitch>
     </div>
 
-    <VcWidget size="lg" class="mt-4 lg:mt-5">
+    <VcWidget size="lg" seamless-below="lg" class="mt-4 lg:mt-5">
       <template #default-container>
         <VcEmptyView
           v-if="totalCount === 0 && !loading"
@@ -58,8 +46,12 @@
           :description="$t('push_messages.empty_states.caught_up.description')"
         />
 
-        <div v-else class="p-3 lg:p-6">
-          <div class="divide-y rounded-[--vc-radius] border empty:hidden">
+        <div v-else class="lg:p-6">
+          <div v-if="isMobile" class="flex flex-col gap-y-[var(--vc-table-mobile-cards-gap,0.75rem)]">
+            <PushMessageCard v-for="item in items" :key="item.id" :push-message="item" />
+          </div>
+
+          <div v-else class="divide-y rounded-[--vc-radius] border empty:hidden">
             <PushMessage
               v-for="item in items"
               :key="item.id"
@@ -75,7 +67,7 @@
             v-if="items.length && pages > 1"
             :page="page"
             :pages="Math.min(pages, PAGE_LIMIT)"
-            class="mt-6"
+            class="mt-3 lg:mt-6"
             @update:page="changePage"
           />
         </div>
@@ -90,9 +82,15 @@ import { watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@/core/composables";
 import { PAGE_LIMIT } from "@/core/constants";
+import { useBreakpoints } from "@/ui-kit/composables";
+import { BREAKPOINTS } from "@/ui-kit/constants";
+import PushMessageCard from "../components/push-message-card.vue";
 import PushMessage from "../components/push-message.vue";
 import { usePushMessages } from "../composables/usePushMessages";
+
 const { t } = useI18n();
+
+const isMobile = useBreakpoints(BREAKPOINTS).smaller("lg");
 
 const showUnreadOnly = useLocalStorage<boolean>("showUnreadOnly_pushMessages_history", false);
 

@@ -1,28 +1,18 @@
 <template>
-  <div>
+  <div class="return-item-summary">
     <div>{{ item.name }}</div>
 
-    <div class="text-sm text-neutral-600">
+    <div class="return-item-summary__sku">
       {{ [item.sku, item.measureUnit].filter(Boolean).join(" · ") }}
     </div>
 
-    <div v-if="item.reasonComment" class="text-sm text-neutral-600">{{ item.reasonComment }}</div>
-
-    <div v-if="item.rejectReason" class="mt-1 text-sm">
-      <div class="text-neutral-600">{{ $t("return_details.reject_reason") }}</div>
-
-      <div class="text-danger-700">{{ item.rejectReason }}</div>
-    </div>
-
-    <ul v-if="item.files.length" class="mt-2 space-y-1">
-      <li v-for="file in item.files" :key="file.url">
-        <VcFile :file="file" @download="$emit('download', file)" />
-      </li>
-    </ul>
+    <ReturnItemNotes class="return-item-summary__notes" :item="item" @download="$emit('download', $event)" />
   </div>
 </template>
 
 <script setup lang="ts">
+import ReturnItemNotes from "@/modules/returns/components/return-item-notes.vue";
+
 interface IProps {
   item: {
     name?: string;
@@ -42,3 +32,12 @@ defineEmits<IEmits>();
 
 defineProps<IProps>();
 </script>
+
+<style lang="scss">
+.return-item-summary {
+  &__sku,
+  &__notes {
+    @apply text-sm text-neutral-600;
+  }
+}
+</style>
