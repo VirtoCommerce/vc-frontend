@@ -57,6 +57,8 @@
         "returnable": "Palautettavissa",
         "quantity": "Määrä"
       },
+      "ordered_count": "Tilattu: {count}",
+      "returnable_count": "Palautettavissa: {count}",
       "quantity_for": "Palautusmäärä tuotteelle {name}",
       "continue": "Jatka",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "Päivämäärä",
         "status": "Tila",
         "quantity": "Määrä"
-      }
+      },
+      "units": "Ei kappaleita | {n} kpl | {n} kpl"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "Peruutuksen syy",
     "reject_reason": "Hylkäyksen syy",
     "cancel_button": "Peruuta palautus",
+    "requested_count": "Pyydetty: {count}",
+    "approved_count": "Hyväksytty: {count}",
     "columns": {
       "requested": "Pyydetty",
       "approved": "Hyväksytty"

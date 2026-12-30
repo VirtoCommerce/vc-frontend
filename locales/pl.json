@@ -669,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Wygasa",
+        "expires_on": "Wygasa {date}",
         "click_to_copy": "Kliknij, aby skopiować",
         "clipboard_success": "Kupon pomyślnie skopiowany",
         "tap_to_copy": "Dotknij, aby skopiować"
@@ -1191,7 +1192,8 @@
         "remove_list_button": "Usuń listę",
         "make_private_button": "Uczyń prywatną",
         "share_button": "Udostępnij",
-        "last_modified_label": "Ostatnia modyfikacja: {date}"
+        "last_modified_label": "Ostatnia modyfikacja: {date}",
+        "items_count": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"
       },
       "list_details": {
         "add_all_to_cart_button": "Dodaj wszystko do koszyka",

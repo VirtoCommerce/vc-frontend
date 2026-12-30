@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="select-return-items">
     <BackButtonInHeader v-if="isMobile" @click="$router.back()" />
 
     <VcBreadcrumbs :items="breadcrumbs" class="hidden lg:block" />
@@ -28,7 +28,7 @@
 
       <VcWidget size="lg">
         <template #default-container>
-          <div class="flex items-center justify-between border-b border-neutral-200 p-5">
+          <div class="flex items-center justify-between border-b border-neutral-200 p-[--inset]">
             <VcCheckbox :model-value="allSelected" :disabled="!returnableItems.length" @change="toggleAll">
               {{ $t("returns.select_items.select_all") }}
             </VcCheckbox>
@@ -41,44 +41,17 @@
           <VcTable
             :items="items"
             :description="$t('returns.select_items.table_description')"
+            class="select-return-items__lines"
             hide-default-footer
             mobile-breakpoint="lg"
+            mobile-cards
           >
             <template #mobile-item="{ item }">
-              <div class="select-return-items__card">
-                <div :class="{ 'text-neutral-600': !item.isReturnable }">{{ item.name }}</div>
-
-                <div class="text-sm text-neutral-600">
-                  {{ [item.sku, item.measureUnit].filter(Boolean).join(" · ") }}
-                </div>
-
-                <div v-if="item.ineligibilityReason" class="text-sm text-warning-700">
-                  {{ codeText("ineligibility", item.ineligibilityReason) }}
-                </div>
-
-                <div class="select-return-items__card-row">
-                  <span class="text-sm text-neutral-600">{{ $t("returns.select_items.columns.ordered") }}</span>
-
-                  <span>{{ item.orderedQuantity }}</span>
-                </div>
-
-                <div class="select-return-items__card-row">
-                  <span class="text-sm text-neutral-600">{{ $t("returns.select_items.columns.returnable") }}</span>
-
-                  <span>{{ item.returnableQuantity }}</span>
-                </div>
-
-                <div v-if="item.isReturnable" class="select-return-items__card-row">
-                  <span class="text-sm text-neutral-600">{{ $t("returns.select_items.columns.quantity") }}</span>
-
-                  <ReturnQuantityInput
-                    :model-value="quantities[item.orderLineItemId] ?? 0"
-                    :max="item.returnableQuantity"
-                    :label="$t('returns.select_items.quantity_for', { name: item.name })"
-                    @update:model-value="setQuantity(item, $event)"
-                  />
-                </div>
-              </div>
+              <ReturnableItemCard
+                :item="item"
+                :quantity="quantities[item.orderLineItemId] ?? 0"
+                @update:quantity="setQuantity(item, $event)"
+              />
             </template>
 
             <VcTableColumn id="item" v-slot="{ item }" :title="$t('returns.select_items.columns.item')">
@@ -129,7 +102,7 @@
             </VcTableColumn>
           </VcTable>
 
-          <div class="flex items-center justify-between p-5">
+          <div class="flex items-center justify-between p-[--inset]">
             <span class="text-sm text-neutral-600">
               {{
                 $t("returns.select_items.selected_summary", {
@@ -163,6 +136,7 @@ import { useReturnPolicy } from "@/modules/returns/composables/useReturnPolicy";
 import { useReturnableItems } from "@/modules/returns/composables/useReturnableItems";
 import { BackButtonInHeader } from "@/shared/layout";
 import ReturnQuantityInput from "@/modules/returns/components/return-quantity-input.vue";
+import ReturnableItemCard from "@/modules/returns/components/returnable-item-card.vue";
 
 interface IProps {
   orderId: string;
@@ -215,12 +189,13 @@ async function onContinue(): Promise<void> {
 
 <style lang="scss">
 .select-return-items {
-  &__card {
-    @apply flex flex-col gap-1 border-b border-neutral-200 p-6;
-  }
+  // One side edge for the rows above and below the lines and for the cards between them.
+  --inset: theme("padding.5");
 
-  &__card-row {
-    @apply mt-2 flex items-center justify-between gap-3;
+  &__lines {
+    @media (width < theme("screens.lg")) {
+      @apply mx-[--inset] my-4;
+    }
   }
 }
 </style>

@@ -57,6 +57,8 @@
         "returnable": "返品可能数",
         "quantity": "返品数"
       },
+      "ordered_count": "注文数: {count}",
+      "returnable_count": "返品可能数: {count}",
       "quantity_for": "{name} の返品数",
       "continue": "次へ",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "日付",
         "status": "ステータス",
         "quantity": "数量"
-      }
+      },
+      "units": "数量なし | {n} 個 | {n} 個"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "キャンセル理由",
     "reject_reason": "却下理由",
     "cancel_button": "返品をキャンセル",
+    "requested_count": "申請数: {count}",
+    "approved_count": "承認数: {count}",
     "columns": {
       "requested": "申請数",
       "approved": "承認数"
