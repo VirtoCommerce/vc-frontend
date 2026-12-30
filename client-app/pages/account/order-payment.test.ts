@@ -67,7 +67,10 @@ function createOrder(id: string) {
 function mountPage(orderId: string) {
   return shallowMount(OrderPaymentPage, {
     props: { orderId },
-    global: { mocks: { $t: (key: string) => key }, stubs: { VcLayout: slots, VcWidget: slots } },
+    global: {
+      mocks: { $t: (key: string) => key },
+      stubs: { VcLayout: slots, VcWidget: slots, OrderPaymentMethod: slots },
+    },
   });
 }
 
