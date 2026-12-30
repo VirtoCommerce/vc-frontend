@@ -85,7 +85,12 @@ export type ExtensionCategoryMapType = {
     (product: Product) => boolean
   >;
   productPage: ExtensionEntryType<{ product?: Product }, never, (product: Product) => boolean>;
-  /** The icon buttons beside "Add to list" on the catalog card, the related-product card and the product page. */
+  /**
+   * The icon buttons beside "Add to list" on the catalog card, the related-product card and the product page. On a phone
+   * the catalog list shows them as menu rows: use `VcProductActionsButton`, and change its label with its state.
+   * An action can be mounted twice there for one product: keep its state outside the component, by product id, and do not
+   * fetch or send analytics in `onMounted`.
+   */
   productActions: ExtensionEntryType<Partial<ProductActionPropsType>, never, (product: Product) => boolean>;
   paymentPage: ExtensionEntryType<
     { order: CustomerOrderType; paymentTypeName: string },

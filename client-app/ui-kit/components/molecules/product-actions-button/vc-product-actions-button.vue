@@ -1,6 +1,15 @@
 <template>
+  <VcMenuItem v-if="isInMenu" color="secondary" :disabled="disabled || loading" @click="onClick">
+    <template #prepend>
+      <VcIcon :name="icon" aria-hidden="true" />
+    </template>
+
+    {{ label }}
+  </VcMenuItem>
+
   <button
-    :aria-label="ariaLabel || tooltipText"
+    v-else
+    :aria-label="label"
     :aria-pressed="ariaPressed !== undefined ? ariaPressed : undefined"
     :aria-busy="loading || undefined"
     :title="tooltipText"
@@ -28,33 +37,63 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, onUpdated } from "vue";
+import { useIsInMenu } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
+import { createWarnOnce } from "@/ui-kit/utilities";
+import VcMenuItem from "../menu-item/vc-menu-item.vue";
+
 interface IEmits {
   (e: "click"): void;
 }
 
+/**
+ * An icon button. Inside a `VcMenuList role="menu"`, so in a `VcActionMenu` too, it is a `VcMenuItem` with the icon
+ * and the label as its text; `class` and `data-*` then land on the row's wrapper.
+ */
 interface IProps {
   disabled?: boolean;
   loading?: boolean;
+  /** Not used in a menu. */
   active?: boolean;
+  /** The active icon's colour. Not used in a menu. */
   color?: VcProductActionsButtonColorType;
+  /** The row's text in a menu when `ariaLabel` is not set. */
   tooltipText?: string;
+  /** The row's text in a menu, so change it with the state: a menu row has no `aria-pressed`. */
   ariaLabel?: string;
+  /** Not used in a menu. */
   ariaPressed?: boolean;
   icon?: string;
+  /** Not used in a menu. */
   iconSize?: VcIconSizeType;
 }
 
 const emit = defineEmits<IEmits>();
 
-withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<IProps>(), {
   color: "primary",
   tooltipText: "",
   icon: "heart",
 });
 
+const isInMenu = useIsInMenu();
+const label = computed(() => props.ariaLabel || props.tooltipText);
+const warnOnce = createWarnOnce();
+
 const onClick = () => {
   emit("click");
 };
+
+function warnAboutText(): void {
+  if (isInMenu.value && !label.value) {
+    warnOnce("[VcProductActionsButton] In a menu the button is a row of text: set `aria-label` or `tooltip-text`.");
+  }
+}
+
+if (import.meta.env.DEV) {
+  onMounted(warnAboutText);
+  onUpdated(warnAboutText);
+}
 </script>
 
 <style lang="scss" src="./vc-product-actions-button.scss"></style>

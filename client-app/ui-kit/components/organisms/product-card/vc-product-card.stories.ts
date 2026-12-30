@@ -3,6 +3,7 @@ import { VcProductCard } from "..";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
 const VIEW_MODES = ["grid", "list", "item"];
+const MOBILE_VIEWS = ["default", "compact"];
 
 const meta: Meta<typeof VcProductCard> = {
   title: "Components/Organisms/VcProductCard",
@@ -17,6 +18,20 @@ const meta: Meta<typeof VcProductCard> = {
           summary: VIEW_MODES.join(" | "),
         },
       },
+    },
+    mobileView: {
+      control: "radio",
+      options: MOBILE_VIEWS,
+      type: { name: "string", required: false },
+      table: {
+        type: {
+          summary: MOBILE_VIEWS.join(" | "),
+        },
+        defaultValue: { summary: "default" },
+      },
+    },
+    name: {
+      control: "text",
     },
     background: {
       control: "boolean",
@@ -59,7 +74,7 @@ const chip1 = {
   color: "success",
   size: "sm",
   rounded: true,
-  variant: "outline-dark",
+  variant: "tonal",
   icon: "cube",
 };
 
@@ -67,7 +82,7 @@ const chip2 = {
   color: "secondary",
   size: "sm",
   rounded: true,
-  variant: "outline-dark",
+  variant: "tonal",
   icon: "cart",
 };
 
@@ -610,6 +625,98 @@ export const FullListRecommendedWay: StoryType = {
   <template #status>
     <VcChip color="success" size="sm" rounded variant="outline-dark" icon="cube">{{ product.inStockQuantity }}</VcChip>
     <VcChip color="secondary" size="sm" rounded variant="outline-dark" icon="cart">{{ product.inCartQuantity }}</VcChip>
+  </template>
+</VcProductCard>
+        `,
+      },
+    },
+  },
+};
+
+export const CompactListOnPhone: StoryType = {
+  args: {
+    viewMode: "list",
+    mobileView: "compact",
+    name: "Product title",
+  },
+  render: renderCard(`
+    <VcProductCard v-bind="args">
+      <template #media>
+        <VcProductImage v-bind="image" />
+      </template>
+
+      <template #actions>
+        <VcProductActions>
+          <VcProductActionsButton v-bind="wishlistButton" />
+          <VcProductActionsButton v-bind="actionsButton" />
+        </VcProductActions>
+      </template>
+
+      <template #eyebrow>
+        Product Brand
+        <VcBadge variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+      </template>
+
+      <VcProductTitle v-bind="title">Product title Product title</VcProductTitle>
+
+      <VcProductProperties>
+        <VcProperty label="Label">Value</VcProperty>
+        <VcProperty label="Label">Value</VcProperty>
+      </VcProductProperties>
+
+      <VcProductPrice v-bind="{ ...price, singleLine: false }" />
+
+      <VcAddToCart v-bind="availabilityData" />
+
+      <template #status>
+        <VcChip v-bind="chip1">1230</VcChip>
+        <VcChip v-bind="chip2">23</VcChip>
+      </template>
+    </VcProductCard>
+  `),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Compact when the screen is below `lg` and the card is narrower than 672px: open it in a phone viewport. The `actions` slot is then the ⋮ menu; wider, it is the same row as FullListRecommendedWay.",
+      },
+      source: {
+        code: `
+<VcProductCard view-mode="list" mobile-view="compact" :name="product.name">
+  <template #media>
+    <VcProductImage :img-src="product.imgSrc" lazy :alt="product.name" />
+  </template>
+
+  <template #actions>
+    <VcProductActions>
+      <VcProductActionsButton tooltip-text="Add to wishlist" />
+      <VcProductActionsButton
+        icon="compare"
+        :tooltip-text="isInCompareList ? 'Remove from compare' : 'Add to compare'"
+        :active="isInCompareList"
+      />
+    </VcProductActions>
+  </template>
+
+  <template v-if="product.brandName || product.hasVariations" #eyebrow>
+    {{ product.brandName }}
+    <VcBadge v-if="product.hasVariations" variant="soft" color="success" size="sm" rounded>Variants</VcBadge>
+  </template>
+
+  <VcProductTitle :lines-number="2" :to="productUrl">{{ product.name }}</VcProductTitle>
+
+  <VcProductProperties>
+    <VcProperty label="SKU">{{ product.sku }}</VcProperty>
+    <VcProperty label="Color">{{ product.color }}</VcProperty>
+  </VcProductProperties>
+
+  <VcProductPrice :actual-price="product.price" :list-price="product.listPrice" />
+
+  <VcAddToCart v-bind="product.availabilityData" />
+
+  <template #status>
+    <VcChip color="success" size="sm" rounded variant="tonal" icon="cube">{{ product.inStockQuantity }}</VcChip>
+    <VcChip color="secondary" size="sm" rounded variant="tonal" icon="cart">{{ product.inCartQuantity }}</VcChip>
   </template>
 </VcProductCard>
         `,

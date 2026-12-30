@@ -1,5 +1,5 @@
 <template>
-  <div class="product-skeleton-list">
+  <div class="product-skeleton-list product-skeleton-list--mobile-view--compact">
     <div class="product-skeleton-list__wrapper">
       <div class="product-skeleton-list__media">
         <div class="product-skeleton-list__image"></div>
@@ -65,13 +65,22 @@
 </template>
 
 <style lang="scss">
+@use "@/ui-kit/styles/product-card-compact" as *;
+
 .product-skeleton-list {
   // Half the theme radius: the corners of the card and of the blocks inside it.
   $inner-radius: "calc(var(--vc-radius)/2)";
   $add-to-cart-width: 12.9375rem;
+  $compact: "";
 
   // A container like the product card, so the row switches on the card's steps.
   @apply @container;
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
 
   // The photo's column is as wide as the photo. Under containers.2xl the actions take a line of their own under the
   // add-to-cart, at its end; from containers.2xl they go under the product's lines, and from containers.4xl they end
@@ -117,6 +126,34 @@
       grid-template-columns: min-content 1fr 7rem 8.75rem $add-to-cart-width auto;
       grid-template-areas: "image product stock pricing add-to-cart actions";
     }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply gap-x-0 p-3;
+
+        grid-template-columns: min-content minmax(0, 1fr) auto auto;
+        grid-template-areas:
+          "image   product product     actions"
+          "divider divider divider     divider"
+          "pricing pricing add-to-cart add-to-cart"
+          "stock   stock   stock       stock";
+
+        @container (width < theme("containers.xs")) {
+          grid-template-areas:
+            "image       product     product     actions"
+            "divider     divider     divider     divider"
+            "pricing     pricing     pricing     pricing"
+            "add-to-cart add-to-cart add-to-cart add-to-cart"
+            "stock       stock       stock       stock";
+        }
+
+        &::before {
+          grid-area: divider;
+
+          @apply content-[''] my-3 border-t border-neutral-200;
+        }
+      }
+    }
   }
 
   &__media {
@@ -130,6 +167,12 @@
 
     @container (min-width: theme("containers.2xl")) {
       @apply size-[5.375rem];
+    }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply me-3 size-14;
+      }
     }
   }
 
@@ -145,6 +188,12 @@
     @container (min-width: theme("containers.4xl")) {
       @apply mt-0 place-self-center;
     }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply mt-0.5 ms-3.5 w-auto;
+      }
+    }
   }
 
   &__action {
@@ -152,6 +201,15 @@
 
     @container (min-width: theme("containers.2xl")) {
       @apply size-4;
+    }
+
+    // The compact row has one button, its menu's.
+    &:not(:first-child) {
+      #{$compact} & {
+        @include product-card-compact {
+          @apply hidden;
+        }
+      }
     }
   }
 
@@ -183,6 +241,15 @@
     &--short {
       @apply w-2/3;
     }
+
+    // Two lines in the compact row, as many as its title takes at most.
+    &:nth-child(2) {
+      #{$compact} & {
+        @include product-card-compact {
+          @apply hidden;
+        }
+      }
+    }
   }
 
   &__properties {
@@ -190,6 +257,12 @@
 
     @container (min-width: theme("containers.4xl")) {
       @apply grid;
+    }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply grid;
+      }
     }
   }
 
@@ -199,6 +272,16 @@
 
   &__property-value {
     @apply flex items-end pb-px ps-1 pt-0.5;
+  }
+
+  // One line of properties in the compact row: the first name and its value.
+  &__property-name:nth-child(n + 3),
+  &__property-value:nth-child(n + 3) {
+    #{$compact} & {
+      @include product-card-compact {
+        @apply hidden;
+      }
+    }
   }
 
   &__bar {
@@ -229,6 +312,12 @@
     @container (min-width: theme("containers.4xl")) {
       @apply mt-0 w-full;
     }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply border-t border-dashed border-neutral-200 pt-2.5;
+      }
+    }
   }
 
   &__badge {
@@ -255,6 +344,12 @@
     @container (min-width: theme("containers.4xl")) {
       @apply pe-2;
     }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply mt-0 w-auto self-center;
+      }
+    }
   }
 
   &__price-from {
@@ -272,6 +367,16 @@
 
     @container (min-width: theme("containers.2xl")) {
       @apply mt-2.5;
+    }
+
+    #{$compact} & {
+      @include product-card-compact {
+        @apply mt-0 w-48 max-w-full justify-self-end;
+
+        @container (width < theme("containers.xs")) {
+          @apply mt-2;
+        }
+      }
     }
   }
 

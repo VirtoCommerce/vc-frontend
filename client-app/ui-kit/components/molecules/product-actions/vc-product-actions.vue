@@ -1,5 +1,10 @@
 <template>
+  <div v-if="isInMenu">
+    <slot />
+  </div>
+
   <div
+    v-else
     :class="[
       'vc-product-actions',
       `vc-product-actions--direction--${direction}`,
@@ -13,6 +18,8 @@
 </template>
 
 <script setup lang="ts">
+import { useIsInMenu } from "@/ui-kit/components/molecules/menu-list/vc-menu-list-context";
+
 interface IProps {
   direction?: "horizontal" | "vertical";
   withBackground?: boolean;
@@ -21,6 +28,13 @@ interface IProps {
 withDefaults(defineProps<IProps>(), {
   direction: "horizontal",
 });
+
+defineSlots<{
+  /** `VcProductActionsButton`s. In a `VcMenuList role="menu"` they are the menu's rows, in a wrapper with no look. */
+  default?: () => unknown;
+}>();
+
+const isInMenu = useIsInMenu();
 </script>
 
 <style lang="scss" src="./vc-product-actions.scss"></style>

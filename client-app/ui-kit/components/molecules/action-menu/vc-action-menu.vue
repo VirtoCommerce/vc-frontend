@@ -51,6 +51,7 @@ import { useResizeObserver } from "@vueuse/core";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { findFirstFocusableElement, hasSlotContent } from "@/ui-kit/utilities";
+import { Logger } from "@/ui-kit/utilities/logger";
 import VcButton from "../button/vc-button.vue";
 import VcMenuList from "../menu-list/vc-menu-list.vue";
 import VcPopover from "../popover/vc-popover.vue";
@@ -67,7 +68,7 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 defineSlots<{
-  /** `VcMenuItem` rows. The menu hides when the slot is empty; a component that renders nothing still counts as content, so put the `v-if` on it here. */
+  /** `VcMenuItem` rows, or `VcProductActionsButton`s, which are drawn as such rows here. The menu hides when the slot is empty; a component that renders nothing still counts as content, so put the `v-if` on it here. */
   default?: () => unknown;
   /** Replaces the ⋮ button. Bind `triggerProps` to your button and give it a name. */
   trigger?: (scope: { triggerProps: VcActionMenuTriggerPropsType }) => unknown;
@@ -120,6 +121,13 @@ function warnAboutMarkup(): void {
   if (!getListRoot()?.querySelector('[role="menuitem"]')) {
     // eslint-disable-next-line no-console
     console.warn("[VcActionMenu] The menu has no menu items: put `VcMenuItem` rows in the default slot.");
+  }
+
+  // The list's keys skip it, and Tab closes the menu, so the keyboard cannot reach it.
+  if (getListRoot()?.querySelector(':is(button, a):not([role="menuitem"])')) {
+    Logger.warn(
+      "[VcActionMenu] A button or link in the menu is not a menu item: use `VcMenuItem` or `VcProductActionsButton`.",
+    );
   }
 }
 

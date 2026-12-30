@@ -1,6 +1,8 @@
 @use "@/ui-kit/styles/eyebrow" as *;
+@use "@/ui-kit/styles/product-card-compact" as *;
 
 .vc-product-card {
+  $self: &;
   $background: "";
   $grid: "";
   $list: "";
@@ -9,6 +11,9 @@
   $withStatus: "";
   $withEyebrowOnly: "";
   $plainList: "";
+  $compact: "";
+  $compactList: "";
+  $withMenu: "";
 
   $hasActions: ":has(.vc-product-actions)";
   $hasVendor: ":has(.vc-product-vendor)";
@@ -16,6 +21,8 @@
   $hasPrice: ":has(.vc-product-price:not(.vc-product-total))";
   $hasTotal: ":has(.vc-product-total)";
   $hasAddToCart: ":has(.vc-add-to-cart, .vc-variations-button)";
+
+  $hasPurchaseLine: ":has(.vc-product-price, .vc-add-to-cart, .vc-variations-button, .vc-quantity-stepper, .vc-product-button)";
 
   $hasTitleOnly: ":has(.vc-product-title:only-child)";
   $hasTitleVendorOnly: ":has(.vc-product-vendor:first-child:nth-last-child(2)~.vc-product-title), &:has(.vc-product-title:first-child:nth-last-child(2)~.vc-product-vendor)";
@@ -56,6 +63,21 @@
 
   &--view-mode--list:not(#{$withEyebrow}, #{$withStatus}) {
     $plainList: &;
+  }
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+    }
+  }
+
+  // Only a list row gets the modifier; the pair is as specific as the list rules below, so the later one wins.
+  &--view-mode--list#{$compact} {
+    $compactList: &;
+  }
+
+  &--with-menu {
+    $withMenu: &;
   }
 
   &--background {
@@ -242,6 +264,58 @@
       }
     }
 
+    // The compact row. It repeats the selectors of the rows of fewer parts, or they would keep their own two columns.
+    #{$compactList} & {
+      @include product-card-compact {
+        // The 1fr row takes what is left of the photo's height, so the product's lines stay together at the top.
+        grid-template-columns: min-content minmax(0, 1fr) auto 0;
+        grid-template-rows: auto auto auto 1fr;
+
+        &,
+        &#{$hasTitleOnly},
+        &#{$hasTitleVendorOnly},
+        &#{$hasTitlePriceOnly},
+        &#{$hasTitleAddToCartOnly},
+        &#{$hasTitleProductButtonOnly} {
+          grid-template-areas:
+            "media   eyebrow    eyebrow     menu"
+            "media   title      title       menu"
+            "media   vendor     vendor      vendor"
+            "media   properties properties  properties"
+            "divider divider    divider     divider"
+            "price   price      add-to-cart add-to-cart"
+            "status  status     status      status";
+          grid-auto-rows: auto;
+
+          // A narrow phone has no room for a price beside the control.
+          @container (width < theme("containers.xs")) {
+            grid-template-areas:
+              "media       eyebrow     eyebrow     menu"
+              "media       title       title       menu"
+              "media       vendor      vendor      vendor"
+              "media       properties  properties  properties"
+              "divider     divider     divider     divider"
+              "price       price       price       price"
+              "add-to-cart add-to-cart add-to-cart add-to-cart"
+              "status      status      status      status";
+          }
+        }
+
+        &#{$hasPurchaseLine}::before {
+          grid-area: divider;
+
+          @apply content-[''] my-3 border-t border-neutral-200;
+        }
+      }
+    }
+
+    // Without ⋮ its column is 0 wide, or the control would widen it and take the room from the name.
+    #{$compactList}#{$withMenu} & {
+      @include product-card-compact {
+        grid-template-columns: min-content minmax(0, 1fr) auto auto;
+      }
+    }
+
     #{$item} & {
       @apply grid items-center;
 
@@ -343,6 +417,12 @@
         @apply grid auto-rows-min min-w-0 items-center;
       }
     }
+
+    #{$compactList} & {
+      @include product-card-compact {
+        @apply contents;
+      }
+    }
   }
 
   &__eyebrow {
@@ -356,6 +436,13 @@
       grid-area: eyebrow;
 
       @apply mb-1;
+    }
+
+    // A badge goes to its own line rather than cut the maker's name.
+    #{$compactList} & {
+      @include product-card-compact {
+        @apply flex-wrap gap-y-0.5;
+      }
     }
   }
 
@@ -373,6 +460,12 @@
 
       @container (min-width: theme("containers.4xl")) {
         @apply mt-0 ms-3 w-28;
+      }
+    }
+
+    #{$compactList} & {
+      @include product-card-compact {
+        @apply mt-3 border-t border-dashed border-neutral-200 pt-2.5;
       }
     }
   }
@@ -404,7 +497,66 @@
     }
   }
 
+  &__menu {
+    @apply hidden;
+
+    #{$compactList} & {
+      @include product-card-compact {
+        // Down to the 1fr row: a button taller than a one-line name would push the lines under the name down.
+        grid-column: menu;
+        grid-row: eyebrow-start / properties-end;
+
+        @apply block -mt-1 -me-1.5 ms-2 self-start;
+      }
+    }
+  }
+
   &__expander {
     @apply grow order-5;
+  }
+
+  // The places and sizes of a compact row's parts. The part's own list rules start from the card too, so these go
+  // through the wrapper to win over them.
+  #{$compactList} > &__wrapper {
+    @include product-card-compact {
+      .vc-product-image {
+        @apply size-14;
+      }
+
+      .vc-product-properties {
+        @apply mt-0.5 flex min-w-0 flex-row flex-wrap gap-x-3 gap-y-0.5 self-start empty:hidden;
+      }
+
+      .vc-product-price {
+        --vc-product-price-line-height: 1.375rem;
+
+        @apply me-3 mt-0 self-center;
+      }
+
+      .vc-add-to-cart,
+      .vc-product-button,
+      .vc-quantity-stepper {
+        @apply mt-0 w-48 max-w-full justify-self-end;
+
+        @container (width < theme("containers.xs")) {
+          @apply mt-2;
+        }
+      }
+
+      .vc-add-to-cart--hide-button,
+      .vc-quantity-stepper {
+        @apply w-32;
+      }
+    }
+  }
+
+  // ⋮ has the quick actions: one set of them is shown, focusable and read.
+  #{$compactList}#{$withMenu} > &__wrapper {
+    @include product-card-compact {
+      .vc-product-actions,
+      > #{$self}__actions {
+        @apply hidden;
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { VcActionMenu, VcButton, VcMenuItem } from "..";
+import { VcActionMenu, VcButton, VcMenuItem, VcProductActionsButton } from "..";
 import { VcModal } from "../../organisms";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
@@ -106,6 +106,26 @@ export const WithDisabledItem: StoryType = {
     template: WITH_DISABLED_ITEM(BIND_ARGS),
   }),
   parameters: source(WITH_DISABLED_ITEM(LABEL)),
+};
+
+const WITH_PRODUCT_ACTIONS = (props: string) => `<VcActionMenu ${props}>
+  <VcProductActionsButton
+    icon="heart"
+    :active="isInList"
+    :aria-label="isInList ? 'Remove from list' : 'Add to list'"
+    @click="isInList = !isInList"
+  />
+  <VcProductActionsButton icon="compare" aria-label="Add to compare" />
+</VcActionMenu>`;
+
+/** The same buttons that are icons on a product card are rows here. */
+export const WithProductActionsButtons: StoryType = {
+  render: (args) => ({
+    components: { VcActionMenu, VcProductActionsButton },
+    setup: () => ({ args, isInList: ref(false) }),
+    template: WITH_PRODUCT_ACTIONS(BIND_ARGS),
+  }),
+  parameters: source(WITH_PRODUCT_ACTIONS('aria-label="Actions for Oak table"')),
 };
 
 const INSIDE_SCROLL_CONTAINER = (props: string) => `<ul class="h-24 w-64 overflow-auto border border-neutral-200">

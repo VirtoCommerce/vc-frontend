@@ -1,9 +1,10 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
 import { createI18n } from "vue-i18n";
 import { VcActionMenu, VcButton, VcMenuItem, VcPopover } from "@/ui-kit/components/molecules";
 import { POPOVER_HOST_ID } from "@/ui-kit/constants";
+import { Logger } from "@/ui-kit/utilities/logger";
 import type { MockInstance } from "vitest";
 
 const DEFAULT_LABEL = "Default actions";
@@ -425,6 +426,18 @@ describe("VcActionMenu", () => {
       await open(wrapper);
 
       expect(warn.mock.calls).toEqual([[expect.stringContaining("VcMenuItem")]]);
+    });
+
+    it("warns once about a button that is not a menu item", async () => {
+      const loggerWarn = vi.spyOn(Logger, "warn").mockImplementation(() => undefined);
+      onTestFinished(() => loggerWarn.mockRestore());
+      const wrapper = mountMenu(`${ITEMS}<button type="button">Compare</button>`);
+
+      await open(wrapper);
+      await open(wrapper);
+      await open(wrapper);
+
+      expect(loggerWarn.mock.calls).toEqual([[expect.stringContaining("is not a menu item")]]);
     });
 
     it("warns once about a custom trigger without a name", async () => {

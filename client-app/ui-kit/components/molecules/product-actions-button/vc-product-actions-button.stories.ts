@@ -1,4 +1,4 @@
-import { VcProductActionsButton } from "..";
+import { VcActionMenu, VcProductActionsButton } from "..";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
 const meta: Meta<typeof VcProductActionsButton> = {
@@ -199,6 +199,28 @@ export const AllStates: StoryType = {
     docs: {
       description: {
         story: "Demonstrates all button states: default, active, disabled, and loading.",
+      },
+    },
+  },
+};
+
+const IN_MENU = `<VcActionMenu aria-label="Actions for Oak table">
+  <VcProductActionsButton icon="heart" active aria-label="Remove from list" />
+  <VcProductActionsButton icon="compare" aria-label="Add to compare" />
+  <VcProductActionsButton icon="bell" disabled aria-label="Notify me" />
+</VcActionMenu>`;
+
+export const InActionMenu: StoryType = {
+  render: () => ({
+    components: { VcActionMenu, VcProductActionsButton },
+    template: IN_MENU,
+  }),
+  parameters: {
+    docs: {
+      source: { code: IN_MENU },
+      description: {
+        story:
+          "In a `VcActionMenu` the button is a menu row: the icon with the label as its text. Change the label with the state, because a row has no `aria-pressed`.",
       },
     },
   },

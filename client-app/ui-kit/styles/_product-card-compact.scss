@@ -1,0 +1,11 @@
+// Where a compact list row of VcProductCard takes its phone look: the card, its title, the badges on its photo and its
+// loading row switch at the same width. `screen` keeps it out of print: a printed page is narrower than `lg` too.
+// `<`, not the line item's `<=`: the card's wide layout starts at containers.2xl, the line item's above it.
+// A theme that repeats this condition by hand must keep it in sync with this mixin.
+@mixin product-card-compact {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width < theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
