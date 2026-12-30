@@ -8,6 +8,7 @@ export * from "./composables";
 export * from "./date";
 export * from "./geo";
 export * from "./identity-errors";
+export * from "./initials";
 export * from "./line-items";
 export * from "./logger";
 export * from "./menu";

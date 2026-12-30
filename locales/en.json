@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Actions",
+      "actions_for": "Actions for {name}",
       "notifications": "Notifications",
       "user_name": "Username",
       "password": "Password",
@@ -355,6 +356,7 @@
           "switching_back": "Switching back…",
           "no_results": "No results found",
           "organization_locked_tooltip": "This organization is locked. Contact your administrator for access.",
+          "organization_switch_refused": "You cannot switch to {organizationName}",
           "search_organizations": "Search organizations",
           "dark_mode": {
             "system": "Theme: auto",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Your account has been temporarily locked. Please try again later.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Your access to this organization has been blocked. Please contact your organization administrator",
+          "invalid_organization_id": "You cannot switch to this organization",
+          "user_invitation_pending_in_organization": "Your invitation to this organization has not been accepted yet",
+          "user_is_rejected_in_organization": "Your access to this organization has been rejected. Please contact your organization administrator",
+          "user_is_removed_from_organization": "Your access to this organization has been removed",
           "user_cannot_login_in_store": "Access denied. You cannot sign in to the current store",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "User not found. Ensure you've entered the correct information",
@@ -616,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Organization invitations",
         "accept_button": "Accept",
+        "accept_button_label": "Accept the invitation from {name}",
         "reject_button": "Decline",
+        "reject_button_label": "Decline the invitation from {name}",
         "invite_accepted": "Invitation accepted",
         "invite_rejected": "Invitation declined",
         "action_failed": "Something went wrong. Please try again"
@@ -663,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "Expires",
+        "expires_on": "Expires {date}",
         "click_to_copy": "Click to copy",
         "clipboard_success": "Coupon copied successfully",
         "tap_to_copy": "Tap to copy"
@@ -1059,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Selected",
         "title": "Select payment method"
       },
       "select_address_modal": {
@@ -1204,7 +1214,8 @@
         "remove_list_button": "Remove list",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "No items | {n} item | {n} items"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
@@ -1486,6 +1497,124 @@
         "info_message": "Stay&nbsp;connected&nbsp;to&nbsp;B2B&nbsp;store&nbsp;news!",
         "email_placeholder": "Your email",
         "subscribe_button": "Subscribe"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "One catalog · many verified suppliers",
+        "title": "Source electronics the way your business buys.",
+        "subtitle": "Real-time stock across authorized distributors, your contract pricing from search to invoice, and next-day fulfillment on everything held locally.",
+        "browse_catalog": "Browse catalog",
+        "request_quote": "Request a quote",
+        "notches": {
+          "search": {
+            "title": "Search or browse the full catalog",
+            "text": "By product, brand or your own SKU"
+          },
+          "guest_cart": {
+            "title": "Build a cart as a guest",
+            "text": "It carries over when you sign in"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Authorized distributor network",
+        "title": "Shop by supplier",
+        "authorized": "Authorized distributor",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84,000+",
+            "label": "SKUs in the catalog"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Authorized suppliers"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Fulfillment on in-stock lines"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Browse the assortment",
+        "title": "Shop by category",
+        "all_categories": "All categories",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Crowd favorites",
+            "meta": "Smart home gadgets to home theater — plugged in, paired and ready to ship"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Top selling",
+            "meta": "5G smartphones to car holders — cased, charged and ready to ship in bulk."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Shop without an account",
+        "title": "Popular with buyers",
+        "see_all": "See all"
+      },
+      "why_buy": {
+        "eyebrow": "Why buy from us",
+        "title": "Straightforward terms, real inventory",
+        "cards": {
+          "stock": {
+            "title": "Real-time stock",
+            "text": "Quantity on hand per warehouse, with the lead time when it has to be sourced."
+          },
+          "pricing": {
+            "title": "Contract pricing everywhere",
+            "text": "Your negotiated price shows from search to invoice, tax and freight included."
+          },
+          "fulfillment": {
+            "title": "Next-day fulfillment",
+            "text": "In-stock orders ship same day, with manufacturer warranty and free returns within 30 days."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "What it changes",
+        "title": "Monday morning, in numbers",
+        "stats": {
+          "reorder": {
+            "value": "2 clicks",
+            "label": "To reorder last month's delivery, line quantities included"
+          },
+          "trail": {
+            "value": "1 trail",
+            "label": "From a saved list to a placed order with an approval history"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Of prices shown are your contract prices, tax and freight included"
+          },
+          "calls": {
+            "value": "0 calls",
+            "label": "Ordering, tracking and document lookup — no phone tree"
+          }
+        },
+        "quote": {
+          "text": "“We stopped keeping a spreadsheet of prices — the site shows ours.”",
+          "name": "Procurement lead",
+          "role": "Facilities group · 6 sites"
+        }
+      },
+      "brands": {
+        "eyebrow": "Authorized distributor for"
+      },
+      "cta": {
+        "title": "Become a customer",
+        "text": "Contract pricing, agreed payment terms and PO checkout — usually approved within one business day.",
+        "become_customer": "Become a customer",
+        "talk_to_sales": "Talk to sales"
       }
     },
     "forgot_password": {
@@ -1853,7 +1982,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Add new"
+          "add_new_address_mobile": "Add new",
+          "save_logo": "Save company logo"
         },
         "empty_states": {
           "no_addresses": {
@@ -1880,6 +2010,7 @@
           "invite_members": "Invite members",
           "invite": "Invite",
           "reset_search": "Reset search",
+          "remove_filter": "Remove filter: {value}",
           "edit_role": "Edit role",
           "login_on_behalf": "Login on behalf",
           "block_user": "Block user",

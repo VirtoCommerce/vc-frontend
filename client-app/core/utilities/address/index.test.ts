@@ -1,8 +1,58 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { toInputAddress, getAddressName, isEqualAddresses, isMemberAddressType, stringifyAddress } from "./index";
+import {
+  toInputAddress,
+  getAddressee,
+  getAddressName,
+  getAddressRecipient,
+  isEqualAddresses,
+  isMemberAddressType,
+  splitAddress,
+  stringifyAddress,
+} from "./index";
 import type { AnyAddressType } from "../../types";
 import type { MemberAddressType, InputMemberAddressType, OrderAddressType } from "@/core/api/graphql/types";
+
+describe("getAddressRecipient", () => {
+  it.each([
+    [{ firstName: "Ann", lastName: "Lee", name: "Office" }, "Ann Lee"],
+    [{ firstName: "", lastName: undefined, name: "Office" }, "Office"],
+    [{}, ""],
+  ])("names %o as %s", (address, expected) => {
+    expect(getAddressRecipient(address)).toBe(expected);
+  });
+});
+
+describe("getAddressee", () => {
+  it.each([
+    [{ firstName: "Ann", lastName: "Lee", name: "Office", organization: "Acme" }, "Ann Lee"],
+    [{ firstName: "", name: "Office", organization: "Acme" }, "Office"],
+    [{ firstName: "", name: "", organization: "Acme" }, "Acme"],
+    [{}, ""],
+  ])("names %o as %s", (address, expected) => {
+    expect(getAddressee(address)).toBe(expected);
+  });
+});
+
+describe("splitAddress", () => {
+  const empty = { line1: "", postalCode: "" };
+  const street = { line1: "Main st 1", line2: "Suite 5" };
+  const locality = { city: "Austin", regionName: "Texas" };
+
+  it.each([
+    ["the city and the region", { ...street, ...locality }, "Austin, Texas", ["Main st 1, Suite 5", "USA, 78701"]],
+    ["the region alone", { ...street, regionName: "Texas" }, "Texas", ["Main st 1, Suite 5", "USA, 78701"]],
+    ["the street without them", street, "Main st 1, Suite 5", ["USA, 78701"]],
+    ["the country without a street too", {}, "USA, 78701", []],
+  ])("titles the address with %s", (_, parts, title, lines) => {
+    expect(splitAddress({ ...empty, postalCode: "78701", ...parts }, "USA")).toEqual({ title, lines });
+  });
+
+  it("leaves no empty line", () => {
+    expect(splitAddress({ ...empty, ...locality })).toEqual({ title: "Austin, Texas", lines: [] });
+    expect(splitAddress(empty)).toEqual({ title: "", lines: [] });
+  });
+});
 
 describe("toInputAddress", () => {
   it("should convert a AnyAddressType to InputMemberAddressType correctly", () => {

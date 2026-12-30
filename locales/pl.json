@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Akcje",
+      "actions_for": "Akcje: {name}",
       "notifications": "Powiadomienia",
       "user_name": "Nazwa użytkownika",
       "password": "Hasło",
@@ -355,6 +356,7 @@
           "switching_back": "Powrót…",
           "no_results": "Nie znaleziono wyników",
           "organization_locked_tooltip": "Ta organizacja jest zablokowana. Skontaktuj się z administratorem, aby uzyskać dostęp.",
+          "organization_switch_refused": "Nie możesz przełączyć się na organizację {organizationName}",
           "search_organizations": "Szukaj organizacji",
           "dark_mode": {
             "system": "Motyw: automatyczny",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Twoje konto zostało tymczasowo zablokowane. Proszę spróbować ponownie później",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Twój dostęp do tej organizacji został zablokowany. Skontaktuj się z administratorem organizacji",
+          "invalid_organization_id": "Nie możesz przełączyć się na tę organizację",
+          "user_invitation_pending_in_organization": "Twoje zaproszenie do tej organizacji nie zostało jeszcze przyjęte",
+          "user_is_rejected_in_organization": "Twój dostęp do tej organizacji został odrzucony. Skontaktuj się z administratorem organizacji",
+          "user_is_removed_from_organization": "Twój dostęp do tej organizacji został usunięty",
           "user_cannot_login_in_store": "Dostęp zabroniony. Nie możesz się zalogować do bieżącego sklepu",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Nie znaleziono użytkownika. Proszę upewnić się, że wprowadziłeś poprawne informacje",
@@ -616,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Zaproszenia do organizacji",
         "accept_button": "Akceptuj",
+        "accept_button_label": "Akceptuj zaproszenie od organizacji {name}",
         "reject_button": "Odrzuć",
+        "reject_button_label": "Odrzuć zaproszenie od organizacji {name}",
         "invite_accepted": "Zaproszenie zaakceptowane",
         "invite_rejected": "Zaproszenie odrzucone",
         "action_failed": "Coś poszło nie tak. Spróbuj ponownie"
@@ -663,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "Wygasa",
+        "expires_on": "Wygasa {date}",
         "click_to_copy": "Kliknij, aby skopiować",
         "clipboard_success": "Kupon pomyślnie skopiowany",
         "tap_to_copy": "Dotknij, aby skopiować"
@@ -1059,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Wybrano",
         "title": "Wybierz metodę płatności"
       },
       "select_address_modal": {
@@ -1204,7 +1214,8 @@
         "remove_list_button": "Usuń listę",
         "make_private_button": "Uczyń prywatną",
         "share_button": "Udostępnij",
-        "last_modified_label": "Ostatnia modyfikacja: {date}"
+        "last_modified_label": "Ostatnia modyfikacja: {date}",
+        "items_count": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"
       },
       "list_details": {
         "add_all_to_cart_button": "Dodaj wszystko do koszyka",
@@ -1486,6 +1497,124 @@
         "info_message": "Pozostań&nbsp;połączony&nbsp;z&nbsp;nowościami sklepu B2B!",
         "email_placeholder": "Twój e-mail",
         "subscribe_button": "Subskrybuj"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Jeden katalog · wielu zweryfikowanych dostawców",
+        "title": "Pozyskuj elektronikę tak, jak kupuje Twoja firma.",
+        "subtitle": "Informacje o stanie magazynowym w czasie rzeczywistym u autoryzowanych dystrybutorów, Twoje ceny kontraktowe od wyszukiwania do faktury i dostawa następnego dnia wszystkiego, co jest na stanie lokalnie.",
+        "browse_catalog": "Przeglądaj katalog",
+        "request_quote": "Poproś o ofertę",
+        "notches": {
+          "search": {
+            "title": "Wyszukaj lub przejrzyj cały katalog",
+            "text": "Według produktu, marki lub własnego SKU"
+          },
+          "guest_cart": {
+            "title": "Zbuduj koszyk jako gość",
+            "text": "Przenosi się po zalogowaniu"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Sieć autoryzowanych dystrybutorów",
+        "title": "Kupuj według dostawcy",
+        "authorized": "Autoryzowany dystrybutor",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU w katalogu"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Autoryzowani dostawcy"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Dostawa linii w magazynie"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Przeglądaj asortyment",
+        "title": "Kupuj według kategorii",
+        "all_categories": "Wszystkie kategorie",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Ulubione przez klientów",
+            "meta": "Od inteligentnych gadżetów domowych po kino domowe — podłączone, sparowane i gotowe do wysyłki"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Najlepiej sprzedające się",
+            "meta": "Od smartfonów 5G po uchwyty samochodowe — zapakowane, naładowane i gotowe do masowej wysyłki."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Kupuj bez konta",
+        "title": "Popularne wśród kupujących",
+        "see_all": "Zobacz wszystko"
+      },
+      "why_buy": {
+        "eyebrow": "Dlaczego warto u nas kupować",
+        "title": "Proste warunki, rzeczywisty stan magazynowy",
+        "cards": {
+          "stock": {
+            "title": "Informacje o stanie magazynowym w czasie rzeczywistym",
+            "text": "Ilość na stanie w każdym magazynie, z czasem realizacji, gdy trzeba ją pozyskać."
+          },
+          "pricing": {
+            "title": "Ceny kontraktowe wszędzie",
+            "text": "Twoja negocjowana cena jest widoczna od wyszukiwania do faktury, w tym podatki i fracht."
+          },
+          "fulfillment": {
+            "title": "Dostawa następnego dnia",
+            "text": "Zamówienia w magazynie są wysyłane tego samego dnia, z gwarancją producenta i bezpłatnymi zwrotami w ciągu 30 dni."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Co to zmienia",
+        "title": "Poniedziałkowy poranek, w liczbach",
+        "stats": {
+          "reorder": {
+            "value": "2 kliknięcia",
+            "label": "Aby ponownie zamówić dostawę z zeszłego miesiąca, w tym ilości linii"
+          },
+          "trail": {
+            "value": "1 ścieżka",
+            "label": "Od zapisanej listy do złożonego zamówienia z historią zatwierdzeń"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Cen widocznych to Twoje ceny kontraktowe, w tym podatki i fracht"
+          },
+          "calls": {
+            "value": "0 połączeń",
+            "label": "Zamawianie, śledzenie i wyszukiwanie dokumentów — bez drzewa telefonicznego"
+          }
+        },
+        "quote": {
+          "text": "„Przestaliśmy prowadzić arkusz kalkulacyjny z cenami — strona pokazuje nasze.”",
+          "name": "Kierownik ds. zaopatrzenia",
+          "role": "Grupa ds. obiektów · 6 lokalizacji"
+        }
+      },
+      "brands": {
+        "eyebrow": "Autoryzowany dystrybutor dla"
+      },
+      "cta": {
+        "title": "Zostań klientem",
+        "text": "Ceny kontraktowe, uzgodnione warunki płatności i płatność PO — zazwyczaj zatwierdzane w ciągu jednego dnia roboczego.",
+        "become_customer": "Zostań klientem",
+        "talk_to_sales": "Porozmawiaj ze sprzedażą"
       }
     },
     "forgot_password": {
@@ -1853,7 +1982,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Dodaj nowy"
+          "add_new_address_mobile": "Dodaj nowy",
+          "save_logo": "Zapisz logo firmy"
         },
         "empty_states": {
           "no_addresses": {
@@ -1880,6 +2010,7 @@
           "invite_members": "Zaproś członków",
           "invite": "Zaproś",
           "reset_search": "Resetuj wyszukiwanie",
+          "remove_filter": "Usuń filtr: {value}",
           "edit_role": "Edytuj rolę",
           "login_on_behalf": "Zaloguj się w imieniu",
           "block_user": "Zablokuj użytkownika",

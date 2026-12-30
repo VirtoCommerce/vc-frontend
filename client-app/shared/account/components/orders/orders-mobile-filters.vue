@@ -1,5 +1,11 @@
 <template>
-  <VcButton v-bind="$attrs" :disabled="loading" icon @click="filtersVisible = true">
+  <VcButton
+    :aria-label="$t('common.buttons.filters')"
+    v-bind="$attrs"
+    :disabled="loading"
+    icon
+    @click="filtersVisible = true"
+  >
     <VcIcon name="filter" />
 
     <span>{{ $t("common.buttons.filters") }}</span>
@@ -25,7 +31,7 @@
     <template #footer>
       <VcButton
         :disabled="isFilterEmpty && !isFilterDirty"
-        class="me-auto"
+        class="orders-mobile-filters__reset"
         color="secondary"
         variant="outline"
         size="sm"
@@ -93,3 +99,11 @@ function handleReset() {
   filtersVisible.value = false;
 }
 </script>
+
+<style lang="scss">
+.orders-mobile-filters {
+  &__reset {
+    @apply me-auto;
+  }
+}
+</style>

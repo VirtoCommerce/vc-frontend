@@ -1,194 +1,142 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { nextTick } from "vue";
 import { createI18n } from "vue-i18n";
-import enMessages from "@/ui-kit/locales/en.json";
+import { XApiPermissions } from "@/core/enums";
+import { useExtensionRegistry } from "@/shared/common/composables/extensionRegistry/useExtensionRegistry";
 import CompanyInfo from "./info.vue";
+import ExtensionPointList from "@/shared/common/components/extension-point-list.vue";
 
 // Everything a vi.mock factory reaches for must live in the hoisted block — the factories run before this module's
 // own top-level bindings exist.
 const mocks = await vi.hoisted(async () => {
-  const { computed, defineComponent, h, ref } = await import("vue");
-
-  const files = ref<FileType[]>([]);
+  const { defineComponent, h, ref } = await import("vue");
 
   return {
-    files,
-    uploadedFiles: computed(() => files.value.filter((file) => file.status === "uploaded")),
-    fileOptions: ref({ allowedExtensions: [] as string[], maxFileSize: 0, maxFileCount: 0, unavailable: false }),
-    fetchFileOptions: vi.fn(),
-    uploadFiles: vi.fn(),
-    FilePicker: defineComponent({
-      name: "FilePickerStub",
-      props: { disabled: Boolean, files: { type: Array, default: () => [] } },
-      emits: { addFiles: (items: INewFile[]) => Array.isArray(items) },
-
-      setup:
-        (props, { slots }) =>
-        () =>
-          h("div", [
-            slots.custom?.({ openFilePicker: vi.fn(), onFileDrop: vi.fn(), disabled: props.disabled }),
-            slots.default?.(),
-          ]),
+    organization: ref<{ id: string; name: string } | null>(null),
+    loadingUser: ref(false),
+    permissions: ref<string[]>([]),
+    NameEditor: defineComponent({
+      props: { organizationId: String, name: String, editable: Boolean, loading: Boolean },
+      setup: () => () => h("div"),
     }),
-    Empty: defineComponent({ setup: () => () => h("div") }),
-  };
-});
-
-vi.mock("@/core/composables", async () => {
-  const { ref } = await import("vue");
-  return {
-    usePageHead: vi.fn(),
-    useWhiteLabeling: () => ({
-      whiteLabelingLogoUrl: ref(""),
-      fetchWhiteLabelingSettings: vi.fn(),
-      isOrganizationLogoUploaded: ref(false),
+    LogoEditor: defineComponent({
+      props: { organizationId: String, loading: Boolean },
+      setup: () => () => h("div"),
+    }),
+    Addresses: defineComponent({
+      props: { organizationId: String, editable: Boolean },
+      setup: () => () => h("div"),
     }),
   };
 });
 
-vi.mock("@/shared/account", async () => {
-  const { ref } = await import("vue");
-  return {
-    AddressDropdownMenu: mocks.Empty,
-    useUser: () => ({
-      loading: ref(false),
-      organization: ref({ id: "org-1", name: "Acme" }),
-      checkPermissions: () => true,
-    }),
-  };
-});
+vi.mock("@/core/composables", () => ({ usePageHead: vi.fn() }));
 
-vi.mock("@/shared/company", async () => {
-  const { ref } = await import("vue");
-  return {
-    AddOrUpdateCompanyAddressModal: mocks.Empty,
-    useCurrentOrganizationAddresses: () => ({
-      addresses: ref([]),
-      sort: ref({ column: "", direction: "" }),
-      page: ref(1),
-      pages: ref(1),
-      removeAddresses: vi.fn(),
-      addOrUpdateAddresses: vi.fn(),
-      addAddressToFavorite: vi.fn(),
-      removeAddressFromFavorite: vi.fn(),
-      loading: ref(false),
-    }),
-    useOrganization: () => ({ loading: ref(false), updateOrganization: vi.fn() }),
-    useOrganizationLogo: () => ({ loading: ref(false), updateLogo: vi.fn() }),
-  };
-});
+vi.mock("@/shared/account", () => ({
+  useUser: () => ({
+    loading: mocks.loadingUser,
+    organization: mocks.organization,
+    checkPermissions: (permission: string) => mocks.permissions.value.includes(permission),
+  }),
+}));
 
-vi.mock("@/shared/files", async () => {
-  const { ref } = await import("vue");
-  return {
-    useFiles: () => ({
-      files: mocks.files,
-      uploadedFiles: mocks.uploadedFiles,
-      addFiles: (items: INewFile[]) => mocks.files.value.push(...items),
-      validateFiles: vi.fn(),
-      uploadFiles: mocks.uploadFiles,
-      removeFiles: vi.fn(),
-      fetchOptions: mocks.fetchFileOptions,
-      options: mocks.fileOptions,
-      hasFailedFiles: ref(false),
-    }),
-  };
-});
+vi.mock("@/shared/company/components/company-addresses.vue", () => ({ default: mocks.Addresses }));
+vi.mock("@/shared/company/components/company-logo-editor.vue", () => ({ default: mocks.LogoEditor }));
+vi.mock("@/shared/company/components/company-name-editor.vue", () => ({ default: mocks.NameEditor }));
 
-vi.mock("@/shared/modal", () => ({ useModal: () => ({ openModal: vi.fn(), closeModal: vi.fn() }) }));
-vi.mock("@/shared/notification", () => ({ useNotifications: () => ({ warning: vi.fn() }) }));
-vi.mock("@/ui-kit/components", () => ({ VcConfirmationModal: mocks.Empty }));
-
-const SLOT = { template: "<div><slot /></div>" };
-
-function newFile(name: string): INewFile {
-  return { name, size: 1, contentType: "image/png", status: "new", progress: 0, file: new File([], name) };
-}
+const i18n = createI18n({ legacy: false, locale: "en", messages: { en: {} }, missingWarn: false, fallbackWarn: false });
 
 function mountPage() {
   const errorHandler = vi.fn();
-  const i18n = createI18n({ locale: "en", legacy: false, messages: { en: enMessages }, missingWarn: false });
 
   const wrapper = mount(CompanyInfo, {
     global: {
       plugins: [i18n],
       config: { errorHandler },
-      stubs: {
-        VcFilePicker: mocks.FilePicker,
-        VcWidget: SLOT,
-        VcLabel: SLOT,
-        VcTypography: SLOT,
-        VcInput: true,
-        VcButton: true,
-        VcImage: true,
-        VcAlert: true,
-        VcTable: true,
-        VcEmptyView: true,
-      },
+      components: { ExtensionPointList },
+      stubs: { VcTypography: true },
     },
   });
 
-  return { wrapper, errorHandler, picker: () => wrapper.findComponent(mocks.FilePicker) };
+  return {
+    wrapper,
+    errorHandler,
+    nameEditor: () => wrapper.findComponent(mocks.NameEditor),
+    logoEditor: () => wrapper.findComponent(mocks.LogoEditor),
+    addresses: () => wrapper.findComponent(mocks.Addresses),
+  };
 }
 
+enableAutoUnmount(afterEach);
+
 beforeEach(() => {
-  mocks.files.value = [];
-  mocks.fileOptions.value = { allowedExtensions: [], maxFileSize: 0, maxFileCount: 0, unavailable: false };
-  vi.resetAllMocks();
+  mocks.organization.value = { id: "org-1", name: "Acme" };
+  mocks.loadingUser.value = false;
+  mocks.permissions.value = [XApiPermissions.CanEditOrganization];
 });
 
 describe("company info page", () => {
-  it("renders the logo requirements after the file options load, without an i18n error", async () => {
-    mocks.fetchFileOptions.mockImplementation(async () => {
-      await Promise.resolve();
-      mocks.fileOptions.value = { ...mocks.fileOptions.value, allowedExtensions: [".jpg", ".png"], maxFileSize: 1024 };
+  it("renders a widget registered for the page", () => {
+    const { register, unregister } = useExtensionRegistry();
+    onTestFinished(() => unregister("companyInfo", "test-widget"));
+    register("companyInfo", "test-widget", {
+      component: { template: `<div data-test-id="plugin-widget" />` },
     });
 
-    const { wrapper, errorHandler } = mountPage();
-    await flushPromises();
+    const { wrapper } = mountPage();
+
+    expect(wrapper.find("[data-test-id='plugin-widget']").exists()).toBe(true);
+  });
+
+  it("gives the organization to its blocks", () => {
+    const { nameEditor, logoEditor, addresses } = mountPage();
+
+    expect(nameEditor().props()).toEqual({ organizationId: "org-1", name: "Acme", editable: true, loading: false });
+    expect(logoEditor().props()).toEqual({ organizationId: "org-1", loading: false });
+    expect(addresses().props()).toEqual({ organizationId: "org-1", editable: true });
+  });
+
+  it("leaves the name and the addresses to read without the edit permission", () => {
+    mocks.permissions.value = [XApiPermissions.CanInviteUsers];
+    const { nameEditor, logoEditor, addresses } = mountPage();
+
+    expect(nameEditor().props("editable")).toBe(false);
+    expect(logoEditor().exists()).toBe(false);
+    expect(addresses().props("editable")).toBe(false);
+  });
+
+  it("blocks the name and the logo while the user is loading", async () => {
+    const { nameEditor, logoEditor } = mountPage();
+
+    mocks.loadingUser.value = true;
+    await nextTick();
+
+    expect(nameEditor().props("loading")).toBe(true);
+    expect(logoEditor().props("loading")).toBe(true);
+  });
+
+  it("removes its blocks when the organization is gone, and leaves them the last id", async () => {
+    const { errorHandler, nameEditor, logoEditor, addresses } = mountPage();
+    const blocks = [nameEditor().vm, logoEditor().vm, addresses().vm];
+
+    mocks.organization.value = null;
+    await nextTick();
 
     expect(errorHandler).not.toHaveBeenCalled();
-    expect(wrapper.text()).toContain("JPG, PNG");
+    expect([nameEditor(), logoEditor(), addresses()].map((block) => block.exists())).toEqual([false, false, false]);
+    expect(blocks.map((block) => block.$props.organizationId)).toEqual(["org-1", "org-1", "org-1"]);
   });
 
-  it("disables the logo picker while any file is uploading", async () => {
-    const { picker } = mountPage();
-    await flushPromises();
+  it("keeps its blocks mounted when the user is loaded again", async () => {
+    const { nameEditor, logoEditor, addresses } = mountPage();
+    const blocks = () => [nameEditor().vm, logoEditor().vm, addresses().vm];
+    const before = blocks();
 
-    expect(picker().props("disabled")).toBe(false);
+    mocks.organization.value = { id: "org-1", name: "Acme Inc" };
+    await nextTick();
 
-    mocks.files.value = [
-      { ...newFile("a.png"), status: "attached", url: "/a.png" },
-      { ...newFile("b.png"), status: "uploading" },
-    ];
-    await flushPromises();
-
-    expect(picker().props("disabled")).toBe(true);
-  });
-
-  it("keeps the page working when the picked logo is not uploaded", async () => {
-    const { picker, errorHandler } = mountPage();
-    await flushPromises();
-
-    mocks.uploadFiles.mockImplementation(() => {
-      mocks.files.value[0].status = "error";
-    });
-    picker().vm.$emit("addFiles", [newFile("too-big.png")]);
-    await flushPromises();
-
-    expect(errorHandler).not.toHaveBeenCalled();
-  });
-
-  it("shows the preview of an uploaded logo", async () => {
-    const { wrapper, picker } = mountPage();
-    await flushPromises();
-
-    mocks.uploadFiles.mockImplementation(() => {
-      Object.assign(mocks.files.value[0], { status: "uploaded", id: "f-1", url: "/logo.png" });
-    });
-    picker().vm.$emit("addFiles", [newFile("logo.png")]);
-    await flushPromises();
-
-    expect(wrapper.findComponent({ name: "VcImage" }).attributes("src")).toBe("/logo.png");
+    expect(nameEditor().props("name")).toBe("Acme Inc");
+    blocks().forEach((block, index) => expect(block).toBe(before[index]));
   });
 });

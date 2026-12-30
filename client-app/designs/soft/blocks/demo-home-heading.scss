@@ -1,0 +1,33 @@
+.demo-home-heading {
+  $inverse: "";
+
+  &--inverse {
+    $inverse: &;
+  }
+
+  &__copy {
+    @apply text-neutral-950;
+
+    #{$inverse} & {
+      @apply text-inherit;
+    }
+  }
+
+  &__eyebrow {
+    @apply mb-1.5 tracking-[0.125rem] text-primary-600;
+
+    #{$inverse} & {
+      color: color-mix(in srgb, currentColor 60%, transparent);
+    }
+  }
+
+  // The kit's soft h2 size below `lg`; the section title's own size from it.
+  &__title {
+    --vc-typography-letter-spacing: -0.0625rem;
+
+    @media (width >= theme("screens.lg")) {
+      --vc-typography-font-size: 1.875rem;
+      --vc-typography-line-height: 2.25rem;
+    }
+  }
+}

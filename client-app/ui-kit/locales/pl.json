@@ -11,6 +11,7 @@
       "deny": "Odmów",
       "filters": "Filtry",
       "ok": "OK",
+      "remove": "Usuń",
       "remove_all": "Usuń wszystko",
       "remove_from_cart": "Usuń z koszyka",
       "remove_selected": "Usuń wybrane",
@@ -40,7 +41,8 @@
       "nav_up": "W górę",
       "nav_down": "W dół",
       "select_item": "Zaznacz {name}",
-      "select_all_items": "Zaznacz wszystkie produkty"
+      "select_all_items": "Zaznacz wszystkie produkty",
+      "item_actions": "Akcje: {name}"
     },
     "calendar": {
       "aria_label": "Kalendarz",
@@ -70,11 +72,13 @@
       "unavailable_date": "Ta data jest niedostępna"
     },
     "labels": {
+      "actions": "Akcje",
       "not_available": "N/D",
       "price_per_item": "Cena za sztukę",
       "product": "Produkt",
       "product_quantity": "Ilość produktu",
       "properties": "Właściwości",
+      "quantity_value": "Ilość: {quantity}",
       "subtotal": "Suma częściowa",
       "toggle_vendor_select": "Przełącz wybór dostawcy",
       "total": "Razem",

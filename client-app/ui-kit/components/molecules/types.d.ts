@@ -5,6 +5,7 @@ declare module "vue" {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   export interface GlobalComponents {
     VcActionInput: typeof Components.VcActionInput;
+    VcActionMenu: typeof Components.VcActionMenu;
     VcAlert: typeof Components.VcAlert;
     VcButton: typeof Components.VcButton;
     VcButtonSeeMoreLess: typeof Components.VcButtonSeeMoreLess;
@@ -32,6 +33,7 @@ declare module "vue" {
     VcFile: typeof Components.VcFile;
     VcFilePicker: typeof Components.VcFilePicker;
     VcInput: typeof Components.VcInput;
+    VcItemCard: typeof Components.VcItemCard;
     /** @deprecated Use VcProductPrice instead */
     VcItemPriceCatalog: typeof Components.VcItemPriceCatalog;
     VcLineItem: typeof Components.VcLineItem;

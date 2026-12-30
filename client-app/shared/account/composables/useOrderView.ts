@@ -25,6 +25,7 @@ export function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undefi
   const payment = computed(() => order.value?.inPayments?.[0]);
   const deliveryAddress = computed(() => shipment.value?.deliveryAddress);
   const pickupLocation = computed(() => shipment.value?.pickupLocation);
+  const isPickup = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
   const billingAddress = computed(() => payment.value?.billingAddress);
 
   const isCancelled = computed(
@@ -42,7 +43,7 @@ export function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undefi
   const paymentMethodName = computed(() => payment.value?.paymentMethod?.name);
 
   const shipToTitle = computed(() =>
-    shipment.value?.shipmentMethodCode === BOPIS_CODE
+    isPickup.value
       ? globals.i18n.global.t("pages.account.order_details.bopis.pickup_address")
       : globals.i18n.global.t("common.titles.shipping_address"),
   );
@@ -56,6 +57,7 @@ export function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undefi
     orderItemsGroupedByVendor,
     deliveryAddress,
     pickupLocation,
+    isPickup,
     billingAddress,
     shipment,
     payment,

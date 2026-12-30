@@ -30,8 +30,8 @@
         </div>
 
         <div class="coupon-item__code">
-          <button type="button" class="coupon-item__code-button" @click="copyCoupon(coupon.couponCode?.toUpperCase())">
-            <span class="coupon-item__code-value">{{ coupon.couponCode?.toUpperCase() }}</span>
+          <button type="button" class="coupon-item__code-button" @click="copyCoupon()">
+            <span class="coupon-item__code-value">{{ couponCode }}</span>
 
             <span class="coupon-item__click-label">
               {{ $t("shared.account.promotion_coupons.click_to_copy") }}
@@ -48,9 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { useClipboard } from "@vueuse/core";
-import { useI18n } from "vue-i18n";
-import { useNotifications } from "@/shared/notification";
+import { useCouponCopy } from "../composables/useCouponCopy";
 import type { PromotionCouponType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -62,22 +60,9 @@ interface IProps {
   compact?: boolean;
 }
 
-withDefaults(defineProps<IProps>(), { compact: false });
+const props = withDefaults(defineProps<IProps>(), { compact: false });
 
-const { t } = useI18n();
-const { copy, isSupported } = useClipboard();
-const notifications = useNotifications();
-
-async function copyCoupon(text?: string) {
-  if (isSupported && text?.trim()) {
-    await copy(text);
-    notifications.success({
-      text: t("shared.account.promotion_coupons.clipboard_success"),
-      duration: 4000,
-      single: true,
-    });
-  }
-}
+const { couponCode, copyCoupon } = useCouponCopy(() => props.coupon.couponCode);
 </script>
 
 <style lang="scss">
@@ -226,7 +211,7 @@ async function copyCoupon(text?: string) {
   }
 
   &__code-value {
-    @apply font-bold uppercase leading-5;
+    @apply font-bold leading-5;
 
     // Not break-words: "anywhere" also lowers the code's min-content width, so a long code wraps inside the
     // w-full button instead of overflowing it.

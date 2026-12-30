@@ -1,0 +1,43 @@
+.demo-home-cta {
+  --vc-widget-bg-color: var(--color-primary-300);
+  --vc-widget-border-color: var(--color-primary-300);
+
+  &__body {
+    --vc-focus-ring-color: var(--color-primary-950);
+
+    @apply text-primary-950;
+  }
+
+  // The kit's dark button reads the preset's colours, not --vc-button-solid-*, so the inverted button sets its own.
+  // Dark presets run the primary ramp different ways, so hover and press tint it towards primary-500, not to a step.
+  &__action--sign-up {
+    @apply border-primary-950 bg-primary-950 text-primary-200;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--color-primary-500) 20%, var(--color-primary-950));
+      background-color: color-mix(in srgb, var(--color-primary-500) 20%, var(--color-primary-950));
+    }
+
+    &:active {
+      border-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--color-primary-950));
+      background-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--color-primary-950));
+    }
+  }
+
+  // The kit's dark tonal hover and press ignore the tonal tokens. The outline button tints the plate towards
+  // primary-200, which lies on the far side of the plate from the label in every dark preset.
+  &__action--sales {
+    &:hover,
+    &:active {
+      @apply text-inherit;
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-primary-200) 50%, transparent);
+    }
+
+    &:active {
+      @apply bg-primary-200;
+    }
+  }
+}

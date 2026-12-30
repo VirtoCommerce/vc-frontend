@@ -25,34 +25,34 @@
       </div>
 
       <div class="wishlist-card__status">
-        <WishlistStatus v-if="isCorporateMember && list.sharingSetting" :sharing-setting="list.sharingSetting" />
+        <WishlistStatus v-if="sharingSetting" :sharing-setting="sharingSetting" />
       </div>
     </div>
 
     <div class="wishlist-card__dropdown">
       <WishlistDropdownMenu
-        v-if="list.sharingSetting?.access === WishlistAccessType.Write"
-        :shareable="isCorporateMember && !!list.sharingSetting?.isOwner"
-        :removable="!!list.sharingSetting?.isOwner"
-        @edit="$emit('settings', $event)"
-        @share="$emit('share', $event)"
-        @remove="$emit('remove', $event)"
+        v-if="isEditable"
+        :aria-label="$t('common.labels.actions_for', { name: list.name })"
+        :shareable="isShareable"
+        :removable="isRemovable"
+        @edit="$emit('settings')"
+        @share="$emit('share')"
+        @remove="$emit('remove')"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { WishlistAccessType } from "@/core/api/graphql/types";
-import { useUser } from "@/shared/account/composables";
+import { useWishlistAccess } from "../composables/useWishlistAccess";
 import WishlistDropdownMenu from "./wishlist-dropdown-menu.vue";
 import WishlistStatus from "./wishlist-status.vue";
 import type { WishlistType } from "@/core/api/graphql/types";
 
 interface IEmits {
-  (event: "settings", triggerElement?: HTMLElement): void;
-  (event: "share", triggerElement?: HTMLElement): void;
-  (event: "remove", triggerElement?: HTMLElement): void;
+  (event: "settings"): void;
+  (event: "share"): void;
+  (event: "remove"): void;
 }
 
 interface IProps {
@@ -61,9 +61,9 @@ interface IProps {
 
 defineEmits<IEmits>();
 
-defineProps<IProps>();
+const props = defineProps<IProps>();
 
-const { isCorporateMember } = useUser();
+const { isEditable, isRemovable, isShareable, sharingSetting } = useWishlistAccess(() => props.list);
 </script>
 
 <style lang="scss">

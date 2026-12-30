@@ -19,3 +19,4 @@ export * from "./slots";
 export * from "./string-array";
 export * from "./text-diff";
 export * from "./variant-compat";
+export * from "./warn-once";

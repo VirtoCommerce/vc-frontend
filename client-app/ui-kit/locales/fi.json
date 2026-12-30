@@ -11,6 +11,7 @@
       "deny": "Hylkää",
       "filters": "Suodattimet",
       "ok": "OK",
+      "remove": "Poista",
       "remove_all": "Poista kaikki",
       "remove_from_cart": "Poista ostoskorista",
       "remove_selected": "Poista valitut",
@@ -40,7 +41,8 @@
       "nav_up": "Ylös",
       "nav_down": "Alas",
       "select_item": "Valitse {name}",
-      "select_all_items": "Valitse kaikki tuotteet"
+      "select_all_items": "Valitse kaikki tuotteet",
+      "item_actions": "Toiminnot: {name}"
     },
     "calendar": {
       "aria_label": "Kalenteri",
@@ -70,11 +72,13 @@
       "unavailable_date": "Tämä päivämäärä ei ole saatavilla"
     },
     "labels": {
+      "actions": "Toiminnot",
       "not_available": "Ei saatavilla",
       "price_per_item": "Hinta per tuote",
       "product": "Tuote",
       "product_quantity": "Tuotteen määrä",
       "properties": "Ominaisuudet",
+      "quantity_value": "Määrä: {quantity}",
       "subtotal": "Välisumma",
       "toggle_vendor_select": "Avaa/sulje myyjän valinta",
       "total": "Yhteensä",

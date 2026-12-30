@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "Toiminnot",
+      "actions_for": "Toiminnot: {name}",
       "notifications": "Ilmoitukset",
       "user_name": "Käyttäjänimi",
       "password": "Salasana",
@@ -355,6 +356,7 @@
           "switching_back": "Palataan…",
           "no_results": "Ei tuloksia",
           "organization_locked_tooltip": "Tämä organisaatio on lukittu. Ota yhteyttä pääkäyttäjääsi saadaksesi pääsyn.",
+          "organization_switch_refused": "Et voi vaihtaa organisaatioon {organizationName}",
           "search_organizations": "Hae organisaatioita",
           "dark_mode": {
             "system": "Teema: automaattinen",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "Tilisi on tilapäisesti lukittu. Yritä uudelleen myöhemmin.",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "Pääsysi tähän organisaatioon on estetty. Ota yhteyttä organisaatiosi järjestelmänvalvojaan",
+          "invalid_organization_id": "Et voi vaihtaa tähän organisaatioon",
+          "user_invitation_pending_in_organization": "Kutsuasi tähän organisaatioon ei ole vielä hyväksytty",
+          "user_is_rejected_in_organization": "Pääsysi tähän organisaatioon on hylätty. Ota yhteyttä organisaatiosi järjestelmänvalvojaan",
+          "user_is_removed_from_organization": "Pääsysi tähän organisaatioon on poistettu",
           "user_cannot_login_in_store": "Pääsy evätty. Et voi kirjautua tähän kauppaan",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "Käyttäjää ei löydy. Tarkista, että olet syöttänyt oikeat tiedot",
@@ -616,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Organisaatiokutsut",
         "accept_button": "Hyväksy",
+        "accept_button_label": "Hyväksy kutsu: {name}",
         "reject_button": "Hylkää",
+        "reject_button_label": "Hylkää kutsu: {name}",
         "invite_accepted": "Kutsu hyväksytty",
         "invite_rejected": "Kutsu hylätty",
         "action_failed": "Jokin meni pieleen. Yritä uudelleen"
@@ -663,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "Vanhenee",
+        "expires_on": "Vanhenee {date}",
         "click_to_copy": "Kopioi napsauttamalla",
         "clipboard_success": "Kuponki kopioitu onnistuneesti",
         "tap_to_copy": "Napauta kopioidaksesi"
@@ -1059,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Valittu",
         "title": "Valitse maksutapa"
       },
       "select_address_modal": {
@@ -1204,7 +1214,8 @@
         "remove_list_button": "Poista lista",
         "make_private_button": "Tee yksityiseksi",
         "share_button": "Jaa",
-        "last_modified_label": "Viimeksi muokattu: {date}"
+        "last_modified_label": "Viimeksi muokattu: {date}",
+        "items_count": "Ei tuotteita | {n} tuote | {n} tuotetta"
       },
       "list_details": {
         "add_all_to_cart_button": "Lisää kaikki ostoskoriin",
@@ -1486,6 +1497,124 @@
         "info_message": "Pysy&nbsp;yhteydessä&nbsp;B2B-kaupan uutisiin!",
         "email_placeholder": "Sähköpostiosoitteesi",
         "subscribe_button": "Tilaa"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "Yksi luettelo · monta todennettua toimittajaa",
+        "title": "Hanki elektroniikkaa yrityksesi tapaan.",
+        "subtitle": "Reaaliaikainen varasto valtuutetuilta jakelijoilta, sopimushintasi hausta laskuun ja seuraavan päivän toimitus kaikelle paikallisesti varastoidulle.",
+        "browse_catalog": "Selaa luetteloa",
+        "request_quote": "Pyydä tarjous",
+        "notches": {
+          "search": {
+            "title": "Hae tai selaa koko luetteloa",
+            "text": "Tuotteen, merkin tai oman SKU:si mukaan"
+          },
+          "guest_cart": {
+            "title": "Luo ostoskori vieraana",
+            "text": "Se säilyy, kun kirjaudut sisään"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "Valtuutettu jakeluverkosto",
+        "title": "Osta toimittajittain",
+        "authorized": "Valtuutettu jakelija",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84 000+",
+            "label": "SKU:ta luettelossa"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "Valtuutettua toimittajaa"
+          },
+          "fulfillment": {
+            "value": "24h",
+            "label": "Toimitus varastossa oleville tuotteille"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "Selaa valikoimaa",
+        "title": "Osta kategorian mukaan",
+        "all_categories": "Kaikki kategoriat",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "Suosittuja",
+            "meta": "Älykkäistä kodin laitteista kotiteatteriin — kytketty, paritettu ja valmiina lähetettäväksi"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "Suosituimmat",
+            "meta": "5G-älypuhelimista autotelineisiin — koteloitu, ladattu ja valmiina lähetettäväksi irtotavarana."
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "Osta ilman tiliä",
+        "title": "Suosittua ostajien keskuudessa",
+        "see_all": "Katso kaikki"
+      },
+      "why_buy": {
+        "eyebrow": "Miksi ostaa meiltä",
+        "title": "Selkeät ehdot, todellinen varasto",
+        "cards": {
+          "stock": {
+            "title": "Reaaliaikainen varasto",
+            "text": "Varastosaldo varastoittain sekä toimitusaika, kun tuote on hankittava."
+          },
+          "pricing": {
+            "title": "Sopimushinnat kaikkialla",
+            "text": "Neuvoteltu hintasi näkyy hausta laskuun, verot ja rahti sisältyvät hintaan."
+          },
+          "fulfillment": {
+            "title": "Seuraavan päivän toimitus",
+            "text": "Varastossa olevat tilaukset lähetetään saman päivän aikana, valmistajan takuulla ja ilmaisilla palautuksilla 30 päivän sisällä."
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "Mitä se muuttaa",
+        "title": "Maanantaiaamu numeroina",
+        "stats": {
+          "reorder": {
+            "value": "2 napsautusta",
+            "label": "Tilataksesi uudelleen viime kuukauden toimituksen, rivimäärät mukaan lukien"
+          },
+          "trail": {
+            "value": "1 polku",
+            "label": "Tallennuslistasta asetettuun tilaukseen hyväksyntähistorialla"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "Näytetyistä hinnoista ovat sopimushintojasi, verot ja rahti sisältyvät"
+          },
+          "calls": {
+            "value": "0 puhelua",
+            "label": "Tilaaminen, seuranta ja dokumenttien haku — ei puhelinvalikkoa"
+          }
+        },
+        "quote": {
+          "text": "“Lopetimme hintojen laskentataulukon pitämisen — sivusto näyttää omat hintamme.”",
+          "name": "Hankintapäällikkö",
+          "role": "Tilahallinto · 6 toimipaikkaa"
+        }
+      },
+      "brands": {
+        "eyebrow": "Valtuutettu jakelija"
+      },
+      "cta": {
+        "title": "Ryhdy asiakkaaksi",
+        "text": "Sopimushinnat, sovitut maksuehdot ja PO-maksu — yleensä hyväksytty yhden työpäivän kuluessa.",
+        "become_customer": "Ryhdy asiakkaaksi",
+        "talk_to_sales": "Ota yhteyttä myyntiin"
       }
     },
     "forgot_password": {
@@ -1853,7 +1982,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Lisää uusi"
+          "add_new_address_mobile": "Lisää uusi",
+          "save_logo": "Tallenna yrityksen logo"
         },
         "empty_states": {
           "no_addresses": {
@@ -1880,6 +2010,7 @@
           "invite_members": "Kutsu jäseniä",
           "invite": "Kutsu",
           "reset_search": "Nollaa haku",
+          "remove_filter": "Poista suodatin: {value}",
           "edit_role": "Muokkaa roolia",
           "login_on_behalf": "Kirjaudu sisään käyttäjän nimissä",
           "block_user": "Estä käyttäjä",

@@ -1,0 +1,124 @@
+@use "@/ui-kit/styles/focus-ring" as *;
+
+.vc-item-card {
+  $link: "";
+  $title: "";
+
+  --radius: var(--vc-item-card-radius, var(--vc-radius, 0.5rem));
+  --padding: var(--vc-item-card-padding, 0.875rem);
+  --bg-color: var(--vc-item-card-bg-color, var(--color-additional-50));
+  --border-color: var(--vc-item-card-border-color, var(--color-neutral-200));
+  --divider-color: var(--vc-item-card-divider-color, var(--color-neutral-200));
+  // Dark defaults of the hover tokens are on `html.dark` in _ui-kit-tokens.scss.
+  --hover-shadow: var(--vc-item-card-hover-shadow, theme("boxShadow.md"));
+  --hover-border-color: var(--vc-item-card-hover-border-color, var(--border-color));
+
+  @apply relative flex w-full min-w-0 flex-col gap-1.5 rounded-[--radius] border border-[--border-color] bg-[--bg-color] p-[--padding] text-start text-sm;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @apply transition-[box-shadow,border-color];
+  }
+
+  &--link {
+    $link: &;
+  }
+
+  &--disabled {
+    @apply opacity-60;
+  }
+
+  // The controls stay centred in the first row; a `#title` of several lines grows into the second one.
+  &__head {
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-center;
+  }
+
+  &__prepend {
+    @apply col-start-1 row-start-1 me-2.5 flex min-h-[1lh] items-center;
+  }
+
+  &__initials {
+    @apply col-start-1 row-start-1 me-2.5 flex size-8 items-center justify-center rounded-full bg-neutral-200 text-xs font-bold text-neutral-950;
+  }
+
+  &__title {
+    $title: &;
+
+    // Not positioned: it cuts its own text, and would cut the link and the ring around the card too.
+    @apply col-start-2 row-start-1 truncate font-bold text-neutral-950;
+
+    #{$link} & {
+      @apply text-[--link-color] no-underline;
+
+      &:hover {
+        @apply text-[--link-hover-color];
+      }
+
+      // The link covers the card, its border included.
+      &::after {
+        @apply absolute -inset-px z-[1] rounded-[--radius];
+
+        content: "";
+      }
+
+      // The ring goes around the card, not around the title.
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          @include focus-ring;
+        }
+      }
+    }
+  }
+
+  &--link:hover,
+  &--link:has(:where(#{$title}:focus-visible)) {
+    border-color: var(--hover-border-color);
+    box-shadow: var(--hover-shadow);
+  }
+
+  &__custom-title {
+    @apply col-start-2 row-span-2 row-start-1 text-neutral-950 [word-break:break-word];
+  }
+
+  &__actions {
+    @apply relative col-start-3 row-start-1 -my-1 -me-1.5 ms-2.5 flex items-center;
+
+    #{$link} & {
+      @apply z-[2];
+    }
+  }
+
+  &__context {
+    @apply flex min-w-0 items-baseline gap-3;
+  }
+
+  &__description {
+    @apply min-w-0 grow text-xs text-neutral-600 [word-break:break-word];
+  }
+
+  &__value {
+    @apply ms-auto flex-none text-end text-base font-bold text-neutral-950;
+  }
+
+  &__content {
+    @apply relative min-w-0 text-xs text-neutral-700 [word-break:break-word];
+
+    #{$link} & {
+      @apply z-[2];
+    }
+  }
+
+  &__footer {
+    @apply mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-[--divider-color] pt-2.5;
+  }
+
+  // As wide as its widest item (at most the card's width): a status that does not fit beside it wraps to its own row.
+  &__meta {
+    @apply flex w-min min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600;
+  }
+
+  &__status {
+    @apply ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5;
+  }
+}

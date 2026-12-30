@@ -93,6 +93,7 @@
     },
     "labels": {
       "actions": "操作",
+      "actions_for": "{name}の操作",
       "notifications": "通知",
       "user_name": "ユーザー名",
       "password": "パスワード",
@@ -355,6 +356,7 @@
           "switching_back": "戻っています…",
           "no_results": "結果が見つかりません",
           "organization_locked_tooltip": "この組織はロックされています。アクセスするには管理者に連絡してください。",
+          "organization_switch_refused": "組織 {organizationName} に切り替えることはできません",
           "search_organizations": "組織を検索",
           "dark_mode": {
             "system": "テーマ：自動",
@@ -551,6 +553,10 @@
           "user_is_temporary_locked_out": "アカウントが一時的にロックされました。しばらく時間をおいて再試行してください",
           "user_is_locked_out": "@:common.messages.blocked",
           "user_is_locked_in_organization": "この組織へのアクセスがブロックされました。組織の管理者にお問い合わせください",
+          "invalid_organization_id": "この組織に切り替えることはできません",
+          "user_invitation_pending_in_organization": "この組織への招待はまだ承認されていません",
+          "user_is_rejected_in_organization": "この組織へのアクセスが拒否されました。組織の管理者にお問い合わせください",
+          "user_is_removed_from_organization": "この組織へのアクセスが削除されました",
           "user_cannot_login_in_store": "アクセスが拒否されました。現在のストアにログインできません",
           "password_expired": "@:common.messages.password_expired",
           "user_not_found": "ユーザーが見つかりません。入力情報を確認してください",
@@ -616,7 +622,9 @@
       "pending_invites_widget": {
         "title": "組織への招待",
         "accept_button": "承諾",
+        "accept_button_label": "{name}からの招待を承諾",
         "reject_button": "拒否",
+        "reject_button_label": "{name}からの招待を拒否",
         "invite_accepted": "招待を承諾しました",
         "invite_rejected": "招待を拒否しました",
         "action_failed": "エラーが発生しました。もう一度お試しください"
@@ -663,6 +671,7 @@
       },
       "promotion_coupons": {
         "expires": "有効期限",
+        "expires_on": "有効期限: {date}",
         "click_to_copy": "コピーするにはクリック",
         "clipboard_success": "クーポンをコピーしました",
         "tap_to_copy": "タップしてコピー"
@@ -1059,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "選択済み",
         "title": "支払い方法を選択"
       },
       "select_address_modal": {
@@ -1204,7 +1214,8 @@
         "remove_list_button": "リストを削除",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "商品なし | {n} 点 | {n} 点"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
@@ -1486,6 +1497,124 @@
         "info_message": "B2Bストアの最新情報をお届けします！",
         "email_placeholder": "メールアドレス",
         "subscribe_button": "登録"
+      }
+    },
+    "demo_home": {
+      "hero": {
+        "eyebrow": "一つのカタログ · 認定サプライヤー多数",
+        "title": "ビジネスの購買方法に合わせて電子機器を調達する。",
+        "subtitle": "認定ディストリビューターの在庫をリアルタイムで確認。検索から請求書まで契約価格を適用し、地域倉庫にある商品は翌日出荷します。",
+        "browse_catalog": "カタログを見る",
+        "request_quote": "見積もりを依頼",
+        "notches": {
+          "search": {
+            "title": "カタログ全体を検索・閲覧",
+            "text": "製品名、ブランド、自社の品番から"
+          },
+          "guest_cart": {
+            "title": "ログインなしでカートを作成",
+            "text": "サインイン後もそのまま引き継がれます"
+          }
+        }
+      },
+      "suppliers": {
+        "eyebrow": "認定ディストリビューターネットワーク",
+        "title": "サプライヤーから探す",
+        "authorized": "認定ディストリビューター",
+        "names": {
+          "northline": "Northline Industrial",
+          "cedar_pike": "Cedar & Pike",
+          "vantage": "Vantage MRO Supply",
+          "rowan": "Rowan Equipment"
+        },
+        "stats": {
+          "skus": {
+            "value": "84,000+",
+            "label": "カタログ掲載SKU数"
+          },
+          "suppliers": {
+            "value": "380",
+            "label": "認定サプライヤー"
+          },
+          "fulfillment": {
+            "value": "24時間",
+            "label": "在庫品の出荷対応"
+          }
+        }
+      },
+      "categories": {
+        "eyebrow": "品揃えを見る",
+        "title": "カテゴリーから探す",
+        "all_categories": "すべてのカテゴリー",
+        "tiles": {
+          "consumer_electronics": {
+            "eyebrow": "定番の人気",
+            "meta": "スマートホーム機器からホームシアターまで — 接続・ペアリング済みですぐに出荷"
+          },
+          "phones_and_accessories": {
+            "eyebrow": "売れ筋",
+            "meta": "5Gスマートフォンから車載ホルダーまで — ケース装着・充電済みで大口出荷に対応。"
+          }
+        }
+      },
+      "popular": {
+        "eyebrow": "アカウントなしで購入",
+        "title": "バイヤーに人気",
+        "see_all": "すべて見る"
+      },
+      "why_buy": {
+        "eyebrow": "選ばれる理由",
+        "title": "明快な条件と、実在する在庫",
+        "cards": {
+          "stock": {
+            "title": "リアルタイム在庫",
+            "text": "倉庫ごとの在庫数を表示。取り寄せが必要な場合はリードタイムも確認できます。"
+          },
+          "pricing": {
+            "title": "どこでも契約価格",
+            "text": "交渉済みの価格が検索から請求書まで表示されます。税・送料込みです。"
+          },
+          "fulfillment": {
+            "title": "翌日出荷",
+            "text": "在庫品のご注文は当日出荷。メーカー保証付きで、30日以内の返品は無料です。"
+          }
+        }
+      },
+      "changes": {
+        "eyebrow": "何が変わるか",
+        "title": "月曜の朝を数字で",
+        "stats": {
+          "reorder": {
+            "value": "2クリック",
+            "label": "先月の納品分を、明細の数量ごと再注文"
+          },
+          "trail": {
+            "value": "1つの履歴",
+            "label": "保存リストから発注まで、承認履歴つきで一貫管理"
+          },
+          "prices": {
+            "value": "100%",
+            "label": "表示価格はすべてお客様の契約価格。税・送料込み"
+          },
+          "calls": {
+            "value": "0件の電話",
+            "label": "注文・追跡・書類の確認まで — 電話の自動応答は不要"
+          }
+        },
+        "quote": {
+          "text": "「価格表のスプレッドシートを管理する必要がなくなりました — サイトに自社の価格が表示されるからです。」",
+          "name": "調達責任者",
+          "role": "施設管理グループ · 6拠点"
+        }
+      },
+      "brands": {
+        "eyebrow": "正規取扱ブランド"
+      },
+      "cta": {
+        "title": "お取引を始める",
+        "text": "契約価格、合意済みの支払条件、発注書での決済 — 通常1営業日以内に承認されます。",
+        "become_customer": "お取引を始める",
+        "talk_to_sales": "営業に相談する"
       }
     },
     "forgot_password": {
@@ -1853,7 +1982,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "新規追加"
+          "add_new_address_mobile": "新規追加",
+          "save_logo": "会社ロゴを保存"
         },
         "empty_states": {
           "no_addresses": {
@@ -1880,6 +2010,7 @@
           "invite_members": "メンバーを招待",
           "invite": "招待",
           "reset_search": "検索をリセット",
+          "remove_filter": "フィルターを削除: {value}",
           "edit_role": "役割を編集",
           "login_on_behalf": "代理ログイン",
           "block_user": "ユーザーをブロック",

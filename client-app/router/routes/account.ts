@@ -39,7 +39,7 @@ export const accountRoutes: RouteRecordRaw[] = [
   {
     path: "orders",
     children: [
-      { path: "", name: "Orders", component: Orders },
+      { path: "", name: ROUTES.ORDERS.NAME, component: Orders },
       {
         path: ":orderId",
         children: [
