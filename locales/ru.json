@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Приглашения в организации",
         "accept_button": "Принять",
+        "accept_button_label": "Принять приглашение от организации {name}",
         "reject_button": "Отклонить",
+        "reject_button_label": "Отклонить приглашение от организации {name}",
         "invite_accepted": "Приглашение принято",
         "invite_rejected": "Приглашение отклонено",
         "action_failed": "Что-то пошло не так. Попробуйте ещё раз"
@@ -1066,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Выбрано",
         "title": "Выбрать способ оплаты"
       },
       "select_address_modal": {
@@ -1960,7 +1963,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Добавить новый"
+          "add_new_address_mobile": "Добавить новый",
+          "save_logo": "Сохранить логотип компании"
         },
         "empty_states": {
           "no_addresses": {
@@ -1987,6 +1991,7 @@
           "invite_members": "Пригласить участников",
           "invite": "Пригласить",
           "reset_search": "Очистить поиск",
+          "remove_filter": "Убрать фильтр: {value}",
           "edit_role": "Редактировать роль",
           "login_on_behalf": "Войти от имени пользователя",
           "block_user": "Заблокировать пользователя",

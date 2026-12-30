@@ -100,6 +100,8 @@ vi.mock("@/shared/wishlists", async () => ({
   WishlistProductsSkeleton: mocks.Skeleton,
 }));
 
+vi.mock("@/shared/wishlists/components/wishlist-details-actions.vue", () => ({ default: mocks.Empty }));
+
 function wishlist(id: string): WishlistType {
   return {
     id,

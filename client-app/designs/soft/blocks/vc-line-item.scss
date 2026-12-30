@@ -1,7 +1,47 @@
 // Soft's line item: the eyebrow over the name is the list card's in vc-product-card.scss, bold capitals spaced out in
 // a muted ink. A design file shares no Sass with another block, so a change there comes here as well.
+
+// A copy of the kit's condition: keep it as in ui-kit/styles/_line-item-compact.scss.
+@mixin line-item-compact {
+  @media screen and (width < theme("screens.lg")) {
+    @container (width <= theme("containers.2xl")) {
+      @content;
+    }
+  }
+}
+
 .vc-line-item {
+  $compact: "";
+
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+
+      @include line-item-compact {
+        @apply bg-[--vc-plate-bg-color,var(--color-additional-50)];
+      }
+    }
+  }
+
   &__eyebrow {
     @apply gap-2 uppercase leading-[1.125rem] tracking-[0.06em] text-neutral-600;
+  }
+
+  // Soft shows VcProductProperties through this token, over the kit's `hidden`.
+  &__compact-properties {
+    --vc-product-properties-display: none;
+
+    #{$compact} & {
+      @include line-item-compact {
+        --vc-product-properties-display: flex;
+      }
+    }
+
+    // In a chip too long for the narrow card, the name and the value get half each, and what one leaves free goes to
+    // the other. A text that still does not fit ends with an ellipsis. A direct rule, not a token of VcProperty: only
+    // this card lays the chip out so, and a fork's unlayered class overrides it anyway.
+    .vc-property--grouped {
+      @apply grid grid-cols-[repeat(2,minmax(0,max-content))];
+    }
   }
 }

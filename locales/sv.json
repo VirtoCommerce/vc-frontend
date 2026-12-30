@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Organisationsinbjudningar",
         "accept_button": "Acceptera",
+        "accept_button_label": "Acceptera inbjudan från {name}",
         "reject_button": "Avböj",
+        "reject_button_label": "Avböj inbjudan från {name}",
         "invite_accepted": "Inbjudan accepterad",
         "invite_rejected": "Inbjudan avböjd",
         "action_failed": "Något gick fel. Försök igen"
@@ -1066,6 +1068,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Vald",
         "title": "Välj betalningsmetod"
       },
       "select_address_modal": {
@@ -1960,7 +1963,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Lägg till ny"
+          "add_new_address_mobile": "Lägg till ny",
+          "save_logo": "Spara företagslogotyp"
         },
         "empty_states": {
           "no_addresses": {
@@ -1987,6 +1991,7 @@
           "invite_members": "Bjud in medlemmar",
           "invite": "Bjud in",
           "reset_search": "Återställ sökning",
+          "remove_filter": "Ta bort filter: {value}",
           "edit_role": "Redigera roll",
           "login_on_behalf": "Logga in å andras vägnar",
           "block_user": "Blockera användare",
