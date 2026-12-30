@@ -10,7 +10,7 @@ export async function getCardPaymentMethods(
 ): Promise<GetCardPaymentMethodsQuery["cardPaymentMethods"]> {
   const { data } = await graphqlClient.query({
     query: GetCardPaymentMethodsDocument,
-    variables: { storeId: globals.storeId ?? "" },
+    variables: { storeId: globals.storeId ?? "", cultureName: globals.cultureName },
     fetchPolicy: "network-only",
     // A page that shows its own load error asks for no global toast on top of it.
     context: options.suppressErrorNotifications ? SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT : undefined,

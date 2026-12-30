@@ -142,7 +142,7 @@ describe("PaymentProcessingAuthorizeNet", () => {
     };
     vi.mocked(initializeCartPayment).mockResolvedValue(initialized);
     vi.mocked(initializePayment).mockResolvedValue(initialized);
-    vi.mocked(authorizePayment).mockResolvedValue({ isSuccess: true });
+    vi.mocked(authorizePayment).mockResolvedValue({ isSuccess: true, requiresAction: false });
     vi.mocked(getOrderCardSavingRequired).mockResolvedValue(false);
   });
 

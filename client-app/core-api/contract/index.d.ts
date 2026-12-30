@@ -2218,8 +2218,14 @@ type Asset = {
     url: Scalars['StoreAssetUrl']['output'];
 };
 type AuthorizePaymentResultType = {
+    /** Where the customer confirms the payment, when the provider confirms it on its own page. */
+    actionRedirectUrl?: Maybe<Scalars['String']['output']>;
     errorMessage?: Maybe<Scalars['String']['output']>;
     isSuccess: Scalars['Boolean']['output'];
+    /** What the storefront needs to show the provider's confirmation step in the page. */
+    publicParameters?: Maybe<Array<Maybe<KeyValueType>>>;
+    /** True when the customer must confirm the payment with the bank (3-D Secure) before it completes. */
+    requiresAction: Scalars['Boolean']['output'];
 };
 type AvailabilityData = {
     /** Available quantity */
@@ -2673,6 +2679,8 @@ type CustomerOrderType = {
     availablePaymentMethods: Array<OrderPaymentMethodType>;
     cancelReason?: Maybe<Scalars['String']['output']>;
     cancelledDate?: Maybe<Scalars['DateTime']['output']>;
+    /** Whether paying this order saves the card whatever the payment form sends, e.g. because a subscription of the order will charge the card later */
+    cardSavingRequired: Scalars['Boolean']['output'];
     channelId?: Maybe<Scalars['String']['output']>;
     comment?: Maybe<Scalars['String']['output']>;
     coupons: Array<Scalars['String']['output']>;
