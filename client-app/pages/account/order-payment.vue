@@ -323,7 +323,7 @@ const changeAddressLoading = ref(false);
 const changeMethodLoading = ref(false);
 
 const { t } = useI18n();
-const { loading, order, fetchShortOrder, fetchFullOrder, addOrUpdatePayment } = useUserOrder();
+const { loading, order, fetchShortOrder, fetchFullOrder, clearOrder, addOrUpdatePayment } = useUserOrder();
 const { openModal, closeModal } = useModal();
 const { selectedSavedCardId } = usePayment();
 const router = useRouter();
@@ -435,6 +435,8 @@ watch(success, async (value) => {
 
 watchEffect(async () => {
   if (props.orderId !== order.value?.id) {
+    // The order is shared between pages: without this the payment form would open for the one viewed before.
+    clearOrder();
     await fetchFullOrder({ id: props.orderId });
   } else if (order.value?.inPayments?.[0]?.isApproved) {
     // If the order is paid
