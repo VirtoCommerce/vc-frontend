@@ -1,10 +1,12 @@
 .vc-markdown-render {
+  --font-size: var(--vc-markdown-render-font-size, 1rem);
+  --line-height: var(--vc-markdown-render-line-height, 1.5);
   --radius: var(--vc-markdown-render-radius, var(--vc-radius, 0.5rem));
   --link-color: var(--vc-markdown-render-link-color, var(--color-link, theme("colors.accent.600")));
   --link-hover-color: var(--vc-markdown-render-link-hover-color, var(--color-link-hover, theme("colors.accent.700")));
 
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--font-size);
+  line-height: var(--line-height);
 
   h1,
   h2,

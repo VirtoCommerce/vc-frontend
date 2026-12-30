@@ -669,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "到期",
+        "expires_on": "{date} 到期",
         "click_to_copy": "点击复制",
         "clipboard_success": "优惠券已复制",
         "tap_to_copy": "点击复制"
@@ -1191,7 +1192,8 @@
         "remove_list_button": "删除列表",
         "make_private_button": "设为私人",
         "share_button": "分享",
-        "last_modified_label": "最后修改：{date}"
+        "last_modified_label": "最后修改：{date}",
+        "items_count": "无商品 | {n} 件商品 | {n} 件商品"
       },
       "list_details": {
         "add_all_to_cart_button": "全部加入购物车",

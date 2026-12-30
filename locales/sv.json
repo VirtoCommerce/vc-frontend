@@ -669,6 +669,7 @@
       },
       "promotion_coupons": {
         "expires": "Går ut",
+        "expires_on": "Går ut {date}",
         "click_to_copy": "Klicka för att kopiera",
         "clipboard_success": "Kupong kopierad",
         "tap_to_copy": "Tryck för att kopiera"
@@ -1191,7 +1192,8 @@
         "remove_list_button": "Ta bort lista",
         "make_private_button": "Gör privat",
         "share_button": "Dela",
-        "last_modified_label": "Senast ändrad: {date}"
+        "last_modified_label": "Senast ändrad: {date}",
+        "items_count": "Inga artiklar | {n} artikel | {n} artiklar"
       },
       "list_details": {
         "add_all_to_cart_button": "Lägg till alla i kundvagn",

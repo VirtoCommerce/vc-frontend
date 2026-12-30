@@ -57,6 +57,8 @@
         "returnable": "Returnable",
         "quantity": "Return qty"
       },
+      "ordered_count": "Ordered: {count}",
+      "returnable_count": "Returnable: {count}",
       "quantity_for": "Return quantity for {name}",
       "continue": "Continue",
       "empty_states": {
@@ -99,7 +101,8 @@
         "date": "Date",
         "status": "Status",
         "quantity": "Qty"
-      }
+      },
+      "units": "No units | {n} unit | {n} units"
     },
     "empty_states": {
       "no_data": {
@@ -123,6 +126,8 @@
     "cancel_reason": "Cancellation reason",
     "reject_reason": "Reason for decline",
     "cancel_button": "Cancel return",
+    "requested_count": "Requested: {count}",
+    "approved_count": "Approved: {count}",
     "columns": {
       "requested": "Requested",
       "approved": "Approved"

@@ -16,3 +16,16 @@ export const RETURN_SCOPE = {
   ORGANIZATION: "organization",
   OWN: "own",
 } as const;
+
+export const RETURN_STATUS_COLORS: Partial<Record<string, VcChipColorType>> = {
+  Draft: "neutral",
+  Requested: "info",
+  New: "info",
+  Processing: "info",
+  PartiallyApproved: "warning",
+  Approved: "success",
+  Completed: "success",
+  Rejected: "danger",
+  Cancelled: "neutral",
+  Canceled: "neutral",
+};

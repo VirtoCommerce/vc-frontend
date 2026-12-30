@@ -1,12 +1,11 @@
 <template>
-  <VcItemCard
-    class="company-address-card"
-    :title="street || locality"
-    :description="street ? locality : undefined"
-    :meta="meta"
-  >
+  <VcItemCard class="company-address-card" :title="parts.title" :meta="meta">
     <template #actions>
       <slot name="actions" />
+    </template>
+
+    <template #description>
+      <span v-for="line in parts.lines" :key="line" class="company-address-card__line">{{ line }}</span>
     </template>
 
     <template #status>
@@ -24,7 +23,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toCSV } from "@/core/utilities";
+import { splitAddress } from "@/core/utilities";
 import type { MemberAddressType } from "@/core/api/graphql/types";
 
 interface IProps {
@@ -40,10 +39,7 @@ defineSlots<{
 
 const { t } = useI18n();
 
-const street = computed(() => toCSV([props.address.line1, props.address.line2]));
-const locality = computed(() =>
-  toCSV([props.address.city, props.address.regionName, props.address.countryName, props.address.postalCode]),
-);
+const parts = computed(() => splitAddress(props.address, props.address.countryName));
 
 const meta = computed<VcItemCardMetaType[]>(() => [
   {
@@ -54,3 +50,11 @@ const meta = computed<VcItemCardMetaType[]>(() => [
   { icon: "phone", hiddenLabel: t("common.labels.phone"), text: props.address.phone },
 ]);
 </script>
+
+<style lang="scss">
+.company-address-card {
+  &__line {
+    @apply block;
+  }
+}
+</style>

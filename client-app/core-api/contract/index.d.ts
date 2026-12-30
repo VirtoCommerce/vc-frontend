@@ -2090,6 +2090,8 @@ interface IProps$e {
     displayValue?: string;
     icon?: string;
     truncate?: boolean;
+    /** A long status takes further lines. Wins over `truncate`. */
+    wrap?: boolean;
 }
 declare const __VLS_export$e: vue.DefineComponent<IProps$e, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$e> & Readonly<{}>, {
     truncate: boolean;
