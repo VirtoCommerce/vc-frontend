@@ -1,4 +1,5 @@
 @use "@/ui-kit/styles/eyebrow" as *;
+@use "@/ui-kit/styles/line-item-compact" as *;
 
 .vc-line-item {
   $selected: "";
@@ -6,6 +7,12 @@
   $removed: "";
   $deleted: "";
   $disabled: "";
+  $compact: "";
+  $withQuantity: "";
+  $mobileRowEmpty: "";
+  $withMeta: "";
+  $withMenu: "";
+  $control: "";
 
   --bg-color: var(--color-additional-50);
   --selected-edge-color: var(--vc-line-item-selected-edge-color, var(--color-primary-500));
@@ -40,6 +47,32 @@
     $disabled: &;
   }
 
+  &--mobile-view {
+    &--compact {
+      $compact: &;
+
+      @include line-item-compact {
+        @apply p-3.5 border-neutral-200 shadow-none;
+      }
+    }
+  }
+
+  &--with-quantity {
+    $withQuantity: &;
+  }
+
+  &--mobile-row-empty {
+    $mobileRowEmpty: &;
+  }
+
+  &--with-meta {
+    $withMeta: &;
+  }
+
+  &--with-menu {
+    $withMenu: &;
+  }
+
   &__before,
   &__after {
     &:empty {
@@ -65,6 +98,18 @@
     @container (width > theme("containers.2xl")) {
       @apply items-center gap-3;
     }
+
+    #{$compact} & {
+      @include line-item-compact {
+        // The 1fr row takes what is left of the image's height, so the properties stay right under the name.
+        @apply grid grid-cols-[auto_auto_minmax(0,1fr)_auto] grid-rows-[auto_1fr_auto];
+
+        grid-template-areas:
+          "check image name  menu"
+          "check image props props"
+          "row   row   row   row";
+      }
+    }
   }
 
   &__checkbox {
@@ -72,6 +117,19 @@
 
     @container (width > theme("containers.2xl")) {
       @apply static top-auto left-auto -m-2;
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        // Centred on the first line of the text, or on the image.
+        @apply static -m-2 -mt-2.5 me-0.5 bg-transparent;
+
+        grid-area: check;
+
+        &--with-image {
+          @apply mt-2.5;
+        }
+      }
     }
   }
 
@@ -84,6 +142,14 @@
 
     @container (width > theme("containers.4xl")) {
       @apply size-16;
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply w-14 h-auto me-3;
+
+        grid-area: image;
+      }
     }
   }
 
@@ -104,6 +170,12 @@
     #{$deleted} & {
       @apply opacity-50;
     }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply size-14;
+      }
+    }
   }
 
   &__img-actions {
@@ -113,6 +185,12 @@
 
     #{$deleted} & {
       @apply hidden;
+    }
+
+    #{$withMenu} & {
+      @include line-item-compact {
+        @apply hidden;
+      }
     }
   }
 
@@ -130,6 +208,12 @@
     &--selectable {
       @apply ps-8;
     }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply contents;
+      }
+    }
   }
 
   &__name-container {
@@ -144,6 +228,14 @@
 
       @container (width > theme("containers.2xl")) {
         @apply pr-0;
+      }
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply min-w-0 pr-0;
+
+        grid-area: name;
       }
     }
   }
@@ -177,6 +269,30 @@
     }
   }
 
+  &__menu {
+    @apply hidden;
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply block -mt-1 -me-1.5 ms-2;
+
+        grid-area: menu;
+      }
+    }
+  }
+
+  &__compact-properties {
+    @apply hidden;
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply flex flex-row flex-wrap gap-x-3 gap-y-0.5 min-w-0 mt-1;
+
+        grid-area: props;
+      }
+    }
+  }
+
   &__properties {
     @apply flex-none mt-3;
 
@@ -196,6 +312,12 @@
 
     &--hide {
       @container (width > theme("containers.4xl")) {
+        @apply hidden;
+      }
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
         @apply hidden;
       }
     }
@@ -233,17 +355,66 @@
     @container (width <= theme("containers.2xl")) {
       @apply flex items-center gap-3 mt-3;
     }
+
+    #{$compact} & {
+      @include line-item-compact {
+        // Price | control, then status | total. What does not fit beside its neighbour goes to a line of its own.
+        @apply flex-wrap gap-y-2 pt-3 border-t border-neutral-200;
+
+        grid-area: row;
+      }
+    }
+
+    #{$withMeta} &::before {
+      @include line-item-compact {
+        @apply content-[''] order-1 basis-full mt-1 mb-0.5 border-t border-dashed border-neutral-200;
+      }
+    }
+
+    #{$mobileRowEmpty} & {
+      @include line-item-compact {
+        @apply hidden;
+      }
+    }
+  }
+
+  &__unit-price {
+    --vc-product-price-font-size: theme(fontSize.base);
+
+    @apply hidden;
+
+    #{$compact} & {
+      @include line-item-compact {
+        // As narrow as its longest number, and no number breaks: the list price goes under the actual one first.
+        @apply flex grow basis-0 min-w-min items-baseline gap-1 whitespace-nowrap;
+      }
+    }
+  }
+
+  &__quantity {
+    @apply flex-none text-base font-bold text-neutral-950;
+
+    #{$disabled} & {
+      @apply text-neutral;
+    }
+  }
+
+  &__spoken-text {
+    @apply sr-only;
   }
 
   &__slot {
-    @apply flex-none empty:hidden;
+    // The compact card's `__control` reads it too: there this element has no box.
+    --control-width: auto;
+
+    @apply flex-none w-[--control-width] empty:hidden;
 
     &:has(.vc-add-to-cart--hide-button, * .vc-add-to-cart--hide-button) {
-      @apply w-[6.5rem];
+      --control-width: 6.5rem;
     }
 
     &:has(.vc-quantity-stepper, * .vc-quantity-stepper) {
-      @apply w-32;
+      --control-width: theme("width.32");
     }
 
     &:has(
@@ -251,18 +422,24 @@
       * .vc-add-to-cart:not(.vc-add-to-cart--hide-button),
       .vc-product-button
     ) {
-      @apply w-full;
+      --control-width: 100%;
 
       @container (width > theme("containers.md")) {
-        @apply w-72;
+        --control-width: theme("width.72");
       }
 
       @container (width > theme("containers.2xl")) {
-        @apply w-48;
+        --control-width: theme("width.48");
       }
 
       @container (width > theme("containers.3xl")) {
-        @apply w-[15.7rem];
+        --control-width: 15.7rem;
+      }
+
+      #{$compact} & {
+        @include line-item-compact {
+          --control-width: theme("width.48");
+        }
       }
     }
 
@@ -273,6 +450,77 @@
 
       @container (width > theme("containers.2xl")) {
         @apply invisible;
+      }
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply contents;
+      }
+    }
+  }
+
+  &__control {
+    $control: &;
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply w-[--control-width] max-w-full ms-auto;
+      }
+    }
+
+    #{$withQuantity} &,
+    #{$deleted}#{$compact} & {
+      @include line-item-compact {
+        @apply hidden;
+      }
+    }
+  }
+
+  &__status {
+    @apply flex flex-wrap justify-center gap-x-1.5 gap-y-0.5;
+
+    #{$control} + & {
+      @apply mt-2;
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        // As narrow as its longest chip, so the chips stack before the total leaves the line.
+        @apply order-2 grow basis-0 min-w-min justify-start mt-0;
+      }
+    }
+  }
+
+  &__total-row {
+    @apply contents;
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply flex order-2 items-baseline gap-2 min-w-0 ms-auto;
+      }
+    }
+
+    #{$withQuantity} &,
+    #{$deleted}#{$compact} & {
+      @include line-item-compact {
+        @apply order-none;
+      }
+    }
+  }
+
+  &__total-label {
+    @apply hidden;
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply block text-xs font-bold uppercase text-neutral-600;
+      }
+    }
+
+    #{$withQuantity} & {
+      @include line-item-compact {
+        @apply sr-only;
       }
     }
   }
@@ -293,6 +541,18 @@
 
       @apply w-[8.625rem];
     }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply w-auto;
+      }
+    }
+
+    #{$withQuantity} & {
+      @include line-item-compact {
+        --vc-product-price-font-size: theme(fontSize.base);
+      }
+    }
   }
 
   &__remove-button {
@@ -304,6 +564,12 @@
 
     @container (width > theme("containers.2xl")) {
       @apply -my-2 -me-2;
+    }
+
+    #{$compact} & {
+      @include line-item-compact {
+        @apply hidden;
+      }
     }
   }
 }

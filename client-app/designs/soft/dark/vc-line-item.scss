@@ -1,5 +1,20 @@
 // Dark: the eyebrow takes neutral-700, as dark/vc-product-card.scss's does.
 .vc-line-item {
+  &--mobile-view {
+    &--compact {
+      // A copy of the kit's condition: keep it as in ui-kit/styles/_line-item-compact.scss.
+      &,
+      .vc-line-item__mobile-row,
+      .vc-line-item__mobile-row::before {
+        @media screen and (width < theme("screens.lg")) {
+          @container (width <= theme("containers.2xl")) {
+            @apply border-neutral-950/10;
+          }
+        }
+      }
+    }
+  }
+
   &__eyebrow {
     @apply text-neutral-700;
   }
