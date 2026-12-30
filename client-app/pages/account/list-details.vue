@@ -1,80 +1,36 @@
 <template>
-  <div>
+  <div class="list-details">
     <VcLoaderOverlay :visible="!listLoading && cartLoading" fixed-spinner />
 
     <BackButtonInHeader v-if="isMobile" @click="$router.back()" />
 
-    <div class="flex flex-col">
+    <div class="list-details__body">
       <!-- Title block -->
-      <div class="contents md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
+      <div class="list-details__header">
         <VcTypography v-if="actualListName" tag="h1" truncate>
           {{ actualListName }}
         </VcTypography>
 
         <!-- Title skeleton -->
-        <div v-else class="w-2/3 bg-neutral-200 text-3xl md:w-1/3">{{ props.listName ?? "&nbsp;" }}</div>
+        <div v-else class="list-details__title-skeleton">{{ props.listName ?? "&nbsp;" }}</div>
 
-        <div class="order-last mt-8 flex flex-wrap gap-3 md:ms-0 md:mt-0 md:shrink-0 lg:my-0">
-          <VcButton
-            data-test-id="add-all-to-cart-button"
-            :disabled="loading || !pagedListItems.length"
-            size="sm"
-            variant="outline"
-            prepend-icon="cart"
-            class="w-full md:order-last md:w-auto"
-            @click="addAllListItemsToCart"
-          >
-            {{ $t("shared.wishlists.list_details.add_all_to_cart_button") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !pagedListItems.length"
-            :loading="createCartFromWishlistLoading"
-            size="sm"
-            prepend-icon="cart-check"
-            class="w-full md:order-last md:w-auto"
-            @click="buyNow"
-          >
-            {{ $t("common.buttons.buy_now") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !isDirty || !list"
-            size="sm"
-            variant="outline"
-            prepend-icon="save-v2"
-            class="grow"
-            @click="openSaveChangesModal"
-          >
-            {{ $t("common.buttons.save_changes") }}
-          </VcButton>
-
-          <VcButton
-            :disabled="loading || !list"
-            size="sm"
-            variant="outline"
-            prepend-icon="settings"
-            class="grow"
-            @click="openListSettingsModal"
-          >
-            {{ $t("shared.wishlists.list_details.list_settings_button") }}
-          </VcButton>
-
-          <VcButton
-            v-if="canShare"
-            :disabled="loading"
-            size="sm"
-            variant="outline"
-            prepend-icon="users"
-            class="grow"
-            @click="openShareListModal"
-          >
-            {{ $t("shared.wishlists.list_card.share_button") }}
-          </VcButton>
-        </div>
+        <WishlistDetailsActions
+          :busy="loading"
+          :has-items="!!pagedListItems.length"
+          :dirty="isDirty"
+          :list-ready="!!list"
+          :buy-now-loading="createCartFromWishlistLoading"
+          :shareable="isShareable"
+          class="list-details__actions"
+          @add-all-to-cart="addAllListItemsToCart"
+          @buy-now="buyNow"
+          @save-changes="openSaveChangesModal"
+          @open-settings="openListSettingsModal"
+          @share="openShareListModal"
+        />
       </div>
 
-      <div ref="listElement" class="mt-5 w-full">
+      <div ref="listElement" class="list-details__content">
         <!-- Skeletons: keyed off this page's own fetch, not the shared `listLoading`, which every `useWishlists`
              caller raises — a save from the Rename or Share dialog would otherwise swap the whole table for one. -->
         <WishlistProductsSkeleton v-if="listFetching" :itemsCount="actualPageRowsCount" />
@@ -82,7 +38,7 @@
         <!-- List details -->
         <template v-else-if="!!list?.items?.length">
           <VcWidget size="lg">
-            <div class="flex flex-col gap-6">
+            <div class="list-details__items">
               <WishlistLineItems
                 :items="pagedListItems"
                 :pending-items="pendingItems"
@@ -92,7 +48,9 @@
                 @link-click="selectItemEvent"
               />
 
-              <p v-if="page >= PAGE_LIMIT" class="my-3 text-center">{{ $t("ui_kit.reach_limit.page_limit") }}</p>
+              <p v-if="page >= PAGE_LIMIT" class="list-details__page-limit">
+                {{ $t("ui_kit.reach_limit.page_limit") }}
+              </p>
 
               <VcPagination
                 v-if="pagesCount > 1"
@@ -135,7 +93,6 @@ import { cloneDeep, isEqual, keyBy, pick } from "lodash-es";
 import { computed, ref, watchEffect, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from "vue-router";
-import { WishlistAccessType } from "@/core/api/graphql/types";
 import { useAnalytics, useHistoricalEvents, usePageHead } from "@/core/composables";
 import { useAnalyticsUtils } from "@/core/composables/useAnalyticsUtils";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
@@ -143,13 +100,13 @@ import { PAGE_LIMIT } from "@/core/constants";
 import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { getProductListIndex, prepareLineItem, Logger } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
-import { useUser } from "@/shared/account/composables";
 import { dataChangedEvent, useBroadcast } from "@/shared/broadcast";
 import { useShortCart, getItemsForAddBulkItemsToCartResultsModal } from "@/shared/cart";
 import { SaveChangesModal } from "@/shared/common";
 import { BackButtonInHeader } from "@/shared/layout";
 import { useModal } from "@/shared/modal";
 import {
+  useWishlistAccess,
   useWishlists,
   AddOrUpdateWishlistModal,
   DeleteWishlistProductModal,
@@ -166,6 +123,7 @@ import type {
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationNormalized } from "vue-router";
 import AddBulkItemsToCartResultsModal from "@/shared/cart/components/add-bulk-items-to-cart-results-modal.vue";
+import WishlistDetailsActions from "@/shared/wishlists/components/wishlist-details-actions.vue";
 
 interface IProps {
   listId: string;
@@ -183,8 +141,8 @@ const { t } = useI18n();
 const { analytics } = useAnalytics();
 const broadcast = useBroadcast();
 const { openModal } = useModal();
-const { isCorporateMember } = useUser();
 const { listLoading, list, fetchWishList, updateItemsInWishlist } = useWishlists();
+const { isShareable } = useWishlistAccess(list);
 const {
   loading: cartLoading,
   changing: cartChanging,
@@ -243,15 +201,6 @@ const wishlistListProperties = computed(() => ({
 const actualListName = computed(() => props.listName ?? list.value?.name);
 
 const isMobile = breakpoints.smaller("lg");
-
-// `isOwner` as well as write access: the two are independent, and changing the scope revokes an audience a
-// non-owner cannot even see — the backend resolves `targets` for the owner only.
-const canShare = computed(
-  () =>
-    isCorporateMember.value &&
-    !!list.value?.sharingSetting?.isOwner &&
-    list.value?.sharingSetting?.access === WishlistAccessType.Write,
-);
 
 function openListSettingsModal(): void {
   openModal({
@@ -475,3 +424,48 @@ watchEffect(() => {
   }
 });
 </script>
+
+<style lang="scss">
+.list-details {
+  &__body {
+    @apply flex flex-col;
+  }
+
+  // On phones `contents` makes the actions a body item, so their `order-last` drops them under the list.
+  &__header {
+    @apply contents;
+
+    @media (width >= theme("screens.md")) {
+      @apply flex flex-wrap items-center justify-between gap-3;
+    }
+  }
+
+  &__title-skeleton {
+    @apply w-2/3 bg-neutral-200 text-3xl;
+
+    @media (width >= theme("screens.md")) {
+      @apply w-1/3;
+    }
+  }
+
+  &__actions {
+    @apply order-last mt-8;
+
+    @media (width >= theme("screens.md")) {
+      @apply mt-0 shrink-0;
+    }
+  }
+
+  &__content {
+    @apply mt-5 w-full;
+  }
+
+  &__items {
+    @apply flex flex-col gap-6;
+  }
+
+  &__page-limit {
+    @apply my-3 text-center;
+  }
+}
+</style>

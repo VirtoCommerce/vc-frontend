@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Zaproszenia do organizacji",
         "accept_button": "Akceptuj",
+        "accept_button_label": "Akceptuj zaproszenie od organizacji {name}",
         "reject_button": "Odrzuć",
+        "reject_button_label": "Odrzuć zaproszenie od organizacji {name}",
         "invite_accepted": "Zaproszenie zaakceptowane",
         "invite_rejected": "Zaproszenie odrzucone",
         "action_failed": "Coś poszło nie tak. Spróbuj ponownie"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Wygasa",
+        "expires_on": "Wygasa {date}",
         "click_to_copy": "Kliknij, aby skopiować",
         "clipboard_success": "Kupon pomyślnie skopiowany",
         "tap_to_copy": "Dotknij, aby skopiować"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Wybrano",
         "title": "Wybierz metodę płatności"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "Bank sprawdza go podczas zapisywania karty.",
         "address": "Ulica i numer",
         "city": "Miasto",
-        "state": "Województwo",
         "zip": "Kod pocztowy",
         "form_unavailable": "Obecnie nie można zapisywać kart. Spróbuj ponownie później.",
         "error": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Usuń listę",
         "make_private_button": "Uczyń prywatną",
         "share_button": "Udostępnij",
-        "last_modified_label": "Ostatnia modyfikacja: {date}"
+        "last_modified_label": "Ostatnia modyfikacja: {date}",
+        "items_count": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"
       },
       "list_details": {
         "add_all_to_cart_button": "Dodaj wszystko do koszyka",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Dodaj nowy"
+          "add_new_address_mobile": "Dodaj nowy",
+          "save_logo": "Zapisz logo firmy"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "Zaproś członków",
           "invite": "Zaproś",
           "reset_search": "Resetuj wyszukiwanie",
+          "remove_filter": "Usuń filtr: {value}",
           "edit_role": "Edytuj rolę",
           "login_on_behalf": "Zaloguj się w imieniu",
           "block_user": "Zablokuj użytkownika",

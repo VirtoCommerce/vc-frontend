@@ -7,15 +7,14 @@ const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 export interface ICardSavingRequirement {
   /** The consent record that covers saving the card, e.g. accepted auto-renewal terms. */
   consentId?: string;
-  /** The cart the consent was given for; it also covers the order placed from that cart. */
+  /** The cart the consent was given for. */
   cartId?: string;
   requiredAt: number;
 }
 
-/** What a payment form is paying: a cart at checkout, or an order. */
+/** What a payment form is paying. An order is not covered: the server says whether its card must be saved. */
 export interface ICardSavingTarget {
   cart?: { id?: string } | null;
-  order?: { id?: string; shoppingCartId?: string | null } | null;
 }
 
 function load(): ICardSavingRequirement | undefined {
@@ -40,23 +39,13 @@ function save(value: ICardSavingRequirement): void {
   }
 }
 
-/** The requirement, when it covers what the form pays: the same cart, or the order placed from that cart. */
+/**
+ * The requirement, when it was given for the cart the form pays. A cart keeps its id after an order is placed, so the
+ * cart's id can't tell which of its orders the consent was for.
+ */
 function readCardSaving(target: ICardSavingTarget): ICardSavingRequirement | undefined {
   const requirement = load();
-  if (!requirement) {
-    return undefined;
-  }
-
-  if (target.cart?.id) {
-    return requirement.cartId === target.cart.id ? requirement : undefined;
-  }
-
-  const order = target.order;
-  if (!order?.id || !order.shoppingCartId) {
-    return undefined;
-  }
-
-  return requirement.cartId === order.shoppingCartId ? requirement : undefined;
+  return target.cart?.id && requirement?.cartId === target.cart.id ? requirement : undefined;
 }
 
 const useCardSavingRequirementState = createGlobalState(() => {
@@ -83,7 +72,7 @@ const useCardSavingRequirementState = createGlobalState(() => {
 /**
  * Lets a module require that the card of a checkout is saved, e.g. because a subscription will charge it later. The
  * card forms of that checkout then save the card without asking and send the consent with the payment. Kept for the
- * browser tab session, two hours at most, so it survives the step from placing the order to paying it.
+ * browser tab session, two hours at most. The payment page of an order asks the server instead.
  *
  * `revision` changes whenever the requirement is set or cleared: a form shown before the consent was given (e.g. on
  * single-page checkout, where the terms are accepted below the card form) watches it and reads the requirement again.

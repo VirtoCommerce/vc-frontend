@@ -7,8 +7,8 @@ type PaymentProcessorType = ((order: CustomerOrderType) => Promise<AuthorizePaym
 function _usePaymentFactory() {
   const paymentProcessorInternal = ref<PaymentProcessorType>(null);
   const isValidCardData = ref(false);
-  // The saved card chosen in the cart's payment form: if paying from the cart fails, the payment page offers it again
-  // instead of the default card.
+  // The saved card chosen in the payment form, or "new" for a new card: after a refused payment the form opens with it
+  // again instead of the default card.
   const selectedSavedCardId = ref<string>();
   const isCanFinalizePayment = computed(() => {
     return isValidCardData.value && paymentProcessorInternal.value !== null;

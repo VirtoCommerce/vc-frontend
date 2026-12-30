@@ -1057,7 +1057,16 @@ interface IEmits<T extends VcLineItemType> {
     (event: "linkClick", value: T): void;
 }
 interface IProps$F<T extends VcLineItemType> {
+    /**
+     * How the rows look when the screen is below `lg` and the list is at most 672px wide: `compact` draws them as compact
+     * cards. Rows written in `#line-items` follow it too.
+     */
+    mobileView?: VcLineItemsMobileViewType;
     disabled?: boolean;
+    /**
+     * Compact cards show the quantity with the price (`2 × $10.00`) in place of the default slot. Every other layout
+     * still shows the default slot: make your control readonly yourself. Selecting and removing still work.
+     */
     readonly?: boolean;
     removable?: boolean;
     items?: T[];
@@ -1087,35 +1096,57 @@ declare const __VLS_export$J: <T extends VcLineItemType>(__VLS_props: NonNullabl
     expose: (exposed: {}) => void;
     attrs: any;
     slots: {
-        titles?: (props: {}) => any;
-    } & {
-        'line-items'?: (props: {}) => any;
-    } & {
-        'before-content'?: (props: {
+        /** The title of the default slot's column, in the header. */
+        titles?: () => unknown;
+        /** `VcLineItem` rows of your own, in place of the ones made from `items`. Fill the slots of the rows themselves. */
+        "line-items"?: () => unknown;
+        /** Content above a row, e.g. a notice about the item. */
+        "before-content"?: (props: {
             item: T;
-        }) => any;
-    } & {
+        }) => unknown;
+        /**
+         * A row's controls, e.g. an add-to-cart or a quantity input. The compact card keeps their line even in a row where
+         * the content is off.
+         */
         default?: (props: {
             item: T;
-        }) => any;
-    } & {
-        'after-content'?: (props: {
+        }) => unknown;
+        /** Content under a row, e.g. validation messages. */
+        "after-content"?: (props: {
             item: T;
-        }) => any;
-    } & {
-        'after-image'?: (props: {
+        }) => unknown;
+        /**
+         * Content under the image in a row up to `containers.2xl` wide. The compact card hides it when the `menu` slot is
+         * passed, even if that slot renders nothing.
+         */
+        "after-image"?: (props: {
             item: T;
-        }) => any;
-    } & {
-        'after-title'?: (props: {
+        }) => unknown;
+        /** Content under the name in a row wider than `containers.2xl`. */
+        "after-title"?: (props: {
             item: T;
-        }) => any;
-    } & {
+        }) => unknown;
+        /** The short line above the product name: the vendor or the brand, and short badges beside it. */
         eyebrow?: (props: {
             item: T;
-        }) => any;
-    } & {
-        'after-items'?: (props: {}) => any;
+        }) => unknown;
+        /**
+         * `VcMenuItem` rows for the compact card's ⋮ menu, above "Remove". Other layouts don't show them, so repeat each
+         * action in `after-title` for a wide list and in `after-image` for a narrow one. They don't follow the list's
+         * `disabled`: disable them yourself. With `#line-items`, pass the slot to the rows.
+         */
+        menu?: (props: {
+            item: T;
+        }) => unknown;
+        /**
+         * Chips about the item, such as its stock: under the control, or on the last line of the compact card. Other layouts
+         * hide them in a deleted row. With `#line-items`, pass the slot to the rows.
+         */
+        status?: (props: {
+            item: T;
+        }) => unknown;
+        /** Content between the rows and the footer. */
+        "after-items"?: () => unknown;
     };
     emit: IEmits<T>;
 }>) => vue.VNode & {
@@ -2560,6 +2591,8 @@ interface IProps$h {
     displayValue?: string;
     icon?: string;
     truncate?: boolean;
+    /** A long status takes further lines. Wins over `truncate`. */
+    wrap?: boolean;
 }
 declare const __VLS_export$h: vue.DefineComponent<IProps$h, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$h> & Readonly<{}>, {
     truncate: boolean;
@@ -2695,8 +2728,14 @@ type Asset = {
     url: Scalars['StoreAssetUrl']['output'];
 };
 type AuthorizePaymentResultType = {
+    /** Where the customer confirms the payment, when the provider confirms it on its own page. */
+    actionRedirectUrl?: Maybe<Scalars['String']['output']>;
     errorMessage?: Maybe<Scalars['String']['output']>;
     isSuccess: Scalars['Boolean']['output'];
+    /** What the storefront needs to show the provider's confirmation step in the page. */
+    publicParameters?: Maybe<Array<Maybe<KeyValueType>>>;
+    /** True when the customer must confirm the payment with the bank (3-D Secure) before it completes. */
+    requiresAction: Scalars['Boolean']['output'];
 };
 type AvailabilityData = {
     /** Available quantity */
@@ -3150,6 +3189,8 @@ type CustomerOrderType = {
     availablePaymentMethods: Array<OrderPaymentMethodType>;
     cancelReason?: Maybe<Scalars['String']['output']>;
     cancelledDate?: Maybe<Scalars['DateTime']['output']>;
+    /** Whether paying this order saves the card whatever the payment form sends, e.g. because a subscription of the order will charge the card later */
+    cardSavingRequired: Scalars['Boolean']['output'];
     channelId?: Maybe<Scalars['String']['output']>;
     comment?: Maybe<Scalars['String']['output']>;
     coupons: Array<Scalars['String']['output']>;
@@ -5454,17 +5495,29 @@ type SavedPaymentMethodFieldsFragment = {
 };
 type AddSavedPaymentMethodMutation = {
     addSavedPaymentMethod?: {
-        id: string;
-        paymentMethodCode: string;
-        brand?: string;
-        last4?: string;
-        expirationMonth?: number;
-        expirationYear?: number;
-        cardholderName?: string;
-        status: string;
-        isDefault: boolean;
-        isExpired: boolean;
-        createdDate: any;
+        isSuccess: boolean;
+        errorCode?: string;
+        errorMessage?: string;
+        retryAfterSeconds?: number;
+        requiresAction: boolean;
+        actionRedirectUrl?: string;
+        publicParameters?: Array<{
+            key: string;
+            value?: string;
+        }>;
+        savedPaymentMethod?: {
+            id: string;
+            paymentMethodCode: string;
+            brand?: string;
+            last4?: string;
+            expirationMonth?: number;
+            expirationYear?: number;
+            cardholderName?: string;
+            status: string;
+            isDefault: boolean;
+            isExpired: boolean;
+            createdDate: any;
+        };
     };
 };
 type GetStoreQuery = {
@@ -8142,6 +8195,7 @@ declare function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undef
     orderItemsGroupedByVendor: vue.ComputedRef<VendorGroupType<OrderLineItemType>[]>;
     deliveryAddress: vue.ComputedRef<OrderAddressType | undefined>;
     pickupLocation: vue.ComputedRef<PickupLocationType | undefined>;
+    isPickup: vue.ComputedRef<boolean>;
     billingAddress: vue.ComputedRef<OrderAddressType | undefined>;
     shipment: vue.ComputedRef<OrderShipmentType | undefined>;
     payment: vue.ComputedRef<PaymentInType | undefined>;
@@ -8398,32 +8452,36 @@ declare function useReportingData<TStatistics extends ReportingStatisticsType>(p
  */
 declare function useReportingPlan(period: MaybeRefOrGetter<ReportingPeriodType>): vue.ComputedRef<ReportingPlanType>;
 
+interface IFetchOptions {
+    /** For a caller that shows `failed` itself (the account's payment methods page), so a failed load is not also toasted. */
+    suppressErrorNotifications?: boolean;
+}
 declare function useSavedPaymentMethods(): {
-    methods: vue.Ref<{
-        id: string;
-        paymentMethodCode: string;
-        brand?: string | undefined;
-        last4?: string | undefined;
-        expirationMonth?: number | undefined;
-        expirationYear?: number | undefined;
-        cardholderName?: string | undefined;
-        status: string;
-        isDefault: boolean;
-        isExpired: boolean;
-        createdDate: any;
-    }[], SavedPaymentMethodFieldsFragment[] | {
-        id: string;
-        paymentMethodCode: string;
-        brand?: string | undefined;
-        last4?: string | undefined;
-        expirationMonth?: number | undefined;
-        expirationYear?: number | undefined;
-        cardholderName?: string | undefined;
-        status: string;
-        isDefault: boolean;
-        isExpired: boolean;
-        createdDate: any;
-    }[]>;
+    methods: Readonly<vue.Ref<readonly {
+        readonly id: string;
+        readonly paymentMethodCode: string;
+        readonly brand?: string | undefined;
+        readonly last4?: string | undefined;
+        readonly expirationMonth?: number | undefined;
+        readonly expirationYear?: number | undefined;
+        readonly cardholderName?: string | undefined;
+        readonly status: string;
+        readonly isDefault: boolean;
+        readonly isExpired: boolean;
+        readonly createdDate: any;
+    }[], readonly {
+        readonly id: string;
+        readonly paymentMethodCode: string;
+        readonly brand?: string | undefined;
+        readonly last4?: string | undefined;
+        readonly expirationMonth?: number | undefined;
+        readonly expirationYear?: number | undefined;
+        readonly cardholderName?: string | undefined;
+        readonly status: string;
+        readonly isDefault: boolean;
+        readonly isExpired: boolean;
+        readonly createdDate: any;
+    }[]>>;
     activeMethods: vue.ComputedRef<{
         id: string;
         paymentMethodCode: string;
@@ -8450,40 +8508,37 @@ declare function useSavedPaymentMethods(): {
         isExpired: boolean;
         createdDate: any;
     }>;
-    loading: vue.Ref<boolean, boolean>;
-    loaded: vue.Ref<boolean, boolean>;
-    failed: vue.Ref<boolean, boolean>;
-    fetch: (options?: {
-        suppressErrorNotifications?: boolean;
-    }) => Promise<void>;
+    loading: Readonly<vue.Ref<boolean, boolean>>;
+    loaded: Readonly<vue.Ref<boolean, boolean>>;
+    failed: Readonly<vue.Ref<boolean, boolean>>;
+    fetch: (options?: IFetchOptions) => Promise<void>;
     methodsFor: (paymentMethodCode: string) => SavedPaymentMethodFieldsFragment[];
-    remove: (id: string) => Promise<void>;
-    setDefault: (id: string) => Promise<void>;
+    remove: (id: string, options?: IFetchOptions) => Promise<void>;
+    setDefault: (id: string, options?: IFetchOptions) => Promise<void>;
 };
 
 interface ICardSavingRequirement {
     /** The consent record that covers saving the card, e.g. accepted auto-renewal terms. */
     consentId?: string;
-    /** The cart the consent was given for; it also covers the order placed from that cart. */
+    /** The cart the consent was given for. */
     cartId?: string;
     requiredAt: number;
 }
-/** What a payment form is paying: a cart at checkout, or an order. */
+/** What a payment form is paying. An order is not covered: the server says whether its card must be saved. */
 interface ICardSavingTarget {
     cart?: {
         id?: string;
     } | null;
-    order?: {
-        id?: string;
-        shoppingCartId?: string | null;
-    } | null;
 }
-/** The requirement, when it covers what the form pays: the same cart, or the order placed from that cart. */
+/**
+ * The requirement, when it was given for the cart the form pays. A cart keeps its id after an order is placed, so the
+ * cart's id can't tell which of its orders the consent was for.
+ */
 declare function readCardSaving(target: ICardSavingTarget): ICardSavingRequirement | undefined;
 /**
  * Lets a module require that the card of a checkout is saved, e.g. because a subscription will charge it later. The
  * card forms of that checkout then save the card without asking and send the consent with the payment. Kept for the
- * browser tab session, two hours at most, so it survives the step from placing the order to paying it.
+ * browser tab session, two hours at most. The payment page of an order asks the server instead.
  *
  * `revision` changes whenever the requirement is set or cleared: a form shown before the consent was given (e.g. on
  * single-page checkout, where the terms are accepted below the card form) watches it and reads the requirement again.
@@ -8500,17 +8555,13 @@ declare function useCardSavingRequirement(): {
  * `fallbackBrand` is the translated word for a card whose brand is unknown, e.g. `t("shared.payment.saved_cards.card")`.
  */
 declare function savedCardLabel(brand: string | null | undefined, last4: string | null | undefined, fallbackBrand: string): string;
-/** The card's expiry as "MM/YY", or undefined when either part is missing. */
+/** The card's expiry as "M/YYYY", e.g. "5/2027", or undefined when either part is missing. */
 declare function savedCardExpiry(month: string | number | null | undefined, year: string | number | null | undefined): string | undefined;
-/**
- * When the bank must confirm a card before it is saved (3-D Secure): where the customer confirms it, and what a payment
- * method's in-page confirmation step needs, as the server sent them with a failed add. Undefined for any other error.
- */
-declare function savedCardConfirmation(error: unknown): {
-    recoveryUrl?: string;
-    publicParameters?: Record<string, string>;
-} | undefined;
 
+/**
+ * Adds a card. A card that isn't saved comes back with `isSuccess: false` and the reason, not as an error: the bank may
+ * have to confirm it first (`requiresAction`), or the same card must wait (`retryAfterSeconds`).
+ */
 declare function addSavedPaymentMethod(command: InputAddSavedPaymentMethod): Promise<AddSavedPaymentMethodMutation["addSavedPaymentMethod"]>;
 
 declare function authorizePayment(payload: InputAuthorizePaymentType): Promise<AuthorizePaymentResultType>;
@@ -9019,7 +9070,7 @@ declare const MIN_ROWS = 1;
 /** Contract version, single-sourced from core-api/package.json (managed by build:core-types / bump:core). */
 declare const CORE_VERSION: string;
 
-export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$5 as BankCardForm, CORE_VERSION, _default$f as ConfigurationItems, ContentType, _default$3 as CouponItem, _default$2 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$e as IdentityProvider, _default$g as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$h as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$4 as SavedCardPicker, _default$d as SignInCodeForm, _default$r as VcAddToCart, _default$U as VcAlert, _default$17 as VcBadge, _default$16 as VcBreadcrumbs, _default$T as VcButton, _default$S as VcCalendar, _default$15 as VcCheckbox, _default$14 as VcCheckboxGroup, _default$R as VcChip, _default$13 as VcContainer, _default$q as VcDatePicker, _default$p as VcDateRangePicker, _default$Q as VcDialog, _default$P as VcDialogContent, _default$O as VcDialogFooter, _default$N as VcDialogHeader, _default$M as VcDropdownMenu, _default$L as VcEmptyView, _default$12 as VcIcon, _default$11 as VcImage, _default$K as VcInput, _default$10 as VcInputDetails, _default$$ as VcLabel, _default$i as VcLayout, _default$J as VcLineItems, _default$_ as VcLink, _default$I as VcList, _default$H as VcListItem, _default$Z as VcLoader, _default$G as VcLoaderOverlay, _default$Y as VcMarkdownRender, _default$F as VcMenuItem, _default$o as VcModal, _default$n as VcPagination, _default$E as VcPopover, _default$X as VcPriceDisplay, _default$D as VcProductActions, _default$C as VcProductActionsButton, _default$B as VcProductPrice, _default$A as VcProductTitle, _default$W as VcRadioButton, _default$z as VcRating, _default$y as VcSelect, _default$x as VcShape, _default$w as VcTabSwitch, _default$m as VcTable, _default$l as VcTableColumn, _default$v as VcTextarea, _default$V as VcTooltip, _default$u as VcTypography, _default$t as VcVariantPicker, _default$s as VcVariantPickerGroup, _default$k as VcWidget, _default$j as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardConfirmation, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
+export { _default$b as AcceptedGifts, _default$8 as AddressInfo, BREAKPOINTS, _default$5 as BankCardForm, CORE_VERSION, _default$f as ConfigurationItems, ContentType, _default$3 as CouponItem, _default$2 as CouponItemSkeleton, DEFAULT_NOTIFICATION_DURATION, EXTENSION_CATEGORIES, EXTENSION_NAMES, _default$e as IdentityProvider, _default$g as InStock, _default$1 as LayoutSurface, _default as LayoutWidget, Logger, MIN_ROWS, _default$a as OrderCommentSection, _default$c as OrderLineItems, _default$h as OrderStatus, _default$9 as OrderSummary, PlatformPermissions, QueryParamName, REPORTING_DEFAULT_PERIOD, REPORTING_MONTH_SLOTS, REPORTING_PERIODS, ROUTES, _default$6 as ReportingPanel, STATUS_ORDERS_FACET_NAME, SUPPRESS_ERROR_NOTIFICATIONS_CONTEXT, _default$4 as SavedCardPicker, _default$d as SignInCodeForm, _default$r as VcAddToCart, _default$U as VcAlert, _default$17 as VcBadge, _default$16 as VcBreadcrumbs, _default$T as VcButton, _default$S as VcCalendar, _default$15 as VcCheckbox, _default$14 as VcCheckboxGroup, _default$R as VcChip, _default$13 as VcContainer, _default$q as VcDatePicker, _default$p as VcDateRangePicker, _default$Q as VcDialog, _default$P as VcDialogContent, _default$O as VcDialogFooter, _default$N as VcDialogHeader, _default$M as VcDropdownMenu, _default$L as VcEmptyView, _default$12 as VcIcon, _default$11 as VcImage, _default$K as VcInput, _default$10 as VcInputDetails, _default$$ as VcLabel, _default$i as VcLayout, _default$J as VcLineItems, _default$_ as VcLink, _default$I as VcList, _default$H as VcListItem, _default$Z as VcLoader, _default$G as VcLoaderOverlay, _default$Y as VcMarkdownRender, _default$F as VcMenuItem, _default$o as VcModal, _default$n as VcPagination, _default$E as VcPopover, _default$X as VcPriceDisplay, _default$D as VcProductActions, _default$C as VcProductActionsButton, _default$B as VcProductPrice, _default$A as VcProductTitle, _default$W as VcRadioButton, _default$z as VcRating, _default$y as VcSelect, _default$x as VcShape, _default$w as VcTabSwitch, _default$m as VcTable, _default$l as VcTableColumn, _default$v as VcTextarea, _default$V as VcTooltip, _default$u as VcTypography, _default$t as VcVariantPicker, _default$s as VcVariantPickerGroup, _default$k as VcWidget, _default$j as VcWidgetSkeleton, _default$7 as VendorName, XApiPermissions, addSavedPaymentMethod, apolloClient, authorizePayment, buildReportingPlan, buildReportingVariables, buildStatCards, buildStatisticsWindows, defineBehavior, downloadFile, formatDateLocale, formatSignedPercent, formatStatCount, formatStatMoney, getFileSize, getFilterExpression as getOrdersFilterExpression, getProductRoute, getPropertiesGroupedByName, globals, graphqlClient, initializePayment, isMenuLinkActive, isReportingPeriod, knownHiddenTabs, prepareLineItem, registerBlock, registerCacheTypePolicies, registerCustomSectionBehavior, registerCustomSectionTag, registerLocaleLoader, registerProductConfigurationSource, savedCardExpiry, savedCardLabel, statBlocks, statDataNeeds, toEndDateFilterValue, toLocalDateOnly, toReportingData, toStartDateFilterValue, toggleTabRule, tryParseDate, uiKit, unregisterBlock, unregisterCustomSectionBehavior, unregisterCustomSectionTag, useAnalytics, useAnalyticsUtils, useAnsweredQuery, useAuth, useBlockChrome, useBreadcrumbs, useCardSavingRequirement, useCheckoutGuards, useConfigurableLineItemId, useCurrentCart, useErrorsTranslator, useExtensionRegistry, useFetch, useHistoricalEvents, useLayout, useModal, useModuleSettings, useNavigations, useNotifications, useOrderPlacement, useOrderView, usePageHead, usePluginsStatus, useQuantityValidationSchema, useReportingData, useReportingPlan, useRouteQueryParam, useSavedPaymentMethods, useShortCart, useSignMeIn, useStatDataNeeds, useThemeContext, useUser, useWishlistSharingScopes, visibleTabRules };
 export type { BankCardType, BlockSettingType, BlockSettingsType, BlockType, CartType, CheckoutGuardReasonType, CheckoutGuardType, ComparableConditionType, ConditionNodeType, ConditionScalarType, ConditionType, ConfigurationSectionInput, CustomSectionDirectiveType, CustomSectionValueType, CustomerOrderType, ExtendedMenuLinkType, FieldBuilderType, GlobalConditionType, HostRouteNameType, I18n, IAccountMenuContributionType, IBehaviorContext, ICustomSectionBehavior, ICustomSectionField, ICustomSectionTag, IHeaderMenuContributionType, ILanguage, ILayoutBlockChromeType, IMenuLinkContributionType, IPluginContributionsType, IPluginManifestConfigType, IPluginStatusType, IRouteContributionType, ISiteBuilderSectionContributionType, ISiteBuilderSectionFieldType, ISiteBuilderSectionSchemaType, ISlotContributionType, IStatBlock, IStatCardDefType, IThemeConfigSettings, IThemeContext, IWidgetBlock, IWishlistSharingScopeControlsType, IWishlistSharingScopeExposeType, IdentityErrorType$1 as IdentityErrorType, LayoutControllerType, LayoutRegionIdType, LayoutVisibilityType, LocaleLoaderType, MaxRowsSettingType, MenuContributionType, MenuCountContributionType, MenuDeclarationType, MenuLinkDeclarationType, MenuType, MoneyType, OrdersFilterDataType, PluginStateType, PreparedLineItemType, Product, ProductActionPropsType, ProductConfigurationSourceType, ReportingDataType, ReportingMonthSlotType, ReportingPeriodTotalsType, ReportingPeriodType, ReportingPlanType, ReportingRawMonthType, ReportingSettledType, ReportingStatisticsType, ReportingVariablesType, RouteDeclarationType, SharingTargetType, SignInKeyType, SignInMethodContributionType, SignedPercentType, SiteBuilderSectionDeclarationType, SiteBuilderSectionKindType, SlotConditionType, SlotContextMapType, SlotDeclarationType, SlotIdType, SlotPolicyType, StatCardDataType, StatCardType, StatDataNeedsType, StatNeedResultType, StatQueryStateType, StatisticsWindowsType, WishlistSharingScopePayloadType, WishlistSharingScopeSavedContextType };
 
 // ── host ui-kit ambient types, inlined so this contract stands alone ──
@@ -9125,6 +9176,7 @@ type VcEmptyViewDrawingType =
     | "subscriptions"
     | "tasks";
 type VcInputSizeType = "xs" | "sm" | "md" | "auto";
+type VcLineItemsMobileViewType = "default" | "compact";
 type VcMenuItemColorType = VcMainColorType;
 type VcPopoverPlacementType = Side | AlignedPlacement;
 type VcPopoverStrategyType = Strategy;
@@ -9223,6 +9275,7 @@ type VcLineItemType = {
     listTotal?: VcMoneyType;
     showPlacedPrice?: boolean;
     deleted?: boolean;
+    quantity?: number;
   };
 type VcTableSortDirectionType = "asc" | "desc";
 type FileSizeUnitsType = "byte" | "kilobyte" | "megabyte" | "gigabyte" | "terabyte" | "petabyte";

@@ -1,5 +1,5 @@
-query GetCardPaymentMethods($storeId: String!) {
-  cardPaymentMethods(storeId: $storeId) {
+query GetCardPaymentMethods($storeId: String!, $cultureName: String) {
+  cardPaymentMethods(storeId: $storeId, cultureName: $cultureName) {
     paymentMethodCode
     name
     logoUrl

@@ -24,19 +24,7 @@ describe("useCardSavingRequirement", () => {
     expect(cardSaving.read({ cart: { id: "cart-2" } })).toBeUndefined();
   });
 
-  it("covers the order placed from the consent's cart only", () => {
-    cardSaving.require("consent-1", "cart-1");
-
-    vi.setSystemTime(new Date(consentAt.getTime() + 60 * 1000));
-    expect(cardSaving.read({ order: { id: "order-2", shoppingCartId: "cart-2" } })).toBeUndefined();
-    expect(cardSaving.read({ order: { id: "order-3" } })).toBeUndefined();
-    expect(cardSaving.read({ order: { id: "order-1", shoppingCartId: "cart-1" } })?.consentId).toBe("consent-1");
-    // reading has no side effect: another order of another cart still gets nothing, the right one still gets it
-    expect(cardSaving.read({ order: { id: "order-2", shoppingCartId: "cart-2" } })).toBeUndefined();
-    expect(cardSaving.read({ order: { id: "order-1", shoppingCartId: "cart-1" } })?.consentId).toBe("consent-1");
-  });
-
-  it("covers nothing when the form pays neither a cart nor an order", () => {
+  it("covers nothing when the form pays no cart", () => {
     cardSaving.require("consent-1", "cart-1");
 
     expect(cardSaving.read({})).toBeUndefined();

@@ -10,7 +10,7 @@
       </div>
     </div>
 
-    <VcWidget size="lg">
+    <VcWidget size="lg" seamless-below="lg">
       <template #default-container>
         <VcTable
           :loading="historyLoading"
@@ -21,44 +21,32 @@
           :page="page"
           :hide-default-footer="false"
           mobile-breakpoint="lg"
+          mobile-cards
           @page-changed="changePage"
         >
-          <template #mobile-item="itemData">
-            <div class="points-history__card">
-              <div class="points-history__field">
-                <span class="points-history__label">
-                  {{ $t("loyalty.points-history.operation") }}
-                </span>
+          <template #mobile-item="{ item }">
+            <VcItemCard
+              :title="getOperation(item) || $t('loyalty.points-history.operation')"
+              :description="$d(item.createdDate)"
+              :value="$n(item.amount, 'decimal')"
+            >
+              <template #status>
+                <VcChip
+                  v-if="item.operationType"
+                  v-bind="getOperationChip(item)"
+                  variant="outline"
+                  size="sm"
+                  rounded
+                  :nowrap="false"
+                >
+                  {{ getOperationType(item) }}
+                </VcChip>
+              </template>
+            </VcItemCard>
+          </template>
 
-                <span class="points-history__operation">
-                  {{ getOperation(itemData.item) }}
-                </span>
-              </div>
-
-              <div class="points-history__field points-history__field--type">
-                {{ getOperationType(itemData.item) }}
-              </div>
-
-              <div class="points-history__field">
-                <span class="points-history__label">
-                  {{ $t("loyalty.points-history.date") }}
-                </span>
-
-                <span class="points-history__value">
-                  {{ $d(itemData.item?.createdDate) }}
-                </span>
-              </div>
-
-              <div class="points-history__field">
-                <span class="points-history__label">
-                  {{ $t("loyalty.points-history.amount") }}
-                </span>
-
-                <span class="points-history__value points-history__value--strong">
-                  {{ itemData.item?.amount }}
-                </span>
-              </div>
-            </div>
+          <template #mobile-skeleton>
+            <ItemCardSkeleton value status />
           </template>
 
           <template #desktop-body>
@@ -103,6 +91,12 @@ import {
   EARNED_OPERATION,
 } from "../constants";
 import type { LoyaltyOperationLog } from "../api/graphql/types";
+import ItemCardSkeleton from "@/shared/common/components/item-card-skeleton.vue";
+
+const OPERATION_TYPES: Partial<Record<string, { labelKey: string; color: VcChipColorType; icon: string }>> = {
+  [REDEEMED_OPERATION]: { labelKey: "loyalty.points-history.redeemed", color: "warning", icon: "minus" },
+  [EARNED_OPERATION]: { labelKey: "loyalty.points-history.earned", color: "success", icon: "plus" },
+};
 
 const { t } = useI18n();
 
@@ -140,15 +134,15 @@ function getOperation(log: LoyaltyOperationLog) {
 }
 
 function getOperationType(log: LoyaltyOperationLog) {
-  if (log.operationType === REDEEMED_OPERATION) {
-    return t("loyalty.points-history.redeemed");
-  }
+  const labelKey = OPERATION_TYPES[log.operationType]?.labelKey;
 
-  if (log.operationType === EARNED_OPERATION) {
-    return t("loyalty.points-history.earned");
-  }
+  return labelKey ? t(labelKey) : log.operationType;
+}
 
-  return log.operationType;
+function getOperationChip(log: LoyaltyOperationLog): { color: VcChipColorType; icon?: string } {
+  const { color = "neutral", icon } = OPERATION_TYPES[log.operationType] ?? {};
+
+  return { color, icon };
 }
 
 onMounted(async () => {
@@ -160,34 +154,6 @@ onMounted(async () => {
 .points-history {
   &__header {
     @apply flex items-center justify-between gap-2;
-  }
-
-  &__card {
-    @apply grid w-full cursor-pointer appearance-none grid-cols-2 items-center gap-y-4 border-b border-neutral-200 p-6 text-left;
-  }
-
-  &__field {
-    @apply flex flex-col;
-
-    &--type {
-      @apply items-end justify-center;
-    }
-  }
-
-  &__label {
-    @apply text-sm text-neutral-400;
-  }
-
-  &__operation {
-    @apply overflow-hidden text-ellipsis pr-4 font-black;
-  }
-
-  &__value {
-    @apply overflow-hidden text-ellipsis;
-
-    &--strong {
-      @apply font-black;
-    }
   }
 
   &__row {

@@ -1,5 +1,9 @@
 <template>
-  <VcModal :title="$t('pages.account.security.rename_modal.title')" :is-persistent="loading">
+  <VcModal
+    :title="$t('pages.account.security.rename_modal.title')"
+    :is-persistent="loading"
+    class="rename-sign-in-key-modal"
+  >
     <VcInput
       v-model.trim="name"
       :label="$t('pages.account.security.rename_modal.name_label')"
@@ -12,7 +16,7 @@
         {{ $t("common.buttons.cancel") }}
       </VcButton>
 
-      <VcButton class="ms-auto" :loading="loading" :disabled="!name" @click="save">
+      <VcButton class="rename-sign-in-key-modal__save" :loading="loading" :disabled="!name" @click="save">
         {{ $t("common.buttons.save") }}
       </VcButton>
     </template>
@@ -50,3 +54,11 @@ function save(): void {
   }
 }
 </script>
+
+<style lang="scss">
+.rename-sign-in-key-modal {
+  &__save {
+    @apply ms-auto;
+  }
+}
+</style>

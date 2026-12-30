@@ -53,20 +53,12 @@
         </VcCheckbox>
       </div>
 
-      <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-        <PaymentPolicies />
-
-        <VcButton
-          v-if="!hidePaymentButton"
-          data-test-id="pay-now-button"
-          :disabled="disabled || hasInvalid"
-          :loading="loading"
-          class="flex-1 md:order-first md:flex-none"
-          @click="() => payWithNewCreditCard()"
-        >
-          {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-        </VcButton>
-      </div>
+      <PaymentActions
+        :disabled="disabled || hasInvalid"
+        :loading="loading"
+        :hide-button="hidePaymentButton"
+        @pay="() => payWithNewCreditCard()"
+      />
     </div>
 
     <div v-else-if="selectedSkyflowCard && skyflowCards?.length && !addNewCardSelected">
@@ -108,7 +100,7 @@ import type {
 } from "@/core/api/graphql/types";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "@/shared/payment/components/types";
 import type { ComposableContainer, ComposableElement, InsertRequest as IInsertRecordInput } from "skyflow-js";
-import PaymentPolicies from "@/shared/payment/components/payment-policies.vue";
+import PaymentActions from "@/shared/payment/components/payment-actions.vue";
 
 const emit = defineEmits<IPaymentMethodEmits>();
 

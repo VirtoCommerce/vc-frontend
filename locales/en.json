@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Organization invitations",
         "accept_button": "Accept",
+        "accept_button_label": "Accept the invitation from {name}",
         "reject_button": "Decline",
+        "reject_button_label": "Decline the invitation from {name}",
         "invite_accepted": "Invitation accepted",
         "invite_rejected": "Invitation declined",
         "action_failed": "Something went wrong. Please try again"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Expires",
+        "expires_on": "Expires {date}",
         "click_to_copy": "Click to copy",
         "clipboard_success": "Coupon copied successfully",
         "tap_to_copy": "Tap to copy"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Selected",
         "title": "Select payment method"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "Your bank checks it when the card is saved.",
         "address": "Street address",
         "city": "City",
-        "state": "State",
         "zip": "ZIP code",
         "form_unavailable": "Cards can't be saved right now. Please try again later.",
         "error": "Something went wrong. Please try again.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Remove list",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "No items | {n} item | {n} items"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Add new"
+          "add_new_address_mobile": "Add new",
+          "save_logo": "Save company logo"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "Invite members",
           "invite": "Invite",
           "reset_search": "Reset search",
+          "remove_filter": "Remove filter: {value}",
           "edit_role": "Edit role",
           "login_on_behalf": "Login on behalf",
           "block_user": "Block user",

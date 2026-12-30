@@ -150,6 +150,15 @@ describe("useCheckout: the saved card the buyer chose after a refused payment", 
     expect(h.replace).toHaveBeenCalledWith({ name: "CheckoutPayment", query: { refused: "1" } });
   });
 
+  it("says the payment failed when the form got no payment at all, e.g. the card was rejected before it was sent", async () => {
+    h.selectedSavedCardId.value = "new";
+    h.finalizePayment.mockResolvedValue(null);
+
+    await checkout.createOrderFromCart();
+
+    expect(h.replace).toHaveBeenCalledWith({ name: "CheckoutPayment", query: { card: "new", refused: "1" } });
+  });
+
   it("says nothing was refused when the order is paid on the payment page", async () => {
     h.selectedSavedCardId.value = undefined;
     h.finalizePayment.mockResolvedValue(undefined);

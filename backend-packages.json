@@ -185,7 +185,7 @@
         },
         {
           "Id": "VirtoCommerce.MFA",
-          "Version": "3.1012.0"
+          "Version": "3.1014.0"
         },
         {
           "Id": "VirtoCommerce.EnvironmentsCompare",
@@ -297,7 +297,7 @@
         },
         {
           "Id": "VirtoCommerce.XOrder",
-          "Version": "3.1022.0"
+          "Version": "3.1024.0"
         },
         {
           "Id": "VirtoCommerce.NativePaymentMethods",
@@ -305,7 +305,7 @@
         },
         {
           "Id": "VirtoCommerce.XCart",
-          "Version": "3.1055.0"
+          "Version": "3.1056.0"
         },
         {
           "Id": "VirtoCommerce.Xapi",
@@ -329,7 +329,7 @@
         },
         {
           "Id": "VirtoCommerce.Payment",
-          "Version": "3.1017.0"
+          "Version": "3.1019.0"
         },
         {
           "Id": "VirtoCommerce.Core",
@@ -381,7 +381,7 @@
         },
         {
           "Id": "VirtoCommerce.AuthorizeNetPayment",
-          "Version": "3.1007.0"
+          "Version": "3.1008.0"
         },
         {
           "Id": "VirtoCommerce.Inventory",

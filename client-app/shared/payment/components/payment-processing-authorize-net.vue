@@ -1,68 +1,59 @@
 <template>
-  <!-- Initialization Error -->
-  <p v-if="initializationError" class="text-center font-bold text-danger md:text-left">
-    {{ initializationError }}
-  </p>
+  <div class="payment-processing-authorize-net">
+    <!-- Initialization Error -->
+    <p v-if="initializationError" class="payment-processing-authorize-net__error">
+      {{ initializationError }}
+    </p>
 
-  <!-- Bank card form -->
-  <div v-else-if="initialized">
-    <SavedCardPicker
-      v-model="selectedCard"
-      :methods="savedCards"
-      :new-card-value="NEW_CARD"
-      :disabled="loading"
-      name="authorize-net-card"
-    />
+    <!-- Bank card form -->
+    <div v-else-if="initialized">
+      <SavedCardPicker
+        v-model="selectedCard"
+        :methods="savedCards"
+        :new-card-value="NEW_CARD"
+        :disabled="loading"
+        name="authorize-net-card"
+      />
 
-    <template v-if="selectedCard === NEW_CARD">
-      <div class="flex flex-col xl:flex-row">
-        <BankCardForm
-          v-model="bankCardData"
-          v-model:valid="isValidBankCard"
-          :errors="bankCardErrors"
-          :disabled="loading"
-          class="xl:w-2/3"
-          @submit="() => !hidePaymentButton && sendPaymentData()"
-        />
+      <template v-if="selectedCard === NEW_CARD">
+        <BankCardSection>
+          <BankCardForm
+            v-model="bankCardData"
+            v-model:valid="isValidBankCard"
+            :errors="bankCardErrors"
+            :disabled="loading"
+            @submit="() => !hidePaymentButton && sendPaymentData()"
+          />
+        </BankCardSection>
 
-        <CardLabels class="mt-5" />
-      </div>
+        <template v-if="canSaveCard">
+          <VcCheckbox
+            :model-value="saveCard || !!cardSavingRequirement"
+            :disabled="!!cardSavingRequirement || loading"
+            class="payment-processing-authorize-net__save-card"
+            test-id="authorize-net-save-card-input"
+            @update:model-value="saveCard = $event"
+          >
+            {{ $t("shared.payment.saved_cards.save_card") }}
+          </VcCheckbox>
 
-      <template v-if="canSaveCard">
-        <VcCheckbox
-          :model-value="saveCard || !!cardSavingRequirement"
-          :disabled="!!cardSavingRequirement || loading"
-          class="mt-4"
-          test-id="authorize-net-save-card"
-          @update:model-value="saveCard = $event"
-        >
-          {{ $t("shared.payment.saved_cards.save_card") }}
-        </VcCheckbox>
-
-        <p v-if="cardSavingRequirement" class="mt-1 text-xs text-neutral-600">
-          {{ $t("shared.payment.saved_cards.save_card_required") }}
-        </p>
+          <p v-if="cardSavingRequirement" class="payment-processing-authorize-net__save-card-hint">
+            {{ $t("shared.payment.saved_cards.save_card_required") }}
+          </p>
+        </template>
       </template>
-    </template>
 
-    <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-      <PaymentPolicies />
-
-      <VcButton
-        v-if="!hidePaymentButton"
+      <PaymentActions
         :disabled="!canPay || disabled"
         :loading="loading"
-        class="flex-1 md:order-first md:flex-none"
-        data-test-id="pay-now-button"
-        @click="() => sendPaymentData()"
-      >
-        {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-      </VcButton>
+        :hide-button="hidePaymentButton"
+        @pay="() => sendPaymentData()"
+      />
     </div>
-  </div>
 
-  <!-- Loader -->
-  <VcLoaderWithText v-else />
+    <!-- Loader -->
+    <VcLoaderWithText v-else />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -85,7 +76,8 @@ import { useCardSavingRequirement } from "../composables/useCardSavingRequiremen
 import { useSavedPaymentMethods } from "../composables/useSavedPaymentMethods";
 import { AUTHORIZE_NET_PAYMENT_METHOD_CODE } from "../constants";
 import { mapAcceptJsErrors } from "../utils/accept-js-errors";
-import PaymentPolicies from "./payment-policies.vue";
+import BankCardSection from "./bank-card-section.vue";
+import PaymentActions from "./payment-actions.vue";
 import SavedCardPicker from "./saved-card-picker.vue";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "./types";
 import type { ICardSavingRequirement } from "../composables/useCardSavingRequirement";
@@ -98,7 +90,6 @@ import type {
 } from "@/core/api/graphql/types";
 import type { BankCardErrorsType, BankCardType } from "@/shared/payment";
 import BankCardForm from "@/shared/payment/components/bank-card-form.vue";
-import CardLabels from "@/shared/payment/components/card-labels.vue";
 
 const emit = defineEmits<IPaymentMethodEmits>();
 const props = defineProps<IPaymentMethodParameters>();
@@ -134,7 +125,7 @@ const clientKey = computed<string>(() => parameters.value.find(({ key }) => key 
 const { analytics } = useAnalytics();
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
-const { loadAcceptJS, dispatchData, sendOpaqueData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
+const { loadAcceptJS, tokenize, sendOpaqueData } = useAuthorizeNet({ scriptURL, manualScriptLoading: true });
 const {
   registerPaymentProcessor,
   unregisterPaymentProcessor,
@@ -146,15 +137,15 @@ const {
 const { fetch: fetchSavedCards, methodsFor } = useSavedPaymentMethods();
 const cardSaving = useCardSavingRequirement();
 
-// For what this form pays: the requirement covers only the cart it was given for, or the order placed from it. Read
-// again whenever it changes: on single-page checkout the terms are accepted below this form, after it is shown.
-const { cart: paidCart, order: paidOrder } = toRefs(props);
-const readCardSavingRequirement = () => cardSaving.read({ cart: paidCart.value, order: paidOrder.value });
+// The requirement covers only the cart it was given for. Read again whenever it changes: on single-page checkout the
+// terms are accepted below this form, after it is shown.
+const { cart: paidCart } = toRefs(props);
+const readCardSavingRequirement = () => cardSaving.read({ cart: paidCart.value });
 const sessionCardSavingRequirement = shallowRef(readCardSavingRequirement());
 watch(cardSaving.revision, () => (sessionCardSavingRequirement.value = readCardSavingRequirement()), { flush: "sync" });
 
-// The server's own rule for an order: paying it saves the card whatever this form sends (e.g. the order has a
-// subscription), also when its payment page was opened in another tab, which has no requirement from the checkout.
+// An order has only the server's rule: paying it saves the card whatever this form sends (e.g. the order has a
+// subscription), and the server takes the consent from the order itself.
 const orderRequiresCardSaving = ref(false);
 const cardSavingRequirement = computed<ICardSavingRequirement | undefined>(
   () => sessionCardSavingRequirement.value ?? (orderRequiresCardSaving.value ? { requiredAt: 0 } : undefined),
@@ -219,6 +210,12 @@ async function initSavedCards() {
   // A link to pay an order can name the card to use (e.g. a renewal the bank declined); otherwise the default card,
   // else the first one.
   const requested = new URLSearchParams(window.location.search).get("card");
+  if (requested === NEW_CARD) {
+    // Already selected, so the watcher that shares the choice does not run.
+    setSelectedSavedCard(NEW_CARD);
+    return;
+  }
+
   const cards = savedCards.value;
   const preferred = cards.find((x) => x.id === requested) ?? cards.find((x) => x.isDefault) ?? cards[0];
   if (preferred) {
@@ -279,7 +276,7 @@ function showErrors(messages: Accept.Message[]) {
   messages.forEach(({ code, text }) => Logger.error(`[Authorize.net][${code}]: ${text}`));
 }
 
-/** `usedRequirement`: the payment carried the card-saving requirement, which it fulfils once approved. */
+/** `usedRequirement`: the payment carried the checkout's card-saving requirement, which it fulfils once approved. */
 function onPaid(
   order: CustomerOrderType,
   result: AuthorizePaymentResultType,
@@ -319,7 +316,7 @@ async function pay(
     inPayments: [{ id: paymentId }],
   } = order;
 
-  const usedRequirement = canSaveCard.value && !!cardSavingRequirement.value;
+  const usedRequirement = canSaveCard.value && !!sessionCardSavingRequirement.value;
   const result = await sendOpaqueData({
     orderId,
     paymentId,
@@ -346,32 +343,6 @@ async function payWithSavedCard(
   return result;
 }
 
-function tokenize(): Promise<Accept.OpaqueData | null> {
-  const { month, year, number: cardNumber, securityCode: cardCode, cardholderName: fullName } = bankCardData.value;
-  const cardData: Accept.CardData = { cardNumber, month, year, cardCode, fullName };
-  const authData: Accept.AuthData = { apiLoginID: apiLoginID.value, clientKey: clientKey.value };
-
-  return new Promise((resolve, reject) => {
-    try {
-      dispatchData({ authData, cardData }, (response: Accept.Response) => {
-        if (response.messages.resultCode === "Error") {
-          // Field-level validation errors are surfaced inline (no hard "fail") so the
-          // shopper can correct the card and retry without leaving the payment page.
-          showErrors(response.messages.message);
-          resolve(null);
-        } else if (response.opaqueData) {
-          resolve(response.opaqueData);
-        } else {
-          reject(new Error("Authorize.Net returned no opaque data"));
-        }
-      });
-    } catch (e) {
-      // dispatchData re-throws synchronous Accept.js failures (handler never fires).
-      reject(e instanceof Error ? e : new Error("Authorize.Net dispatchData failed"));
-    }
-  });
-}
-
 async function sendPaymentData(
   orderToPay: CustomerOrderType | null = null,
 ): Promise<AuthorizePaymentResultType | null> {
@@ -387,7 +358,11 @@ async function sendPaymentData(
       return await payWithSavedCard(order, !!orderToPay);
     }
 
-    const opaqueData = await tokenize();
+    const opaqueData = await tokenize(
+      bankCardData.value,
+      { apiLoginID: apiLoginID.value, clientKey: clientKey.value },
+      showErrors,
+    );
 
     // No opaque data means a field-level validation error was shown inline — let the
     // shopper fix the card and retry instead of emitting a hard failure.
@@ -426,8 +401,8 @@ onUnmounted(() => {
   }
 });
 
-// Shared with the checkout: when paying from the cart fails, the payment page opens with this card, not the default.
-watch(selectedCard, (id) => setSelectedSavedCard(id === NEW_CARD ? undefined : id));
+// Shared with the pages around this form: after a refused payment it opens again with this choice, not the default card.
+watch(selectedCard, setSelectedSavedCard);
 
 // Ready to pay only once the form is initialized and its processor registered: a preselected saved card must not
 // open Place order while Accept.js is still loading, or after the initialization failed.
@@ -445,3 +420,23 @@ watch(
 
 watch(bankCardData, () => (bankCardErrors.value = {}));
 </script>
+
+<style lang="scss">
+.payment-processing-authorize-net {
+  &__error {
+    @apply text-center font-bold text-danger;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-start;
+    }
+  }
+
+  &__save-card {
+    @apply mt-4;
+  }
+
+  &__save-card-hint {
+    @apply mt-1 text-xs text-neutral-600;
+  }
+}
+</style>

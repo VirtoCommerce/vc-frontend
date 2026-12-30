@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Convites da organização",
         "accept_button": "Aceitar",
+        "accept_button_label": "Aceitar o convite de {name}",
         "reject_button": "Recusar",
+        "reject_button_label": "Recusar o convite de {name}",
         "invite_accepted": "Convite aceite",
         "invite_rejected": "Convite recusado",
         "action_failed": "Ocorreu um erro. Por favor, tente novamente"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Expira",
+        "expires_on": "Expira em {date}",
         "click_to_copy": "Clique para copiar",
         "clipboard_success": "Cupão copiado com sucesso",
         "tap_to_copy": "Toque para copiar"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Selecionado",
         "title": "Selecionar método de pagamento"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "O seu banco verifica-a quando o cartão é guardado.",
         "address": "Morada",
         "city": "Cidade",
-        "state": "Estado",
         "zip": "Código postal",
         "form_unavailable": "Não é possível guardar cartões neste momento. Tente novamente mais tarde.",
         "error": "Algo correu mal. Tente novamente.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Remover lista",
         "make_private_button": "Tornar privado",
         "share_button": "Partilhar",
-        "last_modified_label": "Última modificação: {date}"
+        "last_modified_label": "Última modificação: {date}",
+        "items_count": "Nenhum artigo | {n} artigo | {n} artigos"
       },
       "list_details": {
         "add_all_to_cart_button": "Adicionar tudo ao carrinho",
@@ -2001,7 +2005,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Adicionar nova"
+          "add_new_address_mobile": "Adicionar nova",
+          "save_logo": "Guardar o logótipo da empresa"
         },
         "empty_states": {
           "no_addresses": {
@@ -2028,6 +2033,7 @@
           "invite_members": "Convidar membros",
           "invite": "Convidar",
           "reset_search": "Repor pesquisa",
+          "remove_filter": "Remover filtro: {value}",
           "edit_role": "Editar função",
           "login_on_behalf": "Iniciar sessão em nome de",
           "block_user": "Bloquear utilizador",

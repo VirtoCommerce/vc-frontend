@@ -20,7 +20,11 @@
       {{ $t(isPaymentSuccess ? "pages.payment_result.text.success" : "pages.payment_result.text.failed") }}
 
       <div class="mt-10 flex flex-wrap justify-center gap-3 sm:justify-start">
-        <VcButton v-if="!isPaymentSuccess" :to="{ name: 'CheckoutPayment', replace: true }" prepend-icon="chevron-left">
+        <VcButton
+          v-if="!isPaymentSuccess"
+          :to="{ name: 'CheckoutPayment', query: { card: $route.query.card }, replace: true }"
+          prepend-icon="chevron-left"
+        >
           {{ $t("common.buttons.payment_details") }}
         </VcButton>
 

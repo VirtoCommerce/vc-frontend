@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Organisationseinladungen",
         "accept_button": "Annehmen",
+        "accept_button_label": "Einladung von {name} annehmen",
         "reject_button": "Ablehnen",
+        "reject_button_label": "Einladung von {name} ablehnen",
         "invite_accepted": "Einladung angenommen",
         "invite_rejected": "Einladung abgelehnt",
         "action_failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Läuft ab",
+        "expires_on": "Läuft am {date} ab",
         "click_to_copy": "Zum Kopieren anklicken",
         "clipboard_success": "Gutschein erfolgreich kopiert",
         "tap_to_copy": "Zum Kopieren tippen"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Ausgewählt",
         "title": "Zahlungsmethode auswählen"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "Ihre Bank prüft sie beim Speichern der Karte.",
         "address": "Straße und Hausnummer",
         "city": "Ort",
-        "state": "Bundesland",
         "zip": "Postleitzahl",
         "form_unavailable": "Karten können derzeit nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
         "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Liste entfernen",
         "make_private_button": "Privat machen",
         "share_button": "Teilen",
-        "last_modified_label": "Zuletzt geändert: {date}"
+        "last_modified_label": "Zuletzt geändert: {date}",
+        "items_count": "Keine Artikel | {n} Artikel | {n} Artikel"
       },
       "list_details": {
         "add_all_to_cart_button": "Alles in den Warenkorb",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Neu hinzufügen"
+          "add_new_address_mobile": "Neu hinzufügen",
+          "save_logo": "Firmenlogo speichern"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "Mitglieder einladen",
           "invite": "Einladen",
           "reset_search": "Suche zurücksetzen",
+          "remove_filter": "Filter entfernen: {value}",
           "edit_role": "Rolle bearbeiten",
           "login_on_behalf": "Im Namen anmelden",
           "block_user": "Benutzer blockieren",

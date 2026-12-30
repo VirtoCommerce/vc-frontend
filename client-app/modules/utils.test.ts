@@ -25,17 +25,17 @@ describe("loadModuleLocale", () => {
     mergeLocalesMessages.mockClear();
     currentLanguage.value = language("pt-BR", "pt");
 
-    await loadModuleLocale({} as I18n, "mfa");
+    await loadModuleLocale({} as I18n, "news");
 
-    expect(mergedUnder("pt")).toEqual(await import("./mfa/locales/pt-BR.json"));
+    expect(mergedUnder("pt")).toEqual(await import("./news/locales/pt-BR.json"));
   });
 
   it("merges the language file for a culture without its own file", async () => {
     mergeLocalesMessages.mockClear();
     currentLanguage.value = language("pt-PT", "pt");
 
-    await loadModuleLocale({} as I18n, "mfa");
+    await loadModuleLocale({} as I18n, "news");
 
-    expect(mergedUnder("pt")).toEqual(await import("./mfa/locales/pt.json"));
+    expect(mergedUnder("pt")).toEqual(await import("./news/locales/pt.json"));
   });
 });

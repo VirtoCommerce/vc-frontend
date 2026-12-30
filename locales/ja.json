@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "組織への招待",
         "accept_button": "承諾",
+        "accept_button_label": "{name}からの招待を承諾",
         "reject_button": "拒否",
+        "reject_button_label": "{name}からの招待を拒否",
         "invite_accepted": "招待を承諾しました",
         "invite_rejected": "招待を拒否しました",
         "action_failed": "エラーが発生しました。もう一度お試しください"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "有効期限",
+        "expires_on": "有効期限: {date}",
         "click_to_copy": "コピーするにはクリック",
         "clipboard_success": "クーポンをコピーしました",
         "tap_to_copy": "タップしてコピー"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "選択済み",
         "title": "支払い方法を選択"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "カードの保存時に銀行が確認します。",
         "address": "番地",
         "city": "市区町村",
-        "state": "都道府県",
         "zip": "郵便番号",
         "form_unavailable": "現在カードを保存できません。後でもう一度お試しください。",
         "error": "問題が発生しました。もう一度お試しください。",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "リストを削除",
         "make_private_button": "Make private",
         "share_button": "Share",
-        "last_modified_label": "Last modified: {date}"
+        "last_modified_label": "Last modified: {date}",
+        "items_count": "商品なし | {n} 点 | {n} 点"
       },
       "list_details": {
         "add_all_to_cart_button": "Add all to cart",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "新規追加"
+          "add_new_address_mobile": "新規追加",
+          "save_logo": "会社ロゴを保存"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "メンバーを招待",
           "invite": "招待",
           "reset_search": "検索をリセット",
+          "remove_filter": "フィルターを削除: {value}",
           "edit_role": "役割を編集",
           "login_on_behalf": "代理ログイン",
           "block_user": "ユーザーをブロック",

@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Organisaatiokutsut",
         "accept_button": "Hyväksy",
+        "accept_button_label": "Hyväksy kutsu: {name}",
         "reject_button": "Hylkää",
+        "reject_button_label": "Hylkää kutsu: {name}",
         "invite_accepted": "Kutsu hyväksytty",
         "invite_rejected": "Kutsu hylätty",
         "action_failed": "Jokin meni pieleen. Yritä uudelleen"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Vanhenee",
+        "expires_on": "Vanhenee {date}",
         "click_to_copy": "Kopioi napsauttamalla",
         "clipboard_success": "Kuponki kopioitu onnistuneesti",
         "tap_to_copy": "Napauta kopioidaksesi"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Valittu",
         "title": "Valitse maksutapa"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "Pankkisi tarkistaa sen, kun kortti tallennetaan.",
         "address": "Katuosoite",
         "city": "Kaupunki",
-        "state": "Osavaltio",
         "zip": "Postinumero",
         "form_unavailable": "Kortteja ei voi tallentaa juuri nyt. Yritä myöhemmin uudelleen.",
         "error": "Jokin meni vikaan. Yritä uudelleen.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Poista lista",
         "make_private_button": "Tee yksityiseksi",
         "share_button": "Jaa",
-        "last_modified_label": "Viimeksi muokattu: {date}"
+        "last_modified_label": "Viimeksi muokattu: {date}",
+        "items_count": "Ei tuotteita | {n} tuote | {n} tuotetta"
       },
       "list_details": {
         "add_all_to_cart_button": "Lisää kaikki ostoskoriin",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Lisää uusi"
+          "add_new_address_mobile": "Lisää uusi",
+          "save_logo": "Tallenna yrityksen logo"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "Kutsu jäseniä",
           "invite": "Kutsu",
           "reset_search": "Nollaa haku",
+          "remove_filter": "Poista suodatin: {value}",
           "edit_role": "Muokkaa roolia",
           "login_on_behalf": "Kirjaudu sisään käyttäjän nimissä",
           "block_user": "Estä käyttäjä",

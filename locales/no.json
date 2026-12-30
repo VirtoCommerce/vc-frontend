@@ -624,7 +624,9 @@
       "pending_invites_widget": {
         "title": "Bedriftsinvitasjoner",
         "accept_button": "Godta",
+        "accept_button_label": "Godta invitasjonen fra {name}",
         "reject_button": "Avslå",
+        "reject_button_label": "Avslå invitasjonen fra {name}",
         "invite_accepted": "Invitasjonen er godtatt",
         "invite_rejected": "Invitasjonen er avslått",
         "action_failed": "Noe gikk galt. Prøv igjen"
@@ -671,6 +673,7 @@
       },
       "promotion_coupons": {
         "expires": "Utløper",
+        "expires_on": "Utløper {date}",
         "click_to_copy": "Klikk for å kopiere",
         "clipboard_success": "Kupong kopiert vellykket",
         "tap_to_copy": "Trykk for å kopiere"
@@ -1067,6 +1070,7 @@
         "cancel_button": "@:common.buttons.cancel",
         "ok_button": "@:common.buttons.ok",
         "select_button": "@:common.buttons.select",
+        "selected_label": "Valgt",
         "title": "Velg betalingsmetode"
       },
       "select_address_modal": {
@@ -1210,7 +1214,6 @@
         "billing_hint": "Banken din sjekker den når kortet lagres.",
         "address": "Gateadresse",
         "city": "By",
-        "state": "Delstat",
         "zip": "Postnummer",
         "form_unavailable": "Kort kan ikke lagres akkurat nå. Prøv igjen senere.",
         "error": "Noe gikk galt. Prøv igjen.",
@@ -1233,7 +1236,8 @@
         "remove_list_button": "Fjern liste",
         "make_private_button": "Gjør privat",
         "share_button": "Del",
-        "last_modified_label": "Sist endret: {date}"
+        "last_modified_label": "Sist endret: {date}",
+        "items_count": "Ingen varer | {n} vare | {n} varer"
       },
       "list_details": {
         "add_all_to_cart_button": "Legg alle i handlekurven",
@@ -2000,7 +2004,8 @@
         },
         "buttons": {
           "add_new_address": "@:common.buttons.add_new_address",
-          "add_new_address_mobile": "Legg til ny"
+          "add_new_address_mobile": "Legg til ny",
+          "save_logo": "Lagre bedriftslogo"
         },
         "empty_states": {
           "no_addresses": {
@@ -2027,6 +2032,7 @@
           "invite_members": "Inviter medlemmer",
           "invite": "Inviter",
           "reset_search": "Tilbakestill søk",
+          "remove_filter": "Fjern filter: {value}",
           "edit_role": "Rediger rolle",
           "login_on_behalf": "Logg inn på vegne av",
           "block_user": "Blokker bruker",

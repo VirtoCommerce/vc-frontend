@@ -1,10 +1,13 @@
 <template>
-  <li class="saved-card" :data-test-id="`saved-card-${method.last4}`">
+  <li class="saved-card" :data-test-id="`saved-card-${method.id}-section`">
     <div class="saved-card__icon"><VcIcon name="credit-card" size="md" /></div>
 
     <div class="saved-card__main">
       <div class="saved-card__title">
-        {{ savedCardLabel(method.brand, method.last4, $t("shared.payment.saved_cards.card")) }}
+        <span :id="`${componentId}-label`">{{
+          savedCardLabel(method.brand, method.last4, $t("shared.payment.saved_cards.card"))
+        }}</span>
+
         <VcBadge v-if="method.isDefault" size="sm" variant="soft" color="info" rounded>{{
           $t("shared.payment.saved_cards.default")
         }}</VcBadge>
@@ -24,20 +27,26 @@
     <div class="saved-card__actions">
       <VcButton
         v-if="canMakeDefault"
+        :id="`${componentId}-default`"
+        :aria-labelledby="`${componentId}-default ${componentId}-label`"
         size="xs"
         variant="ghost"
         :loading="makingDefault"
-        :data-test-id="`saved-card-default-${method.last4}`"
+        :disabled="disabled"
+        :data-test-id="`saved-card-${method.id}-default-button`"
         @click="emit('makeDefault')"
       >
         {{ $t("shared.payment.saved_cards.make_default") }}
       </VcButton>
 
       <VcButton
+        :id="`${componentId}-remove`"
+        :aria-labelledby="`${componentId}-remove ${componentId}-label`"
         size="xs"
         variant="ghost"
         color="danger"
-        :data-test-id="`saved-card-remove-${method.last4}`"
+        :disabled="disabled"
+        :data-test-id="`saved-card-${method.id}-remove-button`"
         @click="emit('remove')"
       >
         {{ $t("shared.payment.saved_cards.remove") }}
@@ -49,6 +58,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useComponentId } from "@/ui-kit/composables";
 import { savedCardExpiry, savedCardLabel } from "../utils/saved-card-label";
 import type { SavedPaymentMethodFieldsFragment } from "@/core/api/graphql/types";
 
@@ -57,6 +67,7 @@ interface IProps {
   /** The payment method that keeps the card, shown when the store has more than one. */
   providerName?: string;
   makingDefault?: boolean;
+  disabled?: boolean;
 }
 
 interface IEmits {
@@ -68,6 +79,7 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const { t } = useI18n();
+const componentId = useComponentId("saved-card");
 
 /** Expiry, provider and cardholder, each only when known. */
 const details = computed(() => {

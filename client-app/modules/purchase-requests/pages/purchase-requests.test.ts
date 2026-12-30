@@ -1,6 +1,7 @@
-import { mount } from "@vue/test-utils";
+import { mount, RouterLinkStub } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
+import { VcItemCard } from "@/ui-kit/components/molecules";
 import PurchaseRequests from "./purchase-requests.vue";
 import type { VueWrapper } from "@vue/test-utils";
 
@@ -47,8 +48,16 @@ const VcTableStub = defineComponent({
   name: "VcTable",
   props: { items: { type: Array, default: () => [] } },
 
-  setup(_, { slots }) {
-    return () => h("table", [h("tbody", slots["desktop-body"]?.())]);
+  setup(props, { slots }) {
+    return () =>
+      h("table", [
+        h("tbody", slots["desktop-body"]?.()),
+        h(
+          "div",
+          { "data-test-id": "mobile" },
+          props.items.map((item) => slots["mobile-item"]?.({ item })),
+        ),
+      ]);
   },
 });
 
@@ -56,11 +65,13 @@ function createComponent() {
   return mount(PurchaseRequests, {
     global: {
       mocks: { $t: (key: string) => key, $d: String },
+      components: { VcItemCard },
       stubs: {
         VcWidget: VcWidgetStub,
         VcTable: VcTableStub,
         VcTypography: true,
         VcEmptyView: true,
+        RouterLink: RouterLinkStub,
       },
     },
   });
@@ -122,5 +133,16 @@ describe("PurchaseRequests", () => {
     for (const row of rows) {
       expect(row.attributes("tabindex")).toBe("0");
     }
+  });
+
+  it("links each phone card to its purchase request", () => {
+    const wrapper = createComponent();
+    const links = wrapper.findAllComponents(RouterLinkStub);
+
+    expect(links.map((link) => [link.text(), link.props("to")])).toEqual([
+      ["PR-0001", { name: "PurchaseRequest", params: { purchaseRequestId: "pr-1" } }],
+      ["PR-0002", { name: "PurchaseRequest", params: { purchaseRequestId: "pr-2" } }],
+    ]);
+    expect(wrapper.findComponent(VcItemCard).props("description")).toBe(String(new Date("2026-01-01")));
   });
 });
