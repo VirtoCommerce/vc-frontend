@@ -545,7 +545,8 @@ export function _useCheckout(cartId?: string) {
       // order that should not be paid from the cart.
       const result = canPayFromCart.value ? await finalizePayment(order) : undefined;
       orderPayed = result?.isSuccess ?? false;
-      paymentRefused = !!result && !result.isSuccess;
+      // `null`: the form ran but got no payment, e.g. Accept.js rejected the card. `undefined`: no form paid here.
+      paymentRefused = result !== undefined && !orderPayed;
     } catch (e) {
       Logger.error(`${useCheckout.name}.${createOrderFromCart.name}.paymentProcessor`, e);
       placedOrder.value = null;
