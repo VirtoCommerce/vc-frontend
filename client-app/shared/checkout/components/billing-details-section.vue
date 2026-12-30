@@ -7,7 +7,7 @@
     data-test-id="payment-details-section"
   >
     <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
-      <div class="lg:w-3/5">
+      <div :id="CHECKOUT_FIELD_ELEMENT_IDS.billingAddress" class="lg:w-3/5">
         <VcLabel required>
           {{ $t("shared.checkout.billing_details_section.labels.billing_address") }}
         </VcLabel>
@@ -40,38 +40,40 @@
       </div>
 
       <div class="space-y-3 lg:w-2/5">
-        <VcSelect
-          :model-value="paymentMethod"
-          :label="$t('shared.checkout.billing_details_section.labels.payment_method')"
-          :items="availablePaymentMethods"
-          :disabled="disabled"
-          size="auto"
-          required
-          test-id-dropdown="payment-method-selector"
-          @change="onPaymentMethodChange"
-        >
-          <template #placeholder>
-            <div class="flex items-center gap-3 p-3 text-sm">
-              <VcImage class="size-12 rounded bg-neutral-100" src="select-payment.svg" alt="" />
+        <div :id="CHECKOUT_FIELD_ELEMENT_IDS.paymentMethod">
+          <VcSelect
+            :model-value="paymentMethod"
+            :label="$t('shared.checkout.billing_details_section.labels.payment_method')"
+            :items="availablePaymentMethods"
+            :disabled="disabled"
+            size="auto"
+            required
+            test-id-dropdown="payment-method-selector"
+            @change="onPaymentMethodChange"
+          >
+            <template #placeholder>
+              <div class="flex items-center gap-3 p-3 text-sm">
+                <VcImage class="size-12 rounded bg-neutral-100" src="select-payment.svg" alt="" />
 
-              {{ $t("common.placeholders.select_payment_method") }}
-            </div>
-          </template>
+                {{ $t("common.placeholders.select_payment_method") }}
+              </div>
+            </template>
 
-          <template #selected="{ item }">
-            <div class="flex items-center gap-3 p-3 text-sm" :data-selected-payment-method-id="item.code">
+            <template #selected="{ item }">
+              <div class="flex items-center gap-3 p-3 text-sm" :data-selected-payment-method-id="item.code">
+                <VcImage class="size-12 rounded" :src="item.logoUrl" alt="" />
+
+                {{ item.name }}
+              </div>
+            </template>
+
+            <template #item="{ item }">
               <VcImage class="size-12 rounded" :src="item.logoUrl" alt="" />
 
-              {{ item.name }}
-            </div>
-          </template>
-
-          <template #item="{ item }">
-            <VcImage class="size-12 rounded" :src="item.logoUrl" alt="" />
-
-            <span :data-payment-method-id="item.code">{{ item.name }}</span>
-          </template>
-        </VcSelect>
+              <span :data-payment-method-id="item.code">{{ item.name }}</span>
+            </template>
+          </VcSelect>
+        </div>
 
         <transition name="slide-fade-top" mode="in-out">
           <VcInput
@@ -93,7 +95,12 @@
     size="lg"
     class="mt-5"
   >
-    <Payment hide-payment-button :cart="cart" :payment="currentPaymentMethod!" />
+    <Payment
+      :id="CHECKOUT_FIELD_ELEMENT_IDS.paymentCard"
+      hide-payment-button
+      :cart="cart"
+      :payment="currentPaymentMethod!"
+    />
   </VcWidget>
 </template>
 
@@ -102,6 +109,7 @@ import { computed } from "vue";
 import { useUser } from "@/shared/account";
 import { useFullCart } from "@/shared/cart";
 import { useCheckout } from "@/shared/checkout/composables/useCheckout";
+import { CHECKOUT_FIELD_ELEMENT_IDS } from "@/shared/checkout/composables/useCheckoutChecklist";
 import { AddressSelection } from "@/shared/common";
 import { BOPIS_CODE } from "../composables/useBopis";
 import type { CartType, PaymentMethodType } from "@/core/api/graphql/types";

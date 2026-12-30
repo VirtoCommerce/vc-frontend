@@ -1,5 +1,6 @@
 export { default as AcceptedGifts } from "./accepted-gifts.vue";
 export { default as BillingDetailsSection } from "./billing-details-section.vue";
+export { default as CheckoutChecklist } from "./checkout-checklist.vue";
 export { default as OrderCommentSection } from "./order-comment-section.vue";
 export { default as OrderSummary } from "./order-summary.vue";
 export { default as PickupLocationCard } from "./pickup-location-card.vue";

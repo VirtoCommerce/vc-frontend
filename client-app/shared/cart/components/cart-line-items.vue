@@ -63,10 +63,12 @@
         :route="item.route"
       />
 
-      <div
+      <section
         v-if="localizedItemsErrors[item.id]"
-        :id="getErrorsId(item.id)"
-        class="flex flex-col gap-1 [&:not(:first-child)]:mt-2"
+        :id="getLineItemErrorsElementId(item.id)"
+        tabindex="-1"
+        :aria-labelledby="getLineItemErrorsElementId(item.id)"
+        class="mt-1 flex flex-col gap-1 [&:not(:first-child)]:mt-3"
       >
         <VcAlert
           v-for="(validationError, index) in localizedItemsErrors[item.id]"
@@ -78,7 +80,7 @@
         >
           {{ validationError }}
         </VcAlert>
-      </div>
+      </section>
     </template>
 
     <template #after-image="{ item }">
@@ -109,8 +111,8 @@ import { ProductType } from "@/core/enums";
 import { prepareLineItems } from "@/core/utilities";
 import { InStock } from "@/shared/catalog";
 import { ConfigurationItems } from "@/shared/common";
-import { useComponentId } from "@/ui-kit/composables";
 import { QUANTITY_VALIDATION_ERROR_CODES } from "../enums";
+import { getLineItemErrorsElementId } from "../utils";
 import type { LineItemType, ValidationErrorType } from "@/core/api/graphql/types";
 import type { PreparedLineItemType } from "@/core/types";
 import type { RouteLocationRaw } from "vue-router";
@@ -168,12 +170,6 @@ const preparedLineItems = computed(() =>
 
 watchEffect(() => setErrors(validationErrors.value));
 
-const componentId = useComponentId("cart-line-items");
-
-function getErrorsId(itemId: string): string {
-  return `${componentId}-${itemId}-errors`;
-}
-
 function getQuantityAria(itemId: string): Record<string, string> | undefined {
   if (!localizedItemsErrors.value[itemId]) {
     return undefined;
@@ -186,7 +182,7 @@ function getQuantityAria(itemId: string): Record<string, string> | undefined {
   );
 
   return {
-    "aria-describedby": getErrorsId(itemId),
+    "aria-describedby": getLineItemErrorsElementId(itemId),
     ...(hasQuantityError && { "aria-invalid": "true" }),
   };
 }
