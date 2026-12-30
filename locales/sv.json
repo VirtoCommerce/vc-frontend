@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Organisationsinbjudningar",
         "accept_button": "Acceptera",
+        "accept_button_label": "Acceptera inbjudan från {name}",
         "reject_button": "Avböj",
+        "reject_button_label": "Avböj inbjudan från {name}",
         "invite_accepted": "Inbjudan accepterad",
         "invite_rejected": "Inbjudan avböjd",
         "action_failed": "Något gick fel. Försök igen"

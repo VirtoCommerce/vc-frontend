@@ -193,7 +193,7 @@ onUnmounted(() => {
   }
 
   &__title {
-    @apply mb-2 text-lg font-semibold;
+    @apply mb-2 text-lg font-bold;
   }
 
   &__description {

@@ -12,7 +12,7 @@
           />
         </template>
 
-        <template #cardholder="{ fieldClass }">
+        <template #cardholder>
           <VcInput
             v-model.trim="cardholderName"
             :label="labels.cardholderName"
@@ -20,12 +20,11 @@
             :error="!!formErrors.cardholderName"
             :disabled="disabled"
             required
-            :class="fieldClass"
             test-id-input="card-holder-input"
           />
         </template>
 
-        <template #expiration-date="{ fieldClass }">
+        <template #expiration-date>
           <VcInput
             v-model="expirationDate"
             :mask="dateMaskOptions"
@@ -38,20 +37,18 @@
             autocomplete="off"
             minlength="7"
             maxlength="7"
-            :class="fieldClass"
             required
             test-id-input="expiration-date-input"
           />
         </template>
 
-        <template #security-code="{ fieldClass }">
+        <template #security-code>
           <HostedCardField
             id="cvvPlaceholder"
             :label="labels.securityCode"
             provider="datatrans"
             :invalid="!validationResult?.fields?.cvv?.valid"
             :error-message="$t('shared.payment.bank_card_form.errors.security_code')"
-            :class="fieldClass"
           />
         </template>
       </HostedCardForm>

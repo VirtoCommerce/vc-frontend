@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Zaproszenia do organizacji",
         "accept_button": "Akceptuj",
+        "accept_button_label": "Akceptuj zaproszenie od organizacji {name}",
         "reject_button": "Odrzuć",
+        "reject_button_label": "Odrzuć zaproszenie od organizacji {name}",
         "invite_accepted": "Zaproszenie zaakceptowane",
         "invite_rejected": "Zaproszenie odrzucone",
         "action_failed": "Coś poszło nie tak. Spróbuj ponownie"

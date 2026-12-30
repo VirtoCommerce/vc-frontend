@@ -1,12 +1,6 @@
 <template>
   <div v-if="order" class="order-payment">
-    <OrderPaymentResult
-      v-if="executed"
-      :order="order"
-      :success="success"
-      :continue-shopping-link="typeof continue_shopping_link === 'string' ? continue_shopping_link : undefined"
-      @try-again="tryAgain"
-    />
+    <OrderPaymentResult v-if="executed" :order="order" :success="success" @try-again="tryAgain" />
 
     <template v-else>
       <VcBreadcrumbs :items="breadcrumbs" />
@@ -99,8 +93,6 @@ import { computed, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useBreadcrumbs, usePageHead } from "@/core/composables";
-import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { useUserOrder } from "@/shared/account";
 import { OrderSummary, SelectPaymentMethodModal } from "@/shared/checkout";
 import { ContactAdministratorLink } from "@/shared/common";
@@ -121,12 +113,6 @@ const props = defineProps<IProps>();
 interface IProps {
   orderId: string;
 }
-
-const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
-
-const { continue_shopping_link } = getModuleSettings({
-  [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
-});
 
 const success = ref(false);
 const failure = ref(false);

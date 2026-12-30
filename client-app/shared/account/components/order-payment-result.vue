@@ -52,7 +52,7 @@
           {{ $t("pages.account.order_payment.orders_list_button") }}
         </VcButton>
 
-        <VcButton v-if="!!continueShoppingLink" :external-link="continueShoppingLink">
+        <VcButton v-if="!!continue_shopping_link" :external-link="continue_shopping_link">
           {{ $t("pages.account.order_payment.continue_shopping_button") }}
         </VcButton>
 
@@ -80,13 +80,14 @@
 
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from "vue";
+import { useModuleSettings } from "@/core/composables/useModuleSettings";
+import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 import type { VcTypography } from "@/ui-kit/components";
 
 interface IProps {
   order: CustomerOrderType;
   success?: boolean;
-  continueShoppingLink?: string;
 }
 
 interface IEmits {
@@ -95,6 +96,12 @@ interface IEmits {
 
 defineEmits<IEmits>();
 defineProps<IProps>();
+
+const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
+
+const { continue_shopping_link } = getModuleSettings({
+  [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
+});
 
 const title = useTemplateRef<InstanceType<typeof VcTypography>>("title");
 

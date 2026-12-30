@@ -6,7 +6,7 @@
           <HostedCardField id="cardNumber-container" :label="labels.number" provider="cyber-source" />
         </template>
 
-        <template #cardholder="{ fieldClass }">
+        <template #cardholder>
           <VcInput
             v-model.trim="cardholderName"
             :label="labels.cardholderName"
@@ -14,12 +14,11 @@
             :error="!!formErrors.cardholderName"
             :disabled="disabled"
             required
-            :class="fieldClass"
             test-id-input="card-holder-input"
           />
         </template>
 
-        <template #expiration-date="{ fieldClass }">
+        <template #expiration-date>
           <VcInput
             v-model="expirationDate"
             :mask="dateMaskOptions"
@@ -32,19 +31,13 @@
             autocomplete="off"
             minlength="9"
             maxlength="9"
-            :class="fieldClass"
             required
             test-id-input="expiration-date-input"
           />
         </template>
 
-        <template #security-code="{ fieldClass }">
-          <HostedCardField
-            id="securityCode-container"
-            :label="labels.securityCode"
-            provider="cyber-source"
-            :class="fieldClass"
-          />
+        <template #security-code>
+          <HostedCardField id="securityCode-container" :label="labels.securityCode" provider="cyber-source" />
         </template>
       </HostedCardForm>
     </div>

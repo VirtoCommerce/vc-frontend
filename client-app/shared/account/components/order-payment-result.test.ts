@@ -1,10 +1,14 @@
 import { mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import OrderPaymentResult from "./order-payment-result.vue";
 import type { CustomerOrderType } from "@/core/api/graphql/types";
 import type { VueWrapper } from "@vue/test-utils";
 import VcTypography from "@/ui-kit/components/molecules/typography/vc-typography.vue";
+
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: () => ({ getModuleSettings: () => ({}) }),
+}));
 
 const order = {
   id: "order-1",

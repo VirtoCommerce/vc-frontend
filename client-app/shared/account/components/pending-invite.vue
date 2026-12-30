@@ -7,7 +7,7 @@
         size="sm"
         variant="outline"
         color="secondary"
-        :aria-label="`${$t('shared.account.pending_invites_widget.reject_button')} ${name}`"
+        :aria-label="$t('shared.account.pending_invites_widget.reject_button_label', { name })"
         :disabled="disabled"
         :loading="loading"
         @click="$emit('reject')"
@@ -17,7 +17,7 @@
 
       <VcButton
         size="sm"
-        :aria-label="`${$t('shared.account.pending_invites_widget.accept_button')} ${name}`"
+        :aria-label="$t('shared.account.pending_invites_widget.accept_button_label', { name })"
         :disabled="disabled"
         :loading="loading"
         @click="$emit('accept')"

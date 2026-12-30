@@ -13,7 +13,12 @@ enableAutoUnmount(afterEach);
 function mountInvite() {
   return mount(PendingInvite, {
     props: { name: "Acme" },
-    global: { stubs: { VcButton }, mocks: { $t: (key: string) => key } },
+    global: {
+      stubs: { VcButton },
+      mocks: {
+        $t: (key: string, params?: { name: string }) => (params ? `${key}:${params.name}` : key),
+      },
+    },
   });
 }
 
@@ -28,7 +33,7 @@ describe("PendingInvite", () => {
       .findAllComponents(VcButton)
       .find((item) => item.text() === label);
 
-    expect(button?.attributes("aria-label")).toBe(`${label} Acme`);
+    expect(button?.attributes("aria-label")).toBe(`${label}_label:Acme`);
   });
 
   it.each([

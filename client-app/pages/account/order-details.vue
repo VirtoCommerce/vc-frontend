@@ -128,7 +128,6 @@ import { OrderStatusCode } from "@/core/constants/order-status";
 import { useUserOrder, OrderLineItems } from "@/shared/account";
 import { getItemsForAddBulkItemsToCartResultsModal, useShortCart } from "@/shared/cart";
 import { AcceptedGifts, OrderCommentSection, OrderSummary } from "@/shared/checkout";
-import { BOPIS_CODE } from "@/shared/checkout/composables/useBopis.ts";
 import { AddressInfo, VendorHeading } from "@/shared/common";
 import { EXTENSION_NAMES } from "@/shared/common/constants/extensionPointsNames";
 import { BackButtonInHeader } from "@/shared/layout";
@@ -153,6 +152,7 @@ const {
   orderItemsGroupedByVendor,
   deliveryAddress,
   pickupLocation,
+  isPickup,
   billingAddress,
   shipment,
   payment,
@@ -166,8 +166,6 @@ const {
 const { cart, addItemsToCart } = useShortCart();
 const { openModal, closeModal } = useModal();
 const { t } = useI18n();
-
-const isPickup = computed(() => shipment.value?.shipmentMethodCode === BOPIS_CODE);
 
 usePageHead({
   title: computed(() => t("pages.account.order_details.meta.title", [order.value?.number])),

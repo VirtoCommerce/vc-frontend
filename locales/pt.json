@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "Convites da organização",
         "accept_button": "Aceitar",
+        "accept_button_label": "Aceitar o convite de {name}",
         "reject_button": "Recusar",
+        "reject_button_label": "Recusar o convite de {name}",
         "invite_accepted": "Convite aceito",
         "invite_rejected": "Convite recusado",
         "action_failed": "Algo deu errado. Por favor, tente novamente"

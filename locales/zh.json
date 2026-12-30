@@ -622,7 +622,9 @@
       "pending_invites_widget": {
         "title": "组织邀请",
         "accept_button": "接受",
+        "accept_button_label": "接受 {name} 的邀请",
         "reject_button": "拒绝",
+        "reject_button_label": "拒绝 {name} 的邀请",
         "invite_accepted": "邀请已接受",
         "invite_rejected": "邀请已拒绝",
         "action_failed": "出了点问题。请重试"

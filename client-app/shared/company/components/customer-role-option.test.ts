@@ -21,7 +21,11 @@ describe("CustomerRoleOption", () => {
       global: { components: { VcRadioButton }, stubs: { VcInputDetails: true } },
     });
 
-    expect(wrapper.get("input[type='radio']").attributes("aria-label")).toBe("Buyer");
+    const label = wrapper.get("label");
+
+    expect(label.attributes("for")).toBe(wrapper.get("input[type='radio']").attributes("id"));
+    expect(label.text()).toContain("Buyer");
+    expect(label.text()).toContain("Places orders");
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("VcRadioButton"));
   });
 

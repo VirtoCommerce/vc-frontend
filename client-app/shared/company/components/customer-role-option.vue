@@ -1,17 +1,13 @@
 <template>
-  <div class="customer-role-option">
-    <div class="customer-role-option__radio">
-      <VcRadioButton v-model="model" :name="name" :value="role.id" :aria-label="role.name" />
-    </div>
-
-    <div class="customer-role-option__info">
+  <VcRadioButton v-model="model" :name="name" :value="role.id" class="customer-role-option">
+    <span class="customer-role-option__info">
       <b>{{ role.name }}</b>
 
-      <div v-if="role.description">
+      <span v-if="role.description" class="customer-role-option__description">
         {{ role.description }}
-      </div>
-    </div>
-  </div>
+      </span>
+    </span>
+  </VcRadioButton>
 </template>
 
 <script setup lang="ts">
@@ -30,14 +26,15 @@ const model = defineModel<string>();
 
 <style lang="scss">
 .customer-role-option {
-  @apply flex items-start gap-2;
-
-  &__radio {
-    @apply pt-0.5;
-  }
+  // With the negative margin below: centers the 20px radio on the 24px first line.
+  @apply pt-0.5;
 
   &__info {
-    @apply grow;
+    @apply -mt-0.5 block leading-normal;
+  }
+
+  &__description {
+    @apply block;
   }
 }
 </style>
