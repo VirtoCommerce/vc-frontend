@@ -15,7 +15,14 @@ vi.mock("@/core/api/graphql", () => ({
   setDefaultSavedPaymentMethod: vi.fn(),
 }));
 
-vi.mock("@/shared/payment/components/add-card-authorize-net.vue", () => ({ default: {} }));
+vi.mock("@/shared/payment/components/add-card-authorize-net.vue", () => ({
+  default: {
+    name: "AddCardAuthorizeNet",
+    props: ["method", "setDefault"],
+    emits: ["added"],
+    template: "<form><slot /></form>",
+  },
+}));
 
 vi.mock("@/core/composables", () => ({ usePageHead: vi.fn() }));
 
@@ -56,8 +63,8 @@ function mountPage() {
         VcIcon: true,
         VcBadge: true,
         VcEmptyView: { props: ["text"], template: "<p>{{ text }}</p>" },
-        VcLoaderOverlay: true,
-        VcCheckbox: true,
+        VcLoaderWithText: true,
+        VcCheckbox: { name: "VcCheckbox", props: ["modelValue"], emits: ["update:modelValue"], template: "<i />" },
         VcRadioButton: true,
         ExtensionPoint: { name: "ExtensionPoint", props: ["category", "name"], template: "<div />" },
       },
@@ -177,6 +184,22 @@ describe("payment methods page", () => {
       expect(modal.close).toHaveBeenCalledOnce();
     });
 
+    it("leaves the error of the reload after an action to the page", async () => {
+      vi.mocked(getSavedPaymentMethods).mockResolvedValue(cards);
+      vi.mocked(setDefaultSavedPaymentMethod).mockResolvedValue(true as never);
+      const wrapper = mountPage();
+      await flushPromises();
+
+      await wrapper.find('[data-test-id="saved-card-card-2-default-button"]').trigger("click");
+      await flushPromises();
+      await wrapper.find('[data-test-id="saved-card-card-2-remove-button"]').trigger("click");
+      await modal.open.mock.calls[0][0].props.onConfirm();
+
+      expect(vi.mocked(getSavedPaymentMethods).mock.calls).toEqual(
+        Array.from({ length: 3 }, () => [{ suppressErrorNotifications: true }]),
+      );
+    });
+
     it("moves focus to the heading when the button that had it is gone", async () => {
       vi.mocked(getSavedPaymentMethods).mockResolvedValueOnce(cards).mockResolvedValue([cards[0]]);
       vi.mocked(setDefaultSavedPaymentMethod).mockResolvedValue(true as never);
@@ -189,6 +212,34 @@ describe("payment methods page", () => {
       await flushPromises();
 
       expect(document.activeElement).toBe(wrapper.find("h1").element);
+    });
+  });
+
+  describe("adding a card", () => {
+    const added = { id: "card-2", last4: "2222", status: "Active" };
+
+    async function mountWithForm() {
+      vi.mocked(getCardPaymentMethods).mockResolvedValue([
+        { paymentMethodCode: "AuthorizeNetPaymentMethod", name: "Card" },
+      ] as Awaited<ReturnType<typeof getCardPaymentMethods>>);
+      vi.mocked(getSavedPaymentMethods)
+        .mockResolvedValueOnce([{ ...added, id: "card-1" }] as Awaited<ReturnType<typeof getSavedPaymentMethods>>)
+        .mockResolvedValue([{ ...added, id: "card-1" }, added] as Awaited<ReturnType<typeof getSavedPaymentMethods>>);
+      const wrapper = mountPage();
+      await flushPromises();
+      return { wrapper, form: wrapper.findComponent({ name: "AddCardAuthorizeNet" }) };
+    }
+
+    it("does not make the next card the default too", async () => {
+      const { wrapper, form } = await mountWithForm();
+      await wrapper.findComponent({ name: "VcCheckbox" }).vm.$emit("update:modelValue", true);
+      await flushPromises();
+      expect(form.props("setDefault")).toBe(true);
+
+      form.vm.$emit("added");
+      await flushPromises();
+
+      expect(form.props("setDefault")).toBe(false);
     });
   });
 });

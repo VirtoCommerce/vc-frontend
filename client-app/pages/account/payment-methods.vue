@@ -10,7 +10,7 @@
 
     <VcWidget size="lg">
       <template #default-container>
-        <VcLoaderOverlay v-if="loading && !loaded" />
+        <VcLoaderWithText v-if="loading && !loaded" centered class="payment-methods__loader" />
 
         <div v-else-if="failed" class="payment-methods__error">
           <VcAlert
@@ -142,6 +142,9 @@ import type { ComponentPublicInstance } from "vue";
 import AddCardAuthorizeNet from "@/shared/payment/components/add-card-authorize-net.vue";
 import SavedCard from "@/shared/payment/components/saved-card.vue";
 
+/** The page shows its own load errors (with a retry), so the loads ask for no global toast. */
+const OWN_LOAD_ERROR = { suppressErrorNotifications: true };
+
 const { t } = useI18n();
 const notifications = useNotifications();
 const { methods, loading, loaded, failed, fetch, remove: removeMethod, setDefault } = useSavedPaymentMethods();
@@ -180,15 +183,14 @@ function providerName(paymentMethodCode: string): string | undefined {
     : undefined;
 }
 
-/** The page shows its own load errors (with a retry), so the loads ask for no global toast. */
 function loadCards(): Promise<void> {
-  return fetch({ suppressErrorNotifications: true });
+  return fetch(OWN_LOAD_ERROR);
 }
 
 async function loadCardMethods() {
   cardMethodsFailed.value = false;
   try {
-    cardMethods.value = await getCardPaymentMethods({ suppressErrorNotifications: true });
+    cardMethods.value = await getCardPaymentMethods(OWN_LOAD_ERROR);
   } catch (e) {
     Logger.error("payment-methods.loadCardMethods", e);
     cardMethodsFailed.value = true;
@@ -205,6 +207,7 @@ async function restoreLostFocus() {
 }
 
 async function onAdded() {
+  setAsDefault.value = false;
   notifications.success({
     duration: DEFAULT_NOTIFICATION_DURATION,
     single: true,
@@ -217,7 +220,7 @@ async function onAdded() {
 async function makeDefault(id: string) {
   busy.value = `default-${id}`;
   try {
-    await setDefault(id);
+    await setDefault(id, OWN_LOAD_ERROR);
   } catch (e) {
     Logger.error("payment-methods.makeDefault", e);
     notifications.error({
@@ -253,7 +256,7 @@ function openRemoveModal(id: string) {
 async function remove(id: string) {
   busy.value = "remove";
   try {
-    await removeMethod(id);
+    await removeMethod(id, OWN_LOAD_ERROR);
     notifications.success({
       duration: DEFAULT_NOTIFICATION_DURATION,
       single: true,
@@ -286,6 +289,7 @@ onMounted(() => Promise.all([loadCards(), loadCardMethods()]));
     @apply divide-y divide-neutral-100;
   }
 
+  &__loader,
   &__error {
     @apply p-5;
   }
