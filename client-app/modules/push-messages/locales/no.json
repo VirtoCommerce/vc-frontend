@@ -16,6 +16,7 @@
     "show_unread_only": "Vis kun uleste",
     "mark_as_read": "Merk som lest",
     "mark_as_unread": "Merk som ulest",
+    "unread": "Ulest",
     "empty_states": {
       "caught_up": {
         "title": "Du er oppdatert",

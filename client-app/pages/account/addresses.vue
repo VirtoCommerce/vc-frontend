@@ -1,15 +1,15 @@
 <template>
-  <div>
+  <div class="addresses">
     <!-- Title block -->
-    <div class="flex items-center justify-between">
+    <div class="addresses__header">
       <VcTypography tag="h1">
         {{ $t("common.titles.addresses") }}
       </VcTypography>
 
       <VcButton v-if="addresses.length" size="sm" variant="outline" @click="openAddOrUpdateAddressModal()">
-        <span class="sm:hidden">{{ $t("common.buttons.add_new") }}</span>
+        <span class="addresses__add-label addresses__add-label--short">{{ $t("common.buttons.add_new") }}</span>
 
-        <span class="hidden sm:inline">{{ $t("common.buttons.add_new_address") }}</span>
+        <span class="addresses__add-label addresses__add-label--full">{{ $t("common.buttons.add_new_address") }}</span>
       </VcButton>
     </div>
 
@@ -57,27 +57,25 @@
           </template>
 
           <template #desktop-body>
-            <tr v-for="address in addresses" :key="address.id" class="even:bg-neutral-50">
-              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
-                {{ address.firstName }} {{ address.lastName }}
-              </td>
+            <tr v-for="address in addresses" :key="address.id" class="addresses__row">
+              <td class="addresses__cell addresses__cell--text">{{ address.firstName }} {{ address.lastName }}</td>
 
-              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
+              <td class="addresses__cell addresses__cell--text">
                 {{ address.countryCode }} {{ address.regionName }} {{ address.city }} {{ address.line1 }}
                 {{ address.postalCode }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
+              <td class="addresses__cell addresses__cell--text">
                 {{ address.phone }}
               </td>
 
-              <td class="overflow-hidden text-ellipsis p-5 print:p-1.5">
+              <td class="addresses__cell addresses__cell--text">
                 {{ address.email }}
               </td>
 
-              <td class="p-5 text-end print:p-1.5">
+              <td class="addresses__cell addresses__cell--actions">
                 <AddressDropdownMenu
-                  class="inline-block"
+                  class="addresses__menu"
                   :address="address"
                   :aria-label="getMenuLabel(address)"
                   @edit="openAddOrUpdateAddressModal(address)"
@@ -223,10 +221,7 @@ function removeAddress(address: MemberAddressFieldsFragment): void {
           single: true,
         });
 
-        /**
-         * If you were on the last page, and after deleting the product
-         * the number of pages has decreased, go to the previous page
-         */
+        // Deleting the only address of the last page: go to the previous one.
         if (previousPagesCount > 1 && previousPagesCount === page.value && previousPagesCount > pages.value) {
           page.value -= 1;
         }
@@ -243,3 +238,51 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style lang="scss">
+.addresses {
+  &__header {
+    @apply flex items-center justify-between;
+  }
+
+  &__add-label {
+    &--short {
+      @media (width >= theme("screens.sm")) {
+        @apply hidden;
+      }
+    }
+
+    &--full {
+      @media (width < theme("screens.sm")) {
+        @apply hidden;
+      }
+    }
+  }
+
+  &__row {
+    &:nth-child(even) {
+      @apply bg-neutral-50;
+    }
+  }
+
+  &__cell {
+    @apply p-5;
+
+    &--text {
+      @apply overflow-hidden text-ellipsis;
+    }
+
+    &--actions {
+      @apply text-end;
+    }
+
+    @media print {
+      @apply p-1.5;
+    }
+  }
+
+  &__menu {
+    @apply inline-block;
+  }
+}
+</style>

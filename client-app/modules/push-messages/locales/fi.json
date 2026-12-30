@@ -16,6 +16,7 @@
     "show_unread_only": "Näytä vain lukemattomat",
     "mark_as_read": "Merkitse luetuksi",
     "mark_as_unread": "Merkitse lukemattomaksi",
+    "unread": "Lukematon",
     "empty_states": {
       "caught_up": {
         "title": "Olet ajan tasalla",

@@ -32,6 +32,23 @@ export function getAddressee(
   return getAddressRecipient(address) || address.organization || "";
 }
 
+/**
+ * Splits an address for a card whose title may be cut: the title is the city and the region, the lines are the rest.
+ * Without them the street, then the country, becomes the title. No part is repeated and no line is empty.
+ */
+export function splitAddress(
+  address: Pick<MemberAddressType, "line1" | "line2" | "city" | "regionName" | "postalCode">,
+  country?: string | null,
+): { title: string; lines: string[] } {
+  const [title = "", ...lines] = [
+    toCSV([address.city, address.regionName]),
+    toCSV([address.line1, address.line2]),
+    toCSV([country, address.postalCode]),
+  ].filter(Boolean);
+
+  return { title, lines };
+}
+
 export function stringifyAddress(address?: AnyAddressType | null): string {
   if (!address) {
     return "";
