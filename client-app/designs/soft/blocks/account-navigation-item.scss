@@ -1,0 +1,14 @@
+.account-navigation-item {
+  --vc-menu-item-padding-x: theme("spacing[2.5]");
+  --vc-menu-item-hover-bg-color: var(--color-neutral-100);
+  // A shade deeper than the kit's 100, which matches the hover in red and paprika.
+  --vc-menu-item-active-bg-color: var(--color-secondary-200);
+
+  .vc-menu-item__inner {
+    @apply py-2;
+  }
+
+  &__title {
+    @apply leading-5;
+  }
+}

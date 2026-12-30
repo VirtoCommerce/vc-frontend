@@ -1,0 +1,16 @@
+.security {
+  // The page's own space-y already gives 20px of the gap. Loads after account-shell, whose gap sits on this element.
+  @apply gap-y-[max(0px,calc(var(--vc-frame-gap)-theme(spacing.5)))];
+
+  &__description {
+    @apply mb-2 text-neutral-700;
+  }
+
+  &__keys {
+    @apply rounded-[--vc-radius];
+  }
+
+  &__empty {
+    @apply rounded-[--vc-radius] border border-dashed border-neutral-300 p-4 text-center;
+  }
+}

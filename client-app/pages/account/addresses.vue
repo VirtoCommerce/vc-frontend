@@ -6,7 +6,13 @@
         {{ $t("common.titles.addresses") }}
       </VcTypography>
 
-      <VcButton v-if="addresses.length" size="sm" variant="outline" @click="openAddOrUpdateAddressModal()">
+      <VcButton
+        v-if="addresses.length"
+        size="sm"
+        variant="outline"
+        prepend-icon="plus"
+        @click="openAddOrUpdateAddressModal()"
+      >
         <span class="addresses__add-label addresses__add-label--short">{{ $t("common.buttons.add_new") }}</span>
 
         <span class="addresses__add-label addresses__add-label--full">{{ $t("common.buttons.add_new_address") }}</span>

@@ -1,0 +1,6 @@
+.recent-orders-widget {
+  // In line with the widget's header.
+  &__filter {
+    @apply px-[--vc-widget-padding-x];
+  }
+}

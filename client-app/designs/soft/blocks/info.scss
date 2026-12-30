@@ -1,0 +1,6 @@
+.info {
+  &__content,
+  &__details {
+    @apply gap-[--vc-frame-gap];
+  }
+}

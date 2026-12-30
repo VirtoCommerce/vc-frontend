@@ -1,0 +1,6 @@
+// The hover is the header account menu's (dark/account-menu-panel.scss).
+.account-navigation-item {
+  --vc-menu-item-hover-bg-color: color-mix(in srgb, var(--color-neutral-900) 8%, transparent);
+  // The kit's dark 600 falls under 3:1 on the current row in black-gold, coffee and watermelon.
+  --vc-focus-ring-color: var(--color-vc-focus-ring, var(--color-accent-700));
+}

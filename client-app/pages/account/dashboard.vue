@@ -1,6 +1,6 @@
 <template>
-  <div class="dashboard">
-    <VcTypography tag="h1" class="dashboard__title">
+  <div>
+    <VcTypography tag="h1">
       {{ $t("pages.account.dashboard.title") }}
     </VcTypography>
 
@@ -31,13 +31,3 @@ usePageHead({
 const layout = useLayout(LAYOUT_SCOPES.accountDashboard);
 const { cards } = useAccountDashboard(layout);
 </script>
-
-<style lang="scss">
-.dashboard {
-  &__title {
-    @media (width >= theme("screens.lg")) {
-      @apply hidden;
-    }
-  }
-}
-</style>

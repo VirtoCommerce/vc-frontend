@@ -1,0 +1,9 @@
+.order-payment-method {
+  --vc-widget-radius: var(--vc-radius);
+
+  &__row {
+    @media (width >= theme("screens.md")) {
+      @apply py-4;
+    }
+  }
+}

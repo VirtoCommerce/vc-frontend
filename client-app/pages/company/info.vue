@@ -54,7 +54,7 @@ const canEditOrganization = computed(() => checkPermissions(XApiPermissions.CanE
 <style lang="scss">
 .info {
   &__content {
-    @apply space-y-5;
+    @apply flex flex-col gap-5;
   }
 
   &__details {
