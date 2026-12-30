@@ -94,7 +94,7 @@ describe("getReorderLines", () => {
     expect(line.unavailableReason).toBe("unavailable");
   });
 
-  it("marks an out-of-stock physical product as unavailable but not a digital one", () => {
+  it("marks a physical product with no stock as out of stock but not a digital one", () => {
     const outOfStock = { ...product().availabilityData, isInStock: false };
     const [physical] = getReorderLines([orderLine()], [product({ availabilityData: outOfStock })]);
     const [digital] = getReorderLines(
@@ -102,8 +102,32 @@ describe("getReorderLines", () => {
       [product({ availabilityData: outOfStock, productType: "Digital" })],
     );
 
-    expect(physical.unavailableReason).toBe("unavailable");
+    expect(physical.unavailableReason).toBe("outOfStock");
     expect(digital.unavailableReason).toBeUndefined();
+  });
+
+  it("marks an active product with no stock as out of stock when the server also calls it not available", () => {
+    const soldOut = { ...product().availabilityData, isAvailable: false, isInStock: false, availableQuantity: 0 };
+    const [line] = getReorderLines([orderLine()], [product({ availabilityData: soldOut })]);
+
+    expect(line.unavailableReason).toBe("outOfStock");
+  });
+
+  it.each([{ isActive: false }, { isBuyable: false }])(
+    "keeps a product with no stock unavailable when it can no longer be bought: %o",
+    (flags) => {
+      const soldOut = { ...product().availabilityData, isAvailable: false, isInStock: false, availableQuantity: 0 };
+      const [line] = getReorderLines([orderLine()], [product({ availabilityData: { ...soldOut, ...flags } })]);
+
+      expect(line.unavailableReason).toBe("unavailable");
+    },
+  );
+
+  it("marks a product in stock that the server calls not available as unavailable", () => {
+    const notAvailable = { ...product().availabilityData, isAvailable: false };
+    const [line] = getReorderLines([orderLine()], [product({ availabilityData: notAvailable })]);
+
+    expect(line.unavailableReason).toBe("unavailable");
   });
 
   it("marks a product without a price as unavailable", () => {

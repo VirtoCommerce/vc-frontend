@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { DEFAULT_NOTIFICATION_DURATION } from "@/core/constants";
 import { ValidationErrorObjectType } from "@/core/enums";
 import { useReorderToCart } from "./useReorderToCart";
 import type { ReorderLineType } from "@/core/utilities";
@@ -8,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   addItemsToCart: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
+  close: vi.fn(),
 }));
 
 vi.mock("vue-i18n", () => ({
@@ -19,7 +21,7 @@ vi.mock("@/shared/cart", () => ({
 }));
 
 vi.mock("@/shared/notification", () => ({
-  useNotifications: () => ({ success: mocks.success, warning: mocks.warning }),
+  useNotifications: () => ({ success: mocks.success, warning: mocks.warning, close: mocks.close }),
 }));
 
 function line(productId: string, quantity: number, orderedQuantity = quantity, maxQuantity?: number): ReorderLineType {
@@ -84,6 +86,28 @@ describe("useReorderToCart", () => {
     expect(mocks.warning).toHaveBeenCalledWith(
       expect.objectContaining({ group: "group-limited", text: expect.stringContaining("Item a") }),
     );
+  });
+
+  it("closes every toast by itself", async () => {
+    mocks.addItemsToCart.mockResolvedValue(cartWithErrors(["b"]));
+    const { addReorderLines } = useReorderToCart("group");
+
+    await addReorderLines([line("a", 2, 5, 2), line("b", 1)], () => "added");
+
+    const toasts = [...mocks.success.mock.calls, ...mocks.warning.mock.calls].map(([options]) => options);
+
+    expect(toasts.map(({ group }) => group)).toEqual(["group", "group-limited", "group-skipped"]);
+    expect(toasts.every(({ duration }) => duration === DEFAULT_NOTIFICATION_DURATION)).toBe(true);
+  });
+
+  it("closes the added toast when View cart is pressed", async () => {
+    mocks.addItemsToCart.mockResolvedValue(cartWithErrors());
+    const { addReorderLines } = useReorderToCart("group");
+
+    await addReorderLines([line("a", 2)], () => "added");
+    mocks.success.mock.calls[0][0].button.clickHandler("toast-1");
+
+    expect(mocks.close).toHaveBeenCalledWith("toast-1");
   });
 
   it("says nothing and returns false when the cart does not answer", async () => {

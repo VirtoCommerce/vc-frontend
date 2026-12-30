@@ -49,7 +49,7 @@
             v-if="line?.product"
             class="purchased-product-row__stock"
             :is-in-stock="line.product.availabilityData.isInStock"
-            :is-available="line.product.availabilityData.isAvailable"
+            :is-available="line.product.availabilityData.isBuyable"
             :quantity="line.product.availabilityData.availableQuantity"
             :is-digital="line.product.productType === ProductType.Digital"
           />
@@ -249,9 +249,16 @@ const cartItem = computed(() =>
 );
 const canReorder = computed(() => !!props.line && !props.line.unavailableReason);
 
-const unavailableTitle = computed(() =>
-  props.line?.unavailableReason === "unavailable" ? t("common.messages.product_no_longer_available") : undefined,
-);
+const unavailableTitle = computed(() => {
+  switch (props.line?.unavailableReason) {
+    case "unavailable":
+      return t("common.messages.product_no_longer_available");
+    case "outOfStock":
+      return t("common.messages.product_out_of_stock");
+    default:
+      return undefined;
+  }
+});
 
 const meta = computed(() =>
   [props.product.sku, props.product.brandName]

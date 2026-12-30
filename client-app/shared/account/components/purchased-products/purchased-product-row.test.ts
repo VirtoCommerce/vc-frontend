@@ -111,7 +111,7 @@ function mountRow(props: Partial<InstanceType<typeof PurchasedProductRow>["$prop
         VcBadge: { template: "<span><slot /></span>" },
         VcIcon: true,
         VcPriceDisplay: true,
-        InStock: true,
+        InStock: { name: "InStock", props: ["isAvailable"], template: "<span />" },
         QuantityControl: QuantityControlStub,
         PurchasedProductHistory: { name: "PurchasedProductHistory", template: "<section />" },
       },
@@ -200,6 +200,37 @@ describe("PurchasedProductRow", () => {
         .attributes(),
     ).toHaveProperty("disabled");
   });
+
+  it.each([
+    { unavailableReason: "unavailable" as const, title: "common.messages.product_no_longer_available" },
+    { unavailableReason: "outOfStock" as const, title: "common.messages.product_out_of_stock" },
+  ])("blocks reorder and says why when the reason is $unavailableReason", ({ unavailableReason, title }) => {
+    const attributes = mountRow({ line: createLine({ unavailableReason }) })
+      .find(REORDER)
+      .attributes();
+
+    expect(attributes).toHaveProperty("disabled");
+    expect(attributes.title).toBe(translate(title));
+  });
+
+  it.each([
+    { unavailableReason: "outOfStock" as const, isBuyable: true },
+    { unavailableReason: "configurable" as const, isBuyable: true },
+    { unavailableReason: "unavailable" as const, isBuyable: false },
+  ])(
+    "tells the stock chip whether a product with no stock is still sold: $unavailableReason",
+    ({ unavailableReason, isBuyable }) => {
+      const line = createLine({ unavailableReason });
+      line.product!.availabilityData = {
+        ...line.product!.availabilityData,
+        isBuyable,
+        isInStock: false,
+        isAvailable: false,
+      };
+
+      expect(mountRow({ line }).findComponent({ name: "InStock" }).props("isAvailable")).toBe(isBuyable);
+    },
+  );
 
   it("lets the row be selected only when the table allows it", () => {
     const checkbox = (props: Parameters<typeof mountRow>[0]) =>
