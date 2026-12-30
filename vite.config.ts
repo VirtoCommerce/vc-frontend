@@ -19,7 +19,7 @@ const { version: appVersion } = JSON.parse(readFileSync(path.resolve(__dirname, 
 
 const graphql = graphqlImport.default ?? graphqlImport;
 
-// Libraries imported only via dynamic import()/defineAsyncComponent; kept out of the eager
+// Libraries reached only through lazy chunks; kept out of the eager
 // `vendor` chunk so they stay in their own lazy chunks. `@module-federation/*` is reached
 // only through the switch-gated dynamic import in app-runner, so deferring it keeps the MF
 // runtime out of a `module_federation_enabled: false` eager bundle entirely.

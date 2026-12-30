@@ -7,6 +7,7 @@ import {
   getAddressRecipient,
   isEqualAddresses,
   isMemberAddressType,
+  splitAddress,
   stringifyAddress,
 } from "./index";
 import type { AnyAddressType } from "../../types";
@@ -30,6 +31,26 @@ describe("getAddressee", () => {
     [{}, ""],
   ])("names %o as %s", (address, expected) => {
     expect(getAddressee(address)).toBe(expected);
+  });
+});
+
+describe("splitAddress", () => {
+  const empty = { line1: "", postalCode: "" };
+  const street = { line1: "Main st 1", line2: "Suite 5" };
+  const locality = { city: "Austin", regionName: "Texas" };
+
+  it.each([
+    ["the city and the region", { ...street, ...locality }, "Austin, Texas", ["Main st 1, Suite 5", "USA, 78701"]],
+    ["the region alone", { ...street, regionName: "Texas" }, "Texas", ["Main st 1, Suite 5", "USA, 78701"]],
+    ["the street without them", street, "Main st 1, Suite 5", ["USA, 78701"]],
+    ["the country without a street too", {}, "USA, 78701", []],
+  ])("titles the address with %s", (_, parts, title, lines) => {
+    expect(splitAddress({ ...empty, postalCode: "78701", ...parts }, "USA")).toEqual({ title, lines });
+  });
+
+  it("leaves no empty line", () => {
+    expect(splitAddress({ ...empty, ...locality })).toEqual({ title: "Austin, Texas", lines: [] });
+    expect(splitAddress(empty)).toEqual({ title: "", lines: [] });
   });
 });
 

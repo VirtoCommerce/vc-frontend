@@ -2083,6 +2083,8 @@ interface IProps$g {
     displayValue?: string;
     icon?: string;
     truncate?: boolean;
+    /** A long status takes further lines. Wins over `truncate`. */
+    wrap?: boolean;
 }
 declare const __VLS_export$g: vue.DefineComponent<IProps$g, {}, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<IProps$g> & Readonly<{}>, {
     truncate: boolean;
@@ -7076,6 +7078,7 @@ declare function useOrderView(source: MaybeRefOrGetter<CustomerOrderType | undef
     orderItemsGroupedByVendor: vue.ComputedRef<VendorGroupType<OrderLineItemType>[]>;
     deliveryAddress: vue.ComputedRef<OrderAddressType | undefined>;
     pickupLocation: vue.ComputedRef<PickupLocationType | undefined>;
+    isPickup: vue.ComputedRef<boolean>;
     billingAddress: vue.ComputedRef<OrderAddressType | undefined>;
     shipment: vue.ComputedRef<OrderShipmentType | undefined>;
     payment: vue.ComputedRef<PaymentInType | undefined>;

@@ -9,20 +9,7 @@
           class="products-section__group"
         >
           <!-- Vendor -->
-          <div class="products-section__vendor">
-            <VendorName
-              :id="getVendorHeadingId(vendorId)"
-              :name="group.vendor?.name"
-              class="products-section__vendor-name"
-            />
-
-            <VcRating
-              v-if="$cfg.vendor_rating_enabled && group.vendor?.rating"
-              :review-count="group.vendor?.rating.reviewCount"
-              :value="group.vendor?.rating.value"
-              size="xs"
-            />
-          </div>
+          <VendorHeading :vendor="group.vendor" :name-id="getVendorHeadingId(vendorId)" />
 
           <CartLineItems
             :items="group.items"
@@ -100,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { VendorName } from "@/shared/common";
+import { VendorHeading } from "@/shared/common";
 import { useComponentId } from "@/ui-kit/composables";
 import type { LineItemType, ValidationErrorType } from "@/core/api/graphql/types";
 import type { CurrencyGroupType, VendorGroupType } from "@/core/types";
@@ -159,18 +146,6 @@ function getCurrencyHeadingId(currencyCode: string) {
   // Both groups are fieldsets: preflight misses their min-inline-size: min-content, which would stop them shrinking.
   &__group {
     @apply space-y-3 min-w-0;
-  }
-
-  &__vendor {
-    @apply flex max-w-full gap-2;
-
-    @media (width < theme("screens.xs")) {
-      @apply flex-col;
-    }
-  }
-
-  &__vendor-name {
-    @apply min-w-0;
   }
 
   &__currency-group {

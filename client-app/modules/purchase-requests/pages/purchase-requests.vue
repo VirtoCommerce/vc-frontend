@@ -15,7 +15,7 @@
       <FromFile class="purchase-requests__from-file" />
 
       <!-- Content block -->
-      <VcWidget size="lg">
+      <VcWidget size="lg" seamless-below="lg">
         <template #default-container>
           <VcTable
             :loading="loading"
@@ -25,38 +25,18 @@
             :pages="pages"
             :page="page"
             :description="$t('purchase_requests.meta.table_description')"
+            mobile-breakpoint="lg"
+            mobile-cards
             @item-click="goToPurchaseRequest"
             @header-click="applySorting"
             @page-changed="changePage"
           >
-            <template #mobile-item="itemData">
-              <div
-                class="purchase-requests__card"
-                role="button"
-                tabindex="0"
-                @click="goToPurchaseRequest(itemData.item)"
-                @keyup.enter="goToPurchaseRequest(itemData.item)"
-              >
-                <div class="purchase-requests__field">
-                  <span class="purchase-requests__label">
-                    {{ $t("purchase_requests.purchase_request_number_label") }}
-                  </span>
-
-                  <span class="purchase-requests__number">
-                    {{ itemData.item.number }}
-                  </span>
-                </div>
-
-                <div class="purchase-requests__field">
-                  <span class="purchase-requests__label">
-                    {{ $t("purchase_requests.date_label") }}
-                  </span>
-
-                  <span class="purchase-requests__value">
-                    {{ $d(itemData.item?.createdDate) }}
-                  </span>
-                </div>
-              </div>
+            <template #mobile-item="{ item }">
+              <VcItemCard
+                :title="item.number"
+                :to="getPurchaseRequestRoute(item)"
+                :description="$d(item.createdDate)"
+              />
             </template>
 
             <template #desktop-body>
@@ -93,6 +73,7 @@ import { usePageHead } from "@/core/composables/usePageHead";
 import { Sort } from "@/core/types";
 import { usePurchaseRequests } from "@/modules/purchase-requests/composables/usePurchaseRequests";
 import type { ISortInfo } from "@/core/types";
+import type { RouteLocationRaw } from "vue-router";
 import FromFile from "@/modules/purchase-requests/components/from-file.vue";
 
 const { t } = useI18n();
@@ -122,8 +103,12 @@ function applySorting(sortInfo: ISortInfo): void {
   page.value = 1;
 }
 
+function getPurchaseRequestRoute(payload: { id: string }): RouteLocationRaw {
+  return { name: "PurchaseRequest", params: { purchaseRequestId: payload.id } };
+}
+
 function goToPurchaseRequest(payload: { id: string }): void {
-  void router.push({ name: "PurchaseRequest", params: { purchaseRequestId: payload.id } });
+  void router.push(getPurchaseRequestRoute(payload));
 }
 
 function changePage(newPage: number): void {
@@ -136,26 +121,6 @@ function changePage(newPage: number): void {
 .purchase-requests {
   &__from-file {
     @apply mb-5;
-  }
-
-  &__card {
-    @apply grid cursor-pointer grid-cols-2 gap-y-4 border-b border-neutral-200 p-6;
-  }
-
-  &__field {
-    @apply flex flex-col;
-  }
-
-  &__label {
-    @apply text-sm text-neutral-400;
-  }
-
-  &__number {
-    @apply overflow-hidden text-ellipsis pr-4 font-black;
-  }
-
-  &__value {
-    @apply overflow-hidden text-ellipsis;
   }
 
   &__row {

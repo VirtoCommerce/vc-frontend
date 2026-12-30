@@ -1,68 +1,59 @@
 <template>
-  <!-- Initialization Error -->
-  <p v-if="initializationError" class="text-center font-bold text-danger md:text-left">
-    {{ initializationError }}
-  </p>
+  <div class="payment-processing-authorize-net">
+    <!-- Initialization Error -->
+    <p v-if="initializationError" class="payment-processing-authorize-net__error">
+      {{ initializationError }}
+    </p>
 
-  <!-- Bank card form -->
-  <div v-else-if="initialized">
-    <SavedCardPicker
-      v-model="selectedCard"
-      :methods="savedCards"
-      :new-card-value="NEW_CARD"
-      :disabled="loading"
-      name="authorize-net-card"
-    />
+    <!-- Bank card form -->
+    <div v-else-if="initialized">
+      <SavedCardPicker
+        v-model="selectedCard"
+        :methods="savedCards"
+        :new-card-value="NEW_CARD"
+        :disabled="loading"
+        name="authorize-net-card"
+      />
 
-    <template v-if="selectedCard === NEW_CARD">
-      <div class="flex flex-col xl:flex-row">
-        <BankCardForm
-          v-model="bankCardData"
-          v-model:valid="isValidBankCard"
-          :errors="bankCardErrors"
-          :disabled="loading"
-          class="xl:w-2/3"
-          @submit="() => !hidePaymentButton && sendPaymentData()"
-        />
+      <template v-if="selectedCard === NEW_CARD">
+        <BankCardSection>
+          <BankCardForm
+            v-model="bankCardData"
+            v-model:valid="isValidBankCard"
+            :errors="bankCardErrors"
+            :disabled="loading"
+            @submit="() => !hidePaymentButton && sendPaymentData()"
+          />
+        </BankCardSection>
 
-        <CardLabels class="mt-5" />
-      </div>
+        <template v-if="canSaveCard">
+          <VcCheckbox
+            :model-value="saveCard || !!cardSavingRequirement"
+            :disabled="!!cardSavingRequirement || loading"
+            class="payment-processing-authorize-net__save-card"
+            test-id="authorize-net-save-card-input"
+            @update:model-value="saveCard = $event"
+          >
+            {{ $t("shared.payment.saved_cards.save_card") }}
+          </VcCheckbox>
 
-      <template v-if="canSaveCard">
-        <VcCheckbox
-          :model-value="saveCard || !!cardSavingRequirement"
-          :disabled="!!cardSavingRequirement || loading"
-          class="mt-4"
-          test-id="authorize-net-save-card-input"
-          @update:model-value="saveCard = $event"
-        >
-          {{ $t("shared.payment.saved_cards.save_card") }}
-        </VcCheckbox>
-
-        <p v-if="cardSavingRequirement" class="mt-1 text-xs text-neutral-600">
-          {{ $t("shared.payment.saved_cards.save_card_required") }}
-        </p>
+          <p v-if="cardSavingRequirement" class="payment-processing-authorize-net__save-card-hint">
+            {{ $t("shared.payment.saved_cards.save_card_required") }}
+          </p>
+        </template>
       </template>
-    </template>
 
-    <div class="mt-6 flex flex-col items-center gap-x-6 gap-y-4 md:flex-row xl:mt-8">
-      <PaymentPolicies />
-
-      <VcButton
-        v-if="!hidePaymentButton"
+      <PaymentActions
         :disabled="!canPay || disabled"
         :loading="loading"
-        class="flex-1 md:order-first md:flex-none"
-        data-test-id="pay-now-button"
-        @click="() => sendPaymentData()"
-      >
-        {{ $t("shared.payment.bank_card_form.pay_now_button") }}
-      </VcButton>
+        :hide-button="hidePaymentButton"
+        @pay="() => sendPaymentData()"
+      />
     </div>
-  </div>
 
-  <!-- Loader -->
-  <VcLoaderWithText v-else />
+    <!-- Loader -->
+    <VcLoaderWithText v-else />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -85,7 +76,8 @@ import { useCardSavingRequirement } from "../composables/useCardSavingRequiremen
 import { useSavedPaymentMethods } from "../composables/useSavedPaymentMethods";
 import { AUTHORIZE_NET_PAYMENT_METHOD_CODE } from "../constants";
 import { mapAcceptJsErrors } from "../utils/accept-js-errors";
-import PaymentPolicies from "./payment-policies.vue";
+import BankCardSection from "./bank-card-section.vue";
+import PaymentActions from "./payment-actions.vue";
 import SavedCardPicker from "./saved-card-picker.vue";
 import type { IPaymentMethodEmits, IPaymentMethodParameters } from "./types";
 import type { ICardSavingRequirement } from "../composables/useCardSavingRequirement";
@@ -98,7 +90,6 @@ import type {
 } from "@/core/api/graphql/types";
 import type { BankCardErrorsType, BankCardType } from "@/shared/payment";
 import BankCardForm from "@/shared/payment/components/bank-card-form.vue";
-import CardLabels from "@/shared/payment/components/card-labels.vue";
 
 const emit = defineEmits<IPaymentMethodEmits>();
 const props = defineProps<IPaymentMethodParameters>();
@@ -429,3 +420,23 @@ watch(
 
 watch(bankCardData, () => (bankCardErrors.value = {}));
 </script>
+
+<style lang="scss">
+.payment-processing-authorize-net {
+  &__error {
+    @apply text-center font-bold text-danger;
+
+    @media (width >= theme("screens.md")) {
+      @apply text-start;
+    }
+  }
+
+  &__save-card {
+    @apply mt-4;
+  }
+
+  &__save-card-hint {
+    @apply mt-1 text-xs text-neutral-600;
+  }
+}
+</style>

@@ -5,7 +5,9 @@
         :variant="quoteStatus?.variant"
         :icon="icon ?? quoteStatus?.icon"
         :color="quoteStatus?.color || defaultColor"
-        :truncate="truncate"
+        :size="size"
+        :truncate="truncate && !wrap"
+        :nowrap="!wrap"
         rounded
       >
         <span>{{ displayValue || status }}</span>
@@ -28,10 +30,14 @@ interface IProps {
   displayValue?: string;
   icon?: string;
   truncate?: boolean;
+  /** A long status takes further lines. Wins over `truncate`. */
+  wrap?: boolean;
+  size?: VcChipSizeType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
   truncate: true,
+  size: "md",
 });
 
 const { themeContext } = useThemeContext();

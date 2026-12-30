@@ -1,7 +1,7 @@
 <template>
   <!-- Embedded in a parent's form, the fields render in a div: a form can't hold another form. Each field names its card
   detail (autocomplete cc-*), so the browser can fill in a saved card. -->
-  <component :is="embedded ? 'div' : 'form'" class="flex flex-col gap-y-3">
+  <component :is="embedded ? 'div' : 'form'" class="bank-card-form">
     <VcInput
       v-model="cardNumber"
       :mask="cardMaskOptions"
@@ -35,7 +35,7 @@
       @input="input"
     />
 
-    <div class="flex flex-col gap-x-6 gap-y-3 sm:flex-row">
+    <div class="bank-card-form__row">
       <VcInput
         v-model="expirationDate"
         :mask="dateMaskOptions"
@@ -50,7 +50,7 @@
         :aria="{ inputmode: 'numeric' }"
         minlength="7"
         maxlength="7"
-        class="basis-1/4"
+        class="bank-card-form__short-field"
         required
         test-id-input="expiration-date-input"
         @input="input"
@@ -71,7 +71,7 @@
         :aria="{ inputmode: 'numeric' }"
         :minlength="securityCodeLength"
         :maxlength="securityCodeLength"
-        class="basis-1/4"
+        class="bank-card-form__short-field"
         hide-password-switcher
         required
         test-id-input="security-code-input"
@@ -251,3 +251,21 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style lang="scss">
+.bank-card-form {
+  @apply flex flex-col gap-y-3;
+
+  &__row {
+    @apply flex flex-col gap-x-6 gap-y-3;
+
+    @media (width >= theme("screens.sm")) {
+      @apply flex-row;
+    }
+  }
+
+  &__short-field {
+    @apply basis-1/4;
+  }
+}
+</style>

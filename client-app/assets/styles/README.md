@@ -307,7 +307,8 @@ Soft's catalog card (`designs/soft/blocks/product-card.scss`) sets, in the grid,
 `.vc-product-actions--direction--horizontal` and `.vc-product-actions--direction--vertical`,
 `--vc-button-icon-size` on `.vc-quantity-stepper`, and `--vc-icon-stroke` on `.vc-quantity-stepper__decrement` and
 `.vc-quantity-stepper__increment`. Soft's `blocks/vc-product-card.scss` sets `--vc-product-properties-display` to
-`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`; soft's
+`none` on `.vc-product-card__content` in a list row without a status cell, under `containers.4xl`, and its
+`blocks/vc-line-item.scss` sets it on `.vc-line-item__compact-properties`: `none`, and `flex` in the compact card; soft's
 `.vc-product-properties` reads it as its `display`, `flex` when unset. In dark, its `dark/vc-product-card.scss` also sets
 `--vc-product-title-link-color` and `--vc-product-title-link-hover-color` on `.vc-product-card`, and the catalog card
 (`designs/soft/dark/product-card.scss`) sets the grid title's `--vc-product-title-link-hover-color` on
@@ -499,11 +500,11 @@ the dark rule overrides them. Dark rules live in the same `<name>.scss`, never i
   block) wins. Never set a component's private variable
   (`--bg-color`, `--text-color`, …).
 - Soft's organizations, preferences and account panels, its action menus (`VcActionMenu`, through
-  `--vc-action-menu-bg-color`) and its item cards (`VcItemCard`, through `--vc-item-card-bg-color`)
-  paint with `--vc-plate-bg-color` (`additional-50` when unset), not
-  `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours its plates sets only
-  `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic widgets keep
-  `additional-50`.
+  `--vc-action-menu-bg-color`), its item cards (`VcItemCard`, through `--vc-item-card-bg-color`) and its compact line
+  items (`VcLineItem` in a `VcLineItems` with `mobile-view="compact"`) paint with `--vc-plate-bg-color` (`additional-50`
+  when unset), not `--vc-widget-bg-color`, and so do its footer plates in dark, at 72%: a preset that recolours
+  its plates sets only `--vc-plate-bg-color`, as paprika does; soft derives `--vc-widget-bg-color` from it, and classic
+  widgets keep `additional-50`.
 - Soft's plates take their shape from three more plate tokens, set in `designs/soft/_tokens.scss`:
   - `--vc-plate-radius` (1.375rem, from `lg` 1.75rem), the corners: the desktop header plate, its open catalog, the
     footer plates and the home page's and page builder's section plates read it, and soft's `--vc-widget-radius` is
@@ -725,6 +726,8 @@ this table does not list, or the table lists one the code does not read.
 | `--vc-item-card-radius` | VcItemCard corners | `var(--vc-radius)` |
 | `--vc-label-font-size` | VcLabel font size, when no `size` prop is set | Not set: the size from the label's field, `md` (`var(--vc-font-size-base)`) by default |
 | `--vc-label-line-height` | VcLabel line height, when no `size` prop is set | Not set: the line height of that size |
+| `--vc-markdown-render-font-size` | VcMarkdownRender text size. `h1`–`h5` and tables keep their own sizes; `pre` stays at 85% of this one | `1rem` |
+| `--vc-markdown-render-line-height` | VcMarkdownRender text line height. `h1`–`h5`, tables and `pre` keep their own | `1.5` |
 | `--vc-markdown-render-radius` | VcMarkdownRender corners | `var(--vc-radius)` |
 | `--vc-menu-item-radius` | VcMenuItem row corners | Not set: the root's radius (`inherit`), none by default |
 | `--vc-pagination-page-radius` | VcPagination page number corners | The `rounded` step: `var(--vc-radius-default)`, 0.25rem |
@@ -773,7 +776,8 @@ Set it on `:root` or in a design's `_tokens.scss`; the account menu panel reads 
 end padding.
 
 Two spacings outside the table: `--vc-item-card-padding` (`0.875rem`), VcItemCard's inner padding, and
-`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`.
+`--vc-table-mobile-cards-gap` (`0.75rem`), the gap between the cards of a VcTable with `mobileCards`
+and of the notifications, lists and coupons pages.
 
 ### Where a design's value goes
 
