@@ -23,8 +23,8 @@ override**? A style that only looks right in the default light preset is a bug. 
 | A changed kit default                                               | Every screen of theirs shifts at once                                 |
 
 Hence: colours only from the palette and semantic tokens; low specificity — one class must be enough to override
-us; renaming or removing a BEM class or token is a breaking change (alias the token per `ui-kit/DEPRECATION.md`,
-list it under Breaking changes in the PR). Where a change goes (the component, a design, a preset, `_custom.scss`):
+us; renaming or removing a BEM class or token is a breaking change (alias the token, or render the old class next to
+the new one, per `ui-kit/DEPRECATION.md`; list it under Breaking changes in the PR). Where a change goes (the component, a design, a preset, `_custom.scss`):
 the table at the top of `client-app/assets/styles/README.md`. Check visual changes in Storybook's Design, Theme
 preset and dark toolbars (presets: `client-app/ui-kit/presets/index.ts` plus the theme's own in `client-app/assets/presets/index.ts`, each with a `.dark.json`).
 
